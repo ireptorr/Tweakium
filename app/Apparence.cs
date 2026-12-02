@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : thèmes de couleurs (Système, Noir, Blanc, Bleu nuit), changés à chaud depuis la barre du haut.
+﻿// Tweakium : thèmes de couleurs (Système, Noir, Blanc, Bleu nuit), changés à chaud depuis la barre du haut.
 // Toute l'interface est écrite avec les couleurs du thème Noir ; ce fichier les convertit pour les autres thèmes.
 using System;
 using System.Collections.Generic;

@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : page « Désinstaller ».
+﻿// Tweakium : page « Désinstaller ».
 // 1. Lance le désinstalleur officiel du logiciel et attend qu'il ait fini.
 // 2. Cherche ce qu'il a laissé : dossiers, raccourcis, registre, lancement auto, tâches planifiées, services, règles du pare-feu.
 // 3. Montre tout (coché = lié à coup sûr) et ne supprime qu'après confirmation :

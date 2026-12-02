@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : pages de réglages (une par thème) et page Services, lignes, packs, cases cochées,
+﻿// Tweakium : pages de réglages (une par thème) et page Services, lignes, packs, cases cochées,
 // appliquer / annuler (le travail est fait par le moteur PowerShell, dans son fil).
 using System;
 using System.Collections.Generic;
@@ -147,7 +147,7 @@ namespace Tweakium
             if (scripts.Count > 0) msg += " et lancer " + scripts.Count + " script(s) Ultimate";
             msg += " ?\n\nUn point de restauration sera créé d'abord.\nLes réglages déjà appliqués par l'outil sont ignorés.";
             if (risques > 0) msg += "\n\n" + risques + " élément(s) orange ou rouge : je te demanderai pour chacun.";
-            if (scripts.Count > 0) msg += "\n\nScripts (chacun s'ouvre dans sa fenêtre, avec son menu, après les réglages) :\n" + string.Join("\n", scripts.Select(u => "  •  " + u.Nom).ToArray());
+            if (scripts.Count > 0) msg += "\n\nScripts (après les réglages, sans fenêtre ; leurs questions s'affichent dans Tweakium) :\n" + string.Join("\n", scripts.Select(u => "  •  " + u.Nom).ToArray());
             if (!U.Oui(msg)) return;
 
             // Chaque élément orange ou rouge est proposé un par un (Oui / Non / Annuler = tout arrêter).
@@ -220,7 +220,7 @@ namespace Tweakium
             msg += "Lancer « " + u.Nom + " » (Ultimate) ?\n\n" + u.Description;
             if (!string.IsNullOrEmpty(u.Options)) msg += "\n\nMenu : " + u.Options;
             if (!string.IsNullOrEmpty(u.Annulation)) msg += "\n\nPour revenir en arrière : " + u.Annulation;
-            msg += "\n\nUn point de restauration est créé d'abord. Le script s'ouvre dans une fenêtre à part, avec son propre menu (certains textes restent en anglais).";
+            msg += "\n\nUn point de restauration est créé d'abord. Le script tourne sans fenêtre : son texte s'affiche dans le journal du bas, et ses questions dans une petite fenêtre de Tweakium (certains textes restent en anglais).";
             var icone = u.Niveau == "C" ? MessageBoxImage.Stop : (u.Niveau == "A" ? MessageBoxImage.Warning : MessageBoxImage.Question);
             if (U.Question(msg, "Tweakium : Ultimate", MessageBoxButton.YesNo, icone) != MessageBoxResult.Yes) return;
             Moteur.Appeler("Start-MoteurUltimate", Moteur.P("Fichier", u.Fichier));

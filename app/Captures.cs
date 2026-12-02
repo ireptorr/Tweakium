@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : captures d'écran automatiques pour le README (lancer avec -Simulation -Captures "dossier").
+﻿// Tweakium : captures d'écran automatiques pour le README (lancer avec -Simulation -Captures "dossier").
 // Fait le tour de quelques pages dans chaque thème, enregistre une image PNG nette (2x) de la fenêtre pour chacune,
 // remet le thème, la taille de la fenêtre et la page d'avant, puis ferme Tweakium.
 using System;
@@ -28,7 +28,6 @@ namespace Tweakium
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-" + th[1] });
-                plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-bas-" + th[1], Bas = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "logiciels-" + th[1], Attente = 3000 });

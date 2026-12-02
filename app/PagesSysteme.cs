@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : pages Démarrage, Mesures, Pilotes, Crédits et À propos (avec la vérification des mises à jour).
+﻿// Tweakium : pages Démarrage, Mesures, Pilotes, Crédits et À propos (avec la vérification des mises à jour).
 // Tout ce qui lit Windows (registre, journaux, WMI, Windows Update, Internet) se fait en arrière-plan.
 using System;
 using System.Collections;
@@ -1072,6 +1072,8 @@ namespace Tweakium
                     if (!silencieux) Journal.Ecrire("Mises à jour : " + (erreur ?? "réponse vide"), "Erreur");
                     return;
                 }
+                // Les versions 3.x publiées sur GitHub sont l'ancien Tweakium (tout en PowerShell) : jamais proposées.
+                if (Regex.IsMatch(v, @"^3(\.|$)")) v = Programme.Version;
                 if (PlusRecente(v, Programme.Version))
                 {
                     Version = v; Page = page; Fichier = fichier;

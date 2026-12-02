@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : listes « virtualisées ». Seules les lignes visibles à l'écran existent vraiment : une page de
+﻿// Tweakium : listes « virtualisées ». Seules les lignes visibles à l'écran existent vraiment : une page de
 // 300 réglages s'ouvre aussi vite qu'une page de 10. Chaque ligne est construite la première fois qu'elle
 // apparaît, puis gardée (le défilement ne la reconstruit pas).
 using System;

@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : fenêtre principale (barre latérale, pages, panneau d'explication, journal).
+﻿// Tweakium : fenêtre principale (barre latérale, pages, panneau d'explication, journal).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,6 +23,16 @@ namespace Tweakium
     public class FenetrePrincipale
     {
         public static FenetrePrincipale Instance;
+        int occupeMoteur, occupeScripts;
+        string texteTelechargement;
+        // Badge du bas : demandes du moteur + scripts cachés en cours + téléchargement d'ISO.
+        void MajOccupation()
+        {
+            int n = occupeMoteur + occupeScripts + (texteTelechargement != null ? 1 : 0);
+            badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (texteTelechargement != null) texteOccupe.Text = texteTelechargement;
+            else texteOccupe.Text = n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…";
+        }
         public Window Fenetre;
         public readonly List<Page> Pages = new List<Page>();
         public Page Courante;
@@ -50,6 +60,13 @@ namespace Tweakium
                 return m.Groups[1].Value + "=\"{DynamicResource C" + h + "}\"";
             });
             Fenetre = (Window)XamlReader.Parse(xaml);
+            // Icône de la fenêtre et de la barre des tâches lue dans le .exe : Windows garde sinon en cache l'ancienne icône d'un fichier du même nom.
+            try
+            {
+                var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tweakium.ico");
+                if (flux != null) Fenetre.Icon = System.Windows.Media.Imaging.BitmapFrame.Create(flux, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            }
+            catch (Exception e) { Programme.Trace("Icône : " + e.Message); }
             couleursXaml.AddRange(couleurs);
             PoserCouleursXaml();
             U.Fenetre = Fenetre;
@@ -100,11 +117,9 @@ namespace Tweakium
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
             if (pied != null) pied.Children.Insert(0, badgeOccupe);
-            Moteur.Occupation += delegate (int n)
-            {
-                badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-                texteOccupe.Text = n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…";
-            };
+            Moteur.Occupation += delegate (int n) { occupeMoteur = n; MajOccupation(); };
+            Silencieux.Occupation += delegate (int n) { occupeScripts = n; MajOccupation(); };
+            Telechargements.Avancement += delegate (string texte) { texteTelechargement = texte; MajOccupation(); };
 
             chargement = U.Texte("Chargement du catalogue…", Coul.Discret, 14);
             chargement.HorizontalAlignment = HorizontalAlignment.Center;
@@ -231,6 +246,7 @@ namespace Tweakium
             if (pastilleEnAttente != null) { Pastille(pastilleEnAttente[0], pastilleEnAttente[1]); pastilleEnAttente = null; }
             Programme.Trace("pages prêtes");
             if (Captures.Dossier != null) Captures.Lancer(this);
+            if (AutoTest.Fichier != null) AutoTest.Lancer(this);
             // Une fois tout affiché : lectures longues faites en arrière-plan à l'avance (menu clic droit).
             var m = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             m.Interval = TimeSpan.FromSeconds(2);

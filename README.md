@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ireptorr/Tweakium/releases/latest"><img src="https://img.shields.io/github/v/release/ireptorr/Tweakium?label=T%C3%A9l%C3%A9charger&style=flat-square&labelColor=050505&color=262626" alt="Télécharger"></a>
+  <img src="https://img.shields.io/badge/version-1.0%20(en%20cours)-262626?style=flat-square&labelColor=050505" alt="Version 1.0 en cours">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-262626?style=flat-square&labelColor=050505" alt="Windows 10 et 11">
   <img src="https://img.shields.io/badge/langue-fran%C3%A7ais-262626?style=flat-square&labelColor=050505" alt="Français">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-262626?style=flat-square&labelColor=050505" alt="Licence MIT"></a>
@@ -15,21 +15,22 @@
 
 ## Télécharger
 
-1. Va dans les **[Releases](https://github.com/ireptorr/Tweakium/releases/latest)** et télécharge `Tweakium.exe`.
-2. Double-clique dessus et accepte la demande administrateur.
+La **version 1.0** est en cours de finition : son `.exe` n'est pas encore dans les [Releases](https://github.com/ireptorr/Tweakium/releases), qui contiennent l'ancienne version 3.4 (tout en PowerShell). En attendant, fabrique-le en deux minutes depuis ce dépôt : voir [Fabriquer le .exe](#fabriquer-le-exe).
 
-C'est tout : pas d'installation, un seul fichier. Au premier lancement, Tweakium s'ajoute au menu Démarrer.
+Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. C'est tout : pas d'installation, un seul fichier. Au premier lancement, Tweakium s'ajoute au menu Démarrer.
 
 > **Windows a protégé votre ordinateur ?** Le .exe n'est pas encore signé, donc SmartScreen peut l'afficher les premiers temps. Clique sur *Informations complémentaires*, puis *Exécuter quand même*. Le code source complet est ici, et le .exe se fabrique depuis ce dépôt (voir [Fabriquer le .exe](#fabriquer-le-exe)).
 
 **Pour essayer sans rien changer :** lance `Tweakium.exe -Simulation` (par exemple depuis un raccourci). Tu peux tout cliquer : rien n'est modifié sur ton PC.
 
-## Nouveau dans Tweakium 4
+## Nouveau dans la version 1.0
 
-- **Interface réécrite en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
-- **Nouveau design noir et blanc**, et **4 thèmes** en haut de la fenêtre : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
-- **Accueil repensé** : le nombre de réglages appliqués, les thèmes où tu en es, les 3 étapes, les profils et les derniers changements avec *Annuler*.
-- **Nouvelle page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
+- **Accueil en couleur** : six grandes tuiles qui agissent tout de suite. *Optimiser pour le jeu*, *Nettoyer le PC*, *Mettre à jour mes logiciels*, *Réparer Windows*, *Créer un point de restauration* et *Désinstaller un logiciel*. En dessous : ce que Tweakium a changé (avec *Tout annuler*) et les profils, une ligne chacun.
+- **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
+- **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
+- **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
+- **Design noir et blanc** et **4 thèmes** en haut de la fenêtre : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
+- **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 
 <p align="center">
   <img src="docs/captures/themes.png" alt="Les thèmes Noir, Blanc et Bleu nuit" width="100%"><br>
@@ -47,7 +48,7 @@ C'est tout : pas d'installation, un seul fichier. Au premier lancement, Tweakium
 | **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
 | **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
 | **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
-| **Réinstallation** | Sauvegarde, téléchargement de l'ISO, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
+| **Réinstallation** | Sauvegarde, téléchargement de l'ISO dans l'appli, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
 | **Logiciels** | Installer des centaines de logiciels avec winget, et les désinstaller proprement, restes compris. |
 | **Mesures** | Démarrage, mémoire, processus, latence, avant et après tes réglages. |
 
@@ -77,7 +78,7 @@ C'est tout : pas d'installation, un seul fichier. Au premier lancement, Tweakium
   </tr>
   <tr>
     <td width="50%"><img src="docs/captures/logiciels-noir.png" alt="Installer des logiciels"><br><sub><b>Logiciels</b> : des centaines d'applis, depuis leurs sources officielles.</sub></td>
-    <td width="50%"><img src="docs/captures/accueil-bas-noir.png" alt="Profils et filet de sécurité"><br><sub><b>Profils</b> et <b>filet de sécurité</b> : un clic pour cocher, un clic pour tout annuler.</sub></td>
+    <td width="50%"><img src="docs/captures/services-noir.png" alt="Services"><br><sub><b>Services</b> : seulement ceux qu'on peut couper, avec ce que ça casse.</sub></td>
   </tr>
 </table>
 
@@ -86,7 +87,7 @@ C'est tout : pas d'installation, un seul fichier. Au premier lancement, Tweakium
 Tweakium tourne entièrement depuis son .exe, sans rien extraire. Il n'écrit que :
 
 - `C:\ProgramData\Tweakium` : l'état avant tes réglages (pour pouvoir annuler), tes profils, ton thème, le journal `dernier-lancement.txt`, les outils officiels téléchargés à ta demande, et les sauvegardes faites avant une désinstallation ;
-- un dossier temporaire pour les scripts Ultimate, seulement quand tu en lances un.
+- `%TEMP%\Tweakium` : les scripts lancés en arrière-plan, effacés dès qu'ils ont fini.
 
 ## Fabriquer le .exe
 

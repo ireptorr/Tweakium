@@ -33,12 +33,12 @@
 param(
     [switch]$Console,
     [switch]$Simulation,
-    # Tweakium 4 : l'interface est en C#. Ce script ne sert plus que de « moteur » (appliquer, annuler,
+    # Tweakium : l'interface est en C#. Ce script ne sert plus que de « moteur » (appliquer, annuler,
     # scripts), chargé sans fenêtre en arrière-plan par Tweakium.exe.
     [switch]$Moteur
 )
 
-$Script:Version = '4.0'
+$Script:Version = '1.0'
 
 # ---------------------------------------------------------------------------
 # 1. Démarrage : Windows PowerShell 5.1, en administrateur
@@ -299,6 +299,8 @@ function Open-Lien([string]$Url) {
 # d'état, Rufus…) : elles marchent aussi en mode simulation.
 function Start-FenetrePowerShell([string]$Titre, [string]$Code, [switch]$Toujours) {
     if ($Script:Simulation -and -not $Toujours) { Write-Journal "(simulation) « $Titre » non lancé : cette action modifie Windows. Relance avec Lancer.cmd pour la faire vraiment." 'Attention'; return }
+    # Dans le .exe : le script tourne caché et son texte va dans le journal du bas (questions dans une fenêtre de Tweakium).
+    if ($Global:TweakiumSilencieux) { $Global:TweakiumSilencieux.Invoke($Titre, $Code); return }
     $complet = "`$Host.UI.RawUI.WindowTitle = '" + ($Titre -replace "'", "''") + "'`r`n" + $Code +
                "`r`nWrite-Host ''`r`nRead-Host 'Appuie sur Entrée pour fermer cette fenêtre' | Out-Null"
     $encode = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($complet))
@@ -804,6 +806,7 @@ function Start-ScriptUltimate($U) {
     $chemin = Join-Path (Get-DossierUltimate) $U.Fichier
     if (-not (Test-Path -LiteralPath $chemin)) { Write-Journal "Script introuvable : $chemin" 'Erreur'; return }
     if ($Script:Simulation) { Write-Journal "(simulation) Ultimate non lancé : $($U.Nom)"; return }
+    if ($Global:TweakiumSilencieuxFichier) { $Global:TweakiumSilencieuxFichier.Invoke("Ultimate : $($U.Nom)", $chemin); return }
     Write-Journal "Ultimate : $($U.Nom) s'ouvre dans une fenêtre à part. Suis son menu."
     Start-Process -FilePath 'powershell.exe' -WorkingDirectory (Split-Path -Parent $chemin) `
         -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$chemin`"")
@@ -905,7 +908,7 @@ function Start-ModeConsole {
 if ($Console) { Start-ModeConsole; exit }
 
 # ---------------------------------------------------------------------------
-# 9. Mode moteur (Tweakium 4) : pas de fenêtre. L'interface est dans Tweakium.exe (C#) : elle charge ce
+# 9. Mode moteur : pas de fenêtre. L'interface est dans Tweakium.exe (C#) : elle charge ce
 #    script en arrière-plan et appelle les fonctions ci-dessous (appliquer, annuler, scripts, fenêtres d'action).
 #    Les questions (Oui / Non) sont posées par l'interface AVANT d'appeler ces fonctions.
 # ---------------------------------------------------------------------------
@@ -1187,25 +1190,36 @@ Write-Host 'Lecture de la liste sur $($prod.Page)...' -ForegroundColor Cyan
 `$noms = @([regex]::Matches(`$html, '[a-z]{2}-[a-z]{2}_windows_[a-z0-9_.\-]+?\.iso') | ForEach-Object { `$_.Value } | Where-Object { `$_ -like `$motif } | Select-Object -Unique)
 if (-not `$noms.Count) { Start-Process '$($prod.Page)'; throw "Pas d'ISO `$motif sur la page (cette langue n'existe peut-être pas pour ce produit). La page vient de s'ouvrir." }
 `$nom = `$noms[0]
-# Le nom du fichier est le texte du lien : <a href="https://hebergeur/...">nom.iso</a>.
+# Le lien du fichier : <a href="https://hebergeur/...">nom.iso</a>. Guillemets doubles, simples ou absents (page minifiée), barres échappées (JSON, entités).
+`$html = `$html -replace '\\/', '/' -replace '\\u002[Ff]', '/' -replace '&#x2[Ff];|&#47;', '/'
+`$exclus = '^https?://([a-z0-9-]+\.)*(massgrave\.dev|github\.com|githubusercontent\.com|microsoft\.com|live\.com|google\.com|googleapis\.com|gstatic\.com|cloudflare\.com|cloudflareinsights\.com|w3\.org|schema\.org)([/:?#]|`$)|\.(css|js|mjs|png|svg|ico|jpe?g|webp|gif|woff2?|ttf|json|xml|txt)([?#]|`$)'
 `$lien = `$null
-`$m = [regex]::Match(`$html, 'href="(https?://[^"]+)"[^>]*>(?:\s|<[^>]+>)*' + [regex]::Escape(`$nom))
-if (`$m.Success) { `$lien = `$m.Groups[1].Value }
+`$m = [regex]::Match(`$html, '<a\b[^>]*?\shref\s*=\s*["'']?(https?://[^"''\s>]+)[^>]*>(?:\s|<[^>]+>)*' + [regex]::Escape(`$nom), 'IgnoreCase')
+if (`$m.Success -and `$m.Groups[1].Value -notmatch `$exclus) { `$lien = `$m.Groups[1].Value }
 if (-not `$lien) {
-    # Sinon : le lien externe le plus proche d'une des mentions du fichier (jamais une page de massgrave.dev elle-même).
+    # Sinon : un lien externe de la même ligne du tableau (ou du même élément de liste), puis le plus proche du nom.
     foreach (`$pos in @([regex]::Matches(`$html, [regex]::Escape(`$nom)) | ForEach-Object { `$_.Index })) {
+        `$debut = [Math]::Max(`$html.LastIndexOf('<tr', `$pos, [StringComparison]::OrdinalIgnoreCase), `$html.LastIndexOf('<li', `$pos, [StringComparison]::OrdinalIgnoreCase))
+        `$fin = @(`$html.IndexOf('</tr>', `$pos, [StringComparison]::OrdinalIgnoreCase), `$html.IndexOf('</li>', `$pos, [StringComparison]::OrdinalIgnoreCase)) | Where-Object { `$_ -ge 0 } | Sort-Object | Select-Object -First 1
+        if (`$debut -ge 0 -and `$fin -gt `$pos -and (`$fin - `$debut) -lt 3000) {
+            `$l = @([regex]::Matches(`$html.Substring(`$debut, `$fin - `$debut), 'https?://[^\s"''<>\\)\]]+') | ForEach-Object { `$_.Value } | Where-Object { `$_ -notmatch `$exclus })
+            if (`$l.Count) { `$lien = `$l[0]; break }
+        }
         `$zone = [Math]::Max(0, `$pos - 1500)
         `$autour = `$html.Substring(`$zone, [Math]::Min(3000, `$html.Length - `$zone))
-        `$liens = @([regex]::Matches(`$autour, 'href="(https?://[^"]+)"') | ForEach-Object { `$_.Groups[1].Value } | Where-Object { `$_ -notmatch '^https?://(www\.)?massgrave\.dev(/|`$)|github\.com|microsoft\.com' })
-        if (`$liens.Count) { `$lien = `$liens | Sort-Object { [Math]::Abs(`$autour.IndexOf(`$_) - (`$pos - `$zone)) } | Select-Object -First 1; break }
+        `$l = @([regex]::Matches(`$autour, 'https?://[^\s"''<>\\)\]]+') | Where-Object { `$_.Value -notmatch `$exclus } | Sort-Object { [Math]::Abs(`$_.Index - (`$pos - `$zone)) })
+        if (`$l.Count) { `$lien = `$l[0].Value; break }
     }
 }
-if (-not `$lien) { Start-Process '$($prod.Page)'; throw "Lien introuvable pour `$nom. La page vient de s'ouvrir." }
+if (`$lien) { `$lien = `$lien -replace '&(quot|#34|#x22|#39|#x27|lt|gt);.*`$', '' -replace '&amp;', '&' }
+if (-not `$lien) { Start-Process '$($prod.Page)'; throw "Lien introuvable pour `$nom. La page vient de s'ouvrir dans ton navigateur : clique sur ce nom de fichier pour le télécharger." }
 Write-Host "Fichier : `$nom" -ForegroundColor Cyan
 Write-Host "Hébergeur : `$(([uri]`$lien).Host)  (`$lien)" -ForegroundColor DarkYellow
 `$pageLien = `$lien
+`$navigateur = `$false
 # buzzheavier.com : la page a un bouton « Download » qui demande le vrai lien du fichier (en-tête Hx-Redirect).
 if (`$lien -match '^https://(www\.)?buzzheavier\.com/[A-Za-z0-9]+/?`$') {
+    `$navigateur = `$true
     try {
         `$p = `$lien.TrimEnd('/')
         `$r = Invoke-WebRequest -UseBasicParsing -Uri (`$p + '/download') -Headers @{ 'HX-Request' = 'true'; 'HX-Current-URL' = `$p; 'Referer' = `$p } -ErrorAction Stop
@@ -1215,28 +1229,39 @@ if (`$lien -match '^https://(www\.)?buzzheavier\.com/[A-Za-z0-9]+/?`$') {
             if (`$direct -notmatch '^https?://') { `$direct = 'https://buzzheavier.com' + `$direct }
             Write-Host 'Lien direct du fichier obtenu.' -ForegroundColor DarkYellow
             `$lien = `$direct
+            `$navigateur = `$false
         }
-    } catch { Write-Host "Lien direct indisponible (`$(`$_.Exception.Message)) : essai avec la page." -ForegroundColor DarkYellow }
+    } catch { Write-Host "buzzheavier.com refuse le téléchargement automatique (`$(`$_.Exception.Message))." -ForegroundColor DarkYellow }
 }
 `$fichier = Join-Path `$dossier `$nom
-Write-Host 'Téléchargement (6 à 7 Go)...' -ForegroundColor Cyan
-try { Start-BitsTransfer -Source `$lien -Destination `$fichier -DisplayName 'ISO Windows' -Description `$nom -ErrorAction Stop }
-catch { Write-Host 'BITS indisponible, téléchargement classique (sans barre de progression)...' -ForegroundColor DarkYellow; `$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri `$lien -OutFile `$fichier -MaximumRedirection 10 }
-`$debut = New-Object byte[] 8; `$fs = [IO.File]::OpenRead(`$fichier); [void]`$fs.Read(`$debut, 0, 8); `$taille = `$fs.Length; `$fs.Close()
-if (`$taille -lt 100MB) {
-    Remove-Item -LiteralPath `$fichier -Force
-    Write-Host "L'hébergeur a renvoyé une page web (`$([Math]::Round(`$taille / 1KB)) Ko) au lieu de l'ISO : il demande un clic dans le navigateur." -ForegroundColor Yellow
-    Start-Process `$pageLien
-    throw "Le lien s'est ouvert dans ton navigateur : télécharge depuis là, puis vérifie le SHA-256 (Get-FileHash)."
+if (-not `$navigateur) {
+    Write-Host 'Téléchargement (5 à 7 Go)...' -ForegroundColor Cyan
+    try {
+        try { Start-BitsTransfer -Source `$lien -Destination `$fichier -DisplayName 'ISO Windows' -Description `$nom -ErrorAction Stop }
+        catch { Write-Host 'BITS indisponible, téléchargement classique (sans barre de progression)...' -ForegroundColor DarkYellow; `$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri `$lien -OutFile `$fichier -MaximumRedirection 10 }
+        `$fs = [IO.File]::OpenRead(`$fichier); `$taille = `$fs.Length; `$fs.Close()
+        if (`$taille -lt 100MB) { Remove-Item -LiteralPath `$fichier -Force; Write-Host "L'hébergeur a renvoyé une page web (`$([Math]::Round(`$taille / 1KB)) Ko) au lieu de l'ISO." -ForegroundColor Yellow; `$navigateur = `$true }
+    } catch {
+        Write-Host "Téléchargement refusé par l'hébergeur (`$(`$_.Exception.Message))." -ForegroundColor Yellow
+        if (Test-Path -LiteralPath `$fichier) { Remove-Item -LiteralPath `$fichier -Force -ErrorAction SilentlyContinue }
+        `$navigateur = `$true
+    }
 }
-Write-Host 'Calcul de l''empreinte SHA-256...' -ForegroundColor Cyan
-`$h = (Get-FileHash -LiteralPath `$fichier -Algorithm SHA256).Hash
-Set-Content -LiteralPath (`$fichier + '.sha256.txt') -Value "`$h  `$nom"
-Set-Content -LiteralPath '$($Script:FichierDernierIso -replace "'", "''")' -Value `$fichier
-Write-Host ''; Write-Host "Terminé : `$fichier" -ForegroundColor Green
-Write-Host "SHA-256 : `$h" -ForegroundColor Green
-Write-Host 'Compare cette empreinte avec une source publique avant d''installer (le nom du fichier est celui de Microsoft, cherche « nom-du-fichier sha256 »).' -ForegroundColor Yellow
-Start-Process explorer.exe -ArgumentList ('/select,"' + `$fichier + '"')
+if (`$navigateur) {
+    Start-Process `$pageLien
+    Write-Host ''
+    Write-Host "La page du fichier vient de s'ouvrir dans ton navigateur : clique sur « Download » pour télécharger `$nom." -ForegroundColor Green
+    Write-Host "Ensuite, vérifie l'empreinte avant d'installer : Get-FileHash -Algorithm SHA256 <chemin du fichier>, puis cherche « `$nom sha256 » pour la comparer." -ForegroundColor Yellow
+} else {
+    Write-Host 'Calcul de l''empreinte SHA-256...' -ForegroundColor Cyan
+    `$h = (Get-FileHash -LiteralPath `$fichier -Algorithm SHA256).Hash
+    Set-Content -LiteralPath (`$fichier + '.sha256.txt') -Value "`$h  `$nom"
+    Set-Content -LiteralPath '$($Script:FichierDernierIso -replace "'", "''")' -Value `$fichier
+    Write-Host ''; Write-Host "Terminé : `$fichier" -ForegroundColor Green
+    Write-Host "SHA-256 : `$h" -ForegroundColor Green
+    Write-Host 'Compare cette empreinte avec une source publique avant d''installer (le nom du fichier est celui de Microsoft, cherche « nom-du-fichier sha256 »).' -ForegroundColor Yellow
+    Start-Process explorer.exe -ArgumentList ('/select,"' + `$fichier + '"')
+}
 } catch { Write-Host ("Erreur : " + `$_.Exception.Message) -ForegroundColor Red }
 "@
         Start-FenetrePowerShell "ISO massgrave.dev : $($prod.Nom)" $c -Toujours

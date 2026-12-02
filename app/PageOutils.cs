@@ -63,14 +63,14 @@ namespace Tweakium
         public PageOutils()
         {
             Cle = "Outils"; Titre = "Outils"; Glyphe = "EC7A";
-            SousTitre = "Sites officiels (l'outil ne télécharge rien depuis ces liens), actions ponctuelles lancées dans une fenêtre à part, et raccourcis vers les réglages de Windows.";
+            SousTitre = "Sites officiels (l'outil ne télécharge rien depuis ces liens), actions ponctuelles (sans fenêtre : leur texte s'affiche dans le journal du bas), et raccourcis vers les réglages de Windows.";
         }
 
         protected override void Assembler()
         {
             RangerEnBlocs(Sections("Outils", Glyphe, false, this, null));
 
-            // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), dans une fenêtre PowerShell à part.
+            // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), sans fenêtre.
             var actions = new ElemCartes();
             foreach (var a in Cat.Actions)
             {
@@ -158,7 +158,7 @@ namespace Tweakium
         static void LancerAction(ActionP a)
         {
             var image = a.Niveau == "C" ? MessageBoxImage.Stop : (a.Niveau == "A" ? MessageBoxImage.Warning : MessageBoxImage.Question);
-            var r = U.Question(a.Nom + "\n\n" + a.Info + "\n\nLancer dans une fenêtre PowerShell séparée ?", "Tweakium : " + Coul.NomNiveau(a.Niveau), MessageBoxButton.YesNo, image);
+            var r = U.Question(a.Nom + "\n\n" + a.Info + "\n\nLancer ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", "Tweakium : " + Coul.NomNiveau(a.Niveau), MessageBoxButton.YesNo, image);
             if (r != MessageBoxResult.Yes) return;
             Moteur.Appeler("Start-MoteurAction", Moteur.P("Nom", a.Nom));
         }

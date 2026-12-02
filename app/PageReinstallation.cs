@@ -1,6 +1,6 @@
-﻿// Tweakium 4 : pages Réinstallation (sauvegarde, ISO, clé USB, langues, activation) et Après réinstallation.
-// Les longues opérations (copie, téléchargements, clé USB) s'ouvrent dans une fenêtre PowerShell à part,
-// préparée par le moteur : la fenêtre de l'outil ne se fige jamais.
+﻿// Tweakium : pages Réinstallation (sauvegarde, ISO, clé USB, langues, activation) et Après réinstallation.
+// Les longues opérations (copie, téléchargements, clé USB) tournent sans fenêtre, en arrière-plan : leur avancement
+// s'affiche dans le journal du bas et la fenêtre de l'outil ne se fige jamais.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -104,7 +104,7 @@ namespace Tweakium
             return tb;
         }
 
-        public static string Telechargements { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"); } }
+        public static string Telechargements { get { return Tweakium.Telechargements.DossierTelechargements; } }
     }
 
     // ----- Page Réinstallation -----
@@ -164,7 +164,7 @@ namespace Tweakium
             Liste.Children.Add(e1);
 
             // 2. ISO : massgrave.dev par défaut (choix de l'auteur), Microsoft en second
-            var e2 = Etapes.Carte("E896", Coul.Orange, "2. Télécharger Windows : massgrave.dev (source par défaut)", "Les ISO listés sur massgrave.dev, téléchargés dans l'outil. Ce sont des noms de fichiers Microsoft, mais hébergés chez des tiers (buzzheavier.com, zerofs.link…) sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares. Si l'hébergeur exige un clic, le lien s'ouvre dans ton navigateur. Si un disque est choisi à l'étape 1, l'ISO va dans son dossier ISO ; sinon dans Téléchargements.", out corps);
+            var e2 = Etapes.Carte("E896", Coul.Orange, "2. Télécharger Windows : massgrave.dev (source par défaut)", "Les ISO listés sur massgrave.dev, téléchargés dans l'outil. Ce sont des noms de fichiers Microsoft, mais hébergés chez des tiers (buzzheavier.com, zerofs.link…) sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares. Tout se fait sans fenêtre : la progression s'affiche dans le journal du bas, puis l'ISO passe tout seul à l'étape 3. buzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements. Si un disque est choisi à l'étape 1, l'ISO va dans son dossier ISO ; sinon dans Téléchargements.", out corps);
             corps.Children.Add(Etapes.Sous("Produit", new Thickness(0, 4, 0, 0)));
             corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "Seulement en anglais (en-us) sur massgrave.dev" }, new[] { "W10", "Windows 10 22H2" } }, "W11", LanguesDispo));
             corps.Children.Add(Etapes.Sous("Langue (seules celles proposées pour l'édition choisie sont actives ; un ISO ne contient qu'une langue, les autres s'ajoutent après l'installation à l'étape 4)", new Thickness(0)));
@@ -286,11 +286,13 @@ namespace Tweakium
             Etapes.Boutons(corps, U.Bouton("Ouvrir Récupération", delegate { U.Lancer("ms-settings:recovery", null); }, null, "E8A7"));
             Liste.Children.Add(e6);
 
+            // ISO téléchargé par l'outil : il devient tout de suite celui de l'étape 3.
+            Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; MajIso(); };
             // Lectures lentes (disques, clés USB, ISO) : en arrière-plan.
             ListerDisques(false);
             ListerClesUsb(false);
             MajIso();
-            // L'ISO en cours de téléchargement (fenêtre à part) est repéré dès qu'il est prêt (pas quand la fenêtre est réduite).
+            // L'ISO en cours de téléchargement est repéré dès qu'il est prêt (pas quand la fenêtre est réduite).
             minuteurIso = new DispatcherTimer();
             minuteurIso.Interval = TimeSpan.FromSeconds(3);
             minuteurIso.Tick += delegate
@@ -443,7 +445,7 @@ namespace Tweakium
             if (prod == null || langue == null) return;
             string msg = "ATTENTION (source orange) : " + prod.Nom + ", langue " + langue + ".\n\nLes liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (carte « 2 bis ») est la plus sûre. Continuer ?";
             if (U.Question(msg, "Tweakium : ISO depuis massgrave.dev", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            Moteur.Appeler("Start-TelechargementMassgrave", Moteur.P("Produit", prod.Cle, "Langue", langue, "Dossier", DossierIso()));
+            Telechargements.DepuisMassgrave(prod.Cle, prod.Nom, langue, DossierIso());
         }
 
         void TelechargerMicrosoft()
@@ -451,7 +453,7 @@ namespace Tweakium
             string win = Etapes.C("Windows"), langue = Etapes.C("LangueMS"), dossier = DossierIso();
             string msg = "Télécharger Windows " + win + " (" + langue + ", 64 bits) depuis les serveurs de Microsoft vers :\n" + dossier + "\n\nEnviron 6 à 7 Go. Le lien est obtenu avec Fido (script officiel de l'auteur de Rufus, github.com/pbatard/Fido), puis le fichier vient directement de Microsoft. À la fin, l'empreinte SHA-256 s'affiche : compare-la avec celle publiée par Microsoft sur sa page de téléchargement.";
             if (U.Question(msg, "Tweakium : ISO Windows", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            Moteur.Appeler("Start-TelechargementIso", Moteur.P("Win", win, "Langue", langue, "Dossier", dossier));
+            Telechargements.DepuisMicrosoft(win, langue, dossier);
         }
 
         // ----- 3. Clé USB -----
@@ -637,7 +639,7 @@ namespace Tweakium
             Etapes.Boutons(corps, U.Bouton("Choisir le dossier", Choisir, null, "E8DA"));
             Liste.Children.Add(e1);
 
-            var e2 = Etapes.Carte("E73E", Coul.Vert, "Ce qu'il faut remettre", "Les fichiers et les applis passent dans une fenêtre à part ; le profil coche tes réglages ici, puis tu cliques « Appliquer ».", out corps);
+            var e2 = Etapes.Carte("E73E", Coul.Vert, "Ce qu'il faut remettre", "Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas) ; le profil coche tes réglages ici, puis tu cliques « Appliquer ».", out corps);
             foreach (var x in EtapesApres)
             {
                 var cb = Etapes.Option(null, x[1], true, null);

@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : données affichées (catalogue exporté par le moteur), état de ce que l'outil a fait,
+﻿// Tweakium : données affichées (catalogue exporté par le moteur), état de ce que l'outil a fait,
 // détection du matériel et état actuel des réglages, lus directement (registre, services, WMI) en arrière-plan.
 using System;
 using System.Collections;

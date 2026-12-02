@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : page Accueil, profils (avec leurs questions), profil complet (enregistrer / charger).
+﻿// Tweakium : page Accueil, profils (avec leurs questions), profil complet (enregistrer / charger).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -333,22 +333,23 @@ namespace Tweakium
         }
     }
 
-    // ----- Accueil : ce qui est fait sur le PC, les 3 étapes, les profils, le filet de sécurité -----
+    // ----- Accueil « Tuiles en couleur » : six grandes tuiles qui agissent tout de suite, puis l'état du PC
+    // (ce que Tweakium a changé, avec Annuler) et les profils, une ligne chacun. -----
     public class PageAccueil : Page
     {
-        TextBlock grandNombre, texteNombre, sousNombre, specs, texteMasques;
+        TextBlock specs, texteMasques, grandNombre, texteNombre, sousNombre, texteCoche;
         Grid ligneMasques;
-        StackPanel barres, listeFaits, resultats;
-        Border cadreResultats;
-        Button toutAnnuler, appliquer, toutDecocher, voirResume;
-        TextBlock etape1Choix, etape2Texte, etape2Scripts;
-        readonly TextBlock[] points = new TextBlock[3];
-        readonly Dictionary<string, Button> tuiles = new Dictionary<string, Button>();
-        readonly Dictionary<string, TextBlock> descTuiles = new Dictionary<string, TextBlock>();
-        readonly Dictionary<string, TextBlock> cocheTuiles = new Dictionary<string, TextBlock>();
-        readonly Dictionary<string, Border> iconeTuiles = new Dictionary<string, Border>();
+        StackPanel listeFaits, resultats, lignesProfils;
+        Border cadreResultats, barreCochee;
+        Button toutAnnuler, voirFaits, appliquerCoches;
+        UniformGrid grilleTuiles;
+        readonly Dictionary<string, TextBlock> etatTuiles = new Dictionary<string, TextBlock>();
+        readonly Dictionary<string, string> tuileDuScript = new Dictionary<string, string>();   // titre du script -> tuile
+        readonly HashSet<string> tuilesOccupees = new HashSet<string>();
 
-        class LigneBarre { public string Nom, Glyphe; public int Faits, Total, Rang; }
+        const string Encre = "#0A0A0A";   // texte des tuiles de couleur (toujours foncé, quel que soit le thème)
+        const string NomGamer = "Gamer";
+        const string ActionReparer = "Vérifier et réparer Windows (SFC + DISM)";
 
         public PageAccueil() { Cle = "Accueil"; Titre = "Accueil"; Glyphe = "E80F"; SansDetail = true; SansEntete = true; }
 
@@ -356,26 +357,26 @@ namespace Tweakium
         {
             Liste.Margin = new Thickness(0, 0, 16, 28);
             Liste.Children.Add(Haut());
-            Liste.Children.Add(Heros());
-            Liste.Children.Add(Etapes3());
-            Liste.Children.Add(Legende());
-            Liste.Children.Add(BlocProfils());
-            Liste.Children.Add(Bas());
-            Profils.ChoixChange += MajTuiles;
-            MajTuiles();
+            Liste.Children.Add(BarreCochee());
+            Liste.Children.Add(Tuiles());
+            Liste.Children.Add(EtatEtProfils());
+            Profils.ChoixChange += MajProfils;
+            Silencieux.Fini += ScriptFini;
+            MajProfils();
             MajPC();
             Actualiser();
         }
 
-        // ----- Ligne du haut : le PC en une ligne, et la recherche dans tous les réglages -----
+        // ----- En-tête : la question, le PC en une ligne, et la recherche dans tous les réglages -----
         UIElement Haut()
         {
             var sp = new StackPanel();
-            sp.Margin = new Thickness(0, 0, 0, 34);
+            sp.Margin = new Thickness(0, 0, 0, 26);
             var g = U.Grille("*", "Auto");
             var gauche = new StackPanel();
-            gauche.VerticalAlignment = VerticalAlignment.Center;
-            specs = U.Texte("Lecture du matériel…", Coul.Discret, 13);
+            gauche.VerticalAlignment = VerticalAlignment.Bottom;
+            gauche.Children.Add(U.Titre("Que veux-tu faire ?", 34));
+            specs = U.Texte("Lecture du matériel…", Coul.Sous, 14, new Thickness(0, 6, 0, 0));
             gauche.Children.Add(specs);
             ligneMasques = U.Grille("Auto", "Auto");
             ligneMasques.Margin = new Thickness(0, 8, 0, 0);
@@ -398,9 +399,9 @@ namespace Tweakium
             var st = U.Style("Recherche");
             if (st != null) Recherche.Style = st;
             Recherche.Tag = "Chercher un réglage…  (Ctrl+F)";
-            Recherche.Width = 320; Recherche.Height = 38;
+            Recherche.Width = 300; Recherche.Height = 38;
             Recherche.Margin = new Thickness(16, 0, 0, 0);
-            Recherche.VerticalAlignment = VerticalAlignment.Top;
+            Recherche.VerticalAlignment = VerticalAlignment.Bottom;
             var minuteur = new System.Windows.Threading.DispatcherTimer();
             minuteur.Interval = TimeSpan.FromMilliseconds(120);
             minuteur.Tick += delegate { minuteur.Stop(); U.Proteger(Chercher); };
@@ -416,6 +417,336 @@ namespace Tweakium
             return sp;
         }
 
+        // ----- Bandeau affiché seulement quand des réglages sont cochés dans les pages -----
+        UIElement BarreCochee()
+        {
+            barreCochee = U.Carte(new Thickness(0, 0, 0, 22), new Thickness(18, 12, 14, 12));
+            var g = U.Grille("Auto", "*", "Auto");
+            var ic = U.Icone("E73E", Coul.Texte, 30, 8, 14);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            texteCoche = U.Texte("", Coul.Texte, 14);
+            texteCoche.VerticalAlignment = VerticalAlignment.Center;
+            var boutons = U.Pile(Orientation.Horizontal);
+            boutons.VerticalAlignment = VerticalAlignment.Center;
+            boutons.Margin = new Thickness(12, 0, 0, 0);
+            var resume = U.Bouton("Voir le résumé", PanneauProfil.Montrer, "BoutonLien", null);
+            var decocher = U.Bouton("Tout décocher", Profils.ToutDecocher, "BoutonLien", null);
+            appliquerCoches = U.Bouton("Appliquer", delegate { Operations.Appliquer("*"); }, "BoutonAccent", "E73E");
+            appliquerCoches.Margin = new Thickness(8, 0, 0, 0);
+            boutons.Children.Add(resume);
+            boutons.Children.Add(decocher);
+            boutons.Children.Add(appliquerCoches);
+            U.Cellule(g, ic, 0); U.Cellule(g, texteCoche, 1); U.Cellule(g, boutons, 2);
+            barreCochee.Child = g;
+            barreCochee.Visibility = Visibility.Collapsed;
+            return barreCochee;
+        }
+
+        // ----- Les six tuiles « En un clic » -----
+        UIElement Tuiles()
+        {
+            var sp = new StackPanel();
+            sp.Margin = new Thickness(0, 0, 0, 18);
+            sp.Children.Add(U.Gras("En un clic", Coul.Sous, 15));
+            grilleTuiles = new UniformGrid();
+            grilleTuiles.Columns = 3;
+            grilleTuiles.Margin = new Thickness(0, 14, -14, 0);
+            grilleTuiles.Children.Add(Tuile("Jeu", "E7FC", "#B8F33A", "Optimiser pour le jeu", "Les réglages du profil Gamer. Les orange te sont demandés un par un.", OptimiserJeu));
+            grilleTuiles.Children.Add(Tuile("Nettoyer", "EA99", "#46C2FF", "Nettoyer le PC", "Fichiers temporaires et caches de Windows. Corbeille et Téléchargements intacts.", Nettoyer));
+            grilleTuiles.Children.Add(Tuile("MAJ", "E895", "#FFD43B", "Mettre à jour mes logiciels", "Tout ce que winget connaît, d'un coup.", MettreAJour));
+            grilleTuiles.Children.Add(Tuile("Reparer", "E90F", "#FF8FCF", "Réparer Windows", "Vérifie et répare les fichiers système (SFC et DISM).", Reparer));
+            grilleTuiles.Children.Add(Tuile("Point", "EA18", "#9DB0FF", "Créer un point de restauration", "Une sauvegarde de Windows, au cas où.", CreerPoint));
+            grilleTuiles.Children.Add(Tuile("Desinstaller", "E74D", null, "Désinstaller un logiciel", "Proprement, avec les restes.", delegate { FenetrePrincipale.Instance.Montrer("Désinstaller"); }));
+            // Fenêtre étroite : deux colonnes au lieu de trois.
+            grilleTuiles.SizeChanged += delegate { grilleTuiles.Columns = grilleTuiles.ActualWidth < 860 ? 2 : 3; };
+            sp.Children.Add(grilleTuiles);
+            return sp;
+        }
+
+        // couleur null = tuile blanche qui suit le thème (blanche sur noir, noire sur blanc).
+        Button Tuile(string cle, string glyphe, string couleur, string titre, string texte, Action clic)
+        {
+            var b = new Button();
+            var st = U.Style("Tuile");
+            if (st != null) b.Style = st;
+            bool theme = couleur == null;
+            b.Background = theme ? Coul.P(Coul.Texte) : Coul.Fixe(couleur);
+            b.BorderBrush = b.Background;
+            b.BorderThickness = new Thickness(0);
+            b.Foreground = theme ? Coul.P(Coul.Noir) : Coul.Fixe(Encre);
+            b.Padding = new Thickness(22);
+            b.MinHeight = 172;
+            b.Margin = new Thickness(0, 0, 14, 14);
+            var g = new Grid();
+            U.Lignes(g, "Auto", "*", "Auto");
+            var ic = new Border();
+            ic.Width = 42; ic.Height = 42;
+            ic.CornerRadius = new CornerRadius(8);
+            ic.HorizontalAlignment = HorizontalAlignment.Left;
+            ic.Background = theme ? Coul.PA(Coul.Noir, 0x14) : Coul.Fixe("#1F000000");
+            var gl = U.Glyphe(glyphe, 20, null);
+            gl.HorizontalAlignment = HorizontalAlignment.Center;
+            ic.Child = gl;
+            U.Rang(g, ic, 0);
+            var bas = new StackPanel();
+            bas.Margin = new Thickness(0, 16, 0, 0);
+            var tt = new TextBlock();
+            tt.Text = titre;
+            tt.FontFamily = U.Titres;
+            tt.FontSize = 21;
+            tt.FontWeight = FontWeights.Bold;
+            tt.TextWrapping = TextWrapping.Wrap;
+            bas.Children.Add(tt);
+            var tx = new TextBlock();
+            tx.Text = texte;
+            tx.FontSize = 14;
+            tx.Opacity = 0.78;
+            tx.TextWrapping = TextWrapping.Wrap;
+            tx.Margin = new Thickness(0, 4, 0, 0);
+            bas.Children.Add(tx);
+            var etat = new TextBlock();
+            etat.FontSize = 12.5;
+            etat.FontWeight = FontWeights.SemiBold;
+            etat.Margin = new Thickness(0, 8, 0, 0);
+            etat.TextWrapping = TextWrapping.Wrap;
+            etat.Visibility = Visibility.Collapsed;
+            bas.Children.Add(etat);
+            U.Rang(g, bas, 2);
+            b.Content = g;
+            etatTuiles[cle] = etat;
+            b.Click += delegate { U.Proteger(clic); };
+            return b;
+        }
+
+        void EtatTuile(string cle, string texte)
+        {
+            TextBlock t;
+            if (!etatTuiles.TryGetValue(cle, out t)) return;
+            t.Text = texte ?? "";
+            t.Visibility = string.IsNullOrEmpty(texte) ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        // Un script lancé par une tuile : aucune fenêtre, le texte va dans le journal du bas.
+        void LancerScript(string cle, string titre, string code)
+        {
+            if (tuilesOccupees.Contains(cle)) { Journal.Ecrire("« " + titre + " » est déjà en cours : suis-le dans le journal en bas.", "Attention"); return; }
+            if (Programme.Simulation) { U.FenetrePS(titre, code, false); return; }
+            tuilesOccupees.Add(cle);
+            tuileDuScript[titre] = cle;
+            EtatTuile(cle, "En cours… (suivi dans le journal en bas)");
+            Silencieux.Lancer(titre, code);
+        }
+
+        // Fin d'un script (lancé ici ou par le moteur) : la tuile qui l'a lancé l'affiche.
+        void ScriptFini(string titre, int code)
+        {
+            string cle;
+            if (!tuileDuScript.TryGetValue(titre, out cle)) return;
+            tuileDuScript.Remove(titre);
+            tuilesOccupees.Remove(cle);
+            string heure = DateTime.Now.ToString("HH:mm");
+            EtatTuile(cle, code == -2 ? "Arrêté à " + heure + "." : (code == 0 ? "Terminé à " + heure + "." : "Terminé à " + heure + " avec des avertissements (voir le journal)."));
+        }
+
+        void OptimiserJeu()
+        {
+            if (!Cat.Profils.Any(p => p.Nom == NomGamer)) { Journal.Ecrire("Le profil « " + NomGamer + " » est introuvable dans le catalogue.", "Erreur"); return; }
+            AppliquerProfil(NomGamer);
+        }
+
+        void Nettoyer()
+        {
+            if (!U.Oui("Nettoyer le PC ?\n\n• fichiers temporaires (les tiens et ceux de Windows) de plus de 2 heures ;\n• nettoyage de disque de Windows : caches, journaux, restes des mises à jour.\n\nLa Corbeille, ton dossier Téléchargements et l'ancienne installation de Windows ne sont pas touchés.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Quelques minutes.")) return;
+            LancerScript("Nettoyer", "Nettoyage du PC", CodeNettoyage);
+        }
+
+        const string CodeNettoyage =
+@"$lettre = $env:SystemDrive.TrimEnd(':')
+$avant = (Get-PSDrive -Name $lettre).Free
+Write-Host 'Fichiers temporaires…'
+$garder = Join-Path $env:TEMP 'Tweakium'
+$limite = (Get-Date).AddHours(-2)
+foreach ($d in @($env:TEMP, (Join-Path $env:SystemRoot 'Temp'))) {
+    Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -ne $garder -and $_.LastWriteTime -lt $limite } |
+        ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+}
+Write-Host 'Nettoyage de disque de Windows (plusieurs minutes parfois)…'
+$base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
+$exclus = @('Recycle Bin', 'Previous Installations', 'DownloadsFolder', 'Windows ESD installation files')
+Get-ChildItem $base | Where-Object { $exclus -notcontains $_.PSChildName } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name StateFlags0099 -Value 2 -PropertyType DWord -Force | Out-Null }
+Start-Process ""$env:SystemRoot\System32\cleanmgr.exe"" -ArgumentList '/sagerun:99' -WindowStyle Hidden -Wait
+Get-ChildItem $base | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name StateFlags0099 -ErrorAction SilentlyContinue }
+$gagne = [math]::Max(0, (Get-PSDrive -Name $lettre).Free - $avant)
+Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:SystemDrive) -ForegroundColor Green
+";
+
+        void MettreAJour()
+        {
+            string w = PageLogiciels.TrouverWinget();
+            if (w == null) { Journal.Ecrire("winget est introuvable. Page Outils : « Installer ou réparer winget », puis réessaie.", "Attention"); return; }
+            if (!U.Oui("Mettre à jour tous les logiciels que winget connaît (même ceux installés sans Tweakium) ?\n\nLes installations se font en silence : rien ne s'ouvre, l'avancement s'affiche dans le journal en bas.")) return;
+            LancerScript("MAJ", "Mises à jour (winget)", "& " + U.PSChaine(w) + " upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity");
+        }
+
+        void Reparer()
+        {
+            if (tuilesOccupees.Contains("Reparer")) { Journal.Ecrire("La réparation de Windows est déjà en cours : suis-la dans le journal en bas.", "Attention"); return; }
+            if (!Cat.Actions.Any(a => a.Nom == ActionReparer)) { Journal.Ecrire("Action « " + ActionReparer + " » introuvable.", "Erreur"); return; }
+            if (!U.Oui("Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), SFC puis DISM vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.")) return;
+            if (!Programme.Simulation)
+            {
+                tuilesOccupees.Add("Reparer");
+                tuileDuScript[ActionReparer] = "Reparer";
+                EtatTuile("Reparer", "En cours… (10 à 30 min, suivi dans le journal)");
+            }
+            Moteur.Appeler("Start-MoteurAction", Moteur.P("Nom", ActionReparer));
+        }
+
+        void CreerPoint()
+        {
+            if (tuilesOccupees.Contains("Point")) return;
+            tuilesOccupees.Add("Point");
+            EtatTuile("Point", "Création… (jusqu'à une minute)");
+            Moteur.Appeler("New-PointRestauration", null, delegate (List<object> r)
+            {
+                tuilesOccupees.Remove("Point");
+                bool ok = r.Count == 0 || !(r[r.Count - 1] is bool) || (bool)r[r.Count - 1];
+                EtatTuile("Point", Programme.Simulation ? "Simulation : rien n'a été créé." : (ok ? "Créé à " + DateTime.Now.ToString("HH:mm") + "." : "Pas créé : voir le journal."));
+            }, false);
+        }
+
+        // ----- Bas : l'état du PC et les profils, côte à côte -----
+        UIElement EtatEtProfils()
+        {
+            var g = U.Grille("*", "14", "*");
+            U.Cellule(g, CarteEtat(), 0);
+            U.Cellule(g, CarteProfils(), 2);
+            return g;
+        }
+
+        UIElement CarteEtat()
+        {
+            var c = U.Carte(new Thickness(0), new Thickness(24, 20, 24, 20));
+            var sp = new StackPanel();
+            var ligne = U.Pile(Orientation.Horizontal);
+            grandNombre = new TextBlock();
+            grandNombre.FontFamily = U.Titres;
+            grandNombre.FontWeight = FontWeights.Light;
+            grandNombre.FontSize = 52;
+            grandNombre.Foreground = Coul.P(Coul.Texte);
+            grandNombre.VerticalAlignment = VerticalAlignment.Bottom;
+            texteNombre = U.Gras("réglages appliqués", Coul.Texte, 17);
+            texteNombre.VerticalAlignment = VerticalAlignment.Bottom;
+            texteNombre.Margin = new Thickness(12, 0, 0, 10);
+            ligne.Children.Add(grandNombre);
+            ligne.Children.Add(texteNombre);
+            sp.Children.Add(ligne);
+            sousNombre = U.Texte("", Coul.Sous, 14, new Thickness(0, 6, 0, 0));
+            sousNombre.LineHeight = 21;
+            sp.Children.Add(sousNombre);
+            var boutons = new WrapPanel();
+            boutons.Margin = new Thickness(0, 14, 0, 0);
+            voirFaits = U.Bouton("Voir ce qui a changé", delegate
+            {
+                bool voir = listeFaits.Visibility != Visibility.Visible;
+                listeFaits.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
+                voirFaits.Content = voir ? "Masquer la liste" : "Voir ce qui a changé";
+            }, null, null);
+            voirFaits.Margin = new Thickness(0, 0, 10, 0);
+            toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, null, null);
+            toutAnnuler.Foreground = Coul.P(Coul.Rouge);
+            toutAnnuler.BorderBrush = Coul.PA(Coul.Rouge, 0x55);
+            toutAnnuler.ToolTip = "Remet exactement les valeurs d'avant pour tout ce que l'outil a fait (confirmation demandée).";
+            boutons.Children.Add(voirFaits);
+            boutons.Children.Add(toutAnnuler);
+            sp.Children.Add(boutons);
+            listeFaits = new StackPanel();
+            listeFaits.Margin = new Thickness(0, 14, 0, 0);
+            listeFaits.Visibility = Visibility.Collapsed;
+            sp.Children.Add(listeFaits);
+            var liens = new WrapPanel();
+            liens.Margin = new Thickness(-10, 12, 0, -6);
+            liens.Children.Add(U.Bouton("Windows d'origine", Profils.Origine, "BoutonLien", "E7A7"));
+            liens.Children.Add(U.Bouton("Enregistrer mon profil", Profils.Exporter, "BoutonLien", "E74E"));
+            liens.Children.Add(U.Bouton("Charger un profil", delegate { Profils.Importer(null); }, "BoutonLien", "E8E5"));
+            sp.Children.Add(liens);
+            c.Child = sp;
+            return c;
+        }
+
+        UIElement CarteProfils()
+        {
+            var c = U.Carte(new Thickness(0), new Thickness(24, 20, 24, 14));
+            var sp = new StackPanel();
+            sp.Children.Add(U.Titre("Profils", 17));
+            sp.Children.Add(U.Texte("Un clic coche ce qui va avec ton usage, puis te demande avant d'appliquer. Rien de risqué n'est coché d'avance.", Coul.Discret, 13, new Thickness(0, 4, 0, 10)));
+            lignesProfils = new StackPanel();
+            sp.Children.Add(lignesProfils);
+            c.Child = sp;
+            return c;
+        }
+
+        void MajProfils()
+        {
+            if (lignesProfils == null) return;
+            lignesProfils.Children.Clear();
+            foreach (var pr in Cat.Profils)
+            {
+                string nom = pr.Nom;
+                bool actif = nom == Profils.Choisi;
+                var b = new Border();
+                b.BorderBrush = Coul.P(Coul.Bord);
+                b.BorderThickness = new Thickness(0, 1, 0, 0);
+                b.Padding = new Thickness(0, 10, 0, 10);
+                var g = U.Grille("*", "Auto");
+                var t = new TextBlock();
+                t.TextWrapping = TextWrapping.Wrap;
+                t.VerticalAlignment = VerticalAlignment.Center;
+                t.FontSize = 14;
+                var rn = new System.Windows.Documents.Run(nom);
+                rn.FontWeight = FontWeights.SemiBold;
+                rn.Foreground = Coul.P(Coul.Texte);
+                t.Inlines.Add(rn);
+                if (actif)
+                {
+                    var rc = new System.Windows.Documents.Run("  ✓ choisi");
+                    rc.Foreground = Coul.P(Coul.Vert);
+                    rc.FontWeight = FontWeights.SemiBold;
+                    rc.FontSize = 12.5;
+                    t.Inlines.Add(rc);
+                }
+                var rd = new System.Windows.Documents.Run(" · " + pr.Description);
+                rd.Foreground = Coul.P(Coul.Sous);
+                rd.FontSize = 13;
+                t.Inlines.Add(rd);
+                var bt = U.Bouton("Appliquer", delegate { AppliquerProfil(nom); }, "BoutonAccent", null);
+                bt.Padding = new Thickness(14, 6, 14, 6);
+                bt.Margin = new Thickness(14, 0, 0, 0);
+                bt.VerticalAlignment = VerticalAlignment.Center;
+                bt.ToolTip = "Quelques questions, puis la liste à confirmer. Les orange et rouges te sont demandés un par un.";
+                U.Cellule(g, t, 0); U.Cellule(g, bt, 1);
+                b.Child = g;
+                lignesProfils.Children.Add(b);
+            }
+        }
+
+        // Les questions du profil d'abord ; s'il est bien choisi, la confirmation d'« Appliquer » suit tout de suite
+        // (répondre Non laisse tout coché : le bandeau du haut et le panneau du profil permettent d'ajuster).
+        static void AppliquerProfil(string nom)
+        {
+            bool choisi = false;
+            Action note = delegate { choisi = true; };
+            Profils.ChoixChange += note;
+            try { Profils.Selectionner(nom); }
+            finally { Profils.ChoixChange -= note; }
+            if (!choisi || Profils.Choisi != nom) return;
+            Operations.Appliquer("*");
+            if (Selection.Cochees("*").Count == 0 && Selection.ScriptsCoches("*").Count == 0) PanneauProfil.Cacher();
+        }
+
+        // ----- Recherche dans tous les réglages -----
         void Chercher()
         {
             string q = TexteRecherche;
@@ -490,351 +821,6 @@ namespace Tweakium
                 p.Recherche.Focus();
                 p.Recherche.CaretIndex = p.Recherche.Text.Length;
             }
-        }
-
-        // ----- Grand chiffre : réglages appliqués, et barres par thème -----
-        UIElement Heros()
-        {
-            var g = U.Grille("*", "56", "*");
-            g.Margin = new Thickness(0, 0, 0, 40);
-            var gauche = new StackPanel();
-            gauche.VerticalAlignment = VerticalAlignment.Center;
-            grandNombre = new TextBlock();
-            grandNombre.FontFamily = U.Titres;
-            grandNombre.FontWeight = FontWeights.Light;
-            grandNombre.FontSize = 84;
-            grandNombre.Foreground = Coul.P(Coul.Texte);
-            grandNombre.Margin = new Thickness(-4, -12, 0, 0);
-            texteNombre = U.Titre("réglages appliqués", 30);
-            sousNombre = U.Texte("", Coul.Sous, 15.5, new Thickness(0, 14, 0, 0));
-            sousNombre.LineHeight = 23;
-            sousNombre.MaxWidth = 470;
-            sousNombre.HorizontalAlignment = HorizontalAlignment.Left;
-            gauche.Children.Add(grandNombre);
-            gauche.Children.Add(texteNombre);
-            gauche.Children.Add(sousNombre);
-            U.Cellule(g, gauche, 0);
-            barres = new StackPanel();
-            barres.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(g, barres, 2);
-            return g;
-        }
-
-        void MajBarres()
-        {
-            barres.Children.Clear();
-            var lignes = new List<LigneBarre>();
-            int rang = 0;
-            foreach (var th in Cat.Themes)
-            {
-                var l = Cat.DePage(th.Nom).Where(t => !t.Masque).ToList();
-                if (l.Count == 0) continue;
-                lignes.Add(new LigneBarre { Nom = th.Nom, Glyphe = th.Glyphe, Faits = l.Count(t => Etat.Contient(t.Id)), Total = l.Count, Rang = rang++ });
-            }
-            if (Cat.Services.Count > 0)
-                lignes.Add(new LigneBarre { Nom = "Services", Glyphe = "E770", Faits = Cat.Services.Count(t => Etat.Contient(t.Id)), Total = Cat.Services.Count, Rang = rang++ });
-            foreach (var b in lignes.OrderByDescending(x => x.Faits).ThenBy(x => x.Rang).Take(6))
-            {
-                var g = U.Grille("26", "150", "*", "64");
-                g.Margin = new Thickness(0, 0, 0, 14);
-                g.Background = Brushes.Transparent;
-                g.Cursor = System.Windows.Input.Cursors.Hand;
-                g.ToolTip = "Ouvrir « " + b.Nom + " »";
-                var nom = U.Texte(b.Nom, Coul.Menu, 13.5);
-                nom.TextWrapping = TextWrapping.NoWrap;
-                nom.TextTrimming = TextTrimming.CharacterEllipsis;
-                nom.VerticalAlignment = VerticalAlignment.Center;
-                var piste = new Grid();
-                piste.Height = 4;
-                piste.VerticalAlignment = VerticalAlignment.Center;
-                piste.Margin = new Thickness(14, 0, 14, 0);
-                var fond = new Border();
-                fond.Background = Coul.P(Coul.Bord);
-                fond.CornerRadius = new CornerRadius(2);
-                piste.Children.Add(fond);
-                if (b.Faits > 0)
-                {
-                    var plein = new Grid();
-                    var c1 = new ColumnDefinition(); c1.Width = new GridLength(b.Faits, GridUnitType.Star);
-                    var c2 = new ColumnDefinition(); c2.Width = new GridLength(Math.Max(0, b.Total - b.Faits), GridUnitType.Star);
-                    plein.ColumnDefinitions.Add(c1); plein.ColumnDefinitions.Add(c2);
-                    var r = new Border();
-                    r.Background = Coul.P(Coul.Texte);
-                    r.CornerRadius = new CornerRadius(2);
-                    U.Cellule(plein, r, 0);
-                    piste.Children.Add(plein);
-                }
-                var nb = U.Texte(b.Faits + " / " + b.Total, b.Faits > 0 ? Coul.Texte : Coul.Discret, 12.5);
-                nb.TextWrapping = TextWrapping.NoWrap;
-                nb.TextAlignment = TextAlignment.Right;
-                nb.VerticalAlignment = VerticalAlignment.Center;
-                if (!string.IsNullOrEmpty(b.Glyphe))
-                {
-                    var ic = U.Glyphe(b.Glyphe, 13, b.Faits > 0 ? Coul.Texte : Coul.Discret);
-                    U.Cellule(g, ic, 0);
-                }
-                U.Cellule(g, nom, 1); U.Cellule(g, piste, 2); U.Cellule(g, nb, 3);
-                string cle = b.Nom;
-                g.MouseLeftButtonUp += delegate { U.Proteger(delegate { FenetrePrincipale.Instance.Montrer(cle); }); };
-                barres.Children.Add(g);
-            }
-        }
-
-        // ----- Les 3 étapes -----
-        Border CarteEtape(string n, string glyphe, string titre, string texte, bool blanche, out StackPanel corps, out TextBlock desc)
-        {
-            var c = new Border();
-            c.CornerRadius = new CornerRadius(12);
-            c.Padding = new Thickness(22);
-            c.Background = Coul.P(blanche ? Coul.Texte : Coul.Carte);
-            var sp = new StackPanel();
-            var ligne = U.Pile(Orientation.Horizontal);
-            var ic = U.Icone(glyphe, blanche ? Coul.Noir : Coul.Texte, 30, 8, 14);
-            ic.Margin = new Thickness(0, 0, 10, 0);
-            var en = U.Texte("Étape " + n, blanche ? "#525252" : Coul.Discret, 13);
-            en.VerticalAlignment = VerticalAlignment.Center;
-            ligne.Children.Add(ic);
-            ligne.Children.Add(en);
-            sp.Children.Add(ligne);
-            var t = U.Titre(titre, 19);
-            t.Margin = new Thickness(0, 14, 0, 0);
-            if (blanche) t.Foreground = Coul.P(Coul.Noir);
-            sp.Children.Add(t);
-            desc = U.Texte(texte, blanche ? "#404040" : Coul.Sous, 13.5, new Thickness(0, 8, 0, 0));
-            desc.LineHeight = 20;
-            sp.Children.Add(desc);
-            c.Child = sp;
-            corps = sp;
-            return c;
-        }
-
-        UIElement Etapes3()
-        {
-            var g = U.Grille("*", "12", "*", "12", "*");
-            g.Margin = new Thickness(0, 0, 0, 14);
-            StackPanel c1, c2, c3;
-            TextBlock d1, d3;
-            var e1 = CarteEtape("1", "E77B", "Choisis un profil", "Il coche ce qui va avec ton usage, dans toutes les pages. Tu peux ensuite ajuster à la main.", false, out c1, out d1);
-            etape1Choix = U.Texte("", Coul.Texte, 13.5, new Thickness(0, 12, 0, 0));
-            c1.Children.Add(etape1Choix);
-
-            var e2 = CarteEtape("2", "E762", "Vérifie ce qui est coché", "", false, out c2, out etape2Texte);
-            var wp = new WrapPanel();
-            wp.Margin = new Thickness(0, 12, 0, 0);
-            string[] couleurs = { Coul.Vert, Coul.Orange, Coul.Rouge };
-            for (int i = 0; i < 3; i++)
-            {
-                var sp = U.Pile(Orientation.Horizontal);
-                sp.Margin = new Thickness(0, 0, 16, 4);
-                var e = new System.Windows.Shapes.Ellipse();
-                e.Width = 7; e.Height = 7;
-                e.Fill = Coul.P(couleurs[i]);
-                e.Margin = new Thickness(0, 0, 7, 0);
-                e.VerticalAlignment = VerticalAlignment.Center;
-                points[i] = U.Texte("", Coul.Menu, 13);
-                points[i].VerticalAlignment = VerticalAlignment.Center;
-                sp.Children.Add(e);
-                sp.Children.Add(points[i]);
-                wp.Children.Add(sp);
-            }
-            c2.Children.Add(wp);
-            etape2Scripts = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
-            c2.Children.Add(etape2Scripts);
-            var liens = U.Pile(Orientation.Horizontal);
-            liens.Margin = new Thickness(-10, 8, 0, 0);
-            voirResume = U.Bouton("Voir le résumé", PanneauProfil.Montrer, "BoutonLien", null);
-            toutDecocher = U.Bouton("Tout décocher", Profils.ToutDecocher, "BoutonLien", null);
-            liens.Children.Add(voirResume);
-            liens.Children.Add(toutDecocher);
-            c2.Children.Add(liens);
-
-            var e3 = CarteEtape("3", "E8FB", "Applique", "Un point de restauration Windows est créé juste avant. Les orange et rouges te sont demandés un par un.", true, out c3, out d3);
-            appliquer = U.Bouton("Appliquer", delegate { Operations.Appliquer("*"); }, "BoutonNoir", null);
-            appliquer.HorizontalAlignment = HorizontalAlignment.Left;
-            appliquer.Margin = new Thickness(0, 16, 0, 0);
-            c3.Children.Add(appliquer);
-
-            U.Cellule(g, e1, 0); U.Cellule(g, e2, 2); U.Cellule(g, e3, 4);
-            return g;
-        }
-
-        // Ce que veulent dire les trois couleurs, en une ligne.
-        UIElement Legende()
-        {
-            var wp = new WrapPanel();
-            wp.Margin = new Thickness(4, 0, 0, 44);
-            foreach (var l in new[] {
-                new[] { "Sûr", Coul.Vert, "sans risque pour ton usage" },
-                new[] { "Attention", Coul.Orange, "coupe quelque chose que tu pourrais utiliser" },
-                new[] { "Risqué", Coul.Rouge, "peut casser une fonction importante" } })
-            {
-                var sp = U.Pile(Orientation.Horizontal);
-                sp.Margin = new Thickness(0, 0, 24, 4);
-                var e = new System.Windows.Shapes.Ellipse();
-                e.Width = 7; e.Height = 7;
-                e.Fill = Coul.P(l[1]);
-                e.Margin = new Thickness(0, 0, 8, 0);
-                e.VerticalAlignment = VerticalAlignment.Center;
-                var t = new TextBlock();
-                t.FontSize = 12.5;
-                t.Foreground = Coul.P(Coul.Discret);
-                t.VerticalAlignment = VerticalAlignment.Center;
-                var gras = new System.Windows.Documents.Run(l[0]);
-                gras.Foreground = Coul.P(Coul.Menu);
-                gras.FontWeight = FontWeights.SemiBold;
-                t.Inlines.Add(gras);
-                t.Inlines.Add(new System.Windows.Documents.Run(" : " + l[2]));
-                sp.Children.Add(e);
-                sp.Children.Add(t);
-                wp.Children.Add(sp);
-            }
-            return wp;
-        }
-
-        // ----- Profils : grandes tuiles, celle choisie en blanc -----
-        UIElement BlocProfils()
-        {
-            var sp = new StackPanel();
-            sp.Margin = new Thickness(0, 0, 0, 44);
-            var h = U.Grille("Auto", "*");
-            h.Margin = new Thickness(0, 0, 0, 16);
-            U.Cellule(h, U.Titre("Profils", 24), 0);
-            var info = U.Texte("Un clic coche tout ce qui va avec. Rien de risqué n'est coché d'avance.", Coul.Discret, 13.5, new Thickness(16, 0, 0, 3));
-            info.HorizontalAlignment = HorizontalAlignment.Right;
-            info.VerticalAlignment = VerticalAlignment.Bottom;
-            info.TextAlignment = TextAlignment.Right;
-            U.Cellule(h, info, 1);
-            sp.Children.Add(h);
-            var grille = new UniformGrid();
-            grille.Rows = 1;
-            grille.Columns = Math.Max(1, Cat.Profils.Count);
-            int i = 0;
-            foreach (var pr in Cat.Profils)
-            {
-                string nom = pr.Nom;
-                var b = new Button();
-                var st = U.Style("Tuile");
-                if (st != null) b.Style = st;
-                b.MinHeight = 150;
-                b.Margin = new Thickness(0, 0, i < Cat.Profils.Count - 1 ? 12 : 0, 0);
-                var c = new StackPanel();
-                var haut = U.Grille("*", "Auto");
-                var ligneIcone = U.Grille("Auto", "*");
-                ligneIcone.Margin = new Thickness(0, 0, 0, 14);
-                var ic = new Border();
-                ic.Width = 36; ic.Height = 36;
-                ic.CornerRadius = new CornerRadius(10);
-                var glp = U.Glyphe(string.IsNullOrEmpty(pr.Glyphe) ? "E734" : pr.Glyphe, 16, null);
-                glp.HorizontalAlignment = HorizontalAlignment.Center;
-                ic.Child = glp;
-                ic.HorizontalAlignment = HorizontalAlignment.Left;
-                U.Cellule(ligneIcone, ic, 0);
-                c.Children.Add(ligneIcone);
-                var tn = new TextBlock();
-                tn.Text = pr.Nom;
-                tn.FontFamily = U.Titres;
-                tn.FontWeight = FontWeights.SemiBold;
-                tn.FontSize = 18;
-                tn.TextWrapping = TextWrapping.Wrap;
-                var coche = U.Glyphe("E73E", 14, null);
-                coche.Margin = new Thickness(8, 4, 0, 0);
-                coche.VerticalAlignment = VerticalAlignment.Top;
-                coche.Visibility = Visibility.Collapsed;
-                U.Cellule(haut, tn, 0); U.Cellule(haut, coche, 1);
-                c.Children.Add(haut);
-                var d = U.Texte(pr.Description, Coul.Sous, 13, new Thickness(0, 8, 0, 0));
-                d.LineHeight = 19;
-                c.Children.Add(d);
-                b.Content = c;
-                b.ToolTip = "Cocher le profil « " + pr.Nom + " » : quelques questions d'abord, rien n'est appliqué tout de suite.";
-                b.Click += delegate { U.Proteger(delegate { Profils.Selectionner(nom); }); };
-                tuiles[nom] = b; descTuiles[nom] = d; cocheTuiles[nom] = coche; iconeTuiles[nom] = ic;
-                grille.Children.Add(b);
-                i++;
-            }
-            sp.Children.Add(grille);
-            return sp;
-        }
-
-        void MajTuiles()
-        {
-            foreach (var kv in tuiles)
-            {
-                bool actif = kv.Key == Profils.Choisi;
-                var b = kv.Value;
-                b.Background = Coul.P(actif ? Coul.Texte : Coul.Carte);
-                b.BorderBrush = Coul.P(actif ? Coul.Texte : Coul.Bord);
-                b.Foreground = Coul.P(actif ? Coul.Noir : Coul.Texte);
-                descTuiles[kv.Key].Foreground = Coul.P(actif ? "#404040" : Coul.Sous);
-                Border ic;
-                if (iconeTuiles.TryGetValue(kv.Key, out ic)) ic.Background = actif ? Coul.PA(Coul.Noir, 0x14) : Coul.PA(Coul.Texte, 0x14);
-                cocheTuiles[kv.Key].Visibility = actif ? Visibility.Visible : Visibility.Collapsed;
-            }
-            if (etape1Choix != null)
-            {
-                bool choisi = Profils.Choisi != null;
-                etape1Choix.Text = choisi ? "Choisi : " + Profils.Choisi : "Aucun pour l'instant : choisis-en un plus bas.";
-                etape1Choix.Foreground = Coul.P(choisi ? Coul.Texte : Coul.Discret);
-                etape1Choix.FontWeight = choisi ? FontWeights.SemiBold : FontWeights.Normal;
-            }
-        }
-
-        // ----- Bas : ce qui a été changé (avec Annuler) et le filet de sécurité -----
-        UIElement Bas()
-        {
-            var g = U.Grille("*", "40", "*");
-            var gauche = new StackPanel();
-            var h = U.Grille("*", "Auto");
-            h.Margin = new Thickness(0, 0, 0, 10);
-            var tt = U.Titre("Ce que Tweakium a changé", 18);
-            tt.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(h, tt, 0);
-            toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, "BoutonLien", null);
-            toutAnnuler.Foreground = Coul.P("#FF8A8A");
-            toutAnnuler.ToolTip = "Remet exactement les valeurs d'avant pour tout ce que l'outil a fait (confirmation demandée).";
-            U.Cellule(h, toutAnnuler, 1);
-            gauche.Children.Add(h);
-            listeFaits = new StackPanel();
-            gauche.Children.Add(listeFaits);
-            U.Cellule(g, gauche, 0);
-
-            var droite = new StackPanel();
-            var t2 = U.Titre("Filet de sécurité", 18);
-            t2.Margin = new Thickness(0, 4, 0, 14);
-            droite.Children.Add(t2);
-            var ug = new UniformGrid();
-            ug.Columns = 2;
-            ug.Children.Add(TuileSecurite("EA18", "Point de restauration", "En créer un maintenant", Operations.PointRestauration, 0));
-            ug.Children.Add(TuileSecurite("E7A7", "Windows d'origine", "Tout remettre comme avant", Profils.Origine, 1));
-            ug.Children.Add(TuileSecurite("E74E", "Enregistrer mon profil", "Pour le réappliquer après un formatage", Profils.Exporter, 0));
-            ug.Children.Add(TuileSecurite("E8E5", "Charger un profil", "Depuis un fichier enregistré", delegate { Profils.Importer(null); }, 1));
-            droite.Children.Add(ug);
-            droite.Children.Add(U.Texte("Un point de restauration est aussi créé tout seul avant chaque série. Le journal (en bas à gauche) montre tout ce que fait l'outil.", Coul.Discret, 12, new Thickness(2, 4, 0, 0)));
-            U.Cellule(g, droite, 2);
-            return g;
-        }
-
-        static Button TuileSecurite(string glyphe, string titre, string texte, Action clic, int colonne)
-        {
-            var b = new Button();
-            var st = U.Style("Tuile");
-            if (st != null) b.Style = st;
-            b.BorderThickness = new Thickness(0);
-            b.Padding = new Thickness(16, 14, 16, 14);
-            b.Margin = new Thickness(0, 0, colonne == 0 ? 10 : 0, 10);
-            b.MinHeight = 68;
-            var g = U.Grille("Auto", "*");
-            var ic = U.Icone(glyphe, Coul.Texte, 32, 8, 14);
-            ic.Margin = new Thickness(0, 0, 12, 0);
-            ic.VerticalAlignment = VerticalAlignment.Center;
-            var sp = new StackPanel();
-            sp.VerticalAlignment = VerticalAlignment.Center;
-            sp.Children.Add(U.Gras(titre, Coul.Texte, 13.5));
-            sp.Children.Add(U.Texte(texte, Coul.Discret, 12.5, new Thickness(0, 3, 0, 0)));
-            U.Cellule(g, ic, 0); U.Cellule(g, sp, 1);
-            b.Content = g;
-            b.Click += delegate { U.Proteger(clic); };
-            return b;
         }
 
         UIElement LigneFait(Reglage t, bool derniere)
@@ -917,57 +903,36 @@ namespace Tweakium
             grandNombre.Text = n.ToString();
             texteNombre.Text = n == 1 ? "réglage appliqué" : "réglages appliqués";
             sousNombre.Text = n == 0
-                ? "Rien n'est encore changé sur ce PC. Suis les trois étapes ci-dessous pour commencer."
-                : "Tout ce que Tweakium a changé est noté. « Annuler » remet exactement l'état d'avant.";
-            MajBarres();
+                ? "Rien n'est encore changé sur ce PC. Une tuile ou un profil pour commencer : tout ce que Tweakium change est noté ici."
+                : "Tout est noté : « Annuler » remet exactement l'état d'avant.";
             listeFaits.Children.Clear();
             var faits = Cat.Reglages.Where(t => Etat.Contient(t.Id)).ToList();
-            if (faits.Count == 0)
-                listeFaits.Children.Add(U.Texte("Rien pour l'instant. Ce que Tweakium change apparaîtra ici, avec un bouton pour l'annuler.", Coul.Discret, 13, new Thickness(0, 6, 0, 0)));
-            else
-            {
-                var montres = faits.Take(6).ToList();
-                for (int i = 0; i < montres.Count; i++) listeFaits.Children.Add(LigneFait(montres[i], i == montres.Count - 1));
-                if (faits.Count > montres.Count)
-                    listeFaits.Children.Add(U.Texte("… et " + (faits.Count - montres.Count) + " autre(s), marqués « Fait par l'outil » dans leurs pages.", Coul.Discret, 12.5, new Thickness(0, 10, 0, 0)));
-            }
-            toutAnnuler.IsEnabled = n > 0;
+            var montres = faits.Take(8).ToList();
+            for (int i = 0; i < montres.Count; i++) listeFaits.Children.Add(LigneFait(montres[i], i == montres.Count - 1));
+            if (faits.Count > montres.Count)
+                listeFaits.Children.Add(U.Texte("… et " + (faits.Count - montres.Count) + " autre(s), marqués « Fait par l'outil » dans leurs pages.", Coul.Discret, 12.5, new Thickness(0, 10, 0, 0)));
+            voirFaits.Visibility = faits.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (faits.Count == 0) { listeFaits.Visibility = Visibility.Collapsed; voirFaits.Content = "Voir ce qui a changé"; }
+            toutAnnuler.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             MajCompteur();
         }
 
-        // Ce qui est coché (change à chaque case).
+        // Ce qui est coché (change à chaque case) : le bandeau du haut n'apparaît que s'il y a quelque chose à appliquer.
         public override void MajCompteur()
         {
-            if (appliquer == null) return;
+            if (barreCochee == null) return;
             var liste = Selection.Cochees("*");
             var scripts = Selection.ScriptsCoches("*");
-            int s = liste.Count(t => t.Niveau == "S"), a = liste.Count(t => t.Niveau == "A"), c = liste.Count(t => t.Niveau == "C");
             int aFaire = liste.Count(t => !Etat.Contient(t.Id) || t.Irreversible);
-            etape2Texte.Text = liste.Count == 0 && scripts.Count == 0
-                ? "Rien de coché pour l'instant. Choisis un profil, ou coche à la main dans les pages."
-                : liste.Count + " coché(s) dans toutes les pages.";
-            points[0].Text = s + (s > 1 ? " sûrs" : " sûr");
-            points[1].Text = a + " attention";
-            points[2].Text = c + (c > 1 ? " risqués" : " risqué");
-            etape2Scripts.Text = scripts.Count > 0 ? "+ " + scripts.Count + " script(s) Ultimate" : "";
-            etape2Scripts.Visibility = scripts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            toutDecocher.IsEnabled = liste.Count > 0 || scripts.Count > 0;
-            voirResume.IsEnabled = liste.Count > 0 || scripts.Count > 0;
             int total = aFaire + scripts.Count;
-            if (total == 0)
-            {
-                appliquer.Content = liste.Count > 0 ? "Déjà tout appliqué" : "Rien à appliquer";
-                appliquer.IsEnabled = false;
-            }
-            else
-            {
-                string texte = "Appliquer ";
-                if (aFaire > 0) texte += aFaire + (aFaire > 1 ? " réglages" : " réglage");
-                if (aFaire > 0 && scripts.Count > 0) texte += " + ";
-                if (scripts.Count > 0) texte += scripts.Count + (scripts.Count > 1 ? " scripts" : " script");
-                appliquer.Content = texte;
-                appliquer.IsEnabled = true;
-            }
+            if (total == 0) { barreCochee.Visibility = Visibility.Collapsed; return; }
+            int a = liste.Count(t => t.Niveau == "A"), c = liste.Count(t => t.Niveau == "C");
+            string texte = aFaire + (aFaire > 1 ? " réglages cochés" : " réglage coché") + " à appliquer";
+            if (scripts.Count > 0) texte += " + " + scripts.Count + (scripts.Count > 1 ? " scripts" : " script") + " Ultimate";
+            if (Profils.Choisi != null) texte += " (profil " + Profils.Choisi + ")";
+            texteCoche.Text = texte + ".";
+            if (a + c > 0) texteCoche.Text += "  " + (a + c) + " orange ou rouge : je te demanderai pour chacun.";
+            barreCochee.Visibility = Visibility.Visible;
         }
     }
 }

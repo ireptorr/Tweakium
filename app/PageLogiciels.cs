@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : page Logiciels (une colonne par catégorie, comme WinUtil) et icônes officielles des sites.
+﻿// Tweakium : page Logiciels (une colonne par catégorie, comme WinUtil) et icônes officielles des sites.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -340,8 +340,8 @@ namespace Tweakium
             }, null, "E9CE"));
             AjouterBouton(U.Bouton("Tout mettre à jour", delegate
             {
-                if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nUne fenêtre PowerShell s'ouvre et montre l'avancement.", MessageBoxImage.Question)) return;
-                U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --accept-source-agreements --accept-package-agreements", false);
+                if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
+                U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
             }, null, "E895"));
             AjouterBouton(U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D"));
             AjouterBouton(U.Bouton("Installer", delegate { Lancer("install"); }, "BoutonAccent", "E896"));

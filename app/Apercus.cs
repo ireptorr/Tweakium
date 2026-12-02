@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : aperçus « sans / avec » (mini-maquettes dessinées d'après catalogue\Apercus.ps1, pas des captures).
+﻿// Tweakium : aperçus « sans / avec » (mini-maquettes dessinées d'après catalogue\Apercus.ps1, pas des captures).
 using System;
 using System.Collections;
 using System.Collections.Generic;

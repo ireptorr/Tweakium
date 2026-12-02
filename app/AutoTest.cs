@@ -1,0 +1,128 @@
+﻿// Tweakium : auto-test (lancer avec -Simulation -Test "fichier.txt"). Ne modifie rien sur le PC.
+// Vérifie l'exécution sans fenêtre (couleurs, questions, erreurs, programmes externes, passage par le moteur),
+// les liens des ISO sur massgrave.dev et le lien Microsoft (Fido, sans télécharger), écrit le résultat puis ferme Tweakium.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+
+namespace Tweakium
+{
+    public static class AutoTest
+    {
+        public static string Fichier;   // non nul = mode test
+        static readonly List<string> rapport = new List<string>();
+        static int echecs;
+
+        static void L(string s) { lock (rapport) rapport.Add(DateTime.Now.ToString("HH:mm:ss") + "  " + s); }
+        static void Verifier(bool ok, string quoi) { if (!ok) Interlocked.Increment(ref echecs); L((ok ? "OK      " : "ÉCHEC   ") + quoi); }
+
+        const string CodeTest =
+@"Write-Host 'vert' -ForegroundColor Green
+Write-Host 'jaune' -ForegroundColor Yellow
+Write-Host 'accents : éèàçù « » ✓'
+cmd /c echo sortie-de-cmd
+Write-Error 'erreur-de-test'
+$r = Read-Host 'Choisis 1 ou 2'
+Write-Host ('reponse=' + $r)
+cmd /c pause
+Pause
+Clear-Host
+Write-Output 'objet-de-sortie'
+exit 3
+";
+
+        public static void Lancer(FenetrePrincipale f)
+        {
+            if (string.IsNullOrEmpty(Fichier)) return;
+            L("Tweakium " + Programme.Version + (Programme.Simulation ? " (simulation)" : "") + ", test démarré");
+            L("Dossier Téléchargements : " + Telechargements.DossierTelechargements);
+            var sortie = new List<string>();
+            var questions = new List<string>();
+            Silencieux.RepondreAuto = delegate (string titre, string question, List<string> contexte)
+            {
+                lock (questions) questions.Add(question + " | contexte : " + string.Join(" / ", contexte.ToArray()));
+                return "2";
+            };
+            int fini = 0;
+            // 1. Script sans fenêtre, lancé directement.
+            Silencieux.Lancer("Auto-test", CodeTest, null, delegate (string l) { lock (sortie) sortie.Add(l); }, delegate (int code)
+            {
+                List<string> s;
+                lock (sortie) s = new List<string>(sortie);
+                L("Sortie du script (" + s.Count + " ligne(s)) : " + string.Join(" ‖ ", s.ToArray()));
+                Verifier(code == 3, "code de sortie 3 (reçu " + code + ")");
+                Verifier(s.Contains("vert") && s.Contains("jaune"), "Write-Host passe par le journal");
+                Verifier(s.Any(x => x.Contains("éèàçù")), "accents conservés");
+                Verifier(s.Any(x => x.Contains("sortie-de-cmd")), "sortie d'un programme externe (cmd)");
+                Verifier(s.Any(x => x.Contains("erreur-de-test")), "Write-Error passe par le journal");
+                Verifier(s.Contains("reponse=2"), "Read-Host répondu par Tweakium");
+                Verifier(s.Contains("objet-de-sortie"), "Write-Output passe par le journal");
+                lock (questions) Verifier(questions.Count == 1, "une question posée : " + string.Join(" ; ", questions.ToArray()));
+                Interlocked.Increment(ref fini);
+            });
+            // 2. Même chose en passant par le moteur PowerShell (comme les actions de la page Outils).
+            bool moteurVu = false;
+            Action<string, int> surFin = null;
+            surFin = delegate (string titre, int code)
+            {
+                if (titre != "Auto-test moteur") return;
+                moteurVu = true;
+                Verifier(code == 0, "script lancé par le moteur, sans fenêtre (code " + code + ")");
+                Silencieux.Fini -= surFin;
+                Interlocked.Increment(ref fini);
+            };
+            Silencieux.Fini += surFin;
+            Moteur.Appeler("Start-FenetrePowerShell", Moteur.P("Titre", "Auto-test moteur", "Code", "Write-Host 'moteur-ok' -ForegroundColor Green", "Toujours", true));
+
+            // 3. Liens des ISO (lecture des pages seulement) et lien Microsoft (Fido), en arrière-plan.
+            U.Fond(delegate
+            {
+                foreach (var e in new[] { new[] { "W11", "French" }, new[] { "LTSC", "French" }, new[] { "IOTLTSC", "French" }, new[] { "IOTLTSC", "English" }, new[] { "W10", "French" } })
+                {
+                    try
+                    {
+                        string nom, lien = null;
+                        lien = Telechargements.LienMassgrave(e[0], Telechargements.CodeLangue(e[1]), out nom);
+                        if (nom == null && e[0] == "IOTLTSC" && e[1] != "English") L("INFO    massgrave IOTLTSC " + e[1] + " : n'existe qu'en anglais (Tweakium prend alors en-us)");
+                        else Verifier(nom != null && lien != null, "massgrave " + e[0] + " " + e[1] + " : " + (nom ?? "(pas de nom)") + " -> " + (lien ?? "(pas de lien)"));
+                    }
+                    catch (Exception x) { Verifier(false, "massgrave " + e[0] + " " + e[1] + " : " + x.Message); }
+                }
+                try
+                {
+                    string url = Telechargements.LienMicrosoft("11", "French");
+                    // Microsoft refuse parfois ces demandes : noté, sans compter comme un échec de Tweakium.
+                    L((url != null ? "OK      " : "INFO    ") + "Microsoft (Fido) Windows 11 French : " + (url != null ? new Uri(url).Host + " (" + url.Length + " caractères)" : "pas de lien (refus de Microsoft ?)"));
+                }
+                catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
+            }, delegate
+            {
+                // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.
+                var debut = DateTime.Now;
+                var m = new System.Windows.Threading.DispatcherTimer();
+                m.Interval = TimeSpan.FromMilliseconds(500);
+                m.Tick += delegate
+                {
+                    if (fini < 2 && (DateTime.Now - debut).TotalSeconds < 60) return;
+                    m.Stop();
+                    if (!moteurVu) Verifier(false, "script lancé par le moteur : pas de fin reçue");
+                    if (fini < 1) Verifier(false, "script direct : pas de fin reçue");
+                    L(echecs == 0 ? "RÉSULTAT : tout est bon." : "RÉSULTAT : " + echecs + " échec(s).");
+                    try
+                    {
+                        string d = Path.GetDirectoryName(Path.GetFullPath(Fichier));
+                        if (!string.IsNullOrEmpty(d)) Directory.CreateDirectory(d);
+                        lock (rapport) File.WriteAllLines(Fichier, rapport.ToArray(), new UTF8Encoding(true));
+                    }
+                    catch (Exception x) { Programme.Trace("Auto-test : rapport non écrit : " + x.Message); }
+                    Silencieux.RepondreAuto = null;
+                    U.Plus_tard(delegate { f.Fenetre.Close(); });
+                };
+                m.Start();
+            });
+        }
+    }
+}

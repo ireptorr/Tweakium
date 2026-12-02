@@ -73,7 +73,7 @@ try {
         $arguments += "/reference:$r"
     }
     $icone = Join-Path $ici 'Tweakium.ico'
-    if (Test-Path -LiteralPath $icone) { $arguments += "/win32icon:$icone" }
+    if (Test-Path -LiteralPath $icone) { $arguments += "/win32icon:$icone"; $arguments += "/resource:$icone,Tweakium.ico" }
     $arguments += $sources
     Write-Host "Compilation de $($sources.Count) fichiers C#…" -ForegroundColor Cyan
     & $csc @arguments

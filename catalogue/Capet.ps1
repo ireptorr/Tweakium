@@ -514,10 +514,10 @@ foreach ($a in $appxCapet) {
 
 # Actions ponctuelles du pack (onglet Outils).
 $Script:ActionsCapet = @(
-    @{ Nom = 'Nettoyage de disque complet (ThisIsWin11)'; Niveau = 'S'; Info = 'Lance le nettoyage de disque classique sur toutes les catégories sauf la Corbeille et l''ancienne installation de Windows.'; Console = $true
+    @{ Nom = 'Nettoyage de disque complet (ThisIsWin11)'; Niveau = 'S'; Info = 'Lance le nettoyage de disque classique sur toutes les catégories sauf la Corbeille, le dossier Téléchargements et l''ancienne installation de Windows.'; Console = $true
        Code = @'
 $base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
-Get-ChildItem $base | Where-Object { $_.PSChildName -notin 'Recycle Bin', 'Previous Installations' } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name StateFlags0099 -Value 2 -PropertyType DWord -Force | Out-Null }
+Get-ChildItem $base | Where-Object { $_.PSChildName -notin 'Recycle Bin', 'Previous Installations', 'DownloadsFolder' } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name StateFlags0099 -Value 2 -PropertyType DWord -Force | Out-Null }
 Start-Process "$env:SystemRoot\System32\cleanmgr.exe" -ArgumentList '/sagerun:99' -Wait
 Get-ChildItem $base | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name StateFlags0099 -ErrorAction SilentlyContinue }
 Write-Host 'Terminé.' -ForegroundColor Green

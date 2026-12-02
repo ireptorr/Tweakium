@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : l'application complète en un seul .exe, interface en C# (WPF).
+﻿// Tweakium : l'application complète en un seul .exe, interface en C# (WPF).
 // L'interface ne fait jamais tourner PowerShell : elle lit le registre, les services et le matériel directement,
 // en arrière-plan. PowerShell (Tweakium.ps1 -Moteur, intégré au .exe) est chargé dans un fil à part et ne sert
 // qu'à appliquer / annuler les réglages et à lancer les actions (scripts Ultimate, winget, clé USB…).
@@ -20,8 +20,8 @@ using System.Threading;
 [assembly: AssemblyCompany("ireptorr")]
 [assembly: AssemblyCopyright("Tweakium. Crédits et licences dans l'application.")]
 [assembly: AssemblyDescription("Tweakium : réglages Windows 11 en français")]
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
 
 namespace Tweakium
 {
@@ -77,7 +77,7 @@ namespace Tweakium
 
     public static class Programme
     {
-        public const string Version = "4.0";
+        public const string Version = "1.0";
         public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Tweakium");
         public static bool Simulation;
         public static Hashtable Fichiers;          // fichiers de l'outil (archive intégrée) : chemin relatif -> octets
@@ -178,6 +178,12 @@ namespace Tweakium
             {
                 string a = args[i];
                 if (string.Equals(a, "-Simulation", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "/simulation", StringComparison.OrdinalIgnoreCase)) Simulation = true;
+                // -Test [fichier] : auto-test sans rien modifier (exécution sans fenêtre, liens des ISO), puis fermeture.
+                else if (string.Equals(a, "-Test", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (i + 1 < args.Length && !args[i + 1].StartsWith("-")) AutoTest.Fichier = args[++i];
+                    else AutoTest.Fichier = Path.Combine(Dossier, "auto-test.txt");
+                }
                 // -Captures [dossier] : images de quelques pages dans chaque thème (pour le README), puis fermeture.
                 else if (string.Equals(a, "-Captures", StringComparison.OrdinalIgnoreCase))
                 {

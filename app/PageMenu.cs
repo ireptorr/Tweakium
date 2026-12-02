@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : page Menu clic droit. Tout ce que les applis ajoutent au clic droit, un interrupteur à côté de
+﻿// Tweakium : page Menu clic droit. Tout ce que les applis ajoutent au clic droit, un interrupteur à côté de
 // chaque entrée, et un avant / après du menu tel que Windows l'affichera.
 // Trois sortes d'entrées : les commandes simples (registre « shell », masquées avec LegacyDisable), les extensions
 // COM (« shellex », masquées en les mettant dans la liste « Blocked » de Windows) et les entrées des applis du

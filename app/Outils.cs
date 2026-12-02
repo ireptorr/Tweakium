@@ -1,4 +1,4 @@
-﻿// Tweakium 4 : petits outils partagés par toute l'interface (couleurs, contrôles, registre, journal, liens).
+﻿// Tweakium : petits outils partagés par toute l'interface (couleurs, contrôles, registre, journal, liens).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -418,7 +418,7 @@ namespace Tweakium
             catch (Exception e) { Journal.Ecrire("Impossible de lancer " + fichier + " : " + e.Message, "Erreur"); }
         }
 
-        // Lance du code PowerShell dans une fenêtre séparée (l'outil ne se fige pas, et on voit tout).
+        // Lance du code PowerShell sans fenêtre : son texte va dans le journal du bas (voir Silencieux).
         // toujours = action qui ne modifie pas Windows (téléchargement, lecture…) : faite aussi en simulation.
         public static void FenetrePS(string titre, string code, bool toujours)
         {
@@ -427,16 +427,7 @@ namespace Tweakium
                 Journal.Ecrire("(simulation) « " + titre + " » non lancé : cette action modifie Windows. Relance sans simulation pour la faire vraiment.", "Attention");
                 return;
             }
-            string complet = "$Host.UI.RawUI.WindowTitle = '" + titre.Replace("'", "''") + "'\r\n" + code +
-                             "\r\nWrite-Host ''\r\nRead-Host 'Appuie sur Entrée pour fermer cette fenêtre' | Out-Null";
-            string encode = Convert.ToBase64String(Encoding.Unicode.GetBytes(complet));
-            try
-            {
-                Process.Start(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-                              "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + encode);
-                Journal.Ecrire("Fenêtre ouverte : " + titre);
-            }
-            catch (Exception e) { Journal.Ecrire("Impossible d'ouvrir PowerShell : " + e.Message, "Erreur"); }
+            Silencieux.Lancer(titre, code);
         }
         public static string PSChaine(string s) { return "'" + (s ?? "").Replace("'", "''") + "'"; }
 
