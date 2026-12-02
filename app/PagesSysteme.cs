@@ -1,0 +1,1213 @@
+﻿// Tweakium 4 : pages Démarrage, Mesures, Pilotes, Crédits et À propos (avec la vérification des mises à jour).
+// Tout ce qui lit Windows (registre, journaux, WMI, Windows Update, Internet) se fait en arrière-plan.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Net;
+using System.ServiceProcess;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+
+namespace Tweakium
+{
+    // ----- Icône d'un fichier (.exe, .dll, .ico avec son numéro, ou image), préparée en arrière-plan -----
+    public static class IconeFichier
+    {
+        static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+        static readonly object verrou = new object();
+
+        public static ImageSource Lire(string src, int idx)
+        {
+            if (string.IsNullOrEmpty(src)) return null;
+            string k = src + "|" + idx;
+            lock (verrou) { ImageSource deja; if (cache.TryGetValue(k, out deja)) return deja; }
+            ImageSource r = null;
+            try
+            {
+                if (File.Exists(src))
+                {
+                    if (Regex.IsMatch(src, @"\.(png|jpg|jpeg|bmp)$", RegexOptions.IgnoreCase))
+                    {
+                        var bi = new BitmapImage();
+                        bi.BeginInit(); bi.UriSource = new Uri(src); bi.DecodePixelWidth = 32; bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); bi.Freeze();
+                        r = bi;
+                    }
+                    else
+                    {
+                        var grand = new IntPtr[1]; var petit = new IntPtr[1];
+                        int n = Icones.ExtractIconEx(src, idx, grand, petit, 1);
+                        IntPtr h = grand[0] != IntPtr.Zero ? grand[0] : petit[0];
+                        try
+                        {
+                            if (n > 0 && h != IntPtr.Zero)
+                            {
+                                using (var ico = System.Drawing.Icon.FromHandle(h))
+                                using (var bmp = ico.ToBitmap())
+                                using (var ms = new MemoryStream())
+                                {
+                                    bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                    ms.Position = 0;
+                                    var bi = new BitmapImage();
+                                    bi.BeginInit(); bi.StreamSource = ms; bi.DecodePixelWidth = 32; bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); bi.Freeze();
+                                    r = bi;
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            if (grand[0] != IntPtr.Zero) Icones.DestroyIcon(grand[0]);
+                            if (petit[0] != IntPtr.Zero) Icones.DestroyIcon(petit[0]);
+                        }
+                    }
+                }
+            }
+            catch { r = null; }
+            lock (verrou) cache[k] = r;
+            return r;
+        }
+
+        // Petite icône 16 px : la vraie si on l'a, sinon un glyphe.
+        public static UIElement Element(ImageSource img, string glypheDefaut)
+        {
+            if (img != null)
+            {
+                var i = new Image();
+                i.Source = img;
+                i.Width = 16; i.Height = 16;
+                RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality);
+                return i;
+            }
+            var g = U.Glyphe(glypheDefaut ?? "E71D", 13, Coul.Sous);
+            g.Width = 16;
+            g.TextAlignment = TextAlignment.Center;
+            return g;
+        }
+    }
+
+    // ----- Page Démarrage : ce qui se lance avec Windows -----
+    public class ElementDemarrage
+    {
+        public string Type, Nom, Commande = "", Fichier = "", Editeur = "", Description = "", Ou, CleApprouve, NomApprouve, Cle, Chemin;
+        public bool Actif;
+        public int Impact;
+        public ImageSource Icone;
+    }
+
+    public class PageDemarrage : Page
+    {
+        class Ligne { public ElementDemarrage E; public Border Carte; public string Texte; public StackPanel Titre; }
+        readonly List<Ligne> lignes = new List<Ligne>();
+        bool lecture;
+
+        public PageDemarrage()
+        {
+            Cle = "Démarrage"; Titre = "Démarrage"; Glyphe = "E768";
+            SousTitre = "Ce qui se lance avec Windows. Moins il y en a, plus le PC démarre vite.";
+            AvecRecherche = true;
+        }
+
+        protected override void Remplir()
+        {
+            AjouterBouton(U.Bouton("Relire", Lire, null, "E721"));
+            AjouterBouton(U.Bouton("Gestionnaire des tâches", delegate { U.Lancer("taskmgr.exe", "/0 /startup"); }, null, "E8A7"));
+            Lire();
+        }
+
+        void Lire()
+        {
+            if (lecture) return;
+            lecture = true;
+            Liste.Children.Clear();
+            lignes.Clear();
+            Liste.Children.Add(U.Texte("Lecture…", Coul.Discret, 12.5));
+            List<ElementDemarrage> res = null;
+            var sw = Stopwatch.StartNew();
+            U.FondSta(delegate { res = LectureDemarrage.Tout(); }, delegate
+            {
+                lecture = false;
+                Programme.Trace("démarrage lu en " + sw.ElapsedMilliseconds + " ms");
+                Afficher(res ?? new List<ElementDemarrage>());
+            });
+        }
+
+        void Afficher(List<ElementDemarrage> liste)
+        {
+            Liste.Children.Clear();
+            lignes.Clear();
+            Liste.Children.Add(ElemAide.Aide("Allumé = se lance avec Windows. Éteint = ne se lance plus (rien n'est désinstallé, rallume pour le remettre). « Ralentit le démarrage » vient des mesures de Windows lui-même."));
+            foreach (var grp in liste.GroupBy(e => e.Ou).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var titre = Section(grp.Key + "  ·  " + grp.Count(), "E7E8");
+                foreach (var e in grp.OrderByDescending(x => x.Impact).ThenBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase))
+                {
+                    var carte = U.Carte();
+                    var gr = U.Grille("Auto", "Auto", "*");
+                    var cb = Interrupteur.Creer("Ne se lance pas", "Se lance");
+                    cb.Margin = new Thickness(0, 0, 12, 0);
+                    cb.VerticalAlignment = VerticalAlignment.Center;
+                    cb.IsChecked = e.Actif;
+                    var el = e;
+                    cb.Click += delegate
+                    {
+                        U.Proteger(delegate
+                        {
+                            bool v = cb.IsChecked == true;
+                            if (LectureDemarrage.Definir(el, v)) el.Actif = v; else cb.IsChecked = !v;
+                        });
+                    };
+                    var ic = IconeFichier.Element(e.Icone, "E7E8");
+                    ((FrameworkElement)ic).Margin = new Thickness(0, 0, 10, 0);
+                    ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
+                    var tx = new StackPanel();
+                    tx.VerticalAlignment = VerticalAlignment.Center;
+                    var nom = U.Gras(!string.IsNullOrEmpty(e.Description) && e.Description != e.Nom && e.Type != "Appli" ? e.Nom + "  (" + e.Description + ")" : e.Nom, Coul.Texte, 13);
+                    nom.TextWrapping = TextWrapping.Wrap;
+                    tx.Children.Add(nom);
+                    var sous = U.Texte(!string.IsNullOrEmpty(e.Editeur) ? e.Editeur : e.Commande, Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+                    sous.TextTrimming = TextTrimming.CharacterEllipsis;
+                    tx.Children.Add(sous);
+                    if (e.Impact > 0)
+                    {
+                        string coul = e.Impact > 3000 ? Coul.Rouge : (e.Impact > 1000 ? Coul.Orange : Coul.Vert);
+                        var pi = U.Pastille("Ralentit le démarrage : " + (e.Impact / 1000.0).ToString("N1", CultureInfo.GetCultureInfo("fr-FR")) + " s", coul);
+                        pi.Margin = new Thickness(0, 6, 0, 0);
+                        tx.Children.Add(pi);
+                    }
+                    carte.ToolTip = e.Commande;
+                    U.Cellule(gr, cb, 0); U.Cellule(gr, ic, 1); U.Cellule(gr, tx, 2);
+                    carte.Child = gr;
+                    Liste.Children.Add(carte);
+                    lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
+                }
+            }
+            if (liste.Count == 0) Liste.Children.Add(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Vert, 12.5));
+            QuandFiltre();
+            MajCompteur();
+        }
+
+        public override void QuandFiltre()
+        {
+            string q = TexteRecherche.ToLowerInvariant();
+            foreach (var l in lignes) l.Carte.Visibility = q.Length == 0 || l.Texte.Contains(q) ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var t in lignes.Select(l => l.Titre).Distinct())
+                t.Visibility = lignes.Any(l => l.Titre == t && l.Carte.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        public override void MajCompteur()
+        {
+            if (Compteur == null) return;
+            int n = lignes.Count, a = lignes.Count(l => l.E.Actif);
+            Compteur.Text = n == 0 ? "" : a + " sur " + n + " se lancent avec Windows";
+        }
+    }
+
+    public static class LectureDemarrage
+    {
+        static readonly Regex Donnee = new Regex("<Data Name=['\"]([^'\"]+)['\"]>([^<]*)</Data>");
+
+        public static Dictionary<string, string> DonneesEvenement(EventRecord ev)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Match m in Donnee.Matches(ev.ToXml())) d[m.Groups[1].Value] = m.Groups[2].Value;
+            return d;
+        }
+
+        static string Decouper(string c)
+        {
+            c = Environment.ExpandEnvironmentVariables(c ?? "").Trim();
+            var m = Regex.Match(c, "^\"([^\"]+)\"");
+            if (m.Success) return m.Groups[1].Value;
+            m = Regex.Match(c, @"^(.+?\.exe)", RegexOptions.IgnoreCase);
+            if (m.Success) return m.Groups[1].Value;
+            return c.Split(' ')[0];
+        }
+        static string[] Info(string f)
+        {
+            var r = new[] { "", "" };
+            try { if (!string.IsNullOrEmpty(f) && File.Exists(f)) { var v = FileVersionInfo.GetVersionInfo(f); r[0] = (v.CompanyName ?? "").Trim(); r[1] = (v.FileDescription ?? "").Trim(); } } catch { }
+            return r;
+        }
+        static bool Approuve(string cle, string nom)
+        {
+            var v = Reg.Valeur(cle, nom) as byte[];
+            if (v != null && v.Length > 0) return (v[0] & 1) == 0;
+            return true;
+        }
+        static string NomFichier(string f) { try { return Path.GetFileName(f ?? "").ToLowerInvariant(); } catch { return ""; } }
+
+        // Fil STA (raccourcis et planificateur de tâches passent par COM).
+        public static List<ElementDemarrage> Tout()
+        {
+            var res = new List<ElementDemarrage>();
+            var impact = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                var q = new EventLogQuery("Microsoft-Windows-Diagnostics-Performance/Operational", PathType.LogName, "*[System[(EventID=101)]]");
+                q.ReverseDirection = true;
+                using (var r = new EventLogReader(q))
+                {
+                    int n = 0;
+                    EventRecord ev;
+                    while (n < 300 && (ev = r.ReadEvent()) != null)
+                    {
+                        using (ev)
+                        {
+                            n++;
+                            var d = DonneesEvenement(ev);
+                            string nom, tt;
+                            int t;
+                            if (!d.TryGetValue("FileName", out nom) || !d.TryGetValue("TotalTime", out tt) || !int.TryParse(tt, out t) || nom.Length == 0) continue;
+                            int deja;
+                            if (!impact.TryGetValue(nom, out deja) || deja < t) impact[nom] = t;
+                        }
+                    }
+                }
+            }
+            catch { }
+            Func<string, int> imp = f => { int v; return impact.TryGetValue(NomFichier(f), out v) ? v : 0; };
+
+            var sources = new[]
+            {
+                new[] { @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Run", @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", "Ton compte" },
+                new[] { @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run", @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", "Tous les comptes" },
+                new[] { @"HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", "Tous les comptes (32 bits)" }
+            };
+            foreach (var s in sources)
+            {
+                try
+                {
+                    using (var k = Reg.Ouvrir(s[0]))
+                    {
+                        if (k == null) continue;
+                        foreach (string nom in k.GetValueNames())
+                        {
+                            if (nom.Length == 0) continue;
+                            string cmd = Convert.ToString(k.GetValue(nom));
+                            string exe = Decouper(cmd);
+                            var i = Info(exe);
+                            res.Add(new ElementDemarrage { Type = "Run", Nom = nom, Commande = cmd, Fichier = exe, Editeur = i[0], Description = i[1], Ou = s[2], CleApprouve = s[1], Actif = Approuve(s[1], nom), Impact = imp(exe) });
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            dynamic shell = null;
+            try { shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); } catch { }
+            foreach (var s in new[]
+            {
+                new[] { Environment.GetFolderPath(Environment.SpecialFolder.Startup), @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder", "Dossier Démarrage" },
+                new[] { Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder", "Dossier Démarrage (tous)" }
+            })
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(s[0]) || !Directory.Exists(s[0])) continue;
+                    foreach (string f in Directory.GetFiles(s[0]))
+                    {
+                        string nomF = Path.GetFileName(f);
+                        if (string.Equals(nomF, "desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
+                        string cible = f;
+                        if (shell != null && f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+                        {
+                            try { string t = shell.CreateShortcut(f).TargetPath; if (!string.IsNullOrEmpty(t)) cible = t; } catch { }
+                        }
+                        var i = Info(cible);
+                        res.Add(new ElementDemarrage { Type = "Dossier", Nom = Path.GetFileNameWithoutExtension(f), Commande = cible, Fichier = cible, Editeur = i[0], Description = i[1], Ou = s[2], CleApprouve = s[1], NomApprouve = nomF, Actif = Approuve(s[1], nomF), Impact = imp(cible) });
+                    }
+                }
+                catch { }
+            }
+
+            // Applis du Store qui démarrent avec Windows (Paramètres > Applications > Démarrage).
+            const string bas = @"HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+            foreach (string pk in Reg.SousCles(bas))
+            {
+                foreach (string t in Reg.SousCles(bas + "\\" + pk))
+                {
+                    string cle = bas + "\\" + pk + "\\" + t;
+                    object st = Reg.Valeur(cle, "State");
+                    if (!(st is int)) continue;
+                    int v = (int)st;
+                    res.Add(new ElementDemarrage { Type = "Appli", Nom = pk.Split('_')[0], Commande = t, Description = "Appli du Store", Ou = "Appli du Store", Cle = cle, Actif = v == 2 || v == 4 });
+                }
+            }
+
+            // Tâches planifiées lancées à l'ouverture de session ou au démarrage (hors celles de Microsoft).
+            try
+            {
+                dynamic ts = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+                ts.Connect();
+                var pile = new Stack<object>();
+                pile.Push(ts.GetFolder("\\"));
+                while (pile.Count > 0)
+                {
+                    dynamic f = pile.Pop();
+                    string chemin = f.Path;
+                    if (chemin.StartsWith("\\Microsoft", StringComparison.OrdinalIgnoreCase)) continue;
+                    dynamic sous = f.GetFolders(0);
+                    int ns = sous.Count;
+                    for (int i = 1; i <= ns; i++) pile.Push(sous[i]);
+                    dynamic taches = f.GetTasks(1);
+                    int nt = taches.Count;
+                    for (int i = 1; i <= nt; i++)
+                    {
+                        try
+                        {
+                            dynamic t = taches[i];
+                            dynamic def = t.Definition;
+                            bool auDemarrage = false;
+                            dynamic decl = def.Triggers;
+                            int nd = decl.Count;
+                            for (int j = 1; j <= nd; j++) { int ty = decl[j].Type; if (ty == 8 || ty == 9) auDemarrage = true; }
+                            if (!auDemarrage) continue;
+                            string exe = "";
+                            dynamic actions = def.Actions;
+                            if (actions.Count > 0) { dynamic a = actions[1]; if ((int)a.Type == 0) exe = Environment.ExpandEnvironmentVariables((string)a.Path ?? "").Trim('"'); }
+                            var inf = Info(exe);
+                            string desc = "";
+                            try { desc = (string)def.RegistrationInfo.Description ?? ""; } catch { }
+                            res.Add(new ElementDemarrage { Type = "Tache", Nom = (string)t.Name, Chemin = (string)t.Path, Commande = exe, Fichier = exe, Editeur = inf[0], Description = desc, Ou = "Tâche planifiée", Actif = (bool)t.Enabled, Impact = imp(exe) });
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch (Exception e) { Programme.Trace("Tâches planifiées : " + e.Message); }
+
+            foreach (var e in res) e.Icone = IconeFichier.Lire(e.Fichier, 0);
+            return res;
+        }
+
+        public static bool Definir(ElementDemarrage e, bool actif)
+        {
+            if (Programme.Simulation)
+            {
+                Journal.Ecrire("(simulation) Démarrage « " + e.Nom + " » : " + (actif ? "activé" : "désactivé") + " seulement à l'écran.", "Attention");
+                return true;
+            }
+            try
+            {
+                switch (e.Type)
+                {
+                    case "Run":
+                    case "Dossier":
+                        {
+                            // Même méthode que le Gestionnaire des tâches : l'entrée reste, Windows ne la lance plus.
+                            string nom = !string.IsNullOrEmpty(e.NomApprouve) ? e.NomApprouve : e.Nom;
+                            var octets = new byte[12];
+                            if (actif) octets[0] = 2;
+                            else { octets[0] = 3; Array.Copy(BitConverter.GetBytes(DateTime.Now.ToFileTime()), 0, octets, 4, 8); }
+                            using (var k = Reg.Creer(e.CleApprouve))
+                            {
+                                if (k == null) throw new Exception("clé inaccessible : " + e.CleApprouve);
+                                k.SetValue(nom, octets, RegistryValueKind.Binary);
+                            }
+                            break;
+                        }
+                    case "Appli":
+                        using (var k = Reg.Ouvrir(e.Cle, true))
+                        {
+                            if (k == null) throw new Exception("clé introuvable");
+                            k.SetValue("State", actif ? 2 : 1, RegistryValueKind.DWord);
+                        }
+                        break;
+                    case "Tache":
+                        {
+                            dynamic ts = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+                            ts.Connect();
+                            string chemin = e.Chemin ?? ("\\" + e.Nom);
+                            int i = chemin.LastIndexOf('\\');
+                            string dossier = i <= 0 ? "\\" : chemin.Substring(0, i);
+                            dynamic t = ts.GetFolder(dossier).GetTask(chemin.Substring(i + 1));
+                            t.Enabled = actif;
+                            break;
+                        }
+                }
+                Journal.Ecrire("Démarrage : « " + e.Nom + " » " + (actif ? "réactivé" : "ne se lance plus avec Windows") + ".", "OK");
+                return true;
+            }
+            catch (Exception x) { Journal.Ecrire("Démarrage « " + e.Nom + " » : " + x.Message, "Erreur"); return false; }
+        }
+    }
+
+    // ----- Page Mesures : avant / après -----
+    public class PageMesures : Page
+    {
+        static string Fichier { get { return Path.Combine(Programme.Dossier, "mesures.json"); } }
+        StackPanel zone;
+        TextBox etiquette;
+        Button bouton;
+
+        public PageMesures()
+        {
+            Cle = "Mesures"; Titre = "Mesures"; Glyphe = "E9D9";
+            SousTitre = "Ce que tes réglages changent vraiment : démarrage, mémoire, latence.";
+        }
+
+        protected override void Remplir()
+        {
+            StackPanel corps;
+            var c = Etapes.Carte("E9D9", Coul.Bleu, "Prendre une mesure", "Fais une mesure avant tes réglages, puis une après un redémarrage. Ferme tes jeux et logiciels lourds pendant la mesure.", out corps);
+            var ligne = new WrapPanel();
+            etiquette = Etapes.ChampTexte("", 240, "Nom (ex. : avant, après jeu)");
+            etiquette.Height = 34;
+            etiquette.Margin = new Thickness(0, 0, 8, 8);
+            ligne.Children.Add(etiquette);
+            bouton = U.Bouton("Mesurer maintenant", Mesurer, "BoutonAccent", "E9D9");
+            bouton.Margin = new Thickness(0, 0, 8, 8);
+            ligne.Children.Add(bouton);
+            var eff = U.Bouton("Effacer les mesures", delegate
+            {
+                if (!U.Oui("Effacer toutes les mesures ?")) return;
+                try { File.Delete(Fichier); } catch { }
+                Montrer();
+            }, null, "E74D");
+            eff.Margin = new Thickness(0, 0, 8, 8);
+            ligne.Children.Add(eff);
+            corps.Children.Add(ligne);
+            Liste.Children.Add(c);
+            var c2 = Etapes.Carte("E8A5", Coul.Vert, "Résultats", "", out corps);
+            zone = new StackPanel();
+            corps.Children.Add(zone);
+            Liste.Children.Add(c2);
+            Montrer();
+        }
+
+        static List<object> Lire()
+        {
+            var l = new List<object>();
+            try
+            {
+                if (File.Exists(Fichier))
+                {
+                    object o = J.Lire(J.LireFichier(Fichier));
+                    var t = o as IList;
+                    if (t != null) { foreach (object x in t) if (x is IDictionary<string, object>) l.Add(x); }
+                    else if (o is IDictionary<string, object>) l.Add(o);
+                }
+            }
+            catch { }
+            return l;
+        }
+
+        void Montrer()
+        {
+            zone.Children.Clear();
+            var l = Lire();
+            if (l.Count == 0) { zone.Children.Add(U.Texte("Aucune mesure pour l'instant. Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.", Coul.Discret, 12.5)); return; }
+            var cols = new[] { new[] { "Etiquette", "Mesure" }, new[] { "Date", "Date" }, new[] { "Demarrage", "Démarrage (s)" }, new[] { "DemarrageBureau", "Jusqu'au Bureau (s)" }, new[] { "MemoireUtilisee", "Mémoire utilisée (Go)" }, new[] { "Processus", "Processus" }, new[] { "Services", "Services actifs" }, new[] { "Dpc", "DPC (%)" }, new[] { "Interruptions", "Interruptions (%)" }, new[] { "CpuRepos", "Processeur au repos (%)" } };
+            var g = new Grid();
+            foreach (var c in cols) g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            for (int r = 0; r <= l.Count; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var premier = l[0];
+            for (int ci = 0; ci < cols.Length; ci++)
+            {
+                var t = U.Gras(cols[ci][1], Coul.Discret, 12);
+                t.Margin = new Thickness(0, 0, 18, 6);
+                Grid.SetColumn(t, ci); Grid.SetRow(t, 0); g.Children.Add(t);
+                for (int ri = 0; ri < l.Count; ri++)
+                {
+                    object v = J.V(l[ri], cols[ci][0]);
+                    string txt = v != null ? Convert.ToString(v, CultureInfo.InvariantCulture) : "—";
+                    string coul = Coul.Sous;
+                    object p0 = J.V(premier, cols[ci][0]);
+                    if (ri > 0 && ci >= 2 && v != null && p0 != null)
+                    {
+                        try
+                        {
+                            double d = Convert.ToDouble(v, CultureInfo.InvariantCulture) - Convert.ToDouble(p0, CultureInfo.InvariantCulture);
+                            if (d < 0) { coul = Coul.Vert; txt += "  ▼"; } else if (d > 0) { coul = Coul.Orange; txt += "  ▲"; }
+                        }
+                        catch { }
+                    }
+                    var tv = U.Texte(txt, coul, 12.5);
+                    tv.Margin = new Thickness(0, 0, 18, 4);
+                    Grid.SetColumn(tv, ci); Grid.SetRow(tv, ri + 1); g.Children.Add(tv);
+                }
+            }
+            var sv = new ScrollViewer();
+            sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            sv.Content = g;
+            zone.Children.Add(sv);
+            zone.Children.Add(U.Texte("▼ vert = mieux que la première mesure, ▲ orange = moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+        }
+
+        void Mesurer()
+        {
+            string nom = (etiquette.Text ?? "").Trim();
+            if (nom.Length == 0) nom = "Mesure " + (Lire().Count + 1);
+            bouton.IsEnabled = false;
+            var lib = ((StackPanel)bouton.Content).Children[1] as TextBlock;
+            if (lib != null) lib.Text = "Mesure en cours (10 s)…";
+            Dictionary<string, object> m = null;
+            string erreur = null;
+            U.Fond(delegate
+            {
+                try { m = Prendre(); } catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                bouton.IsEnabled = true;
+                if (lib != null) lib.Text = "Mesurer maintenant";
+                if (m == null) { Journal.Ecrire("Mesure impossible : " + erreur, "Erreur"); return; }
+                m["Etiquette"] = nom;
+                var l = Lire();
+                l.Add(m);
+                try { File.WriteAllText(Fichier, J.Ecrire(l), new UTF8Encoding(true)); } catch (Exception e) { Journal.Ecrire("Mesure non enregistrée : " + e.Message, "Erreur"); }
+                Montrer();
+                Journal.Ecrire("Mesure « " + nom + " » enregistrée.", "OK");
+            });
+        }
+
+        static Dictionary<string, object> Prendre()
+        {
+            var m = new Dictionary<string, object>();
+            m["Date"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            try
+            {
+                var q = new EventLogQuery("Microsoft-Windows-Diagnostics-Performance/Operational", PathType.LogName, "*[System[(EventID=100)]]");
+                q.ReverseDirection = true;
+                using (var r = new EventLogReader(q))
+                using (var ev = r.ReadEvent())
+                {
+                    if (ev != null)
+                    {
+                        var d = LectureDemarrage.DonneesEvenement(ev);
+                        string v; int n;
+                        if (d.TryGetValue("BootTime", out v) && int.TryParse(v, out n)) m["Demarrage"] = Math.Round(n / 1000.0, 1);
+                        if (d.TryGetValue("MainPathBootTime", out v) && int.TryParse(v, out n)) m["DemarrageBureau"] = Math.Round(n / 1000.0, 1);
+                        if (ev.TimeCreated.HasValue) m["DateDemarrage"] = ev.TimeCreated.Value.ToString("dd/MM HH:mm");
+                    }
+                }
+            }
+            catch { }
+            using (var s = new ManagementObjectSearcher("SELECT TotalVisibleMemorySize, FreePhysicalMemory FROM Win32_OperatingSystem"))
+                foreach (ManagementObject o in s.Get())
+                    using (o) m["MemoireUtilisee"] = Math.Round((Convert.ToDouble(o["TotalVisibleMemorySize"]) - Convert.ToDouble(o["FreePhysicalMemory"])) / 1048576.0, 2);
+            m["Processus"] = Process.GetProcesses().Length;
+            try { m["Services"] = ServiceController.GetServices().Count(x => { try { return x.Status == ServiceControllerStatus.Running; } catch { return false; } }); } catch { }
+            // Temps processeur passé en DPC et interruptions (latence), moyenne sur 10 secondes.
+            double dpc = 0, inter = 0; int nb = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                try
+                {
+                    using (var s = new ManagementObjectSearcher("SELECT PercentDPCTime, PercentInterruptTime FROM Win32_PerfFormattedData_PerfOS_Processor WHERE Name='_Total'"))
+                        foreach (ManagementObject o in s.Get())
+                            using (o) { dpc += Convert.ToDouble(o["PercentDPCTime"]); inter += Convert.ToDouble(o["PercentInterruptTime"]); nb++; }
+                }
+                catch { }
+                System.Threading.Thread.Sleep(1000);
+            }
+            if (nb > 0) { m["Dpc"] = Math.Round(dpc / nb, 2); m["Interruptions"] = Math.Round(inter / nb, 2); }
+            try
+            {
+                double total = 0; int n = 0;
+                using (var s = new ManagementObjectSearcher("SELECT LoadPercentage FROM Win32_Processor"))
+                    foreach (ManagementObject o in s.Get()) using (o) { if (o["LoadPercentage"] != null) { total += Convert.ToDouble(o["LoadPercentage"]); n++; } }
+                if (n > 0) m["CpuRepos"] = Math.Round(total / n, 0);
+            }
+            catch { }
+            return m;
+        }
+    }
+
+    // ----- Page Pilotes : seulement les pilotes utiles, sans les surcouches des constructeurs -----
+    public class PagePilotes : Page
+    {
+        class Gpu { public string Nom, Version, Ven, Dev; }
+        class PiloteWU { public string Id, Titre, Classe, Modele, Fournisseur, Date; public long Taille; public CheckBox Case; }
+        const string AppNvcp = "shell:AppsFolder\\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel";
+        static string ExeNvcp { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"NVIDIA Corporation\Control Panel Client\nvcplui.exe"); } }
+        static readonly Regex Surcouche = new Regex(@"Nahimic|A-Volute|Sonic ?(Studio|Radar)|\bMSI\b|Micro-Star|Dragon ?Center|Mystic ?Light|Killer|Rivet|SmartByte|Armoury|\bROG\b|\bAura\b|RGB|Gigabyte|App Center|Dolby|\bDTS\b|Waves|MaxxAudio|Audio Console|Control Cent|Utility|Software Component|SoftwareComponent|Extension|Lenovo Vantage|MyASUS|Dell (Optimizer|Command)|HP (Smart|Command)", RegexOptions.IgnoreCase);
+
+        List<Gpu> gpus = new List<Gpu>();
+        StackPanel zoneGpu, zoneNvcp, zoneWU, zoneInventaire;
+        TextBlock texteNvidia, texteNvcp;
+        string[] dernierNvidia;   // { version, date, lien }
+        string typeDernierNvidia; // type (Game Ready / Studio) de dernierNvidia
+        int demandeNvidia;        // numéro de la dernière demande : une réponse plus ancienne est ignorée
+        List<PiloteWU> pilotesWU = new List<PiloteWU>();
+        bool rechercheWU;
+
+        public PagePilotes()
+        {
+            Cle = "Pilotes"; Titre = "Pilotes"; Glyphe = "E964";
+            SousTitre = "Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.";
+        }
+
+        protected override void Remplir()
+        {
+            StackPanel corps;
+            var e1 = Etapes.Carte("E7F4", Coul.Vert, "Carte graphique", "Le pilote seul, sans Nvidia App, GeForce Experience ni Adrenalin complet.", out corps);
+            zoneGpu = new StackPanel();
+            zoneGpu.Children.Add(U.Texte("Lecture de la carte graphique…", Coul.Discret, 12.5));
+            corps.Children.Add(zoneGpu);
+            Liste.Children.Add(e1);
+
+            zoneNvcp = new StackPanel();
+            Liste.Children.Add(zoneNvcp);
+
+            var e3 = Etapes.Carte("E895", Coul.Bleu, "Autres pilotes (chipset, réseau, Wi-Fi, son, Bluetooth, stockage)", "Pris chez Windows Update : pilotes officiels des fabricants (Intel, AMD, Realtek…), signés par Microsoft. Les logiciels en plus (Nahimic, MSI Center, Killer, RGB…) sont écartés.", out corps);
+            zoneWU = new StackPanel();
+            zoneWU.Children.Add(U.Texte("Clique « Chercher » (une à deux minutes).", Coul.Discret, 12.5));
+            corps.Children.Add(zoneWU);
+            Etapes.Boutons(corps, U.Bouton("Chercher", ChercherWU, null, "E721"), U.Bouton("Installer la sélection", InstallerWU, "BoutonAccent", "E896"));
+            Liste.Children.Add(e3);
+
+            var e4 = Etapes.Carte("E950", Coul.Sous, "Pilotes installés", "Version et date des pilotes de tes composants (sans les pilotes génériques de Windows).", out corps);
+            zoneInventaire = new StackPanel();
+            zoneInventaire.Children.Add(U.Texte("Lecture…", Coul.Discret, 12.5));
+            corps.Children.Add(zoneInventaire);
+            Liste.Children.Add(e4);
+
+            LireGpu();
+            LireInventaire();
+        }
+
+        public override void QuandMateriel() { if (zoneGpu != null && gpus != null) MontrerGpu(); }
+
+        // ----- Carte graphique -----
+        void LireGpu()
+        {
+            var l = new List<Gpu>();
+            U.Fond(delegate
+            {
+                using (var s = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController"))
+                    foreach (ManagementObject o in s.Get())
+                        using (o)
+                        {
+                            var m = Regex.Match(Convert.ToString(o["PNPDeviceID"]), "VEN_([0-9A-F]{4})&DEV_([0-9A-F]{4})", RegexOptions.IgnoreCase);
+                            l.Add(new Gpu { Nom = Convert.ToString(o["Name"]), Version = Convert.ToString(o["DriverVersion"]), Ven = m.Groups[1].Value.ToUpperInvariant(), Dev = m.Groups[2].Value.ToUpperInvariant() });
+                        }
+            }, delegate { gpus = l; MontrerGpu(); });
+        }
+
+        void MontrerGpu()
+        {
+            zoneGpu.Children.Clear();
+            texteNvidia = null;   // l'ancien texte n'est plus affiché : pas de recherche pendant la reconstruction
+            bool nvidia = gpus.Any(g => g.Ven == "10DE"), amd = gpus.Any(g => g.Ven == "1002"), intel = gpus.Any(g => g.Ven == "8086");
+            foreach (var g in gpus) zoneGpu.Children.Add(U.Texte(g.Nom + "  ·  pilote " + g.Version, Coul.Sous, 12.5, new Thickness(0, 0, 0, 4)));
+            if (nvidia || Materiel.ToutAfficher)
+            {
+                zoneGpu.Children.Add(Etapes.Sous("Nvidia : type de pilote", new Thickness(0, 8, 0, 0)));
+                zoneGpu.Children.Add(Etapes.Puces("TypeNvidia", new[] { new[] { "GameReady", "Game Ready", "Pour les jeux : sort le jour des nouveaux jeux." }, new[] { "Studio", "Studio", "Pour la création (montage, 3D, stream) : sort moins souvent, testé plus longtemps." } }, Etapes.C("TypeNvidia") ?? "GameReady", ChercherNvidia));
+                zoneGpu.Children.Add(Etapes.Option("NvHdAudio", "Garder le son par HDMI / DisplayPort", true, "Utile si ton écran ou ta télé a des haut-parleurs. Sinon, décoche."));
+                zoneGpu.Children.Add(Etapes.Option("NvPhysX", "Garder PhysX (quelques anciens jeux)", true, null));
+                zoneGpu.Children.Add(Etapes.Option("NvPropre", "Installation propre (remet les réglages du pilote à zéro)", false, null));
+                texteNvidia = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 8, 0, 8));
+                zoneGpu.Children.Add(texteNvidia);
+                Etapes.Boutons(zoneGpu,
+                    U.Bouton("Chercher la dernière version", delegate { dernierNvidia = null; ChercherNvidia(); }, null, "E721"),
+                    U.Bouton("Installer le pilote allégé", delegate { InstallerNvidia(null); }, "BoutonAccent", "E896"),
+                    U.Bouton("J'ai déjà le fichier", delegate
+                    {
+                        var d = new Microsoft.Win32.OpenFileDialog();
+                        d.Filter = "Pilote Nvidia (*.exe)|*.exe";
+                        d.Title = "Choisir le pilote Nvidia téléchargé sur nvidia.com";
+                        d.InitialDirectory = Etapes.Telechargements;
+                        if (d.ShowDialog(U.Fenetre) == true) InstallerNvidia(d.FileName);
+                    }, null, "E8E5"),
+                    U.Bouton("Site Nvidia", delegate { U.Lien("https://www.nvidia.com/fr-fr/drivers/"); }, null, "E8A7"));
+                ChercherNvidia();
+            }
+            if (amd || Materiel.ToutAfficher)
+            {
+                zoneGpu.Children.Add(Etapes.Sous("AMD : type de pilote", new Thickness(0, 8, 0, 0)));
+                zoneGpu.Children.Add(Etapes.Puces("TypeAmd", new[] { new[] { "Recent", "Adrenalin récent", "Le plus récent (optionnel), avec les derniers correctifs de jeux." }, new[] { "WHQL", "Recommandé (WHQL)", "Version certifiée par Microsoft, plus stable." } }, "WHQL", null));
+                zoneGpu.Children.Add(U.Texte("AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.", Coul.Discret, 12, new Thickness(0, 0, 0, 8)));
+                Etapes.Boutons(zoneGpu, U.Bouton("Page des pilotes AMD", delegate { U.Lien("https://www.amd.com/fr/support/download/drivers.html"); }, null, "E8A7"));
+            }
+            if (intel && !nvidia && !amd) zoneGpu.Children.Add(U.Texte("Graphismes Intel : le pilote arrive par Windows Update (plus bas).", Coul.Discret, 12, new Thickness(0, 4, 0, 0)));
+
+            // Panneau Nvidia classique
+            zoneNvcp.Children.Clear();
+            if (nvidia || Materiel.ToutAfficher)
+            {
+                StackPanel corps;
+                var e2 = Etapes.Carte("E713", Coul.Vert, "Panneau de configuration NVIDIA classique", "Le vrai panneau d'avant, sans passer par le Microsoft Store ni par la Nvidia App, avec son entrée dans le clic droit du Bureau.", out corps);
+                texteNvcp = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
+                corps.Children.Add(texteNvcp);
+                MajNvcp();
+                Etapes.Boutons(corps,
+                    U.Bouton("Installer la version classique", delegate { Moteur.Appeler("Install-NvcpClassique", null); }, "BoutonAccent", "E896"),
+                    U.Bouton("Ajouter au clic droit du Bureau", delegate { Moteur.Appeler("Set-MenuNvcp", Moteur.P("Oui", true), delegate { MajNvcp(); }, false); }, null, "E710"),
+                    U.Bouton("Retirer du clic droit", delegate { Moteur.Appeler("Set-MenuNvcp", Moteur.P("Oui", false), delegate { MajNvcp(); }, false); }, null, "E738"),
+                    U.Bouton("Ouvrir le panneau", delegate { if (File.Exists(ExeNvcp)) U.Lancer(ExeNvcp, null); else U.Lancer("explorer.exe", AppNvcp); }, null, "E8A7"));
+                zoneNvcp.Children.Add(e2);
+            }
+        }
+
+        void MajNvcp()
+        {
+            if (texteNvcp == null) return;
+            string version = null;
+            bool autonome = false, menu = false;
+            U.Fond(delegate
+            {
+                autonome = File.Exists(ExeNvcp);
+                menu = Reg.Existe(@"HKCR:\DesktopBackground\Shell\TweakerNvidia");
+                foreach (string k in Reg.SousCles(@"HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"))
+                    if (k.StartsWith("NVIDIACorp.NVIDIAControlPanel_", StringComparison.OrdinalIgnoreCase)) { var p = k.Split('_'); version = p.Length > 1 ? p[1] : "?"; break; }
+            }, delegate
+            {
+                string t = autonome ? "Version classique installée (sans Store) : " + ExeNvcp : (version != null ? "Installé en version Store (" + version + ")." : "Pas installé.");
+                t += "\n" + (menu ? "Présent dans le clic droit du Bureau." : "Absent du clic droit du Bureau.");
+                texteNvcp.Text = t;
+            });
+        }
+
+        // Version Nvidia lisible : 32.0.15.6614 -> 566.14
+        static string VersionNvidia(string v)
+        {
+            var p = (v ?? "").Split('.');
+            if (p.Length != 4) return v;
+            string c = (p[2] + p[3]);
+            if (c.Length < 2) return v;
+            c = c.Substring(1);
+            if (c.Length < 5) return v;
+            return c.Substring(0, 3) + "." + c.Substring(3, 2);
+        }
+
+        // Demande à Nvidia le dernier pilote pour cette carte (même service que celui de son propre logiciel).
+        void ChercherNvidia()
+        {
+            if (texteNvidia == null) return;
+            var gpu = gpus.FirstOrDefault(g => g.Ven == "10DE");
+            if (gpu == null) { texteNvidia.Text = "Aucune carte Nvidia détectée."; return; }
+            bool studio = Etapes.C("TypeNvidia") == "Studio";
+            string type = studio ? "Studio" : "GameReady";
+            if (dernierNvidia != null && typeDernierNvidia == type) { MontrerNvidia(gpu, dernierNvidia); return; }
+            dernierNvidia = null;
+            int demande = ++demandeNvidia;
+            var texte = texteNvidia;
+            texte.Text = "Recherche du dernier pilote " + (studio ? "Studio" : "Game Ready") + "…";
+            string[] res = null;
+            string erreur = null;
+            string build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
+            U.Fond(delegate
+            {
+                try
+                {
+                    try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
+                    string q = "{\"dIDa\":[\"" + gpu.Dev + "_10DE\"],\"osC\":\"10.0\",\"osB\":\"" + build + "\",\"is6\":\"1\",\"lg\":\"1036\",\"iLp\":\"0\",\"prvMd\":\"0\",\"gcV\":\"3.28.0.417\",\"gIsB\":\"1\",\"dch\":\"1\",\"upCRD\":\"" + (studio ? "1" : "0") + "\",\"isCRD\":\"" + (studio ? "1" : "0") + "\"}";
+                    string url = "https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/" + Uri.EscapeDataString(q);
+                    string json = Web.Texte(url, 20000, null);
+                    var a = J.V(J.Lire(json), "DriverAttributes");
+                    if (a == null) { erreur = "réponse inattendue de Nvidia"; return; }
+                    string lien = J.S(a, "DownloadURLAdmin");
+                    if (lien.Length == 0) lien = J.S(a, "DownloadURL");
+                    res = new[] { J.S(a, "Version"), J.S(a, "ReleaseDateTime"), lien };
+                }
+                catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                // Une demande plus récente (autre type choisi, page refaite) est passée depuis : cette réponse ne compte plus.
+                if (demande != demandeNvidia || !ReferenceEquals(texte, texteNvidia)) return;
+                if (res != null && res[0].Length > 0)
+                {
+                    dernierNvidia = res;
+                    typeDernierNvidia = type;
+                    MontrerNvidia(gpu, res);
+                }
+                else
+                {
+                    dernierNvidia = null;
+                    texteNvidia.Text = gpu.Nom + " (installé : " + VersionNvidia(gpu.Version) + ")\nLe service de Nvidia n'a pas répondu (" + (erreur ?? "?") + "). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».";
+                }
+            });
+        }
+
+        void MontrerNvidia(Gpu gpu, string[] res)
+        {
+            if (texteNvidia == null) return;
+            string inst = VersionNvidia(gpu.Version);
+            string etat = res[0] == inst ? "tu es à jour." : "une mise à jour est disponible.";
+            texteNvidia.Text = gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat;
+        }
+
+        // Installation « pilote seul » : on garde le pilote, le panneau de configuration classique et, au choix,
+        // le son HDMI et PhysX. Tout le reste (Nvidia App, télémétrie, ShadowPlay, FrameView…) est retiré avant l'installation.
+        void InstallerNvidia(string fichier)
+        {
+            string url = "";
+            if (fichier == null)
+            {
+                string typeChoisi = Etapes.C("TypeNvidia") == "Studio" ? "Studio" : "GameReady";
+                if (dernierNvidia == null || dernierNvidia[2].Length == 0 || typeDernierNvidia != typeChoisi) { U.Question("Clique d'abord « Chercher la dernière version », ou utilise « J'ai déjà le fichier ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                url = dernierNvidia[2];
+                if (!Regex.IsMatch(url, @"^https://[a-z0-9.-]*\.(nvidia\.com|geforce\.com)/", RegexOptions.IgnoreCase)) { U.Question("Adresse de téléchargement inattendue, refusée :\n" + url, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Stop); return; }
+            }
+            bool hd = Etapes.O("NvHdAudio"), physx = Etapes.O("NvPhysX"), propre = Etapes.O("NvPropre");
+            string msg = "Installer le pilote Nvidia en version allégée ?" + (fichier == null ? "\n\nVersion " + dernierNvidia[0] + " (" + (typeDernierNvidia == "Studio" ? "Studio" : "Game Ready") + ")." : "") + "\n\nGardé : pilote, panneau de configuration NVIDIA" + (hd ? ", son HDMI" : "") + (physx ? ", PhysX" : "") + ".\nRetiré : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.\n\nL'écran va clignoter pendant l'installation." + (propre ? "\n\nInstallation propre : les réglages du pilote reviennent à zéro." : "");
+            if (U.Question(msg, "Tweakium : pilote Nvidia", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            Moteur.Appeler("Install-PiloteNvidia", Moteur.P("Fichier", fichier ?? "", "Url", url, "HdAudio", hd, "PhysX", physx, "Propre", propre));
+        }
+
+        // ----- Windows Update -----
+        void ChercherWU()
+        {
+            if (rechercheWU) return;
+            rechercheWU = true;
+            zoneWU.Children.Clear();
+            zoneWU.Children.Add(U.Texte("Recherche chez Windows Update…", Coul.Discret, 12.5));
+            var l = new List<PiloteWU>();
+            string erreur = null;
+            U.FondSta(delegate
+            {
+                try
+                {
+                    dynamic s = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session"));
+                    dynamic se = s.CreateUpdateSearcher();
+                    se.ServerSelection = 2;
+                    dynamic r = se.Search("IsInstalled=0 and Type='Driver' and IsHidden=0");
+                    dynamic maj = r.Updates;
+                    int n = maj.Count;
+                    for (int i = 0; i < n; i++)
+                    {
+                        dynamic u = maj[i];
+                        string date = "";
+                        try { date = ((DateTime)u.DriverVerDate).ToString("dd/MM/yyyy"); } catch { }
+                        long taille = 0;
+                        try { taille = Convert.ToInt64(u.MaxDownloadSize); } catch { }
+                        l.Add(new PiloteWU { Id = (string)u.Identity.UpdateID, Titre = (string)u.Title, Classe = Convert.ToString(u.DriverClass), Modele = Convert.ToString(u.DriverModel), Fournisseur = Convert.ToString(u.DriverProvider), Date = date, Taille = taille });
+                    }
+                }
+                catch (Exception e) { erreur = "ERREUR : " + e.Message; }
+            }, delegate
+            {
+                rechercheWU = false;
+                MontrerWU(l, erreur);
+            });
+        }
+
+        static bool EstSurcouche(PiloteWU u) { return Regex.IsMatch(u.Classe ?? "", "^(SoftwareComponent|Extension)$") || Surcouche.IsMatch(u.Titre + " " + u.Modele + " " + u.Fournisseur); }
+
+        void MontrerWU(List<PiloteWU> liste, string erreur)
+        {
+            zoneWU.Children.Clear();
+            pilotesWU = new List<PiloteWU>();
+            if (erreur != null) { zoneWU.Children.Add(U.Texte(erreur, Coul.Rouge, 12.5)); return; }
+            if (liste.Count == 0)
+            {
+                string msg = "Windows Update ne propose aucun pilote plus récent : tout est à jour.";
+                if (Reg.Entier(@"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate") == 1)
+                    msg += " (Les pilotes sont exclus de Windows Update par un réglage de la page Mises à jour : la liste peut être incomplète.)";
+                zoneWU.Children.Add(U.Texte(msg, Coul.Vert, 12.5));
+                return;
+            }
+            foreach (var u in liste.Where(x => !EstSurcouche(x)))
+            {
+                var cb = new CheckBox();
+                cb.Margin = new Thickness(0, 3, 0, 3);
+                cb.HorizontalAlignment = HorizontalAlignment.Left;
+                string t = u.Titre + (u.Date.Length > 0 ? "  ·  " + u.Date : "") + (u.Taille > 0 ? "  ·  " + Math.Round(u.Taille / 1048576.0) + " Mo" : "");
+                cb.Content = U.Texte(t, Coul.Sous, 12.5);
+                cb.IsChecked = u.Classe != "Firmware";
+                if (u.Classe == "Firmware") cb.ToolTip = "Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.";
+                u.Case = cb;
+                pilotesWU.Add(u);
+                zoneWU.Children.Add(cb);
+            }
+            var surcouches = liste.Where(EstSurcouche).ToList();
+            if (surcouches.Count > 0)
+                zoneWU.Children.Add(U.Texte("Ignorés car ce ne sont pas des pilotes (logiciels en plus) : " + string.Join(" ; ", surcouches.Select(x => x.Titre).ToArray()), Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+        }
+
+        void InstallerWU()
+        {
+            var ids = pilotesWU.Where(p => p.Case != null && p.Case.IsChecked == true).Select(p => p.Id).ToArray();
+            if (ids.Length == 0) { Journal.Ecrire("Coche au moins un pilote.", "Attention"); return; }
+            if (!U.Oui("Installer " + ids.Length + " pilote(s) depuis Windows Update ?\n\nUn point de restauration est créé d'abord.")) return;
+            Moteur.Appeler("Install-PilotesWU", Moteur.P("Ids", ids));
+        }
+
+        // ----- Inventaire (Win32_PnPSignedDriver prend quelques secondes : en arrière-plan) -----
+        void LireInventaire()
+        {
+            var classes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "Display", "Carte graphique" }, { "Net", "Réseau" }, { "MEDIA", "Son" }, { "Bluetooth", "Bluetooth" }, { "System", "Carte mère et chipset" }, { "HDC", "Stockage" }, { "SCSIAdapter", "Stockage" } };
+            var res = new List<string[]>();   // classe, nom, fournisseur, version, date, ids
+            U.Fond(delegate
+            {
+                var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                using (var s = new ManagementObjectSearcher("SELECT DeviceClass, DeviceName, DriverProviderName, DriverVersion, DriverDate, HardWareID FROM Win32_PnPSignedDriver"))
+                    foreach (ManagementObject d in s.Get())
+                        using (d)
+                        {
+                            string cl = Convert.ToString(d["DeviceClass"]), nom = Convert.ToString(d["DeviceName"]);
+                            string clN;
+                            if (!classes.TryGetValue(cl, out clN) || nom.Length == 0) continue;
+                            string four = Convert.ToString(d["DriverProviderName"]);
+                            // Pilotes génériques de Microsoft : utiles seulement à signaler pour la carte graphique et le stockage.
+                            if (four.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) && cl != "Display" && cl != "HDC" && cl != "SCSIAdapter") continue;
+                            if (Regex.IsMatch(nom, @"WAN Miniport|Virtual|Hyper-V|Kernel Debug|Teredo|ISATAP|Bluetooth Device \(Personal|RFCOMM", RegexOptions.IgnoreCase)) continue;
+                            string version = Convert.ToString(d["DriverVersion"]);
+                            if (!vus.Add(nom + "|" + version)) continue;
+                            string date = "";
+                            try { string dd = Convert.ToString(d["DriverDate"]); if (dd.Length >= 8) date = ManagementDateTimeConverter.ToDateTime(dd).ToString("dd/MM/yyyy"); } catch { }
+                            res.Add(new[] { clN, nom, four, version, date, Convert.ToString(d["HardWareID"]) });
+                        }
+            }, delegate
+            {
+                zoneInventaire.Children.Clear();
+                if (res.Count == 0) { zoneInventaire.Children.Add(U.Texte("Aucun pilote lu.", Coul.Discret, 12.5)); return; }
+                foreach (var grp in res.OrderBy(x => x[0], StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x[1], StringComparer.CurrentCultureIgnoreCase).GroupBy(x => x[0]))
+                {
+                    zoneInventaire.Children.Add(U.Texte(grp.Key, Coul.Texte, 12.5, new Thickness(0, 8, 0, 2)));
+                    foreach (var d in grp)
+                    {
+                        var g = U.Grille("*", "Auto");
+                        var n = U.Texte(d[1], Coul.Sous, 12.5);
+                        n.TextTrimming = TextTrimming.CharacterEllipsis;
+                        n.TextWrapping = TextWrapping.NoWrap;
+                        n.ToolTip = d[1] + "\nFournisseur : " + d[2] + "\n" + d[5];
+                        var v = U.Texte(d[3] + "  ·  " + d[4], Coul.Discret, 12);
+                        v.Margin = new Thickness(12, 0, 0, 0);
+                        if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = "Pilote de base de Windows : installe le vrai pilote ci-dessus"; v.Foreground = Coul.P(Coul.Orange); }
+                        U.Cellule(g, n, 0); U.Cellule(g, v, 1);
+                        zoneInventaire.Children.Add(g);
+                    }
+                }
+            });
+        }
+    }
+
+    // ----- Petit client web (fil d'arrière-plan uniquement) -----
+    public static class Web
+    {
+        public static string Texte(string url, int delai, string agent)
+        {
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
+            var req = (HttpWebRequest)WebRequest.Create(url);
+            req.UserAgent = agent ?? "Tweakium";
+            req.Timeout = delai; req.ReadWriteTimeout = delai;
+            req.Accept = "application/json, text/html, */*";
+            req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+            using (var rep = (HttpWebResponse)req.GetResponse())
+            using (var s = rep.GetResponseStream())
+            using (var lr = new StreamReader(s, Encoding.UTF8))
+                return lr.ReadToEnd();
+        }
+    }
+
+    // ----- Mises à jour de l'outil (dépôt GitHub dans depot-github.txt) -----
+    public static class MiseAJour
+    {
+        public static string Version, Page, Fichier;
+        public static event Action Change;
+        public static string Etat = "";
+
+        public static string Depot()
+        {
+            var motif = new Regex(@"^[\w.-]+/[\w.-]+$");
+            string d = (Programme.TexteInterne("depot-github.txt") ?? "").Trim();
+            if (motif.IsMatch(d)) return d;
+            try
+            {
+                string f = Path.Combine(Programme.Dossier, "depot-github.txt");
+                if (File.Exists(f)) { d = File.ReadAllText(f).Trim(); if (motif.IsMatch(d)) return d; }
+            }
+            catch { }
+            return null;
+        }
+
+        // Compare seulement les nombres du nom de version : « v4.1-beta » = 4.1, « 4.0.1.2 » = 4.0.1.2.
+        static bool PlusRecente(string a, string b)
+        {
+            var na = Nombres(a); var nb = Nombres(b);
+            if (na.Count == 0) return false;
+            for (int i = 0; i < Math.Max(na.Count, nb.Count); i++)
+            {
+                long x = i < na.Count ? na[i] : 0, y = i < nb.Count ? nb[i] : 0;
+                if (x != y) return x > y;
+            }
+            return false;
+        }
+        static List<long> Nombres(string v)
+        {
+            var l = new List<long>();
+            var m = Regex.Match(v ?? "", @"\d+(\.\d+)*");
+            if (!m.Success) return l;
+            foreach (string p in m.Value.Split('.')) { long n; if (long.TryParse(p, out n)) l.Add(n); }
+            return l;
+        }
+
+        public static void Verifier(bool silencieux)
+        {
+            string depot = Depot();
+            if (depot == null)
+            {
+                if (!silencieux) Journal.Ecrire("Mises à jour : aucun dépôt GitHub réglé (fichier depot-github.txt).", "Attention");
+                return;
+            }
+            string v = null, page = null, fichier = null, erreur = null;
+            U.Fond(delegate
+            {
+                try
+                {
+                    object r = J.Lire(Web.Texte("https://api.github.com/repos/" + depot + "/releases/latest", 15000, "Tweakium"));
+                    v = J.S(r, "tag_name").TrimStart('v', 'V');
+                    page = J.S(r, "html_url");
+                    foreach (object a in J.A(r, "assets"))
+                        if (J.S(a, "name").EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { fichier = J.S(a, "browser_download_url"); break; }
+                }
+                catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                if (erreur != null || string.IsNullOrEmpty(v))
+                {
+                    if (!silencieux) Journal.Ecrire("Mises à jour : " + (erreur ?? "réponse vide"), "Erreur");
+                    return;
+                }
+                if (PlusRecente(v, Programme.Version))
+                {
+                    Version = v; Page = page; Fichier = fichier;
+                    Etat = "Version " + v + " disponible (tu as la " + Programme.Version + ").";
+                    // Vérification discrète : pastille « Nouveau » sur À propos, sans ouvrir le journal.
+                    Journal.Ecrire("Nouvelle version de Tweakium disponible : " + v + " (tu as la " + Programme.Version + "). À propos > Mettre à jour.", silencieux ? "Info" : "Attention");
+                    if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", "Nouveau");
+                }
+                else
+                {
+                    Etat = "À jour (" + Programme.Version + ").";
+                    if (!silencieux) Journal.Ecrire("Tweakium est à jour (" + Programme.Version + ").", "OK");
+                }
+                if (Change != null) Change();
+            });
+        }
+
+        // Télécharge le .exe de la nouvelle version dans Téléchargements et ouvre le dossier : tu remplaces toi-même le fichier.
+        public static void Installer()
+        {
+            if (Version == null) { Verifier(false); return; }
+            if (string.IsNullOrEmpty(Fichier)) { U.Lien(Page); return; }
+            Moteur.Appeler("Start-MiseAJour", Moteur.P("Url", Fichier, "NouvelleVersion", Version));
+        }
+    }
+
+    // ----- Page Crédits -----
+    public class PageCredits : Page
+    {
+        static readonly string[][] Infos =
+        {
+            new[] { "Ma sélection", "Réglages écrits pour cet outil.", "", "" },
+            new[] { "WinUtil", "ChrisTitusTech/winutil, Copyright (c) 2022 CT Tech Group LLC.", "Licence MIT", "https://github.com/ChrisTitusTech/winutil" },
+            new[] { "Ultimate", "FR33THYFR33THY/Ultimate, Copyright (c) FR33THY. Scripts inclus dans le dossier Ultimate.", "Licence MIT", "https://github.com/FR33THYFR33THY/Ultimate" },
+            new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI (avec ThisIsWin11 de Builtbybel et la liste d'IP de WindowsSpyBlocker, tous deux MIT). Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
+            new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
+            new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
+            new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },
+            new[] { "Fido", "Pete Batard / Akeo. Script lu sur le GitHub officiel pour obtenir les liens Microsoft.", "GPLv3", "https://github.com/pbatard/Fido" },
+            new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" }
+        };
+
+        public PageCredits()
+        {
+            Cle = "Crédits"; Titre = "Crédits"; Glyphe = "E8D4";
+            SousTitre = "D'où viennent les réglages, et sous quelle licence.";
+        }
+
+        protected override void Remplir()
+        {
+            var compte = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var t in Cat.Reglages)
+            {
+                if (t.Masque) continue;
+                foreach (string s in t.Sources) { int n; compte.TryGetValue(s, out n); compte[s] = n + 1; }
+            }
+            int u0; compte.TryGetValue("Ultimate", out u0); compte["Ultimate"] = u0 + Cat.Ultimate.Count;
+            foreach (var i in Infos)
+            {
+                var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 18, 14));
+                var g = U.Grille("*", "Auto");
+                var sp = new StackPanel();
+                sp.Children.Add(U.Gras(i[0], Coul.Texte, 14));
+                sp.Children.Add(U.Texte(i[1], Coul.Sous, 12.5, new Thickness(0, 3, 12, 0)));
+                var wp = new WrapPanel();
+                wp.Margin = new Thickness(0, 6, 0, 0);
+                if (i[2].Length > 0) wp.Children.Add(U.Pastille(i[2], Coul.Bleu));
+                int n;
+                if (compte.TryGetValue(i[0], out n) && n > 0) wp.Children.Add(U.Pastille(n + " éléments", Coul.Discret));
+                sp.Children.Add(wp);
+                U.Cellule(g, sp, 0);
+                if (i[3].Length > 0) { string url = i[3]; var b = U.BoutonIcone("E8A7", url, delegate { U.Lien(url); }); b.VerticalAlignment = VerticalAlignment.Top; U.Cellule(g, b, 1); }
+                c.Child = g;
+                Liste.Children.Add(c);
+            }
+            Liste.Children.Add(U.Texte("Les textes complets des licences sont dans LICENCES-TIERS.txt (dans le dépôt GitHub de Tweakium).", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+            Section("Réglage par réglage", "E8FD");
+            var tb = new TextBox();
+            tb.IsReadOnly = true;
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.BorderThickness = new Thickness(0);
+            tb.Background = Coul.P(Coul.Carte);
+            tb.Foreground = Coul.P(Coul.Sous);
+            tb.FontSize = 12;
+            tb.Padding = new Thickness(14, 10, 14, 10);
+            tb.MaxHeight = 420;
+            tb.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            var lignes = Cat.Reglages.Where(t => !t.Masque).OrderBy(t => t.Nom, StringComparer.CurrentCultureIgnoreCase).Select(t => t.Nom + "  :  " + string.Join(", ", t.Sources.ToArray())).ToList();
+            lignes.AddRange(Cat.Ultimate.OrderBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase).Select(x => x.Nom + "  :  Ultimate (" + x.Fichier + ")"));
+            tb.Text = string.Join("\n", lignes.ToArray());
+            Liste.Children.Add(tb);
+        }
+    }
+
+    // ----- Page À propos -----
+    public class PageAPropos : Page
+    {
+        TextBlock texteMaj;
+
+        public PageAPropos() { Cle = "À propos"; Titre = "À propos"; Glyphe = "E946"; }
+
+        // Vérification discrète des mises à jour, une fois l'outil prêt.
+        public override void PreparerEnAvance() { if (MiseAJour.Depot() != null) MiseAJour.Verifier(true); }
+
+        protected override void Remplir()
+        {
+            var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(22, 18, 22, 18));
+            var t = U.Texte(
+"Tweakium " + Programme.Version + ", fait pour un PC de jeu sous Windows 11 IoT Enterprise LTSC 2024 (MSI Z370, i7-8700K, 32 Go, Nvidia, 2 écrans).\n\n" +
+"Version 4 : l'interface est réécrite en C# (WPF) pour être fluide. Les pages s'ouvrent tout de suite, les lectures (états, matériel, menu clic droit, démarrage) se font en arrière-plan, et seules les lignes visibles sont dessinées. Le moteur qui applique et annule les réglages reste le même (PowerShell), avec les mêmes fichiers d'état.\n\n" +
+"Comment ça marche\n" +
+"•  Vert = sûr. Orange = attention. Rouge = risqué. Les orange et rouge ne sont jamais cochés d'avance et l'outil demande pour chacun.\n" +
+"•  Avant chaque série, un point de restauration Windows est créé.\n" +
+"•  Avant de modifier une valeur, l'outil enregistre la valeur d'origine dans " + Etat.Fichier + ". Le bouton ↶ remet exactement l'état d'avant.\n" +
+"•  Ce qui ne s'annule pas (suppression d'applis, certaines actions) est signalé avant de le faire.\n" +
+"•  Les scripts Ultimate s'ouvrent dans leur propre fenêtre avec leur menu, et ont souvent une option « par défaut » pour revenir en arrière.\n" +
+"•  Journal complet : " + Journal.Fichier + ".\n\n" +
+"Téléchargements\n" +
+"•  Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : l'outil ouvre le site officiel.\n" +
+"•  Logiciels : winget (sources officielles des éditeurs). Actions : adresses officielles uniquement (Microsoft, O&O, christitus.com).\n" +
+"•  Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).\n\n" +
+"Les sources de chaque réglage et les licences sont dans la page Crédits.", Coul.Sous, 13);
+            t.LineHeight = 22;
+            c.Child = t;
+            Liste.Children.Add(c);
+            Section("Mises à jour", "E895");
+            var cm = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(18, 14, 18, 14));
+            var sm = new StackPanel();
+            string depot = MiseAJour.Depot();
+            texteMaj = U.Texte(depot != null ? "Dépôt : github.com/" + depot + ". Version installée : " + Programme.Version + "." : "Pas de dépôt GitHub réglé (fichier depot-github.txt).", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
+            if (MiseAJour.Etat.Length > 0) texteMaj.Text = MiseAJour.Etat;
+            sm.Children.Add(texteMaj);
+            Etapes.Boutons(sm, U.Bouton("Vérifier", delegate { MiseAJour.Verifier(false); }, null, "E72C"), U.Bouton("Mettre à jour", MiseAJour.Installer, "BoutonAccent", "E896"));
+            cm.Child = sm;
+            Liste.Children.Add(cm);
+            MiseAJour.Change += delegate { if (texteMaj != null && MiseAJour.Etat.Length > 0) texteMaj.Text = MiseAJour.Etat; };
+        }
+    }
+}

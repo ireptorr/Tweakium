@@ -1,7 +1,7 @@
-﻿# Fabrique Tweakium.exe, l'application complète en un seul fichier : tout l'outil est rangé dans une
-# archive intégrée au .exe et exécuté en mémoire par le moteur PowerShell de Windows (aucune console).
+﻿# Fabrique Tweakium.exe, l'application complète en un seul fichier : l'interface est écrite en C# (WPF),
+# et les fichiers de l'outil (moteur PowerShell, catalogues, scripts) sont rangés dans une archive intégrée au .exe.
 # Utilise uniquement le compilateur C# fourni avec Windows (.NET Framework 4). Rien n'est téléchargé.
-# Lancé par Compiler-Exe.cmd. Le .exe est créé dans le dossier de Tweakium (dossier parent).
+# Lancé par Compiler-Exe.cmd. Le .exe est créé dans le dossier de Tweakium (dossier parent), ou là où -Sortie l'indique.
 param([string]$Sortie)   # chemin du .exe à créer (par défaut : dossier de Tweakium)
 $ErrorActionPreference = 'Stop'
 $ici    = $PSScriptRoot
@@ -12,8 +12,15 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
 if (-not (Test-Path -LiteralPath $csc)) { throw 'Compilateur introuvable : .NET Framework 4 est-il installé ?' }
 $net = Split-Path $csc -Parent
+$wpf = Join-Path $net 'WPF'
 
-# 1. Copie des fichiers de l'outil dans un dossier temporaire (sans journaux, outils téléchargés ni lanceur).
+$app = Join-Path $racine 'app'
+$sources = @(Get-ChildItem -LiteralPath $app -Filter '*.cs' | Sort-Object Name | ForEach-Object { $_.FullName })
+if ($sources.Count -eq 0) { throw "Aucun fichier C# dans $app" }
+$xaml = Join-Path $app 'Fenetre.xaml'
+if (-not (Test-Path -LiteralPath $xaml)) { throw "Fichier manquant : $xaml" }
+
+# 1. Copie des fichiers de l'outil dans un dossier temporaire (sans journaux, outils téléchargés ni interface).
 $temp = Join-Path $env:TEMP ('Tweakium-construction-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $contenu = Join-Path $temp 'contenu'
 New-Item -ItemType Directory -Path $contenu -Force | Out-Null
@@ -46,22 +53,34 @@ try {
     $zip = Join-Path $temp 'Tweakium.zip'
     [IO.Compression.ZipFile]::CreateFromDirectory($contenu, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
 
-    # 3. Compilation avec l'archive en ressource.
-    $arguments = @('/nologo', '/target:winexe', '/platform:anycpu', '/optimize+',
+    # 3. Compilation de l'interface, avec l'archive et la fenêtre en ressources.
+    $references = @(
+        (Join-Path $wpf 'PresentationFramework.dll'), (Join-Path $wpf 'PresentationCore.dll'), (Join-Path $wpf 'WindowsBase.dll'),
+        (Join-Path $net 'System.Xaml.dll'), ([psobject].Assembly.Location),
+        (Join-Path $net 'System.Management.dll'), (Join-Path $net 'System.ServiceProcess.dll'), (Join-Path $net 'System.Web.Extensions.dll'),
+        (Join-Path $net 'System.IO.Compression.dll'), (Join-Path $net 'System.IO.Compression.FileSystem.dll'),
+        (Join-Path $net 'System.Windows.Forms.dll'), (Join-Path $net 'System.Drawing.dll'), (Join-Path $net 'Microsoft.CSharp.dll'),
+        (Join-Path $net 'System.Xml.dll'), (Join-Path $net 'System.Core.dll'), (Join-Path $net 'System.dll'))
+    $arguments = @('/nologo', '/noconfig', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001', '/warn:1',
         "/out:$sortie", "/win32manifest:$(Join-Path $ici 'Tweakium.manifest')",
-        "/resource:$zip,Tweakium.zip",
-        '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
-        "/reference:$([psobject].Assembly.Location)",
-        "/reference:$(Join-Path $net 'System.IO.Compression.dll')",
-        "/reference:$(Join-Path $net 'System.IO.Compression.FileSystem.dll')")
+        "/resource:$zip,Tweakium.zip", "/resource:$xaml,Fenetre.xaml")
+    foreach ($r in $references) {
+        if (-not (Test-Path -LiteralPath $r)) {
+            # Selon les versions de Windows, les bibliothèques WPF sont dans le dossier du framework ou dans WPF\.
+            $autre = if ((Split-Path $r -Parent) -eq $wpf) { Join-Path $net (Split-Path $r -Leaf) } else { Join-Path $wpf (Split-Path $r -Leaf) }
+            if (Test-Path -LiteralPath $autre) { $r = $autre } else { throw "Bibliothèque introuvable : $r" }
+        }
+        $arguments += "/reference:$r"
+    }
     $icone = Join-Path $ici 'Tweakium.ico'
     if (Test-Path -LiteralPath $icone) { $arguments += "/win32icon:$icone" }
-    $arguments += (Join-Path $ici 'Tweakium.cs')
+    $arguments += $sources
+    Write-Host "Compilation de $($sources.Count) fichiers C#…" -ForegroundColor Cyan
     & $csc @arguments
     if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué (code $LASTEXITCODE)." }
     $taille = [math]::Round((Get-Item -LiteralPath $sortie).Length / 1KB)
     Write-Host ''
-    Write-Host "Tweakium.exe créé ($taille Ko) : $sortie" -ForegroundColor Green
+    Write-Host "Tweakium créé ($taille Ko) : $sortie" -ForegroundColor Green
     Write-Host 'Ce .exe suffit tout seul : tu peux le déplacer où tu veux.'
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue

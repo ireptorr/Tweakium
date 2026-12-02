@@ -1,0 +1,584 @@
+﻿// Tweakium 4 : données affichées (catalogue exporté par le moteur), état de ce que l'outil a fait,
+// détection du matériel et état actuel des réglages, lus directement (registre, services, WMI) en arrière-plan.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.ServiceProcess;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using Microsoft.Win32;
+
+namespace Tweakium
+{
+    // ----- Lecture du JSON (JavaScriptSerializer : objets = dictionnaires, listes = tableaux) -----
+    public static class J
+    {
+        public static object Lire(string json)
+        {
+            var js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
+            js.RecursionLimit = 200;
+            return js.DeserializeObject(json);
+        }
+        public static string Ecrire(object o)
+        {
+            var js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
+            return js.Serialize(o);
+        }
+        public static Dictionary<string, object> D(object o) { return o as Dictionary<string, object>; }
+        public static object V(object d, string cle)
+        {
+            var x = d as IDictionary<string, object>;
+            object v;
+            if (x != null && x.TryGetValue(cle, out v)) return v;
+            return null;
+        }
+        public static string S(object d, string cle)
+        {
+            object v = V(d, cle);
+            if (v == null) return "";
+            if (v is string) return (string)v;
+            if (v is bool) return (bool)v ? "True" : "False";
+            return Convert.ToString(v, CultureInfo.InvariantCulture);
+        }
+        public static bool B(object d, string cle)
+        {
+            object v = V(d, cle);
+            if (v is bool) return (bool)v;
+            if (v is string) return string.Equals((string)v, "true", StringComparison.OrdinalIgnoreCase);
+            if (v is int) return (int)v != 0;
+            return false;
+        }
+        public static double N(object d, string cle)
+        {
+            object v = V(d, cle);
+            if (v == null) return 0;
+            try { return Convert.ToDouble(v, CultureInfo.InvariantCulture); } catch { return 0; }
+        }
+        public static IList A(object d, string cle)
+        {
+            object v = V(d, cle);
+            var l = v as IList;
+            if (l != null && !(v is string)) return l;
+            if (v == null) return new object[0];
+            return new object[] { v };
+        }
+        public static List<string> L(object d, string cle)
+        {
+            var r = new List<string>();
+            foreach (object x in A(d, cle)) if (x != null) { string s = Convert.ToString(x, CultureInfo.InvariantCulture); if (s.Length > 0) r.Add(s); }
+            return r;
+        }
+        public static string LireFichier(string chemin)
+        {
+            string t = File.ReadAllText(chemin, Encoding.UTF8);
+            return (t.Length > 0 && t[0] == '﻿') ? t.Substring(1) : t;
+        }
+    }
+
+    // ----- Modèles -----
+    public class OpRegistre { public string Chemin, Nom, Type; public object Valeur; }
+    public class OpService { public string Nom; public int Start; }
+
+    public class Reglage
+    {
+        public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
+        public List<string> Presets, Sources, Usages;
+        public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
+        public List<OpRegistre> Registre = new List<OpRegistre>();
+        public List<OpService> Services = new List<OpService>();
+        public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
+        public bool Recommande { get { return Presets.Contains("Recommande"); } }
+        public string CleSection { get { return Theme + "|" + Section; } }
+        public string TexteRecherche;
+        // Ce réglage concerne-t-il ce PC ? (null = oui, sinon la raison)
+        public string Incompatible { get { return Materiel.Incompatibilite(this); } }
+    }
+
+    public class ScriptU
+    {
+        public string Fichier, Nom, Description, Niveau, Theme, Section, Options, Annulation, Bloques, SiteUrl, SiteNom;
+        public bool SiteSeul;
+    }
+    public class SectionT { public string Nom, Glyphe; }
+    public class ThemeT { public string Nom, Glyphe, Intro; public List<SectionT> Sections = new List<SectionT>(); }
+    public class ServiceGarde { public string Nom, Affiche, Description, Casse; }
+    public class Profil { public string Nom, Glyphe, Description, Preset; public List<string> Reglages, CouperUsages; }
+    public class Question { public string Cle, Texte, Aide; public List<string> Usages, Exclure; }
+    public class Logiciel { public string Nom, Categorie, Winget, Lien, Description; }
+    public class OutilSite { public string Nom, Glyphe, Info, Url; }
+    public class ActionP { public string Nom, Niveau, Info; }
+    public class PanneauW { public string Nom; }
+    public class ElementSauvegarde { public string Cle, Nom, Chemin; public bool Defaut; }
+    public class ProduitMg { public string Cle, Page, Nom; }
+
+    // ----- Catalogue (exporté une fois par version par le moteur, puis relu en un instant) -----
+    public static class Cat
+    {
+        public static string Version = "";
+        public static List<Reglage> Reglages = new List<Reglage>();
+        public static Dictionary<string, Reglage> ParId = new Dictionary<string, Reglage>(StringComparer.OrdinalIgnoreCase);
+        public static List<ThemeT> Themes = new List<ThemeT>();
+        public static List<SectionT> SectionsOutils = new List<SectionT>();
+        public static List<ScriptU> Ultimate = new List<ScriptU>();
+        public static Dictionary<string, ScriptU> ParFichier = new Dictionary<string, ScriptU>(StringComparer.OrdinalIgnoreCase);
+        public static List<ServiceGarde> AGarder = new List<ServiceGarde>();
+        public static List<Profil> Profils = new List<Profil>();
+        public static List<Question> Questions = new List<Question>();
+        public static Dictionary<string, string> Doublons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public static Dictionary<string, object> Apercus = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        public static List<Logiciel> Logiciels = new List<Logiciel>();
+        public static List<OutilSite> Outils = new List<OutilSite>();
+        public static List<ActionP> Actions = new List<ActionP>();
+        public static List<PanneauW> Panneaux = new List<PanneauW>();
+        public static List<string> WinaeroNonApplicables = new List<string>();
+        public static List<ElementSauvegarde> ElementsSauvegarde = new List<ElementSauvegarde>();
+        public static List<ProduitMg> Massgrave = new List<ProduitMg>();
+        public static string AideReglages = "", AideServices = "";
+        // Réglages affichés, par page (thème) ; « Services » = les services au choix.
+        public static Dictionary<string, List<Reglage>> ParTheme = new Dictionary<string, List<Reglage>>(StringComparer.OrdinalIgnoreCase);
+        public static List<Reglage> Services = new List<Reglage>();
+        static Dictionary<string, bool> idsAvecApercu;
+
+        public static string FichierCache { get { return Path.Combine(Path.Combine(Programme.Dossier, "cache"), "catalogue-" + Programme.Empreinte + ".json"); } }
+
+        public static bool Charger(string json)
+        {
+            object racine = J.Lire(json);
+            if (J.V(racine, "Reglages") == null) return false;
+            Version = J.S(racine, "Version");
+            foreach (object o in J.A(racine, "Reglages"))
+            {
+                var t = new Reglage();
+                t.Id = J.S(o, "Id"); if (t.Id.Length == 0) continue;
+                t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque");
+                t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
+                t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
+                t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
+                t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
+                t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
+                t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
+                foreach (object r in J.A(o, "Registre"))
+                {
+                    object v = J.V(r, "Valeur");
+                    t.Registre.Add(new OpRegistre { Chemin = J.S(r, "Chemin"), Nom = J.S(r, "Nom"), Type = J.S(r, "Type"), Valeur = v });
+                }
+                foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
+                t.TexteRecherche = t.Nom + " " + t.Description + " " + t.Categorie + " " + t.Id;
+                Reglages.Add(t);
+                ParId[t.Id] = t;
+            }
+            foreach (object o in J.A(racine, "Themes"))
+            {
+                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro") };
+                foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
+                Themes.Add(th);
+            }
+            foreach (object s in J.A(racine, "SectionsOutils")) SectionsOutils.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
+            foreach (object o in J.A(racine, "Ultimate"))
+            {
+                var u = new ScriptU
+                {
+                    Fichier = J.S(o, "Fichier"), Nom = J.S(o, "Nom"), Description = J.S(o, "Description"), Niveau = J.S(o, "Niveau"),
+                    Theme = J.S(o, "Theme"), Section = J.S(o, "Section"), Options = J.S(o, "Options"), Annulation = J.S(o, "Annulation"),
+                    Bloques = J.S(o, "Bloques"), SiteUrl = J.S(o, "SiteUrl"), SiteNom = J.S(o, "SiteNom"), SiteSeul = J.B(o, "SiteSeul")
+                };
+                if (u.Niveau != "S" && u.Niveau != "A" && u.Niveau != "C") u.Niveau = "A";
+                if (u.Fichier.Length == 0) continue;
+                Ultimate.Add(u);
+                ParFichier[u.Fichier] = u;
+            }
+            foreach (object o in J.A(racine, "ServicesAGarder"))
+                AGarder.Add(new ServiceGarde { Nom = J.S(o, "Nom"), Affiche = J.S(o, "Affiche"), Description = J.S(o, "Description"), Casse = J.S(o, "Casse") });
+            foreach (object o in J.A(racine, "Profils"))
+                Profils.Add(new Profil { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Description = J.S(o, "Description"), Preset = J.S(o, "Preset"), Reglages = J.L(o, "Reglages"), CouperUsages = J.L(o, "CouperUsages") });
+            foreach (object o in J.A(racine, "QuestionsProfil"))
+                Questions.Add(new Question { Cle = J.S(o, "Cle"), Texte = J.S(o, "Texte"), Aide = J.S(o, "Aide"), Usages = J.L(o, "Usages"), Exclure = J.L(o, "Exclure") });
+            var dbl = J.D(J.V(racine, "Doublons"));
+            if (dbl != null) foreach (var kv in dbl) Doublons[kv.Key] = Convert.ToString(kv.Value, CultureInfo.InvariantCulture);
+            var ap = J.D(J.V(racine, "Apercus"));
+            if (ap != null) foreach (var kv in ap) Apercus[kv.Key] = kv.Value;
+            foreach (object o in J.A(racine, "Logiciels"))
+                Logiciels.Add(new Logiciel { Nom = J.S(o, "Nom"), Categorie = J.S(o, "Categorie"), Winget = J.S(o, "Winget"), Lien = J.S(o, "Lien"), Description = J.S(o, "Description") });
+            foreach (object o in J.A(racine, "Outils"))
+                Outils.Add(new OutilSite { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Info = J.S(o, "Info"), Url = J.S(o, "Url") });
+            foreach (object o in J.A(racine, "Actions"))
+                Actions.Add(new ActionP { Nom = J.S(o, "Nom"), Niveau = J.S(o, "Niveau"), Info = J.S(o, "Info") });
+            foreach (object o in J.A(racine, "Panneaux")) Panneaux.Add(new PanneauW { Nom = J.S(o, "Nom") });
+            WinaeroNonApplicables = J.L(racine, "WinaeroNonApplicables");
+            foreach (object o in J.A(racine, "ElementsSauvegarde"))
+                ElementsSauvegarde.Add(new ElementSauvegarde { Cle = J.S(o, "Cle"), Nom = J.S(o, "Nom"), Chemin = J.S(o, "Chemin"), Defaut = J.B(o, "Defaut") });
+            foreach (object o in J.A(racine, "Massgrave")) Massgrave.Add(new ProduitMg { Cle = J.S(o, "Cle"), Page = J.S(o, "Page"), Nom = J.S(o, "Nom") });
+            AideReglages = J.S(racine, "AideReglages");
+            AideServices = J.S(racine, "AideServices");
+
+            foreach (var th in Themes) ParTheme[th.Nom] = new List<Reglage>();
+            foreach (var t in Reglages)
+            {
+                if (t.EstService) { Services.Add(t); continue; }
+                if (t.Masque) continue;
+                List<Reglage> l;
+                if (!ParTheme.TryGetValue(t.Theme, out l)) { l = new List<Reglage>(); ParTheme[t.Theme] = l; }
+                l.Add(t);
+            }
+            ParTheme["Services"] = Services;
+            return true;
+        }
+
+        // Réglages d'une page, ou de toutes (« * »).
+        public static IEnumerable<Reglage> DePage(string cle)
+        {
+            if (cle == "*") return Reglages.Where(t => !t.Masque);
+            List<Reglage> l;
+            return ParTheme.TryGetValue(cle, out l) ? (IEnumerable<Reglage>)l : new Reglage[0];
+        }
+        public static ThemeT Theme(string nom) { return Themes.FirstOrDefault(t => t.Nom == nom); }
+
+        public static string GlypheSection(Reglage t)
+        {
+            if (string.IsNullOrEmpty(t.Theme)) return t.EstService ? "E912" : "E713";
+            var th = Theme(t.Theme);
+            if (th != null) { var s = th.Sections.FirstOrDefault(x => x.Nom == t.Section); if (s != null) return s.Glyphe; }
+            if (t.Theme == "Outils") { var s = SectionsOutils.FirstOrDefault(x => x.Nom == t.Section); if (s != null) return s.Glyphe; }
+            if (th != null) return th.Glyphe;
+            return "E713";
+        }
+
+        // Aperçu « sans / avec » d'un réglage (ou d'un de ses doublons masqués).
+        public static object Apercu(string id)
+        {
+            object a;
+            if (Apercus.TryGetValue(id, out a)) return a;
+            foreach (var kv in Doublons) if (string.Equals(kv.Value, id, StringComparison.OrdinalIgnoreCase) && Apercus.TryGetValue(kv.Key, out a)) return a;
+            return null;
+        }
+        public static bool AApercu(string id)
+        {
+            if (Apercus.ContainsKey(id)) return true;
+            if (idsAvecApercu == null)
+            {
+                idsAvecApercu = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in Doublons) if (Apercus.ContainsKey(kv.Key)) idsAvecApercu[kv.Value] = true;
+            }
+            return idsAvecApercu.ContainsKey(id);
+        }
+    }
+
+    // ----- Ce que l'outil a appliqué (etat.json, écrit par le moteur) -----
+    public static class Etat
+    {
+        public static HashSet<string> Ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public static string Fichier { get { return Path.Combine(Programme.Dossier, "etat.json"); } }
+        public static void LireFichier()
+        {
+            var r = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (File.Exists(Fichier))
+                {
+                    var d = J.D(J.Lire(J.LireFichier(Fichier)));
+                    if (d != null) foreach (string k in d.Keys) r.Add(k);
+                }
+            }
+            catch (Exception e) { Programme.Trace("etat.json illisible : " + e.Message); }
+            Ids = r;
+        }
+        public static bool Contient(string id) { return Ids.Contains(id); }
+        public static void Definir(IEnumerable<string> ids) { Ids = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase); }
+    }
+
+    // ----- Matériel de ce PC (lu une fois, en arrière-plan) -----
+    public static class Materiel
+    {
+        public static volatile bool Pret;
+        public static bool Inconnu = true;
+        public static bool Nvidia = true, AmdGpu = true, IntelGpu = true, IntelCpu = true, AmdCpu = true, Portable = true, Bluetooth = true, Wifi = true, Imprimante = true, Hdd = true;
+        public static string Processeur = "", Edition = "", Memoire = "";
+        public static List<string> CartesGraphiques = new List<string>(), Disques = new List<string>(), Applis = new List<string>();
+        static readonly Dictionary<string, string> cacheCompat = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public static bool ToutAfficher;
+
+        static List<ManagementBaseObject> Wmi(string espace, string requete)
+        {
+            var r = new List<ManagementBaseObject>();
+            using (var s = new ManagementObjectSearcher(espace, requete))
+            using (var res = s.Get())
+                foreach (ManagementBaseObject o in res) r.Add(o);
+            return r;
+        }
+        static string Prop(ManagementBaseObject o, string nom)
+        {
+            try { object v = o[nom]; return v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture); } catch { return ""; }
+        }
+
+        public static void Detecter()
+        {
+            try
+            {
+                try { CartesGraphiques = Wmi(@"root\cimv2", "SELECT Name FROM Win32_VideoController").Select(o => Prop(o, "Name")).Where(n => n.Length > 0).ToList(); } catch { }
+                string g = string.Join(" ", CartesGraphiques.ToArray());
+                Nvidia = Regex.IsMatch(g, "NVIDIA", RegexOptions.IgnoreCase);
+                AmdGpu = Regex.IsMatch(g, "AMD|Radeon", RegexOptions.IgnoreCase);
+                IntelGpu = Regex.IsMatch(g, "Intel", RegexOptions.IgnoreCase);
+                try { var p = Wmi(@"root\cimv2", "SELECT Name FROM Win32_Processor").FirstOrDefault(); Processeur = p == null ? "" : Prop(p, "Name").Trim(); } catch { }
+                IntelCpu = Regex.IsMatch(Processeur, "Intel", RegexOptions.IgnoreCase);
+                AmdCpu = Regex.IsMatch(Processeur, "AMD|Ryzen", RegexOptions.IgnoreCase);
+                Portable = false;
+                try { if (Wmi(@"root\cimv2", "SELECT Name FROM Win32_Battery").Count > 0) Portable = true; } catch { }
+                try
+                {
+                    foreach (var o in Wmi(@"root\cimv2", "SELECT ChassisTypes FROM Win32_SystemEnclosure"))
+                    {
+                        var types = o["ChassisTypes"] as Array;
+                        if (types != null) foreach (object t in types) { int v = Convert.ToInt32(t); if (v == 8 || v == 9 || v == 10 || v == 14 || v == 30 || v == 31 || v == 32) Portable = true; }
+                    }
+                }
+                catch { }
+                try { Bluetooth = Wmi(@"root\cimv2", "SELECT Name FROM Win32_PnPEntity WHERE PNPClass='Bluetooth'").Count > 0; } catch { Bluetooth = true; }
+                try
+                {
+                    bool w = false;
+                    foreach (var o in Wmi(@"root\StandardCimv2", "SELECT InterfaceDescription, PhysicalMediaType, HardwareInterface FROM MSFT_NetAdapter"))
+                    {
+                        string desc = Prop(o, "InterfaceDescription");
+                        string media = Prop(o, "PhysicalMediaType");
+                        if (media == "9" || media == "1" || Regex.IsMatch(desc, "Wi-?Fi|Wireless|WLAN|802\\.11", RegexOptions.IgnoreCase)) w = true;
+                    }
+                    Wifi = w;
+                }
+                catch { Wifi = true; }
+                try { Imprimante = Wmi(@"root\cimv2", "SELECT Name FROM Win32_Printer").Any(o => !Regex.IsMatch(Prop(o, "Name"), "PDF|XPS|OneNote|Fax", RegexOptions.IgnoreCase)); } catch { Imprimante = true; }
+                try
+                {
+                    var d = new List<string>(); bool hdd = false;
+                    foreach (var o in Wmi(@"root\Microsoft\Windows\Storage", "SELECT FriendlyName, MediaType, Size FROM MSFT_PhysicalDisk"))
+                    {
+                        string mt = Prop(o, "MediaType");
+                        string nomType = mt == "3" ? "HDD" : mt == "4" ? "SSD" : mt == "5" ? "SCM" : "Unspecified";
+                        if (mt == "3") hdd = true;
+                        double taille = 0; double.TryParse(Prop(o, "Size"), NumberStyles.Any, CultureInfo.InvariantCulture, out taille);
+                        d.Add(string.Format("{0} ({1}, {2} Go)", Prop(o, "FriendlyName"), nomType, Math.Round(taille / 1073741824.0)));
+                    }
+                    Disques = d; Hdd = hdd;
+                }
+                catch { Hdd = true; }
+                try
+                {
+                    var os = Wmi(@"root\cimv2", "SELECT Caption, TotalVisibleMemorySize FROM Win32_OperatingSystem").FirstOrDefault();
+                    Edition = os == null ? "" : Prop(os, "Caption");
+                    double ko;
+                    if (os != null && double.TryParse(Prop(os, "TotalVisibleMemorySize"), NumberStyles.Any, CultureInfo.InvariantCulture, out ko) && ko > 0)
+                        Memoire = Math.Round(ko / 1048576.0) + " Go de mémoire";
+                }
+                catch { }
+                Applis = AppliInstallees();
+                Inconnu = false;
+            }
+            catch (Exception e) { Programme.Trace("Détection du matériel : " + e.Message); Inconnu = true; }
+            lock (cacheCompat) cacheCompat.Clear();
+            Pret = true;
+        }
+
+        public static List<string> AppliInstallees()
+        {
+            var noms = new List<string>();
+            foreach (string k in new[] { @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall", @"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" })
+            {
+                try
+                {
+                    using (var cle = Reg.Ouvrir(k))
+                    {
+                        if (cle == null) continue;
+                        foreach (string s in cle.GetSubKeyNames())
+                        {
+                            try { using (var sk = cle.OpenSubKey(s)) { var n = sk == null ? null : sk.GetValue("DisplayName") as string; if (!string.IsNullOrEmpty(n)) noms.Add(n); } } catch { }
+                        }
+                    }
+                }
+                catch { }
+            }
+            return noms;
+        }
+
+        static bool Appli(string motif)
+        {
+            var rx = new Regex(motif, RegexOptions.IgnoreCase);
+            return Applis.Any(a => rx.IsMatch(a));
+        }
+
+        // Un réglage qui ne concerne pas ce PC renvoie la raison ; sinon null. Les services ne sont jamais masqués.
+        public static string Incompatibilite(Reglage t)
+        {
+            if (t == null || t.EstService || !Pret || Inconnu) return null;
+            string r;
+            lock (cacheCompat) { if (cacheCompat.TryGetValue(t.Id, out r)) return r; }
+            r = null;
+            string txt = t.Id + " " + t.Nom;
+            Func<string, bool> m = x => Regex.IsMatch(txt, x, RegexOptions.IgnoreCase);
+            if (m("nvidia|nvcpl|geforce") && !Nvidia) r = "Pas de carte graphique Nvidia sur ce PC.";
+            else if (m("radeon|adrenalin|\\bAMD GPU\\b") && !AmdGpu) r = "Pas de carte graphique AMD sur ce PC.";
+            else if (m("ryzen") && !AmdCpu) r = "Pas de processeur AMD Ryzen sur ce PC.";
+            else if (m("batterie|battery") && !Portable) r = "Ce PC n'est pas un portable (pas de batterie).";
+            else if (m("bluetooth") && !Bluetooth) r = "Pas de Bluetooth sur ce PC.";
+            else if (m("wi-?fi|wlan") && !Wifi) r = "Pas de Wi-Fi sur ce PC.";
+            else if (m("chrome") && !Appli("Google Chrome")) r = "Google Chrome n'est pas installé.";
+            else if (m("firefox") && !Appli("Firefox")) r = "Firefox n'est pas installé.";
+            else if (m("\\bOffice\\b|Microsoft 365") && !m("OfficeHub") && !Appli("Microsoft (Office|365)")) r = "Microsoft Office n'est pas installé.";
+            else if (m("Logi") && m("Logi(tech|Block)") && !Appli("Logi")) r = "Aucun logiciel Logitech installé.";
+            lock (cacheCompat) cacheCompat[t.Id] = r;
+            return r;
+        }
+        // Visible avec le réglage « ce qui ne concerne pas ce PC » ?
+        public static bool Visible(Reglage t) { return ToutAfficher || Incompatibilite(t) == null; }
+    }
+
+    // ----- État actuel de chaque réglage (registre, services, applis), calculé en arrière-plan -----
+    public class InfoService { public string Etat, Couleur, Aide; }
+
+    public static class Statuts
+    {
+        // Id -> « Appliqué », « Déjà en place », « Installée », « Absente », « Absent », « Non appliqué » ou ""
+        public static Dictionary<string, string> ParId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public static Dictionary<string, InfoService> ServicesActuels = new Dictionary<string, InfoService>(StringComparer.OrdinalIgnoreCase);
+        public static HashSet<string> Appx;          // noms des applis installées (null tant que pas lu)
+        public static volatile bool Calcul;
+        static volatile bool aRefaire;
+        public static event Action Changes;
+
+        public static string De(string id) { string s; return ParId.TryGetValue(id, out s) ? s : null; }
+
+        // Relance le calcul (si un calcul tourne déjà, il sera refait juste après).
+        public static void Rafraichir()
+        {
+            if (Calcul) { aRefaire = true; return; }
+            Calcul = true; aRefaire = false;
+            var etat = new HashSet<string>(Etat.Ids, StringComparer.OrdinalIgnoreCase);
+            var liste = Cat.Reglages.ToList();
+            var appx = Appx;
+            Dictionary<string, string> res = null;
+            Dictionary<string, InfoService> svc = null;
+            U.Fond(delegate
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var services = LireServices();
+                svc = new Dictionary<string, InfoService>(StringComparer.OrdinalIgnoreCase);
+                res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var t in liste)
+                {
+                    try
+                    {
+                        res[t.Id] = Calculer(t, etat, appx);
+                        if (t.EstService && t.Services.Count > 0) svc[t.Services[0].Nom] = EtatService(services, t.Services[0].Nom);
+                    }
+                    catch { res[t.Id] = ""; }
+                }
+                Programme.Trace("états calculés en " + sw.ElapsedMilliseconds + " ms");
+            }, delegate
+            {
+                if (res != null) { ParId = res; ServicesActuels = svc; }
+                Calcul = false;
+                if (Changes != null) Changes();
+                if (aRefaire) Rafraichir();
+            });
+        }
+
+        static Dictionary<string, ServiceController> LireServices()
+        {
+            var d = new Dictionary<string, ServiceController>(StringComparer.OrdinalIgnoreCase);
+            try { foreach (var sc in ServiceController.GetServices()) d[sc.ServiceName] = sc; } catch { }
+            return d;
+        }
+
+        public static InfoService EtatService(Dictionary<string, ServiceController> services, string nom)
+        {
+            ServiceController sc;
+            if (!services.TryGetValue(nom, out sc))
+            {
+                // Services « par utilisateur » (ex. CDPUserSvc_1a2b3) : on cherche par préfixe.
+                string cle = services.Keys.FirstOrDefault(k => k.StartsWith(nom + "_", StringComparison.OrdinalIgnoreCase));
+                if (cle != null) sc = services[cle];
+            }
+            if (sc == null) return new InfoService { Etat = "Maintenant : absent", Couleur = Coul.Discret, Aide = "Ce service n'existe pas sur ton Windows." };
+            string demarrage = "";
+            try { demarrage = sc.StartType.ToString(); } catch { }
+            if (demarrage == "Disabled") return new InfoService { Etat = "Maintenant : désactivé", Couleur = Coul.Discret, Aide = "Le service est désactivé : il ne démarre jamais." };
+            string statut = "";
+            try { statut = sc.Status.ToString(); } catch { }
+            if (statut == "Running")
+                return new InfoService { Etat = "Maintenant : en marche", Couleur = Coul.Vert, Aide = "Le service tourne en ce moment." + (demarrage == "Manual" ? " Il est en Manuel : une appli l'a démarré." : " Il démarre avec Windows.") };
+            if (demarrage == "Manual") return new InfoService { Etat = "Maintenant : arrêté (manuel)", Couleur = Coul.Sous, Aide = "Arrêté, mais une appli peut le démarrer si elle en a besoin." };
+            return new InfoService { Etat = "Maintenant : arrêté", Couleur = Coul.Sous, Aide = "Le service est arrêté en ce moment." };
+        }
+
+        static bool Comme(string texte, string motif)
+        {
+            // -like de PowerShell : * et ? jokers, sans tenir compte de la casse.
+            string rx = "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+            return Regex.IsMatch(texte, rx, RegexOptions.IgnoreCase);
+        }
+
+        // Get-StatutTweak du moteur, sans PowerShell.
+        public static string Calculer(Reglage t, HashSet<string> etat, HashSet<string> appx)
+        {
+            if (etat.Contains(t.Id)) return "Appliqué";
+            if (!string.IsNullOrEmpty(t.Appx))
+            {
+                if (appx == null) return null;   // pas encore lu
+                return appx.Any(a => Comme(a, t.Appx)) ? "Installée" : "Absente";
+            }
+            if (t.Irreversible) return "";
+            int ops = 0, presents = 0;
+            bool tous = true;
+            foreach (var o in t.Registre)
+            {
+                ops++;
+                if (!tous) continue;
+                bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
+                if (!ok) tous = false;
+            }
+            foreach (var s in t.Services)
+            {
+                string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
+                if (!Reg.Existe(cle)) continue;
+                presents++; ops++;
+                if (tous && !Reg.Teste(cle, "Start", s.Start.ToString(CultureInfo.InvariantCulture))) tous = false;
+            }
+            if (t.Services.Count > 0 && presents == 0 && t.Registre.Count == 0) return "Absent";
+            if (ops > 0 && !t.Script && tous) return "Déjà en place";
+            return "Non appliqué";
+        }
+
+        // Liste des applis installées (Get-AppxPackage, dans un fil à part : quelques secondes au premier lancement).
+        public static void LireAppx()
+        {
+            U.Fond(delegate
+            {
+                var noms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    var iss = System.Management.Automation.Runspaces.InitialSessionState.CreateDefault2();
+                    iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+                    using (var rs = System.Management.Automation.Runspaces.RunspaceFactory.CreateRunspace(iss))
+                    {
+                        rs.Open();
+                        using (var ps = System.Management.Automation.PowerShell.Create())
+                        {
+                            ps.Runspace = rs;
+                            ps.AddScript("try { @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) } catch { @() }");
+                            foreach (var r in ps.Invoke()) if (r != null) noms.Add(r.ToString());
+                        }
+                    }
+                }
+                catch (Exception e) { Programme.Trace("Liste des applis : " + e.Message); }
+                Programme.Trace("applis lues : " + noms.Count);
+                Appx = noms;
+            }, delegate { Rafraichir(); });
+        }
+    }
+}

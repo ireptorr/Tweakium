@@ -368,6 +368,44 @@ $Script:Tweaks = @(
         )
     }
     @{
+        Id = 'ClesAccesNavigateurs'; Categorie = 'Windows minimal'; Impact = 'Confort'
+        Nom = 'Edge et Chrome : ne plus créer de clés d''accès'
+        Description = "Les sites ne peuvent plus te faire créer une clé d'accès (passkey) rangée dans Windows Hello ou dans le gestionnaire de mots de passe d'Edge et de Chrome. Ces clés sont perdues à chaque réinstallation de Windows, et c'est ce qui fait apparaître ensuite la fenêtre « Sécurité Windows : insérez votre clé de sécurité ». Stratégie officielle PasswordManagerPasskeysEnabled (Edge 145 et Chrome 132 ou plus récents)."
+        Risque = "Les clés d'accès déjà créées continuent de marcher : un site qui en attend une ouvre encore la fenêtre de Windows. Pour l'arrêter, connecte-toi avec une autre méthode puis supprime l'ancienne clé dans les réglages de sécurité du site. Windows ne permet pas de couper cette fenêtre elle-même."
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'PasswordManagerPasskeysEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Google\Chrome' 'PasswordManagerPasskeysEnabled' 0
+        )
+    }
+    @{
+        Id = 'BloquerClesAcces'; Categorie = 'Windows minimal'; Impact = 'Confort'; Niveau = 'A'
+        Nom = 'Bloquer la fenêtre « Clé d''accès » de Sécurité Windows (Chrome, Edge, Firefox)'
+        Description = "Plus aucun site ne peut ouvrir la fenêtre « Sécurité Windows : connectez-vous avec une clé d'accès / insérez votre clé de sécurité ». Windows n'a aucun réglage pour la couper : c'est le navigateur qui l'ouvre dès qu'un site le demande. On l'en empêche donc dans le navigateur, avec l'extension open source « Disable Passkeys » (TheConfax, licence MIT), installée par stratégie officielle depuis le Chrome Web Store (Chrome et Edge) et le site des modules de Mozilla (Firefox). Code relu le 02/12/2026 (version 3.0.2) : elle remplace seulement la fonction de connexion par clé d'accès des pages, n'envoie rien sur Internet, et bloque par défaut la connexion, la saisie automatique et la création de clés d'accès. Redémarre le navigateur après avoir appliqué."
+        Risque = "Les sites ne pourront plus utiliser de clé d'accès ni de clé de sécurité USB dans ces navigateurs : il faudra passer par le mot de passe ou un code (un site peut être autorisé dans le menu de l'extension). L'extension lit les pages pour y bloquer ces demandes et se met à jour toute seule depuis la boutique officielle. Chrome et Edge afficheront « géré par votre organisation ». Annulable : l'extension est retirée."
+        # Listes de stratégies lues 1, 2, 3… sans trou : on prend le premier numéro libre
+        # (ou celui où l'extension est déjà), pour ne jamais écraser une autre extension imposée.
+        RegistreDynamique = {
+            $id = 'oapdndjfcfdeimbeemphceonhagcnlml'
+            $cibles = @(
+                @{ Cle = 'HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist'; Valeur = "$id;https://clients2.google.com/service/update2/crx" }
+                @{ Cle = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist'; Valeur = "$id;https://clients2.google.com/service/update2/crx" }
+                @{ Cle = 'HKLM:\SOFTWARE\Policies\Mozilla\Firefox\Extensions\Install'; Valeur = 'https://addons.mozilla.org/firefox/downloads/latest/disable-passkeys/latest.xpi' }
+            )
+            foreach ($c in $cibles) {
+                $n = 1
+                if (Test-Path -LiteralPath $c.Cle) {
+                    $k = Get-Item -LiteralPath $c.Cle
+                    while ($k.GetValueNames() -contains "$n") {
+                        $v = [string]$k.GetValue("$n")
+                        if ($v -like "$id*" -or $v -like '*disable-passkeys*') { break }
+                        $n++
+                    }
+                }
+                RegVal $c.Cle "$n" $c.Valeur 'String'
+            }
+        }
+    }
+    @{
         Id = 'Indexation'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
         Nom = 'Désactiver l''indexation de la recherche'
         Description = "Arrête le service Windows Search qui indexe le contenu de tes disques en tâche de fond. Sur SSD, le gain est faible, mais c'est un processus de moins qui lit les disques pendant que tu joues."

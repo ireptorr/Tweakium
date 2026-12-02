@@ -1224,7 +1224,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsFeedbackHub'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Feedback Hub'
-        Description = 'Désinstalle l’’appli « Feedback Hub » (Microsoft.WindowsFeedbackHub) pour tous les utilisateurs. Description WinUtil : Allows users to submit bug reports, feature suggestions, and diagnostic data directly to Microsoft.'
+        Description = 'Désinstalle l’’appli « Feedback Hub » (Microsoft.WindowsFeedbackHub) pour tous les utilisateurs. Ce qu''elle fait : Hub de commentaires : envoie bugs, suggestions et diagnostics à Microsoft.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsFeedbackHub'
@@ -1233,7 +1233,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_GetHelp'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Get Help'
-        Description = 'Désinstalle l’’appli « Get Help » (Microsoft.GetHelp) pour tous les utilisateurs. Description WinUtil : Provides access to automated troubleshooting guides, support documentation, and direct Microsoft customer assistance.'
+        Description = 'Désinstalle l’’appli « Get Help » (Microsoft.GetHelp) pour tous les utilisateurs. Ce qu''elle fait : Guides de dépannage, aide et contact avec l''assistance Microsoft.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.GetHelp'
@@ -1242,7 +1242,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_OutlookForWindows'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Outlook for Windows'
-        Description = 'Désinstalle l’’appli « Outlook for Windows » (Microsoft.OutlookForWindows) pour tous les utilisateurs. Description WinUtil : Provides modern email management, calendar scheduling, and contact organization features.'
+        Description = 'Désinstalle l’’appli « Outlook for Windows » (Microsoft.OutlookForWindows) pour tous les utilisateurs. Ce qu''elle fait : Nouvel Outlook : mails, agenda et contacts.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.OutlookForWindows'
@@ -1251,7 +1251,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMSTeams'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Microsoft Teams'
-        Description = 'Désinstalle l’’appli « Microsoft Teams » (MSTeams) pour tous les utilisateurs. Description WinUtil : Facilitates instant messaging, video conferencing, file sharing, and workspace collaboration.'
+        Description = 'Désinstalle l’’appli « Microsoft Teams » (MSTeams) pour tous les utilisateurs. Ce qu''elle fait : Teams : messagerie, visioconférence et partage de fichiers.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'MSTeams'
@@ -1260,7 +1260,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxClipchamp_Clipchamp'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Clipchamp'
-        Description = 'Désinstalle l’’appli « Clipchamp » (Clipchamp.Clipchamp) pour tous les utilisateurs. Description WinUtil : Provides a user-friendly video editor with built-in templates, effects, and timeline editing tools.'
+        Description = 'Désinstalle l’’appli « Clipchamp » (Clipchamp.Clipchamp) pour tous les utilisateurs. Ce qu''elle fait : Montage vidéo simple, avec modèles et effets.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Clipchamp.Clipchamp'
@@ -1269,7 +1269,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_MicrosoftOfficeHub'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Microsoft 365'
-        Description = 'Désinstalle l’’appli « Microsoft 365 » (Microsoft.MicrosoftOfficeHub) pour tous les utilisateurs. Description WinUtil : Serves as a centralized launcher and dashboard for accessing cloud-based Microsoft 365 apps and recent documents.'
+        Description = 'Désinstalle l’’appli « Microsoft 365 » (Microsoft.MicrosoftOfficeHub) pour tous les utilisateurs. Ce qu''elle fait : Accueil des applis Microsoft 365 en ligne et de tes documents récents.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.MicrosoftOfficeHub'
@@ -1278,7 +1278,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_ZuneMusic'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Media Player'
-        Description = 'Désinstalle l’’appli « Media Player » (Microsoft.ZuneMusic) pour tous les utilisateurs. Description WinUtil : Plays local audio and video files with modern playlist management and casting capabilities.'
+        Description = 'Désinstalle l’’appli « Media Player » (Microsoft.ZuneMusic) pour tous les utilisateurs. Ce qu''elle fait : Lecteur multimédia de Windows : musique et vidéos, listes de lecture, diffusion vers un autre écran.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.ZuneMusic'
@@ -1287,7 +1287,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_BingSearch'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Bing Search'
-        Description = 'Désinstalle l’’appli « Bing Search » (Microsoft.BingSearch) pour tous les utilisateurs. Description WinUtil : Integrates Microsoft Bing search capabilities and web services directly into the operating system.'
+        Description = 'Désinstalle l’’appli « Bing Search » (Microsoft.BingSearch) pour tous les utilisateurs. Ce qu''elle fait : Recherche Bing et services web intégrés à Windows.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.BingSearch'
@@ -1296,7 +1296,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoftCorporationII_QuickAssist'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Quick Assist'
-        Description = 'Désinstalle l’’appli « Quick Assist » (MicrosoftCorporationII.QuickAssist) pour tous les utilisateurs. Description WinUtil : Enables secure remote technical support and screen sharing over an internet connection.'
+        Description = 'Désinstalle l’’appli « Quick Assist » (MicrosoftCorporationII.QuickAssist) pour tous les utilisateurs. Ce qu''elle fait : Assistance rapide : aide à distance et partage d''écran par Internet.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'MicrosoftCorporationII.QuickAssist'
@@ -1305,7 +1305,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsDevHome'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Dev Home'
-        Description = 'Désinstalle l’’appli « Dev Home » (Microsoft.Windows.DevHome) pour tous les utilisateurs. Description WinUtil : Provides a specialized dashboard for software developer environment setups, repository syncing, and hardware widgets.'
+        Description = 'Désinstalle l’’appli « Dev Home » (Microsoft.Windows.DevHome) pour tous les utilisateurs. Ce qu''elle fait : Tableau de bord pour développeurs : configuration de l''environnement, dépôts, widgets.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Windows.DevHome'
@@ -1314,7 +1314,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsCrossDevice'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Mobile Devices'
-        Description = 'Désinstalle l’’appli « Mobile Devices » (MicrosoftWindows.CrossDevice) pour tous les utilisateurs. Description WinUtil : Manages system-level background connectivity with paired mobile devices. Removing this may disable cross-device features such as phone screen mirroring, file transfer, and mobile hotspot handoff integrated into Windows Settings.'
+        Description = 'Désinstalle l’’appli « Mobile Devices » (MicrosoftWindows.CrossDevice) pour tous les utilisateurs. Ce qu''elle fait : Liaison en arrière-plan avec ton téléphone. Le retirer peut couper les fonctions entre appareils de Paramètres : écran du téléphone, transfert de fichiers, partage de connexion.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'MicrosoftWindows.CrossDevice'
@@ -1323,7 +1323,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_Todos'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : To Do'
-        Description = 'Désinstalle l’’appli « To Do » (Microsoft.Todos) pour tous les utilisateurs. Description WinUtil : Creates, tracks, and synchronizes personal tasks, smart lists, and daily reminders.'
+        Description = 'Désinstalle l’’appli « To Do » (Microsoft.Todos) pour tous les utilisateurs. Ce qu''elle fait : To Do : listes de tâches et rappels synchronisés.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Todos'
@@ -1332,7 +1332,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_PowerAutomateDesktop'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Power Automate'
-        Description = 'Désinstalle l’’appli « Power Automate » (Microsoft.PowerAutomateDesktop) pour tous les utilisateurs. Description WinUtil : Automates repetitive workflows and desktop tasks using low-code visual scripting.'
+        Description = 'Désinstalle l’’appli « Power Automate » (Microsoft.PowerAutomateDesktop) pour tous les utilisateurs. Ce qu''elle fait : Power Automate : automatise des tâches répétitives sans vraiment programmer.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.PowerAutomateDesktop'
@@ -1341,7 +1341,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_YourPhone'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Phone Link'
-        Description = 'Désinstalle l’’appli « Phone Link » (Microsoft.YourPhone) pour tous les utilisateurs. Description WinUtil : Synchronizes text messages, phone notifications, photos, and calls from a mobile device to the desktop.'
+        Description = 'Désinstalle l’’appli « Phone Link » (Microsoft.YourPhone) pour tous les utilisateurs. Ce qu''elle fait : Affiche sur le PC les SMS, notifications, photos et appels de ton téléphone.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.YourPhone'
@@ -1350,7 +1350,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_MicrosoftStickyNotes'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Sticky Notes'
-        Description = 'Désinstalle l’’appli « Sticky Notes » (Microsoft.MicrosoftStickyNotes) pour tous les utilisateurs. Description WinUtil : Creates quick, floating text notes on the desktop that automatically sync across devices.'
+        Description = 'Désinstalle l’’appli « Sticky Notes » (Microsoft.MicrosoftStickyNotes) pour tous les utilisateurs. Ce qu''elle fait : Pense-bêtes sur le Bureau, synchronisés entre appareils.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.MicrosoftStickyNotes'
@@ -1359,7 +1359,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsSoundRecorder'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Sound Recorder'
-        Description = 'Désinstalle l’’appli « Sound Recorder » (Microsoft.WindowsSoundRecorder) pour tous les utilisateurs. Description WinUtil : Records and trims live audio inputs with simple microphone adjustment controls.'
+        Description = 'Désinstalle l’’appli « Sound Recorder » (Microsoft.WindowsSoundRecorder) pour tous les utilisateurs. Ce qu''elle fait : Enregistre et coupe des enregistrements du micro.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsSoundRecorder'
@@ -1368,7 +1368,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsAlarms'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Clock'
-        Description = 'Désinstalle l’’appli « Clock » (Microsoft.WindowsAlarms) pour tous les utilisateurs. Description WinUtil : Features world clocks, alarms, countdown timers, stopwatches, and dedicated focus session tracking.'
+        Description = 'Désinstalle l’’appli « Clock » (Microsoft.WindowsAlarms) pour tous les utilisateurs. Ce qu''elle fait : Horloge : alarmes, minuteurs, chronomètre, horloges du monde et sessions de concentration.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsAlarms'
@@ -1377,7 +1377,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_Paint'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Paint'
-        Description = 'Désinstalle l’’appli « Paint » (Microsoft.Paint) pour tous les utilisateurs. Description WinUtil : Provides built-in digital sketching, basic image editing, and pixel-level graphic manipulation tools.'
+        Description = 'Désinstalle l’’appli « Paint » (Microsoft.Paint) pour tous les utilisateurs. Ce qu''elle fait : Paint : dessin et retouche d''images simple.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Paint'
@@ -1386,7 +1386,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsNotepad'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Notepad'
-        Description = 'Désinstalle l’’appli « Notepad » (Microsoft.WindowsNotepad) pour tous les utilisateurs. Description WinUtil : Provides a lightweight text editor with multi-tab support for plain text files and code snippets.'
+        Description = 'Désinstalle l’’appli « Notepad » (Microsoft.WindowsNotepad) pour tous les utilisateurs. Ce qu''elle fait : Bloc-notes : éditeur de texte léger avec onglets.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsNotepad'
@@ -1395,7 +1395,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_ScreenSketch'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Snipping Tool'
-        Description = 'Désinstalle l’’appli « Snipping Tool » (Microsoft.ScreenSketch) pour tous les utilisateurs. Description WinUtil : Captures screenshots or screen recordings with built-in markup, image cropping, and optical character recognition (OCR).'
+        Description = 'Désinstalle l’’appli « Snipping Tool » (Microsoft.ScreenSketch) pour tous les utilisateurs. Ce qu''elle fait : Outil Capture : captures et enregistrements d''écran, annotation, recadrage et reconnaissance de texte.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.ScreenSketch'
@@ -1404,7 +1404,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_Copilot'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Copilot'
-        Description = 'Désinstalle l’’appli « Copilot » (Microsoft.Copilot) pour tous les utilisateurs. Description WinUtil : Launches the Microsoft AI companion for contextual answers, creative writing assistance, and intelligent web search.'
+        Description = 'Désinstalle l’’appli « Copilot » (Microsoft.Copilot) pour tous les utilisateurs. Ce qu''elle fait : Copilot : l''assistant IA de Microsoft (réponses, aide à l''écriture, recherche web).'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Copilot'
@@ -1413,7 +1413,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsCalculator'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Calculator'
-        Description = 'Désinstalle l’’appli « Calculator » (Microsoft.WindowsCalculator) pour tous les utilisateurs. Description WinUtil : Performs standard arithmetic, scientific operations, programming calculations, and unit conversions.'
+        Description = 'Désinstalle l’’appli « Calculator » (Microsoft.WindowsCalculator) pour tous les utilisateurs. Ce qu''elle fait : Calculatrice : standard, scientifique, programmeur et conversions d''unités.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsCalculator'
@@ -1422,7 +1422,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsCamera'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Camera'
-        Description = 'Désinstalle l’’appli « Camera » (Microsoft.WindowsCamera) pour tous les utilisateurs. Description WinUtil : Captures photographs and records video files via connected webcams or imaging hardware.'
+        Description = 'Désinstalle l’’appli « Camera » (Microsoft.WindowsCamera) pour tous les utilisateurs. Ce qu''elle fait : Caméra : photos et vidéos avec la webcam.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.WindowsCamera'
@@ -1431,7 +1431,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_WindowsPhotos'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Photos'
-        Description = 'Désinstalle l’’appli « Photos » (Microsoft.Windows.Photos) pour tous les utilisateurs. Description WinUtil : Organizes, views, and crops local images with basic color adjustment and album creation tools.'
+        Description = 'Désinstalle l’’appli « Photos » (Microsoft.Windows.Photos) pour tous les utilisateurs. Ce qu''elle fait : Photos : afficher, ranger et retoucher simplement tes images, créer des albums.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Windows.Photos'
@@ -1440,7 +1440,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_BingNews'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : News'
-        Description = 'Désinstalle l’’appli « News » (Microsoft.BingNews) pour tous les utilisateurs. Description WinUtil : Aggregates breaking news headlines, personalized article feeds, and world current events.'
+        Description = 'Désinstalle l’’appli « News » (Microsoft.BingNews) pour tous les utilisateurs. Ce qu''elle fait : Actualités : gros titres et articles personnalisés.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.BingNews'
@@ -1449,7 +1449,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_BingWeather'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Weather'
-        Description = 'Désinstalle l’’appli « Weather » (Microsoft.BingWeather) pour tous les utilisateurs. Description WinUtil : Displays local real-time weather tracking, radar maps, and historical meteorological forecasts.'
+        Description = 'Désinstalle l’’appli « Weather » (Microsoft.BingWeather) pour tous les utilisateurs. Ce qu''elle fait : Météo : prévisions, cartes radar et historique.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.BingWeather'
@@ -1458,7 +1458,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_GamingApp'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Xbox App'
-        Description = 'Désinstalle l’’appli « Xbox App » (Microsoft.GamingApp) pour tous les utilisateurs. Description WinUtil : Serves as the primary gaming library manager, social community interface, and PC Game Pass dashboard.'
+        Description = 'Désinstalle l’’appli « Xbox App » (Microsoft.GamingApp) pour tous les utilisateurs. Ce qu''elle fait : Bibliothèque de jeux Xbox, amis et tableau de bord du PC Game Pass.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.GamingApp'
@@ -1467,7 +1467,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_XboxGamingOverlay'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Xbox Game Bar'
-        Description = 'Désinstalle l’’appli « Xbox Game Bar » (Microsoft.XboxGamingOverlay) pour tous les utilisateurs. Description WinUtil : Provides customizable in-game status widgets, audio balancing sliders, system monitoring tools, and gameplay recording.'
+        Description = 'Désinstalle l’’appli « Xbox Game Bar » (Microsoft.XboxGamingOverlay) pour tous les utilisateurs. Ce qu''elle fait : Xbox Game Bar : widgets en jeu, volume par appli, performances et enregistrement des parties.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.XboxGamingOverlay'
@@ -1476,7 +1476,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_XboxIdentityProvider'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Xbox Identity Provider'
-        Description = 'Désinstalle l’’appli « Xbox Identity Provider » (Microsoft.XboxIdentityProvider) pour tous les utilisateurs. Description WinUtil : Manages Xbox network user authentication and background account validation for connected titles. Warning: removing this may break Microsoft account sign-in for non-Xbox games and apps that rely on this authentication pipeline.'
+        Description = 'Désinstalle l’’appli « Xbox Identity Provider » (Microsoft.XboxIdentityProvider) pour tous les utilisateurs. Ce qu''elle fait : Connexion au réseau Xbox pour les jeux en ligne. Attention : le retirer peut empêcher la connexion au compte Microsoft dans des jeux et applis qui en dépendent, même hors Xbox.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.XboxIdentityProvider'
@@ -1485,7 +1485,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_XboxSpeechToTextOverlay'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Xbox Speech To Text Overlay'
-        Description = 'Désinstalle l’’appli « Xbox Speech To Text Overlay » (Microsoft.XboxSpeechToTextOverlay) pour tous les utilisateurs. Description WinUtil : Provides system-level live accessibility captions and voice-to-text translation for gaming chat networks.'
+        Description = 'Désinstalle l’’appli « Xbox Speech To Text Overlay » (Microsoft.XboxSpeechToTextOverlay) pour tous les utilisateurs. Ce qu''elle fait : Sous-titres en direct et transcription de la voix en texte dans les chats de jeu (accessibilité).'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.XboxSpeechToTextOverlay'
@@ -1494,7 +1494,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_Xbox_TCUI'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Xbox TCUI'
-        Description = 'Désinstalle l’’appli « Xbox TCUI » (Microsoft.Xbox.TCUI) pour tous les utilisateurs. Description WinUtil : Provides core account connection UI modules for single sign-on flows within game titles. Warning: removing this may break Microsoft account authentication in games and apps that do not otherwise require the Xbox app.'
+        Description = 'Désinstalle l’’appli « Xbox TCUI » (Microsoft.Xbox.TCUI) pour tous les utilisateurs. Ce qu''elle fait : Fenêtres de connexion au compte Microsoft dans les jeux. Attention : le retirer peut empêcher la connexion au compte Microsoft dans des jeux et applis, même sans l''appli Xbox.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Xbox.TCUI'
@@ -1503,7 +1503,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_StartExperiencesApp'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Start Experiences App'
-        Description = 'Désinstalle l’’appli « Start Experiences App » (Microsoft.StartExperiencesApp) pour tous les utilisateurs. Description WinUtil : Powers the Windows Widgets board, delivering a personalized feed of news, weather, sports, and finance content.'
+        Description = 'Désinstalle l’’appli « Start Experiences App » (Microsoft.StartExperiencesApp) pour tous les utilisateurs. Ce qu''elle fait : Fait marcher le panneau Widgets : actualités, météo, sport et finance.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.StartExperiencesApp'
@@ -1512,7 +1512,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_MicrosoftSolitaireCollection'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Solitaire Collection'
-        Description = 'Désinstalle l’’appli « Solitaire Collection » (Microsoft.MicrosoftSolitaireCollection) pour tous les utilisateurs. Description WinUtil : Bundles built-in card game modes including Klondike, Spider, FreeCell, Pyramid, and TriPeaks alongside daily challenges.'
+        Description = 'Désinstalle l’’appli « Solitaire Collection » (Microsoft.MicrosoftSolitaireCollection) pour tous les utilisateurs. Ce qu''elle fait : Jeux de cartes Solitaire (Klondike, Spider, FreeCell, Pyramid, TriPeaks) et défis quotidiens.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.MicrosoftSolitaireCollection'
@@ -1521,7 +1521,7 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_ZuneVideo'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Movies & TV'
-        Description = 'Désinstalle l’’appli « Movies & TV » (Microsoft.ZuneVideo) pour tous les utilisateurs. Description WinUtil : The default video player and storefront for purchasing or renting media.'
+        Description = 'Désinstalle l’’appli « Movies & TV » (Microsoft.ZuneVideo) pour tous les utilisateurs. Ce qu''elle fait : Lecteur vidéo par défaut et boutique pour acheter ou louer des films.'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.ZuneVideo'

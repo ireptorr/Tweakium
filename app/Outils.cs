@@ -1,0 +1,766 @@
+﻿// Tweakium 4 : petits outils partagés par toute l'interface (couleurs, contrôles, registre, journal, liens).
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace Tweakium
+{
+    // ----- Couleurs (un pinceau par couleur, partagé ; il suit le thème choisi) -----
+    public static class Coul
+    {
+        // Design « Noir et blanc » : l'accent est le blanc. Vert, orange et rouge = état et risque, rien d'autre.
+        // Bleu, Violet, Rose, Lilas et Script gardent leur nom (utilisés partout) mais sont des gris.
+        public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F";
+        public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B", Bleu = "#BDBDBD";
+        public const string Violet = "#E5E5E5", Rose = "#C7C7C7", Lilas = "#E5E5E5", Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
+        static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
+        static readonly Dictionary<string, SolidColorBrush> fixes = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
+
+        // Pinceau d'une couleur du design (écrite en version Noir) : il suit le thème choisi. Un seul pinceau
+        // par couleur, partagé par toute l'interface : changer de thème change sa couleur, partout, à chaud.
+        // « =#RRGGBB » = couleur fixe, jamais convertie (aperçus de Windows, nuancier des thèmes).
+        public static SolidColorBrush P(string hex)
+        {
+            if (string.IsNullOrEmpty(hex)) hex = "#8A93A6";
+            if (hex[0] == '=') return Fixe(hex.Substring(1));
+            var app = Application.Current;
+            if (app == null || !app.Dispatcher.CheckAccess())
+            {
+                // Hors du fil de l'interface : pinceau gelé (utilisable partout), à la couleur du moment.
+                var g = new SolidColorBrush(T(hex));
+                g.Freeze();
+                return g;
+            }
+            SolidColorBrush p;
+            if (cache.TryGetValue(hex, out p))
+            {
+                if (!p.IsFrozen) return p;
+                cache.Remove(hex);
+            }
+            p = new SolidColorBrush(T(hex));
+            cache[hex] = p;
+            return p;
+        }
+        // Pinceau d'une couleur fixe (gelé, ne suit pas le thème).
+        public static SolidColorBrush Fixe(string hex)
+        {
+            if (string.IsNullOrEmpty(hex)) hex = "#8A93A6";
+            if (hex[0] == '=') hex = hex.Substring(1);
+            lock (fixes)
+            {
+                SolidColorBrush p;
+                if (fixes.TryGetValue(hex, out p)) return p;
+                p = new SolidColorBrush(C(hex));
+                p.Freeze();
+                fixes[hex] = p;
+                return p;
+            }
+        }
+        // Même couleur avec une transparence (0 à 255).
+        public static SolidColorBrush PA(string hex, int alpha)
+        {
+            string h = hex ?? "";
+            string fixe = "";
+            if (h.StartsWith("=")) { fixe = "="; h = h.Substring(1); }
+            h = h.TrimStart('#');
+            if (h.Length == 8) h = h.Substring(2);
+            return P(fixe + "#" + alpha.ToString("X2") + h);
+        }
+        // Couleur telle qu'écrite (sans thème).
+        public static Color C(string hex)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(hex) && hex[0] == '=') hex = hex.Substring(1);
+                return (Color)ColorConverter.ConvertFromString(hex);
+            }
+            catch { return Colors.Gray; }
+        }
+        // Couleur dans le thème actuel.
+        public static Color T(string hex)
+        {
+            if (!string.IsNullOrEmpty(hex) && hex[0] == '=') return C(hex);
+            Color c = C(hex);
+            byte r = c.R, g = c.G, b = c.B;
+            Apparence.Convertir(ref r, ref g, ref b);
+            return Color.FromArgb(c.A, r, g, b);
+        }
+        // Après un changement de thème : chaque pinceau partagé prend sa nouvelle couleur.
+        public static void Rafraichir()
+        {
+            var figes = new List<string>();
+            foreach (var kv in cache.ToList())
+            {
+                try
+                {
+                    if (kv.Value.IsFrozen) { cache.Remove(kv.Key); figes.Add(kv.Key); continue; }
+                    kv.Value.Color = T(kv.Key);
+                }
+                catch (Exception e) { figes.Add(kv.Key + " (" + e.Message + ")"); }
+            }
+            Programme.Trace("Thème " + Apparence.Actuel + " : " + cache.Count + " couleur(s) changée(s)" + (figes.Count > 0 ? ", figées (non changées) : " + string.Join(", ", figes.ToArray()) : ""));
+        }
+        public static string Niveau(string n) { return n == "C" ? Rouge : (n == "A" ? Orange : Vert); }
+        public static string NomNiveau(string n) { return n == "C" ? "Risqué" : (n == "A" ? "Attention" : "Sûr"); }
+        public static int OrdreNiveau(string n) { return n == "C" ? 2 : (n == "A" ? 1 : 0); }
+    }
+
+    // ----- Constructeurs de contrôles -----
+    public static class U
+    {
+        public static Window Fenetre;
+        static FontFamily icones;
+        public static FontFamily Icones { get { if (icones == null) icones = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); return icones; } }
+        public static readonly FontFamily Titres = new FontFamily("Segoe UI Variable Display, Segoe UI");
+        public static readonly FontFamily Mono = new FontFamily("Cascadia Mono, Consolas");
+
+        public static Thickness M(double t) { return new Thickness(t); }
+        public static Thickness M(double h, double v) { return new Thickness(h, v, h, v); }
+        public static Thickness M(double g, double h, double d, double b) { return new Thickness(g, h, d, b); }
+
+        public static string Chr(string code)
+        {
+            try { return ((char)Convert.ToInt32(code, 16)).ToString(); } catch { return "?"; }
+        }
+
+        public static Style Style(string nom)
+        {
+            try { return Fenetre != null ? Fenetre.FindResource(nom) as Style : null; } catch { return null; }
+        }
+
+        public static TextBlock Texte(string texte, string couleur, double taille, Thickness marge)
+        {
+            var tb = new TextBlock();
+            tb.Text = texte ?? "";
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.Foreground = Coul.P(couleur);
+            tb.FontSize = taille;
+            tb.Margin = marge;
+            return tb;
+        }
+        public static TextBlock Texte(string texte, string couleur, double taille) { return Texte(texte, couleur, taille, new Thickness(0)); }
+        public static TextBlock Texte(string texte) { return Texte(texte, Coul.Sous, 13, new Thickness(0)); }
+        public static TextBlock Gras(string texte, string couleur, double taille)
+        {
+            var t = Texte(texte, couleur, taille);
+            t.FontWeight = FontWeights.SemiBold;
+            return t;
+        }
+        public static TextBlock Titre(string texte, double taille)
+        {
+            var t = Gras(texte, Coul.Texte, taille);
+            t.FontFamily = Titres;
+            return t;
+        }
+
+        public static TextBlock Glyphe(string code, double taille, string couleur)
+        {
+            var tb = new TextBlock();
+            tb.Text = Chr(code);
+            tb.FontFamily = Icones;
+            tb.FontSize = taille;
+            if (couleur != null) tb.Foreground = Coul.P(couleur);
+            tb.VerticalAlignment = VerticalAlignment.Center;
+            return tb;
+        }
+
+        // Pastille arrondie avec un point de couleur.
+        public static Border Pastille(string texte, string couleur)
+        {
+            var b = new Border();
+            b.CornerRadius = new CornerRadius(6);
+            b.Padding = new Thickness(8, 2, 9, 2);
+            b.Margin = new Thickness(0, 0, 6, 4);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            b.HorizontalAlignment = HorizontalAlignment.Left;
+            var sp = new StackPanel();
+            sp.Orientation = Orientation.Horizontal;
+            var point = new Ellipse();
+            point.Width = 6; point.Height = 6;
+            point.Margin = new Thickness(0, 0, 6, 0);
+            point.VerticalAlignment = VerticalAlignment.Center;
+            var tb = Texte(texte, couleur, 11.5);
+            tb.FontWeight = FontWeights.SemiBold;
+            tb.TextWrapping = TextWrapping.NoWrap;
+            sp.Children.Add(point);
+            sp.Children.Add(tb);
+            b.Child = sp;
+            MajPastille(b, texte, couleur);
+            return b;
+        }
+        public static void MajPastille(Border b, string texte, string couleur)
+        {
+            if (b == null) return;
+            b.Background = Coul.PA(couleur, 0x24);
+            var sp = b.Child as StackPanel;
+            if (sp == null || sp.Children.Count < 2) return;
+            ((Ellipse)sp.Children[0]).Fill = Coul.P(couleur);
+            var tb = (TextBlock)sp.Children[1];
+            tb.Text = texte;
+            tb.Foreground = Coul.P(couleur);
+        }
+
+        public static Button Bouton(string texte, Action clic, string style, string glyphe)
+        {
+            var b = new Button();
+            var st = Style(style ?? "Bouton");
+            if (st != null) b.Style = st;
+            if (glyphe != null)
+            {
+                var sp = new StackPanel();
+                sp.Orientation = Orientation.Horizontal;
+                var g = Glyphe(glyphe, 13, null);
+                g.Margin = new Thickness(0, 0, 8, 0);
+                var t = new TextBlock();
+                t.Text = texte;
+                t.FontSize = 13;
+                t.VerticalAlignment = VerticalAlignment.Center;
+                sp.Children.Add(g);
+                sp.Children.Add(t);
+                b.Content = sp;
+            }
+            else b.Content = texte;
+            if (clic != null) b.Click += delegate { Proteger(clic); };
+            return b;
+        }
+        public static Button Bouton(string texte, Action clic) { return Bouton(texte, clic, null, null); }
+
+        public static Button BoutonIcone(string glyphe, string infobulle, Action clic)
+        {
+            var b = new Button();
+            var st = Style("BoutonIcone");
+            if (st != null) b.Style = st;
+            b.Content = Chr(glyphe);
+            b.ToolTip = infobulle;
+            if (clic != null) b.Click += delegate { Proteger(clic); };
+            return b;
+        }
+
+        public static Border Carte(Thickness marge, Thickness rembourrage)
+        {
+            var c = new Border();
+            c.Background = Coul.P(Coul.Carte);
+            c.BorderBrush = Coul.P(Coul.Bord);
+            c.BorderThickness = new Thickness(1);
+            c.CornerRadius = new CornerRadius(12);
+            c.Padding = rembourrage;
+            c.Margin = marge;
+            return c;
+        }
+        public static Border Carte() { return Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 10, 14, 10)); }
+
+        public static void Survol(Border b) { Survol(b, Coul.Carte); }
+        public static void Survol(Border b, string normal)
+        {
+            b.MouseEnter += delegate { b.Background = Coul.P(Coul.Survol); };
+            b.MouseLeave += delegate { b.Background = Coul.P(normal); };
+        }
+        public static void Survol(Panel b, string normal)
+        {
+            b.MouseEnter += delegate { b.Background = Coul.P(Coul.Survol); };
+            b.MouseLeave += delegate { b.Background = Coul.P(normal); };
+        }
+
+        static readonly GridLengthConverter convLongueur = new GridLengthConverter();
+        public static Grid Grille(params string[] colonnes)
+        {
+            var g = new Grid();
+            foreach (string l in colonnes)
+            {
+                var c = new ColumnDefinition();
+                c.Width = (GridLength)convLongueur.ConvertFromInvariantString(l);
+                g.ColumnDefinitions.Add(c);
+            }
+            return g;
+        }
+        public static void Lignes(Grid g, params string[] hauteurs)
+        {
+            foreach (string h in hauteurs)
+            {
+                var r = new RowDefinition();
+                r.Height = (GridLength)convLongueur.ConvertFromInvariantString(h);
+                g.RowDefinitions.Add(r);
+            }
+        }
+        public static T Cellule<T>(Grid g, T e, int colonne) where T : UIElement
+        {
+            Grid.SetColumn(e, colonne);
+            g.Children.Add(e);
+            return e;
+        }
+        public static T Rang<T>(Grid g, T e, int ligne) where T : UIElement
+        {
+            Grid.SetRow(e, ligne);
+            g.Children.Add(e);
+            return e;
+        }
+        public static StackPanel Pile(Orientation o)
+        {
+            var sp = new StackPanel();
+            sp.Orientation = o;
+            return sp;
+        }
+
+        public static string Resume(string texte, int max)
+        {
+            if (string.IsNullOrEmpty(texte)) return "";
+            string t = texte.Split('\n')[0].TrimEnd('\r');
+            if (t.Length > max) t = t.Substring(0, max).TrimEnd() + "…";
+            return t;
+        }
+        public static string Resume(string texte) { return Resume(texte, 120); }
+
+        // Icône carrée de couleur (glyphe au centre), comme sur les lignes et les cartes.
+        public static Border Icone(string glyphe, string couleur, double taille, double rayon, double tailleGlyphe)
+        {
+            var b = new Border();
+            b.Width = taille; b.Height = taille;
+            b.CornerRadius = new CornerRadius(Math.Min(rayon, Math.Round(taille * 0.28)));   // carré arrondi, jamais un rond
+            b.Background = Coul.PA(couleur, 0x1E);
+            var g = Glyphe(glyphe, tailleGlyphe, couleur);
+            g.HorizontalAlignment = HorizontalAlignment.Center;
+            b.Child = g;
+            return b;
+        }
+
+        public static MessageBoxResult Question(string texte, string titre, MessageBoxButton boutons, MessageBoxImage image)
+        {
+            if (Fenetre != null && Fenetre.IsVisible) return MessageBox.Show(Fenetre, texte, titre, boutons, image);
+            return MessageBox.Show(texte, titre, boutons, image);
+        }
+        public static bool Oui(string texte, MessageBoxImage image)
+        {
+            return Question(texte, "Tweakium", MessageBoxButton.YesNo, image) == MessageBoxResult.Yes;
+        }
+        public static bool Oui(string texte) { return Oui(texte, MessageBoxImage.Question); }
+
+        // Une erreur dans un clic ne doit jamais fermer l'application : elle va dans le journal.
+        public static void Proteger(Action a)
+        {
+            try { a(); }
+            catch (Exception e) { Journal.Ecrire("Erreur : " + e.Message, "Erreur"); Programme.Trace(e.ToString()); }
+        }
+
+        // Exécute plus tard sur le fil de l'interface (priorité normale).
+        public static void Plus_tard(Action a)
+        {
+            if (Application.Current == null) return;
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { Proteger(a); }));
+        }
+        public static void SurUI(Action a)
+        {
+            if (Application.Current == null) return;
+            if (Application.Current.Dispatcher.CheckAccess()) Proteger(a);
+            else Application.Current.Dispatcher.BeginInvoke(new Action(delegate { Proteger(a); }));
+        }
+        // Travail en arrière-plan puis suite sur l'interface.
+        public static void Fond(Action travail, Action fin)
+        {
+            var t = new System.Threading.Thread(delegate ()
+            {
+                try { travail(); }
+                catch (Exception e) { Programme.Trace("Tâche de fond : " + e); }
+                if (fin != null) SurUI(fin);
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+        // Même chose sur un fil STA (objets COM de Windows : Windows Update, planificateur de tâches, raccourcis).
+        public static void FondSta(Action travail, Action fin)
+        {
+            var t = new System.Threading.Thread(delegate ()
+            {
+                try { travail(); }
+                catch (Exception e) { Programme.Trace("Tâche de fond : " + e); }
+                if (fin != null) SurUI(fin);
+            });
+            t.SetApartmentState(System.Threading.ApartmentState.STA);
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        // Ouvre une adresse web dans le navigateur, SANS les droits administrateur (via l'explorateur).
+        public static void Lien(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return;
+            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            {
+                Journal.Ecrire("Adresse refusée : " + url, "Attention");
+                return;
+            }
+            try { Process.Start("explorer.exe", "\"" + url + "\""); }
+            catch (Exception e) { Journal.Ecrire("Impossible d'ouvrir " + url + " : " + e.Message, "Erreur"); }
+        }
+        public static void Explorer(string dossier)
+        {
+            try { Process.Start("explorer.exe", "\"" + dossier + "\""); } catch (Exception e) { Journal.Ecrire(e.Message, "Erreur"); }
+        }
+        public static void Lancer(string fichier, string arguments)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(arguments)) Process.Start(fichier);
+                else Process.Start(fichier, arguments);
+            }
+            catch (Exception e) { Journal.Ecrire("Impossible de lancer " + fichier + " : " + e.Message, "Erreur"); }
+        }
+
+        // Lance du code PowerShell dans une fenêtre séparée (l'outil ne se fige pas, et on voit tout).
+        // toujours = action qui ne modifie pas Windows (téléchargement, lecture…) : faite aussi en simulation.
+        public static void FenetrePS(string titre, string code, bool toujours)
+        {
+            if (Programme.Simulation && !toujours)
+            {
+                Journal.Ecrire("(simulation) « " + titre + " » non lancé : cette action modifie Windows. Relance sans simulation pour la faire vraiment.", "Attention");
+                return;
+            }
+            string complet = "$Host.UI.RawUI.WindowTitle = '" + titre.Replace("'", "''") + "'\r\n" + code +
+                             "\r\nWrite-Host ''\r\nRead-Host 'Appuie sur Entrée pour fermer cette fenêtre' | Out-Null";
+            string encode = Convert.ToBase64String(Encoding.Unicode.GetBytes(complet));
+            try
+            {
+                Process.Start(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+                              "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + encode);
+                Journal.Ecrire("Fenêtre ouverte : " + titre);
+            }
+            catch (Exception e) { Journal.Ecrire("Impossible d'ouvrir PowerShell : " + e.Message, "Erreur"); }
+        }
+        public static string PSChaine(string s) { return "'" + (s ?? "").Replace("'", "''") + "'"; }
+
+        // Boîte de saisie de texte simple (renvoie null si annulé).
+        public static string Saisie(string titre, string question, string defaut)
+        {
+            var w = NouvelleFenetre(titre, 480);
+            var sp = new StackPanel();
+            sp.Margin = new Thickness(22, 18, 22, 18);
+            sp.Children.Add(Texte(question, Coul.Sous, 13, new Thickness(0, 0, 0, 10)));
+            var tb = new TextBox();
+            tb.Text = defaut ?? "";
+            tb.Padding = new Thickness(8, 6, 8, 6);
+            tb.Background = Coul.P(Coul.Surface);
+            tb.Foreground = Coul.P(Coul.Texte);
+            tb.BorderBrush = Coul.P(Coul.Bord);
+            tb.CaretBrush = Coul.P(Coul.Texte);
+            sp.Children.Add(tb);
+            var bas = Pile(Orientation.Horizontal);
+            bas.HorizontalAlignment = HorizontalAlignment.Right;
+            bas.Margin = new Thickness(0, 16, 0, 0);
+            bas.Children.Add(Bouton("Annuler", delegate { w.DialogResult = false; }, null, "E711"));
+            var ok = Bouton("OK", delegate { w.DialogResult = true; }, "BoutonAccent", "E73E");
+            ok.IsDefault = true;
+            ok.Margin = new Thickness(0);
+            bas.Children.Add(ok);
+            sp.Children.Add(bas);
+            w.Content = sp;
+            w.Loaded += delegate { tb.Focus(); tb.SelectAll(); };
+            return w.ShowDialog() == true ? tb.Text : null;
+        }
+
+        public static Window NouvelleFenetre(string titre, double largeur)
+        {
+            var w = new Window();
+            w.Title = titre;
+            if (Fenetre != null && Fenetre.IsVisible) { w.Owner = Fenetre; w.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+            else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            w.Width = largeur;
+            w.SizeToContent = SizeToContent.Height;
+            w.ResizeMode = ResizeMode.NoResize;
+            w.ShowInTaskbar = false;
+            w.Background = Coul.P(Coul.Fond);
+            w.Foreground = Coul.P(Coul.Texte);
+            w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
+            w.FontSize = 13;
+            if (Fenetre != null) { try { w.Resources.MergedDictionaries.Add(Fenetre.Resources); } catch { } }
+            w.SourceInitialized += delegate { BarreSombre(w); };
+            return w;
+        }
+
+        // Barre de titre aux couleurs du thème (Windows 11).
+        public static void BarreSombre(Window w)
+        {
+            try
+            {
+                IntPtr h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                if (h == IntPtr.Zero) return;
+                int v = Apparence.Clair ? 0 : 1; Dwm.DwmSetWindowAttribute(h, 20, ref v, 4);
+                Color f = Coul.T(Coul.Barre);
+                int c = f.R | (f.G << 8) | (f.B << 16); Dwm.DwmSetWindowAttribute(h, 35, ref c, 4);
+                Color t = Coul.T(Coul.Texte);
+                int ct = t.R | (t.G << 8) | (t.B << 16); Dwm.DwmSetWindowAttribute(h, 36, ref ct, 4);
+            }
+            catch { }
+        }
+
+        public static string Taille(long octets)
+        {
+            if (octets >= 1L << 30) return (octets / (double)(1L << 30)).ToString("0.0", CultureInfo.GetCultureInfo("fr-FR")) + " Go";
+            if (octets >= 1L << 20) return (octets / (double)(1L << 20)).ToString("0", CultureInfo.GetCultureInfo("fr-FR")) + " Mo";
+            return (octets / 1024.0).ToString("0", CultureInfo.GetCultureInfo("fr-FR")) + " Ko";
+        }
+    }
+
+    // ----- Journal (zone du bas + fichier journal.txt, même format que le moteur) -----
+    public static class Journal
+    {
+        public static TextBox Boite;
+        public static Action<string> SurAlerte;
+        static readonly object verrou = new object();
+        static int nbLignes;   // lignes affichées dans la zone du journal
+        public static string Fichier { get { return System.IO.Path.Combine(Programme.Dossier, "journal.txt"); } }
+
+        public static void Ecrire(string message) { Ecrire(message, "Info"); }
+        public static void Ecrire(string message, string niveau)
+        {
+            string ligne = string.Format("{0}  [{1}]  {2}", DateTime.Now.ToString("HH:mm:ss"), niveau, message);
+            Fichier_(DateTime.Now.ToString("yyyy-MM-dd ") + ligne);
+            Afficher(ligne, niveau);
+        }
+        // Ligne déjà formatée (venant du moteur, qui l'a déjà écrite dans le fichier).
+        public static void Afficher(string ligne, string niveau)
+        {
+            U.SurUI(delegate
+            {
+                if (Boite == null) return;
+                Boite.AppendText(ligne + Environment.NewLine);
+                nbLignes += 1;
+                foreach (char ch in ligne) if (ch == '\n') nbLignes++;
+                // Au-delà de 1 200 lignes, seules les 1 000 dernières restent à l'écran (le fichier journal garde tout).
+                if (nbLignes > 1200)
+                {
+                    string t = Boite.Text;
+                    int coupe = 0;
+                    for (int i = nbLignes - 1000; i > 0; i--) { int p = t.IndexOf('\n', coupe); if (p < 0) break; coupe = p + 1; }
+                    Boite.Text = "(lignes plus anciennes : voir le fichier journal.txt)" + Environment.NewLine + t.Substring(coupe);
+                    nbLignes = 1001;
+                }
+                Boite.ScrollToEnd();
+                if ((niveau == "Erreur" || niveau == "Attention") && SurAlerte != null) SurAlerte(niveau);
+            });
+        }
+        static void Fichier_(string ligne)
+        {
+            try
+            {
+                lock (verrou)
+                {
+                    using (var fs = new FileStream(Fichier, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+                    using (var sw = new StreamWriter(fs, new UTF8Encoding(false))) sw.WriteLine(ligne);
+                }
+            }
+            catch { }
+        }
+    }
+
+    // ----- Registre -----
+    public static class Reg
+    {
+        // « HKLM:\SOFTWARE\... », « HKCU:\... », « Registry::HKEY_USERS\... » -> (racine, sous-clé).
+        public static RegistryKey Racine(string chemin, out string sous)
+        {
+            sous = "";
+            if (string.IsNullOrEmpty(chemin)) return null;
+            string c = chemin.Trim();
+            if (c.StartsWith("Registry::", StringComparison.OrdinalIgnoreCase)) c = c.Substring(10);
+            if (c.StartsWith("Microsoft.PowerShell.Core\\Registry::", StringComparison.OrdinalIgnoreCase)) c = c.Substring(37);
+            int i = c.IndexOf('\\');
+            string tete = i < 0 ? c : c.Substring(0, i);
+            sous = i < 0 ? "" : c.Substring(i + 1).Trim('\\');
+            switch (tete.TrimEnd(':').ToUpperInvariant())
+            {
+                case "HKLM": case "HKEY_LOCAL_MACHINE": return RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+                case "HKCU": case "HKEY_CURRENT_USER": return RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+                case "HKCR": case "HKEY_CLASSES_ROOT": return RegistryKey.OpenBaseKey(RegistryHive.ClassesRoot, RegistryView.Registry64);
+                case "HKU": case "HKEY_USERS": return RegistryKey.OpenBaseKey(RegistryHive.Users, RegistryView.Registry64);
+                case "HKCC": case "HKEY_CURRENT_CONFIG": return RegistryKey.OpenBaseKey(RegistryHive.CurrentConfig, RegistryView.Registry64);
+            }
+            return null;
+        }
+        public static RegistryKey Ouvrir(string chemin) { return Ouvrir(chemin, false); }
+        public static RegistryKey Ouvrir(string chemin, bool ecriture)
+        {
+            string sous;
+            RegistryKey r = Racine(chemin, out sous);
+            if (r == null) return null;
+            try
+            {
+                if (sous.Length == 0) return r;
+                RegistryKey k = r.OpenSubKey(sous, ecriture);
+                r.Dispose();
+                return k;
+            }
+            catch { r.Dispose(); return null; }
+        }
+        public static RegistryKey Creer(string chemin)
+        {
+            string sous;
+            RegistryKey r = Racine(chemin, out sous);
+            if (r == null) return null;
+            try { RegistryKey k = sous.Length == 0 ? r : r.CreateSubKey(sous); if (k != r) r.Dispose(); return k; }
+            catch { r.Dispose(); return null; }
+        }
+        public static bool Existe(string chemin)
+        {
+            using (var k = Ouvrir(chemin)) return k != null;
+        }
+        public static object Valeur(string chemin, string nom)
+        {
+            try { using (var k = Ouvrir(chemin)) return k == null ? null : k.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames); }
+            catch { return null; }
+        }
+        public static int? Entier(string chemin, string nom)
+        {
+            object o = Valeur(chemin, nom);
+            if (o is int) return (int)o;
+            if (o is long) return (int)(long)o;
+            return null;
+        }
+        public static string Chaine(string chemin, string nom)
+        {
+            object o = Valeur(chemin, nom);
+            return o == null ? null : Convert.ToString(o, CultureInfo.InvariantCulture);
+        }
+        public static bool AValeur(RegistryKey k, string nom)
+        {
+            foreach (string n in k.GetValueNames()) if (string.Equals(n, nom, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+        public static string[] SousCles(string chemin)
+        {
+            try { using (var k = Ouvrir(chemin)) return k == null ? new string[0] : k.GetSubKeyNames(); }
+            catch { return new string[0]; }
+        }
+
+        // Valeur lue -> texte, comme PowerShell ([string] d'un tableau = éléments séparés par des espaces).
+        public static string EnTexte(object o)
+        {
+            if (o == null) return "";
+            var b = o as byte[];
+            if (b != null) return string.Join(" ", b.Select(x => x.ToString(CultureInfo.InvariantCulture)).ToArray());
+            var s = o as string[];
+            if (s != null) return string.Join(" ", s);
+            return Convert.ToString(o, CultureInfo.InvariantCulture);
+        }
+        public static long? Nombre(string s)
+        {
+            if (s == null) return null;
+            s = s.Trim();
+            long v;
+            if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                ulong u;
+                if (ulong.TryParse(s.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out u)) return unchecked((long)u);
+                return null;
+            }
+            if (long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v)) return v;
+            double d;
+            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d)) return (long)Math.Round(d);
+            return null;
+        }
+        // Valeur attendue (texte ou liste de textes du catalogue) convertie dans le type de la valeur trouvée.
+        public static string Attendu(object valeur, RegistryValueKind type)
+        {
+            var liste = new List<string>();
+            var tab = valeur as IList;
+            if (valeur is string) liste.Add((string)valeur);
+            else if (tab != null) foreach (object x in tab) liste.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
+            else if (valeur != null) liste.Add(Convert.ToString(valeur, CultureInfo.InvariantCulture));
+            switch (type)
+            {
+                case RegistryValueKind.DWord:
+                    {
+                        if (liste.Count != 1) return null;
+                        long? n = Nombre(liste[0]);
+                        if (n == null || n.Value > uint.MaxValue || n.Value < int.MinValue) return null;
+                        return unchecked((int)n.Value).ToString(CultureInfo.InvariantCulture);
+                    }
+                case RegistryValueKind.QWord:
+                    {
+                        if (liste.Count != 1) return null;
+                        long? n = Nombre(liste[0]);
+                        return n == null ? null : n.Value.ToString(CultureInfo.InvariantCulture);
+                    }
+                case RegistryValueKind.Binary:
+                    {
+                        var r = new List<string>();
+                        foreach (string x in liste)
+                        {
+                            long? n = Nombre(x);
+                            if (n == null || n.Value < 0 || n.Value > 255) return null;
+                            r.Add(n.Value.ToString(CultureInfo.InvariantCulture));
+                        }
+                        return string.Join(" ", r.ToArray());
+                    }
+                default:
+                    return string.Join(" ", liste.ToArray());
+            }
+        }
+        // Test-ValeurRegistre : la valeur existe et vaut déjà ce que l'outil écrirait.
+        public static bool Teste(string chemin, string nom, object valeur)
+        {
+            try
+            {
+                using (var k = Ouvrir(chemin))
+                {
+                    if (k == null || !AValeur(k, nom)) return false;
+                    RegistryValueKind type = k.GetValueKind(nom);
+                    string attendu = Attendu(valeur, type);
+                    if (attendu == null) return false;
+                    return string.Equals(EnTexte(k.GetValue(nom)), attendu, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch { return false; }
+        }
+        // Opération « Supprimer » : déjà faite si la valeur (ou la clé) n'existe pas.
+        public static bool Absente(string chemin, string nom)
+        {
+            try { using (var k = Ouvrir(chemin)) return k == null || !AValeur(k, nom); }
+            catch { return false; }
+        }
+    }
+
+    // ----- Fonctions de Windows -----
+    public static class Natif
+    {
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, int[] pvParam, uint fWinIni);
+    }
+
+    public static class Dwm
+    {
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    }
+
+    public static class Texte
+    {
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHLoadIndirectString(string pszSource, StringBuilder pszOutBuf, int cchOutBuf, IntPtr ppvReserved);
+        public static string Lire(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s[0] != '@') return s;
+            try { var sb = new StringBuilder(1024); return SHLoadIndirectString(s, sb, sb.Capacity, IntPtr.Zero) == 0 ? sb.ToString() : s; }
+            catch { return s; }
+        }
+    }
+
+    public static class Icones
+    {
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        public static extern int ExtractIconEx(string lpszFile, int nIconIndex, IntPtr[] phiconLarge, IntPtr[] phiconSmall, int nIcons);
+        [DllImport("user32.dll")]
+        public static extern bool DestroyIcon(IntPtr hIcon);
+    }
+}

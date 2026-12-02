@@ -1,0 +1,254 @@
+﻿// Tweakium 4 : l'application complète en un seul .exe, interface en C# (WPF).
+// L'interface ne fait jamais tourner PowerShell : elle lit le registre, les services et le matériel directement,
+// en arrière-plan. PowerShell (Tweakium.ps1 -Moteur, intégré au .exe) est chargé dans un fil à part et ne sert
+// qu'à appliquer / annuler les réglages et à lancer les actions (scripts Ultimate, winget, clé USB…).
+// Seuls sont écrits : tes réglages, journaux et profils (C:\ProgramData\Tweakium), et les scripts
+// Ultimate dans un dossier temporaire, uniquement quand tu en lances un.
+using System;
+using System.Collections;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+
+[assembly: AssemblyTitle("Tweakium")]
+[assembly: AssemblyProduct("Tweakium")]
+[assembly: AssemblyCompany("ireptorr")]
+[assembly: AssemblyCopyright("Tweakium. Crédits et licences dans l'application.")]
+[assembly: AssemblyDescription("Tweakium : réglages Windows 11 en français")]
+[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyFileVersion("4.0.0.0")]
+
+namespace Tweakium
+{
+    // Petit écran de démarrage, affiché tout de suite au clic, fermé quand la fenêtre est affichée.
+    public class EcranDemarrage
+    {
+        System.Windows.Forms.Form fenetre;
+        volatile bool ferme;
+
+        public void Lancer()
+        {
+            var t = new Thread(delegate ()
+            {
+                if (ferme) return;
+                var f = new System.Windows.Forms.Form();
+                fenetre = f;
+                f.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+                f.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+                f.Size = new Size(360, 130);
+                f.BackColor = Apparence.Forms("#0A0A0A");
+                f.ShowInTaskbar = true;
+                f.Text = "Tweakium";
+                try { f.Icon = Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath); } catch { }
+                var titre = new System.Windows.Forms.Label();
+                titre.Text = "Tweakium"; titre.ForeColor = Apparence.Forms("#FAFAFA"); titre.Font = new Font("Segoe UI Semibold", 16f);
+                titre.AutoSize = true; titre.Location = new Point(24, 26); titre.BackColor = Color.Transparent;
+                var sous = new System.Windows.Forms.Label();
+                sous.Text = "Chargement…"; sous.ForeColor = Apparence.Forms("#A3A3A3"); sous.Font = new Font("Segoe UI", 10f);
+                sous.AutoSize = true; sous.Location = new Point(26, 70); sous.BackColor = Color.Transparent;
+                var barre = new System.Windows.Forms.ProgressBar();
+                barre.Style = System.Windows.Forms.ProgressBarStyle.Marquee; barre.MarqueeAnimationSpeed = 25;
+                barre.Location = new Point(26, 100); barre.Size = new Size(308, 6);
+                f.Controls.Add(titre); f.Controls.Add(sous); f.Controls.Add(barre);
+                f.Shown += delegate { if (ferme) f.Close(); };
+                System.Windows.Forms.Application.Run(f);
+            });
+            t.IsBackground = true;
+            t.SetApartmentState(ApartmentState.STA);
+            t.Start();
+        }
+
+        public void Fermer()
+        {
+            ferme = true;
+            try
+            {
+                var f = fenetre;
+                if (f != null && f.IsHandleCreated) f.BeginInvoke(new Action(delegate { f.Close(); }));
+            }
+            catch { }
+        }
+    }
+
+    public static class Programme
+    {
+        public const string Version = "4.0";
+        public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Tweakium");
+        public static bool Simulation;
+        public static Hashtable Fichiers;          // fichiers de l'outil (archive intégrée) : chemin relatif -> octets
+        public static string Empreinte = "";       // empreinte de l'archive : le catalogue en cache est refait quand elle change
+        public static string Exe;
+        public static EcranDemarrage Ecran;
+        public static readonly Stopwatch Chrono = Stopwatch.StartNew();
+        static StreamWriter trace;
+        public static string FichierTrace { get { return Path.Combine(Dossier, "dernier-lancement.txt"); } }
+
+        // dernier-lancement.txt : déroulement du démarrage et erreurs (lisible pour le dépannage).
+        public static void Trace(string ligne)
+        {
+            try
+            {
+                lock (typeof(Programme))
+                {
+                    if (trace != null) { trace.WriteLine(string.Format("  [{0,6} ms] {1}", Chrono.ElapsedMilliseconds, ligne)); trace.Flush(); }
+                }
+            }
+            catch { }
+        }
+
+        static Hashtable LireFichiers(out string empreinte)
+        {
+            empreinte = "";
+            var fichiers = new Hashtable(StringComparer.OrdinalIgnoreCase);
+            byte[] octets;
+            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tweakium.zip"))
+            {
+                if (s == null) return null;
+                using (var m = new MemoryStream()) { s.CopyTo(m); octets = m.ToArray(); }
+            }
+            using (var sha = SHA1.Create())
+            {
+                var sb = new StringBuilder();
+                foreach (byte b in sha.ComputeHash(octets)) sb.Append(b.ToString("x2"));
+                empreinte = sb.ToString().Substring(0, 16);
+            }
+            using (var zip = new ZipArchive(new MemoryStream(octets), ZipArchiveMode.Read))
+            {
+                foreach (ZipArchiveEntry e in zip.Entries)
+                {
+                    string nom = e.FullName.Replace('/', '\\');
+                    if (nom.EndsWith("\\") || nom.Contains("..")) continue;
+                    using (Stream es = e.Open())
+                    using (var m = new MemoryStream()) { es.CopyTo(m); fichiers[nom] = m.ToArray(); }
+                }
+            }
+            return fichiers;
+        }
+
+        public static string TexteInterne(string relatif)
+        {
+            if (Fichiers == null) return null;
+            var o = Fichiers[relatif] as byte[];
+            if (o == null) return null;
+            string t = Encoding.UTF8.GetString(o);
+            return (t.Length > 0 && t[0] == '\uFEFF') ? t.Substring(1) : t;
+        }
+
+        // Raccourci « Tweakium » dans le menu Démarrer (tous les utilisateurs), mis à jour si le .exe a bougé.
+        static void RaccourciMenuDemarrer()
+        {
+            try
+            {
+                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweakium.lnk");
+                Type type = Type.GetTypeFromProgID("WScript.Shell");
+                if (type == null) return;
+                object shell = Activator.CreateInstance(type);
+                object raccourci = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+                Type tr = raccourci.GetType();
+                string cible = tr.InvokeMember("TargetPath", BindingFlags.GetProperty, null, raccourci, null) as string;
+                if (File.Exists(lnk) && string.Equals(cible, Exe, StringComparison.OrdinalIgnoreCase)) return;
+                tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
+                tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
+                tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
+                tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Réglages Windows 11 en français" });
+                tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
+            }
+            catch (Exception e) { Trace("Raccourci du menu Démarrer non créé : " + e.Message); }
+        }
+
+        static void Erreur(string texte)
+        {
+            System.Windows.Forms.MessageBox.Show(texte, "Tweakium", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+        }
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+            System.Windows.Forms.Application.EnableVisualStyles();
+            Apparence.Charger();
+            Ecran = new EcranDemarrage();
+            Ecran.Lancer();
+            Exe = Assembly.GetExecutingAssembly().Location;
+            for (int i = 0; i < args.Length; i++)
+            {
+                string a = args[i];
+                if (string.Equals(a, "-Simulation", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "/simulation", StringComparison.OrdinalIgnoreCase)) Simulation = true;
+                // -Captures [dossier] : images de quelques pages dans chaque thème (pour le README), puis fermeture.
+                else if (string.Equals(a, "-Captures", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (i + 1 < args.Length && !args[i + 1].StartsWith("-")) Captures.Dossier = args[++i];
+                    else
+                    {
+                        string sources = Path.Combine(Path.GetDirectoryName(Exe), ".sources");
+                        Captures.Dossier = Directory.Exists(sources) ? Path.Combine(sources, "captures") : Path.Combine(Dossier, "captures");
+                    }
+                }
+            }
+
+            // L'outil s'appelait « Tweaker Abel » : ses données sont reprises (dossier renommé), et l'ancien raccourci retiré.
+            try
+            {
+                string ancien = Path.Combine(Path.GetDirectoryName(Dossier), "TweakerAbel");
+                if (Directory.Exists(ancien) && !Directory.Exists(Dossier)) Directory.Move(ancien, Dossier);
+                string ancienLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweaker Abel.lnk");
+                if (File.Exists(ancienLnk)) File.Delete(ancienLnk);
+            }
+            catch { }
+            try
+            {
+                Directory.CreateDirectory(Dossier);
+                trace = new StreamWriter(FichierTrace, false, new UTF8Encoding(true));
+                trace.WriteLine("Tweakium " + Version + " : démarrage (" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + ")" + (Simulation ? " en simulation" : ""));
+            }
+            catch { }
+            try { Trace(string.Format("avant le programme : {0} ms (démarrage Windows, .NET, antivirus)", (int)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds)); } catch { }
+
+            int code = 0;
+            try
+            {
+                string empreinte;
+                Fichiers = LireFichiers(out empreinte);
+                Empreinte = empreinte;
+                if (Fichiers == null || !Fichiers.ContainsKey("Tweakium.ps1"))
+                    throw new Exception("Ce Tweakium.exe ne contient pas l'outil. Refais-le avec lanceur\\Compiler-Exe.cmd.");
+                Trace("fichiers lus en mémoire (empreinte " + Empreinte + ")");
+                Environment.SetEnvironmentVariable("TWEAKIUM_EXE", Exe);
+                RaccourciMenuDemarrer();
+
+                var app = new System.Windows.Application();
+                app.ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;
+                app.DispatcherUnhandledException += delegate (object s, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+                {
+                    Trace("ERREUR non gérée : " + e.Exception);
+                    try { Journal.Ecrire("Erreur inattendue : " + e.Exception.Message, "Erreur"); } catch { }
+                    e.Handled = true;
+                };
+                AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { Trace("ERREUR fatale : " + e.ExceptionObject); };
+                var fenetre = new FenetrePrincipale();
+                Trace("fenêtre créée");
+                app.Run(fenetre.Fenetre);
+                Moteur.Arreter();
+                Trace("Tweakium fermé normalement.");
+            }
+            catch (Exception e)
+            {
+                code = 1;
+                Ecran.Fermer();
+                Trace("==================== ERREUR ====================");
+                Trace(e.ToString());
+                Erreur("Tweakium n'a pas pu démarrer.\n\n" + e.Message + "\n\nLe détail complet est dans :\n" + FichierTrace);
+            }
+            finally
+            {
+                Ecran.Fermer();
+                try { if (trace != null) trace.Dispose(); } catch { }
+            }
+            return code;
+        }
+    }
+}
