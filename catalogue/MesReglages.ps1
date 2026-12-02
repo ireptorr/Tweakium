@@ -1,0 +1,502 @@
+﻿# Mes réglages : la sélection triée pour le PC de l'auteur (réécrite à partir de WinUtil et d'Ultimate, MIT).
+$SUB_USB   = '2a737441-1930-4402-8d77-b2bebba308a3'
+$USB_SS    = '48e6b7a6-50f5-4782-a5d4-53bb8f07e226'
+$SUB_PCIE  = '501a4d13-42af-4429-9fd1-a8218c268e20'
+$PCIE_ASPM = 'ee12f906-d277-404b-b6da-e5fa1a576df5'
+
+$Script:Tweaks = @(
+
+    # ----- Essentiel ---------------------------------------------------------
+    @{
+        Id = 'FinDeTache'; Categorie = 'Essentiel'; Impact = 'Confort'
+        Nom = 'Fin de tâche au clic droit sur la barre des tâches'
+        Description = "Ajoute « Fin de tâche » quand tu fais un clic droit sur une appli dans la barre des tâches. Très pratique quand un jeu plante et ne veut plus se fermer, sans ouvrir le Gestionnaire des tâches."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings' 'TaskbarEndTask' 1 )
+    }
+    @{
+        Id = 'Hibernation'; Categorie = 'Essentiel'; Impact = 'Confort'
+        Nom = 'Désactiver la mise en veille prolongée (et le démarrage rapide)'
+        Description = "Sur un PC fixe, la veille prolongée ne sert à rien et réserve un fichier de la taille d'une bonne partie de ta RAM (hiberfil.sys) sur le disque. La couper désactive aussi le « démarrage rapide » : chaque arrêt devient un vrai arrêt, ce qui évite des pilotes dans un état bizarre au démarrage suivant (utile quand on chasse des freezes)."
+        Risque = 'Le démarrage prend quelques secondes de plus.'
+        Presets = @('Recommande', 'Agressif')
+        Appliquer = {
+            param($d)
+            $v = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -Name HibernateEnabled -ErrorAction SilentlyContinue).HibernateEnabled
+            $d.EtaitActive = ($v -eq 1)
+            Invoke-Externe 'powercfg.exe' @('/hibernate', 'off')
+        }
+        Annuler = { param($d) if ($d.EtaitActive) { Invoke-Externe 'powercfg.exe' @('/hibernate', 'on') } }
+    }
+    @{
+        Id = 'WPBT'; Categorie = 'Essentiel'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Bloquer les logiciels injectés par la carte mère (WPBT)'
+        Description = "Le WPBT permet au firmware de la carte mère de faire installer un programme par Windows à chaque démarrage (utilitaires constructeur, antivol...). Le bloquer garde ton Windows propre après la réinstallation. Les pilotes normaux ne sont pas concernés."
+        Risque = 'Aucun sur un PC monté soi-même.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' 'DisableWpbtExecution' 1 )
+    }
+    @{
+        Id = 'AppsCompagnons'; Categorie = 'Essentiel'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Pas d''applis installées toutes seules avec les périphériques'
+        Description = "Empêche Windows de télécharger des applis « compagnons » et des infos marketing quand tu branches une souris, un casque ou un écran. Les pilotes, eux, continuent de s'installer."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata' 'PreventDeviceMetadataFromNetwork' 1 )
+    }
+    @{
+        Id = 'EcranBleuDetaille'; Categorie = 'Essentiel'; Impact = 'Confort'
+        Nom = 'Écran bleu détaillé'
+        Description = "Si Windows plante, l'écran bleu affiche les codes techniques au lieu du smiley triste. Utile pour trouver la cause d'un plantage (pilote, RAM...)."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' 'DisplayParameters' 1
+            RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' 'DisableEmoticon' 1
+        )
+        Redemarrage = $true
+    }
+
+    # ----- Jeu et performances ----------------------------------------------
+    @{
+        Id = 'ModeJeu'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Mode Jeu activé'
+        Description = "Le Mode Jeu donne la priorité au jeu au premier plan et empêche Windows Update d'installer des pilotes ou de redémarrer pendant que tu joues. Il est normalement activé par défaut : ceci s'assure qu'il l'est bien."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\Software\Microsoft\GameBar' 'AllowAutoGameMode' 1
+            RegVal 'HKCU:\Software\Microsoft\GameBar' 'AutoGameModeEnabled' 1
+        )
+    }
+    @{
+        Id = 'GameDVR'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Désactiver l''enregistrement en arrière-plan (Game DVR)'
+        Description = "Coupe la capture vidéo en tâche de fond de Windows. Tu l'as déjà fait à la main après l'installation : ceci le garantit aussi par stratégie. Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc."
+        Risque = 'Plus de capture « Enregistrer ce qui vient de se passer » de Windows.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' 0
+        )
+    }
+    @{
+        Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'
+        Nom = 'Désactiver le Multiplane Overlay (MPO)'
+        Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif connu pour ton souci d'Alt+Tab. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
+        Risque = 'Aucun connu. À annuler seulement si un problème d''affichage apparaît.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5 )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'PlanUltime'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Plan d''alimentation « Performances ultimes »'
+        Description = "Crée et active le plan caché « Performances ultimes » de Microsoft : le processeur réagit plus vite et les économies d'énergie sont réduites. Effet surtout sur les 1 % low (moins de micro-saccades), pas sur les FPS moyens. Plus propre que le plan d'Ultimate, qui bloque le CPU à 100 % en permanence."
+        Risque = 'Consommation au repos un peu plus élevée.'
+        Presets = @('Recommande', 'Agressif')
+        Appliquer = {
+            param($d)
+            $d.AncienPlan = Get-PlanActif
+            $sortie = (powercfg /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61) -join ' '
+            $nouveau = [regex]::Match($sortie, $Script:RegexGuid).Value
+            if (-not $nouveau) { throw 'Impossible de créer le plan Performances ultimes.' }
+            $d.NouveauPlan = $nouveau
+            Invoke-Externe 'powercfg.exe' @('/changename', $nouveau, 'Performances ultimes (Tweakium)')
+            Invoke-Externe 'powercfg.exe' @('/setactive', $nouveau)
+        }
+        Annuler = {
+            param($d)
+            if ($d.AncienPlan)  { Invoke-Externe 'powercfg.exe' @('/setactive', $d.AncienPlan) }
+            if ($d.NouveauPlan) { & powercfg.exe /delete $d.NouveauPlan | Out-Null }
+        }
+    }
+    @{
+        Id = 'EconomiesUSB'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Couper les économies d''énergie USB et PCI Express'
+        Description = "Empêche Windows de mettre en veille les ports USB (souris, clavier, casque) et de réduire l'alimentation du lien PCI Express (carte graphique, SSD NVMe). Évite de petites latences et des micro-coupures USB. Réglé sur le plan d'alimentation actif et sur chaque périphérique USB/HID branché. Applique-le après le plan « Performances ultimes »."
+        Risque = 'Quelques watts de plus au repos. Le réveil par souris/clavier n''est pas touché.'
+        Presets = @('Recommande', 'Agressif')
+        RegistreDynamique = {
+            foreach ($bus in 'USB', 'HID') {
+                Get-ChildItem -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Enum\$bus" -Recurse -ErrorAction SilentlyContinue |
+                    Where-Object { $_.PSChildName -eq 'Device Parameters' } |
+                    ForEach-Object {
+                        RegVal "Registry::$($_.Name)" 'EnhancedPowerManagementEnabled' 0
+                        RegVal "Registry::$($_.Name)" 'SelectiveSuspendOn' 0
+                    }
+            }
+        }
+        Appliquer = {
+            param($d)
+            $plan = Get-PlanActif
+            $d.Plan = $plan
+            $d.Usb  = Get-ValeurAlimentation $plan $SUB_USB $USB_SS
+            $d.Pcie = Get-ValeurAlimentation $plan $SUB_PCIE $PCIE_ASPM
+            Invoke-Externe 'powercfg.exe' @('/setacvalueindex', $plan, $SUB_USB, $USB_SS, '0')
+            Invoke-Externe 'powercfg.exe' @('/setacvalueindex', $plan, $SUB_PCIE, $PCIE_ASPM, '0')
+            Invoke-Externe 'powercfg.exe' @('/setactive', $plan)
+        }
+        Annuler = {
+            param($d)
+            if ($d.Plan) {
+                if ($null -ne $d.Usb)  { & powercfg.exe /setacvalueindex $d.Plan $SUB_USB $USB_SS ([string]$d.Usb) | Out-Null }
+                if ($null -ne $d.Pcie) { & powercfg.exe /setacvalueindex $d.Plan $SUB_PCIE $PCIE_ASPM ([string]$d.Pcie) | Out-Null }
+                & powercfg.exe /setactive (Get-PlanActif) | Out-Null
+            }
+        }
+        Redemarrage = $true
+    }
+    @{
+        Id = 'AccelSouris'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        Nom = 'Désactiver l''accélération de la souris'
+        Description = "Coupe « Améliorer la précision du pointeur ». Le curseur se déplace toujours de la même distance pour un même mouvement de main, quelle que soit la vitesse : indispensable pour viser de façon régulière. La plupart des jeux utilisent l'entrée brute et ne sont pas concernés, mais les menus et le bureau, si."
+        Risque = 'Aucun. Il faut juste t''habituer à la nouvelle sensation sur le bureau.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseSpeed' '0' 'String'
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseThreshold1' '0' 'String'
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseThreshold2' '0' 'String'
+        )
+        Appliquer = { param($d) Update-ParametresSouris }
+        Annuler   = { param($d) Update-ParametresSouris }
+    }
+    @{
+        Id = 'PollingArrierePlan'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        Nom = 'Pas de bridage de la souris quand le jeu est en arrière-plan'
+        Description = "Depuis Windows 11, une fenêtre en arrière-plan reçoit les mouvements de la souris à fréquence réduite (environ 125 Hz). Utile si tu joues en fenêtré sans bordure sur un écran avec autre chose au premier plan sur l'autre. Repris du script « Background Polling Rate Cap » d'Ultimate."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKCU:\Control Panel\Mouse' 'RawMouseThrottleEnabled' 0 )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'TouchesRemanentes'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        Nom = 'Plus de fenêtre « Touches rémanentes » en jeu'
+        Description = "Empêche les raccourcis d'accessibilité (5 fois Maj, Maj maintenu 8 s, Verr. Num 5 s) d'ouvrir une fenêtre et de te sortir du jeu. Les fonctions d'accessibilité restent disponibles dans les Paramètres."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\Control Panel\Accessibility\StickyKeys' 'Flags' '506' 'String'
+            RegVal 'HKCU:\Control Panel\Accessibility\ToggleKeys' 'Flags' '58' 'String'
+            RegVal 'HKCU:\Control Panel\Accessibility\Keyboard Response' 'Flags' '122' 'String'
+        )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'ProfilMultimedia'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Profil multimédia orienté jeu'
+        Description = "Réduit la part de CPU réservée aux tâches de fond par le planificateur multimédia (20 % → 10 %), retire la limite réseau pendant la lecture audio/vidéo et donne la priorité « Haute » aux jeux qui s'enregistrent comme tels. Classique de tous les tweakers ; en pratique le gain n'est pas mesurable sur un 6 cœurs / 12 threads. Inclus parce que sans risque."
+        Risque = 'Aucun.'
+        Presets = @('Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'SystemResponsiveness' 10
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'NetworkThrottlingIndex' -1
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'GPU Priority' 8
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'Priority' 6
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'Scheduling Category' 'High' 'String'
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'SFIO Priority' 'High' 'String'
+        )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'CompressionMemoire'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Désactiver la compression de la mémoire'
+        Description = "Windows compresse la RAM peu utilisée pour en libérer. Avec 32 Go, ça n'arrive presque jamais : la couper économise un peu de CPU dans de rares cas. Gain négligeable, mais sans risque avec ta quantité de RAM. Repris du script « Memory Compression » d'Ultimate."
+        Risque = 'Aucun avec 32 Go.'
+        Presets = @('Agressif')
+        Appliquer = {
+            param($d)
+            $d.EtaitActive = [bool](Get-MMAgent).MemoryCompression
+            Disable-MMAgent -MemoryCompression
+        }
+        Annuler = { param($d) if ($d.EtaitActive) { Enable-MMAgent -MemoryCompression } }
+        Redemarrage = $true
+    }
+    @{
+        Id = 'HVCI'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'; Niveau = 'A'
+        Nom = 'Désactiver l''intégrité de la mémoire (HVCI)'
+        Description = "C'est le plus gros gain logiciel possible chez toi. Ton i7-8700K n'a pas l'instruction (MBEC) qui rend cette protection légère : elle coûte souvent 5 à 10 % dans les jeux limités par le processeur. Defender, le pare-feu et le reste de la sécurité continuent de fonctionner normalement."
+        Risque = "Tu perds une protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) exigent qu'elle soit activée. Si elle est verrouillée par l'UEFI, ce réglage n'aura pas d'effet : vérifie dans Sécurité Windows > Sécurité de l'appareil > Isolation du noyau."
+        Presets = @('Agressif')
+        Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Enabled' 0 )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'HAGS'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Désactiver la planification GPU accélérée (HAGS)'
+        Description = "Le HAGS laisse la carte graphique gérer elle-même sa file d'attente. Selon les jeux et les pilotes, il aide ou crée des saccades, surtout avec 2 écrans. Teste ton jeu principal avec et sans, et garde ce qui saccade le moins. Pas coché par défaut : c'est un test."
+        Risque = 'Nécessaire pour la génération d''images DLSS 3 (cartes RTX 40 et plus).'
+        Presets = @()
+        Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 1 )
+        Redemarrage = $true
+    }
+
+    # ----- Windows minimal et vie privée ------------------------------------
+    @{
+        Id = 'Telemetrie'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Couper la télémétrie'
+        Description = "Passe la collecte de données au niveau minimum (« Sécurité », respecté sur les éditions Entreprise et LTSC), coupe l'identifiant publicitaire, la personnalisation par diagnostic, l'envoi des données d'écriture manuscrite et de saisie, les demandes d'avis, et désactive les services DiagTrack et dmwappushservice. Defender n'est pas touché."
+        Risque = 'Aucun pour le jeu.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'DoNotShowFeedbackNotifications' 1
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy' 'HasAccepted' 0
+            RegVal 'HKCU:\Software\Microsoft\Input\TIPC' 'Enabled' 0
+            RegVal 'HKCU:\Software\Microsoft\InputPersonalization' 'RestrictImplicitInkCollection' 1
+            RegVal 'HKCU:\Software\Microsoft\InputPersonalization' 'RestrictImplicitTextCollection' 1
+            RegVal 'HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore' 'HarvestContacts' 0
+            RegVal 'HKCU:\Software\Microsoft\Siuf\Rules' 'NumberOfSIUFInPeriod' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackProgs' 0
+        )
+        Services = @( @{ Nom = 'DiagTrack'; Start = 4 }, @{ Nom = 'dmwappushservice'; Start = 4 } )
+    }
+    @{
+        Id = 'RapportsErreurs'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Couper les rapports d''erreurs Windows'
+        Description = "Désactive le service WerSvc qui prépare et envoie les rapports de plantage à Microsoft. Tu as dit que les diagnostics ne t'intéressent pas. L'Observateur d'événements et l'écran bleu détaillé restent disponibles."
+        Risque = "Si des freezes reviennent, tu auras moins de traces pour comprendre. Annule-le le temps d'enquêter."
+        Presets = @('Agressif')
+        Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting' 'Disabled' 1 )
+        Services = @( @{ Nom = 'WerSvc'; Start = 4 } )
+    }
+    @{
+        Id = 'HistoriqueActivite'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Couper l''historique d''activité'
+        Description = "Windows n'enregistre plus la liste des applis et fichiers que tu ouvres (Chronologie). L'historique du presse-papiers (Win+V) continue de marcher."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'EnableActivityFeed' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'PublishUserActivities' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'UploadUserActivities' 0
+        )
+    }
+    @{
+        Id = 'Localisation'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Couper la localisation'
+        Description = "Désactive le service de géolocalisation et la mise à jour automatique des cartes. Inutile sur un PC fixe."
+        Risque = "Le fuseau horaire automatique et la météo locale ne pourront plus deviner ta position (règle le fuseau à la main si besoin)."
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location' 'Value' 'Deny' 'String'
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}' 'SensorPermissionState' 0
+            RegVal 'HKLM:\SYSTEM\Maps' 'AutoUpdateEnabled' 0
+        )
+        Services = @( @{ Nom = 'lfsvc'; Start = 4 } )
+    }
+    @{
+        Id = 'OptimisationDistribution'; Categorie = 'Windows minimal'; Impact = 'Petit gain'
+        Nom = 'Ne pas partager les mises à jour avec d''autres PC'
+        Description = "Par défaut, Windows peut renvoyer les mises à jour qu'il a téléchargées à d'autres PC, en utilisant ta connexion montante (ce qui peut faire monter le ping). Les mises à jour continuent d'arriver normalement depuis Microsoft."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' 0 )
+    }
+    @{
+        Id = 'Suggestions'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Pas de pubs, astuces ni applis suggérées'
+        Description = "Coupe les « expériences consommateur » : applis promues installées toutes seules, astuces et suggestions dans Windows. Sur LTSC, la plupart sont déjà absentes ; ceci verrouille le tout."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableWindowsConsumerFeatures' 1
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SilentInstalledAppsEnabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SystemPaneSuggestionsEnabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SoftLandingEnabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338388Enabled' 0
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338389Enabled' 0
+        )
+    }
+    @{
+        Id = 'RechercheWeb'; Categorie = 'Windows minimal'; Impact = 'Confort'
+        Nom = 'Recherche du menu Démarrer sans Bing'
+        Description = "Le menu Démarrer cherche seulement sur ton PC, sans résultats web Bing. Plus rapide et sans pub."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' 'BingSearchEnabled' 0
+            RegVal 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' 1
+        )
+        Explorateur = $true
+    }
+    @{
+        Id = 'AppsArrierePlan'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Bloquer les applis modernes en arrière-plan'
+        Description = "Les applis du type Store (Météo, Photos...) ne tournent plus en tâche de fond. Les programmes classiques (Steam, Discord, launchers) ne sont pas concernés."
+        Risque = 'Les applis modernes n''envoient plus de notifications quand elles sont fermées.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' 'GlobalUserDisabled' 1 )
+    }
+    @{
+        Id = 'AssistantStockage'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Désactiver l''Assistant stockage'
+        Description = "L'Assistant stockage supprime tout seul des fichiers temporaires ou de la corbeille. Le couper évite qu'il se lance en tâche de fond ; tu gardes la main sur ce qui est supprimé."
+        Risque = 'Pense à vider la corbeille toi-même.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy' '01' 0 )
+    }
+    @{
+        Id = 'EdgeAlleger'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Alléger Edge (sans le supprimer)'
+        Description = "Coupe dans Edge : télémétrie, achats, récompenses, collections, widgets, accueil au premier lancement, raccourci bureau, démarrage anticipé et fonctionnement en arrière-plan quand Edge est fermé. Edge et surtout WebView2 restent installés : Discord, les launchers et l'appli Nvidia en ont besoin."
+        Risque = 'Aucun. Edge affichera « géré par votre organisation », c''est normal avec des stratégies.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\EdgeUpdate' 'CreateDesktopShortcutDefault' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'PersonalizationReportingEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'ShowRecommendationsEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'HideFirstRunExperience' 1
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'UserFeedbackAllowed' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'ConfigureDoNotTrack' 1
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'AlternateErrorPagesEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'EdgeCollectionsEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'EdgeShoppingAssistantEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'MicrosoftEdgeInsiderPromotionEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'ShowMicrosoftRewards' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'WebWidgetAllowed' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'DiagnosticData' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'WalletDonationEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'DefaultBrowserSettingsCampaignEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'StartupBoostEnabled' 0
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'BackgroundModeEnabled' 0
+        )
+    }
+    @{
+        Id = 'Indexation'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Désactiver l''indexation de la recherche'
+        Description = "Arrête le service Windows Search qui indexe le contenu de tes disques en tâche de fond. Sur SSD, le gain est faible, mais c'est un processus de moins qui lit les disques pendant que tu joues."
+        Risque = "La recherche de fichiers dans l'explorateur devient lente (elle parcourt les dossiers au lieu de l'index). La recherche d'applis dans le menu Démarrer continue de marcher."
+        Presets = @('Agressif')
+        Services = @( @{ Nom = 'WSearch'; Start = 4 } )
+    }
+    @{
+        Id = 'ServicesInutiles'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Désactiver une poignée de services inutiles'
+        Description = "Liste courte et choisie, rien de critique : Fax, mode démo des magasins (RetailDemo), cartes hors-ligne (MapsBroker), partage multimédia de Windows Media Player, Registre à distance, suivi des liens distribués (TrkWks), contrôle parental (WpcMonSvc), programme Insider (wisvc). Un service arrêté ne consomme quasiment rien : c'est du ménage, pas des FPS. On est très loin des 238 services d'Ultimate."
+        Risque = 'Aucun pour un PC de jeu personnel.'
+        Presets = @('Agressif')
+        Services = @(
+            @{ Nom = 'Fax'; Start = 4 }, @{ Nom = 'RetailDemo'; Start = 4 }, @{ Nom = 'MapsBroker'; Start = 4 },
+            @{ Nom = 'WMPNetworkSvc'; Start = 4 }, @{ Nom = 'RemoteRegistry'; Start = 4 }, @{ Nom = 'TrkWks'; Start = 4 },
+            @{ Nom = 'WpcMonSvc'; Start = 4 }, @{ Nom = 'wisvc'; Start = 4 }
+        )
+    }
+    @{
+        Id = 'EcranVerrouillage'; Categorie = 'Windows minimal'; Impact = 'Confort'
+        Nom = 'Supprimer l''écran de verrouillage'
+        Description = "Au démarrage et au réveil, tu arrives directement sur l'écran de connexion, sans l'image à glisser avant. Le mot de passe ou le code PIN reste demandé."
+        Risque = 'Aucun.'
+        Presets = @('Agressif')
+        Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization' 'NoLockScreen' 1 )
+    }
+
+    # ----- Confort -----------------------------------------------------------
+    @{
+        Id = 'Extensions'; Categorie = 'Confort'; Impact = 'Confort'
+        Nom = 'Afficher les extensions de fichiers'
+        Description = "Affiche .exe, .zip, .png... dans l'explorateur. Plus pratique, et plus sûr : un « photo.jpg.exe » ne peut plus se faire passer pour une image."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt' 0 )
+        Explorateur = $true
+    }
+    @{
+        Id = 'ThemeSombre'; Categorie = 'Confort'; Impact = 'Confort'
+        Nom = 'Thème sombre'
+        Description = 'Passe Windows et les applis en mode sombre.'
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @(
+            RegVal 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' 0
+            RegVal 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'SystemUsesLightTheme' 0
+        )
+        Explorateur = $true
+    }
+    @{
+        Id = 'DossiersAuto'; Categorie = 'Confort'; Impact = 'Confort'
+        Nom = 'Explorateur plus rapide (pas de détection du type de dossier)'
+        Description = "L'explorateur arrête d'analyser le contenu de chaque dossier pour deviner s'il contient des images, de la musique... Les gros dossiers (jeux, téléchargements) s'ouvrent plus vite. Les affichages mémorisés des dossiers sont remis à zéro."
+        Risque = "Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection, mais pas les affichages effacés."
+        Presets = @('Recommande', 'Agressif')
+        Appliquer = {
+            param($d)
+            $base = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell'
+            foreach ($cle in "$base\Bags", "$base\BagMRU") {
+                if (Test-Path -LiteralPath $cle) { Remove-Item -LiteralPath $cle -Recurse -Force }
+            }
+            $tous = "$base\Bags\AllFolders\Shell"
+            New-Item -Path $tous -Force | Out-Null
+            New-ItemProperty -LiteralPath $tous -Name 'FolderType' -Value 'NotSpecified' -PropertyType String -Force | Out-Null
+        }
+        Annuler = {
+            param($d)
+            $tous = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
+            if (Test-Path -LiteralPath $tous) { Remove-ItemProperty -LiteralPath $tous -Name 'FolderType' -ErrorAction SilentlyContinue }
+        }
+        Explorateur = $true
+    }
+    @{
+        Id = 'VerrNum'; Categorie = 'Confort'; Impact = 'Confort'
+        Nom = 'Verr. Num activé au démarrage'
+        Description = 'Le pavé numérique est actif dès l''ouverture de ta session.'
+        Risque = 'Aucun.'
+        Presets = @()
+        Registre = @( RegVal 'HKCU:\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' 'String' )
+    }
+    @{
+        Id = 'FichiersTemp'; Categorie = 'Confort'; Impact = 'Propreté (0 FPS)'
+        Nom = 'Vider les fichiers temporaires (action ponctuelle)'
+        Description = "Supprime le contenu des dossiers temporaires de ta session et de Windows. Les fichiers en cours d'utilisation sont ignorés. Ne supprime pas les anciennes mises à jour (contrairement au Nettoyage de disque de WinUtil)."
+        Risque = "Aucun. C'est une action ponctuelle, il n'y a rien à annuler."
+        Presets = @('Recommande', 'Agressif')
+        Irreversible = $true
+        Appliquer = {
+            param($d)
+            Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -Path "$env:SystemRoot\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    # ----- Compatibilité -----------------------------------------------------
+    @{
+        Id = 'VieuxJeux'; Categorie = 'Compatibilité'; Impact = 'Confort'
+        Nom = '.NET 3.5 et DirectPlay pour les vieux jeux'
+        Description = "Active les composants Windows dont beaucoup de jeux d'avant 2015 ont besoin (.NET Framework 3.5, composants hérités, DirectPlay). Téléchargés depuis Windows Update, donc depuis Microsoft. Peut prendre quelques minutes."
+        Risque = 'Aucun. Un peu de place disque.'
+        Presets = @('Recommande', 'Agressif')
+        Appliquer = {
+            param($d)
+            $d.Activees = @()
+            foreach ($f in 'NetFx3', 'LegacyComponents', 'DirectPlay') {
+                $etatF = Get-WindowsOptionalFeature -Online -FeatureName $f -ErrorAction SilentlyContinue
+                if ($etatF -and $etatF.State -ne 'Enabled') {
+                    Write-Journal "  Activation de $f (patiente)..."
+                    Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart | Out-Null
+                    $d.Activees += $f
+                }
+            }
+        }
+        Annuler = {
+            param($d)
+            foreach ($f in @($d.Activees)) {
+                if ($f) { Disable-WindowsOptionalFeature -Online -FeatureName $f -NoRestart | Out-Null }
+            }
+        }
+        Redemarrage = $true
+    }
+    @{
+        Id = 'F8'; Categorie = 'Compatibilité'; Impact = 'Confort'
+        Nom = 'Menu de démarrage F8 (mode sans échec)'
+        Description = "Réactive l'ancien menu : en appuyant sur F8 au démarrage, tu accèdes au mode sans échec. Très utile pour réparer un pilote graphique ou lancer DDU."
+        Risque = 'Aucun.'
+        Presets = @()
+        Appliquer = { param($d) Invoke-Externe 'bcdedit.exe' @('/set', '{current}', 'bootmenupolicy', 'legacy') }
+        Annuler   = { param($d) Invoke-Externe 'bcdedit.exe' @('/set', '{current}', 'bootmenupolicy', 'standard') }
+    }
+)

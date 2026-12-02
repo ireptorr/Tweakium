@@ -1,0 +1,14 @@
+# Fichiers créés à l'utilisation (jamais dans le dépôt)
+*.exe
+outils/
+dernier-lancement.txt
+etat.json
+journal.txt
+reponses-profil.json
+profil-*.json
+mesures.json
+menu-clic-droit.json
+dernier-iso.txt
+autounattend.xml
+# Notes internes
+PUBLIER-SUR-GITHUB.md

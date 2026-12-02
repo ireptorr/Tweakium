@@ -1,0 +1,106 @@
+﻿Licences des projets dont Tweakium s'inspire
+================================================
+
+Tweakium reprend des idées et des valeurs de registre de ces projets,
+réécrites en français. Aucun fichier de ces projets n'est copié tel quel.
+
+------------------------------------------------------------------------
+ChrisTitusTech/winutil  -  https://github.com/ChrisTitusTech/winutil
+------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 CT Tech Group LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+FR33THYFR33THY/Ultimate  -  https://github.com/FR33THYFR33THY/Ultimate
+------------------------------------------------------------------------
+MIT License
+
+Copyright (c) FR33THY
+https://www.youtube.com/fr33thy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+builtbybel/ThisIsWin11  -  https://github.com/builtbybel/ThisIsWin11
+crazy-max/WindowsSpyBlocker  -  https://github.com/crazy-max/WindowsSpyBlocker
+------------------------------------------------------------------------
+Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
+Copyright (c) Belim / builtbybel et Copyright (c) CrazyMax). Tweakium
+reprend les réglages des plugins ThisIsWin11 et la liste d'adresses IP de
+télémétrie (spy.txt) de WindowsSpyBlocker, telles que fournies dans le pack
+« OPTI W11 CAPET ». Aucun exécutable de ces projets n'est inclus.
+
+------------------------------------------------------------------------
+Pack « OPTI W11 CAPET »  -  chaîne YouTube CAPET
+------------------------------------------------------------------------
+Les réglages du pack ont été lus comme données et réécrits en PowerShell.
+Aucun fichier du pack (.reg, .bat, .exe, .pow) n'est copié ni lancé.
+
+------------------------------------------------------------------------
+Winaero Tweaker  -  https://winaero.com/winaero-tweaker/
+------------------------------------------------------------------------
+Logiciel gratuit de Sergey Tkachenko, dont la licence interdit la
+redistribution. Tweakium n'en contient aucun fichier : les réglages
+équivalents sont réécrits à partir de la documentation publique de Windows.
+Pour le logiciel original, utilise uniquement le site officiel ci-dessus.
+
+------------------------------------------------------------------------
+Rufus (Pete Batard / Akeo Consulting) - GNU GPL v3
+https://rufus.ie  -  sources : https://github.com/pbatard/rufus
+La version portable officielle est placée dans le dossier « outils » au
+premier usage (téléchargée depuis la page des versions GitHub du projet,
+vérifiée : empreinte publiée par GitHub + signature numérique Akeo Consulting).
+Elle n'est pas modifiée. Licence complète : https://www.gnu.org/licenses/gpl-3.0.html
+
+Fido (Pete Batard) - GNU GPL v3 - https://github.com/pbatard/Fido
+Script utilisé pour obtenir les liens de téléchargement officiels de Microsoft.
+
+------------------------------------------------------------------------
+UEFI:NTFS  -  https://github.com/pbatard/uefi-ntfs (Pete Batard)
+------------------------------------------------------------------------
+Licence GPL. Pas inclus : quand tu crées une clé USB en NTFS, l'image
+uefi-ntfs.img est prise sur le dépôt officiel de Rufus
+(github.com/pbatard/rufus) et écrite telle quelle sur la clé.
+
+------------------------------------------------------------------------
+Pilotes Nvidia, AMD, Intel, Realtek et 7-Zip
+------------------------------------------------------------------------
+Aucun n'est inclus. Les pilotes viennent de Windows Update ou du site du
+fabricant (signature Nvidia vérifiée avant installation). 7-Zip (licence
+LGPL, Igor Pavlov) est installé par winget seulement si besoin, pour ouvrir
+le paquet du pilote Nvidia.
