@@ -67,8 +67,6 @@ Tout se fait avec le compilateur C# déjà présent dans Windows, sans rien tél
 
 `Tweakium.exe` apparaît à la racine du dépôt. Il contient tous les scripts (`Tweakium.ps1`, `catalogue\`, `Ultimate\`) et les exécute en mémoire avec le moteur PowerShell de Windows.
 
-Tu peux aussi lancer l'outil sans .exe : `Lancer.cmd` (ou `Lancer-Simulation.cmd` pour l'essai à blanc).
-
 ## Avertissement
 
 Tweakium modifie des réglages profonds de Windows. Fais un **point de restauration** ou une sauvegarde avant de toucher aux réglages orange et rouges, et lis leur description. Le logiciel est fourni tel quel, sans garantie (voir la [licence](LICENSE)).

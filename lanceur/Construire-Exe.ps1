@@ -18,10 +18,10 @@ $temp = Join-Path $env:TEMP ('Tweakium-construction-' + [guid]::NewGuid().ToStri
 $contenu = Join-Path $temp 'contenu'
 New-Item -ItemType Directory -Path $contenu -Force | Out-Null
 try {
-    foreach ($f in 'Tweakium.ps1', 'Demarrer.ps1', 'LICENCES-TIERS.txt', 'LISEZ-MOI.md', 'depot-github.txt') {
+    foreach ($f in 'Tweakium.ps1', 'LICENCES-TIERS.txt', 'depot-github.txt') {
         $p = Join-Path $racine $f
         if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $contenu }
-        elseif ($f -in 'Tweakium.ps1', 'Demarrer.ps1') { throw "Fichier manquant : $p" }
+        elseif ($f -eq 'Tweakium.ps1') { throw "Fichier manquant : $p" }
     }
     foreach ($d in 'catalogue', 'Ultimate') {
         $p = Join-Path $racine $d
@@ -30,6 +30,16 @@ try {
     }
     $nb = @(Get-ChildItem -LiteralPath $contenu -Recurse -File).Count
     Write-Host "$nb fichiers rangés dans l'archive." -ForegroundColor Cyan
+
+    # Vérification de la syntaxe ici, une fois pour toutes (le .exe ne la refait pas au démarrage).
+    $erreurs = @()
+    foreach ($f in Get-ChildItem -LiteralPath $contenu -Recurse -Filter '*.ps1' | Where-Object { $_.FullName -notlike '*\Ultimate\*' }) {
+        $jetons = $null; $errs = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$jetons, [ref]$errs)
+        foreach ($e in $errs) { $erreurs += "$($f.Name), ligne $($e.Extent.StartLineNumber) : $($e.Message)" }
+    }
+    if ($erreurs.Count) { $erreurs | ForEach-Object { Write-Host $_ -ForegroundColor Red }; throw "$($erreurs.Count) erreur(s) de syntaxe : .exe non créé." }
+    Write-Host 'Syntaxe des scripts vérifiée.' -ForegroundColor Cyan
 
     # 2. Archive .zip.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
