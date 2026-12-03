@@ -54,6 +54,39 @@ exit 3
             finally { Repli.Remettre(avant); }
         }
 
+        // Page Carte réseau : cartes trouvées, réglages du pilote lus, chaque ligne lue. En simulation, chaque ligne
+        // possible est aussi « écrite » dans les deux sens (rien n'est écrit pour de vrai, la carte n'est pas relancée).
+        static void TesterReseau()
+        {
+            try
+            {
+                Verifier(!Cat.Ultimate.Any(u => u.Fichier.IndexOf("Network Adapter Power", StringComparison.OrdinalIgnoreCase) >= 0 || u.Fichier.IndexOf("Network IPv4 Only", StringComparison.OrdinalIgnoreCase) >= 0),
+                    "Carte réseau : scripts Ultimate « Power Savings & Wake » et « IPv4 Only » remplacés par la page (plus de doublon)");
+                var cartes = Reseau.Lister();
+                if (cartes.Count == 0) { L("INFO    Carte réseau : aucune carte Ethernet ou Wi-Fi branchée"); return; }
+                foreach (var c in cartes)
+                {
+                    var ps = Reseau.Params(c);
+                    Dictionary<string, string[]> liaisons = null;
+                    try { liaisons = Reseau.LireLiaisons(c); } catch (Exception x) { L("INFO    Carte réseau : composants illisibles (" + x.Message + ")"); }
+                    var morceaux = new List<string>();
+                    int possibles = 0;
+                    foreach (var l in Reseau.Lignes)
+                    {
+                        var e = Reseau.Lire(l, c, ps, liaisons);
+                        if (!e.Possible) { morceaux.Add(l.Nom + " = pas disponible"); continue; }
+                        possibles++;
+                        morceaux.Add(l.Nom + " = " + (e.Actif ? "activé" : "désactivé"));
+                        if (Programme.Simulation) { Reseau.Ecrire(l, c, ps, !e.Actif); Reseau.Ecrire(l, c, ps, e.Actif); }
+                    }
+                    Verifier(ps.Count > 0 && possibles > 0, "Carte réseau « " + c.Nom + " » (" + c.Modele + ", " + c.TexteVitesse + ", pilote " + c.Pilote + ") : "
+                        + ps.Count + " réglages du pilote, " + possibles + " lignes possibles, composants " + (liaisons == null ? "non lus" : liaisons.Count + " lus"));
+                    L("INFO    Carte réseau « " + c.Nom + " » : " + string.Join(" ; ", morceaux.ToArray()));
+                }
+            }
+            catch (Exception x) { Verifier(false, "Carte réseau : " + x.Message); }
+        }
+
         // Pages Nvidia : lien avec le pilote, profils, écrans, listes de réglages. Lecture seulement, sauf en simulation
         // où un profil de test est créé, réglé, exporté puis supprimé dans la mémoire du pilote (rien n'est enregistré).
         static void TesterNvidia()
@@ -262,6 +295,7 @@ exit 3
                 catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
                 TesterNvidia();
                 TesterRepli();
+                TesterReseau();
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

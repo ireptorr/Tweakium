@@ -464,6 +464,10 @@ $Script:Doublons = @{
     'CAP_EdgeDesinstaller' = 'WU_WPFTweaksRemoveEdge'
 }
 
+# Scripts Ultimate remplacés par la page « Carte réseau » (interrupteurs qui montrent l'état réel de la carte) :
+# « Network Adapter Power Savings & Wake » et « Network IPv4 Only » ne sont plus proposés en double. IPv6 garde sa ligne.
+$Script:UltimateRemplaces = @('6 Windows\26 Network Adapter Power Savings & Wake.ps1', '6 Windows\27 Network IPv4 Only.ps1')
+
 # Lots de services : chaque service a déjà sa ligne dans la page Services (avec un interrupteur par groupe).
 # Le lot est masqué ; ses services gardent la source du lot (page Crédits).
 $Script:Dissous = @('ServicesInutiles', 'WU_WPFTweaksServices', 'CAP_ServicesCapet')

@@ -16,6 +16,7 @@ namespace Tweakium
     public static class Captures
     {
         public static string Dossier;   // non nul = mode captures
+        public static string Seulement; // non nul : seulement les images dont le nom commence par ce texte (-Seulement reseau)
 
         class Etape
         {
@@ -85,6 +86,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
             // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
+            // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-bas-noir", Bas = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Carte réseau", Fichier = "reseau-blanc", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Bleu nuit", Page = "Carte réseau", Fichier = "reseau-bleu-nuit", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-3d-noir", Section = "Paramètres 3D", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-sync-noir", Section = "Synchronisation et G-SYNC", Attente = 1500 });
@@ -96,6 +103,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
+            if (!string.IsNullOrEmpty(Seulement)) plan = plan.Where(e => e.Fichier.StartsWith(Seulement, StringComparison.OrdinalIgnoreCase)).ToList();
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
             var replisAvant = Repli.Copie();   // captures avec toutes les sections dépliées, puis l'état d'avant
@@ -157,6 +165,13 @@ namespace Tweakium
                     {
                         p.Defile.UpdateLayout();
                         double y = pn.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
+                    var prx = p as PageReseau;
+                    if (prx != null && e.Section != null)
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = prx.PositionSection(e.Section);
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                 }

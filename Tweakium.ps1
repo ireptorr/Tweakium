@@ -372,6 +372,8 @@ foreach ($nomFichier in $fichiersCatalogue) {
 }
 
 Write-Chrono 'catalogues chargés'
+# Scripts Ultimate remplacés par les interrupteurs d'une page de l'appli (catalogue\Themes.ps1) : plus proposés en double.
+if ($Script:UltimateRemplaces) { $Script:CatalogueUltimate = @($Script:CatalogueUltimate | Where-Object { $Script:UltimateRemplaces -notcontains $_.Fichier }) }
 foreach ($t in $Script:Tweaks) { if (-not $t.Niveau) { $t.Niveau = 'S' } }
 
 # Les services deviennent des réglages comme les autres (sauvegarde + annulation).

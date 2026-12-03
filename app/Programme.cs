@@ -192,6 +192,8 @@ namespace Tweakium
                     if (i + 1 < args.Length && !args[i + 1].StartsWith("-")) AutoTest.Fichier = args[++i];
                     else AutoTest.Fichier = Path.Combine(Dossier, "auto-test.txt");
                 }
+                // -Seulement <début du nom> : avec -Captures, seulement ces images (ex. : -Seulement reseau).
+                else if (string.Equals(a, "-Seulement", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) Captures.Seulement = args[++i];
                 // -Captures [dossier] : images de quelques pages dans chaque thème (pour le README), puis fermeture.
                 else if (string.Equals(a, "-Captures", StringComparison.OrdinalIgnoreCase))
                 {
