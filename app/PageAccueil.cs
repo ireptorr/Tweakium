@@ -664,13 +664,13 @@ namespace Tweakium
                 var tx = new StackPanel();
                 tx.VerticalAlignment = VerticalAlignment.Center;
                 var t = U.Gras(titre, Coul.Texte, 14.5);
-                var r = new System.Windows.Documents.Run("   Profil " + nom + (nom == Profils.Choisi ? ", choisi" : ""));
+                var r = new System.Windows.Documents.Run("   " + L.F(nom == Profils.Choisi ? "Profil {0}, choisi" : "Profil {0}", L.T(nom)));
                 r.FontWeight = FontWeights.Normal;
                 r.FontSize = 12.5;
                 r.Foreground = Coul.P(Coul.Discret);
                 t.Inlines.Add(r);
                 tx.Children.Add(t);
-                tx.Children.Add(U.Texte(avant + p.Description, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                tx.Children.Add(U.Texte((avant.Length > 0 ? L.T(avant.Trim()) + " " : "") + L.T(p.Description), Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
                 var fl = U.Glyphe("E76C", 11, Coul.Discret);
                 fl.Margin = new Thickness(12, 0, 0, 0);
                 fl.VerticalAlignment = VerticalAlignment.Center;

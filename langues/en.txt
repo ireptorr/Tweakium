@@ -3938,6 +3938,7 @@ Profil technique de Nvidia	Nvidia technical profile
 Profil technique de Nvidia{*}	Nvidia technical profile{0}
 Profil {*}	Profile {0}
 Profil {*} : {*}. Pas utilisé : {*}.	Profile {0}: {1}. Not used: {2}.
+Profil {*}, choisi	Profile {0}, chosen
 Profil « {*} » ({*})	Profile "{0}" ({1})
 Profil « {*} » :	Profile "{0}":
 Profil « {*} » : ce que tu utilises	Profile "{0}": what you use
@@ -4727,6 +4728,7 @@ Si tes barrettes sont vendues pour plus (3200 ou 3600 en DDR4, 6000 en DDR5…),
 Si ton PC se fige ou plante, tu auras moins de traces pour comprendre (page « Pourquoi mon PC a gelé ? »). Annule-le le temps d'enquêter.	If your PC freezes or crashes, you'll have fewer traces to understand why (“Why did my PC freeze?” page). Undo it while you investigate.
 Si ton disque Windows est chiffré par BitLocker (rendu illisible sans ton compte), il est remis en clair.	If your Windows drive is encrypted by BitLocker (unreadable without your account), it's decrypted.
 Si tu cherches quand même les restes, rien ne sera coché d'office : le logiciel est peut-être encore là.	If you still look for leftovers, nothing will be checked automatically: the software may still be there.
+Si tu hésites.	If you are not sure.
 Si tu le coupes	If you turn it off
 Si un jeu demande une fréquence plus basse que ton écran (60 Hz par exemple), Nvidia lui donne quand même la plus haute.	If a game asks for a lower refresh rate than your screen (60 Hz for example), Nvidia gives it the highest anyway.
 Si un jeu propose le DLSS, utilise plutôt le DLSS : l'image est bien plus nette pour le même gain. Le NIS sert pour les jeux sans DLSS ni FSR quand la carte ne suit plus.	If a game offers DLSS, use DLSS instead: the image is much sharper for the same gain. NIS is for games without DLSS or FSR when the card can't keep up.
