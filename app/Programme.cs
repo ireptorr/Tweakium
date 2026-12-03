@@ -228,6 +228,7 @@ namespace Tweakium
 
                 var app = new System.Windows.Application();
                 app.ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;
+                U.InstallerTypo();
                 app.DispatcherUnhandledException += delegate (object s, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
                 {
                     Trace("ERREUR non gérée : " + e.Exception);

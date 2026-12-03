@@ -32,6 +32,7 @@ namespace Tweakium
             badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             if (texteTelechargement != null) texteOccupe.Text = texteTelechargement;
             else texteOccupe.Text = n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…";
+            badgeOccupe.ToolTip = texteOccupe.Text;
         }
         public Window Fenetre;
         public readonly List<Page> Pages = new List<Page>();
@@ -78,6 +79,12 @@ namespace Tweakium
             navigation = (StackPanel)Fenetre.FindName("Navigation");
             ((TextBlock)Fenetre.FindName("TexteVersion")).Text = Programme.Version;
             if (Programme.Simulation) ((Border)Fenetre.FindName("BadgeSimulation")).Visibility = Visibility.Visible;
+            foreach (string n in new[] { "TexteSimulation", "TexteJournal" })
+            {
+                var e = Fenetre.FindName(n) as UIElement;
+                if (e != null) libellesMenu.Add(e);
+            }
+            ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
             PanneauProfil.Init(Fenetre);
             Toast.Init((Grid)zonePages.Parent);
 
@@ -114,6 +121,7 @@ namespace Tweakium
             anim.RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever;
             rot.BeginAnimation(RotateTransform.AngleProperty, anim);
             texteOccupe = U.Texte("Travail en cours…", Coul.Lilas, 12);
+            libellesMenu.Add(texteOccupe);
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
             if (pied != null) pied.Children.Insert(0, badgeOccupe);
@@ -127,6 +135,7 @@ namespace Tweakium
             zonePages.Children.Add(chargement);
 
             RestaurerPlace();
+            if (menuReduit) ReduireMenu(true);
             Fenetre.Closing += delegate { EnregistrerPlace(); };
             Fenetre.PreviewKeyDown += Clavier;
             Fenetre.SourceInitialized += delegate { U.BarreSombre(Fenetre); };
@@ -220,8 +229,9 @@ namespace Tweakium
         void CreerPages()
         {
             zonePages.Children.Remove(chargement);
-            // Menu rangé par groupes : Réglages, Logiciels, Windows, Tweakium.
+            // Menu rangé en catégories qui se déplient (voir OrdreMenu) ; l'Accueil reste seul en haut.
             Ajouter(new PageAccueil(), null);
+            foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
             foreach (var th in Cat.Themes) Ajouter(new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
             Ajouter(new PageLogiciels(), "Logiciels");
@@ -235,6 +245,8 @@ namespace Tweakium
             Ajouter(new PageOutils(), "Windows");
             Ajouter(new PageCredits(), "Tweakium");
             Ajouter(new PageAPropos(), "Tweakium");
+            RangerMenu();
+            ReduireMenu(menuReduit);
             MajNombres();
             // Rouvre la page où tu étais la dernière fois (sinon l'Accueil).
             Montrer(pageAuDemarrage != null && PageDe(pageAuDemarrage) != null ? pageAuDemarrage : "Accueil");
@@ -249,21 +261,55 @@ namespace Tweakium
             m.Start();
         }
 
-        string dernierGroupe;
+        // ----- Menu de gauche : quelques grandes catégories qui se déplient (une seule ouverte à la fois),
+        // et un bouton en haut qui réduit le menu à une barre d'icônes. -----
+        class GroupeMenu
+        {
+            public string Nom;
+            public Button Entete;
+            public StackPanel Enfants;
+            public Border Icone, Signal;
+            public TextBlock Chevron;
+            public bool Ouvert;
+        }
+        readonly List<GroupeMenu> groupesMenu = new List<GroupeMenu>();
+        readonly List<UIElement> libellesMenu = new List<UIElement>();   // textes cachés quand le menu est réduit
+        bool menuReduit;
+        static readonly string[][] Categories =
+        {
+            new[] { "Performances", "E945" }, new[] { "Confidentialité", "E72E" }, new[] { "Apparence", "E771" },
+            new[] { "Système", "E770" }, new[] { "Logiciels", "E7B8" }, new[] { "Réinstaller Windows", "E777" }, new[] { "Tweakium", "E946" }
+        };
+        // Rubrique -> catégorie, dans l'ordre du menu. Une rubrique qui n'est pas dans la liste va dans « Système ».
+        static readonly string[][] OrdreMenu =
+        {
+            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Mesures", "Performances" },
+            new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
+            new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
+            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Démarrage", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
+            new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },
+            new[] { "Crédits", "Tweakium" }, new[] { "À propos", "Tweakium" }
+        };
+        static string CategorieDe(string cle)
+        {
+            foreach (var o in OrdreMenu) if (string.Equals(o[0], cle, StringComparison.OrdinalIgnoreCase)) return o[1];
+            return "Système";
+        }
+        static int RangMenu(string cle)
+        {
+            for (int i = 0; i < OrdreMenu.Length; i++) if (string.Equals(OrdreMenu[i][0], cle, StringComparison.OrdinalIgnoreCase)) return i;
+            return OrdreMenu.Length;
+        }
+
+        // groupe : null pour l'Accueil (seul en haut du menu) ; sinon la catégorie vient de OrdreMenu.
         void Ajouter(Page p, string groupe)
         {
-            p.Groupe = groupe;
+            string categorie = groupe == null ? null : CategorieDe(p.Cle);
+            p.Groupe = categorie;
             Pages.Add(p);
             p.Grille.Visibility = Visibility.Collapsed;
             zonePages.Children.Add(p.Grille);
-            // Titre de groupe dans le menu (« Réglages », « Logiciels »…), au premier élément du groupe.
-            if (groupe != null && groupe != dernierGroupe)
-            {
-                var tg = U.Texte(groupe, Coul.Discret, 12, new Thickness(10, 18, 0, 6));
-                tg.FontWeight = FontWeights.SemiBold;
-                navigation.Children.Add(tg);
-            }
-            dernierGroupe = groupe;
             // Entrée de navigation : pastille carrée de la couleur de la rubrique (glyphe foncé), puis le libellé.
             var rb = new RadioButton();
             var st = U.Style("Nav");
@@ -279,7 +325,6 @@ namespace Tweakium
             lib.Text = p.TitreNav ?? p.Titre;
             lib.VerticalAlignment = VerticalAlignment.Center;
             lib.TextTrimming = TextTrimming.CharacterEllipsis;
-            lib.ToolTip = p.Titre;
             U.Cellule(g, lib, 1);
             var nb = new TextBlock();
             nb.FontSize = 12;
@@ -287,12 +332,148 @@ namespace Tweakium
             nb.VerticalAlignment = VerticalAlignment.Center;
             nb.Margin = new Thickness(8, 0, 0, 0);
             U.Cellule(g, nb, 2);
+            libellesMenu.Add(lib); libellesMenu.Add(nb);
             p.NombreNav = nb;
+            rb.ToolTip = p.Titre;
+            System.Windows.Automation.AutomationProperties.SetName(rb, p.Titre);
             rb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             rb.Content = g;
             rb.Checked += delegate { Afficher(p); };
-            navigation.Children.Add(rb);
+            if (categorie == null) navigation.Children.Add(rb);
+            else GroupeMenuDe(categorie).Enfants.Children.Add(rb);
             p.Nav = rb;
+        }
+
+        GroupeMenu GroupeMenuDe(string nom)
+        {
+            foreach (var x in groupesMenu) if (x.Nom == nom) return x;
+            var gm = new GroupeMenu { Nom = nom };
+            string glyphe = "E713";
+            foreach (var c in Categories) if (c[0] == nom) glyphe = c[1];
+            var b = new Button();
+            var st = U.Style("NavGroupe");
+            if (st != null) b.Style = st;
+            b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            b.Margin = new Thickness(0, groupesMenu.Count == 0 ? 10 : 2, 0, 1);
+            var ligne = U.Grille("Auto", "*", "Auto");
+            // Icône de catégorie : carré arrondi au contour fin (les rubriques, elles, sont pleines de couleur).
+            var ic = new Border();
+            ic.Width = 26; ic.Height = 26;
+            ic.CornerRadius = new CornerRadius(7);
+            ic.BorderThickness = new Thickness(1.5);
+            ic.BorderBrush = Coul.P("#2E2E2E");
+            var gl = U.Glyphe(glyphe, 13, Coul.Sous);
+            gl.HorizontalAlignment = HorizontalAlignment.Center;
+            ic.Child = gl;
+            // Petit carré blanc sur l'icône quand une rubrique repliée a du nouveau (« Nouveau » sur À propos).
+            var signal = new Border();
+            signal.Width = 8; signal.Height = 8;
+            signal.CornerRadius = new CornerRadius(2);
+            signal.Background = Coul.P(Coul.Texte);
+            signal.HorizontalAlignment = HorizontalAlignment.Right;
+            signal.VerticalAlignment = VerticalAlignment.Top;
+            signal.Margin = new Thickness(0, -3, -3, 0);
+            signal.Visibility = Visibility.Collapsed;
+            var zoneIcone = new Grid();
+            zoneIcone.Margin = new Thickness(0, 0, 10, 0);
+            zoneIcone.VerticalAlignment = VerticalAlignment.Center;
+            zoneIcone.Children.Add(ic);
+            zoneIcone.Children.Add(signal);
+            var lib = U.Texte(nom, Coul.Texte, 13.5);
+            lib.FontWeight = FontWeights.SemiBold;
+            lib.TextWrapping = TextWrapping.NoWrap;
+            lib.TextTrimming = TextTrimming.CharacterEllipsis;
+            lib.VerticalAlignment = VerticalAlignment.Center;
+            var chev = U.Glyphe("E76C", 10, Coul.Discret);
+            chev.Margin = new Thickness(8, 0, 4, 0);
+            U.Cellule(ligne, zoneIcone, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, chev, 2);
+            b.Content = ligne;
+            b.ToolTip = nom;
+            System.Windows.Automation.AutomationProperties.SetName(b, nom);
+            var enfants = new StackPanel();
+            enfants.Visibility = Visibility.Collapsed;
+            enfants.Margin = new Thickness(14, 0, 0, 4);
+            gm.Entete = b; gm.Enfants = enfants; gm.Icone = ic; gm.Signal = signal; gm.Chevron = chev;
+            b.Click += delegate { OuvrirGroupe(gm, !gm.Ouvert); };
+            libellesMenu.Add(lib); libellesMenu.Add(chev);
+            navigation.Children.Add(b);
+            navigation.Children.Add(enfants);
+            groupesMenu.Add(gm);
+            return gm;
+        }
+
+        // Rubriques rangées dans l'ordre du menu ; une catégorie vide ne s'affiche pas.
+        void RangerMenu()
+        {
+            foreach (var gm in groupesMenu)
+            {
+                var tries = gm.Enfants.Children.OfType<RadioButton>().Select(r => new { R = r, P = Pages.FirstOrDefault(x => ReferenceEquals(x.Nav, r)) })
+                    .OrderBy(x => x.P != null ? RangMenu(x.P.Cle) : int.MaxValue).Select(x => x.R).ToList();
+                gm.Enfants.Children.Clear();
+                foreach (var r in tries) gm.Enfants.Children.Add(r);
+                gm.Entete.Visibility = tries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        // Une seule catégorie ouverte à la fois : le menu reste court.
+        void OuvrirGroupe(GroupeMenu gm, bool ouvrir)
+        {
+            foreach (var x in groupesMenu)
+            {
+                bool o = ReferenceEquals(x, gm) ? ouvrir : (!ouvrir && x.Ouvert);
+                x.Ouvert = o;
+                x.Enfants.Visibility = o ? Visibility.Visible : Visibility.Collapsed;
+                x.Chevron.Text = U.Chr(o ? "E70D" : "E76C");
+            }
+            MajGroupes();
+        }
+
+        // La catégorie de la page affichée garde un contour de la couleur de la rubrique, même repliée.
+        void MajGroupes()
+        {
+            foreach (var x in groupesMenu)
+            {
+                bool ici = Courante != null && Courante.Groupe == x.Nom;
+                x.Icone.BorderBrush = ici ? Coul.Fixe(Coul.Rubrique(Courante.Cle)) : Coul.P("#2E2E2E");
+                var gl = x.Icone.Child as TextBlock;
+                if (gl != null) gl.Foreground = Coul.P(ici ? Coul.Texte : Coul.Sous);
+            }
+        }
+
+        public bool MenuReduit { get { return menuReduit; } }
+        // Menu réduit : une barre d'icônes (les noms restent en info-bulle). Retenu au prochain lancement.
+        public void ReduireMenu(bool reduire)
+        {
+            menuReduit = reduire;
+            var vis = reduire ? Visibility.Collapsed : Visibility.Visible;
+            var col = Fenetre.FindName("ColonneMenu") as ColumnDefinition;
+            if (col != null) col.Width = new GridLength(reduire ? 70 : 266);
+            var cadre = Fenetre.FindName("CadreMenu") as DockPanel;
+            // Réduit : icônes centrées dans une barre de 70 px (la marge droite laisse la place à l'ascenseur).
+            if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 26, 6, 14) : new Thickness(16, 26, 16, 14);
+            var marque = Fenetre.FindName("MarqueMenu") as FrameworkElement;
+            if (marque != null) marque.Visibility = vis;
+            var bouton = Fenetre.FindName("BoutonReduire") as Button;
+            if (bouton != null)
+            {
+                Grid.SetColumn(bouton, reduire ? 0 : 1);
+                Grid.SetColumnSpan(bouton, reduire ? 2 : 1);
+                bouton.HorizontalAlignment = reduire ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+                bouton.Margin = reduire ? new Thickness(0, 0, 8, 0) : new Thickness(0);
+                bouton.ToolTip = reduire ? "Agrandir le menu (Ctrl+B)" : "Réduire le menu (Ctrl+B)";
+                System.Windows.Automation.AutomationProperties.SetName(bouton, reduire ? "Agrandir le menu" : "Réduire le menu");
+            }
+            var gr = Fenetre.FindName("GlypheReduire") as TextBlock;
+            if (gr != null) gr.Text = U.Chr(reduire ? "E76C" : "E76B");
+            foreach (var e in libellesMenu) e.Visibility = vis;
+            foreach (var gm in groupesMenu) gm.Enfants.Margin = new Thickness(reduire ? 0 : 14, 0, 0, 4);
+            foreach (var p in Pages)
+            {
+                var g = p.Nav == null ? null : p.Nav.Content as Grid;
+                if (g == null) continue;
+                foreach (var b in g.Children.OfType<Border>().Where(y => Equals(y.Tag, "pastille"))) b.Visibility = vis;
+            }
+            Adapter();
         }
 
         // Nombres à droite du menu : réglages appliqués par thème, nombre de logiciels…
@@ -313,6 +494,12 @@ namespace Tweakium
         // ----- Clavier : Ctrl+F pour chercher, Échap pour effacer la recherche -----
         void Clavier(object s, KeyEventArgs e)
         {
+            if (e.Key == Key.B && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                ReduireMenu(!menuReduit);
+                e.Handled = true;
+                return;
+            }
             var p = Courante;
             if (p == null || p.Recherche == null) return;
             if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
@@ -338,6 +525,8 @@ namespace Tweakium
             var g = p.Nav.Content as Grid;
             if (g == null) return;
             foreach (var vieille in g.Children.OfType<Border>().Where(y => Equals(y.Tag, "pastille")).ToList()) g.Children.Remove(vieille);
+            var gm = groupesMenu.FirstOrDefault(x => x.Nom == p.Groupe);
+            if (gm != null) gm.Signal.Visibility = string.IsNullOrEmpty(texte) ? Visibility.Collapsed : Visibility.Visible;
             if (string.IsNullOrEmpty(texte)) return;
             // Pilule à bord fin, de la couleur du texte du bouton (lisible sur la pilule blanche aussi).
             var b = new Border();
@@ -352,6 +541,7 @@ namespace Tweakium
             tp.Text = texte;
             tp.FontSize = 11;
             b.Child = tp;
+            if (menuReduit) b.Visibility = Visibility.Collapsed;
             U.Cellule(g, b, 3);
         }
 
@@ -386,6 +576,7 @@ namespace Tweakium
             lib.VerticalAlignment = VerticalAlignment.Center;
             var fleche = U.Glyphe("E70E", 10, Coul.Discret);
             U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
+            libellesMenu.Add(lib); libellesMenu.Add(fleche);
             bouton.Content = ligne;
             Action majLibelle = delegate { lib.Text = "Thème : " + Apparence.Choisi; };
             majLibelle();
@@ -410,6 +601,7 @@ namespace Tweakium
                 t.Text = nom;
                 t.VerticalAlignment = VerticalAlignment.Center;
                 c.Children.Add(t);
+                libellesMenu.Add(t);
                 rb.Content = c;
                 rb.ToolTip = nom == "Système" ? "Comme Windows : clair ou sombre selon Paramètres > Personnalisation > Couleurs" : "Thème " + nom.ToLowerInvariant();
                 rb.IsChecked = nom == Apparence.Choisi;
@@ -494,6 +686,8 @@ namespace Tweakium
                 }
                 string page;
                 if (v.TryGetValue("Page", out page) && page.Length > 0) pageAuDemarrage = page;
+                string reduit;
+                menuReduit = v.TryGetValue("MenuReduit", out reduit) && reduit == "1";
                 double x, y, w, h;
                 if (!Nombre(v, "X", out x) || !Nombre(v, "Y", out y) || !Nombre(v, "Largeur", out w) || !Nombre(v, "Hauteur", out h)) return;
                 // Seulement si la fenêtre retombe sur un écran branché (sinon : place par défaut, agrandie).
@@ -530,7 +724,8 @@ namespace Tweakium
                     "X=" + Math.Round(r.Left).ToString(ci), "Y=" + Math.Round(r.Top).ToString(ci),
                     "Largeur=" + Math.Round(r.Width).ToString(ci), "Hauteur=" + Math.Round(r.Height).ToString(ci),
                     "Agrandie=" + (Fenetre.WindowState == WindowState.Normal ? "0" : "1"),
-                    "Page=" + (Courante != null ? Courante.Cle : "")
+                    "Page=" + (Courante != null ? Courante.Cle : ""),
+                    "MenuReduit=" + (menuReduit ? "1" : "0")
                 }, System.Text.Encoding.UTF8);
             }
             catch (Exception e) { Programme.Trace("Place de la fenêtre non enregistrée : " + e.Message); }
@@ -548,6 +743,8 @@ namespace Tweakium
         {
             foreach (var x in Pages) if (!ReferenceEquals(x, p)) x.Grille.Visibility = Visibility.Collapsed;
             Courante = p;
+            GroupeMenu gmp = groupesMenu.FirstOrDefault(x => x.Nom == p.Groupe);
+            if (gmp != null && !gmp.Ouvert) OuvrirGroupe(gmp, true); else MajGroupes();
             if (!p.Construite)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();

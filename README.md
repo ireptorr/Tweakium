@@ -35,6 +35,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - 💿 **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
 - ⚡ **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
 - 🌓 **4 thèmes** en bas du menu : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
+- 🧭 **Menu rangé en 7 catégories** (Performances, Confidentialité, Apparence, Système, Logiciels, Réinstaller Windows, Tweakium) qui se déplient d'un clic, une seule ouverte à la fois. Le bouton en haut du menu, ou Ctrl+B, le réduit à une barre d'icônes.
 - ♿ **Accessible au clavier** : le focus est toujours visible, chaque bouton a un texte, et les contrastes du thème Blanc respectent le minimum WCAG.
 - 🗑️ **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 

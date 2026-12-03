@@ -160,6 +160,48 @@ namespace Tweakium
             try { return Fenetre != null ? Fenetre.FindResource(nom) as Style : null; } catch { return null; }
         }
 
+        // Typographie française : espace insécable après « et avant » : ; ! ?, pour qu'une ligne ne coupe jamais
+        // entre le signe et son mot (sinon « reste seul en fin de ligne).
+        static readonly char[] SignesTypo = { '«', '»', ':', ';', '!', '?' };
+        public static string Typo(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.IndexOfAny(SignesTypo) < 0) return s;
+            var sb = new StringBuilder(s);
+            for (int i = 0; i < sb.Length; i++)
+            {
+                char c = sb[i];
+                if (c == '«') { if (i + 1 < sb.Length && sb[i + 1] == ' ') sb[i + 1] = '\u00A0'; }
+                else if (Array.IndexOf(SignesTypo, c) >= 0 && i > 0 && sb[i - 1] == ' ') sb[i - 1] = '\u00A0';
+            }
+            return sb.ToString();
+        }
+        // Un seul endroit pour toute l'appli : chaque texte affiché est corrigé quand il entre dans la fenêtre.
+        public static void InstallerTypo()
+        {
+            EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.LoadedEvent, new RoutedEventHandler(TypoCharge));
+        }
+        static void TypoCharge(object sender, RoutedEventArgs e)
+        {
+            var tb = sender as TextBlock;
+            if (tb == null) return;
+            try { TypoInlines(tb.Inlines); } catch { }
+        }
+        static void TypoInlines(System.Windows.Documents.InlineCollection liste)
+        {
+            foreach (var i in liste)
+            {
+                var r = i as System.Windows.Documents.Run;
+                if (r != null)
+                {
+                    string t = Typo(r.Text);
+                    if (!string.Equals(t, r.Text, StringComparison.Ordinal)) r.Text = t;
+                    continue;
+                }
+                var sp = i as System.Windows.Documents.Span;
+                if (sp != null) TypoInlines(sp.Inlines);
+            }
+        }
+
         public static TextBlock Texte(string texte, string couleur, double taille, Thickness marge)
         {
             var tb = new TextBlock();

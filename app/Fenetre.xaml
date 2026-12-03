@@ -217,6 +217,27 @@
       </Setter>
     </Style>
 
+    <!-- Catégorie du menu (« Performances », « Système »…) : un clic la déplie ou la replie. -->
+    <Style x:Key="NavGroupe" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Foreground" Value="#D4D4D4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="8,5">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#161616"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#1F1F1F"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Puces de filtre -->
     <Style x:Key="Puce" TargetType="RadioButton">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
@@ -350,14 +371,17 @@
 
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="266"/>
+      <ColumnDefinition x:Name="ColonneMenu" Width="266"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
     <!-- Barre latérale -->
     <Border Grid.Column="0" Background="#0A0A0A" BorderBrush="#1F1F1F" BorderThickness="0,0,1,0">
-      <DockPanel Margin="16,26,16,14">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,0,0,24">
+      <DockPanel x:Name="CadreMenu" Margin="16,26,16,14">
+        <!-- En-tête du menu : le logo, puis le bouton qui réduit le menu à une barre d'icônes (Ctrl+B). -->
+        <Grid x:Name="EnteteMenu" DockPanel.Dock="Top" Margin="0,0,0,24">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel x:Name="MarqueMenu" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
           <!-- Logo : un T dont la barre est un interrupteur allumé (carrés arrondis, jamais de rond). -->
           <Border Width="26" Height="26" CornerRadius="6" Background="#FAFAFA" VerticalAlignment="Center">
             <Viewbox Width="26" Height="26">
@@ -371,11 +395,16 @@
           <TextBlock Text="Tweakium" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="10,0,0,0" VerticalAlignment="Center"/>
           <TextBlock x:Name="TexteVersion" FontSize="12" Foreground="#8F8F8F" Margin="8,3,0,0" VerticalAlignment="Center"/>
         </StackPanel>
+          <Button x:Name="BoutonReduire" Grid.Column="1" Style="{StaticResource BoutonIcone}" Width="34" Height="34" Padding="0"
+                  HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Réduire le menu (Ctrl+B)" AutomationProperties.Name="Réduire le menu">
+            <TextBlock x:Name="GlypheReduire" Text="&#xE76B;" FontFamily="{StaticResource Icones}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Button>
+        </Grid>
         <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-          <Border x:Name="BadgeSimulation" Background="#241B0B" BorderBrush="#4D3A16" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,8" Visibility="Collapsed">
+          <Border x:Name="BadgeSimulation" ToolTip="Simulation : rien n'est écrit sur ton PC" Background="#241B0B" BorderBrush="#4D3A16" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,8" Visibility="Collapsed">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icones}" Foreground="#FFB547" VerticalAlignment="Center"/>
-              <TextBlock Text="  Simulation : rien n'est écrit" Foreground="#FFB547" FontSize="12"/>
+              <TextBlock x:Name="TexteSimulation" Text="  Simulation : rien n'est écrit" Foreground="#FFB547" FontSize="12"/>
             </StackPanel>
           </Border>
           <!-- Choix du thème : en bas du menu (une commande rare n'a pas sa place en haut des pages). -->
@@ -383,7 +412,7 @@
           <RadioButton x:Name="BoutonJournal" Style="{StaticResource Nav}" GroupName="Journal">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE81C;" FontFamily="{StaticResource Icones}" FontSize="14" VerticalAlignment="Center" Width="26" Margin="4,0,8,0" TextAlignment="Center"/>
-              <TextBlock Text="Journal" VerticalAlignment="Center"/>
+              <TextBlock x:Name="TexteJournal" Text="Journal" VerticalAlignment="Center"/>
             </StackPanel>
           </RadioButton>
         </StackPanel>
