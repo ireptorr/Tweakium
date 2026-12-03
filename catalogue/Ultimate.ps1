@@ -123,7 +123,7 @@ $Script:ReglagesUltimate = @(
     @{
         Id = 'ULT_Spectre'; Categorie = 'Sécurité'; Impact = 'Gain réel'; Niveau = 'C'; Redemarrage = $true
         Nom = 'Couper les protections Spectre et Meltdown'
-        Description = 'Désactive les protections contre les failles Spectre et Meltdown du processeur. Les processeurs Intel d''avant 2019 (comme le i7-8700K) gagnent quelques pour cent de performances.'
+        Description = 'Désactive les protections contre les failles Spectre et Meltdown du processeur. Les processeurs Intel d''avant 2019 gagnent quelques pour cent de performances, les plus récents presque rien.'
         Risque = 'Un programme ou un site piégé peut lire la mémoire d''autres programmes (mots de passe compris). Certains anti-triches peuvent le détecter.'
         Presets = @()
         Registre = @(
