@@ -143,7 +143,7 @@ namespace Tweakium
             var a = Apercus.Creer(t.Id, 0);
             if (a == null) return;
             var cadre = new Border();
-            cadre.MaxWidth = 520;
+            cadre.MaxWidth = 900;
             cadre.HorizontalAlignment = HorizontalAlignment.Left;
             cadre.Margin = new Thickness(0, 10, 0, 0);
             cadre.Child = a;
@@ -179,7 +179,7 @@ namespace Tweakium
                 if (a != null)
                 {
                     var cadre = new Border();
-                    cadre.MaxWidth = 520;
+                    cadre.MaxWidth = 900;
                     cadre.HorizontalAlignment = HorizontalAlignment.Left;
                     cadre.Margin = new Thickness(0, 10, 0, 0);
                     cadre.Child = a;

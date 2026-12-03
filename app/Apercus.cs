@@ -374,13 +374,18 @@ namespace Tweakium
             {
                 var sp = new StackPanel();
                 if (largeur > 0) sp.Width = largeur;
+                // Avant à gauche, après à droite : les deux se voient d'un coup, sans défiler.
+                var cote = U.Grille("*", "12", "*");
                 foreach (bool apres in new[] { false, true })
                 {
+                    var colonne = new StackPanel();
                     var lib = U.Texte(apres ? "Avec ce réglage" : "Sans ce réglage", apres ? Coul.Lilas : Coul.Discret, 11.5, new Thickness(0, 8, 0, 4));
                     lib.FontWeight = FontWeights.SemiBold;
-                    sp.Children.Add(lib);
-                    sp.Children.Add(Vue(a, J.V(a, apres ? "Apres" : "Avant"), apres));
+                    colonne.Children.Add(lib);
+                    colonne.Children.Add(Vue(a, J.V(a, apres ? "Apres" : "Avant"), apres));
+                    U.Cellule(cote, colonne, apres ? 2 : 0);
                 }
+                sp.Children.Add(cote);
                 if (V(a, "Note")) sp.Children.Add(U.Texte(S(a, "Note"), Coul.Sous, 11.5, new Thickness(0, 8, 0, 0)));
                 sp.Children.Add(U.Texte("Dessin simplifié pour montrer la différence, pas une capture de ton écran.", Coul.Discret, 10.5, new Thickness(0, 6, 0, 0)));
                 return sp;
