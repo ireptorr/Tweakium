@@ -507,7 +507,7 @@ namespace Tweakium
         public PageReseau()
         {
             Cle = "Carte réseau"; Titre = "Carte réseau"; Glyphe = "E839";
-            SousTitre = "Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes. " + PageReglages.PhraseInterrupteurs;
+            SousTitre = L.T("Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes.") + " " + L.T(PageReglages.PhraseInterrupteurs);
         }
 
         public CarteReseau CarteMontree { get { return carte; } }

@@ -1117,7 +1117,7 @@ namespace Tweakium
         public PageTheme(ThemeT th)
         {
             Cle = th.Nom; Titre = th.Nom; Glyphe = th.Glyphe;
-            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : th.Intro + " ") + PhraseInterrupteurs;
+            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : L.T(th.Intro) + " ") + L.T(PhraseInterrupteurs);
         }
         protected override void Assembler()
         {

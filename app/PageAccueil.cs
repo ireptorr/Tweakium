@@ -403,7 +403,7 @@ namespace Tweakium
             Recherche = new TextBox();
             var st = U.Style("Recherche");
             if (st != null) Recherche.Style = st;
-            Recherche.Tag = "Chercher un réglage dans toutes les pages…  (Ctrl+F)";
+            Recherche.Tag = L.T("Chercher un réglage dans toutes les pages…  (Ctrl+F)");
             Recherche.Height = 40;
             Recherche.MaxWidth = 560;
             Recherche.HorizontalAlignment = HorizontalAlignment.Stretch;

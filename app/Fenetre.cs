@@ -84,6 +84,14 @@ namespace Tweakium
             {
                 var e = Fenetre.FindName(n) as UIElement;
                 if (e != null) libellesMenu.Add(e);
+                // Les textes écrits dans le XAML passent eux aussi par la traduction.
+                var tb = e as TextBlock;
+                if (tb != null) tb.Text = L.T(tb.Text);
+            }
+            foreach (string n in new[] { "BadgeSimulation", "BoutonReduire" })
+            {
+                var e = Fenetre.FindName(n) as FrameworkElement;
+                if (e != null && e.ToolTip is string) e.ToolTip = L.T((string)e.ToolTip);
             }
             ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
             PanneauProfil.Init(Fenetre);
@@ -656,7 +664,7 @@ namespace Tweakium
             var ic = U.Glyphe("E774", 14, Coul.Sous);
             ic.Width = 26; ic.Margin = new Thickness(4, 0, 8, 0); ic.TextAlignment = TextAlignment.Center;
             // « Langue : » est toujours suivi du nom de la langue dans sa propre langue (English, Español…).
-            var lib = U.Texte(L.T("Langue : ") + L.Nom(L.Code), Coul.Sous, 13);
+            var lib = U.Texte(L.F("Langue : {0}", L.Nom(L.Code)), Coul.Sous, 13);
             lib.VerticalAlignment = VerticalAlignment.Center;
             var fleche = U.Glyphe("E70E", 10, Coul.Discret);
             U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
@@ -943,7 +951,7 @@ namespace Tweakium
                 Recherche = new TextBox();
                 var st = U.Style("Recherche");
                 if (st != null) Recherche.Style = st;
-                Recherche.Tag = "Rechercher…  (Ctrl+F)";
+                Recherche.Tag = L.T("Rechercher…  (Ctrl+F)");
                 Recherche.Width = 320; Recherche.Height = 38;
                 var minuteur = new DispatcherTimer();
                 minuteur.Interval = TimeSpan.FromMilliseconds(90);
