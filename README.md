@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0%20(en%20cours)-262626?style=flat-square&labelColor=050505" alt="Version 1.0 en cours">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-262626?style=flat-square&labelColor=050505" alt="Windows 10 et 11">
-  <img src="https://img.shields.io/badge/langue-fran%C3%A7ais-262626?style=flat-square&labelColor=050505" alt="Français">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-262626?style=flat-square&labelColor=050505" alt="Licence MIT"></a>
+  <img src="https://img.shields.io/badge/version-1.0%20(en%20cours)-3b6cf0" alt="Version 1.0 en cours">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 et 11">
+  <img src="https://img.shields.io/badge/langue-fran%C3%A7ais-6a4fd8" alt="Français">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2ea44f" alt="Licence MIT"></a>
 </p>
 
 **Tweakium** réunit dans une seule application les meilleurs réglages pour Windows 11 : jeu, performances, confidentialité, interface, services, menu clic droit, pilotes, logiciels, réinstallation… Tout est expliqué en français, rien n'est appliqué sans ton accord, et **chaque réglage s'annule en un clic**.
@@ -25,12 +25,12 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 ## Nouveau dans la version 1.0
 
-- **Accueil en couleur** : six grandes tuiles qui agissent tout de suite. *Optimiser pour le jeu*, *Nettoyer le PC*, *Mettre à jour mes logiciels*, *Réparer Windows*, *Créer un point de restauration* et *Désinstaller un logiciel*. En dessous : ce que Tweakium a changé (avec *Tout annuler*) et les profils, une ligne chacun.
-- **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
-- **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
-- **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
-- **Design noir et blanc** et **4 thèmes** en haut de la fenêtre : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
-- **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
+- 🎨 **Accueil en couleur** : six grandes tuiles qui agissent tout de suite. *Optimiser pour le jeu*, *Nettoyer le PC*, *Mettre à jour mes logiciels*, *Réparer Windows*, *Créer un point de restauration* et *Désinstaller un logiciel*. En dessous : ce que Tweakium a changé (avec *Tout annuler*) et les profils, une ligne chacun.
+- 🤫 **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
+- 💿 **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
+- ⚡ **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
+- 🌓 **Design noir et blanc** et **4 thèmes** en haut de la fenêtre : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
+- 🗑️ **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 
 <p align="center">
   <img src="docs/captures/themes.png" alt="Les thèmes Noir, Blanc et Bleu nuit" width="100%"><br>
@@ -41,25 +41,25 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 | | |
 |---|---|
-| **Jeu et performances** | Plan d'alimentation, priorités, latence, souris, Game Mode, réglages GPU… |
-| **Confidentialité et réseau** | Télémétrie, publicité, Copilot, suggestions, historique, DNS… |
-| **Interface** | Barre des tâches, menu Démarrer, explorateur, ancien menu clic droit… |
-| **Services** | Seuls les services qu'on peut vraiment couper, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être cochés. |
-| **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
-| **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
-| **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
-| **Réinstallation** | Sauvegarde, téléchargement de l'ISO dans l'appli, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
-| **Logiciels** | Installer des centaines de logiciels avec winget, et les désinstaller proprement, restes compris. |
-| **Mesures** | Démarrage, mémoire, processus, latence, avant et après tes réglages. |
+| 🎮 **Jeu et performances** | Plan d'alimentation, priorités, latence, souris, Game Mode, réglages GPU… |
+| 🔒 **Confidentialité et réseau** | Télémétrie, publicité, Copilot, suggestions, historique, DNS… |
+| 🧩 **Interface** | Barre des tâches, menu Démarrer, explorateur, ancien menu clic droit… |
+| ⚙️ **Services** | Seuls les services qu'on peut vraiment couper, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être cochés. |
+| 🖱️ **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
+| 🚀 **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
+| 🎛️ **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
+| 💿 **Réinstallation** | Sauvegarde, téléchargement de l'ISO dans l'appli, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
+| 📦 **Logiciels** | Installer des centaines de logiciels avec winget, et les désinstaller proprement, restes compris. |
+| 📈 **Mesures** | Démarrage, mémoire, processus, latence, avant et après tes réglages. |
 
 ### Pensé pour ne rien casser
 
-- **Vert** : sûr. **Orange** : à lire avant. **Rouge** : risqué. Les réglages orange et rouges ne sont **jamais cochés d'avance**, et Tweakium te demande confirmation pour chacun.
-- Avant d'écrire quoi que ce soit, l'ancienne valeur est enregistrée : le bouton **Annuler** remet exactement l'état d'avant, et **Tout annuler** revient à Windows d'origine.
-- Un point de restauration Windows est créé avant chaque série de réglages.
-- Ton matériel est détecté : ce qui ne concerne pas ton PC est masqué.
-- Aucun programme n'est téléchargé ailleurs que sur le **site officiel** de son éditeur, et les signatures sont vérifiées (Rufus, pilotes).
-- Aucune activation pirate de Windows n'est incluse.
+- 🟢 **Vert** : sûr. 🟠 **Orange** : à lire avant. 🔴 **Rouge** : risqué. Les réglages orange et rouges ne sont **jamais cochés d'avance**, et Tweakium te demande confirmation pour chacun.
+- ↩️ Avant d'écrire quoi que ce soit, l'ancienne valeur est enregistrée : le bouton **Annuler** remet exactement l'état d'avant, et **Tout annuler** revient à Windows d'origine.
+- 🛟 Un point de restauration Windows est créé avant chaque série de réglages.
+- 🔍 Ton matériel est détecté : ce qui ne concerne pas ton PC est masqué.
+- ✅ Aucun programme n'est téléchargé ailleurs que sur le **site officiel** de son éditeur, et les signatures sont vérifiées (Rufus, pilotes).
+- 🚫 Aucune activation pirate de Windows n'est incluse.
 
 ## Aperçu
 
