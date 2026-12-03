@@ -23,7 +23,7 @@ namespace Tweakium
             public string Recherche;        // non nul : la page est filtrée sur ce texte (un identifiant de réglage, par exemple)
             public bool Bas, Details, Fait;
             public bool Anciens;            // textes d'origine des sources (capture « avant »)
-            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G »)
+            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G ») ; thème repliable : section à déplier
             public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
@@ -48,12 +48,14 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Services", Fichier = "services-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Confidentialité et réseau", Fichier = "confidentialite-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Navigateurs", Fichier = "navigateurs-" + th[1] });
+                plan.Add(new Etape { Theme = th[0], Page = "Navigateurs", Fichier = "navigateurs-chrome-" + th[1], Deplier = "Google Chrome" });
             }
             // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-flags-noir", Recherche = "(flag)", Attente = 2000 });
             // Services rangés en groupes, un groupe déplié, et les fenêtres de dialogue dans le style de Tweakium.
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "services-groupe-ouvert-noir", Deplier = "A", Attente = 2200 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-groupe-noir", Boite = "groupe:A", Attente = 1800 });
@@ -146,6 +148,8 @@ namespace Tweakium
                 {
                     if (e.Bas) p.Defile.ScrollToEnd(); else p.Defile.ScrollToHome();
                 }
+                var pth = p as PageTheme;
+                if (pth != null) pth.DeplierSeul(e.Deplier);   // thème repliable (Navigateurs) : tout replié, sauf la section demandée
                 var psv = p as PageServices;
                 if (psv != null)
                 {

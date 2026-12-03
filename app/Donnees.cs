@@ -108,7 +108,7 @@ namespace Tweakium
         public bool SiteSeul;
     }
     public class SectionT { public string Nom, Glyphe; }
-    public class ThemeT { public string Nom, Glyphe, Intro; public List<SectionT> Sections = new List<SectionT>(); }
+    public class ThemeT { public string Nom, Glyphe, Intro; public bool Repliable; public List<SectionT> Sections = new List<SectionT>(); }   // Repliable : un menu repliable par section
     public class ServiceGarde { public string Nom, Affiche, Description, Casse; }
     public class Profil { public string Nom, Glyphe, Description, Preset; public List<string> Reglages, CouperUsages; }
     public class Question { public string Cle, Texte, Aide; public List<string> Usages, Exclure; }
@@ -178,7 +178,7 @@ namespace Tweakium
             }
             foreach (object o in J.A(racine, "Themes"))
             {
-                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro") };
+                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro"), Repliable = J.B(o, "Repliable") };
                 foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
                 Themes.Add(th);
             }
