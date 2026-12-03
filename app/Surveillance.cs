@@ -22,30 +22,58 @@ namespace Tweakium
 
         // ----- Réglages défaits -----
         // appx : noms des applis installées (null = ne pas regarder les applis).
+        // Un réglage n'est signalé que s'il a déjà été vu en place depuis qu'il est appliqué (« VusEnPlace ») :
+        // une appli que Windows refuse de retirer, ou une valeur que Windows n'a jamais acceptée, n'est pas « défaite ».
+        // Deux réglages appliqués qui veulent des valeurs différentes au même endroit ne sont pas signalés non plus.
         public static List<Reglage> Ecarts(IEnumerable<string> ids, HashSet<string> appx)
         {
-            var l = new List<Reglage>();
-            foreach (string id in ids)
+            var liste = new List<Reglage>();
+            foreach (string id in ids) { Reglage t; if (Cat.ParId.TryGetValue(id, out t)) liste.Add(t); }
+            var voulues = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var t in liste)
             {
-                Reglage t;
-                if (!Cat.ParId.TryGetValue(id, out t)) continue;
-                try { if (Defait(t, appx)) l.Add(t); } catch { }
+                foreach (var o in t.Registre) Noter(voulues, o.Chemin + "|" + o.Nom, (o.Type ?? "") + ":" + Convert.ToString(o.Valeur, System.Globalization.CultureInfo.InvariantCulture));
+                foreach (var sv in t.Services) Noter(voulues, "service|" + sv.Nom, sv.Start.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
+            var prefs = LirePrefs();
+            var vus = new HashSet<string>(J.L(prefs, "VusEnPlace"), StringComparer.OrdinalIgnoreCase);
+            int avant = vus.Count;
+            int retires = vus.RemoveWhere(x => !liste.Any(t => string.Equals(t.Id, x, StringComparison.OrdinalIgnoreCase)));   // annulés depuis
+            var l = new List<Reglage>();
+            foreach (var t in liste)
+            {
+                if (!string.IsNullOrEmpty(t.Appx) && appx == null) continue;   // applis pas encore lues
+                bool d;
+                try { d = Defait(t, appx, voulues); } catch { continue; }
+                if (!d) vus.Add(t.Id);
+                else if (vus.Contains(t.Id)) l.Add(t);
+            }
+            if (vus.Count != avant || retires > 0) { prefs["VusEnPlace"] = vus.ToArray(); EcrirePrefs(prefs); }
             return l;
         }
 
-        static bool Defait(Reglage t, HashSet<string> appx)
+        static void Noter(Dictionary<string, HashSet<string>> d, string cle, string valeur)
+        {
+            HashSet<string> v;
+            if (!d.TryGetValue(cle, out v)) { v = new HashSet<string>(StringComparer.OrdinalIgnoreCase); d[cle] = v; }
+            v.Add(valeur);
+        }
+
+        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues)
         {
             if (!string.IsNullOrEmpty(t.Appx))
                 return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
             if (t.Irreversible) return false;
+            HashSet<string> v;
             foreach (var o in t.Registre)
             {
+                if (voulues.TryGetValue(o.Chemin + "|" + o.Nom, out v) && v.Count > 1) continue;
                 bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
                 if (!ok) return true;
             }
             foreach (var s in t.Services)
             {
+                if (voulues.TryGetValue("service|" + s.Nom, out v) && v.Count > 1) continue;
                 string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
                 if (!Reg.Existe(cle)) continue;
                 if (!Reg.Teste(cle, "Start", s.Start.ToString(System.Globalization.CultureInfo.InvariantCulture))) return true;
@@ -197,10 +225,10 @@ namespace Tweakium
         {
             if (calcul || bandeau == null || Cat.Reglages.Count == 0) return;
             var ids = Etat.Ids.ToList();
-            var appx = Statuts.Appx;
             calcul = true;
             List<Reglage> res = null;
-            U.Fond(delegate { res = Ecarts(ids, appx); }, delegate { calcul = false; derniers = res ?? new List<Reglage>(); Montrer(); });
+            // Mêmes applis que la vérification sans fenêtre (celles de ta session), pour que les deux disent la même chose.
+            U.Fond(delegate { res = Ecarts(ids, AppxDuRegistre()); }, delegate { calcul = false; derniers = res ?? new List<Reglage>(); Montrer(); });
         }
 
         static void Montrer()
