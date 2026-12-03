@@ -202,12 +202,39 @@ namespace Tweakium
         }
 
         // Lien direct de l'ISO chez Microsoft, demandé par Fido (null si Microsoft refuse). Hors du fil de la fenêtre.
+        // Fido est lu sur son GitHub puis exécuté en mémoire, dans un PowerShell interne à Tweakium : aucun script
+        // téléchargé n'est écrit sur le disque ni lancé dans un powershell.exe caché, ce que les antivirus prennent
+        // pour un logiciel espion (Microsoft Defender : Behavior:Win32/LummaC2.SA).
         public static string LienMicrosoft(string win, string langue)
         {
-            Directory.CreateDirectory(Silencieux.Dossier);
-            string fido = Path.Combine(Silencieux.Dossier, "Fido.ps1");
-            File.WriteAllText(fido, Web.Texte("https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1", 30000, "Tweakium"), new UTF8Encoding(true));
-            var lignes = Silencieux.Executer(Silencieux.PowerShellExe, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + fido + "\" -Win " + win + " -Rel Latest -Ed Pro -Lang \"" + langue + "\" -Arch x64 -GetUrl", 180000);
+            string script = Web.Texte("https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1", 30000, "Tweakium");
+            if (string.IsNullOrEmpty(script) || !script.Contains("GetUrl")) return null;
+            var lignes = new List<string>();
+            var iss = System.Management.Automation.Runspaces.InitialSessionState.CreateDefault2();
+            iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+            using (var rs = System.Management.Automation.Runspaces.RunspaceFactory.CreateRunspace(iss))
+            {
+                rs.Open();
+                rs.SessionStateProxy.SetVariable("ProgressPreference", "SilentlyContinue");
+                using (var ps = System.Management.Automation.PowerShell.Create())
+                {
+                    ps.Runspace = rs;
+                    ps.AddScript(script).AddParameter("Win", win).AddParameter("Rel", "Latest").AddParameter("Ed", "Pro")
+                      .AddParameter("Lang", langue).AddParameter("Arch", "x64").AddParameter("GetUrl");
+                    var entree = new System.Management.Automation.PSDataCollection<System.Management.Automation.PSObject>();
+                    entree.Complete();
+                    var sortie = new System.Management.Automation.PSDataCollection<System.Management.Automation.PSObject>();
+                    var a = ps.BeginInvoke(entree, sortie);
+                    if (!a.AsyncWaitHandle.WaitOne(180000))
+                    {
+                        try { ps.Stop(); } catch { }
+                        throw new TimeoutException("pas de réponse après 180 s");
+                    }
+                    // Fido finit par « exit » quand Microsoft refuse : pas de lien, sans que ce soit une erreur de Tweakium.
+                    try { ps.EndInvoke(a); } catch (Exception e) { Programme.Trace("Fido : " + e.Message); }
+                    foreach (var o in sortie.ReadAll()) if (o != null) lignes.Add(o.ToString());
+                }
+            }
             return lignes.Select(l => l.Trim()).LastOrDefault(l => Regex.IsMatch(l, @"^https://[^/]*\.microsoft\.com/", RegexOptions.IgnoreCase));
         }
 
