@@ -25,7 +25,8 @@ namespace Tweakium
         static string FichierMesures { get { return Path.Combine(Programme.Dossier, "mesures-fps.json"); } }
         const string LienSecours = "https://github.com/GameTechDev/PresentMon/releases/download/v2.3.1/PresentMon-2.3.1-x64.exe";
 
-        static ComboBox jeux;
+        static TextBox jeux;
+        static WrapPanel fenetres;   // programmes ouverts : un clic remplit le champ
         static StackPanel zone;
         static Button bouton;
         static TextBlock etat;
@@ -41,16 +42,18 @@ namespace Tweakium
                 "Lance ton jeu et mets-toi toujours au même endroit (même carte, même scène). Choisis-le ici puis clique sur « Mesurer » : tu as 10 secondes pour revenir dans le jeu, la mesure se fait ensuite toute seule. Refais-la après tes réglages pour comparer.",
                 "Tweakium utilise PresentMon d'Intel (libre, licence MIT), téléchargé une fois depuis sa page GitHub officielle et vérifié (signature d'Intel). Il compte chaque image que le jeu envoie à l'écran, quelle que soit ta carte graphique. « 1 % bas » : la vitesse pendant les 1 % de moments les plus lents ; c'est ce qui se ressent comme des saccades, plus que la moyenne. Un écart de moins de 3 % entre deux mesures est dans la marge normale.", out corps));
             var ligne = new WrapPanel();
-            jeux = new ComboBox();
-            jeux.Width = 280; jeux.Height = 34;
+            jeux = Etapes.ChampTexte("", 280, "Programme du jeu (ex. : cs2.exe)");
+            jeux.Height = 34;
             jeux.Margin = new Thickness(0, 0, 8, 8);
-            jeux.IsEditable = true;
-            jeux.ToolTip = "Le programme du jeu (son nom de fichier .exe). Lance le jeu d'abord, puis « Actualiser ».";
+            jeux.ToolTip = "Le programme du jeu (son nom de fichier .exe). Lance le jeu d'abord, puis « Actualiser » et clique sur son nom.";
             ligne.Children.Add(jeux);
             var actualiser = U.Bouton("Actualiser", RemplirJeux, null, "E72C");
             actualiser.Margin = new Thickness(0, 0, 8, 8);
             ligne.Children.Add(actualiser);
             corps.Children.Add(ligne);
+            fenetres = new WrapPanel();
+            fenetres.Margin = new Thickness(0, 0, 0, 4);
+            corps.Children.Add(fenetres);
             corps.Children.Add(Etapes.Puces("DureeFps", new List<string[]> { new[] { "30", "30 secondes" }, new[] { "60", "1 minute" }, new[] { "120", "2 minutes" } }, choixDuree, delegate { choixDuree = Etapes.C("DureeFps") ?? "60"; }));
             bouton = U.Bouton("Mesurer", Mesurer, "BoutonAccent", "E7FC");
             var effacer = U.Bouton("Effacer ces mesures", delegate
@@ -81,11 +84,17 @@ namespace Tweakium
                 catch { }
                 finally { p.Dispose(); }
             }
-            jeux.Items.Clear();
-            foreach (string n in noms) jeux.Items.Add(n);
-            if (!string.IsNullOrEmpty(avant)) jeux.Text = avant;
-            else if (jeux.Items.Count == 1) jeux.SelectedIndex = 0;   // plusieurs fenêtres : c'est toi qui choisis le jeu
-            if (etat != null && jeux.Items.Count == 0) etat.Text = "Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).";
+            fenetres.Children.Clear();
+            foreach (string n in noms)
+            {
+                string nom = n;
+                var b = U.Bouton(nom, delegate { jeux.Text = nom; }, "BoutonLien", "E7FC");
+                b.Margin = new Thickness(0, 0, 8, 4);
+                b.ToolTip = "Mesurer ce programme";
+                fenetres.Children.Add(b);
+            }
+            if (string.IsNullOrEmpty(avant) && noms.Count == 1) jeux.Text = noms.Min;   // plusieurs fenêtres : c'est toi qui choisis le jeu
+            if (etat != null && noms.Count == 0) etat.Text = "Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).";
         }
 
         // ----- Téléchargement et vérification de PresentMon (une seule fois) -----
@@ -140,7 +149,7 @@ namespace Tweakium
             try
             {
                 string code = "$s = Get-AuthenticodeSignature -LiteralPath '" + fichier.Replace("'", "''") + "'; [string]$s.Status + '|' + [string]$s.SignerCertificate.Subject";
-                string arg = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(code));
+                string arg = "-NoProfile -NonInteractive -Command \"" + code + "\"";   // en clair : une commande encodée inquiète les antivirus
                 string r = string.Join("", Silencieux.Executer(Silencieux.PowerShellExe, arg, 30000).ToArray()).Trim();
                 return r.StartsWith("Valid|", StringComparison.OrdinalIgnoreCase) && r.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0;
             }
