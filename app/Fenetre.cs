@@ -447,7 +447,7 @@ namespace Tweakium
             menuReduit = reduire;
             var vis = reduire ? Visibility.Collapsed : Visibility.Visible;
             var col = Fenetre.FindName("ColonneMenu") as ColumnDefinition;
-            if (col != null) col.Width = new GridLength(reduire ? 70 : 266);
+            if (col != null) col.Width = new GridLength(reduire ? 70 : 280);
             var cadre = Fenetre.FindName("CadreMenu") as DockPanel;
             // Réduit : icônes centrées dans une barre de 70 px (la marge droite laisse la place à l'ascenseur).
             if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 26, 6, 14) : new Thickness(16, 26, 16, 14);
