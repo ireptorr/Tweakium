@@ -1126,7 +1126,7 @@ namespace Tweakium
             Func<EntreeMenu, bool> visApres = e => !e.Masque;
             int ecart = tout.Count(visAvant) - tout.Count(visApres);
             zoneAvantApres.Children.Add(ColonneRendu("Avant", "Windows sans Tweakium", tout, visAvant));
-            zoneAvantApres.Children.Add(ColonneRendu("Après", ecart > 0 ? "Avec tes choix : " + ecart + " entrée" + (ecart > 1 ? "s" : "") + " en moins" : "Avec tes choix", tout, visApres));
+            zoneAvantApres.Children.Add(ColonneRendu("Après", ecart > 0 ? "Avec tes choix : " + U.Pluriel(ecart, "entrée", "entrées") + " en moins" : "Avec tes choix", tout, visApres));
         }
     }
 }

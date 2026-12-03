@@ -147,7 +147,7 @@ namespace Tweakium
             }
             if (liste.Count == 0) return;
             telechargement = true;
-            Journal.Ecrire("Icônes officielles : téléchargement de " + liste.Count + " favicon(s) depuis les sites des éditeurs, en arrière-plan.");
+            Journal.Ecrire("Icônes officielles : téléchargement de " + U.Pluriel(liste.Count, "icône", "icônes") + " depuis les sites des éditeurs, en arrière-plan.");
             int nbFils = Math.Min(8, liste.Count);
             int restants = nbFils;
             string dossier = Dossier;

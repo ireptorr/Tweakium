@@ -860,7 +860,7 @@ namespace Tweakium
             }
             foreach (string p in parents.Distinct(StringComparer.OrdinalIgnoreCase)) RetirerSiVide(p, liste);
             try { File.WriteAllText(Path.Combine(b.Sauvegarde, "liste.txt"), liste.ToString(), new UTF8Encoding(true)); } catch { }
-            Journal.Ecrire("Désinstallation de « " + l.Nom + " » : " + b.Ok + " reste(s) supprimé(s)" + (b.Echecs.Count > 0 ? ", " + b.Echecs.Count + " impossible(s)" : "") + ". Sauvegarde : " + b.Sauvegarde);
+            Journal.Ecrire("Désinstallation de « " + l.Nom + " » : " + U.Pluriel(b.Ok, "reste supprimé", "restes supprimés") + (b.Echecs.Count > 0 ? ", " + U.Pluriel(b.Echecs.Count, "échec", "échecs") : "") + ". Sauvegarde : " + b.Sauvegarde);
             return b;
         }
 
