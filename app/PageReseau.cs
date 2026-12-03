@@ -778,7 +778,7 @@ namespace Tweakium
                 note.Text = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
                                                                     : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray());
                 bascule.IsChecked = e.Actif;
-                texteEtat.Text = lecture ? "" : (e.Actif ? (Programme.Simulation ? "Simulé" : "Activé") : "Désactivé");
+                texteEtat.Text = lecture ? "" : (e.Actif ? "Activé" : "Désactivé");
                 texteEtat.Foreground = Coul.P(e.Actif ? Couleur : Coul.Discret);
             };
 
