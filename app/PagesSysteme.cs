@@ -108,6 +108,7 @@ namespace Tweakium
     {
         class Ligne { public ElementDemarrage E; public Border Carte; public string Texte; public StackPanel Titre; }
         readonly List<Ligne> lignes = new List<Ligne>();
+        List<ElementDemarrage> lus = new List<ElementDemarrage>();
         bool lecture;
 
         public PageDemarrage()
@@ -121,6 +122,7 @@ namespace Tweakium
         {
             AjouterBouton(U.Bouton("Relire", Lire, null, "E721"));
             AjouterBouton(U.Bouton("Gestionnaire des tâches", delegate { U.Lancer("taskmgr.exe", "/0 /startup"); }, null, "E8A7"));
+            AjouterBouton(U.Bouton("Ajouter un programme", delegate { AjoutDemarrage.Fenetre(lus, Lire).ShowDialog(); }, "BoutonAccent", "E710"));
             Lire();
         }
 
@@ -145,13 +147,14 @@ namespace Tweakium
         {
             Liste.Children.Clear();
             lignes.Clear();
+            lus = liste;
             foreach (var grp in liste.GroupBy(e => e.Ou).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
             {
                 var titre = Section(grp.Key + "  ·  " + grp.Count(), "E7E8");
                 foreach (var e in grp.OrderByDescending(x => x.Impact).ThenBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase))
                 {
                     var carte = U.Carte();
-                    var gr = U.Grille("Auto", "Auto", "*");
+                    var gr = U.Grille("Auto", "Auto", "*", "Auto");
                     var cb = Interrupteur.Creer("Ne se lance pas", "Se lance");
                     cb.Margin = new Thickness(0, 0, 12, 0);
                     cb.VerticalAlignment = VerticalAlignment.Center;
@@ -215,6 +218,14 @@ namespace Tweakium
                     }
                     carte.ToolTip = InfoTechnique(e);
                     U.Cellule(gr, cb, 0); U.Cellule(gr, ic, 1); U.Cellule(gr, tx, 2);
+                    // Ce que Tweakium a ajouté peut aussi être retiré (le raccourci est supprimé, le programme reste).
+                    if (AjoutDemarrage.EstAjoute(e))
+                    {
+                        var ret = U.Bouton("Retirer", delegate { if (AjoutDemarrage.Retirer(el)) Lire(); }, null, "E74D");
+                        ret.Margin = new Thickness(12, 0, 0, 0);
+                        ret.VerticalAlignment = VerticalAlignment.Center;
+                        U.Cellule(gr, ret, 3);
+                    }
                     carte.Child = gr;
                     Liste.Children.Add(carte);
                     lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (lisible + " " + e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
@@ -590,6 +601,206 @@ namespace Tweakium
                 return true;
             }
             catch (Exception x) { Journal.Ecrire("Démarrage « " + e.Nom + " » : " + x.Message, "Erreur"); return false; }
+        }
+    }
+
+    // ----- Ajouter un programme au démarrage : un raccourci dans le dossier Démarrage de l'utilisateur -----
+    // Il apparaît ensuite dans la page avec son interrupteur, et un bouton « Retirer » (seulement pour ce que Tweakium a ajouté).
+    public static class AjoutDemarrage
+    {
+        static string Liste { get { return Path.Combine(Programme.Dossier, "demarrage-ajouts.txt"); } }
+        static string Dossier { get { return Environment.GetFolderPath(Environment.SpecialFolder.Startup); } }
+        const string CleApprouve = @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
+
+        static List<string> Ajouts()
+        {
+            try { if (File.Exists(Liste)) return File.ReadAllLines(Liste).Where(l => l.Trim().Length > 0).ToList(); } catch { }
+            return new List<string>();
+        }
+        static void Noter(List<string> l)
+        {
+            try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllLines(Liste, l.ToArray()); } catch (Exception e) { Programme.Trace("Liste des ajouts au démarrage : " + e.Message); }
+        }
+
+        public static bool EstAjoute(ElementDemarrage e)
+        {
+            if (e == null || e.Type != "Dossier" || string.IsNullOrEmpty(e.NomApprouve)) return false;
+            string f = Path.Combine(Dossier, e.NomApprouve);
+            return Ajouts().Any(l => string.Equals(l, f, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Le champ de texte reprend le style de la recherche, avec une autre icône que la loupe.
+        static void Icone(TextBox tb, string glyphe)
+        {
+            tb.Loaded += delegate
+            {
+                tb.ApplyTemplate();
+                var pile = new Stack<DependencyObject>();
+                pile.Push(tb);
+                while (pile.Count > 0)
+                {
+                    var o = pile.Pop();
+                    var t = o as TextBlock;
+                    if (t != null && t.Text == "") { t.Text = ((char)Convert.ToInt32(glyphe, 16)).ToString(); return; }
+                    for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) pile.Push(VisualTreeHelper.GetChild(o, i));
+                }
+            };
+        }
+
+        static TextBlock Etiquette(string texte, double haut)
+        {
+            var t = U.Gras(texte, Coul.Sous, 12);
+            t.Margin = new Thickness(0, haut, 0, 6);
+            return t;
+        }
+
+        // existants : ce que la page a lu (pour prévenir d'un doublon) ; apres : relire la page. Les deux peuvent être nuls (captures).
+        public static FenetreTweakium Fenetre(List<ElementDemarrage> existants, Action apres)
+        {
+            var c = new ContenuBoite();
+            c.Titre = "Ajouter un programme au démarrage";
+            c.Glyphe = "E710";
+            c.Couleur = Coul.Vert;
+            c.Intro = "Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.";
+            var sp = new StackPanel();
+            sp.Children.Add(Etiquette("Programme", 18));
+            var ligne = U.Grille("*", "Auto");
+            var chemin = Etapes.ChampTexte("", 300, "Choisis un programme (.exe) ou un raccourci");
+            chemin.Width = double.NaN;
+            chemin.HorizontalAlignment = HorizontalAlignment.Stretch;
+            chemin.Height = 36;
+            Icone(chemin, "E7C3");
+            var parcourir = U.Bouton("Parcourir…", delegate
+            {
+                var d = new Microsoft.Win32.OpenFileDialog();
+                d.Title = "Programme à lancer avec Windows";
+                d.Filter = "Programmes et raccourcis (*.exe;*.lnk;*.bat;*.cmd)|*.exe;*.lnk;*.bat;*.cmd|Tous les fichiers (*.*)|*.*";
+                try { d.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles); } catch { }
+                if (d.ShowDialog(Window.GetWindow(chemin)) == true) chemin.Text = d.FileName;
+            }, null, "E8E5");
+            parcourir.Margin = new Thickness(8, 0, 0, 0);
+            U.Cellule(ligne, chemin, 0);
+            U.Cellule(ligne, parcourir, 1);
+            sp.Children.Add(ligne);
+            sp.Children.Add(Etiquette("Options de lancement (facultatif)", 16));
+            var options = Etapes.ChampTexte("", 300, "Exemple : --minimized");
+            options.Width = double.NaN;
+            options.HorizontalAlignment = HorizontalAlignment.Stretch;
+            options.Height = 36;
+            Icone(options, "E713");
+            sp.Children.Add(options);
+            sp.Children.Add(U.Texte("Seulement si le programme le demande. Sinon, laisse vide.", Coul.Discret, 12, new Thickness(0, 6, 0, 0)));
+            var reduit = Etapes.Option(null, "Ouvrir sa fenêtre réduite dans la barre des tâches", false, null);
+            reduit.Margin = new Thickness(0, 12, 0, 0);
+            sp.Children.Add(reduit);
+            c.Extra = sp;
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
+            c.Choix.Add(new Choix("Ajouter au démarrage", MessageBoxResult.OK) { Principal = true, Glyphe = "E710" });
+            c.PrincipalCree = delegate (Button b)
+            {
+                Action maj = delegate { b.IsEnabled = Fichier(chemin.Text).Length > 0; };
+                chemin.TextChanged += delegate { maj(); };
+                maj();
+            };
+            return Boite.Construire(c, delegate (MessageBoxResult r)
+            {
+                if (r != MessageBoxResult.OK) return;
+                string f = Fichier(chemin.Text);
+                if (f.Length == 0) return;
+                if (existants != null)
+                {
+                    var deja = existants.FirstOrDefault(x => string.Equals(x.Fichier ?? "", Cible(f), StringComparison.OrdinalIgnoreCase));
+                    if (deja != null && !U.Oui("« " + Path.GetFileNameWithoutExtension(f) + " » est déjà dans la liste (" + deja.Ou + ")" + (deja.Actif ? "" : ", éteint") + ".\n\nL'ajouter quand même ?")) return;
+                }
+                Ajouter(f, options.Text.Trim(), reduit.IsChecked == true);
+                if (apres != null) apres();
+            });
+        }
+
+        // Chemin tapé ou choisi, sans guillemets ; vide s'il ne mène à aucun fichier.
+        static string Fichier(string s)
+        {
+            s = Environment.ExpandEnvironmentVariables((s ?? "").Trim().Trim('"'));
+            try { return s.Length > 0 && File.Exists(s) ? Path.GetFullPath(s) : ""; } catch { return ""; }
+        }
+        static string Cible(string f)
+        {
+            if (!f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return f;
+            try { dynamic sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); string t = sh.CreateShortcut(f).TargetPath; if (!string.IsNullOrEmpty(t)) return t; } catch { }
+            return f;
+        }
+
+        static void Ajouter(string f, string options, bool reduit)
+        {
+            string nom = Path.GetFileNameWithoutExtension(f);
+            if (Programme.Simulation)
+            {
+                Journal.Ecrire("(simulation) Démarrage : « " + nom + " » serait ajouté. Rien n'est écrit.", "Attention");
+                return;
+            }
+            try
+            {
+                Directory.CreateDirectory(Dossier);
+                string lnk = Path.Combine(Dossier, nom + ".lnk");
+                for (int i = 2; File.Exists(lnk); i++) lnk = Path.Combine(Dossier, nom + " (" + i + ").lnk");
+                dynamic sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+                bool raccourci = f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
+                string cible = raccourci ? Cible(f) : f;
+                if (raccourci && string.Equals(cible, f, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Raccourci spécial (appli du Store, installateur Windows…) : copié tel quel.
+                    File.Copy(f, lnk);
+                }
+                else
+                {
+                    dynamic s = sh.CreateShortcut(lnk);
+                    if (raccourci)
+                    {
+                        dynamic o = sh.CreateShortcut(f);
+                        s.TargetPath = cible;
+                        s.Arguments = options.Length > 0 ? options : (string)o.Arguments;
+                        s.WorkingDirectory = (string)o.WorkingDirectory;
+                        s.IconLocation = (string)o.IconLocation;
+                    }
+                    else
+                    {
+                        s.TargetPath = f;
+                        s.Arguments = options;
+                        s.WorkingDirectory = Path.GetDirectoryName(f);
+                    }
+                    s.WindowStyle = reduit ? 7 : 1;
+                    s.Description = "Ajouté par Tweakium";
+                    s.Save();
+                }
+                // Une ancienne entrée éteinte du même nom ne doit pas bloquer le nouveau raccourci.
+                using (var k = Reg.Ouvrir(CleApprouve, true)) { if (k != null) k.DeleteValue(Path.GetFileName(lnk), false); }
+                var l = Ajouts();
+                l.Add(lnk);
+                Noter(l);
+                Journal.Ecrire("Démarrage : « " + nom + " » se lancera à l'ouverture de ta session.", "OK");
+            }
+            catch (Exception x) { Journal.Ecrire("Démarrage : impossible d'ajouter « " + nom + " » : " + x.Message, "Erreur"); }
+        }
+
+        public static bool Retirer(ElementDemarrage e)
+        {
+            string lisible = e.Nom;
+            if (!U.Oui("Retirer « " + lisible + " » du démarrage ?\n\nSeul le raccourci ajouté par Tweakium est supprimé. Le programme reste installé.")) return false;
+            if (Programme.Simulation)
+            {
+                Journal.Ecrire("(simulation) Démarrage : « " + lisible + " » serait retiré. Rien n'est écrit.", "Attention");
+                return false;
+            }
+            try
+            {
+                string lnk = Path.Combine(Dossier, e.NomApprouve);
+                if (File.Exists(lnk)) File.Delete(lnk);
+                using (var k = Reg.Ouvrir(CleApprouve, true)) { if (k != null) k.DeleteValue(e.NomApprouve, false); }
+                Noter(Ajouts().Where(l => !string.Equals(l, lnk, StringComparison.OrdinalIgnoreCase)).ToList());
+                Journal.Ecrire("Démarrage : « " + lisible + " » retiré.", "OK");
+                return true;
+            }
+            catch (Exception x) { Journal.Ecrire("Démarrage : impossible de retirer « " + lisible + " » : " + x.Message, "Erreur"); return false; }
         }
     }
 
