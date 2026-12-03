@@ -94,8 +94,8 @@ namespace Tweakium
             try { File.WriteAllText(FichierReponses, J.Ecrire(Reponses), new UTF8Encoding(true)); } catch { }
         }
 
-        // Petite fenêtre de questions. Renvoie false si on ferme sans valider.
-        static bool Questions(string nom)
+        // Petite fenêtre de questions. Renvoie false si on ferme sans valider. pourCle : profil préparé pour la clé d'installation.
+        static bool Questions(string nom, bool pourCle = false)
         {
             if (Reponses == null) Reponses = ParDefaut();
             var w = U.NouvelleFenetre("Profil « " + nom + " » : ce que tu utilises", 640);
@@ -104,7 +104,7 @@ namespace Tweakium
             U.Lignes(racine, "Auto", "*", "Auto");
             var haut = new StackPanel();
             haut.Margin = new Thickness(24, 20, 24, 10);
-            haut.Children.Add(U.Gras("Avant de cocher le profil « " + nom + " »", Coul.Texte, 19));
+            haut.Children.Add(U.Gras((pourCle ? "Profil « " + nom + " » pour la clé" : "Avant de cocher le profil « " + nom + " »"), Coul.Texte, 19));
             haut.Children.Add(U.Texte("Allume ce que tu utilises : l'outil n'y touchera pas. Éteins ce dont tu ne te sers jamais : ce qui va avec pourra être coupé (les éléments orange restent à confirmer un par un au moment d'appliquer). Tes réponses sont gardées pour la prochaine fois.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 0)));
             U.Rang(racine, haut, 0);
             var defile = new ScrollViewer();
@@ -136,7 +136,7 @@ namespace Tweakium
             bas.HorizontalAlignment = HorizontalAlignment.Right;
             bas.Margin = new Thickness(24, 12, 24, 20);
             bas.Children.Add(U.Bouton("Annuler", delegate { w.DialogResult = false; }, null, "E711"));
-            var ok = U.Bouton("Cocher le profil", delegate { w.DialogResult = true; }, "BoutonAccent", "E73E");
+            var ok = U.Bouton(pourCle ? "Préparer pour la clé" : "Cocher le profil", delegate { w.DialogResult = true; }, "BoutonAccent", "E73E");
             ok.Margin = new Thickness(0);
             bas.Children.Add(ok);
             U.Rang(racine, bas, 2);
@@ -170,7 +170,8 @@ namespace Tweakium
             return Regex.IsMatch(texte, "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$", RegexOptions.IgnoreCase);
         }
 
-        static bool DansProfil(Reglage t, Profil p, Regles r)
+        // toutMateriel : garder aussi ce qui ne sert pas sur CE PC (profil pour la clé : il sera trié sur le PC installé).
+        static bool DansProfil(Reglage t, Profil p, Regles r, bool toutMateriel = false)
         {
             if (t.EstService)
             {
@@ -181,7 +182,7 @@ namespace Tweakium
                 if (t.Niveau == "A" && us.Count > 0) return us.All(u => r.Inutiles.Contains(u));
                 return false;
             }
-            if (!Materiel.Visible(t)) return false;
+            if (!toutMateriel && !Materiel.Visible(t)) return false;
             if (r.Exclus.Any(m => Comme(t.Id, m))) return false;
             if (!string.IsNullOrEmpty(p.Preset) && t.Presets.Contains(p.Preset)) return true;
             return p.Reglages.Contains(t.Id);
@@ -199,6 +200,26 @@ namespace Tweakium
             var non = Cat.Questions.Where(q => q.Cle != "Portable" && !(Reponses.ContainsKey(q.Cle) && Reponses[q.Cle])).Select(q => q.Cle).ToArray();
             Journal.Ecrire("Profil " + nom + " : " + U.Pluriel(n, "élément coché", "éléments cochés") + ". Pas utilisé : " + (non.Length > 0 ? string.Join(", ", non) : "rien") + ".", "OK");
             PanneauProfil.Montrer();
+        }
+
+        // Profil selon l'usage écrit dans un fichier pour la clé d'installation, sans rien cocher dans Tweakium (CleProfil.cs).
+        public static bool EnregistrerPourCle(string nom, string fichier)
+        {
+            var p = Cat.Profils.FirstOrDefault(x => x.Nom == nom);
+            if (p == null || !Questions(nom, true)) return false;
+            var r = Calculer(p, Reponses);
+            var d = new Dictionary<string, object>();
+            d["Outil"] = "Tweakium";
+            d["Version"] = Programme.Version;
+            d["Date"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            d["Profil"] = nom;
+            d["Reponses"] = Reponses;
+            d["Reglages"] = Cat.DePage("*").Where(t => DansProfil(t, p, r, true)).Select(t => t.Id).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            d["Scripts"] = new string[0];
+            d["Logiciels"] = new string[0];
+            d["MenuClicDroit"] = new object[0];
+            File.WriteAllText(fichier, J.Ecrire(d), new UTF8Encoding(true));
+            return true;
         }
 
         public static void ToutDecocher()

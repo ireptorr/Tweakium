@@ -225,6 +225,7 @@ namespace Tweakium
             texteIso = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 8, 0, 4));
             corps.Children.Add(texteIso);
             Etapes.Boutons(corps,
+                U.Bouton("Mettre mon profil dans l'ISO", delegate { IsoTweakium.Proposer(IsoPourCle(), false); }, null, "E710"),   // IsoTweakium.cs
                 U.Bouton("Choisir un autre ISO", ChoisirIso, null, "E8E5"),
                 U.Bouton("Actualiser", delegate { ListerClesUsb(false); MajIso(); }, null, "E72C"),
                 U.Bouton("Empreinte SHA-256", delegate
@@ -272,6 +273,7 @@ namespace Tweakium
             droite.Children.Add(Etapes.Option("SansBitLocker", "Désactiver le chiffrement BitLocker automatique", true, null));
             droite.Children.Add(Etapes.Option("WtgSansDisques", "Windows To Go : empêcher l'accès aux disques internes", true, "Évite que Windows To Go modifie les disques du PC sur lequel tu le démarres."));
             CleReglee.Options(droite);   // Tweakium et tes réglages sur la clé, pilotes réseau (CleReglee.cs)
+            CleProfil.Ligne(droite);     // quel profil part avec Windows, et s'il s'applique tout seul (CleProfil.cs)
             grilleOpt.Children.Add(gauche);
             grilleOpt.Children.Add(droite);
             corps.Children.Add(grilleOpt);
@@ -290,6 +292,7 @@ namespace Tweakium
                 }, null, "E74E"),
                 U.Bouton("Rufus (secours)", delegate { Moteur.Appeler("Start-Rufus", null); }, null, "E768"));
             Liste.Children.Add(e3);
+            IsoTweakium.Brancher(e3, OptionsXml, delegate { return nomCompte.Text; }, delegate (string f) { isoChoisi = f; MajIso(); });
 
             // 4. La suite se fait après l'installation (profil, activation, langue) : page Après réinstallation.
             var e4 = Etapes.Carte("E895", Coul.Accent, "4. Après l'installation", "Une fois Windows installé, la page Après réinstallation te guide dans l'ordre : ton profil, l'activation, la langue, puis ta sauvegarde.", out corps);
@@ -302,7 +305,8 @@ namespace Tweakium
             Liste.Children.Add(e6);
 
             // ISO téléchargé par l'outil : il devient tout de suite celui de l'étape 3.
-            Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; MajIso(); };
+            // Puis Tweakium propose d'y mettre ton profil et lui-même (CleProfil.cs, IsoTweakium.cs).
+            Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; MajIso(); CleProfil.ApresIso(chemin); };
             // Lectures lentes (disques, clés USB, ISO) : en arrière-plan.
             ListerDisques(false);
             ListerClesUsb(false);
