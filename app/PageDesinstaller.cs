@@ -1519,7 +1519,7 @@ namespace Tweakium
         public PageDesinstaller()
         {
             Cle = "Désinstaller"; Titre = "Désinstaller des logiciels"; TitreNav = "Désinstaller"; Glyphe = "E74D";
-            SousTitre = "Lance le désinstalleur du logiciel, puis cherche et supprime tout ce qu'il laisse derrière lui.";
+            SousTitre = "Lance le désinstalleur du logiciel, puis cherche ce qu'il oublie (dossiers, raccourcis, registre, tâches, services). Tu vois tout avant : les fichiers vont dans la Corbeille, le reste est sauvegardé.";
             AvecRecherche = true;
         }
 
@@ -1532,8 +1532,6 @@ namespace Tweakium
                 try { Directory.CreateDirectory(Restes.DossierSauvegardes); } catch { }
                 U.Explorer(Restes.DossierSauvegardes);
             }, null, "E838"));
-
-            Liste.Children.Add(ElemAide.Aide("« Désinstaller » lance d'abord le désinstalleur du logiciel, puis Tweakium cherche ce qu'il a oublié (dossiers, raccourcis, registre, tâches planifiées, services, pare-feu). Tu vois tout avant que quoi que ce soit soit supprimé : les fichiers vont dans la Corbeille et le reste est sauvegardé."));
 
             // Tri.
             var puces = U.Pile(Orientation.Horizontal);
@@ -1664,16 +1662,14 @@ namespace Tweakium
 
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, taille, 2); U.Cellule(g, date, 3); U.Cellule(g, bouton, 4);
             carte.Child = g;
-            carte.MouseEnter += delegate
-            {
-                carte.Background = Coul.P(Coul.Survol);
-                Detail.Demander(delegate { Expliquer(el); });
-            };
+            carte.MouseEnter += delegate { carte.Background = Coul.P(Coul.Survol); };
+            // Fiche du logiciel (éditeur, dossier, désinstalleur) : dans une infobulle sur son nom.
+            Detail.InfoBulle(tx, l.Nom, delegate { return Expliquer(el); });
             carte.MouseLeave += delegate { carte.Background = Coul.P(Coul.Carte); };
             return carte;
         }
 
-        void Expliquer(LogicielInstalle l)
+        UIElement Expliquer(LogicielInstalle l)
         {
             var p = new List<string[]>();
             p.Add(Detail.P(l.Utilisateur ? "Pour ton compte" : "Pour tout le PC", Coul.Neutre));
@@ -1690,7 +1686,7 @@ namespace Tweakium
             sb.AppendLine("Dossier : " + (string.IsNullOrEmpty(l.Dossier) ? "inconnu (les restes sont cherchés par le nom)" : l.Dossier));
             string texte = sb.ToString().TrimEnd();
             string extra = "Désinstalleur : " + (!string.IsNullOrEmpty(l.CodeMsi) ? "msiexec /x " + l.CodeMsi : (string.IsNullOrEmpty(l.Commande) ? "aucun" : l.Commande)) + "\nClé : " + Regex.Replace(l.Cle ?? "", @"^(HK\w+):\\", "$1\\");
-            Detail.Afficher(l.Nom, "E74D", p, texte, "", extra);
+            return Detail.Carte(l.Nom, p, texte, "", extra);
         }
 
         void Desinstaller(LogicielInstalle l)
@@ -1712,7 +1708,7 @@ namespace Tweakium
             if (n == 0) { Compteur.Text = ""; return; }
             int vis = lignes.Count(l => l.Carte.Visibility == Visibility.Visible);
             long t = tous.Sum(l => l.Taille);
-            Compteur.Text = (vis < n ? vis + " sur " : "") + n + " logiciels installés" + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : "");
+            Compteur.Text = (vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés") + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : "");
         }
     }
 }

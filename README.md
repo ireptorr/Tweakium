@@ -9,9 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2ea44f" alt="Licence MIT"></a>
 </p>
 
-**Tweakium** réunit dans une seule application les meilleurs réglages pour Windows 11 : jeu, performances, confidentialité, interface, services, menu clic droit, pilotes, logiciels, réinstallation… Tout est expliqué en français, rien n'est appliqué sans ton accord, et **chaque réglage s'annule en un clic**.
-
-> Tweakium reprend et réécrit le travail de [WinUtil](https://github.com/ChrisTitusTech/winutil), [Ultimate](https://github.com/FR33THYFR33THY/Ultimate), du pack *OPTI W11* de CAPET et les idées de [Winaero Tweaker](https://winaero.com/winaero-tweaker/). Voir [Crédits](#crédits).
+**Tweakium** réunit dans une seule application les meilleurs réglages pour Windows 11 : jeu, performances, confidentialité, interface, services, menu clic droit, pilotes, logiciels, réinstallation… Tout est expliqué en français, chaque interrupteur montre ton PC tel qu'il est, et **chaque réglage s'annule en un clic**.
 
 ## Télécharger
 
@@ -25,11 +23,16 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 ## Nouveau dans la version 1.0
 
-- 🎨 **Accueil en couleur** : six grandes tuiles qui agissent tout de suite. *Optimiser pour le jeu*, *Nettoyer le PC*, *Mettre à jour mes logiciels*, *Réparer Windows*, *Créer un point de restauration* et *Désinstaller un logiciel*. En dessous : ce que Tweakium a changé (avec *Tout annuler*) et les profils, une ligne chacun.
+- 🔘 **Interrupteurs directs** : chaque réglage a son interrupteur, qui montre l'état réel de ton PC. Tu l'allumes, c'est fait tout de suite ; tu l'éteins, c'est annulé. Les réglages orange et rouges te sont demandés avant. Un message en bas confirme ce qui a été fait, avec *Annuler*.
+- 🌈 **Une couleur par rubrique** : Jeu en vert anis, Graphismes en bleu, Alimentation en jaune, Confidentialité en violet… Le risque s'écrit en toutes lettres (*Sans risque*, *Prudence*, *Risqué*), et *Détails* explique ce que ça change, le risque et comment revenir en arrière.
+- ✨ **« Tout le vert en un clic »** en haut de chaque page : tous les réglages sans risque de la page d'un coup, annulables d'un coup.
+- 🧩 **Tous les tweakers réunis, sans doublon** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)), et les réglages en double fusionnés en un seul.
+- 🎨 **Accueil plus clair** : la recherche dans tous les réglages, ce que Tweakium a changé (avec *Tout annuler*), six tuiles qui agissent tout de suite (*Optimiser pour le jeu* en premier), puis les profils.
 - 🤫 **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
 - 💿 **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
 - ⚡ **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
-- 🌓 **Design noir et blanc** et **4 thèmes** en haut de la fenêtre : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
+- 🌓 **4 thèmes** en bas du menu : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
+- ♿ **Accessible au clavier** : le focus est toujours visible, chaque bouton a un texte, et les contrastes du thème Blanc respectent le minimum WCAG.
 - 🗑️ **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 
 <p align="center">
@@ -54,9 +57,9 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 ### Pensé pour ne rien casser
 
-- 🟢 **Vert** : sûr. 🟠 **Orange** : à lire avant. 🔴 **Rouge** : risqué. Les réglages orange et rouges ne sont **jamais cochés d'avance**, et Tweakium te demande confirmation pour chacun.
-- ↩️ Avant d'écrire quoi que ce soit, l'ancienne valeur est enregistrée : le bouton **Annuler** remet exactement l'état d'avant, et **Tout annuler** revient à Windows d'origine.
-- 🛟 Un point de restauration Windows est créé avant chaque série de réglages.
+- 🟢 **Sans risque**, 🟠 **Prudence**, 🔴 **Risqué**. Les réglages orange et rouges ne sont **jamais activés d'office** : Tweakium te demande confirmation pour chacun.
+- ↩️ Avant d'écrire quoi que ce soit, l'ancienne valeur est enregistrée : éteindre l'interrupteur remet exactement l'état d'avant, et **Tout annuler** (sur l'Accueil) défait tout ce que Tweakium a changé, sauf les applis Windows supprimées.
+- 🛟 Un point de restauration Windows est créé avant ton premier réglage de la session.
 - 🔍 Ton matériel est détecté : ce qui ne concerne pas ton PC est masqué.
 - ✅ Aucun programme n'est téléchargé ailleurs que sur le **site officiel** de son éditeur, et les signatures sont vérifiées (Rufus, pilotes).
 - 🚫 Aucune activation pirate de Windows n'est incluse.
@@ -69,8 +72,12 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/jeu-noir.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : chaque réglage expliqué, avec son niveau de risque.</sub></td>
+    <td width="50%"><img src="docs/captures/jeu-noir.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : un interrupteur par réglage, et tout le vert en un clic.</sub></td>
+    <td width="50%"><img src="docs/captures/jeu-details-blanc.png" alt="Détails d'un réglage"><br><sub><b>Détails</b> : ce que ça change, le risque, comment revenir en arrière (thème Blanc).</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/captures/desinstaller-noir.png" alt="Désinstaller"><br><sub><b>Désinstaller</b> : le désinstalleur officiel, puis les restes.</sub></td>
+    <td width="50%"><img src="docs/captures/confidentialite-noir.png" alt="Confidentialité et réseau"><br><sub><b>Confidentialité et réseau</b> : télémétrie, pubs, pistage et pare-feu.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/captures/menu-blanc.png" alt="Menu clic droit"><br><sub><b>Menu clic droit</b> : le vrai menu, entrée par entrée (thème Blanc).</sub></td>
@@ -108,7 +115,9 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 
 - **[WinUtil](https://github.com/ChrisTitusTech/winutil)** de Chris Titus Tech, licence MIT.
 - **[Ultimate](https://github.com/FR33THYFR33THY/Ultimate)** de FR33THY, licence MIT. Les scripts sont inclus, leurs téléchargements remplacés par les sites officiels.
-- **Pack « OPTI W11 »** de [CAPET](https://www.youtube.com/user/capetlevrai) : réglages repris et réécrits. Il inclut des éléments de [ThisIsWin11](https://github.com/builtbybel/ThisIsWin11) et [WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker) (MIT).
+- **Pack « OPTI W11 »** de [CAPET](https://www.youtube.com/user/capetlevrai) : réglages repris et réécrits.
+- **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** de Builtbybel, licence MIT : tous ses réglages, plugins et scripts sont réécrits dans Tweakium.
+- **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licence MIT : ses listes de blocage (pare-feu et fichier hosts) sont reprises.
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko : seules les idées de réglages sont reprises et réécrites. Aucun fichier de Winaero n'est inclus.
 - **[Rufus](https://github.com/pbatard/rufus)** et **[Fido](https://github.com/pbatard/Fido)** de Pete Batard : utilisés depuis leurs dépôts officiels, non inclus.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax (MIT) : extension installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu coches le réglage qui bloque les clés d'accès.

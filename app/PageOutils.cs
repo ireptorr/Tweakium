@@ -63,12 +63,12 @@ namespace Tweakium
         public PageOutils()
         {
             Cle = "Outils"; Titre = "Outils"; Glyphe = "EC7A";
-            SousTitre = "Sites officiels (l'outil ne télécharge rien depuis ces liens), actions ponctuelles (sans fenêtre : leur texte s'affiche dans le journal du bas), et raccourcis vers les réglages de Windows.";
+            SousTitre = "Actions ponctuelles, sites officiels et raccourcis vers Windows. Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.";
         }
 
         protected override void Assembler()
         {
-            RangerEnBlocs(Sections("Outils", Glyphe, false, this, null));
+            RangerEnBlocs(Sections("Outils", Couleur));
 
             // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), sans fenêtre.
             var actions = new ElemCartes();
@@ -120,6 +120,16 @@ namespace Tweakium
                     }, false);
                 });
             });
+            outil.Ajouter("Recharger les icônes des logiciels", null, delegate { return BoutonOutil("Recharger les icônes des logiciels", "E8B9", IconesSites.Retenter); });
+            outil.Ajouter("winget est-il là ? Vérifier winget", null, delegate
+            {
+                return BoutonOutil("Vérifier winget", "E9CE", delegate
+                {
+                    string w = PageLogiciels.TrouverWinget();
+                    if (w != null) Journal.Ecrire("winget trouvé : " + w, "OK");
+                    else Journal.Ecrire("winget introuvable. Outils : « Installer ou réparer winget ».", "Attention");
+                });
+            });
             AjouterBloc("L'outil", "E90F", outil);
 
             // Ce qui n'est pas repris de Winaero Tweaker (pour information).
@@ -141,7 +151,7 @@ namespace Tweakium
         void AjouterBloc(string titre, string glyphe, ElemCartes contenu)
         {
             if (contenu.Entrees.Count == 0) return;
-            var b = new Bloc { Titre = new ElemSection(titre, glyphe) };
+            var b = new Bloc { Titre = new ElemTitreSection { Texte = titre, Fixe = "" } };
             b.Entrees.Add(contenu);
             blocs.Add(b);
         }
@@ -178,11 +188,6 @@ namespace Tweakium
             var b = U.Bouton(texte, clic, null, glyphe);
             b.Margin = new Thickness(0, 0, 8, 8);
             return b;
-        }
-
-        protected override void Boutons_()
-        {
-            BarreReglages(U.Bouton("Cocher les sûrs", delegate { Selection.Definir(Cle, t => t.Niveau == "S"); }, null, "E8FB"));
         }
     }
 }

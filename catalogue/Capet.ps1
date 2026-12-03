@@ -535,7 +535,7 @@ $Script:OutilsCapet = @(
     @{ Nom = 'ISLC (Wagnardsoft)'; Info = 'Intelligent Standby List Cleaner : vide la mémoire « en attente » pour éviter des saccades (Tuto 3).'; Url = 'https://www.wagnardsoft.com/' }
     @{ Nom = 'MSI Utility v3'; Info = 'Passe les périphériques en mode MSI (Tuto 3). Pas de site officiel : fil d''origine sur le forum Guru3D. Ultimate le fait aussi (onglet Ultimate > Mode MSI du GPU).'; Url = 'https://forums.guru3d.com/threads/windows-line-based-vs-message-signaled-based-interrupts-msi-tool.378044/' }
     @{ Nom = 'Windows Update Blocker (Sordum)'; Info = 'Bloque Windows Update en un clic (option du Tuto 2). L''onglet WinUtil propose aussi la désactivation, avec annulation.'; Url = 'https://www.sordum.org/9470/windows-update-blocker-v1-8/' }
-    @{ Nom = 'ThisIsWin11 (Builtbybel)'; Info = 'L''outil fourni dans le pack. Ses scripts et réglages utiles sont déjà dans la page CAPET.'; Url = 'https://github.com/builtbybel/ThisIsWin11' }
+    @{ Nom = 'ThisIsWin11 (Builtbybel)'; Info = 'L''outil fourni dans le pack. Tous ses réglages sont déjà dans Tweakium, rangés par thème.'; Url = 'https://github.com/builtbybel/ThisIsWin11' }
     @{ Nom = 'ZoomIt (Microsoft)'; Info = 'Zoom et annotations à l''écran.'; Url = 'https://learn.microsoft.com/fr-fr/sysinternals/downloads/zoomit' }
     @{ Nom = 'EyeSaver'; Info = 'Rappels de pause pour les yeux (option du Tuto 2). Le filtre de lumière bleue intégré de Windows fait aussi l''affaire.'; Url = 'https://eyesaver.net/' }
     @{ Nom = 'Drag and Drop To Taskbar Fix'; Info = 'Rend le glisser-déposer de fichiers sur la barre des tâches (utile sur les anciennes versions de Windows 11).'; Url = 'https://github.com/HerMajestyDrMona/Windows11DragAndDropToTaskbarFix' }

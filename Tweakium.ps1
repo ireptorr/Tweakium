@@ -337,7 +337,7 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Apercus'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Apercus'
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -393,15 +393,17 @@ foreach ($t in $Script:Tweaks)           { $t.Source = 'Ma sélection' }
 foreach ($t in $Script:CatalogueWinUtil) { $t.Source = 'WinUtil' }
 foreach ($t in $Script:CatalogueCapet)   { $t.Source = 'CAPET' }
 foreach ($t in $Script:CatalogueWinaero) { $t.Source = 'Winaero' }
+foreach ($t in $Script:CatalogueThisIsWin11) { $t.Source = 'ThisIsWin11' }
+foreach ($t in $Script:CatalogueWindowsSpyBlocker) { $t.Source = 'WindowsSpyBlocker' }
 foreach ($t in $Script:TweaksServices)   { $t.Source = 'Services' }
-$Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) | Where-Object { $_ -is [hashtable] -and $_.Id })
+$Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) + @($Script:CatalogueThisIsWin11) + @($Script:CatalogueWindowsSpyBlocker) | Where-Object { $_ -is [hashtable] -and $_.Id })
 # Garde-fou : un réglage sans niveau valide passe en orange (confirmation demandée).
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if (@('S', 'A', 'C') -notcontains [string]$t.Niveau) { $t.Niveau = 'A' } }
 foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [string]$u.Niveau) { $u.Niveau = 'A' } }
 $Script:ParId = @{}
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { $t.Sources = @($t.Source); $Script:ParId[$t.Id] = $t }
 # Les sources ne s'affichent plus à l'écran (elles sont dans la page Crédits).
-$Script:MotifSource = '\s*\((Winaero|CAPET|WinUtil|Ultimate)\)\s*$'
+$Script:MotifSource = '\s*\((Winaero|CAPET|WinUtil|Ultimate|ThisIsWin11|WindowsSpyBlocker)\)\s*$'
 foreach ($t in $Script:TousReglages) { if ($t.Nom) { $t.Nom = $t.Nom -replace $Script:MotifSource, '' } }
 
 # ----- Détection du PC (lancée en arrière-plan dès le démarrage) ---------------------------
@@ -480,6 +482,25 @@ function Set-ToutAfficher([bool]$Oui) {
 
 if (-not $Moteur) { Start-DetectionMateriel }
 
+# Fusions : le réglage gardé reçoit aussi les valeurs de registre, les services et les scripts de l'autre.
+foreach ($id in @($Script:Fusions.Keys)) {
+    $masque = $Script:ParId[$id]; $garde = $Script:ParId[$Script:Fusions[$id]]
+    if (-not $masque -or -not $garde) { continue }
+    $masque.Masque = $true
+    if ($garde.Sources -notcontains $masque.Source) { $garde.Sources += $masque.Source }
+    $vus = @{}
+    foreach ($o in @($garde.Registre)) { if ($o) { $vus[("$($o.Chemin)|$($o.Nom)").ToLower()] = $true } }
+    $ajout = @(@($masque.Registre) | Where-Object { $_ -and -not $vus.ContainsKey(("$($_.Chemin)|$($_.Nom)").ToLower()) })
+    if ($ajout.Count) { $garde.Registre = @(@($garde.Registre | Where-Object { $_ }) + $ajout) }
+    $svcVus = @{}; foreach ($s in @($garde.Services)) { if ($s) { $svcVus[$s.Nom] = $true } }
+    $svcAjout = @(@($masque.Services) | Where-Object { $_ -and -not $svcVus.ContainsKey($_.Nom) })
+    if ($svcAjout.Count) { $garde.Services = @(@($garde.Services | Where-Object { $_ }) + $svcAjout) }
+    if ($masque.Appliquer -or $masque.Fonctions) { $garde.Absorbes = @(@($garde.Absorbes | Where-Object { $_ }) + $masque) }
+    if ($masque.Redemarrage) { $garde.Redemarrage = $true }
+    if ($masque.Explorateur) { $garde.Explorateur = $true }
+    $Script:Doublons[$id] = $Script:Fusions[$id]
+}
+
 # Doublons : on garde une seule ligne, qui affiche toutes les sources.
 foreach ($id in $Script:Doublons.Keys) {
     $masque = $Script:ParId[$id]; $garde = $Script:ParId[$Script:Doublons[$id]]
@@ -499,6 +520,10 @@ foreach ($k in $Script:Themes.Keys) {
     foreach ($sec in $th.Sections.Keys) { $nouveauxThemes[$cible].Sections[$sec] = $th.Sections[$sec] }
 }
 $Script:Themes = $nouveauxThemes
+foreach ($nomProfil in @($Script:Profils.Keys)) {
+    $pr = $Script:Profils[$nomProfil]
+    $pr.Reglages = @(@($pr.Reglages) | ForEach-Object { if ($Script:Doublons.ContainsKey($_)) { $Script:Doublons[$_] } else { $_ } } | Select-Object -Unique)
+}
 function Get-Classement([string]$Id) {
     $c = Get-ClassementBrut $Id
     $th, $sec = $c -split '\|', 2
@@ -580,7 +605,7 @@ function Get-StatutTweak($T) {
         if (Test-Path -LiteralPath $cle) { $servicesPresents++; $statiques += (RegVal $cle 'Start' $s.Start) }
     }
     if (@($T.Services | Where-Object { $_ }).Count -gt 0 -and $servicesPresents -eq 0 -and -not $T.Registre) { return 'Absent' }
-    if ($statiques.Count -gt 0 -and -not $T.Appliquer -and -not $T.RegistreDynamique -and -not $T.Fonctions) {
+    if ($statiques.Count -gt 0 -and -not $T.Appliquer -and -not $T.RegistreDynamique -and -not $T.Fonctions -and -not $T.Absorbes) {
         $tous = $true
         foreach ($o in $statiques) { if (-not (Test-Operation $o)) { $tous = $false; break } }
         if ($tous) { return 'Déjà en place' }
@@ -669,6 +694,16 @@ function Invoke-Tweak($T) {
             $ErrorActionPreference = 'Stop'
         }
     }
+    foreach ($a in @($T.Absorbes)) {
+        if (-not $a) { continue }
+        $da = @{}; $donnees['Absorbe_' + $a.Id] = $da
+        if ($a.Fonctions) { Enable-Fonctions $a $da }
+        if (-not $a.Appliquer) { continue }
+        if ($Script:Simulation) { Write-Journal "  (simulation) script : $($a.Nom)"; continue }
+        if ($a.Id -like 'WU_*') { $ErrorActionPreference = 'Continue' }
+        try { $null = & $a.Appliquer $da } catch { Write-Journal "  $($a.Nom) : $($_.Exception.Message)" 'Attention' }
+        $ErrorActionPreference = 'Stop'
+    }
     if (-not $T.Irreversible) { Save-Etat }
     Write-Journal "OK : $($T.Nom)" 'OK'
 }
@@ -701,6 +736,17 @@ function Undo-Tweak($T) {
         }
     }
     if ($T.Fonctions -and $entree.Donnees) { Disable-Fonctions $entree.Donnees }
+    foreach ($a in @($T.Absorbes)) {
+        if (-not $a -or -not $entree.Donnees) { continue }
+        $da = $entree.Donnees.('Absorbe_' + $a.Id)
+        if ($null -eq $da) { continue }
+        if ($a.Fonctions) { Disable-Fonctions $da }
+        if (-not $a.Annuler) { continue }
+        if ($Script:Simulation) { Write-Journal "  (simulation) script d'annulation : $($a.Nom)"; continue }
+        if ($a.Id -like 'WU_*') { $ErrorActionPreference = 'Continue' }
+        try { $null = & $a.Annuler $da } catch { Write-Journal "  $($a.Nom) : $($_.Exception.Message)" 'Attention' }
+        $ErrorActionPreference = 'Stop'
+    }
     if (-not $Script:Simulation) {
         foreach ($s in $sauvegardes) {
             if ($s -and $s.Nom -eq 'Start' -and $s.Chemin -like '*\Services\*' -and $s.Existait -and [int]$s.Valeur -eq 2) {
@@ -750,7 +796,9 @@ function Get-TexteConfirmation($T) {
 }
 
 # $Confirmer : question oui/non.  $Choisir : renvoie 'Oui', 'Non' ou 'Stop' pour un élément risqué.
-function Invoke-Selection([object[]]$Liste, [scriptblock]$Confirmer, [scriptblock]$Choisir) {
+# $PointUneFois : un seul point de restauration par session (interrupteurs directs, un réglage à la fois).
+function Invoke-Selection([object[]]$Liste, [scriptblock]$Confirmer, [scriptblock]$Choisir, [bool]$PointUneFois = $false) {
+    $Script:DerniersFaits = New-Object System.Collections.Generic.List[string]   # ce qui a vraiment été appliqué (interrupteurs directs)
     $Liste = @($Liste | Where-Object { -not $Script:Etat.ContainsKey($_.Id) -or $_.Irreversible })
     if ($Liste.Count -eq 0) { Write-Journal 'Rien de nouveau à appliquer.' 'Attention'; return }
 
@@ -767,17 +815,23 @@ function Invoke-Selection([object[]]$Liste, [scriptblock]$Confirmer, [scriptbloc
     $Liste = $retenus
     if ($Liste.Count -eq 0) { Write-Journal 'Rien à appliquer.' 'Attention'; return }
 
-    if (-not (New-PointRestauration)) {
+    if ($PointUneFois -and $Script:PointSession) {
+        Write-Journal 'Point de restauration déjà fait pendant cette session.'
+    } elseif (New-PointRestauration) {
+        $Script:PointSession = $true
+    } else {
         if (-not (& $Confirmer "Le point de restauration n'a pas pu être créé.`nLes réglages annulables le restent un par un.`n`nContinuer quand même ?")) {
             Write-Journal 'Arrêt : rien n''a été modifié.' 'Attention'
             return
         }
+        if ($PointUneFois) { $Script:PointSession = $true }
     }
     $Script:ExplorateurDemande = $false
     $erreurs = 0; $redemarrage = $false; $explorateur = $false
     foreach ($t in $Liste) {
         try {
             Invoke-Tweak $t
+            $Script:DerniersFaits.Add([string]$t.Id)
             if ($t.Redemarrage) { $redemarrage = $true }
             if ($t.Explorateur) { $explorateur = $true }
         } catch {
@@ -950,8 +1004,8 @@ if ($Moteur) {
         @{ Nom = 'Winaero Tweaker'; Glyphe = 'E771'; Info = 'L''outil d''origine (freeware), pour les réglages qui demandent un choix personnel.'; Url = 'https://winaero.com/winaero-tweaker/' }
         @{ Nom = 'WinUtil sur GitHub'; Glyphe = 'E90F'; Info = 'Le projet d''origine de Chris Titus.'; Url = 'https://github.com/ChrisTitusTech/winutil' }
         @{ Nom = 'Ultimate sur GitHub'; Glyphe = 'E945'; Info = 'Le projet d''origine de FR33THY.'; Url = 'https://github.com/FR33THYFR33THY/Ultimate' }
-    ) + @($Script:OutilsCapet | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E7FC'; $o.Nom = $o.Nom; $o })
-    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero)
+    ) + @($Script:OutilsCapet | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E7FC'; $o.Nom = $o.Nom; $o }) + @($Script:OutilsThisIsWin11 | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E771'; $o })
+    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11)
     foreach ($x in $Script:ActionsToutes) { if ($x -is [hashtable] -and $x.Nom) { $x.Nom = $x.Nom -replace $Script:MotifSource, '' } }
     $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' })
     $Script:ElementsSauvegarde = @(
@@ -1047,6 +1101,13 @@ if ($Moteur) {
     function Invoke-MoteurAppliquer([string[]]$Ids) {
         $liste = @(foreach ($id in $Ids) { if ($Script:ParId.ContainsKey($id)) { $Script:ParId[$id] } })
         Invoke-Selection $liste { param($m) Get-ConfirmationMoteur $m } { param($t) 'Oui' }
+    }
+    # Interrupteurs directs : un réglage (ou une page) à la fois, un seul point de restauration par session.
+    # Renvoie « FAIT:<id> » pour chaque réglage vraiment appliqué (l'interface s'en sert pour son message).
+    function Invoke-MoteurDirect([string[]]$Ids) {
+        $liste = @(foreach ($id in $Ids) { if ($Script:ParId.ContainsKey($id)) { $Script:ParId[$id] } })
+        Invoke-Selection $liste { param($m) Get-ConfirmationMoteur $m } { param($t) 'Oui' } $true | Out-Null
+        foreach ($i in $Script:DerniersFaits) { 'FAIT:' + $i }
     }
     function Undo-MoteurIds([string[]]$Ids) {
         $liste = @(foreach ($id in $Ids) { if ($Script:ParId.ContainsKey($id)) { $Script:ParId[$id] } })

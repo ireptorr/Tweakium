@@ -77,6 +77,29 @@ exit 3
             Silencieux.Fini += surFin;
             Moteur.Appeler("Start-FenetrePowerShell", Moteur.P("Titre", "Auto-test moteur", "Code", "Write-Host 'moteur-ok' -ForegroundColor Green", "Toujours", true));
 
+            // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
+            if (Programme.Simulation)
+            {
+                var t = Cat.Reglages.FirstOrDefault(x => !x.Masque && x.Niveau == "S" && !x.Irreversible && !x.Console && !x.Script && string.IsNullOrEmpty(x.Appx)
+                                                         && x.Registre.Count > 0 && x.Services.Count == 0 && !Etat.Contient(x.Id));
+                if (t == null) { L("INFO    interrupteur direct : aucun réglage vert simple trouvé"); Interlocked.Increment(ref fini); }
+                else
+                {
+                    string id = t.Id;
+                    Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", new[] { id }), delegate (List<object> res)
+                    {
+                        bool marque = res.Any(o => (o as string) == "FAIT:" + id);
+                        Verifier(marque && Etat.Contient(id), "interrupteur direct allumé : « " + t.Nom + " » (réponse du moteur : " + string.Join(", ", res.Select(o => o == null ? "null" : o.ToString()).ToArray()) + ")");
+                        Moteur.Appeler("Undo-MoteurIds", Moteur.P("Ids", new[] { id }), delegate
+                        {
+                            Verifier(!Etat.Contient(id), "interrupteur direct éteint : « " + t.Nom + " » remis comme avant");
+                            Interlocked.Increment(ref fini);
+                        }, true);
+                    }, true);
+                }
+            }
+            else Interlocked.Increment(ref fini);
+
             // 3. Liens des ISO (lecture des pages seulement) et lien Microsoft (Fido), en arrière-plan.
             U.Fond(delegate
             {
@@ -106,7 +129,7 @@ exit 3
                 m.Interval = TimeSpan.FromMilliseconds(500);
                 m.Tick += delegate
                 {
-                    if (fini < 2 && (DateTime.Now - debut).TotalSeconds < 60) return;
+                    if (fini < 3 && (DateTime.Now - debut).TotalSeconds < 60) return;
                     m.Stop();
                     if (!moteurVu) Verifier(false, "script lancé par le moteur : pas de fin reçue");
                     if (fini < 1) Verifier(false, "script direct : pas de fin reçue");

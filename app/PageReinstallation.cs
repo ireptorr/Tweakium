@@ -20,23 +20,52 @@ namespace Tweakium
         public static readonly Dictionary<string, string> Choix = new Dictionary<string, string>();
         public static readonly Dictionary<string, CheckBox> Options = new Dictionary<string, CheckBox>();
 
-        public static Border Carte(string glyphe, string couleur, string titre, string texte, out StackPanel corps)
+        public static Border Carte(string glyphe, string couleur, string titre, string texte, out StackPanel corps) { return Carte(glyphe, couleur, titre, texte, null, out corps); }
+
+        // Une phrase sous le titre ; le texte technique (details) reste derrière « Détails ».
+        // L'icône est neutre, sans carré : le vert, l'orange et le rouge sont réservés au risque.
+        public static Border Carte(string glyphe, string couleur, string titre, string texte, string details, out StackPanel corps)
         {
-            var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(18, 16, 18, 16));
+            var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 16, 20, 16));
             var sp = new StackPanel();
             var haut = U.Grille("Auto", "*");
-            var ic = new Border();
-            ic.Width = 34; ic.Height = 34; ic.CornerRadius = new CornerRadius(10); ic.Margin = new Thickness(0, 0, 12, 0);
-            ic.Background = Coul.PA(couleur, 0x26);
-            var gl = U.Glyphe(glyphe, 15, couleur);
-            gl.HorizontalAlignment = HorizontalAlignment.Center;
-            ic.Child = gl;
-            var tt = U.Gras(titre, Coul.Texte, 15);
+            var gl = U.Glyphe(glyphe, 20, Coul.Sous);
+            gl.Margin = new Thickness(0, 0, 14, 0);
+            var tt = U.Titre(titre, 18);
             tt.VerticalAlignment = VerticalAlignment.Center;
             tt.TextWrapping = TextWrapping.Wrap;
-            U.Cellule(haut, ic, 0); U.Cellule(haut, tt, 1);
+            U.Cellule(haut, gl, 0); U.Cellule(haut, tt, 1);
             sp.Children.Add(haut);
-            if (!string.IsNullOrEmpty(texte)) sp.Children.Add(U.Texte(texte, Coul.Sous, 12.5, new Thickness(0, 10, 0, 8)));
+            if (!string.IsNullOrEmpty(texte))
+            {
+                var ligne = new WrapPanel();
+                ligne.Margin = new Thickness(0, 8, 0, 8);
+                var t = U.Texte(texte, Coul.Sous, 14);
+                t.LineHeight = 20;
+                t.MaxWidth = 860;
+                t.VerticalAlignment = VerticalAlignment.Center;
+                ligne.Children.Add(t);
+                if (!string.IsNullOrEmpty(details))
+                {
+                    var plus = U.Texte(details, Coul.Sous, 13, new Thickness(0, 0, 0, 10));
+                    plus.LineHeight = 19;
+                    plus.MaxWidth = 860;
+                    plus.Visibility = Visibility.Collapsed;
+                    Button b = null;
+                    b = U.Bouton("Détails", delegate
+                    {
+                        bool voir = plus.Visibility != Visibility.Visible;
+                        plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
+                        b.Content = voir ? "Moins" : "Détails";
+                    }, "BoutonLien", null);
+                    b.VerticalAlignment = VerticalAlignment.Center;
+                    System.Windows.Automation.AutomationProperties.SetName(b, "Détails : " + titre);
+                    ligne.Children.Add(b);
+                    sp.Children.Add(ligne);
+                    sp.Children.Add(plus);
+                }
+                else sp.Children.Add(ligne);
+            }
             c.Child = sp;
             corps = sp;
             return c;
@@ -133,14 +162,14 @@ namespace Tweakium
         public PageReinstallation()
         {
             Cle = "Réinstallation"; Titre = "Réinstallation"; Glyphe = "E777";
-            SousTitre = "Tout pour formater proprement : sauvegarder tes fichiers sur un autre disque, télécharger Windows dans ta langue, créer la clé USB, puis gérer les langues et l'activation.";
+            SousTitre = "Formater proprement, étape par étape : sauvegarde, Windows, clé USB, langues et activation.";
         }
 
         protected override void Remplir()
         {
             StackPanel corps;
             // 1. Sauvegarde
-            var e1 = Etapes.Carte("E8F7", Coul.Vert, "1. Sauvegarder avant de formater", "Copie (sans rien supprimer) tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque que celui de Windows. Le formatage efface tout le disque de Windows.", out corps);
+            var e1 = Etapes.Carte("E8F7", Coul.Vert, "1. Sauvegarder avant de formater", "Copie tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. La liste des applis sert à les réinstaller d'un coup avec winget (page Après réinstallation).", out corps);
             corps.Children.Add(Etapes.Sous("Disque de destination", new Thickness(0, 4, 0, 0)));
             zoneDisques = new StackPanel();
             zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
@@ -164,7 +193,7 @@ namespace Tweakium
             Liste.Children.Add(e1);
 
             // 2. ISO : massgrave.dev par défaut (choix de l'auteur), Microsoft en second
-            var e2 = Etapes.Carte("E896", Coul.Orange, "2. Télécharger Windows : massgrave.dev (source par défaut)", "Les ISO listés sur massgrave.dev, téléchargés dans l'outil. Ce sont des noms de fichiers Microsoft, mais hébergés chez des tiers (buzzheavier.com, zerofs.link…) sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares. Tout se fait sans fenêtre : la progression s'affiche dans le journal du bas, puis l'ISO passe tout seul à l'étape 3. buzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements. Si un disque est choisi à l'étape 1, l'ISO va dans son dossier ISO ; sinon dans Téléchargements.", out corps);
+            var e2 = Etapes.Carte("E896", Coul.Orange, "2. Télécharger Windows (massgrave.dev)", "Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.", "Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque est choisi à l'étape 1, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.", out corps);
             corps.Children.Add(Etapes.Sous("Produit", new Thickness(0, 4, 0, 0)));
             corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "Seulement en anglais (en-us) sur massgrave.dev" }, new[] { "W10", "Windows 10 22H2" } }, "W11", LanguesDispo));
             corps.Children.Add(Etapes.Sous("Langue (seules celles proposées pour l'édition choisie sont actives ; un ISO ne contient qu'une langue, les autres s'ajoutent après l'installation à l'étape 4)", new Thickness(0)));
@@ -176,7 +205,7 @@ namespace Tweakium
                 U.Bouton("Voir la page massgrave.dev", delegate { var p = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG")); if (p != null) U.Lien(p.Page); }, null, "E8A7"));
             Liste.Children.Add(e2);
 
-            var e2b = Etapes.Carte("E896", Coul.Bleu, "2 bis. Autre source : directement chez Microsoft", "L'outil demande le lien à Microsoft (méthode Fido, de l'auteur de Rufus) et télécharge l'ISO depuis ses serveurs, dans la langue choisie ici. Windows 11 / 10 grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.", out corps);
+            var e2b = Etapes.Carte("E896", Coul.Bleu, "2 bis. Autre source : directement chez Microsoft", "L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft, dans la langue choisie.", "Tweakium demande le lien à Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.", out corps);
             corps.Children.Add(Etapes.Puces("Windows", new[] { new[] { "11", "Windows 11 (dernière version)" }, new[] { "10", "Windows 10 22H2" } }, "11", null));
             corps.Children.Add(Etapes.Puces("LangueMS", Langues, "French", null));
             Etapes.Boutons(corps,
@@ -186,7 +215,7 @@ namespace Tweakium
             Liste.Children.Add(e2b);
 
             // 3. Clé USB : créée par l'outil lui-même, avec les options de Rufus
-            var e3 = Etapes.Carte("E88E", "#FFB547", "3. Créer la clé USB", "Comme Rufus, mais dans l'outil. L'ISO téléchargé à l'étape 2 est repris tout seul : il ne reste qu'à choisir la clé. Triple confirmation avant d'effacer.", out corps);
+            var e3 = Etapes.Carte("E88E", "#FFB547", "3. Créer la clé USB", "Choisis la clé : l'ISO de l'étape 2 est déjà repris. Je te demande trois fois avant d'effacer.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go et personnalisation de l'installation.", out corps);
             corps.Children.Add(Etapes.Sous("Périphérique", new Thickness(0, 4, 0, 0)));
             zoneClesUsb = new StackPanel();
             corps.Children.Add(zoneClesUsb);
@@ -262,7 +291,7 @@ namespace Tweakium
             Liste.Children.Add(e3);
 
             // 4. Langues
-            var e4 = Etapes.Carte("E775", Coul.Violet, "4. Langues de Windows", "Télécharge et installe une langue d'affichage (menus, Paramètres, clavier, voix) depuis Windows Update, puis la met par défaut si tu veux. Il faut Internet et que Windows Update ne soit pas coupé.", out corps);
+            var e4 = Etapes.Carte("E775", Coul.Violet, "4. Langues de Windows", "Ajoute une langue d'affichage (menus, clavier, voix) et mets-la par défaut si tu veux.", "Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé.", out corps);
             corps.Children.Add(Etapes.Puces("Pack", new[] { new[] { "fr-FR", "Français" }, new[] { "fr-CA", "Français (Canada)" }, new[] { "en-US", "English (US)" }, new[] { "en-GB", "English (UK)" }, new[] { "de-DE", "Deutsch" }, new[] { "es-ES", "Español" }, new[] { "it-IT", "Italiano" }, new[] { "pt-PT", "Português" }, new[] { "pt-BR", "Português (Brasil)" }, new[] { "nl-NL", "Nederlands" }, new[] { "ar-SA", "العربية" }, new[] { "ja-JP", "日本語" } }, "fr-FR", null));
             Etapes.Boutons(corps,
                 U.Bouton("Installer cette langue", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue " + lg, "Write-Host 'Téléchargement et installation de " + lg + " (plusieurs minutes)...' -ForegroundColor Cyan; Install-Language -Language '" + lg + "' -CopyToSettings; Write-Host 'Installée.' -ForegroundColor Green; Get-InstalledLanguage | Format-Table -AutoSize", false); }, "BoutonAccent", "E896"),
@@ -272,17 +301,16 @@ namespace Tweakium
             Liste.Children.Add(e4);
 
             // 5. Activation (uniquement les moyens officiels)
-            var e5 = Etapes.Carte("E8D7", Coul.Accent, "5. Activation de Windows", "Uniquement les moyens officiels : ta licence numérique (liée à ton compte Microsoft ou à ta carte mère) se réactive seule après réinstallation de la même édition. Sinon, entre ta clé produit. Aucun outil d'activation pirate n'est inclus.", out corps);
+            var e5 = Etapes.Carte("E8D7", Coul.Accent, "5. Activation de Windows", "Ta licence numérique se réactive seule si tu réinstalles la même édition. Sinon, entre ta clé produit.", "Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", out corps);
             Etapes.Boutons(corps,
                 U.Bouton("État de la licence", delegate { U.FenetrePS("État de la licence", "cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /dli; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /xpr", true); }, null, "E9D9"),
                 U.Bouton("Clé enregistrée dans la carte mère", delegate { U.FenetrePS("Clé du BIOS / UEFI", "$k = (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey; if ($k) { Write-Host \"Clé d'origine du PC : $k\" -ForegroundColor Green; Write-Host (\"Édition prévue : \" + (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKeyDescription) } else { Write-Host \"Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).\" -ForegroundColor Yellow }", true); }, null, "E8D7"),
                 U.Bouton("Entrer une clé produit", delegate { U.FenetrePS("Entrer une clé produit", "$k = Read-Host \"Clé produit (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)\"; if ($k -match \"^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$\") { cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ipk $k; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ato } else { Write-Host \"Format de clé invalide.\" -ForegroundColor Red }", false); }, "BoutonAccent", "E8D7"),
                 U.Bouton("Paramètres > Activation (dépannage)", delegate { U.Lancer("ms-settings:activation", null); }, null, "E713"));
-            corps.Children.Add(U.Texte("Après un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", Coul.Discret, 12, new Thickness(0, 4, 0, 0)));
             Liste.Children.Add(e5);
 
             // 6. Réinitialiser sans clé USB
-            var e6 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller tout seul, sans clé USB (Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud »). Sauvegarde d'abord (étape 1).", out corps);
+            var e6 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 1).", "Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud ».", out corps);
             Etapes.Boutons(corps, U.Bouton("Ouvrir Récupération", delegate { U.Lancer("ms-settings:recovery", null); }, null, "E8A7"));
             Liste.Children.Add(e6);
 
@@ -594,7 +622,7 @@ namespace Tweakium
             string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go (disque n°" + cle.Numero + ")";
             string resume = "Schéma " + schema + ", " + fs + (cluster > 0 ? ", unités de " + cluster + " octets" : "") + ", nom « " + label + " »" +
                             (wtg ? ", Windows To Go" : ", installation standard") + (!Etapes.O("Rapide") ? ", formatage complet" : "") +
-                            (passes > 0 ? ", test des blocs (" + passes + " passage(s))" : "");
+                            (passes > 0 ? ", test des blocs (" + U.Pluriel(passes, "passage", "passages") + ")" : "");
             if (Programme.Simulation)
             {
                 U.Question("Mode simulation : la clé " + desc + " n'est pas effacée.\n\nOptions choisies : " + resume, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);

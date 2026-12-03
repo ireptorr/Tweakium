@@ -113,7 +113,7 @@ namespace Tweakium
         public PageDemarrage()
         {
             Cle = "Démarrage"; Titre = "Démarrage"; Glyphe = "E768";
-            SousTitre = "Ce qui se lance avec Windows. Moins il y en a, plus le PC démarre vite.";
+            SousTitre = "Ce qui se lance avec Windows. Allumé, ça se lance ; éteint, plus rien au démarrage (rien n'est désinstallé). « Ralentit le démarrage » vient des mesures de Windows.";
             AvecRecherche = true;
         }
 
@@ -145,7 +145,6 @@ namespace Tweakium
         {
             Liste.Children.Clear();
             lignes.Clear();
-            Liste.Children.Add(ElemAide.Aide("Allumé = se lance avec Windows. Éteint = ne se lance plus (rien n'est désinstallé, rallume pour le remettre). « Ralentit le démarrage » vient des mesures de Windows lui-même."));
             foreach (var grp in liste.GroupBy(e => e.Ou).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
             {
                 var titre = Section(grp.Key + "  ·  " + grp.Count(), "E7E8");
@@ -191,7 +190,7 @@ namespace Tweakium
                     lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
                 }
             }
-            if (liste.Count == 0) Liste.Children.Add(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Vert, 12.5));
+            if (liste.Count == 0) Liste.Children.Add(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, 13.5));
             QuandFiltre();
             MajCompteur();
         }
@@ -931,7 +930,7 @@ namespace Tweakium
         {
             var ids = pilotesWU.Where(p => p.Case != null && p.Case.IsChecked == true).Select(p => p.Id).ToArray();
             if (ids.Length == 0) { Journal.Ecrire("Coche au moins un pilote.", "Attention"); return; }
-            if (!U.Oui("Installer " + ids.Length + " pilote(s) depuis Windows Update ?\n\nUn point de restauration est créé d'abord.")) return;
+            if (!U.Oui("Installer " + U.Pluriel(ids.Length, "pilote", "pilotes") + " depuis Windows Update ?\n\nUn point de restauration est créé d'abord.")) return;
             Moteur.Appeler("Install-PilotesWU", Moteur.P("Ids", ids));
         }
 
@@ -1108,7 +1107,9 @@ namespace Tweakium
             new[] { "Ma sélection", "Réglages écrits pour cet outil.", "", "" },
             new[] { "WinUtil", "ChrisTitusTech/winutil, Copyright (c) 2022 CT Tech Group LLC.", "Licence MIT", "https://github.com/ChrisTitusTech/winutil" },
             new[] { "Ultimate", "FR33THYFR33THY/Ultimate, Copyright (c) FR33THY. Scripts inclus dans le dossier Ultimate.", "Licence MIT", "https://github.com/FR33THYFR33THY/Ultimate" },
-            new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI (avec ThisIsWin11 de Builtbybel et la liste d'IP de WindowsSpyBlocker, tous deux MIT). Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
+            new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI. Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
+            new[] { "ThisIsWin11", "builtbybel/ThisIsWin11, Copyright (c) 2021 Builtbybel. Tous ses réglages (OpenTweaks), plugins et scripts, réécrits ici.", "Licence MIT", "https://github.com/builtbybel/ThisIsWin11" },
+            new[] { "WindowsSpyBlocker", "crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).", "Licence MIT", "https://github.com/crazy-max/WindowsSpyBlocker" },
             new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
             new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
             new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },

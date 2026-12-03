@@ -6,7 +6,7 @@ $Script:Themes = [ordered]@{
     'Jeu et performances' = @{ Glyphe = 'E7FC'; Intro = 'Ce qui joue sur les FPS, la latence et la réactivité.'; Sections = [ordered]@{ 'Jeu' = 'E7FC'; 'Souris et clavier' = 'E962'; 'Processeur et mémoire' = 'E950'; 'Stockage et nettoyage' = 'EDA2' } }
     'Graphismes' = @{ Glyphe = 'E7F4'; Intro = 'Carte graphique, pilote Nvidia, écran et son.'; Sections = [ordered]@{ 'Carte graphique' = 'E7F4'; 'Écran et son' = 'E767' } }
     'Alimentation et démarrage' = @{ Glyphe = 'E7E8'; Intro = 'Plans d''alimentation, veille, démarrage et arrêt du PC.'; Sections = [ordered]@{ 'Alimentation et veille' = 'E7E8'; 'Démarrage et arrêt' = 'E777' } }
-    'Confidentialité' = @{ Glyphe = 'E72E'; Intro = 'Télémétrie, pubs, suggestions et pistage, y compris dans les logiciels tiers.'; Sections = [ordered]@{ 'Télémétrie et diagnostic' = 'E9D9'; 'Pubs et suggestions' = 'E946'; 'Logiciels tiers' = 'E774' } }
+    'Confidentialité' = @{ Glyphe = 'E72E'; Intro = 'Télémétrie, pubs, suggestions et pistage, y compris dans les logiciels tiers.'; Sections = [ordered]@{ 'Télémétrie et diagnostic' = 'E9D9'; 'Pubs et suggestions' = 'E946'; 'Permissions des applis' = 'E8D7'; 'Bloquer les serveurs de Microsoft' = 'E968'; 'Logiciels tiers' = 'E774' } }
     'Interface' = @{ Glyphe = 'E771'; Intro = 'Apparence, barre des tâches, menu Démarrer, connexion et notifications.'; Sections = [ordered]@{ 'Apparence' = 'E790'; 'Barre des tâches et menu Démarrer' = 'E8A9'; 'Connexion et verrouillage' = 'E77B'; 'Fenêtres et notifications' = 'E737' } }
     'Explorateur' = @{ Glyphe = 'E8B7'; Intro = 'L''explorateur de fichiers et le menu clic droit.'; Sections = [ordered]@{ 'Fichiers et dossiers' = 'E8B7'; 'Menu clic droit' = 'E700' } }
     'Réseau' = @{ Glyphe = 'E968'; Intro = 'Connexion, IPv6, partages et DNS.'; Sections = [ordered]@{ 'Réseau' = 'E968'; 'DNS' = 'E774' } }
@@ -19,6 +19,44 @@ $Script:Themes = [ordered]@{
 $Script:SectionsOutils = [ordered]@{ 'Vérifier le matériel' = 'E9D9'; 'Réinstaller et réparer' = 'E777' }
 
 $Script:ThemeParId = @{
+    'TIW_ContenuSuggere' = 'Confidentialité|Pubs et suggestions'
+    'TIW_TelemetrieCompat' = 'Confidentialité|Télémétrie et diagnostic'
+    'TIW_Biometrie' = 'Sécurité|Comptes et contrôle de compte'
+    'TIW_BoutonWidgets' = 'Interface|Barre des tâches et menu Démarrer'
+    'TIW_BoutonChat' = 'Interface|Barre des tâches et menu Démarrer'
+    'TIW_BarreEcranPrincipal' = 'Interface|Barre des tâches et menu Démarrer'
+    'TIW_PetiteBarre' = 'Interface|Barre des tâches et menu Démarrer'
+    'TIW_PlusUtilisees' = 'Interface|Barre des tâches et menu Démarrer'
+    'TIW_AssistantAncrage' = 'Interface|Fenêtres et notifications'
+    'TIW_Autocollants' = 'Interface|Apparence'
+    'TIW_Filigrane' = 'Interface|Apparence'
+    'TIW_TeamsDemarrage' = 'Alimentation et démarrage|Démarrage et arrêt'
+    'TIW_ImprimanteFax' = 'Applis Windows|Fonctions Windows'
+    'TIW_ImprimanteXPS' = 'Applis Windows|Fonctions Windows'
+    'WSB_Espions' = 'Confidentialité|Bloquer les serveurs de Microsoft'
+    'WSB_Annexes' = 'Confidentialité|Bloquer les serveurs de Microsoft'
+    'WSB_MisesAJour' = 'Confidentialité|Bloquer les serveurs de Microsoft'
+    'TIW_PermCompte' = 'Confidentialité|Permissions des applis'
+    'TIW_PermCalendrier' = 'Confidentialité|Permissions des applis'
+    'TIW_PermAppels' = 'Confidentialité|Permissions des applis'
+    'TIW_PermHistoriqueAppels' = 'Confidentialité|Permissions des applis'
+    'TIW_PermCamera' = 'Confidentialité|Permissions des applis'
+    'TIW_PermCellulaire' = 'Confidentialité|Permissions des applis'
+    'TIW_PermContacts' = 'Confidentialité|Permissions des applis'
+    'TIW_PermDiagnostics' = 'Confidentialité|Permissions des applis'
+    'TIW_PermDocuments' = 'Confidentialité|Permissions des applis'
+    'TIW_PermEmail' = 'Confidentialité|Permissions des applis'
+    'TIW_PermRegard' = 'Confidentialité|Permissions des applis'
+    'TIW_PermFichiers' = 'Confidentialité|Permissions des applis'
+    'TIW_PermMessages' = 'Confidentialité|Permissions des applis'
+    'TIW_PermMicro' = 'Confidentialité|Permissions des applis'
+    'TIW_PermMouvement' = 'Confidentialité|Permissions des applis'
+    'TIW_PermNotifications' = 'Confidentialité|Permissions des applis'
+    'TIW_PermAppareils' = 'Confidentialité|Permissions des applis'
+    'TIW_PermImages' = 'Confidentialité|Permissions des applis'
+    'TIW_PermRadios' = 'Confidentialité|Permissions des applis'
+    'TIW_PermTaches' = 'Confidentialité|Permissions des applis'
+    'TIW_PermVideos' = 'Confidentialité|Permissions des applis'
     'AccelSouris' = 'Jeu et performances|Souris et clavier'
     'AppsArrierePlan' = 'Jeu et performances|Processeur et mémoire'
     'AppsCompagnons' = 'Confidentialité|Pubs et suggestions'
@@ -363,9 +401,32 @@ $Script:ThemeParId = @{
     'WU_WPFTweaksWindowsAI' = 'Confidentialité|Télémétrie et diagnostic'
 }
 
+# Fusions : le même effet existe dans plusieurs outils, avec des valeurs en plus d'un côté ou de l'autre.
+# Le réglage de droite reçoit les valeurs de registre, services et scripts de celui de gauche, qui est masqué.
+# Une seule ligne fait donc tout ce que faisaient les deux. L'ancienne reste annulable via « Tout annuler ».
+$Script:Fusions = [ordered]@{
+    'CAP_AppsArrierePlan' = 'AppsArrierePlan'
+    'CAP_GameDVR' = 'GameDVR'
+    'CAP_ProfilJeux' = 'ProfilMultimedia'
+    'CAP_TIW_Astuces' = 'Suggestions'
+    'WU_WPFTweaksConsumerFeatures' = 'Suggestions'
+    'TIW_ContenuSuggere' = 'Suggestions'
+    'CAP_TIW_EffetsVisuels' = 'WU_WPFTweaksDisplay'
+    'CAP_TIW_Telemetrie' = 'Telemetrie'
+    'WU_WPFTweaksTelemetry' = 'Telemetrie'
+    'WU_WPFTweaksEdgeDebloat' = 'EdgeAlleger'
+    'WU_WPFToggleStickyKeys' = 'TouchesRemanentes'
+    'WA_AeroSnap' = 'WU_WPFToggleWindowSnapping'
+    'WA_CentreNotif' = 'WU_WPFTweaksDisableNotifications'
+}
+
 # Doublons : même réglage dans plusieurs outils. Seule la version de droite est affichée,
 # avec les sources des deux. La version masquée reste annulable via « Tout annuler ».
 $Script:Doublons = @{
+    'CAP_TIW_PareFeuTelemetrie' = 'WSB_Espions'
+    'CAP_TIW_BoutonsBarre' = 'WU_WPFToggleTaskbarSearch'
+    'WU_WPFTweaksRemoveHomeAndGallery' = 'WA_MasquerAccueil'
+    'WU_WPFToggleGameMode' = 'ModeJeu'
     'CAP_Extensions' = 'Extensions'
     'CAP_NettoyageTemp' = 'FichiersTemp'
     'CAP_TIW_BarreGauche' = 'WU_WPFToggleTaskbarAlignment'
@@ -403,5 +464,5 @@ $Script:Profils = [ordered]@{
     'Gamer' = @{ Glyphe = 'E7FC'; Description = 'Recommandé + moins de latence en jeu. Xbox, manettes, Store et anti-triche intacts.'; Preset = $null; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'ModeJeu', 'GameDVR', 'MPO', 'PlanUltime', 'EconomiesUSB', 'AccelSouris', 'PollingArrierePlan', 'TouchesRemanentes', 'VieuxJeux', 'CompressionMemoire', 'CAP_TIW_PowerThrottling', 'CAP_MenuRapide', 'WA_DemarrageApplis', 'RapportsErreurs', 'ProfilMultimedia'); CouperUsages = @() }
     'Stream / Gaming' = @{ Glyphe = 'E714'; Description = 'Comme Gamer, sans saccades d''audio ni d''OBS. Webcam, capture et micro intacts.'; Preset = $null; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'ModeJeu', 'GameDVR', 'MPO', 'PlanUltime', 'EconomiesUSB', 'AccelSouris', 'PollingArrierePlan', 'TouchesRemanentes', 'VieuxJeux', 'CompressionMemoire', 'CAP_TIW_PowerThrottling', 'CAP_MenuRapide', 'WA_DemarrageApplis', 'RapportsErreurs'); CouperUsages = @() }
     'Bureautique' = @{ Glyphe = 'E8A5'; Description = 'Confidentialité et confort. Garde recherche, impression, Bluetooth et VPN.'; Preset = $null; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'WA_OuvrirCePC', 'WA_Autocompletion', 'VerrNum'); CouperUsages = @() }
-    'Minimal' = @{ Glyphe = 'E945'; Description = 'Le plus léger possible, pour un PC dédié au jeu. Coupe aussi impression, effets et notifications.'; Preset = 'Agressif'; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'ModeJeu', 'GameDVR', 'MPO', 'PlanUltime', 'EconomiesUSB', 'AccelSouris', 'PollingArrierePlan', 'TouchesRemanentes', 'VieuxJeux', 'CompressionMemoire', 'CAP_TIW_PowerThrottling', 'CAP_MenuRapide', 'WA_DemarrageApplis', 'RapportsErreurs', 'ProfilMultimedia', 'Indexation', 'ServicesInutiles', 'EcranVerrouillage', 'WU_WPFTweaksDisableNotifications', 'CAP_TIW_Transparence', 'CAP_TIW_EffetsVisuels', 'WU_WPFTweaksRemoveHomeAndGallery', 'CAP_TIW_BoutonsBarre', 'CAP_Maintenance', 'WU_WPFTweaksDiskCleanup'); CouperUsages = @('Imprimante', 'Scanner', 'Cast', 'VR', 'MIDI', 'Bureau à distance', 'Téléphone', 'Partage de connexion', 'Assistant vocal', 'Localisation', 'Windows Hello', 'Chiffrement', 'Appareils connectés', 'Dépannage', 'Multimédia', 'Recherche') }
+    'Minimal' = @{ Glyphe = 'E945'; Description = 'Le plus léger possible, pour un PC dédié au jeu. Coupe aussi impression, effets et notifications.'; Preset = 'Agressif'; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'ModeJeu', 'GameDVR', 'MPO', 'PlanUltime', 'EconomiesUSB', 'AccelSouris', 'PollingArrierePlan', 'TouchesRemanentes', 'VieuxJeux', 'CompressionMemoire', 'CAP_TIW_PowerThrottling', 'CAP_MenuRapide', 'WA_DemarrageApplis', 'RapportsErreurs', 'ProfilMultimedia', 'Indexation', 'ServicesInutiles', 'EcranVerrouillage', 'WU_WPFTweaksDisableNotifications', 'CAP_TIW_Transparence', 'CAP_TIW_EffetsVisuels', 'WA_MasquerAccueil', 'WA_MasquerGalerie', 'WA_OuvrirCePC', 'WU_WPFToggleTaskbarSearch', 'WU_WPFToggleTaskView', 'TIW_BoutonChat', 'TIW_BoutonWidgets', 'CAP_Maintenance', 'WU_WPFTweaksDiskCleanup'); CouperUsages = @('Imprimante', 'Scanner', 'Cast', 'VR', 'MIDI', 'Bureau à distance', 'Téléphone', 'Partage de connexion', 'Assistant vocal', 'Localisation', 'Windows Hello', 'Chiffrement', 'Appareils connectés', 'Dépannage', 'Multimédia', 'Recherche') }
 }

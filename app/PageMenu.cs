@@ -659,7 +659,7 @@ namespace Tweakium
         {
             var j = LireJournal();
             if (j.Count == 0) { Journal.Ecrire("Rien à réafficher : l'outil n'a masqué aucune entrée."); return; }
-            if (!U.Oui("Réafficher les " + j.Count + " entrée(s) masquée(s) par l'outil ?")) return;
+            if (!U.Oui("Réafficher " + (j.Count > 1 ? "les " + j.Count + " entrées masquées" : "l'entrée masquée") + " par Tweakium ?")) return;
             foreach (object x in j) Appliquer(DepuisJournal(x), true);
             RedemarrerExplorateur();
             Relire();
@@ -714,7 +714,7 @@ namespace Tweakium
         public PageMenu()
         {
             Cle = "Menu clic droit"; Titre = "Menu clic droit"; Glyphe = "E8C1";
-            SousTitre = "Ton vrai menu clic droit, avec un interrupteur à côté de chaque entrée, et l'avant / après à droite.";
+            SousTitre = "Ton vrai menu clic droit : éteins une entrée pour la masquer (rien n'est supprimé). L'avant / après à droite montre le menu tel que Windows l'affichera.";
         }
 
         protected override void Remplir()
@@ -742,7 +742,6 @@ namespace Tweakium
         {
             entrees = l;
             Liste.Children.Clear();
-            Liste.Children.Add(ElemAide.Aide("Choisis sur quoi tu fais le clic droit, puis allume ou éteins chaque entrée juste à côté d'elle. Éteint = masqué (rien n'est supprimé). À droite, l'avant / après montre le menu tel que Windows l'affichera. Certaines entrées ne partent qu'après « Redémarrer l'explorateur »."));
             var puces = new WrapPanel();
             puces.Margin = new Thickness(0, 0, 0, 12);
             string groupe = "ApercuMenu" + Guid.NewGuid().ToString("N");
@@ -776,7 +775,7 @@ namespace Tweakium
         {
             if (Compteur == null) return;
             int n = entrees.Count(e => !e.Reglage), m = entrees.Count(e => !e.Reglage && e.Masque);
-            Compteur.Text = n == 0 ? "" : n + " entrée(s) trouvée(s), " + m + " masquée(s)";
+            Compteur.Text = n == 0 ? "" : U.Pluriel(n, "entrée trouvée", "entrées trouvées") + ", " + U.Pluriel(m, "masquée", "masquées") + ". Certaines ne partent qu'après « Redémarrer l'explorateur ».";
         }
 
         // ----- Aperçu interactif : le menu tel que Windows l'affichera, un interrupteur par entrée -----

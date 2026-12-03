@@ -17,7 +17,7 @@ namespace Tweakium
     {
         public static string Dossier;   // non nul = mode captures
 
-        class Etape { public string Theme, Page, Fichier; public bool Bas; public int Attente = 1600; }
+        class Etape { public string Theme, Page, Fichier; public bool Bas, Details, Fait; public int Attente = 1600; }
 
         public static void Lancer(FenetrePrincipale f)
         {
@@ -29,6 +29,7 @@ namespace Tweakium
             {
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-" + th[1] });
+                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Details = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "logiciels-" + th[1], Attente = 3000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Menu clic droit", Fichier = "menu-" + th[1], Attente = 2200 });
@@ -64,6 +65,7 @@ namespace Tweakium
                     return;
                 }
                 var e = plan[i];
+                Toast.Cacher();
                 f.ChoisirTheme(e.Theme);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
@@ -79,6 +81,25 @@ namespace Tweakium
             {
                 minuteur.Stop();
                 var e = (Etape)minuteur.Tag;
+                if (e.Details && !e.Fait)
+                {
+                    // Une ligne avec « Détails » ouvert, et le message du bas tel qu'il s'affiche après un clic sur un interrupteur.
+                    e.Fait = true;
+                    try
+                    {
+                        var pr = f.PageDe(e.Page) as PageReglages;
+                        var r = pr != null ? pr.PremierReglage() : null;
+                        if (r != null)
+                        {
+                            r.OuvrirDetails();
+                            Toast.Montrer(r.T.Nom + (Direct.Allume(r.T) ? " : activé sur ton PC." : " : annulé, ton PC est comme avant."), delegate { }, r.Couleur, true);
+                        }
+                    }
+                    catch (Exception x) { Programme.Trace("Capture détails : " + x.Message); }
+                    minuteur.Interval = TimeSpan.FromMilliseconds(900);
+                    minuteur.Start();
+                    return;
+                }
                 try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + ".png")); }
                 catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
                 suivante();

@@ -137,7 +137,7 @@ namespace Tweakium
         // Couleurs d'état (vert, orange, rouge) et teintes de fond : version lisible sur fond blanc.
         static readonly Dictionary<int, int> TableBlanc = new Dictionary<int, int>
         {
-            { 0x3DDC97, 0x0A8754 }, { 0xFFB547, 0xB45309 }, { 0xFF6B6B, 0xD42828 }, { 0xFF8A8A, 0xC21F1F },
+            { 0x3DDC97, 0x0A8754 }, { 0xFFB547, 0xA14A07 }, { 0xFF6B6B, 0xB91C1C }, { 0xFF8A8A, 0xC21F1F },
             { 0x1F0F10, 0xFDEDED }, { 0x4A2326, 0xF2C4C4 }, { 0x241B0B, 0xFFF4DF }, { 0x1F1708, 0xFFF8EA },
             { 0x4D3A16, 0xEACB8C }, { 0xF3D9A6, 0x7A4703 }, { 0x8A93A6, 0x5D6678 },
             // Aperçu du menu clic droit : menu clair de Windows.

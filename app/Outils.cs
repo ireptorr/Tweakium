@@ -114,7 +114,25 @@ namespace Tweakium
             Programme.Trace("Thème " + Apparence.Actuel + " : " + cache.Count + " couleur(s) changée(s)" + (figes.Count > 0 ? ", figées (non changées) : " + string.Join(", ", figes.ToArray()) : ""));
         }
         public static string Niveau(string n) { return n == "C" ? Rouge : (n == "A" ? Orange : Vert); }
-        public static string NomNiveau(string n) { return n == "C" ? "Risqué" : (n == "A" ? "Attention" : "Sûr"); }
+        public static string NomNiveau(string n) { return n == "C" ? "Risqué" : (n == "A" ? "Prudence" : "Sans risque"); }
+
+        // Une couleur par rubrique (menu, en-tête de page, interrupteurs, bandeaux). Même palette que les tuiles de l'Accueil.
+        public const string Encre = "#111216";      // glyphe et texte posés sur une couleur de rubrique (toujours foncé)
+        static readonly Dictionary<string, string> rubriques = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Accueil", "#F4F5F7" },
+            { "Jeu et performances", "#B8F33A" }, { "Graphismes", "#46C2FF" }, { "Alimentation et démarrage", "#FFD43B" },
+            { "Confidentialité et réseau", "#B69CFF" }, { "Confidentialité", "#B69CFF" }, { "Interface", "#FF8FCF" },
+            { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
+            { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
+            { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },
+            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" }
+        };
+        public static string Rubrique(string cle)
+        {
+            string c;
+            return cle != null && rubriques.TryGetValue(cle, out c) ? c : "#C9D1D9";
+        }
         public static int OrdreNiveau(string n) { return n == "C" ? 2 : (n == "A" ? 1 : 0); }
     }
 
@@ -188,8 +206,9 @@ namespace Tweakium
             b.HorizontalAlignment = HorizontalAlignment.Left;
             var sp = new StackPanel();
             sp.Orientation = Orientation.Horizontal;
-            var point = new Ellipse();
+            var point = new Border();
             point.Width = 6; point.Height = 6;
+            point.CornerRadius = new CornerRadius(1.5);
             point.Margin = new Thickness(0, 0, 6, 0);
             point.VerticalAlignment = VerticalAlignment.Center;
             var tb = Texte(texte, couleur, 11.5);
@@ -207,7 +226,7 @@ namespace Tweakium
             b.Background = Coul.PA(couleur, 0x24);
             var sp = b.Child as StackPanel;
             if (sp == null || sp.Children.Count < 2) return;
-            ((Ellipse)sp.Children[0]).Fill = Coul.P(couleur);
+            ((Border)sp.Children[0]).Background = Coul.P(couleur);
             var tb = (TextBlock)sp.Children[1];
             tb.Text = texte;
             tb.Foreground = Coul.P(couleur);
@@ -245,6 +264,7 @@ namespace Tweakium
             if (st != null) b.Style = st;
             b.Content = Chr(glyphe);
             b.ToolTip = infobulle;
+            System.Windows.Automation.AutomationProperties.SetName(b, infobulle ?? "");   // lu par le lecteur d'écran
             if (clic != null) b.Click += delegate { Proteger(clic); };
             return b;
         }
@@ -322,6 +342,44 @@ namespace Tweakium
             return t;
         }
         public static string Resume(string texte) { return Resume(texte, 120); }
+
+        // Pastille carrée pleine de la couleur d'une rubrique, glyphe foncé (menu, en-têtes) : couleurs fixes, comme les tuiles de l'Accueil.
+        public static Border PastilleRubrique(string glyphe, string couleur, double taille, double rayon, double tailleGlyphe)
+        {
+            var b = new Border();
+            b.Width = taille; b.Height = taille;
+            b.CornerRadius = new CornerRadius(rayon);
+            b.Background = Coul.Fixe(couleur);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            var g = Glyphe(glyphe, tailleGlyphe, null);
+            g.Foreground = Coul.Fixe(Coul.Encre);
+            g.HorizontalAlignment = HorizontalAlignment.Center;
+            b.Child = g;
+            return b;
+        }
+
+        // Risque écrit en toutes lettres avec un petit carré de couleur (« Sans risque », « Prudence », « Risqué »).
+        public static StackPanel Risque(string niveau)
+        {
+            var sp = new StackPanel();
+            sp.Orientation = Orientation.Horizontal;
+            sp.VerticalAlignment = VerticalAlignment.Center;
+            var carre = new Border();
+            carre.Width = 8; carre.Height = 8;
+            carre.CornerRadius = new CornerRadius(2);
+            carre.Background = Coul.P(Coul.Niveau(niveau));
+            carre.Margin = new Thickness(0, 1, 6, 0);
+            carre.VerticalAlignment = VerticalAlignment.Center;
+            var t = Texte(Coul.NomNiveau(niveau), Coul.Niveau(niveau), 12.5);
+            t.FontWeight = FontWeights.SemiBold;
+            t.TextWrapping = TextWrapping.NoWrap;
+            sp.Children.Add(carre);
+            sp.Children.Add(t);
+            return sp;
+        }
+
+        // « 1 réglage », « 3 réglages » : jamais de « réglage(s) ».
+        public static string Pluriel(int n, string un, string plusieurs) { return n + " " + (n > 1 ? plusieurs : un); }
 
         // Icône carrée de couleur (glyphe au centre), comme sur les lignes et les cartes.
         public static Border Icone(string glyphe, string couleur, double taille, double rayon, double tailleGlyphe)

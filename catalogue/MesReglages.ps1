@@ -238,7 +238,7 @@ $Script:Tweaks = @(
     @{
         Id = 'Telemetrie'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
         Nom = 'Couper la télémétrie'
-        Description = "Passe la collecte de données au niveau minimum (« Sécurité », respecté sur les éditions Entreprise et LTSC), coupe l'identifiant publicitaire, la personnalisation par diagnostic, l'envoi des données d'écriture manuscrite et de saisie, les demandes d'avis, et désactive les services DiagTrack et dmwappushservice. Defender n'est pas touché."
+        Description = "Passe la collecte de données au niveau minimum (« Sécurité », respecté sur les éditions Entreprise et LTSC), coupe l'identifiant publicitaire, la personnalisation par diagnostic, l'envoi des données d'écriture manuscrite et de saisie, les demandes d'avis, désactive les services DiagTrack, dmwappushservice et rapports d'erreurs. Defender n'envoie plus d'échantillons de fichiers suspects à Microsoft (sa protection en ligne reste active) et la télémétrie de PowerShell 7 est coupée."
         Risque = 'Aucun pour le jeu.'
         Presets = @('Recommande', 'Agressif')
         Registre = @(
@@ -301,7 +301,7 @@ $Script:Tweaks = @(
     @{
         Id = 'Suggestions'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
         Nom = 'Pas de pubs, astuces ni applis suggérées'
-        Description = "Coupe les « expériences consommateur » : applis promues installées toutes seules, astuces et suggestions dans Windows. Sur LTSC, la plupart sont déjà absentes ; ceci verrouille le tout."
+        Description = "Coupe les « expériences consommateur » : applis promues installées toutes seules, astuces et suggestions dans Windows et dans l'appli Paramètres. Sur LTSC, la plupart sont déjà absentes ; ceci verrouille le tout."
         Risque = 'Aucun.'
         Presets = @('Recommande', 'Agressif')
         Registre = @(

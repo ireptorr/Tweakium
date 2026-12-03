@@ -60,10 +60,11 @@ builtbybel/ThisIsWin11  -  https://github.com/builtbybel/ThisIsWin11
 crazy-max/WindowsSpyBlocker  -  https://github.com/crazy-max/WindowsSpyBlocker
 ------------------------------------------------------------------------
 Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
-Copyright (c) Belim / builtbybel et Copyright (c) CrazyMax). Tweakium
-reprend les réglages des plugins ThisIsWin11 et la liste d'adresses IP de
-télémétrie (spy.txt) de WindowsSpyBlocker, telles que fournies dans le pack
-« OPTI W11 CAPET ». Aucun exécutable de ces projets n'est inclus.
+Copyright (c) 2021 Builtbybel et Copyright (c) 2016-2022 CrazyMax).
+Tweakium réécrit tous les réglages de ThisIsWin11 (OpenTweaks, plugins et
+scripts) et reprend les listes de blocage de WindowsSpyBlocker (« spy »,
+« extra » et « update », pare-feu et fichier hosts, version du 16/05/2022).
+Aucun exécutable de ces projets n'est inclus.
 
 ------------------------------------------------------------------------
 Pack « OPTI W11 CAPET »  -  chaîne YouTube CAPET

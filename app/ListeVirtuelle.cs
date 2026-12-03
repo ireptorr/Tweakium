@@ -142,7 +142,7 @@ namespace Tweakium
             var sp = U.Pile(Orientation.Horizontal);
             sp.Margin = new Thickness(2, 24, 0, 10);
             if (!string.IsNullOrEmpty(Glyphe)) { var g = U.Glyphe(Glyphe, 14, Coul.Discret); g.Margin = new Thickness(0, 0, 10, 0); sp.Children.Add(g); }
-            var t = U.Titre(Texte, 16);
+            var t = U.Titre(Texte, 18);   // échelle : page 30, section 18, corps 13,5-15
             t.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(t);
             return sp;

@@ -284,8 +284,8 @@ namespace Tweakium
         public PageLogiciels()
         {
             Cle = "Logiciels"; Titre = "Installer des logiciels"; TitreNav = "Installer"; Glyphe = "E896";
-            SousTitre = "Coche les applis puis « Installer ». Tout vient du site officiel de l'éditeur.";
-            Nombre = Cat.Logiciels.Count.ToString();
+            SousTitre = "Coche les applis puis « Installer ». Tout vient du site officiel de l'éditeur, sans fenêtre ni question.";
+            Nombre = null;   // le menu ne montre un chiffre que pour ce que Tweakium a fait
             AvecRecherche = true;
         }
 
@@ -331,22 +331,17 @@ namespace Tweakium
                     if (i < c.Lignes.Count) ordre.Add(new KeyValuePair<Ligne, CarteCat>(c.Lignes[i], c));
             FabriquerPaquet();
 
-            AjouterBouton(U.Bouton("Recharger les icônes", IconesSites.Retenter, null, "E8B9"));
-            AjouterBouton(U.Bouton("winget est-il là ?", delegate
-            {
-                string w = TrouverWinget();
-                if (w != null) Journal.Ecrire("winget trouvé : " + w, "OK");
-                else Journal.Ecrire("winget introuvable. Outils : « Installer ou réparer winget ».", "Attention");
-            }, null, "E9CE"));
             AjouterBouton(U.Bouton("Tout mettre à jour", delegate
             {
                 if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
                 U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
             }, null, "E895"));
             AjouterBouton(U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D"));
-            AjouterBouton(U.Bouton("Installer", delegate { Lancer("install"); }, "BoutonAccent", "E896"));
+            boutonInstaller = U.Bouton("Installer", delegate { Lancer("install"); }, "BoutonAccent", "E896");
+            AjouterBouton(boutonInstaller);
         }
 
+        Button boutonInstaller;
         readonly List<KeyValuePair<Ligne, CarteCat>> ordre = new List<KeyValuePair<Ligne, CarteCat>>();
         int prochaine;   // prochaine ligne à fabriquer dans « ordre »
         void FabriquerPaquet()
@@ -382,10 +377,13 @@ namespace Tweakium
             g.Margin = new Thickness(0, 1, 0, 1);
             g.MinHeight = 32;
             g.Cursor = Cursors.Hand;
+            // Case carrée (pas un interrupteur) : on coche, puis on installe d'un coup.
             var cb = new CheckBox();
+            var stc = U.Style("Case");
+            if (stc != null) cb.Style = stc;
             cb.Margin = new Thickness(0, 0, 10, 0);
             cb.VerticalAlignment = VerticalAlignment.Center;
-            cb.LayoutTransform = new ScaleTransform(0.8, 0.8);
+            System.Windows.Automation.AutomationProperties.SetName(cb, a.Nom);
             cb.IsChecked = Selection.Logiciels.Contains(a.Winget);
             cb.Checked += delegate { if (maj) return; Selection.Logiciels.Add(a.Winget); Selection.Signaler(); };
             cb.Unchecked += delegate { if (maj) return; Selection.Logiciels.Remove(a.Winget); Selection.Signaler(); };
@@ -402,24 +400,21 @@ namespace Tweakium
             badge.Padding = new Thickness(6, 1, 6, 1);
             badge.Margin = new Thickness(6, 0, 4, 0);
             badge.VerticalAlignment = VerticalAlignment.Center;
-            badge.Background = Coul.PA(Coul.Vert, 0x22);
-            badge.BorderBrush = Coul.PA(Coul.Vert, 0x66);
+            badge.Background = Coul.P(Coul.Survol);
+            badge.BorderBrush = Coul.P(Coul.Bord);
             badge.BorderThickness = new Thickness(1);
-            badge.Child = U.Texte("Installé", Coul.Vert, 10.5);
+            badge.Child = U.Texte("Installé", Coul.Sous, 11);
             badge.ToolTip = "Déjà installé sur ce PC (d'après winget).";
             badge.Visibility = l.Installe ? Visibility.Visible : Visibility.Collapsed;
             l.Badge = badge;
             U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, nom, 2); U.Cellule(g, badge, 3); U.Cellule(g, lien, 4);
-            g.MouseEnter += delegate
+            g.MouseEnter += delegate { g.Background = Coul.P(Coul.Survol); };
+            // Ce que fait le logiciel : dans une infobulle sur la ligne (plus de panneau à droite).
+            Detail.InfoBulle(g, a.Nom, delegate
             {
-                g.Background = Coul.P(Coul.Survol);
-                Detail.Demander(delegate
-                {
-                    var pastilles = l.Installe ? new[] { Detail.P(a.Categorie, Coul.Bleu), Detail.P("Déjà installé", Coul.Vert) } : new[] { Detail.P(a.Categorie, Coul.Bleu) };
-                    Detail.Afficher(a.Nom, "E896", pastilles, a.Description, "",
-                                    "Identifiant winget : " + a.Winget + "\nSite officiel : " + a.Lien);
-                });
-            };
+                var pastilles = l.Installe ? new[] { Detail.P(a.Categorie, Coul.Neutre), Detail.P("Déjà installé", Coul.Neutre) } : new[] { Detail.P(a.Categorie, Coul.Neutre) };
+                return Detail.Carte(a.Nom, pastilles, a.Description, "", "Identifiant winget : " + a.Winget + "\nSite officiel : " + a.Lien);
+            });
             g.MouseLeave += delegate { g.Background = Brushes.Transparent; };
             g.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
             {
@@ -503,7 +498,15 @@ namespace Tweakium
         public override void MajCompteur()
         {
             int n = lignes.Count(l => Selection.Logiciels.Contains(l.A.Winget));
-            Compteur.Text = n == 0 ? "Rien de sélectionné" : n + " logiciel(s) coché(s)";
+            Compteur.Text = n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés");
+            if (boutonInstaller != null) MajLibelle(boutonInstaller, n == 0 ? "Installer" : "Installer (" + n + ")");
+        }
+
+        static void MajLibelle(Button b, string texte)
+        {
+            var sp = b.Content as StackPanel;
+            if (sp != null && sp.Children.Count > 1 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = texte;
+            else b.Content = texte;
         }
 
         List<string> Coches() { return lignes.Where(l => Selection.Logiciels.Contains(l.A.Winget)).Select(l => l.A.Winget).ToList(); }
@@ -513,7 +516,7 @@ namespace Tweakium
             var ids = Coches();
             if (ids.Count == 0) { Journal.Ecrire("Coche au moins un logiciel.", "Attention"); return; }
             bool installer = verbe == "install";
-            string msg = (installer ? "Installer " : "Désinstaller ") + ids.Count + " logiciel(s)" + (installer ? " avec winget" : "") + " ?\n\n" + string.Join("\n", ids.ToArray());
+            string msg = (installer ? "Installer " : "Désinstaller ") + U.Pluriel(ids.Count, "logiciel", "logiciels") + (installer ? " avec winget" : "") + " ?\n\n" + string.Join("\n", ids.ToArray());
             if (!U.Oui(msg, installer ? MessageBoxImage.Question : MessageBoxImage.Warning)) return;
             Moteur.Appeler("Start-MoteurWinget", Moteur.P("Ids", ids.ToArray(), "Verbe", verbe));
         }
