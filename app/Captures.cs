@@ -79,6 +79,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-noir", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-bios-noir", Recherche = "BIOS", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-jeu-noir", Recherche = "programme", Attente = 1600 });
+            // Réglages repris de Win11Debloat : IA et confidentialité, interface, lots d'applis et fenêtre de confirmation au pluriel.
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "w11d-confidentialite-noir", Recherche = "W11D_", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "w11d-details-noir", Recherche = "W11D_TachesTelemetrie", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "w11d-interface-noir", Recherche = "W11D_", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-boite-lot-noir", Boite = "reglage:W11D_AppxSponsorisees", Attente = 1600 });
             // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
             foreach (var ex in new[] { new[] { "WU_WPFFeaturenfs", "Confidentialité et réseau", "nfs" }, new[] { "MPO", "Graphismes", "mpo" },
                                        new[] { "WU_WPFAppxMicrosoft_XboxIdentityProvider", "Applis Windows", "xbox" }, new[] { "SVC_Spooler", "Services", "service" },
