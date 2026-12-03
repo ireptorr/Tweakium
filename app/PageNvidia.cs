@@ -248,8 +248,7 @@ namespace Tweakium
             l.Add(new NvLigne(AA, "Anticrénelage multi-image (MFAA)", "Rend l'anticrénelage du jeu moins coûteux en alternant les points d'une image à l'autre.", 0x0098C1AC).O("Désactivé", 0).O("Activé", 1));
 
             l.Add(new NvLigne(SYS, "Taille du cache des shaders", "Place sur le disque pour garder les effets déjà préparés : moins de saccades au lancement des jeux.", 0x00AC8497)
-                .O("Désactivé", 0).O("Valeur par défaut du pilote", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF));
-            l[l.Count - 1].Conseil = "10 Go";
+                .O("Désactivé", 0).O("4 Go", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("16 Go", 0x4000).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF));
             l.Add(new NvLigne(SYS, "Optimisation de threads", "Laisse le pilote répartir le travail sur plusieurs cœurs (jeux OpenGL surtout).", 0x20C1221E).O("Auto", 0).O("Activée", 1).O("Désactivée", 2));
             l.Add(new NvLigne(SYS, "Triple mise en mémoire tampon", "Pour les jeux OpenGL avec synchronisation verticale : moins de baisses à 30 i/s.", 0x20FDD1F9).O("Désactivée", 0).O("Activée", 1));
             l.Add(new NvLigne(SYS, "Méthode de présentation Vulkan/OpenGL", "« Préférer la couche DXGI » permet G-SYNC, la capture et les fenêtres sans bordure dans ces jeux.", 0x20D690F8)

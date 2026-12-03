@@ -204,7 +204,11 @@ namespace Tweakium
                 m.Nom = fr[0];
                 if (fr.Length > 1 && !string.IsNullOrEmpty(fr[1])) m.Description = fr[1];
             }
-            else m.Nom = m.Anglais;
+            else
+            {
+                string sdk;
+                m.Nom = NvNoms.Sdk.TryGetValue(m.Id, out sdk) ? sdk : m.Anglais;
+            }
             if (string.IsNullOrEmpty(m.NumGroupe)) m.NumGroupe = m.Sdk ? "06" : "11";
             m.Groupe = NvNoms.Groupe(m.NumGroupe);
             m.Recherche = (m.Nom + " " + m.Anglais + " " + m.IdHex + " " + m.Id.ToString("X") + " " + (m.NomPilote ?? "") + " " + m.Groupe).ToLowerInvariant();
@@ -324,7 +328,9 @@ namespace Tweakium
             nom.Foreground = Coul.P(toi ? page.Couleur : Coul.Texte);
             string ou;
             if (V == null || V.Lieu == 3) ou = "Par défaut";
-            else if (V.Lieu == 0) ou = toi ? "Changé par toi" : (page.EstGlobal ? "Prévu par Nvidia pour tous les jeux" : "Prévu par Nvidia pour ce jeu");
+            else if (V.Lieu == 0)
+                ou = toi ? (M.Defaut != null && Pareil(V.Valeur, M.Defaut) ? "Posé par toi ou par un autre outil, même valeur que Nvidia" : "Changé par toi")
+                         : (page.EstGlobal ? "Prévu par Nvidia pour tous les jeux" : "Prévu par Nvidia pour ce jeu");
             else if (V.Lieu == 1) ou = page.EstGlobal ? "Tous les jeux" : "Comme pour tous les jeux";
             else ou = "Profil de base";
             etat.Text = M.IdHex + "  ·  " + ou;
@@ -567,7 +573,7 @@ namespace Tweakium
         {
             if (!pret || Compteur == null) return;
             int toi = dansProfil.Values.Count(v => v.ModifieParToi);
-            Compteur.Text = U.Pluriel(dansProfil.Count, "réglage posé", "réglages posés") + " dans ce profil, dont " + toi + " par toi" + (Programme.Simulation ? "  ·  simulation : rien n'est enregistré" : "");
+            Compteur.Text = U.Pluriel(dansProfil.Count, "réglage posé", "réglages posés") + " ici, " + toi + " par toi";
         }
 
         public override void Affichee()
