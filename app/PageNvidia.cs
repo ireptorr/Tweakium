@@ -1626,7 +1626,7 @@ namespace Tweakium
             dPar.Choisi = delegate (int k) { var dp = decoder(echelle); int m = Math.Max(0, dp[0]); if (k == 0 && m == 3) m = 1; changerEchelle(coder(m, k)); };
             dMode.Bouton.Margin = new Thickness(0, 0, 6, 0);
             var rEchelle = AvecConseil(Rang("Mise à l'échelle", "Pour un jeu dans une définition plus petite que l'écran.", dMode.Bouton, dPar.Bouton),
-                "« Format » par « Processeur graphique »", "Le jeu garde ses proportions au lieu d'être déformé (« Plein écran » pour étirer le 4:3 exprès).");
+                "« Format » par « Processeur graphique »", "Le jeu garde ses proportions au lieu d'être déformé.");
             lireEchelle();
 
             // Couleurs : les mêmes curseurs que la page « Régler les paramètres de couleur du bureau » du panneau Nvidia.
