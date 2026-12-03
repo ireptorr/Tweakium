@@ -172,7 +172,7 @@ try {
     $fsi.Root.AddTree($src, $false)
     # ISO déjà refait par Tweakium : l'ancien profil est remplacé.
     foreach ($n in 'autounattend.xml', 'Tweakium', '$WinPEDriver$') {
-        $t = $fsi.Root.Exists($n)
+        $t = $fsi.Exists('\' + $n)
         if ($t -eq 1) { $fsi.Root.RemoveTree($n) } elseif ($t -eq 2) { $fsi.Root.Remove($n) }
     }
     $fsi.Root.AddTree($ajouts, $false)
@@ -227,6 +227,10 @@ public static class TweakiumFluxIso
     exit 1
 } finally {
     if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
+    # IMAPI garde les fichiers ajoutés ouverts tant que ses objets vivent : libérés avant d'effacer le dossier.
+    foreach ($x in @($flux, $res, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
+    $flux = $null; $res = $null; $fsi = $null; $demarrage = $null; $o = $null; $s = $null
+    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
     if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force -ErrorAction SilentlyContinue }
 }
 ";
