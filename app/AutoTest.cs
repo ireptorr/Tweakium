@@ -107,6 +107,8 @@ exit 3
                 var simples = visibles.Count(t => !string.IsNullOrEmpty(t.Ligne));
                 L("Textes simples : " + simples + " réglage(s) sur " + visibles.Count + " ; sans : " + string.Join(", ", visibles.Where(t => string.IsNullOrEmpty(t.Ligne)).Select(t => t.Id).Take(40).ToArray()));
             }
+            // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
+            foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)

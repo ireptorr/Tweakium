@@ -62,6 +62,10 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Réinstallation : « Ton ISO est prêt. Y mettre ton profil et Tweakium ? », et l'étape 3 avec le profil emporté.
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-iso-profil-noir", Boite = "iso-profil", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-iso-profil-blanc", Boite = "iso-profil", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
             // Détails avec dessin : « Sans ce réglage » à gauche, « Avec ce réglage » à droite.
             plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "apercu-cote-noir", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
@@ -226,6 +230,10 @@ namespace Tweakium
             {
                 var u = PageAccueil.FenetreUsage(null);
                 if (u != null) u.Show();
+            }
+            else if (e.Boite == "iso-profil")
+            {
+                Boite.Construire(CleProfil.Contenu(Path.Combine(Telechargements.DossierTelechargements, "Win11_25H2_French_x64.iso"), true), null).Show();
             }
             else if (e.Boite == "question")
             {

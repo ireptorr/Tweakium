@@ -1,0 +1,234 @@
+﻿// Tweakium : met ton profil, tes réglages d'installation et Tweakium lui-même DANS l'ISO de Windows.
+// Le nouvel ISO (« …-Tweakium.iso », à côté de l'original, qui est gardé) contient en plus, à sa racine :
+//   autounattend.xml : les réponses de l'étape 3 (compte local, sans TPM…) et les commandes qui recopient Tweakium ;
+//   \Tweakium : Tweakium.exe, ton profil et le petit script des applis retirées (préparés par CleReglee.cs) ;
+//   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation).
+// L'image de Windows (install.wim / install.esd) n'est pas modifiée. L'ISO est refait avec IMAPI2, fourni avec Windows :
+// UDF comme les ISO de Microsoft, démarrage BIOS (etfsboot.com) et UEFI (efisys.bin) repris de l'ISO d'origine.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Tweakium
+{
+    public static class IsoTweakium
+    {
+        static Func<Hashtable> optionsXml;
+        static Func<string> compte;
+        static Action<string> isoFait;
+        public static bool EnCours;
+        public const string Titre = "ISO avec ton profil";
+
+        // Appelé une fois par la page Réinstallation : options de l'étape 3, nom du compte, ISO prêt pour la clé.
+        public static void Brancher(FrameworkElement etape3, Func<Hashtable> options, Func<string> nomCompte, Action<string> fait)
+        {
+            optionsXml = options; compte = nomCompte; isoFait = fait;
+            CleProfil.Etape3 = etape3;
+            CleProfil.Appliquer();
+        }
+
+        // « Windows-11.iso » -> « Windows-11-Tweakium.iso » (un ISO déjà fait est refait sous le même nom).
+        public static string Sortie(string iso)
+        {
+            string nom = Path.GetFileNameWithoutExtension(iso);
+            if (nom.EndsWith("-Tweakium", StringComparison.OrdinalIgnoreCase)) nom = nom.Substring(0, nom.Length - 9);
+            return Path.Combine(Path.GetDirectoryName(iso), nom + "-Tweakium.iso");
+        }
+
+        // Bouton « Mettre mon profil dans l'ISO » et proposition après le téléchargement.
+        public static void Proposer(string iso, bool apresTelechargement)
+        {
+            if (string.IsNullOrEmpty(iso) || !File.Exists(iso))
+            {
+                U.Question("Aucun ISO : télécharge-le à l'étape 2, ou clique « Choisir un autre ISO ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (EnCours) { Journal.Ecrire("Un ISO est déjà en préparation : suis-le dans le journal en bas.", "Attention"); return; }
+            if (!CleProfil.Choisir(iso, apresTelechargement))
+            {
+                if (apresTelechargement) Journal.Ecrire("ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).", "OK");
+                return;
+            }
+            Lancer(iso);
+        }
+
+        public static void Lancer(string iso)
+        {
+            string sortie = Sortie(iso);
+            var h = optionsXml != null ? optionsXml() : new Hashtable();
+            h["TweakiumSurCle"] = true;     // autounattend.xml recopie Tweakium et ouvre ton profil à la première session
+            CheckBox cb;
+            if (Etapes.Options.TryGetValue("TweakiumSurCle", out cb)) cb.IsChecked = true;
+            bool pilotes = Etapes.O("PiloteReseau");
+            if (Programme.Simulation)
+            {
+                U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + "\n" + CleProfil.Resume() + (pilotes ? "\nAvec les pilotes réseau de ce PC." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            string dossier = CleReglee.Preparer(false);
+            if (string.IsNullOrEmpty(dossier)) { Journal.Ecrire("Tweakium n'a pas pu être préparé : l'ISO n'est pas modifié.", "Erreur"); return; }
+            EnCours = true;
+            Moteur.Appeler("Save-XmlInstallation", Moteur.P("OptionsXml", h, "CompteSaisi", compte != null ? compte() : ""), delegate (List<object> r)
+            {
+                string xml = r.Count > 0 && r[r.Count - 1] != null ? r[r.Count - 1].ToString() : null;
+                if (xml == null || !File.Exists(xml)) { EnCours = false; Journal.Ecrire("autounattend.xml n'a pas pu être écrit : l'ISO n'est pas modifié.", "Erreur"); return; }
+                // Copie à part : créer une clé entre-temps réécrit autounattend.xml.
+                string xmlIso = Path.Combine(Programme.Dossier, "autounattend-iso.xml");
+                try { File.Copy(xml, xmlIso, true); }
+                catch (Exception e) { EnCours = false; Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
+                string entete = "$iso = " + U.PSChaine(iso) + "\r\n$sortie = " + U.PSChaine(sortie) + "\r\n$xml = " + U.PSChaine(xmlIso) +
+                                "\r\n$tweakium = " + U.PSChaine(dossier) + "\r\n$pilotes = $" + pilotes + "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
+                Silencieux.Lancer(Titre, entete + Code, null, null, delegate (int code)
+                {
+                    EnCours = false;
+                    if (code == 0 && File.Exists(sortie))
+                    {
+                        Journal.Ecrire("ISO prêt avec ton profil et Tweakium : " + sortie + ". L'étape 3 le reprend pour la clé.", "OK");
+                        if (isoFait != null) isoFait(sortie);
+                    }
+                    else if (code != -2) Journal.Ecrire("L'ISO n'a pas pu être refait (voir les lignes au-dessus). L'ISO d'origine n'a pas bougé.", "Erreur");
+                });
+            }, false);
+        }
+
+        // Vérifications de l'auto-test : le script se lit sans erreur (rien n'est lancé).
+        public static IEnumerable<KeyValuePair<bool, string>> Verifications()
+        {
+            System.Management.Automation.Language.Token[] jetons;
+            System.Management.Automation.Language.ParseError[] erreurs;
+            System.Management.Automation.Language.Parser.ParseInput("$iso = 'a'\r\n" + Code, out jetons, out erreurs);
+            yield return new KeyValuePair<bool, string>(erreurs.Length == 0, "ISO avec ton profil : script lisible" + (erreurs.Length > 0 ? " (" + erreurs[0].Message + ", ligne " + erreurs[0].Extent.StartLineNumber + ")" : ""));
+            yield return new KeyValuePair<bool, string>(Sortie(@"C:\x\Win11_24H2.iso") == @"C:\x\Win11_24H2-Tweakium.iso" && Sortie(@"C:\x\Win11_24H2-Tweakium.iso") == @"C:\x\Win11_24H2-Tweakium.iso", "ISO avec ton profil : nom du nouvel ISO");
+        }
+
+        // Lancé sans fenêtre (Silencieux) ; chaque Write-Host va dans le journal du bas.
+        const string Code = @"
+$ErrorActionPreference = 'Stop'
+$monte = $false
+$part = $sortie + '.part'
+$ajouts = Join-Path $env:TEMP 'Tweakium\iso-ajouts'
+try {
+    if (-not (Test-Path -LiteralPath $iso)) { throw ""ISO introuvable : $iso"" }
+    $taille = (Get-Item -LiteralPath $iso).Length
+    $racine = [IO.Path]::GetPathRoot($sortie)
+    $libre = (New-Object IO.DriveInfo($racine)).AvailableFreeSpace
+    $besoin = $taille + 300MB
+    if (Test-Path -LiteralPath $sortie) { $besoin -= (Get-Item -LiteralPath $sortie).Length }
+    if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
+
+    Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
+    $img = Get-DiskImage -ImagePath $iso
+    if (-not $img.Attached) { $img = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; $monte = $true; Start-Sleep -Seconds 2 }
+    $vol = $img | Get-Volume
+    $lettre = [string]$vol.DriveLetter
+    if (-not $lettre -or $lettre -eq [string][char]0) { throw ""L'ISO n'a pas reçu de lettre de lecteur."" }
+    $src = $lettre + ':\'
+    if (-not (Test-Path -LiteralPath ($src + 'sources\boot.wim'))) { throw ""Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)."" }
+    if (-not (Test-Path -LiteralPath ($src + 'efi\microsoft\boot\efisys.bin'))) { throw ""Fichier de démarrage UEFI absent de l'ISO (efi\microsoft\boot\efisys.bin)."" }
+
+    # Ce qui est ajouté à la racine de l'ISO.
+    if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force }
+    New-Item -ItemType Directory -Path $ajouts -Force | Out-Null
+    Copy-Item -LiteralPath $xml -Destination (Join-Path $ajouts 'autounattend.xml')
+    Copy-Item -LiteralPath $tweakium -Destination (Join-Path $ajouts 'Tweakium') -Recurse
+    Write-Host 'Tweakium, ton profil et autounattend.xml : prêts.'
+    if ($pilotes) {
+        try {
+            $infs = @(Get-CimInstance Win32_PnPSignedDriver -Filter ""DeviceClass='NET'"" | Where-Object { $_.InfName -like 'oem*.inf' } | ForEach-Object { $_.InfName } | Sort-Object -Unique)
+            foreach ($inf in $infs) {
+                $d = Join-Path (Join-Path $ajouts '$WinPEDriver$') ([IO.Path]::GetFileNameWithoutExtension($inf))
+                New-Item -ItemType Directory -Path $d -Force | Out-Null
+                pnputil.exe /export-driver $inf $d | Out-Null
+            }
+            if ($infs.Count) { Write-Host ""$($infs.Count) pilote(s) réseau de ce PC ajouté(s)."" } else { Write-Host 'Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
+        } catch { Write-Host ('Pilotes réseau non ajoutés : ' + $_.Exception.Message) -ForegroundColor Yellow }
+    }
+
+    # Nouvel ISO : UDF seul (comme ceux de Microsoft, sans limite de 4 Go par fichier), démarrage BIOS puis UEFI.
+    Write-Host ""Préparation du nouvel ISO..."" -ForegroundColor Cyan
+    $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+    $fsi.FileSystemsToCreate = 4
+    $fsi.FreeMediaBlocks = 0
+    $nomVol = [string]$vol.FileSystemLabel
+    if (-not $nomVol) { $nomVol = 'WINSTALL' }
+    try { $fsi.VolumeName = $nomVol } catch { $fsi.VolumeName = $nomVol.Substring(0, [Math]::Min(15, $nomVol.Length)) }
+    $demarrage = @()
+    foreach ($b in @(@{ F = 'boot\etfsboot.com'; P = 0 }, @{ F = 'efi\microsoft\boot\efisys.bin'; P = 0xEF })) {
+        $f = $src + $b.F
+        if (-not (Test-Path -LiteralPath $f)) { Write-Host ""$($b.F) absent : l'ISO ne démarrera pas en mode BIOS (ancien PC)."" -ForegroundColor Yellow; continue }
+        $s = New-Object -ComObject ADODB.Stream
+        $s.Open(); $s.Type = 1; $s.LoadFromFile($f)
+        $o = New-Object -ComObject IMAPI2FS.BootOptions
+        $o.AssignBootImage($s.psobject.BaseObject)
+        $o.PlatformId = $b.P
+        $o.Emulation = 0
+        $o.Manufacturer = 'Microsoft'
+        $demarrage += $o.psobject.BaseObject
+    }
+    $fsi.BootImageOptionsArray = $demarrage
+    $fsi.Root.AddTree($src, $false)
+    # ISO déjà refait par Tweakium : l'ancien profil est remplacé.
+    foreach ($n in 'autounattend.xml', 'Tweakium', '$WinPEDriver$') {
+        $t = $fsi.Root.Exists($n)
+        if ($t -eq 1) { $fsi.Root.RemoveTree($n) } elseif ($t -eq 2) { $fsi.Root.Remove($n) }
+    }
+    $fsi.Root.AddTree($ajouts, $false)
+    $res = $fsi.CreateResultImage()
+    $flux = $res.ImageStream
+    $total = [long]$res.BlockSize * [long]$res.TotalBlocks
+
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+public static class TweakiumFluxIso
+{
+    [DllImport(""shlwapi.dll"", CharSet = CharSet.Unicode)]
+    static extern int SHCreateStreamOnFileEx(string fichier, uint mode, uint attributs, bool creer, IStream modele, out IStream flux);
+    // Fichier ouvert en écriture (STGM_CREATE | STGM_WRITE), vu comme un flux COM.
+    public static object Creer(string fichier)
+    {
+        IStream f;
+        int hr = SHCreateStreamOnFileEx(fichier, 0x1001, 0x80, true, null, out f);
+        if (hr != 0) Marshal.ThrowExceptionForHR(hr);
+        return f;
+    }
+    public static void Copier(object source, object dest, long octets) { ((IStream)source).CopyTo((IStream)dest, octets, IntPtr.Zero, IntPtr.Zero); }
+    public static void Fermer(object dest) { var d = (IStream)dest; d.Commit(0); Marshal.ReleaseComObject(d); }
+}
+'@
+    Write-Host ('Écriture de {0} ({1} Go)...' -f (Split-Path $sortie -Leaf), [Math]::Round($total / 1GB, 1)) -ForegroundColor Cyan
+    if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
+    $dest = [TweakiumFluxIso]::Creer($part)
+    $fait = 0L; $palier = 0
+    try {
+        while ($fait -lt $total) {
+            $n = [Math]::Min([long]64MB, $total - $fait)
+            [TweakiumFluxIso]::Copier($flux, $dest, $n)
+            $fait += $n
+            $p = [int][Math]::Floor(100 * $fait / $total)
+            if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host ""  $palier %"" }
+        }
+    } finally { [TweakiumFluxIso]::Fermer($dest) }
+    if ((Get-Item -LiteralPath $part).Length -ne $total) { throw ""Le nouvel ISO n'a pas la bonne taille."" }
+    if ($monte) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
+    if (Test-Path -LiteralPath $sortie) { Remove-Item -LiteralPath $sortie -Force }
+    Move-Item -LiteralPath $part -Destination $sortie
+    Set-Content -LiteralPath $dernier -Value $sortie -Encoding UTF8
+    Write-Host ""ISO prêt : $sortie"" -ForegroundColor Green
+    if ($sortie -ne $iso) { Write-Host ""L'ISO d'origine est gardé à côté : tu peux le supprimer si tu n'en as plus besoin."" }
+} catch {
+    Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red
+    if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
+    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null; $monte = $false }
+    exit 1
+} finally {
+    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
+    if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force -ErrorAction SilentlyContinue }
+}
+";
+    }
+}
