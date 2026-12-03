@@ -1527,6 +1527,7 @@ Créer un point de restauration maintenant	Create a restore point now
 Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Create a Windows drive on:\n\n    {0}\n\nwith:\n    {1}\n\n{2}\n\nALL THE CONTENT OF THIS DRIVE WILL BE ERASED. Unplug your other sticks and external drives to avoid any mistake.
 Créé à {*}.	Created at {0}.
 Câble Ethernet	Ethernet cable
+Câble Ethernet « {*} »	Ethernet cable “{0}”
 D'où viennent les réglages, et sous quelle licence.	Where the settings come from, and under which license.
 DDU : désinstalle complètement les pilotes graphiques Nvidia, AMD et Intel, pour repartir de zéro.	DDU: completely uninstalls Nvidia, AMD and Intel graphics drivers, to start from scratch.
 DLSS : Performance devient Ultra performance	DLSS: Performance becomes Ultra Performance
@@ -1934,6 +1935,7 @@ Exporter les compteurs de performance (DirectX 9 seulement)	Export performance c
 Exporter…	Export…
 Expérience shell (UDK)	Shell experience (UDK)
 Expérimental. DirectStorage ne marche plus, et certains logiciels de SSD (Samsung Magician…) ou de sauvegarde ne voient plus le disque.	Experimental. DirectStorage no longer works, and some SSD software (Samsung Magician…) or backup software no longer sees the disk.
+Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.	Extension by TheConfax. Not included: installed from the official Chrome, Edge and Firefox stores, only if you turn on the setting that blocks passkeys.
 Extraire ici	Extract here
 Extraire les fichiers…	Extract files…
 Exécuter en tant qu'administrateur	Run as administrator
@@ -2091,6 +2093,7 @@ G-SYNC sur cet écran	G-SYNC on this screen
 GIMP (Image Editor)	GIMP (image editor)
 Gain réel	Real gain
 GameInput est la façon récente dont Microsoft transmet aux jeux les manettes, volants et autres périphériques de jeu. Certains jeux récents l'utilisent.	GameInput is Microsoft's recent way of passing controllers, wheels and other gaming devices to games. Some recent games use it.
+GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mesure des images par seconde (page Mesures). Pas inclus : téléchargé sur le GitHub officiel la première fois, signature d'Intel vérifiée.	GameTechDev/PresentMon, Copyright (c) Intel Corporation. Measures frames per second (Measurements page). Not included: downloaded from the official GitHub the first time, Intel signature checked.
 Garde Mobile connecté et les appareils connectés.	Keeps Phone Link and connected devices.
 Garde Windows Hello.	Keeps Windows Hello.
 Garde ce qui sert aux manettes.	Keeps what controllers need.
@@ -5471,6 +5474,7 @@ Wi-Fi : chercher moins souvent une autre borne	Wi-Fi: look for another access po
 Wi-Fi : livrer les paquets sans les regrouper	Wi-Fi: deliver packets without batching them
 Wi-Fi Direct relie deux appareils en Wi-Fi sans passer par la box : écran sans fil (Miracast), imprimante, partage de proximité.	Wi-Fi Direct links two devices over Wi-Fi without going through the router: wireless display (Miracast), printer, nearby sharing.
 Wi-Fi et Bluetooth : bloquer les applis du Store	Wi-Fi and Bluetooth: block Store apps
+Wi-Fi « {*} »	Wi-Fi “{0}”
 Wide Context Menus, Personalization Menu, Pin To Start : déjà présents dans le menu de Windows 11.	Wide Context Menus, Personalization Menu, Pin To Start: already in the Windows 11 menu.
 Win+E ou l'icône de l'Explorateur ouvre la liste de tes disques au lieu des fichiers récents.	Win+E or the File Explorer icon opens the list of your drives instead of recent files.
 Win+E ouvre « Ce PC » (tes disques) au lieu de « Accueil ».	Win+E opens “This PC” (your drives) instead of “Home”.
@@ -5571,6 +5575,8 @@ Windows peut afficher « Pas d'Internet » à tort, et les Wi-Fi publics n'ouvre
 Windows peut chiffrer le disque tout seul avec BitLocker (« chiffrement de l'appareil »), surtout avec un compte Microsoft. Un disque chiffré est illisible sans sa clé de récupération. Ce réglage empêche Windows de le lancer de lui-même ; un disque déjà chiffré le reste.	Windows can encrypt the drive on its own with BitLocker (“device encryption”), especially with a Microsoft account. An encrypted drive is unreadable without its recovery key. This setting stops Windows from starting it on its own; a drive already encrypted stays so.
 Windows peut renvoyer les mises à jour qu'il a téléchargées à d'autres PC, en utilisant ton envoi Internet. Ce réglage l'en empêche. Tu reçois toujours tes mises à jour depuis Microsoft.	Windows can send the updates it downloaded on to other PCs, using your internet upload. This setting stops that. You still get your updates from Microsoft.
 Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 1).	Windows can reinstall itself, without a USB stick. Back up first (step 1).
+Windows peut éteindre la carte : non	Windows can turn off the card: no
+Windows peut éteindre la carte : oui	Windows can turn off the card: yes
 Windows peut éteindre la carte : {*}	Windows can turn off the card: {0}
 Windows ralentit les programmes qui ne sont pas au premier plan pour économiser de l'énergie (« Power Throttling »). Ce réglage l'en empêche.	Windows slows down programs that aren't in the foreground to save energy (“Power Throttling”). This setting stops that.
 Windows range ses services dans moins de processus « svchost.exe » pour utiliser un peu moins de mémoire vive.	Windows groups its services into fewer “svchost.exe” processes to use a bit less memory.
@@ -5780,6 +5786,7 @@ passages	passes
 pilote	driver
 pilote ou mémoire vive	driver or RAM
 pilote réseau de ce PC ajouté.	network driver from this PC added.
+pilote {*}	driver {0}
 pilotes	drivers
 pilotes réseau de ce PC ajoutés.	network drivers from this PC added.
 powercfg -h off, comme le script optionnel du pack. Annuler la réactive.	powercfg -h off, like the pack's optional script. Undo turns it back on.

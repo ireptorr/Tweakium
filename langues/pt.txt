@@ -1366,6 +1366,7 @@ Créer un point de restauration maintenant	Criar um ponto de restauração agora
 Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Criar um pendrive do Windows em:\n\n    {0}\n\ncom:\n    {1}\n\n{2}\n\nTODO O CONTEÚDO DESTE PENDRIVE SERÁ APAGADO. Desconecte seus outros pendrives e discos externos para evitar erros.
 Créé à {*}.	Criado às {0}.
 Câble Ethernet	Cabo Ethernet
+Câble Ethernet « {*} »	Cabo Ethernet «{0}»
 D'où viennent les réglages, et sous quelle licence.	De onde vêm os ajustes, e sob qual licença.
 DDU : désinstalle complètement les pilotes graphiques Nvidia, AMD et Intel, pour repartir de zéro.	DDU: desinstala completamente os drivers de vídeo Nvidia, AMD e Intel, para começar do zero.
 DLSS : Performance devient Ultra performance	DLSS: Desempenho passa a Ultra desempenho
@@ -1688,6 +1689,7 @@ Exporter les compteurs de performance (DirectX 9 seulement)	Exportar os contador
 Exporter…	Exportar…
 Expérience shell (UDK)	Experiência do shell (UDK)
 Expérimental. DirectStorage ne marche plus, et certains logiciels de SSD (Samsung Magician…) ou de sauvegarde ne voient plus le disque.	Experimental. O DirectStorage para de funcionar, e alguns programas de SSD (Samsung Magician…) ou de backup não veem mais o disco.
+Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.	Extensão de TheConfax. Não incluída: instalada pelas lojas oficiais do Chrome, Edge e Firefox, só se você ligar o ajuste que bloqueia as chaves de acesso.
 Extraire ici	Extrair aqui
 Extraire les fichiers…	Extrair os arquivos…
 Exécuter en tant qu'administrateur	Executar como administrador
@@ -1829,6 +1831,7 @@ G-SYNC coupé	G-SYNC desativado
 G-SYNC sur cet écran	G-SYNC nesta tela
 Gain réel	Ganho real
 GameInput est la façon récente dont Microsoft transmet aux jeux les manettes, volants et autres périphériques de jeu. Certains jeux récents l'utilisent.	O GameInput é a forma recente como a Microsoft passa aos jogos os controles, volantes e outros periféricos de jogo. Alguns jogos recentes usam.
+GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mesure des images par seconde (page Mesures). Pas inclus : téléchargé sur le GitHub officiel la première fois, signature d'Intel vérifiée.	GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mede os quadros por segundo (página Medições). Não incluído: baixado do GitHub oficial na primeira vez, com a assinatura da Intel verificada.
 Garde Mobile connecté et les appareils connectés.	Mantém o Celular conectado e os dispositivos conectados.
 Garde Windows Hello.	Mantém o Windows Hello.
 Garde ce qui sert aux manettes.	Mantém o que serve aos controles.
@@ -4837,6 +4840,7 @@ Wi-Fi : livrer les paquets sans les regrouper	Wi-Fi: entregar os pacotes sem agr
 Wi-Fi Direct	Wi-Fi Direct
 Wi-Fi Direct relie deux appareils en Wi-Fi sans passer par la box : écran sans fil (Miracast), imprimante, partage de proximité.	O Wi-Fi Direct liga dois dispositivos por Wi-Fi sem passar pelo roteador: tela sem fio (Miracast), impressora, compartilhamento por proximidade.
 Wi-Fi et Bluetooth : bloquer les applis du Store	Wi-Fi e Bluetooth: bloquear os aplicativos da Store
+Wi-Fi « {*} »	Wi-Fi «{0}»
 Wide Context Menus, Personalization Menu, Pin To Start : déjà présents dans le menu de Windows 11.	Wide Context Menus, Personalization Menu, Pin To Start: já presentes no menu do Windows 11.
 Win+E ou l'icône de l'Explorateur ouvre la liste de tes disques au lieu des fichiers récents.	Win+E ou o ícone do Explorador abre a lista dos seus discos em vez dos arquivos recentes.
 Win+G ne fait plus rien, et certains jeux Xbox affichent une erreur au lancement.	Win+G não faz mais nada, e alguns jogos Xbox mostram um erro ao abrir.
@@ -4929,6 +4933,8 @@ Windows peut afficher « Pas d'Internet » à tort, et les Wi-Fi publics n'ouvre
 Windows peut chiffrer le disque tout seul avec BitLocker (« chiffrement de l'appareil »), surtout avec un compte Microsoft. Un disque chiffré est illisible sans sa clé de récupération. Ce réglage empêche Windows de le lancer de lui-même ; un disque déjà chiffré le reste.	O Windows pode criptografar o disco sozinho com o BitLocker («criptografia do dispositivo»), principalmente com uma conta Microsoft. Um disco criptografado fica ilegível sem a chave de recuperação. Este ajuste impede o Windows de fazer isso sozinho; um disco já criptografado continua assim.
 Windows peut renvoyer les mises à jour qu'il a téléchargées à d'autres PC, en utilisant ton envoi Internet. Ce réglage l'en empêche. Tu reçois toujours tes mises à jour depuis Microsoft.	O Windows pode repassar as atualizações que baixou para outros PCs, usando seu upload de internet. Este ajuste impede isso. Você continua recebendo suas atualizações da Microsoft.
 Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 1).	O Windows pode se reinstalar sozinho, sem pendrive. Faça backup antes (etapa 1).
+Windows peut éteindre la carte : non	O Windows pode desligar a placa: não
+Windows peut éteindre la carte : oui	O Windows pode desligar a placa: sim
 Windows peut éteindre la carte : {*}	O Windows pode desligar a placa: {0}
 Windows ralentit les programmes qui ne sont pas au premier plan pour économiser de l'énergie (« Power Throttling »). Ce réglage l'en empêche.	O Windows deixa mais lentos os programas que não estão em primeiro plano para economizar energia («Power Throttling»). Este ajuste impede isso.
 Windows range ses services dans moins de processus « svchost.exe » pour utiliser un peu moins de mémoire vive.	O Windows agrupa seus serviços em menos processos «svchost.exe» para usar um pouco menos de memória RAM.
@@ -5153,6 +5159,7 @@ passages	passadas
 pilote	driver
 pilote ou mémoire vive	driver ou memória RAM
 pilote réseau de ce PC ajouté.	driver de rede deste PC adicionado.
+pilote {*}	driver {0}
 pilotes	drivers
 pilotes réseau de ce PC ajoutés.	drivers de rede deste PC adicionados.
 powercfg -h off, comme le script optionnel du pack. Annuler la réactive.	powercfg -h off, como o script opcional do pacote. Desfazer a reativa.

@@ -348,7 +348,7 @@ namespace Tweakium
                     {
                         bool coupee = VeilleCoupee(c);
                         if (!coupee) tous = false;
-                        e.Details.Add("Windows peut éteindre la carte : " + (coupee ? "non" : "oui"));
+                        e.Details.Add(L.T(coupee ? "Windows peut éteindre la carte : non" : "Windows peut éteindre la carte : oui"));
                     }
                     e.Possible = cs.Count > 0 || l.Veille;
                     if (!e.Possible) { e.Raison = "le pilote de ta carte (" + c.Modele + ") ne propose pas ce réglage."; return e; }
@@ -636,7 +636,7 @@ namespace Tweakium
         void MajTexteCarte()
         {
             if (texteCarte == null || carte == null) return;
-            texteCarte.Text = L.T((carte.Wifi ? "Wi-Fi" : "Câble Ethernet") + " « " + carte.Nom + " »  ·  " + carte.TexteVitesse + (carte.Pilote.Length > 0 ? "  ·  pilote " + carte.Pilote : ""));
+            texteCarte.Text = L.F(carte.Wifi ? "Wi-Fi « {0} »" : "Câble Ethernet « {0} »", carte.Nom) + "  ·  " + L.T(carte.TexteVitesse) + (carte.Pilote.Length > 0 ? "  ·  " + L.F("pilote {0}", carte.Pilote) : "");
         }
 
         // Section repliable (état retenu comme dans les autres pages).

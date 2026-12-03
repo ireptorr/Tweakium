@@ -1553,7 +1553,9 @@ namespace Tweakium
             new[] { "Profile Inspector", "Orbmu2k/nvidiaProfileInspector, Copyright (c) 2016 Orbmu2k. Noms et valeurs des réglages cachés du pilote, format .nip (page Nvidia Profile Inspector). Son .exe n'est ni inclus ni lancé.", "Licence MIT", "https://github.com/Orbmu2k/nvidiaProfileInspector" },
             new[] { "Cartes réseau", "Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.", "Documentation", "https://learn.microsoft.com/windows-hardware/drivers/network/standardized-inf-keywords-for-network-devices" },
             new[] { "GamingPCSetup", "djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception). Conseils réécrits pour la page Carte réseau, aucun fichier repris.", "Conseils réécrits", "https://github.com/djdallmann/GamingPCSetup" },
-            new[] { "RTX Video Tuner", "marcmy/RTX-Video-Tuner. Emplacement des réglages vidéo RTX (super résolution, HDR) dans le registre du pilote, réécrit ici.", "Licence MIT", "https://github.com/marcmy/RTX-Video-Tuner" }
+            new[] { "RTX Video Tuner", "marcmy/RTX-Video-Tuner. Emplacement des réglages vidéo RTX (super résolution, HDR) dans le registre du pilote, réécrit ici.", "Licence MIT", "https://github.com/marcmy/RTX-Video-Tuner" },
+            new[] { "PresentMon", "GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mesure des images par seconde (page Mesures). Pas inclus : téléchargé sur le GitHub officiel la première fois, signature d'Intel vérifiée.", "Licence MIT", "https://github.com/GameTechDev/PresentMon" },
+            new[] { "Disable Passkeys", "Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.", "Licence MIT", "https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml" }
         };
 
         public PageCredits()
