@@ -1,4 +1,4 @@
-// Tweakium : lien direct avec le pilote Nvidia, sans le panneau de configuration Nvidia ni aucun programme en plus.
+﻿// Tweakium : lien direct avec le pilote Nvidia, sans le panneau de configuration Nvidia ni aucun programme en plus.
 // Passe par nvapi64.dll, la bibliothèque officielle installée avec le pilote (SDK NVAPI de Nvidia, licence MIT).
 // Les profils du pilote (DRS) se lisent et s'écrivent comme le fait Nvidia Profile Inspector (Orbmu2k, licence MIT) :
 // mêmes fonctions, identifiants privés de Get/SetSetting avec repli sur les publics, mêmes fichiers .nip.

@@ -1,4 +1,4 @@
-// Tweakium : page « Nvidia avancé », tout ce que fait Nvidia Profile Inspector (Orbmu2k, licence MIT), sans lancer son .exe.
+﻿// Tweakium : page « Nvidia avancé », tout ce que fait Nvidia Profile Inspector (Orbmu2k, licence MIT), sans lancer son .exe.
 // Chaque profil de jeu du pilote, chaque réglage (même ceux que le panneau Nvidia cache), les programmes d'un profil,
 // créer / supprimer / remettre un profil, import et export de fichiers .nip, sauvegarde complète des profils.
 // Les noms des réglages viennent de nvidia\CustomSettingNames.xml et Reference.xml (Profile Inspector), de

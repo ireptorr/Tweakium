@@ -1,4 +1,4 @@
-// Tweakium : page « Nvidia », tout ce que fait le panneau de configuration Nvidia, sans l'installer.
+﻿// Tweakium : page « Nvidia », tout ce que fait le panneau de configuration Nvidia, sans l'installer.
 // Réglages 3D (profils du pilote), écrans (définition, fréquence, couleurs de sortie, mise à l'échelle, vibrance,
 // teinte, couleurs du bureau, résolutions personnalisées), G-SYNC, et quelques options du bureau.
 // Tout passe par Nv (Nvapi.cs) et par Windows. En simulation, rien n'est enregistré.

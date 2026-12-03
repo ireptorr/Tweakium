@@ -1,4 +1,4 @@
-// Tweakium : noms et explications en français des réglages Nvidia de Profile Inspector (CustomSettingNames.xml, Orbmu2k, licence MIT).
+﻿// Tweakium : noms et explications en français des réglages Nvidia de Profile Inspector (CustomSettingNames.xml, Orbmu2k, licence MIT).
 // Fichier généré à partir de la liste de Profile Inspector ; les noms anglais d'origine restent dans nvidia\CustomSettingNames.xml.
 using System;
 using System.Collections.Generic;
