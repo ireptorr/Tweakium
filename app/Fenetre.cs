@@ -234,6 +234,8 @@ namespace Tweakium
             foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
             foreach (var th in Cat.Themes) Ajouter(new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
+            Ajouter(new PageNvidia(), "Réglages");
+            Ajouter(new PageNvidiaAvance(), "Réglages");
             Ajouter(new PageLogiciels(), "Logiciels");
             Ajouter(new PageDesinstaller(), "Logiciels");
             Ajouter(new PagePilotes(), "Logiciels");
@@ -290,7 +292,7 @@ namespace Tweakium
         // Rubrique -> catégorie, dans l'ordre du menu. Une rubrique qui n'est pas dans la liste va dans « Système ».
         static readonly string[][] OrdreMenu =
         {
-            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Mesures", "Performances" },
+            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Mesures", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
             new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },

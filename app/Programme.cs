@@ -169,6 +169,14 @@ namespace Tweakium
         [STAThread]
         static int Main(string[] args)
         {
+            // -CouleursNvidia : lancé par la tâche planifiée à l'ouverture de session. Remet la vibrance, la teinte
+            // et les couleurs du bureau choisies dans la page Nvidia, puis se ferme sans rien afficher.
+            foreach (string a in args)
+                if (string.Equals(a, "-CouleursNvidia", StringComparison.OrdinalIgnoreCase))
+                {
+                    try { CouleursEcrans.Appliquer(); } catch { }
+                    return 0;
+                }
             System.Windows.Forms.Application.EnableVisualStyles();
             Apparence.Charger();
             Ecran = new EcranDemarrage();

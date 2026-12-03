@@ -37,6 +37,8 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - 🌓 **4 thèmes** en bas du menu : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
 - 🧭 **Menu rangé en 7 catégories** (Performances, Confidentialité, Apparence, Système, Logiciels, Réinstaller Windows, Tweakium) qui se déplient d'un clic. Logiciels, Réinstaller Windows et Tweakium sont dépliés d'office ; des quatre autres, une seule reste ouverte à la fois. Le bouton en haut du menu, ou Ctrl+B, le réduit à une barre d'icônes.
 - ♿ **Accessible au clavier** : le focus est toujours visible, chaque bouton a un texte, et les contrastes du thème Blanc respectent le minimum WCAG.
+- 🟩 **Page Nvidia, sans le panneau Nvidia** : tous les réglages 3D du panneau de configuration (pour tous les jeux ou pour un jeu précis), G-SYNC, et pour chaque écran la définition, la fréquence, les couleurs de sortie (plage, 8/10 bits, RGB/YCbCr), la mise à l'échelle, la vibrance, la teinte, les couleurs du bureau et les résolutions personnalisées (retour automatique après 15 s si l'écran devient noir). Tout passe directement par le pilote.
+- 🔬 **Nvidia avancé**, façon Profile Inspector : chaque profil de jeu et chaque réglage du pilote, même ceux que Nvidia cache, avec des noms en français. Créer, supprimer ou remettre un profil, ajouter un .exe, retrouver les profils que tu as changés, importer et exporter des fichiers `.nip`, sauvegarde complète. Une sauvegarde est faite avant le premier changement.
 - 🗑️ **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 
 <p align="center">
@@ -54,6 +56,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 | ⚙️ **Services** | Seuls les services qu'on peut vraiment couper, rangés en *Sans risque* et *Prudence*, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être coupés. |
 | 🖱️ **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
 | 🚀 **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
+| 🟩 **Nvidia** | Tout le panneau de configuration Nvidia (réglages 3D, G-SYNC, écrans, couleurs, mise à l'échelle) et un mode avancé façon Profile Inspector, sans rien installer de plus que le pilote. |
 | 🎛️ **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
 | 💿 **Réinstallation** | Sauvegarde, téléchargement de l'ISO dans l'appli, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
 | 📦 **Logiciels** | Installer des centaines de logiciels avec winget, et les désinstaller proprement, restes compris. |
@@ -124,6 +127,8 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licence MIT : ses listes de blocage (pare-feu et fichier hosts) sont reprises.
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko : seules les idées de réglages sont reprises et réécrites. Aucun fichier de Winaero n'est inclus.
 - **[Rufus](https://github.com/pbatard/rufus)** et **[Fido](https://github.com/pbatard/Fido)** de Pete Batard : utilisés depuis leurs dépôts officiels, non inclus.
+- **[NVAPI](https://github.com/NVIDIA/nvapi)** de Nvidia, licence MIT : la liste officielle des réglages du pilote.
+- **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** d'Orbmu2k, licence MIT : noms et valeurs des réglages cachés et format `.nip`. Son .exe n'est ni inclus ni lancé.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax (MIT) : extension installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu coches le réglage qui bloque les clés d'accès.
 
 Le détail et les textes des licences sont dans [`LICENCES-TIERS.txt`](LICENCES-TIERS.txt) et dans la page **Crédits** de l'application.

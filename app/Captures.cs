@@ -27,6 +27,7 @@ namespace Tweakium
             public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
+            public double Defiler;          // descendre de tant de pixels dans la page avant la capture
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -73,6 +74,13 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
+            // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-ecrans-noir", Defiler = 1850, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-bas-noir", Bas = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-noir", Attente = 4500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
@@ -93,7 +101,7 @@ namespace Tweakium
                 {
                     minuteur.Stop();
                     TextesSimples.Anciens = false;
-                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances" })
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé" })
                     {
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
@@ -125,6 +133,12 @@ namespace Tweakium
                 if (p != null && p.Defile != null)
                 {
                     if (e.Bas) p.Defile.ScrollToEnd(); else p.Defile.ScrollToHome();
+                    if (e.Defiler > 0) p.Defile.ScrollToVerticalOffset(e.Defiler);
+                }
+                if (p != null && p.ListeV != null)
+                {
+                    var sv = ListeVirtuelle.Defilement(p.ListeV);
+                    if (sv != null) sv.ScrollToVerticalOffset(e.Defiler);
                 }
                 var psv = p as PageServices;
                 if (psv != null)

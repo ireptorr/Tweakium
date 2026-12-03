@@ -1,0 +1,1328 @@
+// Tweakium : page « Nvidia », tout ce que fait le panneau de configuration Nvidia, sans l'installer.
+// Réglages 3D (profils du pilote), écrans (définition, fréquence, couleurs de sortie, mise à l'échelle, vibrance,
+// teinte, couleurs du bureau, résolutions personnalisées), G-SYNC, et quelques options du bureau.
+// Tout passe par Nv (Nvapi.cs) et par Windows. En simulation, rien n'est enregistré.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace Tweakium
+{
+    // ----- Liste déroulante dans le style de Tweakium (bouton + menu), sans la ComboBox de Windows -----
+    public class Deroulant
+    {
+        public readonly Button Bouton;
+        readonly TextBlock texte;
+        readonly Popup pop;
+        readonly StackPanel liste;
+        readonly double largeur;
+        List<string> libelles = new List<string>();
+        int choisi = -1;
+        public Action<int> Choisi;
+
+        public Deroulant(double largeur)
+        {
+            this.largeur = largeur;
+            Bouton = new Button();
+            var st = U.Style("Bouton");
+            if (st != null) Bouton.Style = st;
+            Bouton.Width = largeur;
+            Bouton.Padding = new Thickness(12, 6, 10, 6);
+            Bouton.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            var g = U.Grille("*", "Auto");
+            g.Width = largeur - 26;
+            texte = U.Texte("", Coul.Texte, 13);
+            texte.TextWrapping = TextWrapping.NoWrap;
+            texte.TextTrimming = TextTrimming.CharacterEllipsis;
+            texte.VerticalAlignment = VerticalAlignment.Center;
+            var chevron = U.Glyphe("E70D", 10, Coul.Sous);
+            chevron.Margin = new Thickness(8, 0, 0, 0);
+            U.Cellule(g, texte, 0); U.Cellule(g, chevron, 1);
+            Bouton.Content = g;
+            pop = new Popup();
+            pop.PlacementTarget = Bouton;
+            pop.Placement = PlacementMode.Bottom;
+            pop.StaysOpen = false;
+            pop.AllowsTransparency = true;
+            pop.VerticalOffset = 4;
+            var cadre = new Border();
+            cadre.Background = Coul.P(Coul.Surface);
+            cadre.BorderBrush = Coul.P("#2E2E2E");
+            cadre.BorderThickness = new Thickness(1);
+            cadre.CornerRadius = new CornerRadius(8);
+            cadre.Padding = new Thickness(4);
+            cadre.MinWidth = largeur;
+            cadre.MaxWidth = Math.Max(largeur, 420);
+            var sv = new ScrollViewer();
+            sv.MaxHeight = 380;
+            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            liste = new StackPanel();
+            sv.Content = liste;
+            cadre.Child = sv;
+            pop.Child = cadre;
+            Bouton.Click += delegate { Construire(); pop.IsOpen = true; };
+        }
+
+        public void Options(IList<string> l, int index) { libelles = new List<string>(l); Poser(index, null); }
+
+        // index = option affichée ; libre = texte affiché si aucune option ne correspond.
+        public void Poser(int index, string libre)
+        {
+            choisi = index;
+            texte.Text = index >= 0 && index < libelles.Count ? libelles[index] : (libre ?? "");
+            Bouton.ToolTip = texte.Text;
+        }
+
+        void Construire()
+        {
+            liste.Children.Clear();
+            for (int i = 0; i < libelles.Count; i++)
+            {
+                int k = i;
+                var b = new Border();
+                b.CornerRadius = new CornerRadius(6);
+                b.Padding = new Thickness(8, 7, 12, 7);
+                b.Background = Coul.P(Coul.Surface);
+                b.Cursor = Cursors.Hand;
+                var g = U.Grille("Auto", "*");
+                var coche = U.Glyphe("E73E", 11, Coul.Texte);
+                coche.Width = 18;
+                coche.Visibility = i == choisi ? Visibility.Visible : Visibility.Hidden;
+                var t = U.Texte(libelles[i], i == choisi ? Coul.Texte : Coul.Sous, 13);
+                if (i == choisi) t.FontWeight = FontWeights.SemiBold;
+                U.Cellule(g, coche, 0); U.Cellule(g, t, 1);
+                b.Child = g;
+                U.Survol(b, Coul.Surface);
+                b.MouseLeftButtonUp += delegate
+                {
+                    pop.IsOpen = false;
+                    if (k == choisi) return;
+                    if (Choisi != null) U.Proteger(delegate { Choisi(k); });
+                };
+                liste.Children.Add(b);
+            }
+        }
+    }
+
+    // ----- Petit compteur « − 50 % + » -----
+    public class Compteur
+    {
+        public readonly StackPanel Visuel;
+        readonly TextBlock valeur;
+        public int Min, Max, Pas, Actuel;
+        public Func<int, string> Format;
+        public Action<int> Change;
+
+        public Compteur(int min, int max, int pas, Func<int, string> format)
+        {
+            Min = min; Max = max; Pas = pas; Format = format;
+            Visuel = U.Pile(Orientation.Horizontal);
+            Visuel.VerticalAlignment = VerticalAlignment.Center;
+            var moins = U.BoutonIcone("E738", "Moins", delegate { Aller(Actuel - Pas); });
+            var plus = U.BoutonIcone("E710", "Plus", delegate { Aller(Actuel + Pas); });
+            valeur = U.Gras("", Coul.Texte, 13);
+            valeur.Width = 78;
+            valeur.TextAlignment = TextAlignment.Center;
+            valeur.VerticalAlignment = VerticalAlignment.Center;
+            Visuel.Children.Add(moins); Visuel.Children.Add(valeur); Visuel.Children.Add(plus);
+        }
+
+        public void Poser(int v) { Actuel = Math.Max(Min, Math.Min(Max, v)); valeur.Text = Format(Actuel); }
+
+        void Aller(int v)
+        {
+            v = Math.Max(Min, Math.Min(Max, v));
+            if (v == Actuel) return;
+            Poser(v);
+            if (Change != null) Change(v);
+        }
+    }
+
+    // ----- Un réglage du panneau : une ou plusieurs valeurs du pilote, et les choix proposés -----
+    public class NvOption
+    {
+        public string Nom;
+        public uint?[] Vals;      // une valeur par identifiant ; null = n'importe laquelle (non écrite)
+        public NvOption(string nom, params uint?[] vals) { Nom = nom; Vals = vals; }
+    }
+
+    public class NvLigne
+    {
+        public string Nom, Desc, Niveau = "S", Rubrique, Conseil;
+        public uint[] Ids;
+        public List<NvOption> Options = new List<NvOption>();
+        public bool Saisie;       // « Autre valeur… » (un nombre) pour le premier identifiant
+        public string Unite;
+        public bool Interrupteur { get { return Options.Count == 2 && !Saisie; } }
+
+        public NvLigne(string rubrique, string nom, string desc, params uint[] ids) { Rubrique = rubrique; Nom = nom; Desc = desc; Ids = ids; }
+        public NvLigne O(string nom, params uint?[] vals) { Options.Add(new NvOption(nom, vals)); return this; }
+
+        public string NomOption(uint v)
+        {
+            foreach (var o in Options) if (o.Vals.Length > 0 && o.Vals[0] == v) return o.Nom;
+            return Saisie ? v + (Unite ?? "") : "0x" + v.ToString("X8");
+        }
+    }
+
+    // État lu d'une ligne pour un profil.
+    public class NvEtat
+    {
+        public uint[] Valeurs;
+        public bool[] DansProfil, ParToi;
+        public int Option = -1;
+        public bool Change { get { return ParToi.Any(x => x); } }
+    }
+
+    public static class NvPanneau
+    {
+        public const uint FORCEOFF = 0x08416747, FORCEON = 0x47814940, PASSIVE = 0x60925292, DEMI = 0x32610244, RAPIDE = 0x18888888;
+        public const uint DECHIRURE_NON = 0x96861077, DECHIRURE_OUI = 0x99941284;
+
+        static List<NvLigne> lignes;
+        public static List<NvLigne> Lignes { get { if (lignes == null) lignes = Creer(); return lignes; } }
+
+        // Les réglages 3D du panneau Nvidia, avec leurs noms de la version française du panneau.
+        static List<NvLigne> Creer()
+        {
+            var l = new List<NvLigne>();
+            const string IPS = "Images par seconde et latence", SYNC = "Synchronisation et G-SYNC", IMG = "Qualité de l'image", TEX = "Filtrage des textures", AA = "Anticrénelage", SYS = "Cache, OpenGL et Vulkan";
+
+            l.Add(new NvLigne(IPS, "Mode faible latence", "Le processeur prépare moins d'images d'avance : le jeu répond plus vite à la souris. « Ultra » envoie chaque image juste à temps.", 0x007BA09E, 0x0005F543, 0x10835000)
+                .O("Désactivé", 0, 0, 0).O("Activé", 1, 1, 0).O("Ultra", 1, 2, 1));
+            l[l.Count - 1].Conseil = "Activé";
+            var frl = new NvLigne(IPS, "Limite de fréquence d'images max", "Le jeu ne dépasse pas ce nombre d'images par seconde : moins de chaleur et une image plus régulière. Mets 3 à 5 de moins que la fréquence de l'écran avec G-SYNC.", 0x10835002);
+            frl.O("Désactivée", 0);
+            foreach (uint f in new uint[] { 30, 60, 75, 90, 120, 141, 144, 160, 162, 165, 200, 240, 360 }) frl.O(f + " i/s", f);
+            frl.Saisie = true; frl.Unite = " i/s";
+            l.Add(frl);
+            var bg = new NvLigne(IPS, "Limite de fréquence d'images en arrière-plan", "Quand tu passes sur une autre fenêtre (Alt+Tab), le jeu ralentit à ce nombre d'images par seconde.", 0x10835005);
+            bg.O("Désactivée", 0);
+            foreach (uint f in new uint[] { 5, 10, 20, 30, 60 }) bg.O(f + " i/s", f);
+            bg.Saisie = true; bg.Unite = " i/s";
+            l.Add(bg);
+            l.Add(new NvLigne(IPS, "Mode de gestion de l'alimentation", "« Performances maximales » garde la carte à pleine vitesse pendant les jeux : moins de baisses, un peu plus de consommation.", 0x1057EB71)
+                .O("Normal", 5).O("Performances maximales", 1).O("Adaptatif", 0).O("Performances constantes", 3));
+            l[l.Count - 1].Conseil = "Performances maximales";
+            l.Add(new NvLigne(IPS, "Taux de rafraîchissement préféré", "« Le plus élevé disponible » : le jeu prend la fréquence maximale de l'écran, même s'il demande moins.", 0x0064B541)
+                .O("Contrôlé par l'application", 0).O("Le plus élevé disponible", 1));
+            l[l.Count - 1].Conseil = "Le plus élevé disponible";
+
+            l.Add(new NvLigne(SYNC, "Synchronisation verticale", "Évite les déchirures de l'image en suivant la fréquence de l'écran. Avec G-SYNC, « Activée » ici et une limite d'images un peu sous la fréquence.", 0x00A879CF, 0x005A375C)
+                .O("Utiliser le paramètre de l'application 3D", PASSIVE, null).O("Désactivée", FORCEOFF, null).O("Activée", FORCEON, DECHIRURE_NON)
+                .O("Rapide", RAPIDE, null).O("Adaptative", FORCEON, DECHIRURE_OUI).O("Adaptative (demi-taux de rafraîchissement)", DEMI, DECHIRURE_OUI));
+            l.Add(new NvLigne(SYNC, "G-SYNC (tous les écrans compatibles)", "La fréquence de l'écran suit le jeu : pas de déchirure ni de saccade. « Plein écran et fenêtré » marche aussi en fenêtre sans bordure.", 0x1094F157, 0x1094F1F7, 0x1194F158)
+                .O("Désactivé", 0, 0, 0).O("Plein écran", 1, 1, 1).O("Plein écran et fenêtré", 1, 2, 2));
+            l.Add(new NvLigne(SYNC, "Technologie d'écran", "Pour un jeu précis : « Fréquence fixe » coupe G-SYNC pour ce jeu seulement.", 0x10A879CF)
+                .O("G-SYNC compatible", 0).O("Fréquence fixe", 4).O("G-SYNC coupé", 1));
+            l.Add(new NvLigne(SYNC, "Indicateur G-SYNC à l'écran", "Affiche en haut de l'image si G-SYNC est en marche dans le jeu.", 0x008DF510).O("Désactivé", 0).O("Activé", 4));
+
+            l.Add(new NvLigne(IMG, "Mise à l'échelle de l'image (NIS)", "Le jeu calcule l'image plus petite puis Nvidia l'agrandit et l'affine : plus d'images par seconde.", 0x10444444).O("Désactivée", 0).O("Activée", 1));
+            l.Add(new NvLigne(IMG, "Occlusion ambiante", "Ombres douces dans les coins (vieux jeux seulement). Coûte des images par seconde.", 0x00667329).O("Désactivée", 0).O("Performance", 1).O("Qualité", 2));
+            l.Add(new NvLigne(IMG, "Filtrage anisotrope", "Textures nettes au loin et de biais (sol, routes). Presque gratuit sur les cartes récentes.", 0x10D2BB16, 0x101E61A9)
+                .O("Contrôlé par l'application", 0, null).O("Désactivé", 1, 1).O("2x", 1, 2).O("4x", 1, 4).O("8x", 1, 8).O("16x", 1, 16));
+            l.Add(new NvLigne(IMG, "Rendu en lancer de rayons (DirectX)", "« Désactivé » coupe le lancer de rayons des jeux DirectX 12, même s'ils le demandent.", 0x00DE429A).O("Activé", 1).O("Désactivé", 0));
+
+            l.Add(new NvLigne(TEX, "Filtrage des textures – qualité", "« Haute performance » gagne quelques images par seconde, « Haute qualité » donne des textures un peu plus propres.", 0x00CE2691)
+                .O("Qualité", 0).O("Haute qualité", 0xFFFFFFF6).O("Performance", 10).O("Haute performance", 20));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation de l'échantillon anisotrope", "Un peu plus rapide, textures un peu moins fines au loin.", 0x00E73211).O("Désactivée", 0).O("Activée", 1));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation du filtre anisotrope", "Mélange plus simple des textures : un peu plus rapide.", 0x0084CD70).O("Désactivée", 0).O("Activée", 1));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation trilinéaire", "Passage plus rapide d'une taille de texture à l'autre.", 0x002ECAF2).O("Désactivée", 1).O("Activée", 0));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – polarisation négative de niveau de détail", "« Limiter » évite le scintillement des textures quand le filtrage anisotrope est forcé.", 0x0019BB68).O("Autoriser", 0).O("Limiter", 1));
+
+            l.Add(new NvLigne(AA, "Anticrénelage – mode", "Qui décide de l'anticrénelage (bords lisses) : le jeu, ou ce panneau.", 0x107EFC5B)
+                .O("Contrôlé par l'application", 0).O("Améliorer le paramètre de l'application", 2).O("Remplacer tout paramètre de l'application", 1));
+            l.Add(new NvLigne(AA, "Anticrénelage – paramètre", "Force de l'anticrénelage quand ce panneau le remplace. Coûte cher en images par seconde.", 0x10D773D2)
+                .O("Aucun", 0).O("2x (multi-échantillons)", 0x0E).O("4x (multi-échantillons)", 0x10).O("8x (mixte)", 0x18).O("16x (mixte)", 0x1A).O("16x (multi-échantillons)", 0x1C));
+            l.Add(new NvLigne(AA, "Anticrénelage – FXAA", "Lissage rapide des bords sur toute l'image. Rend l'image un peu floue.", 0x1074C972).O("Désactivé", 0).O("Activé", 1));
+            l.Add(new NvLigne(AA, "Anticrénelage – correction gamma", "Bords lissés plus justes en luminosité.", 0x107D639D).O("Désactivée", 0).O("Activée", 2));
+            l.Add(new NvLigne(AA, "Anticrénelage – transparence", "Lisse aussi les feuillages et grillages (textures transparentes).", 0x10FC2D9C).O("Désactivé", 0).O("Multi-échantillons", 4));
+            l.Add(new NvLigne(AA, "Anticrénelage multi-image (MFAA)", "Rend l'anticrénelage du jeu moins coûteux en alternant les points d'une image à l'autre.", 0x0098C1AC).O("Désactivé", 0).O("Activé", 1));
+
+            l.Add(new NvLigne(SYS, "Taille du cache des shaders", "Place sur le disque pour garder les effets déjà préparés : moins de saccades au lancement des jeux.", 0x00AC8497)
+                .O("Désactivé", 0).O("Valeur par défaut du pilote", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF));
+            l[l.Count - 1].Conseil = "10 Go";
+            l.Add(new NvLigne(SYS, "Optimisation de threads", "Laisse le pilote répartir le travail sur plusieurs cœurs (jeux OpenGL surtout).", 0x20C1221E).O("Auto", 0).O("Activée", 1).O("Désactivée", 2));
+            l.Add(new NvLigne(SYS, "Triple mise en mémoire tampon", "Pour les jeux OpenGL avec synchronisation verticale : moins de baisses à 30 i/s.", 0x20FDD1F9).O("Désactivée", 0).O("Activée", 1));
+            l.Add(new NvLigne(SYS, "Méthode de présentation Vulkan/OpenGL", "« Préférer la couche DXGI » permet G-SYNC, la capture et les fenêtres sans bordure dans ces jeux.", 0x20D690F8)
+                .O("Auto", 2).O("Préférer le natif", 0).O("Préférer la couche DXGI", 1));
+            return l;
+        }
+
+        // ----- Lecture et écriture -----
+        static readonly Dictionary<uint, uint> defauts = new Dictionary<uint, uint>();
+
+        public static uint Defaut(uint id)
+        {
+            lock (defauts)
+            {
+                uint d;
+                if (defauts.TryGetValue(id, out d)) return d;
+                object o; uint t;
+                try { Nv.ValeursPossibles(id, out o, out t); } catch { o = null; }
+                d = o is uint ? (uint)o : 0;
+                defauts[id] = d;
+                return d;
+            }
+        }
+
+        public static NvEtat Lire(NvLigne l, string profil)
+        {
+            var e = new NvEtat { Valeurs = new uint[l.Ids.Length], DansProfil = new bool[l.Ids.Length], ParToi = new bool[l.Ids.Length] };
+            for (int i = 0; i < l.Ids.Length; i++)
+            {
+                var v = Nv.Lire(profil, l.Ids[i]);
+                if (v != null && v.Valeur is uint) e.Valeurs[i] = (uint)v.Valeur;
+                else e.Valeurs[i] = Defaut(l.Ids[i]);
+                e.DansProfil[i] = v != null && v.DansLeProfil;
+                e.ParToi[i] = v != null && v.ModifieParToi;
+            }
+            for (int k = 0; k < l.Options.Count && e.Option < 0; k++)
+            {
+                var o = l.Options[k];
+                bool ok = true;
+                for (int i = 0; i < l.Ids.Length && ok; i++) if (i < o.Vals.Length && o.Vals[i] != null && o.Vals[i].Value != e.Valeurs[i]) ok = false;
+                if (ok) e.Option = k;
+            }
+            return e;
+        }
+
+        public static List<KeyValuePair<uint, uint>> Valeurs(NvLigne l, NvOption o)
+        {
+            var r = new List<KeyValuePair<uint, uint>>();
+            for (int i = 0; i < l.Ids.Length && i < o.Vals.Length; i++) if (o.Vals[i] != null) r.Add(new KeyValuePair<uint, uint>(l.Ids[i], o.Vals[i].Value));
+            return r;
+        }
+
+        // Ce qu'il faut pour revenir à cet état (annulation) : les valeurs posées par toi, le reste effacé.
+        public static Action Retour(NvLigne l, NvEtat e, string profil)
+        {
+            var remettre = new List<KeyValuePair<uint, uint>>();
+            var effacer = new List<uint>();
+            for (int i = 0; i < l.Ids.Length; i++)
+            {
+                if (e.ParToi[i]) remettre.Add(new KeyValuePair<uint, uint>(l.Ids[i], e.Valeurs[i]));
+                else effacer.Add(l.Ids[i]);
+            }
+            return delegate
+            {
+                if (effacer.Count > 0) Nv.EffacerLot(profil, effacer, "« " + l.Nom + " » remis comme avant");
+                if (remettre.Count > 0) Nv.EcrireLot(profil, remettre, "« " + l.Nom + " » remis comme avant");
+            };
+        }
+    }
+
+    // ----- Couleurs d'écran gardées par Tweakium (vibrance, teinte, bureau) et remises à chaque ouverture de session -----
+    public static class CouleursEcrans
+    {
+        public class Reglage { public string Ecran; public int Vibrance = -1, Teinte = -1, Luminosite = 50, Contraste = 50, Gamma = 100; }
+        static string Fichier { get { return Path.Combine(Programme.Dossier, "nvidia-ecrans.txt"); } }
+        const string Tache = "Tweakium\\Couleurs Nvidia";
+
+        public static List<Reglage> Charger()
+        {
+            var l = new List<Reglage>();
+            try
+            {
+                if (!File.Exists(Fichier)) return l;
+                foreach (string ligne in File.ReadAllLines(Fichier))
+                {
+                    var p = ligne.Split('|');
+                    if (p.Length < 6) continue;
+                    var r = new Reglage { Ecran = p[0] };
+                    int.TryParse(p[1], out r.Vibrance); int.TryParse(p[2], out r.Teinte);
+                    int.TryParse(p[3], out r.Luminosite); int.TryParse(p[4], out r.Contraste); int.TryParse(p[5], out r.Gamma);
+                    l.Add(r);
+                }
+            }
+            catch (Exception e) { Programme.Trace("Couleurs Nvidia : " + e.Message); }
+            return l;
+        }
+
+        public static Reglage De(string ecran)
+        {
+            var r = Charger().FirstOrDefault(x => string.Equals(x.Ecran, ecran, StringComparison.OrdinalIgnoreCase));
+            return r ?? new Reglage { Ecran = ecran };
+        }
+
+        public static void Garder(Reglage r)
+        {
+            if (Programme.Simulation) return;
+            var l = Charger().Where(x => !string.Equals(x.Ecran, r.Ecran, StringComparison.OrdinalIgnoreCase)).ToList();
+            bool neutre = r.Vibrance < 0 && r.Teinte < 0 && r.Luminosite == 50 && r.Contraste == 50 && r.Gamma == 100;
+            if (!neutre) l.Add(r);
+            try
+            {
+                Directory.CreateDirectory(Programme.Dossier);
+                File.WriteAllLines(Fichier, l.Select(x => x.Ecran + "|" + x.Vibrance + "|" + x.Teinte + "|" + x.Luminosite + "|" + x.Contraste + "|" + x.Gamma).ToArray());
+            }
+            catch (Exception e) { Programme.Trace("Couleurs Nvidia : " + e.Message); }
+            Tacher(l.Count > 0);
+        }
+
+        // Tâche planifiée à l'ouverture de session : Tweakium remet ces couleurs puis se ferme aussitôt (sans fenêtre).
+        static void Tacher(bool oui)
+        {
+            try
+            {
+                string args = oui
+                    ? "/Create /F /TN \"" + Tache + "\" /SC ONLOGON /RL HIGHEST /TR \"\\\"" + Programme.Exe + "\\\" -CouleursNvidia\""
+                    : "/Delete /F /TN \"" + Tache + "\"";
+                var psi = new System.Diagnostics.ProcessStartInfo("schtasks.exe", args);
+                psi.CreateNoWindow = true; psi.UseShellExecute = false;
+                using (var p = System.Diagnostics.Process.Start(psi)) p.WaitForExit(10000);
+            }
+            catch (Exception e) { Programme.Trace("Couleurs Nvidia : tâche : " + e.Message); }
+        }
+
+        // Applique tout (au démarrage avec -CouleursNvidia, ou après un changement).
+        public static void Appliquer()
+        {
+            foreach (var r in Charger()) Appliquer(r);
+        }
+
+        public static void Appliquer(Reglage r)
+        {
+            try
+            {
+                if (r.Vibrance >= 0 && Nv.Demarrer()) Nv.EcrireVibrance(r.Ecran, r.Vibrance);
+                if (r.Teinte >= 0 && Nv.Demarrer()) Nv.EcrireTeinte(r.Ecran, r.Teinte);
+                Ecrans.Gamma(r.Ecran, r.Luminosite, r.Contraste, r.Gamma / 100.0);
+            }
+            catch (Exception e) { Programme.Trace("Couleurs Nvidia : " + r.Ecran + " : " + e.Message); }
+        }
+    }
+
+    public class PageNvidia : Page
+    {
+        public static string Profil;          // null = tous les jeux (profil global) ; sinon le profil d'un jeu
+        readonly Dictionary<NvLigne, Action> rafraichir = new Dictionary<NvLigne, Action>();
+        StackPanel zone, zoneEcrans;
+        TextBlock texteCible;
+        RadioButton rbTous, rbJeu;
+        bool pret;
+
+        public PageNvidia()
+        {
+            Cle = "Nvidia"; Titre = "Nvidia"; Glyphe = "E7F4";
+            SousTitre = "Tous les réglages du panneau de configuration Nvidia, sans l'installer. Ils vont directement au pilote de ta carte.";
+        }
+
+        public static string NomCible { get { return Profil == null ? "tous les jeux" : "« " + Profil + " »"; } }
+
+        protected override void Remplir()
+        {
+            zone = new StackPanel();
+            zone.Children.Add(U.Texte("Lecture du pilote Nvidia…", Coul.Discret, 13));
+            Liste.Children.Add(zone);
+            AjouterBouton(U.Bouton("Réglages conseillés pour jouer", Conseilles, "BoutonAccent", "E945"));
+            AjouterBouton(U.Bouton("Tout remettre par défaut", RemettreTout, null, "E777"));
+            AjouterBouton(U.Bouton("Nvidia avancé", delegate { U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { Aller("Nvidia avancé"); })); }, null, "E713"));
+            Charger();
+        }
+
+        static void Aller(string cle)
+        {
+            var fp = FenetrePrincipale.Instance;
+            if (fp != null) fp.Montrer(cle);
+        }
+
+        public override void Affichee() { if (pret) { Nv.Recharger(); Actualiser(); } }
+
+        void Charger()
+        {
+            bool ok = false;
+            List<Ecran> ecrans = null;
+            U.Fond(delegate
+            {
+                ok = Nv.Demarrer();
+                if (ok) { try { Nv.NomProfilGlobal(); } catch (Exception e) { Programme.Trace("Nvidia : " + e.Message); } }
+                try { ecrans = Ecrans.Lister(); } catch (Exception e) { Programme.Trace("Écrans : " + e.Message); ecrans = new List<Ecran>(); }
+                if (ok) foreach (var e in ecrans) { try { e.IdNvidia = Nv.IdEcran(e.NomGdi); } catch { } }
+            }, delegate
+            {
+                zone.Children.Clear();
+                if (!ok)
+                {
+                    var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 16, 18, 16));
+                    var sp = new StackPanel();
+                    sp.Children.Add(U.Gras("Pas de lien avec un pilote Nvidia", Coul.Texte, 15));
+                    sp.Children.Add(U.Texte(Nv.Raison ?? "", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
+                    sp.Children.Add(U.Texte("Installe le pilote depuis la page Pilotes, puis rouvre cette page.", Coul.Discret, 12.5, new Thickness(0, 6, 0, 0)));
+                    c.Child = sp;
+                    zone.Children.Add(c);
+                    Barre.Visibility = Visibility.Collapsed;
+                    return;
+                }
+                Construire(ecrans);
+                pret = true;
+            });
+        }
+
+        void Construire(List<Ecran> ecrans)
+        {
+            // En-tête : carte, pilote, et pour qui les réglages 3D s'appliquent.
+            var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var g = U.Grille("*", "Auto");
+            var gauche = new StackPanel();
+            gauche.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, 15));
+            texteCible = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0));
+            gauche.Children.Add(texteCible);
+            var droite = U.Pile(Orientation.Horizontal);
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            string groupe = "CibleNv" + Guid.NewGuid().ToString("N");
+            rbTous = Segment("Tous les jeux", groupe);
+            rbJeu = Segment("Un jeu précis…", groupe);
+            rbTous.IsChecked = Profil == null;
+            rbJeu.IsChecked = Profil != null;
+            rbTous.Click += delegate { if (Profil != null) { Profil = null; Actualiser(); } };
+            rbJeu.Click += delegate { ChoisirJeu(); };
+            droite.Children.Add(rbTous); droite.Children.Add(rbJeu);
+            U.Cellule(g, gauche, 0); U.Cellule(g, droite, 1);
+            c.Child = g;
+            zone.Children.Add(c);
+
+            // Réglages 3D, rangés comme dans le panneau.
+            string rubrique = null;
+            foreach (var l in NvPanneau.Lignes)
+            {
+                if (l.Rubrique != rubrique)
+                {
+                    rubrique = l.Rubrique;
+                    zone.Children.Add(TitreSection(rubrique));
+                }
+                zone.Children.Add(Ligne(l));
+            }
+
+            // Écrans.
+            zone.Children.Add(TitreSection("Écrans"));
+            zoneEcrans = new StackPanel();
+            zone.Children.Add(zoneEcrans);
+            foreach (var e in ecrans) zoneEcrans.Children.Add(CarteEcran(e));
+
+            // Bureau et système.
+            zone.Children.Add(TitreSection("Bureau et système"));
+            zone.Children.Add(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
+                @"HKCU:\Software\NVIDIA Corporation\NvTray", "StartOnLogin", 1, 0));
+            zone.Children.Add(LigneCompteurs());
+            zone.Children.Add(LigneInfo("Surround (un jeu sur 3 écrans)", ecrans.Count >= 3
+                ? "Tes 3 écrans peuvent former un seul grand écran. Le réglage se fait écran par écran ci-dessus en attendant l'assistant Surround."
+                : "Il faut 3 écrans branchés sur la carte Nvidia. Tu en as " + ecrans.Count + " : rien à régler.", false));
+            zone.Children.Add(LigneInfo("PhysX", "Sur « Auto », c'est déjà ta carte Nvidia qui calcule PhysX. Rien à régler.", false));
+            Actualiser();
+        }
+
+        static RadioButton Segment(string texte, string groupe)
+        {
+            var rb = new RadioButton();
+            var st = U.Style("Segment");
+            if (st != null) rb.Style = st;
+            rb.GroupName = groupe;
+            rb.Content = texte;
+            rb.FontSize = 13;
+            rb.Margin = new Thickness(4, 0, 0, 0);
+            return rb;
+        }
+
+        static UIElement TitreSection(string t)
+        {
+            var tb = U.Titre(t, 18);
+            tb.Margin = new Thickness(2, 22, 0, 10);
+            return tb;
+        }
+
+        // ----- Une ligne de réglage 3D -----
+        UIElement Ligne(NvLigne l)
+        {
+            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var g = U.Grille("*", "Auto", "Auto");
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var haut = new WrapPanel();
+            var nom = U.Gras(l.Nom, Coul.Texte, 15);
+            nom.Margin = new Thickness(0, 0, 12, 2);
+            haut.Children.Add(nom);
+            var rq = U.Risque(l.Niveau);
+            rq.Margin = new Thickness(0, 0, 0, 2);
+            haut.Children.Add(rq);
+            textes.Children.Add(haut);
+            var desc = U.Texte(l.Desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
+            desc.LineHeight = 19;
+            textes.Children.Add(desc);
+            var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 5, 0, 0));
+            textes.Children.Add(note);
+
+            var remettre = U.BoutonIcone("E777", "Remettre par défaut", null);
+            remettre.Margin = new Thickness(0, 0, 10, 0);
+            remettre.VerticalAlignment = VerticalAlignment.Center;
+
+            var droite = U.Pile(Orientation.Horizontal);
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            NvEtat etat = null;
+            CheckBox bascule = null;
+            TextBlock texteEtat = null;
+            Deroulant liste = null;
+            if (l.Interrupteur)
+            {
+                texteEtat = U.Gras("", Coul.Discret, 13);
+                texteEtat.Width = 120;
+                texteEtat.TextAlignment = TextAlignment.Right;
+                texteEtat.VerticalAlignment = VerticalAlignment.Center;
+                texteEtat.Margin = new Thickness(0, 0, 12, 0);
+                bascule = new CheckBox();
+                bascule.Background = Coul.P(Couleur);
+                bascule.Margin = new Thickness(0, 0, -10, 0);
+                System.Windows.Automation.AutomationProperties.SetName(bascule, l.Nom);
+                var b = bascule;
+                b.Click += delegate
+                {
+                    bool voulu = b.IsChecked == true;
+                    b.IsChecked = !voulu;
+                    Choisir(l, etat, voulu ? 1 : 0);
+                };
+                droite.Children.Add(texteEtat);
+                droite.Children.Add(bascule);
+            }
+            else
+            {
+                liste = new Deroulant(250);
+                var noms = l.Options.Select(o => o.Nom).ToList();
+                if (l.Saisie) noms.Add("Autre valeur…");
+                liste.Options(noms, -1);
+                liste.Choisi = delegate (int k)
+                {
+                    if (l.Saisie && k == l.Options.Count)
+                    {
+                        string s = U.Saisie(l.Nom, "Nombre d'images par seconde (0 = pas de limite) :", etat != null ? etat.Valeurs[0].ToString() : "");
+                        uint v;
+                        if (s == null || !uint.TryParse(s.Trim(), out v) || v > 1000) return;
+                        var o = new NvOption(v == 0 ? "Désactivée" : v + " i/s", v);
+                        Appliquer(l, etat, o);
+                        return;
+                    }
+                    Choisir(l, etat, k);
+                };
+                droite.Children.Add(liste.Bouton);
+            }
+            remettre.Click += delegate
+            {
+                if (etat == null) return;
+                var avant = etat;
+                Ecrire(l, delegate { Nv.EffacerLot(Profil, l.Ids, "« " + l.Nom + " » remis par défaut (" + NomCible + ")"); },
+                    "« " + l.Nom + " » : remis par défaut.", NvPanneau.Retour(l, avant, Profil));
+            };
+
+            rafraichir[l] = delegate
+            {
+                string profil = Profil;
+                NvEtat e = null;
+                U.Fond(delegate { try { e = NvPanneau.Lire(l, profil); } catch (Exception x) { Programme.Trace("Nvidia : " + l.Nom + " : " + x.Message); } }, delegate
+                {
+                    if (e == null) { note.Text = "Pas lu par le pilote."; return; }
+                    etat = e;
+                    string actuel = e.Option >= 0 ? l.Options[e.Option].Nom : l.NomOption(e.Valeurs[0]);
+                    if (bascule != null)
+                    {
+                        bascule.IsChecked = e.Option == 1;
+                        texteEtat.Text = actuel;
+                        texteEtat.Foreground = Coul.P(e.Option == 1 ? Couleur : Coul.Discret);
+                    }
+                    if (liste != null) liste.Poser(e.Option, actuel);
+                    var morceaux = new List<string>();
+                    if (e.Change) morceaux.Add(Profil == null ? "Changé par toi" : "Changé pour ce jeu");
+                    else if (e.DansProfil.Any(x => x)) morceaux.Add("Réglé par Nvidia pour ce jeu");
+                    else morceaux.Add(Profil == null ? "Valeur du pilote" : "Comme pour tous les jeux");
+                    if (l.Conseil != null && actuel != l.Conseil) morceaux.Add("conseillé pour jouer : " + l.Conseil);
+                    note.Text = string.Join("  ·  ", morceaux.ToArray());
+                    note.Foreground = Coul.P(e.Change ? Couleur : Coul.Discret);
+                    remettre.Visibility = e.Change ? Visibility.Visible : Visibility.Hidden;
+                });
+            };
+
+            U.Cellule(g, textes, 0); U.Cellule(g, remettre, 1); U.Cellule(g, droite, 2);
+            carte.Child = g;
+            return carte;
+        }
+
+        void Choisir(NvLigne l, NvEtat etat, int k)
+        {
+            if (k < 0 || k >= l.Options.Count) return;
+            Appliquer(l, etat, l.Options[k]);
+        }
+
+        void Appliquer(NvLigne l, NvEtat etat, NvOption o)
+        {
+            if (l.Niveau != "S" && !Confirmer(l.Nom + " : " + o.Nom + " ?", l.Desc, l.Niveau, "Appliquer")) return;
+            var valeurs = NvPanneau.Valeurs(l, o);
+            Action retour = etat == null ? null : NvPanneau.Retour(l, etat, Profil);
+            string profil = Profil;
+            Ecrire(l, delegate { Nv.EcrireLot(profil, valeurs, "« " + l.Nom + " » = " + o.Nom + " (" + (profil == null ? "tous les jeux" : profil) + ")"); },
+                l.Nom + " : " + o.Nom + (Profil == null ? "" : " (" + Profil + ")") + ".", retour);
+        }
+
+        // Écrit en arrière-plan (sauvegarde automatique avant le premier changement), puis relit la ligne.
+        void Ecrire(NvLigne l, Action ecriture, string message, Action annuler)
+        {
+            string erreur = null;
+            U.Fond(delegate
+            {
+                try { if (!Programme.Simulation) Nv.SauvegardeAuto(); ecriture(); }
+                catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                Action r;
+                if (erreur != null) { Toast.Montrer(erreur, null, Couleur, false); Journal.Ecrire("Nvidia : " + erreur, "Erreur"); }
+                else Toast.Montrer(message + (Programme.Simulation ? " (simulation)" : ""), annuler == null ? null : (Action)delegate
+                {
+                    U.Fond(delegate { try { annuler(); } catch (Exception e) { Programme.Trace(e.Message); } }, delegate { Action r2; if (rafraichir.TryGetValue(l, out r2)) r2(); });
+                }, Couleur, true);
+                if (rafraichir.TryGetValue(l, out r)) r();
+            });
+        }
+
+        public static bool Confirmer(string titre, string texte, string niveau, string bouton)
+        {
+            var c = new ContenuBoite();
+            c.Titre = titre; c.Intro = texte; c.Niveau = niveau;
+            c.Glyphe = Boite.GlypheNiveau(niveau); c.Couleur = Coul.Niveau(niveau); c.CouleurPrincipal = Coul.Niveau(niveau);
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix(bouton, MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            return Boite.Montrer(c) == MessageBoxResult.Yes;
+        }
+
+        // « Garder ce réglage ? » avec compte à rebours : sans réponse en 15 s, rend false (on revient comme avant).
+        public static bool Garder(string quoi)
+        {
+            if (Programme.Simulation) return true;
+            var c = new ContenuBoite();
+            c.Titre = "Garder ce réglage ?";
+            c.Intro = quoi + "\n\nSi l'écran est noir ou illisible, ne touche à rien : tout revient comme avant tout seul.";
+            c.Glyphe = "E7F4"; c.Couleur = Coul.Texte;
+            var compte = U.Gras("Retour automatique dans 15 s.", Coul.Orange, 13.5);
+            compte.Margin = new Thickness(0, 4, 0, 0);
+            c.Extra = compte;
+            c.Choix.Add(new Choix("Revenir comme avant", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Garder", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            MessageBoxResult res = MessageBoxResult.No;
+            var w = Boite.Construire(c, delegate (MessageBoxResult r) { res = r; });
+            int reste = 15;
+            var t = new DispatcherTimer();
+            t.Interval = TimeSpan.FromSeconds(1);
+            t.Tick += delegate
+            {
+                reste--;
+                compte.Text = "Retour automatique dans " + reste + " s.";
+                if (reste <= 0) { t.Stop(); try { w.Close(); } catch { } }
+            };
+            t.Start();
+            try { w.ShowDialog(); } catch (Exception e) { Programme.Trace("Garder : " + e.Message); }
+            t.Stop();
+            return res == MessageBoxResult.Yes;
+        }
+
+        public override void Actualiser()
+        {
+            if (texteCible == null) return;
+            texteCible.Text = Profil == null
+                ? "Les réglages 3D ci-dessous valent pour tous les jeux (profil global du pilote)."
+                : "Les réglages 3D ci-dessous valent seulement pour le profil « " + Profil + " ». Le reste suit « tous les jeux ».";
+            if (rbTous != null) { rbTous.IsChecked = Profil == null; rbJeu.IsChecked = Profil != null; rbJeu.Content = Profil == null ? "Un jeu précis…" : Profil; }
+            foreach (var a in rafraichir.Values) a();
+        }
+
+        // ----- Choix d'un jeu (profil du pilote) -----
+        void ChoisirJeu()
+        {
+            string choix = ChoisirProfil("Réglages pour un jeu précis", "Cherche le jeu par son nom ou celui de son .exe. Nvidia a déjà un profil pour la plupart des jeux.");
+            if (choix != null) Profil = choix;
+            Actualiser();
+        }
+
+        // Fenêtre de choix d'un profil : recherche, liste, et « Ajouter un jeu (.exe) ». Rend le nom du profil, ou null.
+        public static string ChoisirProfil(string titre, string aide)
+        {
+            List<NvProfil> profils = null;
+            string erreur = null;
+            try { profils = Nv.Profils().Where(p => !p.Global).OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).ToList(); }
+            catch (Exception e) { erreur = e.Message; }
+            if (profils == null) { U.Question(erreur ?? "Profils illisibles.", "Nvidia", MessageBoxButton.OK, MessageBoxImage.Warning); return null; }
+            var w = U.NouvelleFenetre(titre, 620);
+            w.MaxHeight = Math.Max(520, (U.Fenetre != null ? U.Fenetre.ActualHeight : 800) - 40);
+            string resultat = null;
+            var racine = new Grid();
+            U.Lignes(racine, "Auto", "*", "Auto");
+            var haut = new StackPanel();
+            haut.Margin = new Thickness(24, 20, 24, 10);
+            haut.Children.Add(U.Gras(titre, Coul.Texte, 19));
+            haut.Children.Add(U.Texte(aide + " " + U.Pluriel(profils.Count, "profil", "profils") + " dans le pilote.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 10)));
+            var recherche = new TextBox();
+            var st = U.Style("Recherche");
+            if (st != null) recherche.Style = st;
+            recherche.Tag = "Nom du jeu ou du .exe…";
+            recherche.Height = 38;
+            haut.Children.Add(recherche);
+            U.Rang(racine, haut, 0);
+            var defile = new ScrollViewer();
+            defile.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            defile.Padding = new Thickness(24, 0, 18, 0);
+            defile.MinHeight = 320;
+            var liste = new StackPanel();
+            defile.Content = liste;
+            U.Rang(racine, defile, 1);
+            Action remplir = delegate
+            {
+                liste.Children.Clear();
+                string q = recherche.Text.Trim();
+                var vus = new List<NvProfil>();
+                if (q.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    string p = null;
+                    try { p = Nv.ProfilDe(q); } catch { }
+                    var trouve = p == null ? null : profils.FirstOrDefault(x => x.Nom == p);
+                    if (trouve != null) vus.Add(trouve);
+                }
+                foreach (var p in profils)
+                {
+                    if (vus.Count >= 200) break;
+                    if (q.Length == 0 ? p.Predefini : p.Nom.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0) { if (!vus.Contains(p)) vus.Add(p); }
+                }
+                if (q.Length == 0) vus = profils.Where(p => !p.Predefini).Concat(vus.Take(60)).ToList();
+                foreach (var p in vus)
+                {
+                    var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
+                    b.Cursor = Cursors.Hand;
+                    var g = U.Grille("*", "Auto");
+                    g.Children.Add(U.Gras(p.Nom, Coul.Texte, 13.5));
+                    var info = U.Texte((p.Predefini ? "Profil Nvidia" : "Profil créé par toi") + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), Coul.Discret, 12);
+                    U.Cellule(g, info, 1);
+                    b.Child = g;
+                    U.Survol(b);
+                    string nom = p.Nom;
+                    b.MouseLeftButtonUp += delegate { resultat = nom; w.DialogResult = true; };
+                    liste.Children.Add(b);
+                }
+                if (vus.Count == 0) liste.Children.Add(U.Texte("Aucun profil ne correspond. Ajoute le .exe du jeu avec le bouton en bas.", Coul.Discret, 12.5));
+            };
+            var minuteur = new DispatcherTimer();
+            minuteur.Interval = TimeSpan.FromMilliseconds(150);
+            minuteur.Tick += delegate { minuteur.Stop(); remplir(); };
+            recherche.TextChanged += delegate { minuteur.Stop(); minuteur.Start(); };
+            var bas = U.Pile(Orientation.Horizontal);
+            bas.HorizontalAlignment = HorizontalAlignment.Right;
+            bas.Margin = new Thickness(24, 12, 24, 20);
+            bas.Children.Add(U.Bouton("Annuler", delegate { w.DialogResult = false; }, null, "E711"));
+            var ajout = U.Bouton("Ajouter un jeu (.exe)…", delegate
+            {
+                string p = AjouterJeu();
+                if (p != null) { resultat = p; w.DialogResult = true; }
+            }, "BoutonAccent", "E710");
+            ajout.Margin = new Thickness(8, 0, 0, 0);
+            bas.Children.Add(ajout);
+            U.Rang(racine, bas, 2);
+            w.Content = racine;
+            w.Loaded += delegate { remplir(); recherche.Focus(); };
+            return w.ShowDialog() == true ? resultat : null;
+        }
+
+        // Choisit un .exe : s'il est déjà dans un profil, rend ce profil ; sinon crée un profil à son nom.
+        public static string AjouterJeu()
+        {
+            var d = new Microsoft.Win32.OpenFileDialog();
+            d.Title = "Choisis le .exe du jeu";
+            d.Filter = "Programmes (*.exe)|*.exe";
+            if (d.ShowDialog() != true) return null;
+            string exe = Path.GetFileName(d.FileName);
+            try
+            {
+                string deja = Nv.ProfilDe(exe);
+                if (deja != null) { Toast.Montrer(exe + " est déjà dans le profil « " + deja + " ».", null, Coul.Rubrique("Nvidia"), true); return deja; }
+                string nom = Path.GetFileNameWithoutExtension(d.FileName);
+                try { var fv = System.Diagnostics.FileVersionInfo.GetVersionInfo(d.FileName); if (!string.IsNullOrEmpty(fv.ProductName) && fv.ProductName.Trim().Length > 2) nom = fv.ProductName.Trim(); }
+                catch { }
+                string final = nom;
+                for (int i = 2; Nv.ProfilExiste(final); i++) final = nom + " (" + i + ")";
+                if (!Programme.Simulation) Nv.SauvegardeAuto();
+                Nv.CreerProfil(final);
+                Nv.AjouterAppli(final, exe);
+                Toast.Montrer("Profil « " + final + " » créé pour " + exe + (Programme.Simulation ? " (simulation)." : "."), null, Coul.Rubrique("Nvidia"), true);
+                return final;
+            }
+            catch (Exception e) { U.Question(e.Message, "Nvidia", MessageBoxButton.OK, MessageBoxImage.Warning); return null; }
+        }
+
+        // ----- Réglages conseillés et remise à zéro -----
+        void Conseilles()
+        {
+            var choix = new List<KeyValuePair<NvLigne, NvOption>>();
+            foreach (var l in NvPanneau.Lignes)
+                if (l.Conseil != null) choix.Add(new KeyValuePair<NvLigne, NvOption>(l, l.Options.First(o => o.Nom == l.Conseil)));
+            var c = new ContenuBoite();
+            c.Titre = "Réglages conseillés pour jouer";
+            c.Intro = "Pour " + NomCible + ". Rien qui abîme l'image : seulement moins d'attente et une carte qui reste à pleine vitesse.";
+            foreach (var kv in choix) c.Blocs.Add(new[] { kv.Key.Nom, kv.Value.Nom });
+            c.Glyphe = "E945"; c.Niveau = "S"; c.Couleur = Coul.Vert;
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Appliquer", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
+            string profil = Profil, erreur = null;
+            U.Fond(delegate
+            {
+                try
+                {
+                    if (!Programme.Simulation) Nv.SauvegardeAuto();
+                    var tout = new List<KeyValuePair<uint, uint>>();
+                    foreach (var kv in choix) tout.AddRange(NvPanneau.Valeurs(kv.Key, kv.Value));
+                    Nv.EcrireLot(profil, tout, "réglages conseillés pour jouer (" + (profil ?? "tous les jeux") + ")");
+                }
+                catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                Toast.Montrer(erreur ?? ("Réglages conseillés appliqués pour " + NomCible + (Programme.Simulation ? " (simulation)." : ".")), null, Couleur, erreur == null);
+                Actualiser();
+            });
+        }
+
+        void RemettreTout()
+        {
+            if (!Confirmer("Tout remettre par défaut pour " + NomCible + " ?", "Les réglages 3D que tu as changés reviennent à ceux de Nvidia. Une sauvegarde complète des profils est faite avant, dans C:\\ProgramData\\Tweakium\\Nvidia.", "A", "Tout remettre")) return;
+            string profil = Profil, erreur = null;
+            U.Fond(delegate
+            {
+                try { if (!Programme.Simulation) Nv.SauvegardeAuto(); Nv.RemettreProfil(profil); }
+                catch (Exception e) { erreur = e.Message; }
+            }, delegate
+            {
+                Toast.Montrer(erreur ?? ("Réglages 3D remis par défaut pour " + NomCible + "."), null, Couleur, erreur == null);
+                Actualiser();
+            });
+        }
+
+        // ----- Bureau et système -----
+        UIElement LigneRegistre(string nom, string desc, string niveau, string cle, string valeur, int oui, int non)
+        {
+            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var g = U.Grille("*", "Auto");
+            var textes = new StackPanel();
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var haut = new WrapPanel();
+            var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
+            haut.Children.Add(n); haut.Children.Add(U.Risque(niveau));
+            textes.Children.Add(haut);
+            textes.Children.Add(U.Texte(desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            var droite = U.Pile(Orientation.Horizontal);
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            var etat = U.Gras("", Coul.Discret, 13);
+            etat.Width = 120; etat.TextAlignment = TextAlignment.Right; etat.Margin = new Thickness(0, 0, 12, 0); etat.VerticalAlignment = VerticalAlignment.Center;
+            var cb = new CheckBox();
+            cb.Background = Coul.P(Couleur);
+            cb.Margin = new Thickness(0, 0, -10, 0);
+            Action lire = delegate
+            {
+                int? v = Reg.Entier(cle, valeur);
+                bool on = (v ?? oui) == oui;
+                cb.IsChecked = on;
+                etat.Text = on ? "Activé" : "Désactivé";
+                etat.Foreground = Coul.P(on ? Couleur : Coul.Discret);
+            };
+            cb.Click += delegate
+            {
+                bool voulu = cb.IsChecked == true;
+                if (Programme.Simulation) Journal.Ecrire("Simulation : " + nom + " " + (voulu ? "activé" : "désactivé") + " (rien n'est changé).");
+                else
+                {
+                    try { using (var k = Reg.Creer(cle)) k.SetValue(valeur, voulu ? oui : non, Microsoft.Win32.RegistryValueKind.DWord); }
+                    catch (Exception e) { Toast.Montrer(e.Message, null, Couleur, false); }
+                }
+                lire();
+                if (Programme.Simulation) { cb.IsChecked = voulu; etat.Text = voulu ? "Simulé" : "Désactivé"; }
+                Toast.Montrer(nom + " : " + (voulu ? "activé." : "désactivé.") + " Pris en compte à la prochaine ouverture de session.", null, Couleur, true);
+            };
+            lire();
+            droite.Children.Add(etat); droite.Children.Add(cb);
+            U.Cellule(g, textes, 0); U.Cellule(g, droite, 1);
+            carte.Child = g;
+            return carte;
+        }
+
+        // Compteurs de performance du GPU : par défaut, réservés aux administrateurs (protection de Nvidia).
+        static string CleNvidiaAffichage()
+        {
+            const string cle = @"HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+            foreach (string s in Reg.SousCles(cle))
+                if ((Reg.Chaine(cle + "\\" + s, "ProviderName") ?? "").IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0) return cle + "\\" + s;
+            return null;
+        }
+
+        UIElement LigneCompteurs()
+        {
+            string cle = CleNvidiaAffichage();
+            if (cle == null) return LigneInfo("Compteurs de performance du GPU", "Clé du pilote introuvable.", false);
+            return LigneRegistre("Compteurs de performance du GPU pour tous les programmes",
+                "Laisse les outils de mesure (profileurs) lire les compteurs de la carte sans être administrateur. Nvidia les réserve aux administrateurs par sécurité. Demande un redémarrage.",
+                "A", cle, "RmProfilingAdminOnly", 0, 1);
+        }
+
+        UIElement LigneInfo(string nom, string texte, bool grise)
+        {
+            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var sp = new StackPanel();
+            sp.Children.Add(U.Gras(nom, grise ? Coul.Discret : Coul.Texte, 15));
+            sp.Children.Add(U.Texte(texte, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            carte.Child = sp;
+            return carte;
+        }
+
+        // ----- Un écran : définition, fréquence, couleurs, mise à l'échelle, vibrance, teinte, bureau, G-SYNC -----
+        static readonly string[] NomsFormat = { "RGB", "YCbCr 4:2:2", "YCbCr 4:4:4", "YCbCr 4:2:0" };
+        static readonly string[] NomsBpc = { "", "6 bits", "8 bits", "10 bits", "12 bits", "16 bits" };
+
+        UIElement CarteEcran(Ecran e)
+        {
+            var carte = U.Carte(new Thickness(0, 0, 0, 10), new Thickness(18, 16, 16, 16));
+            var pile = new StackPanel();
+            var titre = U.Gras(e.Nom + (e.Principal ? "  ·  écran principal" : ""), Coul.Texte, 16);
+            pile.Children.Add(titre);
+            var resume = U.Texte("", Coul.Sous, 13, new Thickness(0, 3, 0, 8));
+            pile.Children.Add(resume);
+            Action majResume = null;
+
+            // Définition et fréquence.
+            var modes = Ecrans.Modes(e.NomGdi);
+            var defs = modes.Select(m => m[0] + " × " + m[1]).Distinct().ToList();
+            var dDef = new Deroulant(220);
+            var dFreq = new Deroulant(160);
+            Action majFreq = delegate
+            {
+                var fr = modes.Where(m => m[0] == e.Largeur && m[1] == e.Hauteur).Select(m => m[2]).Distinct().OrderByDescending(x => x).ToList();
+                dFreq.Options(fr.Select(x => x + " Hz").ToList(), fr.IndexOf(e.Frequence));
+                dFreq.Choisi = delegate (int k) { ChangerMode(e, e.Largeur, e.Hauteur, fr[k], majResume); };
+            };
+            dDef.Options(defs, defs.IndexOf(e.Largeur + " × " + e.Hauteur));
+            dDef.Choisi = delegate (int k)
+            {
+                var p = defs[k].Split('×');
+                int w = int.Parse(p[0].Trim()), h = int.Parse(p[1].Trim());
+                int f = modes.Where(m => m[0] == w && m[1] == h).Select(m => m[2]).DefaultIfEmpty(60).Max();
+                ChangerMode(e, w, h, f, delegate { if (majResume != null) majResume(); dDef.Poser(defs.IndexOf(e.Largeur + " × " + e.Hauteur), null); majFreq(); });
+            };
+            majFreq();
+            pile.Children.Add(Rang("Définition et fréquence", "Les définitions et fréquences que l'écran annonce. Tout revient comme avant après 15 s si tu ne confirmes pas.", dDef.Bouton, dFreq.Bouton));
+
+            // Couleurs de sortie.
+            var dFormat = new Deroulant(150); var dBpc = new Deroulant(110); var dPlage = new Deroulant(130);
+            var bNvidia = new CheckBox(); bNvidia.Background = Coul.P(Couleur); bNvidia.Margin = new Thickness(0, 0, -10, 0);
+            var etatCouleur = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 4, 0, 0));
+            NvCouleur actuelle = null;
+            Action lireCouleur = delegate
+            {
+                NvCouleur c = null;
+                U.Fond(delegate { try { if (e.IdNvidia != 0) c = Nv.LireCouleur(e.IdNvidia); } catch { } }, delegate
+                {
+                    actuelle = c;
+                    bool ok = c != null;
+                    dFormat.Bouton.IsEnabled = dBpc.Bouton.IsEnabled = dPlage.Bouton.IsEnabled = ok && c.Politique == 0;
+                    bNvidia.IsEnabled = ok;
+                    if (!ok) { etatCouleur.Text = "Couleurs de sortie non lisibles pour cet écran."; return; }
+                    bNvidia.IsChecked = c.Politique != 0;
+                    dFormat.Options(NomsFormat, c.Format < NomsFormat.Length ? c.Format : -1);
+                    dBpc.Options(new[] { "6 bits", "8 bits", "10 bits", "12 bits" }, (int)c.Bpc - 1);
+                    dPlage.Options(new[] { "Complète", "Limitée" }, c.Plage <= 1 ? c.Plage : -1);
+                    etatCouleur.Text = (c.Politique != 0 ? "Choisi par Nvidia : " : "Choisi par toi : ") + (c.Format < NomsFormat.Length ? NomsFormat[c.Format] : "?") + ", "
+                        + (c.Bpc < NomsBpc.Length ? NomsBpc[c.Bpc] : "?") + ", plage " + (c.Plage == 0 ? "complète (0-255)" : c.Plage == 1 ? "limitée (16-235)" : "auto") + ".";
+                });
+            };
+            Action<Action<NvCouleur>> changerCouleur = delegate (Action<NvCouleur> modif)
+            {
+                if (actuelle == null) return;
+                var avant = new NvCouleur { Format = actuelle.Format, Colorimetrie = actuelle.Colorimetrie, Plage = actuelle.Plage, Bpc = actuelle.Bpc, Politique = actuelle.Politique, Profondeur = actuelle.Profondeur };
+                var apres = new NvCouleur { Format = actuelle.Format, Colorimetrie = actuelle.Colorimetrie, Plage = actuelle.Plage, Bpc = actuelle.Bpc, Politique = 0, Profondeur = actuelle.Profondeur };
+                modif(apres);
+                apres.Colorimetrie = (byte)(apres.Format == 0 ? 0 : 0xFF);
+                try
+                {
+                    if (apres.Politique == 0 && !Nv.CouleurPossible(e.IdNvidia, apres)) { Toast.Montrer("Cet écran n'accepte pas ce mélange de couleurs.", null, Couleur, false); lireCouleur(); return; }
+                    Nv.EcrireCouleur(e.IdNvidia, apres);
+                    if (!Garder("Couleurs de sortie de « " + e.Nom + " » changées.")) { Nv.EcrireCouleur(e.IdNvidia, avant); Toast.Montrer("Couleurs remises comme avant.", null, Couleur, true); }
+                    else Toast.Montrer("Couleurs de sortie changées" + (Programme.Simulation ? " (simulation)." : "."), null, Couleur, true);
+                }
+                catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                lireCouleur();
+            };
+            bNvidia.Click += delegate
+            {
+                bool voulu = bNvidia.IsChecked == true;
+                bNvidia.IsChecked = !voulu;
+                if (voulu) changerCouleur(delegate (NvCouleur c) { c.Politique = 1; });
+                else changerCouleur(delegate (NvCouleur c) { c.Politique = 0; });
+            };
+            dFormat.Choisi = delegate (int k) { changerCouleur(delegate (NvCouleur c) { c.Format = (byte)k; }); };
+            dBpc.Choisi = delegate (int k) { changerCouleur(delegate (NvCouleur c) { c.Bpc = (uint)(k + 1); }); };
+            dPlage.Choisi = delegate (int k) { changerCouleur(delegate (NvCouleur c) { c.Plage = (byte)k; }); };
+            var pc = new StackPanel();
+            var lc = U.Pile(Orientation.Horizontal);
+            lc.Children.Add(U.Texte("Laisser Nvidia choisir", Coul.Sous, 13, new Thickness(0, 0, 8, 0)));
+            lc.Children.Add(bNvidia);
+            lc.Margin = new Thickness(0, 0, 0, 6);
+            lc.HorizontalAlignment = HorizontalAlignment.Right;
+            pc.Children.Add(lc);
+            var lc2 = U.Pile(Orientation.Horizontal);
+            dFormat.Bouton.Margin = dBpc.Bouton.Margin = new Thickness(0, 0, 6, 0);
+            lc2.Children.Add(dFormat.Bouton); lc2.Children.Add(dBpc.Bouton); lc2.Children.Add(dPlage.Bouton);
+            pc.Children.Add(lc2);
+            var rc = Rang("Couleurs de sortie", "Format, profondeur et plage dynamique envoyés à l'écran. Plage « Complète » pour un écran de PC, « Limitée » pour certaines télés.", pc);
+            ((StackPanel)((Grid)rc).Children[0]).Children.Add(etatCouleur);
+            pile.Children.Add(rc);
+            lireCouleur();
+
+            // Mise à l'échelle.
+            var dMode = new Deroulant(200); var dPar = new Deroulant(170);
+            var nomsMode = new[] { "Plein écran", "Format", "Pas de mise à l'échelle", "Mise à l'échelle par nombre entier" };
+            Func<int, int[]> decoder = delegate (int s)
+            {
+                switch (s) { case 1: return new[] { 0, 0 }; case 6: return new[] { 1, 0 }; case 7: return new[] { 2, 0 }; case 2: return new[] { 0, 1 }; case 5: return new[] { 1, 1 }; case 3: return new[] { 2, 1 }; case 8: return new[] { 3, 1 }; }
+                return new[] { -1, -1 };
+            };
+            Func<int, int, int> coder = delegate (int mode, int par)
+            {
+                if (mode == 3) return 8;
+                if (par == 0) return mode == 0 ? 1 : mode == 1 ? 6 : 7;
+                return mode == 0 ? 2 : mode == 1 ? 5 : 3;
+            };
+            int echelle = -1;
+            Action lireEchelle = delegate
+            {
+                int s = -1;
+                U.Fond(delegate { try { if (e.IdNvidia != 0) s = Nv.LireMiseAEchelle(e.IdNvidia); } catch { } }, delegate
+                {
+                    echelle = s;
+                    var dp = decoder(s);
+                    dMode.Options(nomsMode, dp[0]);
+                    dPar.Options(new[] { "Écran", "Processeur graphique" }, dp[1]);
+                    if (dp[0] < 0) { dMode.Poser(-1, s < 0 ? "Inconnu" : "Par défaut"); dPar.Poser(-1, s < 0 ? "Inconnu" : "Par défaut"); }
+                    dMode.Bouton.IsEnabled = dPar.Bouton.IsEnabled = s >= 0;
+                });
+            };
+            Action<int> changerEchelle = delegate (int s)
+            {
+                string err = null;
+                U.Fond(delegate { try { Nv.EcrireMiseAEchelle(e.IdNvidia, s); } catch (Exception x) { err = x.Message; } }, delegate
+                {
+                    Toast.Montrer(err ?? ("Mise à l'échelle changée pour « " + e.Nom + " »" + (Programme.Simulation ? " (simulation)." : ".")), null, Couleur, err == null);
+                    lireEchelle();
+                });
+            };
+            dMode.Choisi = delegate (int k) { var dp = decoder(echelle); changerEchelle(coder(k, k == 3 ? 1 : Math.Max(0, dp[1]))); };
+            dPar.Choisi = delegate (int k) { var dp = decoder(echelle); int m = Math.Max(0, dp[0]); if (k == 0 && m == 3) m = 1; changerEchelle(coder(m, k)); };
+            dMode.Bouton.Margin = new Thickness(0, 0, 6, 0);
+            pile.Children.Add(Rang("Mise à l'échelle", "Quand un jeu tourne dans une définition plus petite que l'écran : l'étirer, garder ses proportions, ou le laisser au centre. Et qui s'en charge.", dMode.Bouton, dPar.Bouton));
+            lireEchelle();
+
+            // Vibrance numérique et teinte (non documentées : orange).
+            var reglage = CouleursEcrans.De(e.NomGdi);
+            int[] vib = null, tei = null;
+            try { vib = Nv.LireVibrance(e.NomGdi); tei = Nv.LireTeinte(e.NomGdi); } catch { }
+            if (vib != null)
+            {
+                int mn = vib[1], mx = vib[2];
+                var cv = new Compteur(0, 100, 5, delegate (int p) { return p + " %"; });
+                // Le panneau montre 50 % pour le niveau minimum du pilote, 100 % pour le maximum.
+                Func<int, int> versPct = delegate (int niv) { return 50 + (int)Math.Round((niv - mn) * 50.0 / (mx - mn)); };
+                Func<int, int> versNiv = delegate (int p) { return mn + (int)Math.Round(Math.Max(0, p - 50) * (mx - mn) / 50.0); };
+                cv.Poser(versPct(vib[0]));
+                cv.Min = 50;
+                cv.Change = delegate (int p)
+                {
+                    try
+                    {
+                        int niv = versNiv(p);
+                        Nv.EcrireVibrance(e.NomGdi, niv);
+                        reglage.Vibrance = niv == mn ? -1 : niv;
+                        CouleursEcrans.Garder(reglage);
+                    }
+                    catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                };
+                pile.Children.Add(Rang("Vibrance numérique", "Couleurs plus vives (50 % = normal). Fonction du pilote que Nvidia ne documente pas : Tweakium la remet à chaque ouverture de session.", "A", cv.Visuel));
+            }
+            if (tei != null)
+            {
+                var ct = new Compteur(0, 359, 5, delegate (int d) { return d + "°"; });
+                ct.Poser(tei[0]);
+                ct.Change = delegate (int d)
+                {
+                    try { Nv.EcrireTeinte(e.NomGdi, d); reglage.Teinte = d == tei[1] ? -1 : d; CouleursEcrans.Garder(reglage); }
+                    catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                };
+                pile.Children.Add(Rang("Teinte", "Fait tourner toutes les couleurs (0° = normal). Même remarque que la vibrance.", "A", ct.Visuel));
+            }
+            if (vib == null && tei == null)
+                pile.Children.Add(Rang("Vibrance numérique et teinte", "Ce pilote ne les donne pas pour cet écran.", (UIElement)null));
+
+            // Couleurs du bureau (rampe gamma de Windows).
+            var cl = new Compteur(0, 100, 5, delegate (int p) { return "Lum. " + p + " %"; });
+            var cc = new Compteur(0, 100, 5, delegate (int p) { return "Contr. " + p + " %"; });
+            var cg = new Compteur(30, 280, 10, delegate (int p) { return "Gamma " + (p / 100.0).ToString("0.00", CultureInfo.GetCultureInfo("fr-FR")); });
+            cl.Poser(reglage.Luminosite); cc.Poser(reglage.Contraste); cg.Poser(reglage.Gamma);
+            Action appliquerBureau = delegate
+            {
+                reglage.Luminosite = cl.Actuel; reglage.Contraste = cc.Actuel; reglage.Gamma = cg.Actuel;
+                if (!Ecrans.Gamma(e.NomGdi, cl.Actuel, cc.Actuel, cg.Actuel / 100.0)) { Toast.Montrer("Windows refuse un réglage aussi fort.", null, Couleur, false); return; }
+                CouleursEcrans.Garder(reglage);
+            };
+            cl.Change = cc.Change = cg.Change = delegate (int v) { appliquerBureau(); };
+            var pb = new StackPanel();
+            pb.Children.Add(cl.Visuel); pb.Children.Add(cc.Visuel); pb.Children.Add(cg.Visuel);
+            var remettreBureau = U.Bouton("Normal", delegate { cl.Poser(50); cc.Poser(50); cg.Poser(100); appliquerBureau(); }, null, "E777");
+            remettreBureau.Margin = new Thickness(0, 4, 0, 0);
+            pb.Children.Add(remettreBureau);
+            pile.Children.Add(Rang("Couleurs du bureau", "Luminosité, contraste et gamma de l'écran. Tweakium les remet à chaque ouverture de session.", pb));
+
+            // Résolutions personnalisées.
+            var bPerso = U.Bouton("Résolutions personnalisées…", delegate { ResolutionsPerso(e, majResume); }, null, "E7F4");
+            pile.Children.Add(Rang("Résolutions personnalisées", "Crée une définition ou une fréquence que l'écran n'annonce pas (essai de 15 s avant de la garder).", "C", bPerso));
+
+            // G-SYNC.
+            var vrr = e.IdNvidia == 0 ? null : Nv.Vrr(e.IdNvidia);
+            pile.Children.Add(Rang("G-SYNC sur cet écran", vrr == null ? "État inconnu."
+                : !vrr[0] ? "Cet écran (ou son câble) ne permet pas G-SYNC."
+                : (vrr[1] ? "Compatible et activé" : "Compatible, mais pas activé") + (vrr[2] ? ", en marche en ce moment." : ".") + " Le réglage G-SYNC de la section « Synchronisation » vaut pour tous les écrans compatibles.", (UIElement)null));
+
+            majResume = delegate { resume.Text = e.Largeur + " × " + e.Hauteur + " à " + e.Frequence + " Hz" + (e.IdNvidia == 0 ? "  ·  pas branché sur la carte Nvidia" : ""); };
+            majResume();
+            carte.Child = pile;
+            return carte;
+        }
+
+        // Une rangée dans la carte d'un écran : titre et texte à gauche, contrôles à droite.
+        UIElement Rang(string nom, string desc, params UIElement[] controles) { return Rang(nom, desc, null, controles); }
+        UIElement Rang(string nom, string desc, string niveau, params UIElement[] controles)
+        {
+            var g = U.Grille("*", "Auto");
+            g.Margin = new Thickness(0, 10, 0, 0);
+            var t = new StackPanel();
+            t.Margin = new Thickness(0, 0, 16, 0);
+            t.VerticalAlignment = VerticalAlignment.Center;
+            var haut = new WrapPanel();
+            var n = U.Gras(nom, Coul.Texte, 14);
+            n.Margin = new Thickness(0, 0, 10, 0);
+            haut.Children.Add(n);
+            if (niveau != null && niveau != "S") haut.Children.Add(U.Risque(niveau));
+            t.Children.Add(haut);
+            var d = U.Texte(desc, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
+            d.LineHeight = 18;
+            t.Children.Add(d);
+            U.Cellule(g, t, 0);
+            var droite = U.Pile(Orientation.Horizontal);
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            if (controles != null) foreach (var c in controles) if (c != null) droite.Children.Add(c);
+            U.Cellule(g, droite, 1);
+            return g;
+        }
+
+        void ChangerMode(Ecran e, int w, int h, int f, Action apres)
+        {
+            int aw = e.Largeur, ah = e.Hauteur, af = e.Frequence;
+            string err = Ecrans.Changer(e.NomGdi, w, h, f);
+            if (err != null) { Toast.Montrer(err, null, Couleur, false); return; }
+            if (!Garder("« " + e.Nom + " » est maintenant en " + w + " × " + h + " à " + f + " Hz."))
+            {
+                Ecrans.Changer(e.NomGdi, aw, ah, af);
+                Toast.Montrer("Écran remis en " + aw + " × " + ah + " à " + af + " Hz.", null, Couleur, true);
+            }
+            else
+            {
+                e.Largeur = w; e.Hauteur = h; e.Frequence = f;
+                Toast.Montrer("« " + e.Nom + " » : " + w + " × " + h + " à " + f + " Hz" + (Programme.Simulation ? " (simulation)." : "."), null, Couleur, true);
+            }
+            if (apres != null) apres();
+        }
+
+        // Fenêtre des résolutions personnalisées : celles déjà créées, et en créer une.
+        void ResolutionsPerso(Ecran e, Action apres)
+        {
+            if (e.IdNvidia == 0) { Toast.Montrer("Cet écran n'est pas branché sur la carte Nvidia.", null, Couleur, false); return; }
+            var w = U.NouvelleFenetre("Résolutions personnalisées", 560);
+            var sp = new StackPanel();
+            sp.Margin = new Thickness(24, 20, 24, 20);
+            sp.Children.Add(U.Gras("Résolutions personnalisées de « " + e.Nom + " »", Coul.Texte, 18));
+            sp.Children.Add(U.Texte("Une définition ou une fréquence que l'écran n'annonce pas peut l'abîmer à la longue ou rester noire : Tweakium l'essaie 15 s, puis la garde seulement si tu confirmes.", Coul.Orange, 12.5, new Thickness(0, 6, 0, 12)));
+            var existantes = new StackPanel();
+            sp.Children.Add(existantes);
+            Action lister = null;
+            lister = delegate
+            {
+                existantes.Children.Clear();
+                List<int[]> l = new List<int[]>();
+                try { l = Nv.ResolutionsPerso(e.IdNvidia); } catch { }
+                if (l.Count == 0) existantes.Children.Add(U.Texte("Aucune pour l'instant.", Coul.Discret, 12.5, new Thickness(0, 0, 0, 10)));
+                for (int i = 0; i < l.Count; i++)
+                {
+                    int k = i;
+                    var g = U.Grille("*", "Auto");
+                    g.Margin = new Thickness(0, 0, 0, 6);
+                    g.Children.Add(U.Texte(l[i][0] + " × " + l[i][1] + " à " + (l[i][2] / 1000.0).ToString("0.##", CultureInfo.GetCultureInfo("fr-FR")) + " Hz", Coul.Texte, 13.5));
+                    var b = U.Bouton("Supprimer", delegate
+                    {
+                        try { Nv.SupprimerResolution(e.IdNvidia, k); } catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                        lister();
+                    }, null, "E74D");
+                    U.Cellule(g, b, 1);
+                    existantes.Children.Add(g);
+                }
+            };
+            lister();
+            var ligne = U.Pile(Orientation.Horizontal);
+            ligne.Margin = new Thickness(0, 6, 0, 0);
+            Func<string, double, TextBox> champ = delegate (string defaut, double largeur)
+            {
+                var tb = new TextBox();
+                tb.Text = defaut; tb.Width = largeur; tb.Padding = new Thickness(8, 6, 8, 6);
+                tb.Background = Coul.P(Coul.Surface); tb.Foreground = Coul.P(Coul.Texte); tb.BorderBrush = Coul.P(Coul.Bord); tb.CaretBrush = Coul.P(Coul.Texte);
+                return tb;
+            };
+            var tl = champ(e.Largeur.ToString(), 80); var th = champ(e.Hauteur.ToString(), 80); var tf = champ(e.Frequence.ToString(), 70);
+            ligne.Children.Add(tl); ligne.Children.Add(U.Texte("  ×  ", Coul.Sous, 14)); ligne.Children.Add(th);
+            ligne.Children.Add(U.Texte("  à  ", Coul.Sous, 14)); ligne.Children.Add(tf); ligne.Children.Add(U.Texte("  Hz", Coul.Sous, 14));
+            foreach (UIElement x in ligne.Children) { var t = x as TextBlock; if (t != null) t.VerticalAlignment = VerticalAlignment.Center; }
+            sp.Children.Add(ligne);
+            var bas = U.Pile(Orientation.Horizontal);
+            bas.HorizontalAlignment = HorizontalAlignment.Right;
+            bas.Margin = new Thickness(0, 16, 0, 0);
+            bas.Children.Add(U.Bouton("Fermer", delegate { w.DialogResult = false; }, null, "E711"));
+            var essayer = U.Bouton("Essayer", delegate
+            {
+                int lw, lh; double lf;
+                if (!int.TryParse(tl.Text.Trim(), out lw) || !int.TryParse(th.Text.Trim(), out lh) || !double.TryParse(tf.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out lf)
+                    || lw < 320 || lh < 200 || lw > 16384 || lh > 16384 || lf < 23 || lf > 600)
+                { Toast.Montrer("Définition ou fréquence impossible.", null, Couleur, false); return; }
+                if (!Confirmer("Essayer " + lw + " × " + lh + " à " + lf + " Hz ?", "L'écran peut rester noir quelques secondes. Sans confirmation, tout revient comme avant après 15 s.", "C", "Essayer")) return;
+                string err = Nv.EssayerResolution(e.IdNvidia, lw, lh, lf);
+                if (err != null) { Toast.Montrer(err, null, Couleur, false); return; }
+                if (Garder("Résolution personnalisée " + lw + " × " + lh + " à " + lf + " Hz en essai."))
+                {
+                    try { Nv.GarderResolution(e.IdNvidia); Toast.Montrer("Résolution personnalisée gardée" + (Programme.Simulation ? " (simulation)." : "."), null, Couleur, true); }
+                    catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                }
+                else { Nv.AnnulerResolution(e.IdNvidia); Toast.Montrer("Essai annulé : écran comme avant.", null, Couleur, true); }
+                lister();
+            }, "BoutonAccent", "E768");
+            essayer.Margin = new Thickness(8, 0, 0, 0);
+            bas.Children.Add(essayer);
+            sp.Children.Add(bas);
+            w.Content = sp;
+            w.ShowDialog();
+            if (apres != null) apres();
+        }
+    }
+}
