@@ -219,15 +219,15 @@ namespace Tweakium
                 if (reste.Count == 0) reste = g.Visibles();
                 QuestionsServices.Demander(g, reste, true);
             }
+            else if (e.Boite == "demarrage-ajouter")
+            {
+                AjoutDemarrage.Fenetre(null, null).Show();
+            }
             else if (e.Boite.StartsWith("reglage:", StringComparison.Ordinal))
             {
                 Reglage t;
                 if (!Cat.ParId.TryGetValue(e.Boite.Substring(8), out t)) return;
                 Boite.Construire(Boite.ContenuReglage(t, false), null).Show();
-            }
-            else if (e.Boite == "demarrage-ajouter")
-            {
-                AjoutDemarrage.Fenetre(null, null).Show();
             }
             else if (e.Boite == "usage")
             {
