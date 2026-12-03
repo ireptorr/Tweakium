@@ -1189,7 +1189,7 @@ namespace Tweakium
         {
             new[] { "Ma sélection", "Réglages écrits pour cet outil.", "", "" },
             new[] { "WinUtil", "ChrisTitusTech/winutil, Copyright (c) 2022 CT Tech Group LLC.", "Licence MIT", "https://github.com/ChrisTitusTech/winutil" },
-            new[] { "Ultimate", "FR33THYFR33THY/Ultimate, Copyright (c) FR33THY. Scripts inclus dans le dossier Ultimate.", "Licence MIT", "https://github.com/FR33THYFR33THY/Ultimate" },
+            new[] { "Ultimate", "FR33THYFR33THY/Ultimate, Copyright (c) FR33THY. Réglages repris en interrupteurs ; trois scripts inclus dans le dossier Ultimate.", "Licence MIT", "https://github.com/FR33THYFR33THY/Ultimate" },
             new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI. Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
             new[] { "ThisIsWin11", "builtbybel/ThisIsWin11, Copyright (c) 2021 Builtbybel. Tous ses réglages (OpenTweaks), plugins et scripts, réécrits ici.", "Licence MIT", "https://github.com/builtbybel/ThisIsWin11" },
             new[] { "WindowsSpyBlocker", "crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).", "Licence MIT", "https://github.com/crazy-max/WindowsSpyBlocker" },
@@ -1273,7 +1273,7 @@ namespace Tweakium
 "•  Avant chaque série, un point de restauration Windows est créé.\n" +
 "•  Avant de modifier une valeur, l'outil enregistre la valeur d'origine dans " + Etat.Fichier + ". Le bouton ↶ remet exactement l'état d'avant.\n" +
 "•  Ce qui ne s'annule pas (suppression d'applis, certaines actions) est signalé avant de le faire.\n" +
-"•  Les scripts Ultimate s'ouvrent dans leur propre fenêtre avec leur menu, et ont souvent une option « par défaut » pour revenir en arrière.\n" +
+"•  Les trois scripts d'Ultimate de la page Outils tournent sans fenêtre : leurs questions s'affichent dans Tweakium.\n" +
 "•  Journal complet : " + Journal.Fichier + ".\n\n" +
 "Téléchargements\n" +
 "•  Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : l'outil ouvre le site officiel.\n" +

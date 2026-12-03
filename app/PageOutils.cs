@@ -68,7 +68,8 @@ namespace Tweakium
 
         protected override void Assembler()
         {
-            RangerEnBlocs(Sections("Outils", Couleur));
+            // Réglages rangés dans Outils, s'il y en a. Les scripts d'Ultimate gardés ont leur bloc à eux, plus bas.
+            RangerEnBlocs(Sections("Outils", Couleur).Where(e => !(e is ElemScript) && !EstTitreScripts(e)).ToList());
 
             // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), sans fenêtre.
             var actions = new ElemCartes();
@@ -78,6 +79,15 @@ namespace Tweakium
                 actions.Ajouter(x.Nom + " " + x.Info, x.Niveau, delegate { return CarteAction(x); });
             }
             AjouterBloc("Actions ponctuelles", "E756", actions);
+
+            // Pour un jeu précis : scripts d'Ultimate qui demandent le programme visé (leurs questions s'affichent dans Tweakium).
+            var jeu = Cat.Ultimate.Where(u => u.Theme == "Outils").OrderBy(u => u.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (jeu.Count > 0)
+            {
+                var bj = new Bloc { Titre = new ElemTitreSection { Texte = "Pour un jeu précis", Fixe = "Tweakium te demande le programme visé, puis ne change que lui." } };
+                foreach (var u in jeu) bj.Entrees.Add(new ElemScript(u));
+                blocs.Add(bj);
+            }
 
             // Sites officiels : juste des liens, rien n'est téléchargé par l'outil.
             var sites = new ElemCartes();
@@ -146,6 +156,12 @@ namespace Tweakium
                 });
                 AjouterBloc("Winaero Tweaker : non repris (sans effet sur Windows 11)", "E946", winaero);
             }
+        }
+
+        static bool EstTitreScripts(Element e)
+        {
+            var t = e as ElemTitreSection;
+            return t != null && t.Texte == "Scripts à lancer";
         }
 
         void AjouterBloc(string titre, string glyphe, ElemCartes contenu)
