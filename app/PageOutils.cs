@@ -69,7 +69,7 @@ namespace Tweakium
         protected override void Assembler()
         {
             // Réglages rangés dans Outils, s'il y en a. Les scripts d'Ultimate gardés ont leur bloc à eux, plus bas.
-            RangerEnBlocs(Sections("Outils", Couleur).Where(e => !(e is ElemScript) && !EstTitreScripts(e)).ToList());
+            RangerEnBlocs(Sections("Outils", Couleur));
 
             // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), sans fenêtre.
             var actions = new ElemCartes();
@@ -156,12 +156,6 @@ namespace Tweakium
                 });
                 AjouterBloc("Winaero Tweaker : non repris (sans effet sur Windows 11)", "E946", winaero);
             }
-        }
-
-        static bool EstTitreScripts(Element e)
-        {
-            var t = e as ElemTitreSection;
-            return t != null && t.Texte == "Scripts à lancer";
         }
 
         void AjouterBloc(string titre, string glyphe, ElemCartes contenu)

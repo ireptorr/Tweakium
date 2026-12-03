@@ -1076,7 +1076,7 @@ namespace Tweakium
         public override void QuandMateriel() { Reassembler(); }
         public override void Actualiser() { foreach (var e in tous) e.ActualiserSiConstruit(); }
 
-        // Sections d'un thème : réglages avec leur interrupteur, puis tous les scripts dans « Scripts à lancer ».
+        // Sections d'un thème : réglages avec leur interrupteur (plus de « Scripts à lancer » : chaque script est devenu un interrupteur ou un bouton d'Outils).
         public static List<Element> Sections(string cle, string couleur)
         {
             var res = new List<Element>();
@@ -1095,13 +1095,6 @@ namespace Tweakium
                 if (r.Count == 0) continue;
                 res.Add(new ElemTitreSection { Texte = sec.Nom, Reglages = r, Repliable = repliable, Glyphe = sec.Glyphe, Couleur = couleur, CleRepli = cle + "|" + sec.Nom, Replie = repliable && ElemTitreSection.EstReplie(cle + "|" + sec.Nom) });
                 foreach (var t in r) res.Add(new ElemReglage(t, couleur));
-            }
-            var scripts = Cat.Ultimate.Where(u => u.Theme == cle).OrderBy(u => Coul.OrdreNiveau(u.Niveau)).ThenBy(u => u.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
-            if (scripts.Count > 0)
-            {
-                res.Add(new ElemTitreSection { Texte = "Scripts à lancer", Fixe = "Ils tournent sans fenêtre : leurs questions s'affichent dans Tweakium.",
-                                               Repliable = repliable, Glyphe = "E768", Couleur = couleur, CleRepli = cle + "|Scripts", Replie = repliable && ElemTitreSection.EstReplie(cle + "|Scripts") });
-                foreach (var u in scripts) res.Add(new ElemScript(u));
             }
             return res;
         }

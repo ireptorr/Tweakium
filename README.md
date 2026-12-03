@@ -27,13 +27,14 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - 🌈 **Une couleur par rubrique** : Jeu en vert anis, Graphismes en bleu, Alimentation en jaune, Confidentialité en violet… Le risque s'écrit en toutes lettres (*Sans risque*, *Prudence*, *Risqué*).
 - 📖 **Expliqué pour les débutants** : chaque réglage dit en mots simples ce qu'il fait, chaque sigle est expliqué, et *Détails* dit pour qui c'est utile et ce que tu perds.
 - 🤖 **Copilot, Recall et l'IA de Windows** dans une section à part, plus de nouveaux réglages (tâches de télémétrie en fond, clés USB affichées en double, menu Démarrer vidé de ses épingles…) et des **lots d'applis à supprimer d'un coup** : vieilles applis Microsoft, jeux préinstallés, applis sponsorisées, utilitaires du fabricant.
-- ✨ **« Tout le vert en un clic »** en haut de chaque page : tous les réglages sans risque de la page d'un coup, annulables d'un coup.
+- ✨ **« Activer les réglages sans risque de cette page »** en haut de chaque page : tous les réglages verts d'un coup, annulables d'un coup avec « Remettre la page comme avant ».
 - ⚙️ **Services rangés en groupes** : *Sans risque*, *Prudence* et *À garder*, repliables, avec un interrupteur par groupe. Avant de couper un groupe, Tweakium te demande ce que tu utilises (NAS, imprimante, Bluetooth, Xbox…) et garde les services qui vont avec.
 - 🌐 **Rubrique Navigateurs** : un menu repliable par navigateur installé (Chrome, Brave, Firefox, Edge) pour les rendre plus légers, sans fond qui tourne, sans télémétrie, sans pubs ni gadgets (IA, cagnottes, VPN…). Tout passe par les **stratégies officielles** des navigateurs, stables et annulables en un clic, plus les quelques `//flags` encore utiles (téléchargements en parallèle, zero-copy, mode sombre forcé), écrits navigateur fermé et annulables eux aussi.
 - 🧩 **Tous les tweakers réunis, une seule ligne par chose** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)). Un même réglage proposé sous un autre nom ou dans un lot (le Fax, par exemple) n'apparaît qu'une fois, avec le même état partout.
 - 🪟 **Fenêtres aux couleurs de Tweakium** : les confirmations et les questions ne sont plus des boîtes de Windows.
+- 🚀 **Programmes au démarrage** : un conseil d'une ligne sous les programmes connus (*Garde-le*, *Coupe-le sans souci*, *À toi de voir*), et un bouton pour ajouter un programme, avec ses options et une fenêtre réduite si tu veux.
 - 🎨 **Accueil plus clair** : la recherche dans tous les réglages, ce que Tweakium a changé (avec *Tout annuler*), six tuiles qui agissent tout de suite (*Optimiser mon PC* en premier : il te demande à quoi sert ton PC, jeu, stream, bureau ou le plus léger, puis applique le profil qui va avec), puis les profils et, à côté, *Où en est ton PC ?* : la part des réglages sans risque déjà en place, catégorie par catégorie.
-- 🤫 **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
+- 🤫 **Plus aucune fenêtre PowerShell** : actions, scripts, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
 - 💿 **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
 - ⚡ **Interface en C#** : les pages s'ouvrent tout de suite, plus aucun gel au clic. PowerShell ne sert plus qu'à appliquer les réglages, en arrière-plan.
 - 🌓 **4 thèmes** en bas du menu : *Système* (suit le mode clair ou sombre de Windows), *Noir*, *Blanc* et *Bleu nuit*. Le changement est immédiat.
@@ -126,7 +127,7 @@ Tweakium modifie des réglages profonds de Windows. Fais un **point de restaurat
 Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 
 - **[WinUtil](https://github.com/ChrisTitusTech/winutil)** de Chris Titus Tech, licence MIT.
-- **[Ultimate](https://github.com/FR33THYFR33THY/Ultimate)** de FR33THY, licence MIT. Les scripts sont inclus, leurs téléchargements remplacés par les sites officiels.
+- **[Ultimate](https://github.com/FR33THYFR33THY/Ultimate)** de FR33THY, licence MIT. Ses réglages sont repris en interrupteurs et en boutons d'Outils ; trois scripts restent inclus, pour un jeu précis.
 - **Pack « OPTI W11 »** de [CAPET](https://www.youtube.com/user/capetlevrai) : réglages repris et réécrits.
 - **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** de Builtbybel, licence MIT : tous ses réglages, plugins et scripts sont réécrits dans Tweakium.
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licence MIT : ses listes de blocage (pare-feu et fichier hosts) sont reprises.
