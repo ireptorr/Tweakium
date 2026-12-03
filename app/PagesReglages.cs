@@ -88,8 +88,12 @@ namespace Tweakium
                     if (Programme.Simulation) return new[] { "Simulé (rien écrit)", Coul.Orange, "Mode simulation : l'outil a fait semblant. Rien n'a été changé sur ton PC, et ça disparaît à la fermeture." };
                     return new[] { "Fait par l'outil", Coul.Accent, "Tweakium a fait ce réglage. Le bouton ↶ de la ligne remet exactement comme avant." };
                 case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire." };
-                case "Installée": return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
-                case "Absente": return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
+                case "Installée":
+                    if (t != null && t.LotApplis) return new[] { "Applis présentes", Coul.Discret, "Au moins une de ces applis est installée sur ton PC." };
+                    return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
+                case "Absente":
+                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Rien à faire." };
+                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
                 case "Absent": return new[] { "Absent de ce Windows", Coul.Discret, "Ce service n'existe pas sur ton Windows. Rien à faire." };
             }
             return null;
@@ -99,7 +103,8 @@ namespace Tweakium
         public static string Retour(Reglage t)
         {
             string retour;
-            if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            if (t.Irreversible && t.LotApplis) retour = "L'interrupteur ne les remet pas : réinstalle celles qui te manquent depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            else if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
             else if (t.Irreversible) retour = "C'est fait une fois pour toutes : seul le point de restauration, créé juste avant, permet de revenir.";
             else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service redémarre comme avant.";
@@ -660,7 +665,7 @@ namespace Tweakium
             }
             else if (Direct.Definitifs.Contains(T.Id)) { txt = "Fait (définitif)"; coul = Couleur; }
             else if (s == "Déjà en place") { txt = T.EstService ? "Déjà coupé" : "Déjà fait"; coul = Coul.Sous; }
-            else if (s == "Absente") { txt = "Déjà supprimée"; coul = Coul.Sous; }
+            else if (s == "Absente") { txt = T.LotApplis ? "Déjà supprimées" : "Déjà supprimée"; coul = Coul.Sous; }
             else if (s == "Absent") { txt = "Absent"; coul = Coul.Discret; }
             else { txt = T.EstService ? "Laissé" : "Désactivé"; coul = Coul.Discret; }
             etat.Text = txt;

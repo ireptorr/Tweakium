@@ -96,6 +96,8 @@ namespace Tweakium
         public List<OpService> Services = new List<OpService>();
         public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
         public bool Recommande { get { return Presets.Contains("Recommande"); } }
+        // Lot d'applis : plusieurs motifs séparés par des virgules dans Appx.
+        public bool LotApplis { get { return !string.IsNullOrEmpty(Appx) && Appx.IndexOf(',') >= 0; } }
         public string CleSection { get { return Theme + "|" + Section; } }
         public string TexteRecherche;
         // Ce réglage concerne-t-il ce PC ? (null = oui, sinon la raison)
@@ -526,11 +528,23 @@ namespace Tweakium
             return new InfoService { Etat = "Maintenant : arrêté", Couleur = Coul.Sous, Aide = "Le service est arrêté en ce moment." };
         }
 
+        // -like de PowerShell : * et ? jokers, sans tenir compte de la casse. Plusieurs motifs séparés par des
+        // virgules (lot d'applis) : il suffit qu'un seul corresponde. Une expression par motif, gardée en cache.
+        static readonly Dictionary<string, Regex> motifsAppx = new Dictionary<string, Regex>();
         static bool Comme(string texte, string motif)
         {
-            // -like de PowerShell : * et ? jokers, sans tenir compte de la casse.
-            string rx = "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            return Regex.IsMatch(texte, rx, RegexOptions.IgnoreCase);
+            Regex rx;
+            lock (motifsAppx)
+            {
+                if (!motifsAppx.TryGetValue(motif, out rx))
+                {
+                    var parties = motif.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0)
+                                       .Select(m => Regex.Escape(m).Replace("\\*", ".*").Replace("\\?", "."));
+                    rx = new Regex("^(?:" + string.Join("|", parties.ToArray()) + ")$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                    motifsAppx[motif] = rx;
+                }
+            }
+            return rx.IsMatch(texte);
         }
 
         // Get-StatutTweak du moteur, sans PowerShell.

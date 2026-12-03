@@ -26,6 +26,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - 🔘 **Interrupteurs directs** : chaque réglage a son interrupteur, qui montre l'état réel de ton PC. Tu l'allumes, c'est fait tout de suite ; tu l'éteins, c'est annulé. Les réglages orange et rouges te sont demandés avant. Un message en bas confirme ce qui a été fait, avec *Annuler*.
 - 🌈 **Une couleur par rubrique** : Jeu en vert anis, Graphismes en bleu, Alimentation en jaune, Confidentialité en violet… Le risque s'écrit en toutes lettres (*Sans risque*, *Prudence*, *Risqué*).
 - 📖 **Expliqué pour les débutants** : chaque réglage dit en mots simples ce qu'il fait, chaque sigle est expliqué, et *Détails* dit pour qui c'est utile et ce que tu perds.
+- 🤖 **Copilot, Recall et l'IA de Windows** dans une section à part, plus de nouveaux réglages (tâches de télémétrie en fond, clés USB affichées en double, menu Démarrer vidé de ses épingles…) et des **lots d'applis à supprimer d'un coup** : vieilles applis Microsoft, jeux préinstallés, applis sponsorisées, utilitaires du fabricant.
 - ✨ **« Tout le vert en un clic »** en haut de chaque page : tous les réglages sans risque de la page d'un coup, annulables d'un coup.
 - ⚙️ **Services rangés en groupes** : *Sans risque*, *Prudence* et *À garder*, repliables, avec un interrupteur par groupe. Avant de couper un groupe, Tweakium te demande ce que tu utilises (NAS, imprimante, Bluetooth, Xbox…) et garde les services qui vont avec.
 - 🧩 **Tous les tweakers réunis, une seule ligne par chose** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)). Un même réglage proposé sous un autre nom ou dans un lot (le Fax, par exemple) n'apparaît qu'une fois, avec le même état partout.
@@ -121,6 +122,7 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 - **Pack « OPTI W11 »** de [CAPET](https://www.youtube.com/user/capetlevrai) : réglages repris et réécrits.
 - **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** de Builtbybel, licence MIT : tous ses réglages, plugins et scripts sont réécrits dans Tweakium.
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licence MIT : ses listes de blocage (pare-feu et fichier hosts) sont reprises.
+- **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** de Raphire, licence MIT : ses réglages, ses listes d'applis à supprimer et ses tâches de télémétrie sont réécrits dans Tweakium, et son modèle de menu Démarrer vide est repris tel quel.
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko : seules les idées de réglages sont reprises et réécrites. Aucun fichier de Winaero n'est inclus.
 - **[Rufus](https://github.com/pbatard/rufus)** et **[Fido](https://github.com/pbatard/Fido)** de Pete Batard : utilisés depuis leurs dépôts officiels, non inclus.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax (MIT) : extension installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu coches le réglage qui bloque les clés d'accès.
