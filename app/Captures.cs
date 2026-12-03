@@ -88,6 +88,9 @@ namespace Tweakium
             // Programmes au démarrage (noms courts) et Après réinstallation (étapes dans l'ordre).
             plan.Add(new Etape { Theme = "Noir", Page = "Démarrage", Fichier = "demarrage-noir", Attente = 3000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Démarrage", Fichier = "demarrage-bas-noir", Bas = true, Attente = 1600 });
+            // Fenêtre « Ajouter un programme au démarrage » (choisir un .exe ou un raccourci, options, fenêtre réduite).
+            plan.Add(new Etape { Theme = "Noir", Page = "Démarrage", Fichier = "demarrage-ajouter-noir", Boite = "demarrage-ajouter", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Démarrage", Fichier = "demarrage-ajouter-blanc", Boite = "demarrage-ajouter", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Après réinstallation", Fichier = "apres-noir", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Après réinstallation", Fichier = "apres-bas-noir", Bas = true, Attente = 1400 });
             // Menu de gauche réduit à une barre d'icônes (Services : catégorie « Système » ouverte, puis Jeu en Blanc).
@@ -219,6 +222,10 @@ namespace Tweakium
                 var reste = Direct.ACouper(g.Visibles());
                 if (reste.Count == 0) reste = g.Visibles();
                 QuestionsServices.Demander(g, reste, true);
+            }
+            else if (e.Boite == "demarrage-ajouter")
+            {
+                AjoutDemarrage.Fenetre(null, null).Show();
             }
             else if (e.Boite.StartsWith("reglage:", StringComparison.Ordinal))
             {
