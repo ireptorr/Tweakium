@@ -246,6 +246,7 @@ namespace Tweakium
             Ajouter(new PageCredits(), "Tweakium");
             Ajouter(new PageAPropos(), "Tweakium");
             RangerMenu();
+            foreach (var g in groupesMenu) if (g.Libre && !repliees.Contains(g.Nom)) OuvrirGroupe(g, true);
             ReduireMenu(menuReduit);
             MajNombres();
             // Rouvre la page où tu étais la dernière fois (sinon l'Accueil).
@@ -261,8 +262,8 @@ namespace Tweakium
             m.Start();
         }
 
-        // ----- Menu de gauche : quelques grandes catégories qui se déplient (une seule ouverte à la fois),
-        // et un bouton en haut qui réduit le menu à une barre d'icônes. -----
+        // ----- Menu de gauche : quelques grandes catégories qui se déplient (une seule des grandes ouverte à la fois ;
+        // Logiciels, Réinstaller Windows et Tweakium dépliées d'office), et un bouton en haut qui réduit le menu à une barre d'icônes. -----
         class GroupeMenu
         {
             public string Nom;
@@ -271,10 +272,14 @@ namespace Tweakium
             public Border Icone, Signal;
             public TextBlock Chevron;
             public bool Ouvert;
+            public bool Libre;   // dépliée d'office, hors de la règle « une seule ouverte »
         }
         readonly List<GroupeMenu> groupesMenu = new List<GroupeMenu>();
         readonly List<UIElement> libellesMenu = new List<UIElement>();   // textes cachés quand le menu est réduit
         bool menuReduit;
+        // Petites catégories dépliées au lancement (repliables ; celles que tu replies le restent au prochain lancement).
+        static readonly string[] DeplieesDeBase = { "Logiciels", "Réinstaller Windows", "Tweakium" };
+        readonly HashSet<string> repliees = new HashSet<string>();
         static readonly string[][] Categories =
         {
             new[] { "Performances", "E945" }, new[] { "Confidentialité", "E72E" }, new[] { "Apparence", "E771" },
@@ -347,7 +352,7 @@ namespace Tweakium
         GroupeMenu GroupeMenuDe(string nom)
         {
             foreach (var x in groupesMenu) if (x.Nom == nom) return x;
-            var gm = new GroupeMenu { Nom = nom };
+            var gm = new GroupeMenu { Nom = nom, Libre = Array.IndexOf(DeplieesDeBase, nom) >= 0 };
             string glyphe = "E713";
             foreach (var c in Categories) if (c[0] == nom) glyphe = c[1];
             var b = new Button();
@@ -415,12 +420,15 @@ namespace Tweakium
             }
         }
 
-        // Une seule catégorie ouverte à la fois : le menu reste court.
+        // Une seule grande catégorie ouverte à la fois : le menu reste court. Les petites (Libre) ne bougent pas.
         void OuvrirGroupe(GroupeMenu gm, bool ouvrir)
         {
             foreach (var x in groupesMenu)
             {
-                bool o = ReferenceEquals(x, gm) ? ouvrir : (!ouvrir && x.Ouvert);
+                bool o;
+                if (ReferenceEquals(x, gm)) o = ouvrir;
+                else if (ouvrir && !gm.Libre && !x.Libre) o = false;
+                else o = x.Ouvert;
                 x.Ouvert = o;
                 x.Enfants.Visibility = o ? Visibility.Visible : Visibility.Collapsed;
                 x.Chevron.Text = U.Chr(o ? "E70D" : "E76C");
@@ -688,6 +696,9 @@ namespace Tweakium
                 if (v.TryGetValue("Page", out page) && page.Length > 0) pageAuDemarrage = page;
                 string reduit;
                 menuReduit = v.TryGetValue("MenuReduit", out reduit) && reduit == "1";
+                string replie;
+                if (v.TryGetValue("MenuReplie", out replie))
+                    foreach (string n in replie.Split(';')) if (n.Trim().Length > 0) repliees.Add(n.Trim());
                 double x, y, w, h;
                 if (!Nombre(v, "X", out x) || !Nombre(v, "Y", out y) || !Nombre(v, "Largeur", out w) || !Nombre(v, "Hauteur", out h)) return;
                 // Seulement si la fenêtre retombe sur un écran branché (sinon : place par défaut, agrandie).
@@ -725,7 +736,8 @@ namespace Tweakium
                     "Largeur=" + Math.Round(r.Width).ToString(ci), "Hauteur=" + Math.Round(r.Height).ToString(ci),
                     "Agrandie=" + (Fenetre.WindowState == WindowState.Normal ? "0" : "1"),
                     "Page=" + (Courante != null ? Courante.Cle : ""),
-                    "MenuReduit=" + (menuReduit ? "1" : "0")
+                    "MenuReduit=" + (menuReduit ? "1" : "0"),
+                    "MenuReplie=" + string.Join(";", groupesMenu.Count > 0 ? groupesMenu.Where(g => g.Libre && !g.Ouvert).Select(g => g.Nom).ToArray() : repliees.ToArray())
                 }, System.Text.Encoding.UTF8);
             }
             catch (Exception e) { Programme.Trace("Place de la fenêtre non enregistrée : " + e.Message); }
