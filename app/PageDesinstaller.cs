@@ -1442,7 +1442,7 @@ namespace Tweakium
             long t = choix.Where(r => r.Taille > 0).Sum(r => r.Taille);
             var sp = boutonSupprimer.Content as StackPanel;
             string texte = choix.Count == 0 ? "Rien de coché" : "Supprimer " + choix.Count + (choix.Count > 1 ? " éléments" : " élément") + (t > 0 ? "  ·  " + U.Taille(t) : "");
-            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = L.T(texte);
+            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = Tweakium.L.T(texte);
             boutonSupprimer.IsEnabled = choix.Count > 0;
         }
 
