@@ -28,6 +28,7 @@ namespace Tweakium
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
             public double Defiler;          // descendre de tant de pixels dans la page avant la capture
+            public string Section;          // page Nvidia : descendre jusqu'à cette section
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -76,7 +77,8 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
             // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-ecrans-noir", Defiler = 1850, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-ecrans-noir", Section = "Écrans", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-video-noir", Section = "Vidéo", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-bas-noir", Bas = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-noir", Attente = 4500 });
@@ -134,6 +136,13 @@ namespace Tweakium
                 {
                     if (e.Bas) p.Defile.ScrollToEnd(); else p.Defile.ScrollToHome();
                     if (e.Defiler > 0) p.Defile.ScrollToVerticalOffset(e.Defiler);
+                    var pn = p as PageNvidia;
+                    if (pn != null && e.Section != null)
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = pn.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
                 }
                 if (p != null && p.ListeV != null)
                 {

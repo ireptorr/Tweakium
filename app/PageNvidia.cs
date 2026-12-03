@@ -508,6 +508,22 @@ namespace Tweakium
             zone.Children.Add(zoneEcrans);
             foreach (var e in ecrans) zoneEcrans.Children.Add(CarteEcran(e));
 
+            // Vidéo : améliorations RTX des vidéos (navigateur, lecteurs), réglées dans le registre du pilote.
+            zone.Children.Add(TitreSection("Vidéo"));
+            string cleNv = CleNvidiaAffichage();
+            if (cleNv == null) zone.Children.Add(LigneInfo("Améliorations vidéo RTX", "Clé du pilote introuvable.", true));
+            else if (Nv.NomCarte.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) < 0)
+                zone.Children.Add(LigneInfo("Améliorations vidéo RTX", "Il faut une carte GeForce RTX (série 20 ou plus récente). Ta carte : " + Nv.NomCarte + ".", true));
+            else
+            {
+                zone.Children.Add(LigneVideo("Super résolution vidéo RTX", "Les vidéos en basse définition (YouTube, Twitch, films) sont agrandies et affinées par la carte. « Auto » choisit la qualité selon la vidéo. Rouvre le navigateur ou le lecteur après un changement.",
+                    cleNv, "SuperResolution", new[] { "Désactivée", "Auto", "Qualité 1 (légère)", "Qualité 2", "Qualité 3", "Qualité 4 (maximale)" }, new[] { 0, 5, 1, 2, 3, 4 }));
+                zone.Children.Add(LigneVideo("HDR vidéo RTX", "Les vidéos ordinaires passent en HDR, plus lumineuses et plus contrastées. Il faut un écran HDR avec le HDR activé dans Windows. Rouvre le navigateur ou le lecteur après un changement.",
+                    cleNv, "TrueHDR", new[] { "Désactivé", "Activé" }, new[] { 0, 5 }));
+                zone.Children.Add(LigneVideo("Indicateur RTX Video", "Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.",
+                    cleNv, "RTXVideoFlags", new[] { "Désactivé", "Activé" }, new[] { 0, 0x101 }));
+            }
+
             // Bureau et système.
             zone.Children.Add(TitreSection("Bureau et système"));
             zone.Children.Add(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
@@ -532,11 +548,21 @@ namespace Tweakium
             return rb;
         }
 
-        static UIElement TitreSection(string t)
+        readonly Dictionary<string, FrameworkElement> sections = new Dictionary<string, FrameworkElement>();
+        UIElement TitreSection(string t)
         {
             var tb = U.Titre(t, 18);
             tb.Margin = new Thickness(2, 22, 0, 10);
+            sections[t] = tb;
             return tb;
+        }
+
+        // Position d'une section dans la page (pour les captures d'écran) ; -1 si elle n'existe pas.
+        public double PositionSection(string t)
+        {
+            FrameworkElement e;
+            if (Liste == null || !sections.TryGetValue(t, out e)) return -1;
+            try { return Math.Max(0, e.TranslatePoint(new Point(0, 0), Liste).Y - 10); } catch { return -1; }
         }
 
         // ----- Une ligne de réglage 3D -----
@@ -972,6 +998,55 @@ namespace Tweakium
             return LigneRegistre("Compteurs de performance du GPU pour tous les programmes",
                 "Laisse les outils de mesure (profileurs) lire les compteurs de la carte sans être administrateur. Nvidia les réserve aux administrateurs par sécurité. Demande un redémarrage.",
                 "A", cle, "RmProfilingAdminOnly", 0, 1);
+        }
+
+        // Réglage vidéo RTX : « _User_Global_VAL_<nom> » dans la clé du pilote, et « _User_Global_XEN_<nom> » = 0x80000001
+        // pour dire au pilote que la valeur a été choisie (c'est ce qu'écrit l'appli Nvidia).
+        UIElement LigneVideo(string nom, string desc, string cle, string reglage, string[] libelles, int[] valeurs)
+        {
+            string val = "_User_Global_VAL_" + reglage, xen = "_User_Global_XEN_" + reglage;
+            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var g = U.Grille("*", "Auto");
+            var textes = new StackPanel();
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var haut = new WrapPanel();
+            var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
+            haut.Children.Add(n); haut.Children.Add(U.Risque("S"));
+            textes.Children.Add(haut);
+            textes.Children.Add(U.Texte(desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            var d = new Deroulant(220);
+            d.Bouton.VerticalAlignment = VerticalAlignment.Center;
+            int simule = -1;
+            Action lire = delegate
+            {
+                int v = simule >= 0 ? simule : (Reg.Entier(cle, val) ?? 0);
+                int i = Array.IndexOf(valeurs, v);
+                d.Options(libelles, i);
+                if (i < 0) d.Poser(-1, "Valeur " + v);
+            };
+            d.Choisi = delegate (int k)
+            {
+                int avant = simule >= 0 ? simule : (Reg.Entier(cle, val) ?? 0);
+                Action<int> poser = delegate (int v)
+                {
+                    if (Programme.Simulation) { simule = v; Journal.Ecrire("Simulation : " + nom + " = " + v + " (rien n'est changé)."); return; }
+                    using (var rk = Reg.Creer(cle))
+                    {
+                        rk.SetValue(val, v, Microsoft.Win32.RegistryValueKind.DWord);
+                        rk.SetValue(xen, unchecked((int)0x80000001), Microsoft.Win32.RegistryValueKind.DWord);
+                    }
+                    Journal.Ecrire("Nvidia : " + nom + " = " + v + ".");
+                };
+                try { poser(valeurs[k]); }
+                catch (Exception e) { Toast.Montrer(e.Message, null, Couleur, false); lire(); return; }
+                lire();
+                Toast.Montrer(nom + " : " + libelles[k] + (Programme.Simulation ? " (simulation)." : ". Rouvre le navigateur ou le lecteur vidéo."),
+                    delegate { try { poser(avant); } catch (Exception e) { Programme.Trace(e.Message); } lire(); }, Couleur, true);
+            };
+            lire();
+            U.Cellule(g, textes, 0); U.Cellule(g, d.Bouton, 1);
+            carte.Child = g;
+            return carte;
         }
 
         UIElement LigneInfo(string nom, string texte, bool grise)

@@ -47,9 +47,16 @@ exit 3
                 Verifier(profils.Count > 100, "Nvidia : " + profils.Count + " profils lus, global « " + Nv.NomProfilGlobal() + " »");
                 var g = Nv.Reglages(null);
                 L("INFO    Nvidia : " + g.Count + " réglages posés dans le profil global, dont " + g.Count(v => v.ModifieParToi) + " par toi");
+                int poses = 0, defaut = 0;
+                var inconnues = new List<string>();
                 foreach (var l in NvPanneau.Lignes)
-                    foreach (uint id in l.Ids) { var v = Nv.Lire(null, id); if (v == null) L("INFO    Nvidia : « " + l.Nom + " » (0x" + id.ToString("X8") + ") n'a pas de valeur dans ce pilote"); }
-                L("OK      Nvidia : " + NvPanneau.Lignes.Count + " lignes du panneau lues");
+                {
+                    foreach (uint id in l.Ids) { if (Nv.Lire(null, id) == null) defaut++; else poses++; }
+                    var et = NvPanneau.Lire(l, null);
+                    if (et.Option < 0) inconnues.Add(l.Nom + " = " + string.Join("/", et.Valeurs.Select(x => "0x" + x.ToString("X")).ToArray()));
+                }
+                L("OK      Nvidia : " + NvPanneau.Lignes.Count + " lignes du panneau lues (" + poses + " valeurs posées dans le profil global, " + defaut + " par défaut du pilote)");
+                if (inconnues.Count > 0) L("INFO    Nvidia : valeur sans nom dans la liste : " + string.Join(" ; ", inconnues.ToArray()));
             }
             catch (Exception x) { Verifier(false, "Nvidia, profils : " + x.Message); }
             try

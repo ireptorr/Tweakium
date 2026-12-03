@@ -118,3 +118,7 @@ CustomSettingNames.xml et Reference.xml (Profile Inspector), lus par les
 pages « Nvidia » et « Nvidia avancé ». Tweakium parle au pilote par
 nvapi64.dll, installée avec le pilote Nvidia. Aucun exécutable de ces
 projets n'est inclus ni lancé.
+
+marcmy/RTX-Video-Tuner (licence MIT)  -  https://github.com/marcmy/RTX-Video-Tuner
+Seuls les noms des réglages vidéo RTX du registre du pilote sont repris ;
+aucun fichier de ce projet n'est inclus.
