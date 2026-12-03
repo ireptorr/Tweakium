@@ -102,7 +102,7 @@ namespace Tweakium
             l.Add(new LigneReseau(SecEnergie, GenreReseau.Pilote, "Couper les économies d'énergie de la carte",
                 "Quand le réseau est calme, la carte baisse sa consommation et Windows peut même l'éteindre. Au paquet suivant, elle doit se réveiller : de petits retards, et chez certaines box ou certains switchs, des micro-coupures.")
                 .M("*EEE", "EEELinkAdvertisement", "AdvancedEEE", "EnableGreenEthernet", "PowerSavingMode", "GigaLite", "ULPMode", "SipsEnabled", "AutoPowerSaveModeEnabled", "*SelectiveSuspend")
-                .C("Activé", "Sur un PC fixe, ça n'économise presque rien. Le réglage « Ethernet économe en énergie » est connu pour faire sauter le ping avec certaines box.")
+                .C("Activé sur un PC fixe", "Ça n'économise presque rien, et « Ethernet économe en énergie » (EEE) est connu pour faire sauter le ping avec certaines box. Sur un portable qui joue souvent sur batterie, laisse-le éteint.")
                 .Avec(x => { x.Veille = true; x.Recommande = true; }));
             l.Add(new LigneReseau(SecEnergie, GenreReseau.Pilote, "Empêcher le réseau d'allumer le PC",
                 "Un paquet reçu par la carte peut sortir le PC de la veille, ou l'allumer quand il est éteint (Wake-on-LAN). C'est souvent pour ça qu'un PC se réveille tout seul la nuit.")
