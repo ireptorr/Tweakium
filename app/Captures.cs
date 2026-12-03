@@ -53,6 +53,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-flags-noir", Recherche = "(flag)", Attente = 2000 });
             // Services rangés en groupes, un groupe déplié, et les fenêtres de dialogue dans le style de Tweakium.
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "services-groupe-ouvert-noir", Deplier = "A", Attente = 2200 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-groupe-noir", Boite = "groupe:A", Attente = 1800 });

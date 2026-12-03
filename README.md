@@ -28,7 +28,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - 📖 **Expliqué pour les débutants** : chaque réglage dit en mots simples ce qu'il fait, chaque sigle est expliqué, et *Détails* dit pour qui c'est utile et ce que tu perds.
 - ✨ **« Tout le vert en un clic »** en haut de chaque page : tous les réglages sans risque de la page d'un coup, annulables d'un coup.
 - ⚙️ **Services rangés en groupes** : *Sans risque*, *Prudence* et *À garder*, repliables, avec un interrupteur par groupe. Avant de couper un groupe, Tweakium te demande ce que tu utilises (NAS, imprimante, Bluetooth, Xbox…) et garde les services qui vont avec.
-- 🌐 **Rubrique Navigateurs** : Chrome, Brave, Firefox et Edge plus légers, sans fond qui tourne, sans télémétrie, sans pubs ni gadgets (IA, cagnottes, VPN…). Tout passe par les **stratégies officielles** des navigateurs, pas par les `//flags` qui changent à chaque version : c'est stable et ça s'annule en un clic. Seuls tes navigateurs installés s'affichent.
+- 🌐 **Rubrique Navigateurs** : un menu repliable par navigateur installé (Chrome, Brave, Firefox, Edge) pour les rendre plus légers, sans fond qui tourne, sans télémétrie, sans pubs ni gadgets (IA, cagnottes, VPN…). Tout passe par les **stratégies officielles** des navigateurs, stables et annulables en un clic, plus les quelques `//flags` encore utiles (téléchargements en parallèle, zero-copy, mode sombre forcé), écrits navigateur fermé et annulables eux aussi.
 - 🧩 **Tous les tweakers réunis, une seule ligne par chose** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)). Un même réglage proposé sous un autre nom ou dans un lot (le Fax, par exemple) n'apparaît qu'une fois, avec le même état partout.
 - 🪟 **Fenêtres aux couleurs de Tweakium** : les confirmations et les questions ne sont plus des boîtes de Windows.
 - 🎨 **Accueil plus clair** : la recherche dans tous les réglages, ce que Tweakium a changé (avec *Tout annuler*), six tuiles qui agissent tout de suite (*Optimiser pour le jeu* en premier), puis les profils.
@@ -50,7 +50,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 |---|---|
 | 🎮 **Jeu et performances** | Plan d'alimentation, priorités, latence, souris, Game Mode, réglages GPU… |
 | 🔒 **Confidentialité et réseau** | Télémétrie, publicité, Copilot, suggestions, historique, DNS… |
-| 🌐 **Navigateurs** | Chrome, Brave, Firefox et Edge : fermeture complète, économie de mémoire, télémétrie, pages de pub, IA (Gemini, Leo, Copilot), Rewards, Wallet, VPN… Un réglage par chose, en français. |
+| 🌐 **Navigateurs** | Chrome, Brave, Firefox et Edge, un menu chacun : fermeture complète, économie de mémoire, télémétrie, pages de pub, IA (Gemini, Leo, Copilot), Rewards, Wallet, VPN, et quelques flags vérifiés. Un réglage par chose, en français. |
 | 🧩 **Interface** | Barre des tâches, menu Démarrer, explorateur, ancien menu clic droit… |
 | ⚙️ **Services** | Seuls les services qu'on peut vraiment couper, rangés en *Sans risque* et *Prudence*, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être coupés. |
 | 🖱️ **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |

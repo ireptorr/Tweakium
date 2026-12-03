@@ -583,6 +583,7 @@ foreach ($k in $Script:Themes.Keys) {
     $cible = if ($Script:FusionsThemes.ContainsKey($k)) { $Script:FusionsThemes[$k] } else { $k }
     $th = $Script:Themes[$k]
     if (-not $nouveauxThemes.Contains($cible)) { $nouveauxThemes[$cible] = @{ Glyphe = $th.Glyphe; Intro = $(if ($Script:IntrosFusion.ContainsKey($cible)) { $Script:IntrosFusion[$cible] } else { $th.Intro }); Sections = [ordered]@{} } }
+    if ($th.Repliable) { $nouveauxThemes[$cible].Repliable = $true }   # menus repliables (Navigateurs)
     foreach ($sec in $th.Sections.Keys) { $nouveauxThemes[$cible].Sections[$sec] = $th.Sections[$sec] }
 }
 $Script:Themes = $nouveauxThemes
