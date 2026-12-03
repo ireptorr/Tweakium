@@ -19,27 +19,28 @@ function RegValTolerante([string]$Chemin, [string]$Nom, $Valeur, [string]$Type =
 # ----- Permissions des applis du Store (Paramètres > Confidentialité et sécurité) -----------------
 # Chaque ligne coupe l'interrupteur « Autoriser les applis à accéder à … ». Les programmes classiques
 # (jeux, Discord, OBS, navigateurs) ont leur propre interrupteur et ne sont pas concernés.
+# Virgules obligatoires : sans elles, PowerShell aplatit les tableaux imbriqués en une seule liste de textes.
 $permissions = @(
-    @('Compte', 'userAccountInformation', 'S', 'Infos de ton compte', 'Les applis du Store ne lisent plus ton nom, ta photo et les infos de ton compte Windows.', 'Aucun.')
-    @('Calendrier', 'appointments', 'S', 'Calendrier', 'Les applis du Store ne lisent plus ton calendrier.', 'L''appli Calendrier de Windows ne voit plus tes rendez-vous.')
-    @('Appels', 'phoneCall', 'S', 'Appels téléphoniques', 'Les applis du Store ne passent plus d''appels via un téléphone relié.', 'Aucun sur un PC fixe.')
-    @('HistoriqueAppels', 'phoneCallHistory', 'S', 'Historique des appels', 'Les applis du Store ne lisent plus l''historique de tes appels.', 'Aucun sur un PC fixe.')
-    @('Camera', 'webcam', 'A', 'Caméra', 'Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utiliser ta webcam.', 'Discord, OBS et les navigateurs gardent la caméra. Les applis du Store la perdent.')
-    @('Cellulaire', 'cellularData', 'S', 'Données cellulaires', 'Les applis du Store n''utilisent plus une connexion mobile (4G/5G).', 'Aucun sur un PC fixe.')
-    @('Contacts', 'contacts', 'S', 'Contacts', 'Les applis du Store ne lisent plus tes contacts.', 'Aucun.')
-    @('Diagnostics', 'appDiagnostics', 'S', 'Diagnostics des autres applis', 'Les applis du Store ne voient plus la liste des autres applis qui tournent.', 'Aucun.')
-    @('Documents', 'documentsLibrary', 'S', 'Dossier Documents', 'Les applis du Store n''ouvrent plus ton dossier Documents toutes seules.', 'Tu peux toujours leur ouvrir un fichier à la main.')
-    @('Email', 'email', 'S', 'E-mails', 'Les applis du Store ne lisent plus tes e-mails.', 'L''appli Courrier de Windows ne marche plus.')
-    @('Regard', 'gazeInput', 'S', 'Suivi oculaire', 'Les applis du Store n''utilisent plus un appareil de suivi des yeux.', 'Aucun sans ce matériel.')
-    @('Fichiers', 'broadFileSystemAccess', 'S', 'Tous tes fichiers', 'Les applis du Store ne parcourent plus tous tes disques.', 'Tu peux toujours leur ouvrir un fichier à la main.')
-    @('Messages', 'chat', 'S', 'SMS et MMS', 'Les applis du Store ne lisent plus et n''envoient plus de SMS.', 'Aucun sur un PC fixe.')
-    @('Micro', 'microphone', 'A', 'Micro', 'Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro.', 'Discord, OBS, les jeux et les navigateurs gardent le micro. Les applis du Store le perdent.')
-    @('Mouvement', 'activity', 'S', 'Mouvements', 'Les applis du Store ne lisent plus les capteurs de mouvement.', 'Aucun sur un PC fixe.')
-    @('Notifications', 'userNotificationListener', 'S', 'Tes notifications', 'Les applis du Store ne lisent plus les notifications des autres applis.', 'Aucun.')
-    @('Appareils', 'bluetooth', 'A', 'Autres appareils (Bluetooth)', 'Les applis du Store ne se connectent plus toutes seules à tes appareils Bluetooth.', 'Mobile connecté (Phone Link) et quelques applis de casque ou manette du Store peuvent ne plus marcher.')
-    @('Images', 'picturesLibrary', 'A', 'Dossier Images', 'Les applis du Store ne parcourent plus ton dossier Images.', 'L''appli Photos de Windows ne montre plus tes images.')
-    @('Radios', 'radios', 'S', 'Radios (Wi-Fi, Bluetooth)', 'Les applis du Store ne peuvent plus allumer ou éteindre le Wi-Fi et le Bluetooth.', 'Aucun.')
-    @('Taches', 'userDataTasks', 'S', 'Tâches', 'Les applis du Store ne lisent plus tes listes de tâches.', 'Aucun.')
+    @('Compte', 'userAccountInformation', 'S', 'Infos de ton compte', 'Les applis du Store ne lisent plus ton nom, ta photo et les infos de ton compte Windows.', 'Aucun.'),
+    @('Calendrier', 'appointments', 'S', 'Calendrier', 'Les applis du Store ne lisent plus ton calendrier.', 'L''appli Calendrier de Windows ne voit plus tes rendez-vous.'),
+    @('Appels', 'phoneCall', 'S', 'Appels téléphoniques', 'Les applis du Store ne passent plus d''appels via un téléphone relié.', 'Aucun sur un PC fixe.'),
+    @('HistoriqueAppels', 'phoneCallHistory', 'S', 'Historique des appels', 'Les applis du Store ne lisent plus l''historique de tes appels.', 'Aucun sur un PC fixe.'),
+    @('Camera', 'webcam', 'A', 'Caméra', 'Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utiliser ta webcam.', 'Discord, OBS et les navigateurs gardent la caméra. Les applis du Store la perdent.'),
+    @('Cellulaire', 'cellularData', 'S', 'Données cellulaires', 'Les applis du Store n''utilisent plus une connexion mobile (4G/5G).', 'Aucun sur un PC fixe.'),
+    @('Contacts', 'contacts', 'S', 'Contacts', 'Les applis du Store ne lisent plus tes contacts.', 'Aucun.'),
+    @('Diagnostics', 'appDiagnostics', 'S', 'Diagnostics des autres applis', 'Les applis du Store ne voient plus la liste des autres applis qui tournent.', 'Aucun.'),
+    @('Documents', 'documentsLibrary', 'S', 'Dossier Documents', 'Les applis du Store n''ouvrent plus ton dossier Documents toutes seules.', 'Tu peux toujours leur ouvrir un fichier à la main.'),
+    @('Email', 'email', 'S', 'E-mails', 'Les applis du Store ne lisent plus tes e-mails.', 'L''appli Courrier de Windows ne marche plus.'),
+    @('Regard', 'gazeInput', 'S', 'Suivi oculaire', 'Les applis du Store n''utilisent plus un appareil de suivi des yeux.', 'Aucun sans ce matériel.'),
+    @('Fichiers', 'broadFileSystemAccess', 'S', 'Tous tes fichiers', 'Les applis du Store ne parcourent plus tous tes disques.', 'Tu peux toujours leur ouvrir un fichier à la main.'),
+    @('Messages', 'chat', 'S', 'SMS et MMS', 'Les applis du Store ne lisent plus et n''envoient plus de SMS.', 'Aucun sur un PC fixe.'),
+    @('Micro', 'microphone', 'A', 'Micro', 'Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro.', 'Discord, OBS, les jeux et les navigateurs gardent le micro. Les applis du Store le perdent.'),
+    @('Mouvement', 'activity', 'S', 'Mouvements', 'Les applis du Store ne lisent plus les capteurs de mouvement.', 'Aucun sur un PC fixe.'),
+    @('Notifications', 'userNotificationListener', 'S', 'Tes notifications', 'Les applis du Store ne lisent plus les notifications des autres applis.', 'Aucun.'),
+    @('Appareils', 'bluetooth', 'A', 'Autres appareils (Bluetooth)', 'Les applis du Store ne se connectent plus toutes seules à tes appareils Bluetooth.', 'Mobile connecté (Phone Link) et quelques applis de casque ou manette du Store peuvent ne plus marcher.'),
+    @('Images', 'picturesLibrary', 'A', 'Dossier Images', 'Les applis du Store ne parcourent plus ton dossier Images.', 'L''appli Photos de Windows ne montre plus tes images.'),
+    @('Radios', 'radios', 'S', 'Radios (Wi-Fi, Bluetooth)', 'Les applis du Store ne peuvent plus allumer ou éteindre le Wi-Fi et le Bluetooth.', 'Aucun.'),
+    @('Taches', 'userDataTasks', 'S', 'Tâches', 'Les applis du Store ne lisent plus tes listes de tâches.', 'Aucun.'),
     @('Videos', 'videosLibrary', 'A', 'Dossier Vidéos', 'Les applis du Store ne parcourent plus ton dossier Vidéos.', 'Le Lecteur multimédia de Windows ne montre plus tes vidéos dans sa bibliothèque.')
 )
 foreach ($p in $permissions) {

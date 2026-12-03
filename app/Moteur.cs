@@ -32,7 +32,13 @@ namespace Tweakium
             fil.SetApartmentState(ApartmentState.STA);
             fil.Name = "Moteur Tweakium";
             fil.Start();
-            Executer(delegate { Charger(); }, delegate { if (fin != null) fin(Pret); });
+            // Une fois chargé, le moteur peut avoir regroupé des doublons dans etat.json : l'interface relit son état.
+            List<string> ids = null;
+            Executer(delegate { Charger(); if (Pret) ids = EtatMoteur(); }, delegate
+            {
+                if (ids != null) { Etat.Definir(ids); Statuts.Rafraichir(); }
+                if (fin != null) fin(Pret);
+            });
         }
 
         public static void Arreter()

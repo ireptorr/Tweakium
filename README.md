@@ -24,9 +24,12 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 ## Nouveau dans la version 1.0
 
 - 🔘 **Interrupteurs directs** : chaque réglage a son interrupteur, qui montre l'état réel de ton PC. Tu l'allumes, c'est fait tout de suite ; tu l'éteins, c'est annulé. Les réglages orange et rouges te sont demandés avant. Un message en bas confirme ce qui a été fait, avec *Annuler*.
-- 🌈 **Une couleur par rubrique** : Jeu en vert anis, Graphismes en bleu, Alimentation en jaune, Confidentialité en violet… Le risque s'écrit en toutes lettres (*Sans risque*, *Prudence*, *Risqué*), et *Détails* explique ce que ça change, le risque et comment revenir en arrière.
+- 🌈 **Une couleur par rubrique** : Jeu en vert anis, Graphismes en bleu, Alimentation en jaune, Confidentialité en violet… Le risque s'écrit en toutes lettres (*Sans risque*, *Prudence*, *Risqué*).
+- 📖 **Expliqué pour les débutants** : chaque réglage dit en mots simples ce qu'il fait, chaque sigle est expliqué, et *Détails* dit pour qui c'est utile et ce que tu perds.
 - ✨ **« Tout le vert en un clic »** en haut de chaque page : tous les réglages sans risque de la page d'un coup, annulables d'un coup.
-- 🧩 **Tous les tweakers réunis, sans doublon** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)), et les réglages en double fusionnés en un seul.
+- ⚙️ **Services rangés en groupes** : *Sans risque*, *Prudence* et *À garder*, repliables, avec un interrupteur par groupe. Avant de couper un groupe, Tweakium te demande ce que tu utilises (NAS, imprimante, Bluetooth, Xbox…) et garde les services qui vont avec.
+- 🧩 **Tous les tweakers réunis, une seule ligne par chose** : deux nouvelles sources intégrées en entier (voir [Crédits](#crédits)). Un même réglage proposé sous un autre nom ou dans un lot (le Fax, par exemple) n'apparaît qu'une fois, avec le même état partout.
+- 🪟 **Fenêtres aux couleurs de Tweakium** : les confirmations et les questions ne sont plus des boîtes de Windows.
 - 🎨 **Accueil plus clair** : la recherche dans tous les réglages, ce que Tweakium a changé (avec *Tout annuler*), six tuiles qui agissent tout de suite (*Optimiser pour le jeu* en premier), puis les profils.
 - 🤫 **Plus aucune fenêtre PowerShell** : actions, scripts Ultimate, winget, sauvegarde et clé USB tournent en arrière-plan. Leur avancement s'affiche dans le journal en bas de la fenêtre, et leurs questions dans une petite fenêtre de Tweakium.
 - 💿 **L'ISO de Windows se télécharge dans l'appli** : progression dans le journal, reprise si la connexion coupe, empreinte SHA-256 à la fin, puis l'ISO est repris tout seul à l'étape *Créer la clé USB*. Seul l'hébergeur buzzheavier.com, protégé par un défi anti-robot, demande un clic sur *Download* dans ton navigateur : Tweakium récupère ensuite le fichier tout seul.
@@ -47,7 +50,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 | 🎮 **Jeu et performances** | Plan d'alimentation, priorités, latence, souris, Game Mode, réglages GPU… |
 | 🔒 **Confidentialité et réseau** | Télémétrie, publicité, Copilot, suggestions, historique, DNS… |
 | 🧩 **Interface** | Barre des tâches, menu Démarrer, explorateur, ancien menu clic droit… |
-| ⚙️ **Services** | Seuls les services qu'on peut vraiment couper, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être cochés. |
+| ⚙️ **Services** | Seuls les services qu'on peut vraiment couper, rangés en *Sans risque* et *Prudence*, avec *ce que ça casse* pour chacun. Les indispensables sont affichés à part et ne peuvent pas être coupés. |
 | 🖱️ **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
 | 🚀 **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
 | 🎛️ **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
@@ -85,7 +88,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
   </tr>
   <tr>
     <td width="50%"><img src="docs/captures/logiciels-noir.png" alt="Installer des logiciels"><br><sub><b>Logiciels</b> : des centaines d'applis, depuis leurs sources officielles.</sub></td>
-    <td width="50%"><img src="docs/captures/services-noir.png" alt="Services"><br><sub><b>Services</b> : seulement ceux qu'on peut couper, avec ce que ça casse.</sub></td>
+    <td width="50%"><img src="docs/captures/services-noir.png" alt="Services"><br><sub><b>Services</b> : rangés par niveau de risque, un interrupteur par groupe.</sub></td>
   </tr>
 </table>
 

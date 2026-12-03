@@ -89,6 +89,7 @@ namespace Tweakium
     public class Reglage
     {
         public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
+        public string NomOrigine, Ligne, Pour, Perds;     // textes simples (catalogue\Textes.ps1)
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public List<OpRegistre> Registre = new List<OpRegistre>();
@@ -103,7 +104,7 @@ namespace Tweakium
 
     public class ScriptU
     {
-        public string Fichier, Nom, Description, Niveau, Theme, Section, Options, Annulation, Bloques, SiteUrl, SiteNom;
+        public string Fichier, Nom, Description, Niveau, Theme, Section, Options, Annulation, Bloques, SiteUrl, SiteNom, Ligne, Pour;
         public bool SiteSeul;
     }
     public class SectionT { public string Nom, Glyphe; }
@@ -161,6 +162,7 @@ namespace Tweakium
                 t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
                 t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
                 t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
+                t.NomOrigine = J.S(o, "NomOrigine"); t.Ligne = J.S(o, "Ligne"); t.Pour = J.S(o, "Pour"); t.Perds = J.S(o, "Perds");
                 t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
                 t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
                 t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
@@ -170,7 +172,7 @@ namespace Tweakium
                     t.Registre.Add(new OpRegistre { Chemin = J.S(r, "Chemin"), Nom = J.S(r, "Nom"), Type = J.S(r, "Type"), Valeur = v });
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
-                t.TexteRecherche = t.Nom + " " + t.Description + " " + t.Categorie + " " + t.Id;
+                t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
                 Reglages.Add(t);
                 ParId[t.Id] = t;
             }
@@ -187,7 +189,8 @@ namespace Tweakium
                 {
                     Fichier = J.S(o, "Fichier"), Nom = J.S(o, "Nom"), Description = J.S(o, "Description"), Niveau = J.S(o, "Niveau"),
                     Theme = J.S(o, "Theme"), Section = J.S(o, "Section"), Options = J.S(o, "Options"), Annulation = J.S(o, "Annulation"),
-                    Bloques = J.S(o, "Bloques"), SiteUrl = J.S(o, "SiteUrl"), SiteNom = J.S(o, "SiteNom"), SiteSeul = J.B(o, "SiteSeul")
+                    Bloques = J.S(o, "Bloques"), SiteUrl = J.S(o, "SiteUrl"), SiteNom = J.S(o, "SiteNom"), SiteSeul = J.B(o, "SiteSeul"),
+                    Ligne = J.S(o, "Ligne"), Pour = J.S(o, "Pour")
                 };
                 if (u.Niveau != "S" && u.Niveau != "A" && u.Niveau != "C") u.Niveau = "A";
                 if (u.Fichier.Length == 0) continue;
@@ -235,10 +238,15 @@ namespace Tweakium
         public static IEnumerable<Reglage> DePage(string cle)
         {
             if (cle == "*") return Reglages.Where(t => !t.Masque);
+            if (cle == "Services") return ServicesAffiches();
             List<Reglage> l;
             return ParTheme.TryGetValue(cle, out l) ? (IEnumerable<Reglage>)l : new Reglage[0];
         }
         public static ThemeT Theme(string nom) { return Themes.FirstOrDefault(t => t.Nom == nom); }
+
+        // Services de la page Services : sans ceux déjà gérés par un réglage d'une autre page (une seule ligne par chose),
+        // sauf s'ils ont été coupés par Tweakium (ils restent alors visibles pour pouvoir les remettre).
+        public static IEnumerable<Reglage> ServicesAffiches() { return Services.Where(t => !t.Masque || Etat.Contient(t.Id)); }
 
         public static string GlypheSection(Reglage t)
         {
@@ -429,6 +437,8 @@ namespace Tweakium
             else if (m("wi-?fi|wlan") && !Wifi) r = "Pas de Wi-Fi sur ce PC.";
             else if (m("chrome") && !Appli("Google Chrome")) r = "Google Chrome n'est pas installé.";
             else if (m("firefox") && !Appli("Firefox")) r = "Firefox n'est pas installé.";
+            else if (t.Id.StartsWith("NAV_Brave_", StringComparison.OrdinalIgnoreCase) && !Appli("^Brave")) r = "Brave n'est pas installé.";
+            else if (t.Id.StartsWith("NAV_Edge_", StringComparison.OrdinalIgnoreCase) && !Appli("^Microsoft Edge$")) r = "Microsoft Edge n'est pas installé.";
             else if (m("\\bOffice\\b|Microsoft 365") && !m("OfficeHub") && !Appli("Microsoft (Office|365)")) r = "Microsoft Office n'est pas installé.";
             else if (m("Logi") && m("Logi(tech|Block)") && !Appli("Logi")) r = "Aucun logiciel Logitech installé.";
             lock (cacheCompat) cacheCompat[t.Id] = r;

@@ -337,15 +337,24 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Apercus'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Apercus', 'Textes'
+# Facultatifs : s'ils manquent, Tweakium démarre quand même.
+$fichiersFacultatifs = @('Navigateurs')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
         if ($Script:Integre) {
             $texte = Get-TexteInterne $chemin
-            if ($null -eq $texte) { throw 'fichier absent du .exe' }
+            if ($null -eq $texte) {
+                if ($fichiersFacultatifs -contains $nomFichier) { continue }
+                throw 'fichier absent du .exe'
+            }
             . ([scriptblock]::Create($texte))
-        } else { $chemin = Join-Path $Script:Racine $chemin; . $chemin }
+        } else {
+            $chemin = Join-Path $Script:Racine $chemin
+            if (-not (Test-Path -LiteralPath $chemin) -and $fichiersFacultatifs -contains $nomFichier) { continue }
+            . $chemin
+        }
     }
     catch {
         Write-Host "Impossible de charger $chemin : $($_.Exception.Message)" -ForegroundColor Red
@@ -397,6 +406,32 @@ foreach ($t in $Script:CatalogueThisIsWin11) { $t.Source = 'ThisIsWin11' }
 foreach ($t in $Script:CatalogueWindowsSpyBlocker) { $t.Source = 'WindowsSpyBlocker' }
 foreach ($t in $Script:TweaksServices)   { $t.Source = 'Services' }
 $Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) + @($Script:CatalogueThisIsWin11) + @($Script:CatalogueWindowsSpyBlocker) | Where-Object { $_ -is [hashtable] -and $_.Id })
+
+# Textes simples (catalogue\Textes.ps1) : titre plus clair (N), ce que c'est (L), pour qui (P), ce que tu perds (R).
+# Les textes d'origine des sources restent dans Description et Risque (pour l'avant/après des captures).
+if ($Script:TextesClairs) {
+    foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+        $x = $Script:TextesClairs[[string]$t.Id]
+        if (-not $x) { continue }
+        if ($x.N) { $t.NomOrigine = $t.Nom; $t.Nom = $x.N }
+        if ($x.L) { $t.Ligne = $x.L }
+        if ($x.P) { $t.Pour = $x.P }
+        if ($x.R) { $t.Perds = $x.R }
+    }
+    foreach ($s in $Script:ServicesAGarder) {
+        $x = $Script:TextesClairs['SVC_' + $s.Nom]
+        if (-not $x) { continue }
+        if ($x.L) { $s.Description = $x.L }
+        if ($x.R) { $s.Casse = $x.R }
+    }
+    foreach ($u in $Script:CatalogueUltimate) {
+        $x = $Script:TextesClairs['ULT:' + $u.Fichier]
+        if (-not $x) { continue }
+        if ($x.N) { $u.Nom = $x.N }
+        if ($x.L) { $u.Ligne = $x.L }
+        if ($x.P) { $u.Pour = $x.P }
+    }
+}
 # Garde-fou : un réglage sans niveau valide passe en orange (confirmation demandée).
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if (@('S', 'A', 'C') -notcontains [string]$t.Niveau) { $t.Niveau = 'A' } }
 foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [string]$u.Niveau) { $u.Niveau = 'A' } }
@@ -468,6 +503,8 @@ function Get-Incompatibilite($T) {
     elseif ($txt -match 'wi-?fi|wlan' -and -not $m.Wifi) { $raison = 'Pas de Wi-Fi sur ce PC.' }
     elseif ($txt -match 'chrome' -and -not (Test-AppliInstallee 'Google Chrome')) { $raison = 'Google Chrome n''est pas installé.' }
     elseif ($txt -match 'firefox' -and -not (Test-AppliInstallee 'Firefox')) { $raison = 'Firefox n''est pas installé.' }
+    elseif ($T.Id -like 'NAV_Brave_*' -and -not (Test-AppliInstallee '^Brave')) { $raison = 'Brave n''est pas installé.' }
+    elseif ($T.Id -like 'NAV_Edge_*' -and -not (Test-AppliInstallee '^Microsoft Edge$')) { $raison = 'Microsoft Edge n''est pas installé.' }
     elseif ($txt -match '\bOffice\b|Microsoft 365' -and $txt -notmatch 'OfficeHub' -and -not (Test-AppliInstallee 'Microsoft (Office|365)')) { $raison = 'Microsoft Office n''est pas installé.' }
     elseif ($txt -match 'Logi' -and $txt -match 'Logi(tech|Block)' -and -not (Test-AppliInstallee 'Logi')) { $raison = 'Aucun logiciel Logitech installé.' }
     $Script:CacheCompat[$T.Id] = $raison
@@ -507,6 +544,35 @@ foreach ($id in $Script:Doublons.Keys) {
     if (-not $masque -or -not $garde) { continue }
     $masque.Masque = $true
     if ($garde.Sources -notcontains $masque.Source) { $garde.Sources += $masque.Source }
+}
+
+# Une seule ligne par chose dans toute l'appli.
+# 1) Lots de services éclatés : chaque service a sa ligne dans la page Services, avec la source du lot.
+foreach ($id in @($Script:Dissous)) {
+    $lot = $Script:ParId[$id]
+    if (-not $lot) { continue }
+    $lot.Masque = $true
+    foreach ($s in @($lot.Services)) {
+        if (-not $s) { continue }
+        $svc = $Script:ParId['SVC_' + $s.Nom]
+        if ($svc -and $svc.Sources -notcontains $lot.Source) { $svc.Sources += $lot.Source }
+    }
+}
+# 2) Une valeur faite par deux réglages : elle reste à celui qui la concerne vraiment.
+foreach ($id in @($Script:RetraitsServices.Keys)) {
+    $t = $Script:ParId[$id]
+    if (-not $t) { continue }
+    $retires = @($Script:RetraitsServices[$id])
+    $t.Services = @(@($t.Services) | Where-Object { $_ -and $retires -notcontains $_.Nom })
+}
+# 3) Service déjà coupé par un réglage d'une autre page (télémétrie, localisation, indexation…) : seule la ligne du réglage reste.
+foreach ($t in $Script:TousReglages) {
+    if ($t.Masque) { continue }
+    foreach ($s in @($t.Services)) {
+        if (-not $s) { continue }
+        $svc = $Script:ParId['SVC_' + $s.Nom]
+        if ($svc -and -not $svc.Masque) { $svc.Masque = $true; $svc.GerePar = $t.Id }
+    }
 }
 
 # Moins de pages : Explorateur rejoint Interface, Réseau rejoint Confidentialité.
@@ -887,6 +953,74 @@ if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
 
 $Script:Etat = Read-Etat
 
+# Lignes masquées (doublons, lots éclatés, services gérés ailleurs) : ce qu'elles ont fait passe sur la ligne
+# gardée, pour que l'état affiché soit le même partout et que l'interrupteur de cette ligne sache l'annuler.
+# Une valeur n'est reportée que si la ligne gardée est entièrement couverte ; sinon elle reste sur l'ancienne
+# ligne (annulable par « Tout annuler »).
+function Update-EtatLignesGardees {
+    $proprietaires = @{}   # « chemin|nom » -> réglages visibles qui écrivent cette valeur
+    $cles = @{}            # Id -> clés de toutes ses valeurs
+    foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+        if (-not $t -or $t.Masque -or $t.Irreversible -or $t.Appliquer -or $t.Fonctions -or $t.Absorbes -or $t.RegistreDynamique -or $t.Appx) { continue }
+        $k = @()
+        foreach ($o in @($t.Registre)) { if ($o) { $k += ("$($o.Chemin)|$($o.Nom)").ToLower() } }
+        foreach ($s in @($t.Services)) { if ($s) { $k += ("HKLM:\SYSTEM\CurrentControlSet\Services\$($s.Nom)|Start").ToLower() } }
+        if ($k.Count -eq 0) { continue }
+        $cles[$t.Id] = $k
+        foreach ($c in $k) {
+            if (-not $proprietaires.ContainsKey($c)) { $proprietaires[$c] = New-Object System.Collections.ArrayList }
+            [void]$proprietaires[$c].Add($t.Id)
+        }
+    }
+    $faits = 0
+    foreach ($id in @($Script:Etat.Keys)) {
+        $t = $Script:ParId[$id]
+        if ($t -and -not $t.Masque) { continue }
+        $entree = $Script:Etat[$id]
+        if (-not $entree) { continue }
+        $restent = New-Object System.Collections.ArrayList
+        $parCible = @{}
+        foreach ($s in @($entree.Registre)) {
+            if (-not $s) { continue }
+            $c = ("$($s.Chemin)|$($s.Nom)").ToLower()
+            $cible = $null
+            if ($proprietaires.ContainsKey($c)) { $cible = @($proprietaires[$c] | Sort-Object { $cles[$_].Count })[0] }
+            if ($cible) {
+                if (-not $parCible.ContainsKey($cible)) { $parCible[$cible] = New-Object System.Collections.ArrayList }
+                [void]$parCible[$cible].Add($s)
+            } else { [void]$restent.Add($s) }
+        }
+        foreach ($cible in @($parCible.Keys)) {
+            $ancienne = $Script:Etat[$cible]
+            $dateAncienne = if ($ancienne) { [string]$ancienne.Date } else { '' }
+            $plusVieux = (-not $ancienne) -or ([string]$entree.Date -lt $dateAncienne)
+            $valeurs = [ordered]@{}
+            if ($ancienne) { foreach ($s in @($ancienne.Registre)) { if ($s) { $valeurs[("$($s.Chemin)|$($s.Nom)").ToLower()] = $s } } }
+            # La valeur d'origine est celle sauvée en premier.
+            foreach ($s in $parCible[$cible]) {
+                $c = ("$($s.Chemin)|$($s.Nom)").ToLower()
+                if (-not $valeurs.Contains($c) -or $plusVieux) { $valeurs[$c] = $s }
+            }
+            $manque = @($cles[$cible] | Where-Object { -not $valeurs.Contains($_) })
+            if ($manque.Count) { foreach ($s in $parCible[$cible]) { [void]$restent.Add($s) }; continue }
+            $date = if ($plusVieux) { [string]$entree.Date } else { $dateAncienne }
+            $donnees = if ($ancienne -and $ancienne.Donnees) { $ancienne.Donnees } else { @{} }
+            $Script:Etat[$cible] = [pscustomobject]@{ Date = $date; Registre = @($valeurs.Values); Donnees = $donnees }
+            $faits++
+        }
+        $donneesVides = $true
+        if ($entree.Donnees -is [hashtable]) { $donneesVides = $entree.Donnees.Count -eq 0 }
+        elseif ($entree.Donnees) { $donneesVides = @($entree.Donnees.PSObject.Properties).Count -eq 0 }
+        if ($restent.Count -eq 0 -and $donneesVides) { $Script:Etat.Remove($id) }
+        elseif ($restent.Count -ne @($entree.Registre | Where-Object { $_ }).Count) { $entree.Registre = @($restent) }
+    }
+    if ($faits) {
+        Save-Etat
+        Write-Journal "Doublons regroupés : $faits ligne(s) reprennent ce que faisaient des lignes en double."
+    }
+}
+try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
+
 # ---------------------------------------------------------------------------
 # 8. Mode console
 # ---------------------------------------------------------------------------
@@ -1041,7 +1175,7 @@ if ($Moteur) {
 
     # Tout ce que l'interface affiche, en JSON : écrit une fois par version, relu instantanément ensuite.
     function Export-CatalogueMoteur([string]$Chemin) {
-        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source'
+        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds'
         $reglages = foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
             if (-not $t -or -not $t.Id) { continue }
             $o = [ordered]@{}
@@ -1067,7 +1201,7 @@ if ($Moteur) {
         $ultimate = foreach ($u in $Script:CatalogueUltimate) {
             [ordered]@{ Fichier = [string]$u.Fichier; Nom = [string]$u.Nom; Description = [string]$u.Description; Niveau = [string]$u.Niveau; Theme = [string]$u.Theme
                         Section = [string]$u.Section; Options = [string]$u.Options; Annulation = [string]$u.Annulation; Bloques = [string]$u.Bloques
-                        SiteUrl = [string]$u.SiteUrl; SiteNom = [string]$u.SiteNom; SiteSeul = [bool]$u.SiteSeul }
+                        SiteUrl = [string]$u.SiteUrl; SiteNom = [string]$u.SiteNom; SiteSeul = [bool]$u.SiteSeul; Ligne = [string]$u.Ligne; Pour = [string]$u.Pour }
         }
         $tout = [ordered]@{
             Version = $Script:Version

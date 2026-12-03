@@ -126,7 +126,8 @@ namespace Tweakium
             { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
             { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
             { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },
-            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" }
+            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" },
+            { "Navigateurs", "#4F8BFF" }
         };
         public static string Rubrique(string cle)
         {
@@ -176,6 +177,15 @@ namespace Tweakium
             var t = Texte(texte, couleur, taille);
             t.FontWeight = FontWeights.SemiBold;
             return t;
+        }
+        // Nom technique d'un service, en petit et en gris, à la suite d'un titre.
+        public static System.Windows.Documents.Run NomTechnique(string nom)
+        {
+            var r = new System.Windows.Documents.Run("   " + nom);
+            r.FontWeight = FontWeights.Normal;
+            r.FontSize = 12.5;
+            r.Foreground = Coul.P(Coul.Discret);
+            return r;
         }
         public static TextBlock Titre(string texte, double taille)
         {
@@ -394,10 +404,10 @@ namespace Tweakium
             return b;
         }
 
+        // Questions et messages : fenêtre de Tweakium (Boites.cs), plus jamais la boîte de message de Windows.
         public static MessageBoxResult Question(string texte, string titre, MessageBoxButton boutons, MessageBoxImage image)
         {
-            if (Fenetre != null && Fenetre.IsVisible) return MessageBox.Show(Fenetre, texte, titre, boutons, image);
-            return MessageBox.Show(texte, titre, boutons, image);
+            return Boite.Question(texte, titre, boutons, image);
         }
         public static bool Oui(string texte, MessageBoxImage image)
         {
@@ -518,22 +528,12 @@ namespace Tweakium
             return w.ShowDialog() == true ? tb.Text : null;
         }
 
+        // Fenêtre de dialogue dans le style de Tweakium (sans cadre Windows, voile sur la fenêtre principale).
         public static Window NouvelleFenetre(string titre, double largeur)
         {
-            var w = new Window();
+            var w = new FenetreTweakium();
             w.Title = titre;
-            if (Fenetre != null && Fenetre.IsVisible) { w.Owner = Fenetre; w.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
-            else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            w.Width = largeur;
-            w.SizeToContent = SizeToContent.Height;
-            w.ResizeMode = ResizeMode.NoResize;
-            w.ShowInTaskbar = false;
-            w.Background = Coul.P(Coul.Fond);
-            w.Foreground = Coul.P(Coul.Texte);
-            w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
-            w.FontSize = 13;
-            if (Fenetre != null) { try { w.Resources.MergedDictionaries.Add(Fenetre.Resources); } catch { } }
-            w.SourceInitialized += delegate { BarreSombre(w); };
+            w.Width = largeur + 2 * FenetreTweakium.Marge;
             return w;
         }
 

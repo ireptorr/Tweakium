@@ -1454,7 +1454,7 @@ namespace Tweakium
             string q = "Supprimer " + choix.Count + (choix.Count > 1 ? " éléments laissés" : " élément laissé") + " par « " + L.Nom + " »" + (t > 0 ? " (" + U.Taille(t) + ")" : "") + " ?\n\n" +
                        "Les fichiers et dossiers vont dans la Corbeille. Le registre, les tâches, les services et les règles du pare-feu sont sauvegardés avant dans :\n" + Restes.DossierSauvegardes;
             if (choix.Any(r => !r.Sur)) q += "\n\nAttention : tu as coché des éléments « peut-être liés ». Vérifie qu'ils ne servent pas à un autre logiciel.";
-            if (MessageBox.Show(w, q, "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            if (Boite.Question(q, "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
             occupe = true;
             Etat(2);

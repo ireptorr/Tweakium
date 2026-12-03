@@ -3,7 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -93,29 +95,58 @@ namespace Tweakium
             return null;
         }
 
-        public static string TexteConfirmation(Reglage t)
+        // « Revenir en arrière » : comment défaire ce réglage (Détails et fenêtre de confirmation).
+        public static string Retour(Reglage t)
         {
-            string titre = t.Niveau == "C" ? "RISQUÉ" : "ATTENTION";
-            string txt = "[" + titre + "]  " + t.Nom + "\n\n" + t.Description + "\n\nRisque : " + t.Risque;
-            if (t.Irreversible) txt += "\n\nCe réglage NE PEUT PAS être annulé par l'outil (le point de restauration reste possible).";
-            else txt += "\n\nAnnulable ensuite avec le bouton « Annuler ».";
-            txt += "\n\nOui = l'appliquer     Non = le passer     Annuler = tout arrêter";
-            return txt;
-        }
-
-        // Question posée avant d'allumer un réglage orange, rouge, définitif ou qui ne sert pas sur ce PC.
-        public static string TexteDirect(Reglage t)
-        {
-            string inc = t.Incompatible;
-            string txt = "« " + t.Nom + " »\n\n" + t.Description + "\n\nLe risque : " + (string.IsNullOrEmpty(t.Risque) ? "aucun connu." : t.Risque);
-            if (inc != null) txt += "\n\nPas pour ce PC : " + inc;
-            if (t.Irreversible) txt += "\n\nCe réglage NE S'ANNULE PAS avec l'interrupteur. Seul le point de restauration permet de revenir.";
-            else txt += "\n\nPour revenir en arrière : éteins l'interrupteur.";
-            return txt + "\n\nLe faire maintenant ?";
+            string retour;
+            if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            else if (t.Irreversible) retour = "C'est fait une fois pour toutes : seul le point de restauration, créé juste avant, permet de revenir.";
+            else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
+            else if (t.EstService) retour = "Éteins l'interrupteur : le service redémarre comme avant.";
+            else retour = "Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.";
+            if (t.Redemarrage) retour += "\nDans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.";
+            if (t.Explorateur) retour += "\nLa barre des tâches clignote un instant (l'Explorateur redémarre).";
+            return retour;
         }
 
         // Contenu de « Détails » : ce que ça change, le risque, comment revenir en arrière (et l'aperçu s'il y en a un).
+        // Nouveau format : la ligne dit ce que c'est ; « Détails » ajoute pour qui, ce que tu perds et comment revenir.
         public static UIElement Details(Reglage t)
+        {
+            if (!TextesSimples.Nouveaux(t)) return DetailsAnciens(t);
+            var sp = new StackPanel();
+            var g = U.Grille("*", "*", "*");
+            string pour = string.IsNullOrEmpty(t.Pour) ? "Tout le monde." : t.Pour;
+            string perds = !string.IsNullOrEmpty(t.Perds) ? t.Perds : (string.IsNullOrEmpty(t.Risque) ? "Rien." : t.Risque);
+            if (t.Usages != null && t.Usages.Count > 0) perds += "\nÀ garder si tu utilises : " + string.Join(", ", t.Usages.ToArray()) + ".";
+            string inc = t.Incompatible;
+            if (inc != null) perds += "\nPas pour ce PC : " + inc;
+            string retour = Retour(t);
+            if (!t.EstService && t.Services.Count > 0)
+                retour += "\nEn ce moment : " + string.Join(", ", t.Services.Select(sv => sv.Nom + " " + Demarrage(Reg.Entier(@"HKLM:\SYSTEM\CurrentControlSet\Services\" + sv.Nom, "Start"))).ToArray()) + ".";
+            U.Cellule(g, Colonne("Pour qui", pour), 0);
+            U.Cellule(g, Colonne(t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds), 1);
+            U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
+            sp.Children.Add(g);
+            AjouterApercu(sp, t);
+            return sp;
+        }
+
+        static void AjouterApercu(StackPanel sp, Reglage t)
+        {
+            if (!Cat.AApercu(t.Id)) return;
+            var a = Apercus.Creer(t.Id, 0);
+            if (a == null) return;
+            var cadre = new Border();
+            cadre.MaxWidth = 520;
+            cadre.HorizontalAlignment = HorizontalAlignment.Left;
+            cadre.Margin = new Thickness(0, 10, 0, 0);
+            cadre.Child = a;
+            sp.Children.Add(cadre);
+        }
+
+        // Ancien format (textes d'origine des sources) : seulement pour les captures « avant ».
+        static UIElement DetailsAnciens(Reglage t)
         {
             var sp = new StackPanel();
             var g = U.Grille("*", "*", "*");
@@ -156,14 +187,15 @@ namespace Tweakium
         public static UIElement DetailsScript(ScriptU u)
         {
             var g = U.Grille("*", "*", "*");
-            string fait = u.Description ?? "";
+            bool simple = !TextesSimples.Anciens && !string.IsNullOrEmpty(u.Ligne);
+            string fait = simple ? (string.IsNullOrEmpty(u.Pour) ? "Tout le monde." : u.Pour) : (u.Description ?? "");
             if (!string.IsNullOrEmpty(u.Options)) fait += "\nSon menu : " + u.Options;
             string risque = u.Niveau == "C" ? "Risqué : je te demande avant, et un point de restauration est créé d'abord."
                           : u.Niveau == "A" ? "Prudence : lis bien ce qu'il fait. Je te demande avant de le lancer."
                           : "Aucun connu. Un point de restauration est créé d'abord.";
             if (!string.IsNullOrEmpty(u.Bloques)) risque += "\nTéléchargements bloqués (ils venaient du GitHub de l'auteur) : " + u.Bloques + ". Le script ouvre le site officiel à la place.";
             string retour = !string.IsNullOrEmpty(u.Annulation) ? u.Annulation : "Le script ne propose pas de retour : le point de restauration créé avant le permet.";
-            U.Cellule(g, Colonne("Ce que ça fait", fait), 0);
+            U.Cellule(g, Colonne(simple ? "Pour qui" : "Ce que ça fait", fait), 0);
             U.Cellule(g, Colonne("Le risque", risque), 1);
             U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
             return g;
@@ -181,6 +213,15 @@ namespace Tweakium
             sp.Children.Add(x);
             return sp;
         }
+    }
+
+    // ----- Textes simples (catalogue\Textes.ps1) ou textes d'origine (captures « avant ») -----
+    public static class TextesSimples
+    {
+        public static bool Anciens;
+        public static bool Nouveaux(Reglage t) { return !Anciens && !string.IsNullOrEmpty(t.Ligne); }
+        public static string Nom(Reglage t) { return Anciens && !string.IsNullOrEmpty(t.NomOrigine) ? t.NomOrigine : t.Nom; }
+        public static string Ligne(Reglage t) { return Nouveaux(t) ? t.Ligne : (t.Description ?? ""); }
     }
 
     // ----- Appliquer / annuler -----
@@ -208,7 +249,7 @@ namespace Tweakium
             {
                 if (t.Niveau == "A" || t.Niveau == "C")
                 {
-                    var r = U.Question(Infos.TexteConfirmation(t), "Tweakium : " + Coul.NomNiveau(t.Niveau), MessageBoxButton.YesNoCancel, t.Niveau == "C" ? MessageBoxImage.Stop : MessageBoxImage.Warning);
+                    var r = Boite.Reglage(t, true);
                     if (r == MessageBoxResult.Cancel || r == MessageBoxResult.None) { Journal.Ecrire("Arrêt demandé : rien n'a été modifié.", "Attention"); return; }
                     if (r != MessageBoxResult.Yes) { Journal.Ecrire("Passé (tu as répondu non) : " + t.Nom); continue; }
                 }
@@ -219,7 +260,7 @@ namespace Tweakium
             {
                 if (u.Niveau != "S")
                 {
-                    var r = U.Question(Coul.NomNiveau(u.Niveau) + " : lancer « " + u.Nom + " » ?\n\n" + u.Description, "Tweakium : script Ultimate", MessageBoxButton.YesNo, u.Niveau == "C" ? MessageBoxImage.Stop : MessageBoxImage.Warning);
+                    var r = Boite.Montrer(Boite.ContenuScript(u));
                     if (r != MessageBoxResult.Yes) continue;
                 }
                 scriptsRetenus.Add(u);
@@ -265,14 +306,7 @@ namespace Tweakium
 
         public static void LancerUltimate(ScriptU u)
         {
-            string msg = "";
-            if (u.Niveau == "C") msg += "RISQUÉ\n\n"; else if (u.Niveau == "A") msg += "ATTENTION\n\n";
-            msg += "Lancer « " + u.Nom + " » (Ultimate) ?\n\n" + u.Description;
-            if (!string.IsNullOrEmpty(u.Options)) msg += "\n\nMenu : " + u.Options;
-            if (!string.IsNullOrEmpty(u.Annulation)) msg += "\n\nPour revenir en arrière : " + u.Annulation;
-            msg += "\n\nUn point de restauration est créé d'abord. Le script tourne sans fenêtre : son texte s'affiche dans le journal du bas, et ses questions dans une petite fenêtre de Tweakium (certains textes restent en anglais).";
-            var icone = u.Niveau == "C" ? MessageBoxImage.Stop : (u.Niveau == "A" ? MessageBoxImage.Warning : MessageBoxImage.Question);
-            if (U.Question(msg, "Tweakium : Ultimate", MessageBoxButton.YesNo, icone) != MessageBoxResult.Yes) return;
+            if (Boite.Montrer(Boite.ContenuScript(u)) != MessageBoxResult.Yes) return;
             Moteur.Appeler("Start-MoteurUltimate", Moteur.P("Fichier", u.Fichier));
         }
 
@@ -296,7 +330,7 @@ namespace Tweakium
         public static readonly HashSet<string> Definitifs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // faits pendant cette session, sans annulation possible
         static bool pointFait;
 
-        public static IEnumerable<Reglage> DeLaPage(string cle) { return cle == "Services" ? (IEnumerable<Reglage>)Cat.Services : Cat.DePage(cle); }
+        public static IEnumerable<Reglage> DeLaPage(string cle) { return Cat.DePage(cle); }
 
         // État réel du PC : fait par Tweakium, ou déjà réglé ainsi (Windows, un autre outil, appli absente).
         public static bool Allume(Reglage t)
@@ -345,8 +379,46 @@ namespace Tweakium
         static bool Confirmer(Reglage t)
         {
             if (t.Niveau == "S" && !t.Irreversible && t.Incompatible == null) return true;
-            var icone = t.Niveau == "C" ? MessageBoxImage.Stop : MessageBoxImage.Warning;
-            return U.Question(Infos.TexteDirect(t), "Tweakium : " + Coul.NomNiveau(t.Niveau), MessageBoxButton.YesNo, icone) == MessageBoxResult.Yes;
+            return Boite.Reglage(t, false) == MessageBoxResult.Yes;
+        }
+
+        // ----- Groupes de services : tout un groupe d'un coup -----
+        // Services du groupe encore à couper (pas déjà coupés, pas bloqués, pas en cours).
+        public static List<Reglage> ACouper(IEnumerable<Reglage> l)
+        {
+            return l.Where(t => !Allume(t) && Bloque(t) == null && !EnCours.Contains(t.Id)).ToList();
+        }
+
+        // Gardés d'après ce que tu as dit utiliser (NAS, imprimante, Bluetooth…).
+        public static List<Reglage> GardesParUsages(IEnumerable<Reglage> l)
+        {
+            var u = QuestionsServices.UsagesGardes();
+            return l.Where(t => t.Usages != null && t.Usages.Any(x => u.Contains(x))).ToList();
+        }
+
+        public static void CouperGroupe(ElemGroupe g)
+        {
+            var reste = ACouper(g.Visibles());
+            if (reste.Count == 0) { Toast.Montrer("Tout ce groupe est déjà coupé.", null, g.Couleur, true); return; }
+            var l = QuestionsServices.Demander(g, reste, false);
+            if (l == null || l.Count == 0) return;
+            Lancer(l, true, g.Couleur, "groupe");
+        }
+
+        public static void RemettreGroupe(ElemGroupe g)
+        {
+            var l = g.Visibles().Where(t => Etat.Contient(t.Id) && !EnCours.Contains(t.Id)).ToList();
+            if (l.Count == 0) return;
+            var c = new ContenuBoite();
+            c.Barre = "Services";
+            c.Titre = "Remettre comme avant " + (l.Count > 1 ? "les " + l.Count + " services coupés" : "le service coupé") + " du groupe « " + g.Texte + " » ?";
+            c.Intro = "Chaque service retrouve exactement le démarrage qu'il avait avant que Tweakium le coupe. Redémarre ensuite le PC pour finir.";
+            c.Glyphe = "E7A7";
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Remettre comme avant", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
+            Lancer(l, false, g.Couleur, "groupe");
         }
 
         public static void ToutActiver(string cle, string couleur)
@@ -414,7 +486,7 @@ namespace Tweakium
             {
                 string n = U.Pluriel(faits.Count, svc ? "service" : "réglage", svc ? "services" : "réglages");
                 bool pl = faits.Count > 1;
-                if (allumer) msg = n + (Programme.Simulation ? (pl ? " simulés, rien n'a été écrit." : " simulé, rien n'a été écrit.") : (pl ? " activés sur ton PC." : " activé sur ton PC."));
+                if (allumer) msg = n + (Programme.Simulation ? (pl ? " simulés, rien n'a été écrit." : " simulé, rien n'a été écrit.") : svc ? (pl ? " coupés." : " coupé.") : (pl ? " activés sur ton PC." : " activé sur ton PC."));
                 else msg = n + (pl ? " remis comme avant." : " remis comme avant.");
             }
             if (faits.Count < total) msg += " " + U.Pluriel(total - faits.Count, "pas fait", "pas faits") + " : voir le journal.";
@@ -453,7 +525,7 @@ namespace Tweakium
         public Reglage T;
         public string Couleur;
         CheckBox bascule;
-        TextBlock etat, note;
+        TextBlock etat, note, nom, desc;
         Button details;
         Border panneau;
         bool detailFait;
@@ -461,7 +533,7 @@ namespace Tweakium
         public ElemReglage(Reglage t, string couleur) { T = t; Couleur = couleur; }
         public bool Correspond(string q)
         {
-            return (q.Length == 0 || (T.TexteRecherche ?? T.Nom ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) && Materiel.Visible(T);
+            return (q.Length == 0 || (T.TexteRecherche ?? T.Nom ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) && Materiel.Visible(T) && !PageServices.Absent(T);
         }
 
         protected override UIElement Construire()
@@ -474,7 +546,8 @@ namespace Tweakium
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
             var ligne = new WrapPanel();
-            var nom = U.Gras(T.Nom, Coul.Texte, 15);
+            nom = U.Gras("", Coul.Texte, 15);
+            PoserNom();
             nom.Margin = new Thickness(0, 0, 12, 2);
             nom.VerticalAlignment = VerticalAlignment.Center;
             ligne.Children.Add(nom);
@@ -482,7 +555,7 @@ namespace Tweakium
             risque.Margin = new Thickness(0, 0, 0, 2);
             ligne.Children.Add(risque);
             textes.Children.Add(ligne);
-            var desc = U.Texte(U.Resume(T.Description, 170), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
+            desc = U.Texte(TexteLigne(), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
             desc.LineHeight = 19;
             textes.Children.Add(desc);
             note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 5, 0, 0));
@@ -530,6 +603,30 @@ namespace Tweakium
             pile.Children.Add(panneau);
             carte.Child = pile;
             return carte;
+        }
+
+        string TexteLigne() { return U.Resume(TextesSimples.Ligne(T), TextesSimples.Nouveaux(T) ? 280 : 170); }
+
+        // Nom en clair ; pour un service, son nom technique en petit et en gris à la suite (utile pour chercher).
+        void PoserNom()
+        {
+            string texte = TextesSimples.Nom(T);
+            nom.Inlines.Clear();
+            nom.Inlines.Add(new System.Windows.Documents.Run(texte));
+            if (!T.EstService || T.Services.Count == 0) return;
+            string sv = T.Services[0].Nom;
+            if (string.IsNullOrEmpty(sv) || texte.IndexOf("(" + sv + ")", StringComparison.OrdinalIgnoreCase) >= 0) return;
+            nom.Inlines.Add(U.NomTechnique(sv));
+        }
+
+        // Pour les captures avant/après : remet les textes selon TextesSimples.Anciens.
+        public void MontrerTextes()
+        {
+            var v = Visuel;
+            if (v == null || nom == null) return;
+            PoserNom();
+            desc.Text = TexteLigne();
+            if (detailFait) panneau.Child = Infos.Details(T);
         }
 
         // Pour les captures : ouvre « Détails » (construit la ligne si besoin).
@@ -684,7 +781,7 @@ namespace Tweakium
         public ElemScript(ScriptU u) { S = u; }
         public bool Correspond(string q)
         {
-            return q.Length == 0 || (S.Nom + " " + S.Description + " " + S.Fichier + " script").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+            return q.Length == 0 || (S.Nom + " " + S.Ligne + " " + S.Description + " " + S.Fichier + " script").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         protected override UIElement Construire()
@@ -701,7 +798,8 @@ namespace Tweakium
             ligne.Children.Add(nom);
             ligne.Children.Add(U.Risque(S.Niveau));
             textes.Children.Add(ligne);
-            var desc = U.Texte(U.Resume(S.Description, 170), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
+            bool simple = !TextesSimples.Anciens && !string.IsNullOrEmpty(S.Ligne);
+            var desc = U.Texte(U.Resume(simple ? S.Ligne : S.Description, simple ? 280 : 170), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
             desc.LineHeight = 19;
             textes.Children.Add(desc);
 
@@ -763,8 +861,10 @@ namespace Tweakium
             var g = U.Grille("*", "Auto");
             var textes = new StackPanel();
             textes.Margin = new Thickness(0, 0, 16, 0);
-            textes.Children.Add(U.Gras(S.Affiche + "  (" + S.Nom + ")", Coul.Texte, 15));
-            var d = U.Texte(U.Resume(S.Description, 170), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
+            var titre = U.Gras(S.Affiche, Coul.Texte, 15);
+            titre.Inlines.Add(U.NomTechnique(S.Nom));
+            textes.Children.Add(titre);
+            var d = U.Texte(U.Resume(S.Description, 280), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
             d.LineHeight = 19;
             textes.Children.Add(d);
             if (!string.IsNullOrEmpty(S.Casse)) textes.Children.Add(U.Texte("Le couper casse : " + S.Casse, Coul.Discret, 12.5, new Thickness(0, 5, 0, 0)));
@@ -846,6 +946,8 @@ namespace Tweakium
                 }
                 if (items.Count == 0) continue;
                 if (b.Titre != null) liste.Add(b.Titre);
+                var gr = b.Titre as ElemGroupe;
+                if (gr != null && gr.Replie && q.Length == 0) continue;   // groupe replié (une recherche les déplie tous)
                 liste.AddRange(items);
             }
             Elements.Remplacer(liste);
@@ -857,6 +959,7 @@ namespace Tweakium
         }
 
         public ElemReglage PremierReglage() { return tous.OfType<ElemReglage>().FirstOrDefault(r => r.Correspond("")); }
+        public ElemReglage ReglageId(string id) { return tous.OfType<ElemReglage>().FirstOrDefault(r => string.Equals(r.T.Id, id, StringComparison.OrdinalIgnoreCase)); }
 
         public override void QuandFiltre() { Filtrer(true); }
         public override void QuandMateriel() { Reassembler(); }
@@ -917,25 +1020,381 @@ namespace Tweakium
         }
     }
 
+    // ----- Groupe de services (« Sans risque », « Prudence », « À garder ») : se déplie, et un interrupteur pour tout le groupe -----
+    public class ElemGroupe : Element
+    {
+        public PageReglages Page;
+        public string Cle, Texte, Sous, Niveau, Couleur;    // Niveau null : groupe pour information, sans interrupteur
+        public List<Reglage> Reglages = new List<Reglage>();
+        public int Nombre;                                   // groupe d'information : nombre d'éléments
+        public bool Replie = true;
+        CheckBox bascule;
+        TextBlock compte;
+        Button chevron;
+
+        public List<Reglage> Visibles() { return Reglages.Where(x => Materiel.Visible(x) && !PageServices.Absent(x)).ToList(); }
+
+        protected override UIElement Construire()
+        {
+            string c = Niveau != null ? Coul.Niveau(Niveau) : Coul.Sous;
+            var cadre = new Border();
+            cadre.Margin = new Thickness(0, 14, 0, 8);
+            cadre.Padding = new Thickness(10, 12, 16, 12);
+            cadre.CornerRadius = new CornerRadius(12);
+            cadre.Background = Coul.PA(c, 0x12);
+            cadre.BorderBrush = Coul.PA(c, 0x4D);
+            cadre.BorderThickness = new Thickness(1);
+            cadre.Cursor = Cursors.Hand;
+            cadre.MouseEnter += delegate { cadre.Background = Coul.PA(c, 0x1E); };
+            cadre.MouseLeave += delegate { cadre.Background = Coul.PA(c, 0x12); };
+            var g = U.Grille("Auto", "*", "Auto", "Auto");
+            chevron = U.BoutonIcone(Replie ? "E76C" : "E70D", Replie ? "Déplier : " + Texte : "Replier : " + Texte, Basculer);
+            chevron.Margin = new Thickness(0, 0, 8, 0);
+            chevron.VerticalAlignment = VerticalAlignment.Center;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            var ligne = U.Pile(Orientation.Horizontal);
+            var carre = new Border();
+            carre.Width = 10; carre.Height = 10;
+            carre.CornerRadius = new CornerRadius(2.5);
+            carre.Background = Coul.P(c);
+            carre.Margin = new Thickness(0, 2, 10, 0);
+            carre.VerticalAlignment = VerticalAlignment.Center;
+            ligne.Children.Add(carre);
+            ligne.Children.Add(U.Titre(Texte, 18));
+            textes.Children.Add(ligne);
+            var st = U.Texte(Sous, Coul.Sous, 13, new Thickness(20, 3, 16, 0));
+            st.LineHeight = 18;
+            textes.Children.Add(st);
+            compte = U.Gras("", Coul.Sous, 13);
+            compte.VerticalAlignment = VerticalAlignment.Center;
+            compte.TextAlignment = TextAlignment.Right;
+            compte.Margin = new Thickness(0, 0, 14, 0);
+            U.Cellule(g, chevron, 0); U.Cellule(g, textes, 1); U.Cellule(g, compte, 2);
+            if (Niveau != null)
+            {
+                bascule = new CheckBox();
+                bascule.Background = Coul.P(Couleur);
+                bascule.Margin = new Thickness(0, 0, -10, 0);
+                System.Windows.Automation.AutomationProperties.SetName(bascule, "Tout le groupe : " + Texte);
+                ToolTipService.SetShowOnDisabled(bascule, true);
+                bascule.Click += delegate
+                {
+                    // WPF a déjà changé la case : on la remet à l'état réel, la suite décide.
+                    bool voulu = bascule.IsChecked == true;
+                    Actualiser();
+                    if (voulu) Direct.CouperGroupe(this); else Direct.RemettreGroupe(this);
+                };
+                U.Cellule(g, bascule, 3);
+            }
+            cadre.Child = g;
+            cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            {
+                var d = e.OriginalSource as DependencyObject;
+                if (Dans(d, bascule) || Dans(d, chevron)) return;
+                Basculer();
+            };
+            return cadre;
+        }
+
+        static bool Dans(DependencyObject d, DependencyObject parent)
+        {
+            if (parent == null) return false;
+            while (d != null)
+            {
+                if (ReferenceEquals(d, parent)) return true;
+                d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+            }
+            return false;
+        }
+
+        public void Basculer()
+        {
+            Replie = !Replie;
+            PageServices.Replis[Cle] = Replie;
+            if (chevron != null)
+            {
+                chevron.Content = U.Chr(Replie ? "E76C" : "E70D");
+                chevron.ToolTip = (Replie ? "Déplier : " : "Replier : ") + Texte;
+            }
+            if (Page != null) Page.Filtrer(false);
+        }
+
+        public override void Actualiser()
+        {
+            if (Niveau == null) { compte.Text = U.Pluriel(Nombre, "service, jamais touché", "services, jamais touchés"); return; }
+            var vis = Visibles();
+            int n = vis.Count(x => Direct.Allume(x));
+            var reste = Direct.ACouper(vis);
+            int gardes = Direct.GardesParUsages(reste).Count;
+            bool tous = n > 0 && reste.Count - gardes == 0;
+            bascule.IsChecked = tous ? true : (n > 0 ? (bool?)null : false);
+            bool occupe = vis.Any(x => Direct.EnCours.Contains(x.Id));
+            bascule.IsEnabled = !occupe && (n > 0 || reste.Count > 0);
+            string txt = n + " sur " + vis.Count + (n > 1 ? " coupés" : " coupé");
+            if (n > 0 && gardes > 0) txt += "  ·  " + gardes + (gardes > 1 ? " gardés" : " gardé");
+            compte.Text = txt;
+            bascule.ToolTip = occupe ? "Tweakium s'en occupe…"
+                            : tous ? "Éteins pour remettre tout le groupe comme avant."
+                            : "Allume pour couper tout le groupe : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…).";
+        }
+    }
+
+    // ----- Avant de couper un groupe de services : « Tu utilises… ? » -----
+    // Les réponses sont celles des profils de l'Accueil (même fichier), plus quelques questions propres aux services.
+    public static class QuestionsServices
+    {
+        class Q { public string Cle, Texte; public List<string> Usages; public bool Profil; }
+
+        // Usages sans question dans les profils : demandés seulement ici.
+        static readonly string[][] Extras =
+        {
+            new[] { "Presse-papiers", "L'historique du presse-papiers (Win + V)" },
+            new[] { "Saisie", "Le clavier tactile ou le panneau d'emojis (Win + point)" },
+            new[] { "Multimédia", "Les boutons lecture et pause de Windows (musique, vidéos)" },
+            new[] { "MIDI", "Un clavier ou un instrument de musique MIDI" },
+            new[] { "Chiffrement", "BitLocker (un disque chiffré par Windows)" },
+            new[] { "Dépannage", "Les outils de dépannage automatique de Windows" },
+            new[] { "Assistant vocal", "Un assistant à la voix (Copilot, Cortana)" },
+            new[] { "Recherche", "La recherche rapide de fichiers de Windows" },
+            new[] { "Localisation", "La localisation (météo locale, cartes, « Localiser mon appareil »)" }
+        };
+        static Dictionary<string, bool> extra;
+        static string Fichier { get { return Path.Combine(Programme.Dossier, "reponses-services.json"); } }
+
+        static Dictionary<string, bool> Extra()
+        {
+            if (extra != null) return extra;
+            extra = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (File.Exists(Fichier))
+                {
+                    var d = J.D(J.Lire(J.LireFichier(Fichier)));
+                    if (d != null) foreach (var kv in d) if (kv.Value is bool) extra[kv.Key] = (bool)kv.Value;
+                }
+            }
+            catch { }
+            return extra;
+        }
+
+        static List<Q> Toutes()
+        {
+            var l = new List<Q>();
+            foreach (var q in Cat.Questions)
+                if (q.Usages != null && q.Usages.Count > 0) l.Add(new Q { Cle = q.Cle, Texte = q.Texte, Usages = q.Usages, Profil = true });
+            var couverts = new HashSet<string>(l.SelectMany(q => q.Usages), StringComparer.OrdinalIgnoreCase);
+            foreach (var e in Extras)
+                if (!couverts.Contains(e[0])) l.Add(new Q { Cle = e[0], Texte = e[1], Usages = new List<string> { e[0] } });
+            return l;
+        }
+
+        static bool Reponse(Q q)
+        {
+            bool v;
+            if (q.Profil)
+            {
+                if (Profils.Reponses == null) Profils.Reponses = Profils.ParDefaut();
+                return !Profils.Reponses.TryGetValue(q.Cle, out v) || v;
+            }
+            return !Extra().TryGetValue(q.Cle, out v) || v;    // pas encore répondu : gardé (dans le doute, on garde)
+        }
+
+        // Usages de ce que tu as dit utiliser (sans réponse : tout est gardé).
+        public static HashSet<string> UsagesGardes()
+        {
+            var r = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var q in Toutes()) if (Reponse(q)) foreach (var u in q.Usages) r.Add(u);
+            return r;
+        }
+
+        static string NomCourt(Reglage t)
+        {
+            string n = TextesSimples.Nom(t) ?? t.Id;
+            int i = n.IndexOf("  (", StringComparison.Ordinal);
+            return i > 0 ? n.Substring(0, i) : n;
+        }
+
+        // Renvoie les services à couper, ou null si tu annules. capture = fenêtre montrée sans attendre (captures d'écran).
+        public static List<Reglage> Demander(ElemGroupe g, List<Reglage> reste, bool capture)
+        {
+            var usagesReste = new HashSet<string>(reste.Where(t => t.Usages != null).SelectMany(t => t.Usages), StringComparer.OrdinalIgnoreCase);
+            var qs = Toutes().Where(q => q.Usages.Any(u => usagesReste.Contains(u))).ToList();
+            var cases = new List<KeyValuePair<Q, CheckBox>>();
+            List<Reglage> couper = new List<Reglage>(reste);
+            Button principal = null;
+
+            var ex = new StackPanel();
+            TextBlock resume = U.Texte("", Coul.Neutre, 13.5, new Thickness(0, 14, 0, 0));
+            TextBlock liste = U.Texte("", Coul.Sous, 12.5);
+            liste.LineHeight = 18;
+            Action maj = delegate
+            {
+                var gardes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in cases) if (kv.Value.IsChecked == true) foreach (var u in kv.Key.Usages) gardes.Add(u);
+                couper = reste.Where(t => t.Usages == null || !t.Usages.Any(u => gardes.Contains(u))).ToList();
+                int k = reste.Count - couper.Count;
+                resume.Text = "Je coupe " + U.Pluriel(couper.Count, "service", "services") + " sur " + reste.Count
+                            + (k > 0 ? ". J'en garde " + k + " pour ce que tu as coché." : ".");
+                liste.Text = string.Join("  ·  ", couper.Select(t => NomCourt(t)).ToArray());
+                if (principal != null)
+                {
+                    principal.Content = couper.Count > 0 ? "Couper " + U.Pluriel(couper.Count, "service", "services") : "Rien à couper";
+                    principal.IsEnabled = couper.Count > 0;
+                }
+            };
+
+            if (qs.Count > 0)
+            {
+                ex.Children.Add(U.Gras("Tu utilises… (coche tout ce qui te sert, même rarement)", Coul.Texte, 14));
+                var grille = new System.Windows.Controls.Primitives.UniformGrid();
+                grille.Columns = 2;
+                grille.Margin = new Thickness(0, 10, -8, 0);
+                foreach (var q in qs)
+                {
+                    var q0 = q;
+                    var lies = reste.Where(t => t.Usages != null && t.Usages.Any(u => q0.Usages.Contains(u))).ToList();
+                    var ligne = new Border();
+                    ligne.Margin = new Thickness(0, 0, 8, 8);
+                    ligne.Padding = new Thickness(12, 9, 12, 9);
+                    ligne.CornerRadius = new CornerRadius(8);
+                    ligne.Background = Coul.P(Coul.Carte);
+                    ligne.BorderBrush = Coul.P(Coul.Bord);
+                    ligne.BorderThickness = new Thickness(1);
+                    ligne.Cursor = Cursors.Hand;
+                    var cb = new CheckBox();
+                    var st = U.Style("Case");
+                    if (st != null) cb.Style = st;
+                    cb.VerticalAlignment = VerticalAlignment.Top;
+                    var tx = new StackPanel();
+                    tx.Children.Add(U.Texte(q.Texte, Coul.Texte, 13.5));
+                    var noms = lies.Select(t => NomCourt(t)).ToList();
+                    string garde = "Garde " + (noms.Count > 1 ? "ces " + noms.Count + " services : " : "ce service : ") + string.Join(", ", noms.Take(3).ToArray()) + (noms.Count > 3 ? "…" : "");
+                    tx.Children.Add(U.Texte(garde, Coul.Discret, 12, new Thickness(0, 2, 0, 0)));
+                    cb.Content = tx;
+                    cb.IsChecked = Reponse(q);
+                    System.Windows.Automation.AutomationProperties.SetName(cb, q.Texte);
+                    cb.Checked += delegate { maj(); };
+                    cb.Unchecked += delegate { maj(); };
+                    ligne.Child = cb;
+                    ligne.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+                    {
+                        if (e.OriginalSource is DependencyObject && ReferenceEquals(e.OriginalSource, ligne)) cb.IsChecked = cb.IsChecked != true;
+                    };
+                    grille.Children.Add(ligne);
+                    cases.Add(new KeyValuePair<Q, CheckBox>(q, cb));
+                }
+                ex.Margin = new Thickness(0, 18, 0, 0);
+                ex.Children.Add(grille);
+            }
+            ex.Children.Add(resume);
+            var voir = U.Bouton("Voir la liste", null, "BoutonLien", "E8FD");
+            voir.HorizontalAlignment = HorizontalAlignment.Left;
+            voir.Margin = new Thickness(-10, 6, 0, 0);
+            var cadreListe = new Border();
+            cadreListe.Visibility = Visibility.Collapsed;
+            cadreListe.Margin = new Thickness(0, 6, 0, 0);
+            cadreListe.Padding = new Thickness(12, 10, 12, 10);
+            cadreListe.CornerRadius = new CornerRadius(8);
+            cadreListe.Background = Coul.P(Coul.Carte);
+            cadreListe.BorderBrush = Coul.P(Coul.Bord);
+            cadreListe.BorderThickness = new Thickness(1);
+            var defile = new ScrollViewer();
+            defile.MaxHeight = 150;
+            defile.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            defile.Content = liste;
+            cadreListe.Child = defile;
+            voir.Click += delegate
+            {
+                bool ouvrir = cadreListe.Visibility != Visibility.Visible;
+                cadreListe.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+            };
+            ex.Children.Add(voir);
+            ex.Children.Add(cadreListe);
+
+            var c = new ContenuBoite();
+            c.Barre = "Services";
+            c.Titre = "Couper tout le groupe « " + g.Texte + " »";
+            c.Niveau = g.Niveau;
+            c.Glyphe = "E770";
+            c.Intro = g.Niveau == "S"
+                ? "Avant de couper ces " + reste.Count + " services, coche ce que tu utilises : les services qui vont avec seront gardés. Les autres ne servent à rien sur un PC de jeu."
+                : "Ces " + reste.Count + " services servent chacun à quelque chose de précis. Coche tout ce que tu utilises, même rarement : les services qui vont avec seront gardés. Dans le doute, coche.";
+            if (g.Niveau != "S") c.Alerte = "Couper un service dont tu te sers casse la fonction qui va avec (impression, Bluetooth, jeux Xbox…). Chaque service se remet ensuite avec son interrupteur, ou tout le groupe d'un coup.";
+            c.Extra = ex;
+            c.Largeur = 780;
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Couper", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            c.PrincipalCree = delegate (Button b) { principal = b; maj(); };
+            if (capture)
+            {
+                var w = Boite.Construire(c, null);
+                w.Show();
+                return null;
+            }
+            if (Boite.Montrer(c) != MessageBoxResult.Yes) return null;
+
+            // Réponses gardées (les mêmes que pour les profils de l'Accueil).
+            if (Profils.Reponses == null) Profils.Reponses = Profils.ParDefaut();
+            foreach (var kv in cases)
+            {
+                bool oui = kv.Value.IsChecked == true;
+                if (kv.Key.Profil) Profils.Reponses[kv.Key.Cle] = oui; else Extra()[kv.Key.Cle] = oui;
+            }
+            Profils.EnregistrerReponses();
+            try { File.WriteAllText(Fichier, J.Ecrire(Extra()), new UTF8Encoding(true)); } catch { }
+            return couper;
+        }
+    }
+
     public class PageServices : PageReglages
     {
+        public static readonly Dictionary<string, bool> Replis = new Dictionary<string, bool>();
+        int absents;
+
         public PageServices()
         {
             Cle = "Services"; Titre = "Services"; Glyphe = "E770";
-            SousTitre = "Seulement ceux qu'on peut couper sans casser Windows, à choisir un par un. Allumé, le service est coupé tout de suite ; éteint, il revient comme avant.";
+            SousTitre = "Rangés par risque. Déplie un groupe pour choisir service par service, ou coupe tout le groupe d'un coup : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…). Éteint, un service revient comme avant.";
         }
+
+        // Service qui n'existe pas sur ce Windows : rien à faire, il n'est pas affiché.
+        public static bool Absent(Reglage t)
+        {
+            return t.EstService && !Materiel.ToutAfficher && !Etat.Contient(t.Id) && Statuts.De(t.Id) == "Absent";
+        }
+
+        public ElemGroupe Groupe(string cle) { return blocs.Select(b => b.Titre as ElemGroupe).FirstOrDefault(g => g != null && g.Cle == cle); }
+
+        static bool EstReplie(string cle) { bool v; return !Replis.TryGetValue(cle, out v) || v; }
+
         protected override void Assembler()
         {
             tete.Add(new ElemBandeau { Cle = Cle, Couleur = Couleur, Services = true });
-            var surs = Cat.Services.Where(x => x.Niveau == "S").ToList();
-            var autres = Cat.Services.Where(x => x.Niveau != "S").ToList();
-            var b1 = new Bloc { Titre = new ElemTitreSection { Texte = "Sans risque pour toi", Reglages = surs } };
-            foreach (var t in surs) b1.Entrees.Add(new ElemReglage(t, Couleur));
-            var b2 = new Bloc { Titre = new ElemTitreSection { Texte = "À couper seulement si tu n'utilises pas ce qui est décrit", Reglages = autres } };
-            foreach (var t in autres) b2.Entrees.Add(new ElemReglage(t, Couleur));
-            var b3 = new Bloc { Titre = new ElemTitreSection { Texte = "À garder", Fixe = "Pour information : Tweakium n'y touche pas." } };
+            var liste = Cat.ServicesAffiches().OrderBy(t => TextesSimples.Nom(t), StringComparer.CurrentCultureIgnoreCase).ToList();
+            Ajouter("S", "Sans risque", "Rien d'important ne casse sur un PC de jeu. Les rares qui servent à quelque chose de précis (réseau local, VPN…) le disent.", liste.Where(t => t.Niveau == "S").ToList());
+            Ajouter("A", "Prudence", "Chacun sert à quelque chose de précis (imprimante, Bluetooth, Xbox, NAS…) : ne coupe que ce que tu n'utilises pas.", liste.Where(t => t.Niveau != "S").ToList());
+            var g3 = new ElemGroupe { Page = this, Cle = "G", Texte = "À garder", Sous = "Indispensables à Windows : Tweakium n'y touche jamais. Ils sont là pour information.", Couleur = Couleur, Nombre = Cat.AGarder.Count, Replie = EstReplie("G") };
+            var b3 = new Bloc { Titre = g3 };
             foreach (var s in Cat.AGarder) b3.Entrees.Add(new ElemGarde(s));
-            blocs.Add(b1); blocs.Add(b2); blocs.Add(b3);
+            blocs.Add(b3);
+        }
+
+        void Ajouter(string niveau, string titre, string sous, List<Reglage> l)
+        {
+            var g = new ElemGroupe { Page = this, Cle = niveau, Niveau = niveau, Texte = titre, Sous = sous, Couleur = Couleur, Reglages = l, Replie = EstReplie(niveau) };
+            var b = new Bloc { Titre = g };
+            foreach (var t in l) b.Entrees.Add(new ElemReglage(t, Couleur));
+            blocs.Add(b);
+        }
+
+        // Les services absents de ce Windows ne sont connus qu'une fois les états lus : la liste est alors refaite.
+        public override void Actualiser()
+        {
+            int n = Cat.ServicesAffiches().Count(t => Absent(t));
+            if (n != absents) { absents = n; Filtrer(false); }
+            base.Actualiser();
         }
     }
 }

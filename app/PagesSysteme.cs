@@ -491,14 +491,24 @@ namespace Tweakium
             {
                 if (File.Exists(Fichier))
                 {
-                    object o = J.Lire(J.LireFichier(Fichier));
-                    var t = o as IList;
-                    if (t != null) { foreach (object x in t) if (x is IDictionary<string, object>) l.Add(x); }
-                    else if (o is IDictionary<string, object>) l.Add(o);
+                    Ajouter(l, J.Lire(J.LireFichier(Fichier)));
                 }
             }
             catch { }
             return l;
+        }
+
+        // Les mesures enregistrées par l'ancienne version PowerShell sont parfois emballées
+        // dans { "value": [ ... ], "Count": n } : on les déballe pour qu'elles s'affichent.
+        static void Ajouter(List<object> l, object o)
+        {
+            var t = o as IList;
+            if (t != null) { foreach (object x in t) Ajouter(l, x); return; }
+            var d = o as IDictionary<string, object>;
+            if (d == null) return;
+            object v;
+            if (d.TryGetValue("value", out v) && v is IList && !d.ContainsKey("Date")) { Ajouter(l, v); return; }
+            l.Add(d);
         }
 
         void Montrer()
@@ -510,7 +520,6 @@ namespace Tweakium
             var g = new Grid();
             foreach (var c in cols) g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             for (int r = 0; r <= l.Count; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var premier = l[0];
             for (int ci = 0; ci < cols.Length; ci++)
             {
                 var t = U.Gras(cols[ci][1], Coul.Discret, 12);
@@ -521,8 +530,10 @@ namespace Tweakium
                     object v = J.V(l[ri], cols[ci][0]);
                     string txt = v != null ? Convert.ToString(v, CultureInfo.InvariantCulture) : "—";
                     string coul = Coul.Sous;
-                    object p0 = J.V(premier, cols[ci][0]);
-                    if (ri > 0 && ci >= 2 && v != null && p0 != null)
+                    // Référence : la première mesure qui a une valeur dans cette colonne.
+                    object p0 = null; int r0 = -1;
+                    for (int k = 0; k < l.Count && p0 == null; k++) { p0 = J.V(l[k], cols[ci][0]); r0 = k; }
+                    if (ri > r0 && ci >= 2 && v != null && p0 != null)
                     {
                         try
                         {
@@ -541,7 +552,7 @@ namespace Tweakium
             sv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
             sv.Content = g;
             zone.Children.Add(sv);
-            zone.Children.Add(U.Texte("▼ vert = mieux que la première mesure, ▲ orange = moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+            zone.Children.Add(U.Texte("▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
         }
 
         void Mesurer()

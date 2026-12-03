@@ -89,7 +89,7 @@ namespace Tweakium
             return r;
         }
 
-        static void EnregistrerReponses()
+        public static void EnregistrerReponses()
         {
             try { File.WriteAllText(FichierReponses, J.Ecrire(Reponses), new UTF8Encoding(true)); } catch { }
         }

@@ -17,7 +17,16 @@ namespace Tweakium
     {
         public static string Dossier;   // non nul = mode captures
 
-        class Etape { public string Theme, Page, Fichier; public bool Bas, Details, Fait; public int Attente = 1600; }
+        class Etape
+        {
+            public string Theme, Page, Fichier;
+            public string Recherche;        // non nul : la page est filtrée sur ce texte (un identifiant de réglage, par exemple)
+            public bool Bas, Details, Fait;
+            public bool Anciens;            // textes d'origine des sources (capture « avant »)
+            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G »)
+            public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
+            public int Attente = 1600;
+        }
 
         public static void Lancer(FenetrePrincipale f)
         {
@@ -36,6 +45,28 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Réinstallation", Fichier = "reinstallation-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Services", Fichier = "services-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Confidentialité et réseau", Fichier = "confidentialite-" + th[1] });
+                plan.Add(new Etape { Theme = th[0], Page = "Navigateurs", Fichier = "navigateurs-" + th[1] });
+            }
+            // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
+            // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            // Services rangés en groupes, un groupe déplié, et les fenêtres de dialogue dans le style de Tweakium.
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "services-groupe-ouvert-noir", Deplier = "A", Attente = 2200 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-groupe-noir", Boite = "groupe:A", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-groupe-surs-noir", Boite = "groupe:S", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "boite-prudence-noir", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
+            foreach (var ex in new[] { new[] { "WU_WPFFeaturenfs", "Confidentialité et réseau", "nfs" }, new[] { "MPO", "Graphismes", "mpo" },
+                                       new[] { "WU_WPFAppxMicrosoft_XboxIdentityProvider", "Applis Windows", "xbox" }, new[] { "SVC_Spooler", "Services", "service" },
+                                       new[] { "CompressionMemoire", "Jeu et performances", "memoire" } })
+            {
+                plan.Add(new Etape { Theme = "Noir", Page = ex[1], Fichier = "texte-" + ex[2] + "-avant", Recherche = ex[0], Details = true, Anciens = true, Attente = 2000 });
+                plan.Add(new Etape { Theme = "Noir", Page = ex[1], Fichier = "texte-" + ex[2] + "-apres", Recherche = ex[0], Details = true, Attente = 1400 });
             }
             string themeAvant = Apparence.Choisi;
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
@@ -55,6 +86,12 @@ namespace Tweakium
                 if (i >= plan.Count)
                 {
                     minuteur.Stop();
+                    TextesSimples.Anciens = false;
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances" })
+                    {
+                        var pv = f.PageDe(pg);
+                        if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
+                    }
                     f.ChoisirTheme(themeAvant);
                     f.Montrer(pageAvant);
                     w.Left = gauche; w.Top = haut; w.Width = largeur; w.Height = hauteur;
@@ -66,12 +103,30 @@ namespace Tweakium
                 }
                 var e = plan[i];
                 Toast.Cacher();
+                TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
+                if (p != null && p.Recherche != null)
+                {
+                    string q = e.Recherche ?? "";
+                    if (p.Recherche.Text != q) p.Recherche.Text = q;
+                    var prf = p as PageReglages;
+                    if (prf != null) prf.Filtrer(true);
+                }
                 if (p != null && p.Defile != null)
                 {
                     if (e.Bas) p.Defile.ScrollToEnd(); else p.Defile.ScrollToHome();
+                }
+                var psv = p as PageServices;
+                if (psv != null)
+                {
+                    // Groupes repliés, sauf celui demandé.
+                    foreach (string cle in new[] { "S", "A", "G" })
+                    {
+                        var gr = psv.Groupe(cle);
+                        if (gr != null && gr.Replie == (e.Deplier == cle)) gr.Basculer();
+                    }
                 }
                 minuteur.Interval = TimeSpan.FromMilliseconds(e.Attente);
                 minuteur.Tag = e;
@@ -81,6 +136,15 @@ namespace Tweakium
             {
                 minuteur.Stop();
                 var e = (Etape)minuteur.Tag;
+                if (e.Boite != null && !e.Fait)
+                {
+                    e.Fait = true;
+                    try { OuvrirBoite(f, e); }
+                    catch (Exception x) { Programme.Trace("Capture fenêtre : " + x.Message); }
+                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Start();
+                    return;
+                }
                 if (e.Details && !e.Fait)
                 {
                     // Une ligne avec « Détails » ouvert, et le message du bas tel qu'il s'affiche après un clic sur un interrupteur.
@@ -88,10 +152,16 @@ namespace Tweakium
                     try
                     {
                         var pr = f.PageDe(e.Page) as PageReglages;
-                        var r = pr != null ? pr.PremierReglage() : null;
-                        if (r != null)
+                        var r = pr == null ? null : (e.Recherche != null ? pr.ReglageId(e.Recherche) : pr.PremierReglage());
+                        if (r != null && e.Recherche != null)
                         {
                             r.OuvrirDetails();
+                            r.MontrerTextes();
+                        }
+                        else if (r != null)
+                        {
+                            r.OuvrirDetails();
+                            r.MontrerTextes();
                             Toast.Montrer(r.T.Nom + (Direct.Allume(r.T) ? " : activé sur ton PC." : " : annulé, ton PC est comme avant."), delegate { }, r.Couleur, true);
                         }
                     }
@@ -100,15 +170,41 @@ namespace Tweakium
                     minuteur.Start();
                     return;
                 }
-                try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + ".png")); }
+                var dlg = FenetreTweakium.Ouverte;
+                try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + ".png"), e.Boite != null ? dlg : null); }
                 catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
+                if (e.Boite != null && dlg != null) { try { dlg.Close(); } catch { } }
                 suivante();
             };
             U.Plus_tard(delegate { suivante(); });
         }
 
-        // Image de la fenêtre (sans la barre de titre), deux fois plus fine que l'écran.
-        static void Enregistrer(Window w, string fichier)
+        // Ouvre (sans attendre de réponse) la fenêtre de dialogue d'une étape.
+        static void OuvrirBoite(FenetrePrincipale f, Etape e)
+        {
+            if (e.Boite.StartsWith("groupe:", StringComparison.Ordinal))
+            {
+                var ps = f.PageDe("Services") as PageServices;
+                var g = ps == null ? null : ps.Groupe(e.Boite.Substring(7));
+                if (g == null) return;
+                var reste = Direct.ACouper(g.Visibles());
+                if (reste.Count == 0) reste = g.Visibles();
+                QuestionsServices.Demander(g, reste, true);
+            }
+            else if (e.Boite.StartsWith("reglage:", StringComparison.Ordinal))
+            {
+                Reglage t;
+                if (!Cat.ParId.TryGetValue(e.Boite.Substring(8), out t)) return;
+                Boite.Construire(Boite.ContenuReglage(t, false), null).Show();
+            }
+            else if (e.Boite == "question")
+            {
+                Boite.Construire(Boite.ContenuQuestion("Nettoyer le PC ?\n\n• fichiers temporaires (les tiens et ceux de Windows) de plus de 2 heures ;\n• cache de Windows Update ;\n• corbeille.\n\nRien d'autre n'est touché.", "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Question), null).Show();
+            }
+        }
+
+        // Image de la fenêtre (sans la barre de titre), deux fois plus fine que l'écran ; dlg = fenêtre de dialogue posée au centre.
+        static void Enregistrer(Window w, string fichier, FenetreTweakium dlg)
         {
             var racine = w.Content as FrameworkElement;
             if (racine == null) return;
@@ -126,6 +222,14 @@ namespace Tweakium
                 vb.Viewport = new Rect(0, 0, l, h);
                 vb.Stretch = Stretch.Fill;
                 dc.DrawRectangle(vb, null, new Rect(0, 0, l, h));
+                var r = dlg != null ? dlg.Racine : null;
+                if (r != null && r.ActualWidth > 0 && r.ActualHeight > 0)
+                {
+                    double dw = r.ActualWidth, dh = r.ActualHeight;
+                    var vd = new VisualBrush(r);
+                    vd.Stretch = Stretch.Fill;
+                    dc.DrawRectangle(vd, null, new Rect(Math.Round((l - dw) / 2), Math.Round(Math.Max(0, (h - dh) / 2)), dw, dh));
+                }
             }
             rtb.Render(dv);
             var enc = new PngBitmapEncoder();

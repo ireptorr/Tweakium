@@ -77,6 +77,37 @@ exit 3
             Silencieux.Fini += surFin;
             Moteur.Appeler("Start-FenetrePowerShell", Moteur.P("Titre", "Auto-test moteur", "Code", "Write-Host 'moteur-ok' -ForegroundColor Green", "Toujours", true));
 
+            // 1 bis. Catalogue sain : identifiants uniques, titres et textes présents, niveaux valides, aucun réglage
+            // rangé par défaut (une source mal lue finissait dans une rubrique « Divers » vide de sens).
+            {
+                var visibles = Cat.Reglages.Where(t => !t.Masque).ToList();
+                var doublons = Cat.Reglages.GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+                Verifier(doublons.Count == 0, "identifiants uniques" + (doublons.Count > 0 ? " (en double : " + string.Join(", ", doublons.Take(8).ToArray()) + ")" : ""));
+                var titres = visibles.Where(t => (t.Nom ?? "").Trim().Length < 6 || t.Nom.TrimEnd().EndsWith(":")).Select(t => t.Id).ToList();
+                Verifier(titres.Count == 0, "titres complets" + (titres.Count > 0 ? " (" + string.Join(", ", titres.Take(8).ToArray()) + ")" : ""));
+                var vides = visibles.Where(t => TextesSimples.Ligne(t).Trim().Length < 15).Select(t => t.Id).ToList();
+                Verifier(vides.Count == 0, "descriptions présentes" + (vides.Count > 0 ? " (" + string.Join(", ", vides.Take(8).ToArray()) + ")" : ""));
+                // Les sources ne s'affichent que dans Crédits : aucun titre ne doit en citer une.
+                var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "(version " };
+                var cites = visibles.Where(t => sources.Any(x => (t.Nom ?? "").IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).Select(t => t.Id).ToList();
+                Verifier(cites.Count == 0, "aucune source dans les titres" + (cites.Count > 0 ? " (" + cites.Count + " : " + string.Join(", ", cites.Take(8).ToArray()) + ")" : ""));
+                var divers = visibles.Where(t => t.Section == "Divers").Select(t => t.Id).ToList();
+                Verifier(divers.Count == 0, "aucun réglage dans « Divers »" + (divers.Count > 0 ? " (" + divers.Count + " : " + string.Join(", ", divers.Take(8).ToArray()) + ")" : ""));
+                // Une seule ligne par chose : un service n'est coupé que par une seule ligne visible dans toute l'appli.
+                var parService = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (var t in visibles)
+                    foreach (var s in t.Services)
+                    {
+                        List<string> l;
+                        if (!parService.TryGetValue(s.Nom, out l)) { l = new List<string>(); parService[s.Nom] = l; }
+                        l.Add(t.Id);
+                    }
+                var deux = parService.Where(kv => kv.Value.Count > 1).Select(kv => kv.Key + " (" + string.Join(", ", kv.Value.ToArray()) + ")").ToList();
+                Verifier(deux.Count == 0, "une seule ligne par service" + (deux.Count > 0 ? " (en double : " + string.Join(" ; ", deux.Take(8).ToArray()) + ")" : ""));
+                var simples = visibles.Count(t => !string.IsNullOrEmpty(t.Ligne));
+                L("Textes simples : " + simples + " réglage(s) sur " + visibles.Count + " ; sans : " + string.Join(", ", visibles.Where(t => string.IsNullOrEmpty(t.Ligne)).Select(t => t.Id).Take(40).ToArray()));
+            }
+
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
             {
