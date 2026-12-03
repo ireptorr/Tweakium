@@ -182,8 +182,8 @@ namespace Tweakium
             icone.Text = "Tweakium";
             icone.Visible = true;
             int n = nouveaux.Count;
-            string titre = n > 1 ? "Windows a défait " + n + " de tes réglages" : "Windows a défait un de tes réglages";
-            string texte = string.Join(", ", nouveaux.Take(3).Select(t => t.Nom).ToArray()) + (n > 3 ? "…" : "") + "\nClique ici pour les remettre en un clic.";
+            string titre = L.T(n > 1 ? "Windows a défait " + n + " de tes réglages" : "Windows a défait un de tes réglages");
+            string texte = string.Join(", ", nouveaux.Take(3).Select(t => t.Nom).ToArray()) + (n > 3 ? "…" : "") + "\n" + L.T("Clique ici pour les remettre en un clic.");
             System.Windows.Forms.Timer fin = new System.Windows.Forms.Timer();
             Action ouvrir = delegate
             {
@@ -253,7 +253,7 @@ namespace Tweakium
                 liste.Visibility = Visibility.Collapsed;
                 foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, 12.5, new Thickness(0, 1, 0, 1)));
                 Button voir = null;
-                voir = U.Bouton("Voir lesquels", delegate { bool v = liste.Visibility != Visibility.Visible; liste.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = v ? "Cacher la liste" : "Voir lesquels"; }, "BoutonLien", null);
+                voir = U.Bouton("Voir lesquels", delegate { bool v = liste.Visibility != Visibility.Visible; liste.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = L.T(v ? "Cacher la liste" : "Voir lesquels"); }, "BoutonLien", null);
                 var remettre = U.Bouton(aMontrer.Count > 1 ? "Les remettre" : "Le remettre", delegate { Reappliquer(aMontrer); }, "BoutonAccent", "E72C");
                 var ignorer = U.Bouton("Ignorer", delegate
                 {
@@ -262,14 +262,14 @@ namespace Tweakium
                     EcrirePrefs(p);
                     Montrer();
                 }, null, "E711");
-                ignorer.ToolTip = "Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).";
+                ignorer.ToolTip = L.T("Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).");
                 var boutons = new WrapPanel();
                 foreach (var b in new[] { remettre, ignorer, voir }) { b.Margin = new Thickness(0, 4, 8, 0); boutons.Children.Add(b); }
                 if (!actif)
                 {
                     var prevenir = U.Bouton("Me prévenir la prochaine fois", delegate { if (Activer(true)) Montrer(); }, "BoutonLien", "EA8F");
                     prevenir.Margin = new Thickness(0, 4, 8, 0);
-                    prevenir.ToolTip = "À chaque ouverture de session, Tweakium vérifie (en une seconde, sans rester en mémoire) et une notification te prévient.";
+                    prevenir.ToolTip = L.T("À chaque ouverture de session, Tweakium vérifie (en une seconde, sans rester en mémoire) et une notification te prévient.");
                     boutons.Children.Add(prevenir);
                 }
                 sp.Children.Add(boutons);

@@ -98,7 +98,7 @@ namespace Tweakium
             Content = racine;
             pose = false;
 
-            SourceInitialized += delegate { if (!string.IsNullOrEmpty(Title)) titreBarre.Text = Title; };
+            SourceInitialized += delegate { if (!string.IsNullOrEmpty(Title)) titreBarre.Text = L.T(Title); };
             Loaded += delegate { Ouverte = this; Voile.Montrer(); Apparaitre(); };
             Closed += delegate { if (ReferenceEquals(Ouverte, this)) Ouverte = null; Voile.Cacher(); };
             PreviewKeyDown += delegate (object s, KeyEventArgs e)

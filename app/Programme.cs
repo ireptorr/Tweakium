@@ -18,8 +18,8 @@ using System.Threading;
 [assembly: AssemblyTitle("Tweakium")]
 [assembly: AssemblyProduct("Tweakium")]
 [assembly: AssemblyCompany("ireptorr")]
-[assembly: AssemblyCopyright("Tweakium. Crédits et licences dans l'application.")]
-[assembly: AssemblyDescription("Tweakium : réglages Windows 11 en français")]
+[assembly: AssemblyCopyright("Tweakium, MIT License. Credits in the app.")]
+[assembly: AssemblyDescription("Tweakium: simple, reversible tweaks for Windows 10 and 11")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
@@ -49,7 +49,7 @@ namespace Tweakium
                 titre.Text = "Tweakium"; titre.ForeColor = Apparence.Forms("#FAFAFA"); titre.Font = new Font("Segoe UI Semibold", 16f);
                 titre.AutoSize = true; titre.Location = new Point(24, 26); titre.BackColor = Color.Transparent;
                 var sous = new System.Windows.Forms.Label();
-                sous.Text = "Chargement…"; sous.ForeColor = Apparence.Forms("#A3A3A3"); sous.Font = new Font("Segoe UI", 10f);
+                sous.Text = L.Fr ? "Chargement…" : L.Code == "es" ? "Cargando…" : L.Code == "pt" ? "Carregando…" : L.Code == "de" ? "Wird geladen…" : "Loading…"; sous.ForeColor = Apparence.Forms("#A3A3A3"); sous.Font = new Font("Segoe UI", 10f);
                 sous.AutoSize = true; sous.Location = new Point(26, 70); sous.BackColor = Color.Transparent;
                 var barre = new System.Windows.Forms.ProgressBar();
                 barre.Style = System.Windows.Forms.ProgressBarStyle.Marquee; barre.MarqueeAnimationSpeed = 25;
@@ -130,6 +130,13 @@ namespace Tweakium
             return fichiers;
         }
 
+        // Archive intégrée lue sans le reste du démarrage (mode -Verifier).
+        public static void ChargerFichiers()
+        {
+            string e;
+            if (Fichiers == null) { Fichiers = LireFichiers(out e); Empreinte = e; }
+        }
+
         public static string TexteInterne(string relatif)
         {
             if (Fichiers == null) return null;
@@ -155,7 +162,7 @@ namespace Tweakium
                 tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
                 tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
                 tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
-                tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Réglages Windows 11 en français" });
+                tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Tweakium : " + L.T("réglages de Windows simples et réversibles") });
                 tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
             }
             catch (Exception e) { Trace("Raccourci du menu Démarrer non créé : " + e.Message); }
@@ -180,6 +187,7 @@ namespace Tweakium
             System.Windows.Forms.Application.EnableVisualStyles();
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
             Apparence.Charger();
+            L.Choisir();   // langue de l'interface (Langue.cs)
             Ecran = new EcranDemarrage();
             Ecran.Lancer();
             Exe = Assembly.GetExecutingAssembly().Location;
@@ -236,6 +244,7 @@ namespace Tweakium
                 if (Fichiers == null || !Fichiers.ContainsKey("Tweakium.ps1"))
                     throw new Exception("Ce Tweakium.exe ne contient pas l'outil. Refais-le avec lanceur\\Compiler-Exe.cmd.");
                 Trace("fichiers lus en mémoire (empreinte " + Empreinte + ")");
+                L.Charger();
                 Environment.SetEnvironmentVariable("TWEAKIUM_EXE", Exe);
                 RaccourciMenuDemarrer();
 
@@ -254,6 +263,12 @@ namespace Tweakium
                 app.Run(fenetre.Fenetre);
                 Moteur.Arreter();
                 Trace("Tweakium fermé normalement.");
+                // Langue changée : Tweakium se rouvre tout seul dans la nouvelle langue (mêmes droits, même mode).
+                if (L.Relancer)
+                {
+                    try { Process.Start(new ProcessStartInfo(Exe, Simulation ? "-Simulation" : "") { UseShellExecute = true }); }
+                    catch (Exception e) { Trace("Relance après le changement de langue impossible : " + e.Message); }
+                }
             }
             catch (Exception e)
             {
@@ -261,7 +276,7 @@ namespace Tweakium
                 Ecran.Fermer();
                 Trace("==================== ERREUR ====================");
                 Trace(e.ToString());
-                Erreur("Tweakium n'a pas pu démarrer.\n\n" + e.Message + "\n\nLe détail complet est dans :\n" + FichierTrace);
+                Erreur(L.T("Tweakium n'a pas pu démarrer.") + "\n\n" + e.Message + "\n\n" + L.T("Le détail complet est dans :") + "\n" + FichierTrace);
             }
             finally
             {

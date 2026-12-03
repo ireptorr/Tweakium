@@ -404,7 +404,7 @@ namespace Tweakium
             badge.BorderBrush = Coul.P(Coul.Bord);
             badge.BorderThickness = new Thickness(1);
             badge.Child = U.Texte("Installé", Coul.Sous, 11);
-            badge.ToolTip = "Déjà installé sur ce PC (d'après winget).";
+            badge.ToolTip = L.T("Déjà installé sur ce PC (d'après winget).");
             badge.Visibility = l.Installe ? Visibility.Visible : Visibility.Collapsed;
             l.Badge = badge;
             U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, nom, 2); U.Cellule(g, badge, 3); U.Cellule(g, lien, 4);
@@ -498,14 +498,14 @@ namespace Tweakium
         public override void MajCompteur()
         {
             int n = lignes.Count(l => Selection.Logiciels.Contains(l.A.Winget));
-            Compteur.Text = n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés");
+            Compteur.Text = L.T(n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés"));
             if (boutonInstaller != null) MajLibelle(boutonInstaller, n == 0 ? "Installer" : "Installer (" + n + ")");
         }
 
         static void MajLibelle(Button b, string texte)
         {
             var sp = b.Content as StackPanel;
-            if (sp != null && sp.Children.Count > 1 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = texte;
+            if (sp != null && sp.Children.Count > 1 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = L.T(texte);
             else b.Content = texte;
         }
 

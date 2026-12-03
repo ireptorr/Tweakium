@@ -602,7 +602,7 @@ namespace Tweakium
                     var st = U.Style("Segment");
                     if (st != null) rb.Style = st;
                     rb.GroupName = gr;
-                    rb.Content = (c.Wifi ? "Wi-Fi" : "Ethernet") + " · " + c.Nom;
+                    rb.Content = L.T((c.Wifi ? "Wi-Fi" : "Ethernet") + " · " + c.Nom);
                     rb.FontSize = 13;
                     rb.Margin = new Thickness(4, 0, 0, 0);
                     rb.IsChecked = c == carte;
@@ -636,7 +636,7 @@ namespace Tweakium
         void MajTexteCarte()
         {
             if (texteCarte == null || carte == null) return;
-            texteCarte.Text = (carte.Wifi ? "Wi-Fi" : "Câble Ethernet") + " « " + carte.Nom + " »  ·  " + carte.TexteVitesse + (carte.Pilote.Length > 0 ? "  ·  pilote " + carte.Pilote : "");
+            texteCarte.Text = L.T((carte.Wifi ? "Wi-Fi" : "Câble Ethernet") + " « " + carte.Nom + " »  ·  " + carte.TexteVitesse + (carte.Pilote.Length > 0 ? "  ·  pilote " + carte.Pilote : ""));
         }
 
         // Section repliable (état retenu comme dans les autres pages).
@@ -775,10 +775,10 @@ namespace Tweakium
                 droite.IsEnabled = !lecture;
                 raison.Visibility = Visibility.Collapsed;
                 note.Visibility = e.Details.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                note.Text = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
-                                                                    : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray());
+                note.Text = L.T(l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
+                                                                    : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray()));
                 bascule.IsChecked = e.Actif;
-                texteEtat.Text = lecture ? "" : (e.Actif ? "Activé" : "Désactivé");
+                texteEtat.Text = L.T(lecture ? "" : (e.Actif ? "Activé" : "Désactivé"));
                 texteEtat.Foreground = Coul.P(e.Actif ? Couleur : Coul.Discret);
             };
 

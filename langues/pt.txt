@@ -1,0 +1,1 @@
+# Tweakium : traductions (pt). Une ligne par texte : texte français<TAB>traduction. {0}, {1}… = valeurs, dans l'ordre des {*} du texte français.

@@ -352,7 +352,7 @@ namespace Tweakium
             if (!string.IsNullOrEmpty(e.Description)) l.Add(e.Description);
             if (!string.IsNullOrEmpty(e.Commande)) l.Add("Lance : " + e.Commande);
             var tb = new TextBlock();
-            tb.Text = string.Join("\n", l.ToArray());
+            tb.Text = L.T(string.Join("\n", l.ToArray()));
             tb.TextWrapping = TextWrapping.Wrap;
             tb.MaxWidth = 560;
             return tb;
@@ -370,7 +370,7 @@ namespace Tweakium
         {
             if (Compteur == null) return;
             int n = lignes.Count, a = lignes.Count(l => l.E.Actif);
-            Compteur.Text = n == 0 ? "" : a + " sur " + n + " se lancent avec Windows";
+            Compteur.Text = L.T(n == 0 ? "" : a + " sur " + n + " se lancent avec Windows");
         }
     }
 
@@ -925,7 +925,7 @@ namespace Tweakium
             if (nom.Length == 0) nom = "Mesure " + (Lire().Count + 1);
             bouton.IsEnabled = false;
             var lib = ((StackPanel)bouton.Content).Children[1] as TextBlock;
-            if (lib != null) lib.Text = "Mesure en cours (10 s)…";
+            if (lib != null) lib.Text = L.T("Mesure en cours (10 s)…");
             Dictionary<string, object> m = null;
             string erreur = null;
             U.Fond(delegate
@@ -934,7 +934,7 @@ namespace Tweakium
             }, delegate
             {
                 bouton.IsEnabled = true;
-                if (lib != null) lib.Text = "Mesurer maintenant";
+                if (lib != null) lib.Text = L.T("Mesurer maintenant");
                 if (m == null) { Journal.Ecrire("Mesure impossible : " + erreur, "Erreur"); return; }
                 m["Etiquette"] = nom;
                 var l = Lire();
@@ -1140,7 +1140,7 @@ namespace Tweakium
             {
                 string t = autonome ? "Version classique installée (sans Store) : " + ExeNvcp : (version != null ? "Installé en version Store (" + version + ")." : "Pas installé.");
                 t += "\n" + (menu ? "Présent dans le clic droit du Bureau." : "Absent du clic droit du Bureau.");
-                texteNvcp.Text = t;
+                texteNvcp.Text = L.T(t);
             });
         }
 
@@ -1161,14 +1161,14 @@ namespace Tweakium
         {
             if (texteNvidia == null) return;
             var gpu = gpus.FirstOrDefault(g => g.Ven == "10DE");
-            if (gpu == null) { texteNvidia.Text = "Aucune carte Nvidia détectée."; return; }
+            if (gpu == null) { texteNvidia.Text = L.T("Aucune carte Nvidia détectée."); return; }
             bool studio = Etapes.C("TypeNvidia") == "Studio";
             string type = studio ? "Studio" : "GameReady";
             if (dernierNvidia != null && typeDernierNvidia == type) { MontrerNvidia(gpu, dernierNvidia); return; }
             dernierNvidia = null;
             int demande = ++demandeNvidia;
             var texte = texteNvidia;
-            texte.Text = "Recherche du dernier pilote " + (studio ? "Studio" : "Game Ready") + "…";
+            texte.Text = L.T("Recherche du dernier pilote " + (studio ? "Studio" : "Game Ready") + "…");
             string[] res = null;
             string erreur = null;
             string build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
@@ -1188,7 +1188,7 @@ namespace Tweakium
                 else
                 {
                     dernierNvidia = null;
-                    texteNvidia.Text = gpu.Nom + " (installé : " + VersionNvidia(gpu.Version) + ")\nLe service de Nvidia n'a pas répondu (" + (erreur ?? "?") + "). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».";
+                    texteNvidia.Text = L.T(gpu.Nom + " (installé : " + VersionNvidia(gpu.Version) + ")\nLe service de Nvidia n'a pas répondu (" + (erreur ?? "?") + "). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».");
                 }
             });
         }
@@ -1198,7 +1198,7 @@ namespace Tweakium
             if (texteNvidia == null) return;
             string inst = VersionNvidia(gpu.Version);
             string etat = PiloteNvidia.Comparer(inst, res[0]) >= 0 ? "tu es à jour." : "une mise à jour est disponible.";
-            texteNvidia.Text = gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat;
+            texteNvidia.Text = L.T(gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat);
         }
 
         // Installation « pilote seul » : on garde le pilote, le panneau de configuration classique et, au choix,
@@ -1279,7 +1279,7 @@ namespace Tweakium
                 string t = u.Titre + (u.Date.Length > 0 ? "  ·  " + u.Date : "") + (u.Taille > 0 ? "  ·  " + Math.Round(u.Taille / 1048576.0) + " Mo" : "");
                 cb.Content = U.Texte(t, Coul.Sous, 12.5);
                 cb.IsChecked = u.Classe != "Firmware";
-                if (u.Classe == "Firmware") cb.ToolTip = "Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.";
+                if (u.Classe == "Firmware") cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
                 u.Case = cb;
                 pilotesWU.Add(u);
                 zoneWU.Children.Add(cb);
@@ -1335,10 +1335,10 @@ namespace Tweakium
                         var n = U.Texte(d[1], Coul.Sous, 12.5);
                         n.TextTrimming = TextTrimming.CharacterEllipsis;
                         n.TextWrapping = TextWrapping.NoWrap;
-                        n.ToolTip = d[1] + "\nFournisseur : " + d[2] + "\n" + d[5];
+                        n.ToolTip = L.T(d[1] + "\nFournisseur : " + d[2] + "\n" + d[5]);
                         var v = U.Texte(d[3] + "  ·  " + d[4], Coul.Discret, 12);
                         v.Margin = new Thickness(12, 0, 0, 0);
-                        if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = "Pilote de base de Windows : installe le vrai pilote ci-dessus"; v.Foreground = Coul.P(Coul.Orange); }
+                        if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = L.T("Pilote de base de Windows : installe le vrai pilote ci-dessus"); v.Foreground = Coul.P(Coul.Orange); }
                         U.Cellule(g, n, 0); U.Cellule(g, v, 1);
                         zoneInventaire.Children.Add(g);
                     }
@@ -1644,12 +1644,12 @@ namespace Tweakium
             var sm = new StackPanel();
             string depot = MiseAJour.Depot();
             texteMaj = U.Texte(depot != null ? "Dépôt : github.com/" + depot + ". Version installée : " + Programme.Version + "." : "Pas de dépôt GitHub réglé (fichier depot-github.txt).", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
-            if (MiseAJour.Etat.Length > 0) texteMaj.Text = MiseAJour.Etat;
+            if (MiseAJour.Etat.Length > 0) texteMaj.Text = L.T(MiseAJour.Etat);
             sm.Children.Add(texteMaj);
             Etapes.Boutons(sm, U.Bouton("Vérifier", delegate { MiseAJour.Verifier(false); }, null, "E72C"), U.Bouton("Mettre à jour", MiseAJour.Installer, "BoutonAccent", "E896"));
             cm.Child = sm;
             Liste.Children.Add(cm);
-            MiseAJour.Change += delegate { if (texteMaj != null && MiseAJour.Etat.Length > 0) texteMaj.Text = MiseAJour.Etat; };
+            MiseAJour.Change += delegate { if (texteMaj != null && MiseAJour.Etat.Length > 0) texteMaj.Text = L.T(MiseAJour.Etat); };
         }
     }
 }

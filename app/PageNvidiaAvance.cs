@@ -333,7 +333,7 @@ namespace Tweakium
                          : (page.EstGlobal ? "Prévu par Nvidia pour tous les jeux" : "Prévu par Nvidia pour ce jeu");
             else if (V.Lieu == 1) ou = page.EstGlobal ? "Tous les jeux" : "Comme pour tous les jeux";
             else ou = "Profil de base";
-            etat.Text = M.IdHex + "  ·  " + ou;
+            etat.Text = L.T(M.IdHex + "  ·  " + ou);
             etat.Foreground = Coul.P(toi ? page.Couleur : Coul.Discret);
             remettre.Visibility = V != null && V.Lieu == 0 && (toi || !V.ActuellePredefinie) ? Visibility.Visible : Visibility.Hidden;
         }
@@ -407,8 +407,8 @@ namespace Tweakium
                 var cb = new CheckBox();
                 var st = U.Style("Case");
                 if (st != null) cb.Style = st;
-                cb.Content = "Réglages cachés";
-                cb.ToolTip = "Montre aussi les réglages que Nvidia cache et ceux de la liste de référence (le « mode développeur » de Profile Inspector).";
+                cb.Content = L.T("Réglages cachés");
+                cb.ToolTip = L.T("Montre aussi les réglages que Nvidia cache et ceux de la liste de référence (le « mode développeur » de Profile Inspector).");
                 cb.Margin = new Thickness(16, 0, 0, 0);
                 cb.Click += delegate { toutVoir = cb.IsChecked == true; Filtrer(); };
                 sp.Children.Add(cb);
@@ -547,7 +547,7 @@ namespace Tweakium
             if (boutonRepli == null) return;
             bool tout = ToutReplie;
             Repli.Libelle(boutonRepli, tout ? "Tout déplier" : "Tout replier", tout ? "E70D" : "E70E");
-            boutonRepli.ToolTip = tout ? "Ouvre toutes les sections." : "Ne garde que le titre de chaque section : un clic sur un titre l'ouvre.";
+            boutonRepli.ToolTip = L.T(tout ? "Ouvre toutes les sections." : "Ne garde que le titre de chaque section : un clic sur un titre l'ouvre.");
             boutonRepli.IsEnabled = TexteRecherche.Length == 0 && sectionsVues.Count > 0;
         }
 
@@ -624,7 +624,7 @@ namespace Tweakium
         {
             if (!pret || Compteur == null) return;
             int toi = dansProfil.Values.Count(v => v.ModifieParToi);
-            Compteur.Text = U.Pluriel(dansProfil.Count, "réglage posé", "réglages posés") + " ici, " + toi + " par toi";
+            Compteur.Text = L.T(U.Pluriel(dansProfil.Count, "réglage posé", "réglages posés") + " ici, " + toi + " par toi");
         }
 
         public override void Affichee()
@@ -691,7 +691,7 @@ namespace Tweakium
         static void TexteBouton(Button b, string texte)
         {
             var sp = b.Content as StackPanel;
-            if (sp != null && sp.Children.Count >= 2 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = texte;
+            if (sp != null && sp.Children.Count >= 2 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = L.T(texte);
             else b.Content = texte;
         }
 
@@ -741,13 +741,13 @@ namespace Tweakium
             List<NvAppli> applis = new List<NvAppli>();
             try { info = Nv.InfoProfil(profil); if (!EstGlobal) applis = Nv.Applis(profil); }
             catch (Exception e) { Programme.Trace("Nvidia avancé, profil : " + e.Message); }
-            titreProfil.Text = EstGlobal ? "Tous les jeux" : profil;
-            infoProfil.Text = EstGlobal
+            titreProfil.Text = L.T(EstGlobal ? "Tous les jeux" : profil);
+            infoProfil.Text = L.T(EstGlobal
                 ? "Profil global du pilote (« " + nomGlobal + " »). Ce qui est posé ici vaut pour tous les jeux, sauf si leur profil dit autre chose."
                 : (info != null && info.Predefini ? "Profil prévu par Nvidia" : "Profil créé par toi") + "  ·  " + U.Pluriel(applis.Count, "programme", "programmes")
-                  + ". Le reste suit « tous les jeux ».";
+                  + ". Le reste suit « tous les jeux ».");
             rbTous.IsChecked = EstGlobal; rbProfil.IsChecked = !EstGlobal;
-            rbProfil.Content = EstGlobal ? "Un profil…" : "Changer de profil…";
+            rbProfil.Content = L.T(EstGlobal ? "Un profil…" : "Changer de profil…");
 
             programmes.Children.Clear();
             programmes.Visibility = EstGlobal ? Visibility.Collapsed : Visibility.Visible;

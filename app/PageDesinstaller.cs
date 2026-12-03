@@ -1442,7 +1442,7 @@ namespace Tweakium
             long t = choix.Where(r => r.Taille > 0).Sum(r => r.Taille);
             var sp = boutonSupprimer.Content as StackPanel;
             string texte = choix.Count == 0 ? "Rien de coché" : "Supprimer " + choix.Count + (choix.Count > 1 ? " éléments" : " élément") + (t > 0 ? "  ·  " + U.Taille(t) : "");
-            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = texte;
+            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = L.T(texte);
             boutonSupprimer.IsEnabled = choix.Count > 0;
         }
 
@@ -1658,7 +1658,7 @@ namespace Tweakium
             var bouton = U.Bouton(force ? "Retirer" : "Désinstaller", delegate { Desinstaller(el); }, force ? "BoutonDanger" : null, "E74D");
             bouton.Margin = new Thickness(16, 0, 0, 0);
             bouton.VerticalAlignment = VerticalAlignment.Center;
-            bouton.ToolTip = force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste";
+            bouton.ToolTip = L.T(force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste");
 
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, taille, 2); U.Cellule(g, date, 3); U.Cellule(g, bouton, 4);
             carte.Child = g;
@@ -1708,7 +1708,7 @@ namespace Tweakium
             if (n == 0) { Compteur.Text = ""; return; }
             int vis = lignes.Count(l => l.Carte.Visibility == Visibility.Visible);
             long t = tous.Sum(l => l.Taille);
-            Compteur.Text = (vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés") + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : "");
+            Compteur.Text = L.T((vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés") + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : ""));
         }
     }
 }

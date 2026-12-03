@@ -46,7 +46,7 @@ namespace Tweakium
         static TextBlock Txt(Canvas cv, double x, double y, string texte, double taille, string couleur, bool gras, double largeur)
         {
             var t = new TextBlock();
-            t.Text = texte ?? ""; t.FontSize = taille; t.Foreground = Coul.Fixe(couleur);
+            t.Text = L.T(texte ?? ""); t.FontSize = taille; t.Foreground = Coul.Fixe(couleur);
             if (gras) t.FontWeight = FontWeights.SemiBold;
             if (largeur > 0) { t.Width = largeur; t.TextTrimming = TextTrimming.CharacterEllipsis; }
             Canvas.SetLeft(t, x); Canvas.SetTop(t, y);
