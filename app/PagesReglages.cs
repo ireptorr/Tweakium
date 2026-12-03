@@ -353,7 +353,7 @@ namespace Tweakium
             if (Definitifs.Contains(t.Id)) return "Fait pour de bon : ce réglage ne s'annule pas avec l'interrupteur (le point de restauration le permet).";
             string s = Statuts.De(t.Id);
             if (s == "Déjà en place") return t.EstService ? "Ce service est déjà réglé ainsi : rien à faire ni à annuler." : "Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.";
-            if (s == "Absente") return "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
+            if (s == "Absente") return t.LotApplis ? "Aucune de ces applis n'est sur ton PC : rien à faire." : "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
             if (s == "Absent") return "Ce service n'existe pas sur ton Windows : rien à faire.";
             return null;
         }

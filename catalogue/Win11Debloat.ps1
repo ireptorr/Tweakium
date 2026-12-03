@@ -387,7 +387,7 @@ New-ReglageW11D 'W11D_MisesAJourEnAvance' 'Mises à jour|Windows Update' 'S' $tr
     @{ Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' 'IsContinuousInnovationOptedIn' 0 ) }
 
 # =====================================================================================================
-# Applis Windows : lots d'applis à supprimer (définitif ; la ligne n'apparaît que si une des applis est là)
+# Applis Windows : lots d'applis à supprimer (définitif). Sans aucune de ces applis, la ligne affiche « Déjà supprimées ».
 # =====================================================================================================
 New-LotApplisW11D 'W11D_AppxAnciennes' 'S' `
     "Supprimer les vieilles applis Microsoft abandonnées" `
