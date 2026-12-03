@@ -73,7 +73,7 @@ $Script:Tweaks = @(
     @{
         Id = 'GameDVR'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
         Nom = 'Désactiver l''enregistrement en arrière-plan (Game DVR)'
-        Description = "Coupe la capture vidéo en tâche de fond de Windows. Tu l'as déjà fait à la main après l'installation : ceci le garantit aussi par stratégie. Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc."
+        Description = "Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc."
         Risque = 'Plus de capture « Enregistrer ce qui vient de se passer » de Windows.'
         Presets = @('Recommande', 'Agressif')
         Registre = @(

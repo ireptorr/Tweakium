@@ -408,7 +408,7 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
     @{
         Id = 'WU_WPFTweaksRemoveHomeAndGallery'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'S'; Impact = 'WinUtil'
         Nom = 'Retirer Accueil et Galerie de l''explorateur'
-        Description = 'L''explorateur s''ouvre sur Ce PC, sans Accueil ni Galerie. Tu l''as déjà fait à la main.'
+        Description = 'L''explorateur s''ouvre sur Ce PC, sans Accueil ni Galerie.'
         Risque = 'Aucune.'
         Presets = @()
         Registre = @(

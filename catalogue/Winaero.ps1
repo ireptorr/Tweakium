@@ -55,13 +55,13 @@ Add-Winaero 'Chkdsk' 'comportement' 'S' 'Délai de Chkdsk au démarrage : 3 seco
     Annuler = { param($d) Invoke-Externe 'chkntfs.exe' @('/t:10') } }
 Add-Winaero 'AeroShake' 'comportement' 'S' 'Désactiver Aero Shake' 'Secouer une fenêtre ne réduit plus toutes les autres (pratique en jeu fenêtré quand on bouge la souris vite).' 'Aucun.' @{
     Registre = @( RegVal $adv 'DisallowShaking' 1 ) }
-Add-Winaero 'AeroSnap' 'comportement' 'A' 'Désactiver l''ancrage des fenêtres (Aero Snap)' 'Glisser une fenêtre sur un bord ne la redimensionne plus. Win+flèches non plus.' 'Plus de fenêtres côte à côte automatiques sur tes deux écrans.' @{
+Add-Winaero 'AeroSnap' 'comportement' 'A' 'Désactiver l''ancrage des fenêtres (Aero Snap)' 'Glisser une fenêtre sur un bord ne la redimensionne plus. Win+flèches non plus.' 'Plus de fenêtres côte à côte automatiques sur tes écrans.' @{
     Registre = @( RegVal 'HKCU:\Control Panel\Desktop' 'WindowArrangementActive' '0' 'String' ) }
 Add-Winaero 'RechercheStore' 'comportement' 'S' 'Ne pas chercher dans le Store pour ouvrir un fichier inconnu' 'Quand aucune appli n''ouvre un type de fichier, Windows ne propose plus d''aller en chercher une dans le Store.' 'Aucun.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'NoUseStoreOpenWith' 1 ) }
 Add-Winaero 'BlocageTelechargements' 'comportement' 'C' 'Ne plus marquer les fichiers téléchargés' 'Windows n''ajoute plus la marque « téléchargé depuis Internet » aux fichiers : plus d''avertissement « Voulez-vous exécuter ce fichier ? ».' 'SmartScreen et la protection des macros Office ne voient plus qu''un fichier vient d''Internet : un fichier piégé s''ouvre sans aucun avertissement.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments' 'SaveZoneInformation' 1 ) }
-Add-Winaero 'PilotesWU' 'comportement' 'S' 'Pas de pilotes via Windows Update' 'Windows Update n''installe plus de pilotes. Ton pilote Nvidia n''est plus remplacé dans ton dos.' 'Tu mets tes pilotes à jour toi-même.' @{
+Add-Winaero 'PilotesWU' 'comportement' 'S' 'Pas de pilotes via Windows Update' 'Windows Update n''installe plus de pilotes. Ton pilote graphique n''est plus remplacé dans ton dos.' 'Tu mets tes pilotes à jour toi-même.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'ExcludeWUDriversInQualityUpdate' 1 ) }
 Add-Winaero 'PasDeRedemarrage' 'comportement' 'S' 'Pas de redémarrage automatique après les mises à jour' 'Windows ne redémarre plus tout seul tant que tu es connecté (pratique pendant une partie ou un téléchargement de nuit).' 'Pense à redémarrer toi-même pour finir les mises à jour.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1 ) }
@@ -132,7 +132,7 @@ Add-Winaero 'CentreNotif' 'bureau et barre des tâches' 'A' 'Désactiver le cent
     Registre = @( RegVal 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableNotificationCenter' 1 ); Explorateur = $true }
 Add-Winaero 'Clignotement' 'bureau et barre des tâches' 'S' 'Boutons de la barre des tâches : 3 clignotements' 'Une appli qui veut ton attention clignote 3 fois puis reste orange, au lieu de clignoter 7 fois.' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Control Panel\Desktop' 'ForegroundFlashCount' 3 ) }
-Add-Winaero 'FondEcran' 'bureau et barre des tâches' 'S' 'Fond d''écran en qualité maximale' 'Windows ne recompresse plus ton fond d''écran JPEG à 85 % : image nette sur tes deux écrans.' 'Aucun. Réapplique ton fond d''écran après.' @{
+Add-Winaero 'FondEcran' 'bureau et barre des tâches' 'S' 'Fond d''écran en qualité maximale' 'Windows ne recompresse plus ton fond d''écran JPEG à 85 % : image nette sur tous tes écrans.' 'Aucun. Réapplique ton fond d''écran après.' @{
     Registre = @( RegVal 'HKCU:\Control Panel\Desktop' 'JPEGImportQuality' 100 ) }
 Add-Winaero 'VersionBureau' 'bureau et barre des tâches' 'S' 'Version de Windows sur le bureau' 'Affiche la version et le numéro de build de Windows en bas à droite du bureau.' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Control Panel\Desktop' 'PaintDesktopVersion' 1 ); Explorateur = $true }

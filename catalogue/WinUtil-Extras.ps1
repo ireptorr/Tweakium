@@ -27,7 +27,7 @@ $Script:CatalogueWinUtil += @(
         Id = 'WU_MAJSecurite'; Categorie = 'WinUtil : mises à jour'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Mises à jour : réglage « Security » de WinUtil'
         Description = "Garde les mises à jour de sécurité, mais bloque les pilotes envoyés par Windows Update, reporte les nouvelles versions de Windows de 365 jours et les mises à jour de qualité de 4 jours, et te prévient avant d'installer."
-        Risque = "Les correctifs arrivent avec 4 jours de retard. Tu installes toi-même les pilotes (ce que tu fais déjà pour Nvidia)."
+        Risque = "Les correctifs arrivent avec 4 jours de retard. Tu installes toi-même les pilotes."
         Presets = @()
         Appliquer = {
             param($d)
@@ -54,7 +54,7 @@ $Script:CatalogueWinUtil += @(
         Id = 'WU_MAJDesactiver'; Categorie = 'WinUtil : mises à jour'; Niveau = 'C'; Impact = 'WinUtil'
         Nom = 'Mises à jour : DÉSACTIVER complètement'
         Description = "Arrête et désactive BITS, Windows Update et l'orchestrateur, désactive les tâches planifiées de mise à jour et vide le cache des téléchargements."
-        Risque = "Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows Update. Ligne rouge que tu avais fixée : à toi de voir."
+        Risque = "Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows Update. À réserver à ceux qui savent exactement pourquoi."
         Presets = @()
         Appliquer = {
             param($d)

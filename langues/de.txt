@@ -1,1 +1,177 @@
-# Tweakium : traductions (de). Une ligne par texte : texte français<TAB>traduction. {0}, {1}… = valeurs, dans l'ordre des {*} du texte français.
+﻿# Tweakium : Deutsch. Une ligne par texte : « texte français<TAB>traduction ». {*} = partie variable (dans la traduction : {0}, {1}…).
+(lignes plus anciennes : voir le fichier journal.txt)	(ältere Zeilen: siehe Datei journal.txt)
+(simulation) L'explorateur n'est pas redémarré.	(Simulation) Der Explorer wird nicht neu gestartet.
+(simulation) Le PC n'est pas redémarré.	(Simulation) Der PC wird nicht neu gestartet.
+- Carte graphique : température indisponible.	- Grafikkarte: Temperatur nicht verfügbar.
+0,1 % bas	0,1 % Tiefs
+1 % bas	1 % Tiefs
+1 Go pour la plupart des jeux ; certains profitent d'une taille plus grande.	1 GB für die meisten Spiele; manche profitieren von mehr.
+1 est orange ou rouge : je te le demanderai.	1 ist orange oder rot: Ich frage dich danach.
+1 minute	1 Minute
+1 passage	1 Durchgang
+1 réglage ne sert pas sur ce PC.	1 Einstellung ist auf diesem PC nutzlos.
+1 réglage qui ne sert pas sur ce PC est affiché.	1 Einstellung, die auf diesem PC nutzlos ist, wird angezeigt.
+1. Choisir ton profil	1. Dein Profil wählen
+1. Sauvegarder avant de formater	1. Vor dem Formatieren sichern
+10 Go	10 GB
+10 bits	10 Bit
+100 % (DLAA)	100 % (DLAA)
+100 Go	100 GB
+12 bits	12 Bit
+16 Go	16 GB
+16 Ko	16 KB
+16 bits	16 Bit
+16x (mixte)	16x (gemischt)
+16x (multi-échantillons)	16x (Multisampling)
+2 bis. Autre source : directement chez Microsoft	2b. Andere Quelle: direkt von Microsoft
+2 minutes	2 Minuten
+2 passages	2 Durchgänge
+2. Activer Windows	2. Windows aktivieren
+2. Télécharger Windows (massgrave.dev)	2. Windows herunterladen (massgrave.dev)
+2x (multi-échantillons)	2x (Multisampling)
+3. Créer la clé USB	3. USB-Stick erstellen
+3. Mettre Windows dans ta langue	3. Windows in deine Sprache bringen
+30 i/s, ou Désactivée si tu regardes souvent le jeu sur un écran en cliquant sur l'autre	30 FPS, oder Aus, wenn du das Spiel oft auf einem Bildschirm anschaust und auf dem anderen klickst
+30 secondes	30 Sekunden
+32 Ko	32 KB
+32 bits	32 Bit
+33 % (Ultra performance)	33 % (Ultra-Leistung)
+4 Go	4 GB
+4 Ko	4 KB
+4 passages	4 Durchgänge
+4. Après l'installation	4. Nach der Installation
+4. Remettre ta sauvegarde	4. Deine Sicherung zurückspielen
+4x (multi-échantillons)	4x (Multisampling)
+5 Go	5 GB
+5. Mettre tes pilotes à jour	5. Deine Treiber aktualisieren
+50 % (Performance)	50 % (Leistung)
+50 % et 1,00 = normal. Tweakium remet ces couleurs à chaque ouverture de session.	50 % und 1,00 = normal. Tweakium setzt diese Farben bei jeder Anmeldung erneut.
+58 % (Équilibré)	58 % (Ausgewogen)
+6 bits	6 Bit
+6. Redémarrer	6. Neu starten
+64 Ko	64 KB
+67 % (Qualité)	67 % (Qualität)
+77 % (Ultra qualité)	77 % (Ultra-Qualität)
+8 Ko	8 KB
+8 bits	8 Bit
+8x (mixte)	8x (gemischt)
+== Ce qui freine le PC ==	== Was den PC bremst ==
+== Disques ==	== Laufwerke ==
+== Gels et plantages (30 jours) ==	== Hänger und Abstürze (30 Tage) ==
+== Mémoire ==	== Arbeitsspeicher ==
+== Températures ==	== Temperaturen ==
+AMD : type de pilote	AMD: Treibertyp
+AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.	AMD erlaubt keinen automatischen Download des Treibers. Nimm auf der AMD-Seite die oben gewählte Version und wähle im Installer „Nur Treiber“ (Driver Only): Du bekommst den Treiber ohne die Adrenalin-Software. Windows Update (weiter unten) bietet den AMD-Treiber auch einzeln an, manchmal etwas älter.
+Absent	Fehlt
+Absent de ce Windows	Nicht in diesem Windows
+Absent du clic droit du Bureau.	Nicht im Rechtsklickmenü des Desktops.
+Absente	Fehlt
+Accorder l'accès à	Zugriff gewähren auf
+Accueil	Start
+Accélération multi-écran / GPU mixtes	Multi-Display- / Misch-GPU-Beschleunigung
+Actions	Aktionen
+Actions ponctuelles	Einmalige Aktionen
+Actions ponctuelles, sites officiels et raccourcis vers Windows. Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Einmalige Aktionen, offizielle Websites und Verknüpfungen zu Windows. Es öffnet sich nichts: Der Fortschritt erscheint im Protokoll unten.
+Active	Aktiv
+Active la fonction G-SYNC dans le pilote.	Aktiviert die G-SYNC-Funktion im Treiber.
+Active-le quelques minutes pour vérifier que G-SYNC marche dans tes jeux, puis coupe-le.	Schalte es ein paar Minuten ein, um zu prüfen, ob G-SYNC in deinen Spielen funktioniert, und dann wieder aus.
+Activer	Einschalten
+Activer les réglages sans risque de cette page	Die risikofreien Einstellungen dieser Seite einschalten
+Activé	Ein
+Activé : tout	Ein: alles
+Activé seulement si ton écran est HDR et le HDR activé dans Windows	Nur ein, wenn dein Bildschirm HDR kann und HDR in Windows aktiv ist
+Activé sur un PC fixe	Ein bei einem Desktop-PC
+Activé sur un PC qui ne bouge pas	Ein bei einem PC, der nicht bewegt wird
+Activé, sauf si tu allumes ton PC à distance	Ein, außer du schaltest deinen PC aus der Ferne ein
+Activée	Ein
+Activée (ignorée en Haute qualité)	Ein (ignoriert bei Hohe Qualität)
+Activée (la valeur de Nvidia)	Ein (Nvidia-Wert)
+Actualiser	Aktualisieren
+Actualiser les disques	Laufwerke aktualisieren
+Adaptatif	Adaptiv
+Adaptative	Adaptiv
+Adaptative (demi-taux de rafraîchissement)	Adaptiv (halbe Bildwiederholrate)
+Adaptative = la synchro se coupe toute seule quand le jeu passe sous la fréquence de l'écran.	Adaptiv = die Synchronisierung schaltet sich selbst ab, wenn das Spiel unter die Bildwiederholrate fällt.
+Adrenalin récent	Aktuelles Adrenalin
+Affichage	Anzeige
+Affiche	Zeigt
+Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).	Zeigt auf ihren Seiten auch die Einstellungen für Hardware oder Software, die auf diesem PC fehlen (markiert mit „Nicht für diesen PC“).
+Affiche des graphiques d'images par seconde. Pour les tests seulement.	Zeigt FPS-Diagramme. Nur für Tests.
+Affiche « G-SYNC » à l'écran quand il est actif.	Zeigt „G-SYNC“ auf dem Bildschirm, wenn es aktiv ist.
+Affiche à l'écran où tourne PhysX.	Zeigt auf dem Bildschirm, wo PhysX läuft.
+Affiche à l'écran quand FXAA est actif.	Zeigt auf dem Bildschirm, wenn FXAA aktiv ist.
+Affiche à l'écran si le jeu peut utiliser G-SYNC.	Zeigt auf dem Bildschirm, ob das Spiel G-SYNC nutzen kann.
+Afficher aussi les disques durs USB	Auch USB-Festplatten anzeigen
+Afficher plus	Mehr anzeigen
+Afficher plus d'options	Weitere Optionen anzeigen
+Affiché	Angezeigt
+Agrandie	Maximiert
+Agrandir le menu	Menü ausklappen
+Agrandir le menu (Ctrl+B)	Menü ausklappen (Strg+B)
+Agrandir les mémoires de réception et d'envoi	Empfangs- und Sendepuffer vergrößern
+Aide	Hilfe
+Ajoute des ombres douces dans les coins et sous les objets, seulement dans de vieux jeux que Nvidia connaît. Coûte souvent 20 à 40 % d'images par seconde.	Fügt weiche Schatten in Ecken und unter Objekten hinzu, nur in alten Spielen, die Nvidia kennt. Kostet oft 20 bis 40 % FPS.
+Ajouter au clic droit du Bureau	Zum Rechtsklickmenü des Desktops hinzufügen
+Ajouter au démarrage	Zum Autostart hinzufügen
+Ajouter aux favoris	Zu Favoriten hinzufügen
+Ajouter les pilotes réseau de ce PC (Ethernet et Wi-Fi)	Netzwerktreiber dieses PCs hinzufügen (Ethernet und WLAN)
+Ajouter un jeu (.exe)…	Spiel hinzufügen (.exe)…
+Ajouter un programme	Programm hinzufügen
+Ajouter un programme au démarrage	Programm zum Autostart hinzufügen
+Ajouter un programme…	Programm hinzufügen…
+Ajouter à l'archive…	Zum Archiv hinzufügen…
+Ajouter à « nom.7z »	Zu „name.7z“ hinzufügen
+Ajouter à « nom.rar »	Zu „name.rar“ hinzufügen
+Ajouter à « nom.zip »	Zu „name.zip“ hinzufügen
+Ajouté par Nvidia	Von Nvidia hinzugefügt
+Ajouté par Tweakium	Von Tweakium hinzugefügt
+Ajouté par toi	Von dir hinzugefügt
+Ajuste la netteté des textures quand le suréchantillonnage est forcé.	Passt die Texturschärfe an, wenn Supersampling erzwungen wird.
+Ajuster dans les pages	In den Seiten anpassen
+Alimentation et démarrage	Energie und Start
+Allume : c'est fait tout de suite.	Ein: Es wird sofort erledigt.
+Allume : je te demande avant de le faire.	Ein: Ich frage dich vorher.
+Allume ce que tu utilises : l'outil n'y touchera pas. Éteins ce dont tu ne te sers jamais : ce qui va avec pourra être coupé (les éléments orange restent à confirmer un par un au moment d'appliquer). Tes réponses sont gardées pour la prochaine fois.	Schalte ein, was du nutzt: Das Tool rührt es nicht an. Schalte aus, was du nie nutzt: Was dazugehört, kann abgeschaltet werden (orange Elemente werden beim Anwenden einzeln bestätigt). Deine Antworten werden für das nächste Mal gespeichert.
+Allume pour couper tout le groupe : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…).	Einschalten, um die ganze Gruppe abzuschalten: Ich frage dich zuerst, was du nutzt (NAS, Drucker, Bluetooth…).
+Améliorer le paramètre de l'application	Anwendungseinstellung verbessern
+Améliorer le réglage du jeu	Spieleinstellung verbessern
+Analyser avec Microsoft Defender	Mit Microsoft Defender überprüfen
+Annulation	Rückgängig
+Annuler	Abbrechen
+Annuler le réglage fait	Vorgenommene Einstellung rückgängig machen
+Annulé	Abgebrochen
+Anonyme	Anonym
+Ansel (mode photo Nvidia)	Ansel (Nvidia-Fotomodus)
+Ansel : options des applis autorisées	Ansel: Optionen der erlaubten Apps
+Ansel : utilisation prévue par Nvidia	Ansel: von Nvidia vorgesehene Nutzung
+Anticrénelage (bords lisses)	Kantenglättung (glatte Kanten)
+Anticrénelage : compatibilité (DirectX 10 et 11)	Kantenglättung: Kompatibilität (DirectX 10 und 11)
+Anticrénelage : compatibilité (DirectX 9)	Kantenglättung: Kompatibilität (DirectX 9)
+Anticrénelage : correction gamma	Kantenglättung: Gammakorrektur
+Anticrénelage : gamma des lignes	Kantenglättung: Liniengamma
+Anticrénelage : transparence (multi-échantillons)	Kantenglättung: Transparenz (Multisampling)
+Anticrénelage : transparence (suréchantillonnage)	Kantenglättung: Transparenz (Supersampling)
+Anticrénelage FXAA	FXAA-Kantenglättung
+Anticrénelage FXAA : autorisé par Nvidia	FXAA-Kantenglättung: von Nvidia erlaubt
+Anticrénelage FXAA : indicateur	FXAA-Kantenglättung: Anzeige
+Anticrénelage MFAA	MFAA-Kantenglättung
+Anticrénelage MSAA : comportement	MSAA-Kantenglättung: Verhalten
+Anticrénelage MSAA : mode	MSAA-Kantenglättung: Modus
+Anticrénelage MSAA : niveau	MSAA-Kantenglättung: Stufe
+Anticrénelage et netteté	Kantenglättung und Schärfe
+Anticrénelage multi-image (MFAA)	Multi-Frame-Kantenglättung (MFAA)
+Anticrénelage qui alterne les motifs d'une image à l'autre.	Kantenglättung, die die Muster von Bild zu Bild wechselt.
+Anticrénelage rapide, appliqué à toute l'image (un peu flou).	Schnelle Kantenglättung auf das ganze Bild (etwas unscharf).
+Anticrénelage – FXAA	Kantenglättung – FXAA
+Anticrénelage – SLI AA	Kantenglättung – SLI AA
+Anticrénelage – correction gamma	Kantenglättung – Gammakorrektur
+Anticrénelage – mode	Kantenglättung – Modus
+Anticrénelage – paramètre	Kantenglättung – Einstellung
+Anticrénelage – transparence	Kantenglättung – Transparenz
+Apparence	Darstellung
+Appli	App
+Appli du Store	Store-App
+Appli présente	App vorhanden
+Appli récemment ajoutée	Kürzlich hinzugefügte App
+Application	Anwendung
+Appliquer	Anwenden

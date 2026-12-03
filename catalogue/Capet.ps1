@@ -111,7 +111,7 @@ $Script:CatalogueCapet = @(
     @{
         Id = 'CAP_PilotesAuto'; Categorie = 'CAPET : optimisations globales'; Niveau = 'S'; Impact = 'CAPET'
         Nom = 'Ne pas chercher les pilotes automatiquement'
-        Description = 'Windows ne télécharge plus de lui-même les pilotes d''un nouveau périphérique (SearchOrderConfig 0). Évite qu''il remplace ton pilote Nvidia par une vieille version.'
+        Description = 'Windows ne télécharge plus de lui-même les pilotes d''un nouveau périphérique (SearchOrderConfig 0). Évite qu''il remplace ton pilote graphique par une vieille version.'
         Risque = 'Un nouveau périphérique peut demander que tu installes son pilote toi-même.'
         Presets = @()
         Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' 'SearchOrderConfig' 0 )

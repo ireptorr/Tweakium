@@ -1497,7 +1497,7 @@ namespace Tweakium
             {
                 corps.Children.Add(Para(b.Echecs.Count + (b.Echecs.Count > 1 ? " éléments n'ont pas pu être supprimés" : " élément n'a pas pu être supprimé") + " (souvent un fichier encore ouvert : redémarre le PC puis relance la désinstallation) :", Coul.Orange, 12.5));
                 foreach (string e in b.Echecs.Take(8)) corps.Children.Add(Para("•  " + e, Coul.Discret, 12));
-                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + (b.Echecs.Count - 8) + " autre(s), voir liste.txt dans la sauvegarde.", Coul.Discret, 12));
+                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + U.Pluriel(b.Echecs.Count - 8, "autre", "autres") + ", voir liste.txt dans la sauvegarde.", Coul.Discret, 12));
             }
             string dossier = b.Sauvegarde;
             corps.Children.Add(Boutons(U.Bouton("Ouvrir la sauvegarde", delegate { if (Directory.Exists(dossier)) U.Explorer(dossier); }, null, "E838"), Fermer("Fermer", "BoutonAccent")));

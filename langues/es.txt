@@ -1,1 +1,177 @@
-# Tweakium : traductions (es). Une ligne par texte : texte français<TAB>traduction. {0}, {1}… = valeurs, dans l'ordre des {*} du texte français.
+﻿# Tweakium : Español. Une ligne par texte : « texte français<TAB>traduction ». {*} = partie variable (dans la traduction : {0}, {1}…).
+(lignes plus anciennes : voir le fichier journal.txt)	(líneas más antiguas: ver el archivo journal.txt)
+(simulation) L'explorateur n'est pas redémarré.	(simulación) El Explorador no se reinicia.
+(simulation) Le PC n'est pas redémarré.	(simulación) El PC no se reinicia.
+- Carte graphique : température indisponible.	- Tarjeta gráfica: temperatura no disponible.
+0,1 % bas	0,1 % bajo
+1 % bas	1 % bajo
+1 Go pour la plupart des jeux ; certains profitent d'une taille plus grande.	1 GB para la mayoría de los juegos; algunos aprovechan un tamaño mayor.
+1 est orange ou rouge : je te le demanderai.	1 es naranja o rojo: te lo preguntaré.
+1 minute	1 minuto
+1 passage	1 pasada
+1 réglage ne sert pas sur ce PC.	1 ajuste no sirve en este PC.
+1 réglage qui ne sert pas sur ce PC est affiché.	Se muestra 1 ajuste que no sirve en este PC.
+1. Choisir ton profil	1. Elegir tu perfil
+1. Sauvegarder avant de formater	1. Hacer una copia antes de formatear
+10 Go	10 GB
+10 bits	10 bits
+100 % (DLAA)	100 % (DLAA)
+100 Go	100 GB
+12 bits	12 bits
+16 Go	16 GB
+16 Ko	16 KB
+16 bits	16 bits
+16x (mixte)	16x (mixto)
+16x (multi-échantillons)	16x (multimuestreo)
+2 bis. Autre source : directement chez Microsoft	2 bis. Otra fuente: directamente de Microsoft
+2 minutes	2 minutos
+2 passages	2 pasadas
+2. Activer Windows	2. Activar Windows
+2. Télécharger Windows (massgrave.dev)	2. Descargar Windows (massgrave.dev)
+2x (multi-échantillons)	2x (multimuestreo)
+3. Créer la clé USB	3. Crear la memoria USB
+3. Mettre Windows dans ta langue	3. Poner Windows en tu idioma
+30 i/s, ou Désactivée si tu regardes souvent le jeu sur un écran en cliquant sur l'autre	30 FPS, o Desactivada si miras a menudo el juego en una pantalla mientras haces clic en la otra
+30 secondes	30 segundos
+32 Ko	32 KB
+32 bits	32 bits
+33 % (Ultra performance)	33 % (Ultra rendimiento)
+4 Go	4 GB
+4 Ko	4 KB
+4 passages	4 pasadas
+4. Après l'installation	4. Después de la instalación
+4. Remettre ta sauvegarde	4. Restaurar tu copia
+4x (multi-échantillons)	4x (multimuestreo)
+5 Go	5 GB
+5. Mettre tes pilotes à jour	5. Actualizar tus controladores
+50 % (Performance)	50 % (Rendimiento)
+50 % et 1,00 = normal. Tweakium remet ces couleurs à chaque ouverture de session.	50 % y 1,00 = normal. Tweakium vuelve a aplicar estos colores en cada inicio de sesión.
+58 % (Équilibré)	58 % (Equilibrado)
+6 bits	6 bits
+6. Redémarrer	6. Reiniciar
+64 Ko	64 KB
+67 % (Qualité)	67 % (Calidad)
+77 % (Ultra qualité)	77 % (Ultra calidad)
+8 Ko	8 KB
+8 bits	8 bits
+8x (mixte)	8x (mixto)
+== Ce qui freine le PC ==	== Lo que frena el PC ==
+== Disques ==	== Discos ==
+== Gels et plantages (30 jours) ==	== Bloqueos y fallos (30 días) ==
+== Mémoire ==	== Memoria ==
+== Températures ==	== Temperaturas ==
+AMD : type de pilote	AMD: tipo de controlador
+AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.	AMD no permite descargar el controlador automáticamente. En la página de AMD, toma la versión elegida arriba y, en el instalador, elige «Solo controlador» (Driver Only): obtienes el controlador sin el software Adrenalin. Windows Update (más abajo) también ofrece el controlador AMD solo, a veces algo más antiguo.
+Absent	Ausente
+Absent de ce Windows	No está en este Windows
+Absent du clic droit du Bureau.	No está en el clic derecho del Escritorio.
+Absente	Ausente
+Accorder l'accès à	Dar acceso a
+Accueil	Inicio
+Accélération multi-écran / GPU mixtes	Aceleración multipantalla / GPU mixtas
+Actions	Acciones
+Actions ponctuelles	Acciones puntuales
+Actions ponctuelles, sites officiels et raccourcis vers Windows. Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Acciones puntuales, sitios oficiales y accesos directos a Windows. No se abre nada: el progreso se muestra en el registro de abajo.
+Active	Activo
+Active la fonction G-SYNC dans le pilote.	Activa la función G-SYNC en el controlador.
+Active-le quelques minutes pour vérifier que G-SYNC marche dans tes jeux, puis coupe-le.	Actívalo unos minutos para comprobar que G-SYNC funciona en tus juegos y luego apágalo.
+Activer	Activar
+Activer les réglages sans risque de cette page	Activar los ajustes sin riesgo de esta página
+Activé	Activado
+Activé : tout	Activado: todo
+Activé seulement si ton écran est HDR et le HDR activé dans Windows	Activado solo si tu pantalla es HDR y el HDR está activado en Windows
+Activé sur un PC fixe	Activado en un PC de sobremesa
+Activé sur un PC qui ne bouge pas	Activado en un PC que no se mueve
+Activé, sauf si tu allumes ton PC à distance	Activado, salvo si enciendes tu PC a distancia
+Activée	Activada
+Activée (ignorée en Haute qualité)	Activada (ignorada en Alta calidad)
+Activée (la valeur de Nvidia)	Activada (el valor de Nvidia)
+Actualiser	Actualizar
+Actualiser les disques	Actualizar los discos
+Adaptatif	Adaptativo
+Adaptative	Adaptativa
+Adaptative (demi-taux de rafraîchissement)	Adaptativa (mitad de la frecuencia)
+Adaptative = la synchro se coupe toute seule quand le jeu passe sous la fréquence de l'écran.	Adaptativa = la sincronización se desactiva sola cuando el juego baja de la frecuencia de la pantalla.
+Adrenalin récent	Adrenalin reciente
+Affichage	Pantalla
+Affiche	Muestra
+Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).	Muestra también, en sus páginas, los ajustes para hardware o software ausentes en este PC (marcados «No es para este PC»).
+Affiche des graphiques d'images par seconde. Pour les tests seulement.	Muestra gráficos de FPS. Solo para pruebas.
+Affiche « G-SYNC » à l'écran quand il est actif.	Muestra «G-SYNC» en pantalla cuando está activo.
+Affiche à l'écran où tourne PhysX.	Muestra en pantalla dónde se ejecuta PhysX.
+Affiche à l'écran quand FXAA est actif.	Muestra en pantalla cuando FXAA está activo.
+Affiche à l'écran si le jeu peut utiliser G-SYNC.	Muestra en pantalla si el juego puede usar G-SYNC.
+Afficher aussi les disques durs USB	Mostrar también los discos duros USB
+Afficher plus	Mostrar más
+Afficher plus d'options	Mostrar más opciones
+Affiché	Mostrado
+Agrandie	Maximizada
+Agrandir le menu	Ampliar el menú
+Agrandir le menu (Ctrl+B)	Ampliar el menú (Ctrl+B)
+Agrandir les mémoires de réception et d'envoi	Ampliar los búferes de recepción y envío
+Aide	Ayuda
+Ajoute des ombres douces dans les coins et sous les objets, seulement dans de vieux jeux que Nvidia connaît. Coûte souvent 20 à 40 % d'images par seconde.	Añade sombras suaves en las esquinas y bajo los objetos, solo en juegos antiguos que Nvidia conoce. Suele costar del 20 al 40 % de FPS.
+Ajouter au clic droit du Bureau	Añadir al clic derecho del Escritorio
+Ajouter au démarrage	Añadir al inicio
+Ajouter aux favoris	Añadir a favoritos
+Ajouter les pilotes réseau de ce PC (Ethernet et Wi-Fi)	Añadir los controladores de red de este PC (Ethernet y Wi-Fi)
+Ajouter un jeu (.exe)…	Añadir un juego (.exe)…
+Ajouter un programme	Añadir un programa
+Ajouter un programme au démarrage	Añadir un programa al inicio
+Ajouter un programme…	Añadir un programa…
+Ajouter à l'archive…	Añadir al archivo…
+Ajouter à « nom.7z »	Añadir a «nombre.7z»
+Ajouter à « nom.rar »	Añadir a «nombre.rar»
+Ajouter à « nom.zip »	Añadir a «nombre.zip»
+Ajouté par Nvidia	Añadido por Nvidia
+Ajouté par Tweakium	Añadido por Tweakium
+Ajouté par toi	Añadido por ti
+Ajuste la netteté des textures quand le suréchantillonnage est forcé.	Ajusta la nitidez de las texturas cuando se fuerza el supermuestreo.
+Ajuster dans les pages	Ajustar en las páginas
+Alimentation et démarrage	Energía e inicio
+Allume : c'est fait tout de suite.	Activado: se hace al momento.
+Allume : je te demande avant de le faire.	Activado: te pregunto antes de hacerlo.
+Allume ce que tu utilises : l'outil n'y touchera pas. Éteins ce dont tu ne te sers jamais : ce qui va avec pourra être coupé (les éléments orange restent à confirmer un par un au moment d'appliquer). Tes réponses sont gardées pour la prochaine fois.	Activa lo que usas: la herramienta no lo tocará. Desactiva lo que nunca usas: lo relacionado podrá desactivarse (los elementos naranjas se confirman uno a uno al aplicar). Tus respuestas se guardan para la próxima vez.
+Allume pour couper tout le groupe : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…).	Activa para desactivar todo el grupo: primero te pregunto qué usas (NAS, impresora, Bluetooth…).
+Améliorer le paramètre de l'application	Mejorar el ajuste de la aplicación
+Améliorer le réglage du jeu	Mejorar el ajuste del juego
+Analyser avec Microsoft Defender	Analizar con Microsoft Defender
+Annulation	Anulación
+Annuler	Cancelar
+Annuler le réglage fait	Deshacer el ajuste hecho
+Annulé	Cancelado
+Anonyme	Anónimo
+Ansel (mode photo Nvidia)	Ansel (modo foto de Nvidia)
+Ansel : options des applis autorisées	Ansel: opciones de las apps permitidas
+Ansel : utilisation prévue par Nvidia	Ansel: uso previsto por Nvidia
+Anticrénelage (bords lisses)	Antialiasing (bordes suaves)
+Anticrénelage : compatibilité (DirectX 10 et 11)	Antialiasing: compatibilidad (DirectX 10 y 11)
+Anticrénelage : compatibilité (DirectX 9)	Antialiasing: compatibilidad (DirectX 9)
+Anticrénelage : correction gamma	Antialiasing: corrección gamma
+Anticrénelage : gamma des lignes	Antialiasing: gamma de líneas
+Anticrénelage : transparence (multi-échantillons)	Antialiasing: transparencia (multimuestreo)
+Anticrénelage : transparence (suréchantillonnage)	Antialiasing: transparencia (supermuestreo)
+Anticrénelage FXAA	Antialiasing FXAA
+Anticrénelage FXAA : autorisé par Nvidia	Antialiasing FXAA: permitido por Nvidia
+Anticrénelage FXAA : indicateur	Antialiasing FXAA: indicador
+Anticrénelage MFAA	Antialiasing MFAA
+Anticrénelage MSAA : comportement	Antialiasing MSAA: comportamiento
+Anticrénelage MSAA : mode	Antialiasing MSAA: modo
+Anticrénelage MSAA : niveau	Antialiasing MSAA: nivel
+Anticrénelage et netteté	Antialiasing y nitidez
+Anticrénelage multi-image (MFAA)	Antialiasing multifotograma (MFAA)
+Anticrénelage qui alterne les motifs d'une image à l'autre.	Antialiasing que alterna los patrones de un fotograma a otro.
+Anticrénelage rapide, appliqué à toute l'image (un peu flou).	Antialiasing rápido, aplicado a toda la imagen (algo borroso).
+Anticrénelage – FXAA	Antialiasing – FXAA
+Anticrénelage – SLI AA	Antialiasing – SLI AA
+Anticrénelage – correction gamma	Antialiasing – corrección gamma
+Anticrénelage – mode	Antialiasing – modo
+Anticrénelage – paramètre	Antialiasing – ajuste
+Anticrénelage – transparence	Antialiasing – transparencia
+Apparence	Apariencia
+Appli	App
+Appli du Store	App de la Store
+Appli présente	App presente
+Appli récemment ajoutée	App añadida recientemente
+Application	Aplicación
+Appliquer	Aplicar
