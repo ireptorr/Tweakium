@@ -357,7 +357,7 @@ namespace Tweakium
         static List<Disque> LireDisques()
         {
             const string code = "$ErrorActionPreference='SilentlyContinue'; @(Get-PhysicalDisk | ForEach-Object { $r = $_ | Get-StorageReliabilityCounter; [pscustomobject]@{ Nom = [string]$_.FriendlyName; Type = [string]$_.MediaType; Bus = [string]$_.BusType; Sante = [string]$_.HealthStatus; Go = [math]::Round($_.Size / 1GB); Temp = $r.Temperature; TempMax = $r.TemperatureMax; Usure = $r.Wear; Heures = $r.PowerOnHours; ErrLecture = $r.ReadErrorsUncorrected; ErrEcriture = $r.WriteErrorsUncorrected } }) | ConvertTo-Json -Compress";
-            string arg = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(code));
+            string arg = "-NoProfile -NonInteractive -Command \"" + code + "\"";   // en clair : une commande encodée inquiète les antivirus
             string json = string.Join("", Silencieux.Executer(Silencieux.PowerShellExe, arg, 45000).ToArray()).Trim();
             var l = new List<Disque>();
             if (json.Length == 0) return l;

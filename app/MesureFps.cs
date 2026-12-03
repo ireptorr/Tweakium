@@ -149,7 +149,7 @@ namespace Tweakium
             try
             {
                 string code = "$s = Get-AuthenticodeSignature -LiteralPath '" + fichier.Replace("'", "''") + "'; [string]$s.Status + '|' + [string]$s.SignerCertificate.Subject";
-                string arg = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(code));
+                string arg = "-NoProfile -NonInteractive -Command \"" + code + "\"";   // en clair : une commande encodée inquiète les antivirus
                 string r = string.Join("", Silencieux.Executer(Silencieux.PowerShellExe, arg, 30000).ToArray()).Trim();
                 return r.StartsWith("Valid|", StringComparison.OrdinalIgnoreCase) && r.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0;
             }
