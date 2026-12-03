@@ -189,6 +189,23 @@ namespace Tweakium
                     sous.TextWrapping = TextWrapping.NoWrap;
                     sous.TextTrimming = TextTrimming.CharacterEllipsis;
                     tx.Children.Add(sous);
+                    // Programmes connus : un conseil très court (le garder, le couper sans souci, ou à toi de voir).
+                    var cs = Conseil(e, lisible);
+                    if (cs != null)
+                    {
+                        var tc = new TextBlock();
+                        tc.TextWrapping = TextWrapping.Wrap;
+                        tc.FontSize = 12.5;
+                        tc.Margin = new Thickness(0, 4, 0, 0);
+                        var r1 = new System.Windows.Documents.Run(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : "));
+                        r1.Foreground = Coul.P(cs[1] == "V" ? Coul.Vert : (cs[1] == "G" ? Coul.Orange : Coul.Texte));
+                        r1.FontWeight = FontWeights.SemiBold;
+                        var r2 = new System.Windows.Documents.Run(cs[2]);
+                        r2.Foreground = Coul.P(Coul.Sous);
+                        tc.Inlines.Add(r1);
+                        tc.Inlines.Add(r2);
+                        tx.Children.Add(tc);
+                    }
                     if (e.Impact > 0)
                     {
                         string coul = e.Impact > 3000 ? Coul.Rouge : (e.Impact > 1000 ? Coul.Orange : Coul.Vert);
@@ -240,6 +257,68 @@ namespace Tweakium
                 if (produit.Length > 0) n = "Mise à jour de " + produit;
             }
             return n;
+        }
+
+        // Conseils pour les programmes courants : { motif, V (coupe-le sans souci) / G (garde-le) / C (à toi de voir), texte }.
+        // Le motif est cherché dans le nom affiché, le nom d'origine, la commande et le fichier. Le premier qui correspond gagne.
+        const string Launcher = "il s'ouvre tout seul quand tu lances un de ses jeux.";
+        const string Discussion = "il s'ouvre quand tu le lances. D'ici là, tu apparais hors ligne.";
+        const string Peripherique = "sans lui, les réglages de ta souris ou de ton clavier (DPI, macros, lumières) ne s'appliquent pas.";
+        const string Synchro = "coupé, tes fichiers ne se synchronisent plus tant que tu ne l'ouvres pas.";
+        static readonly string[][] Conseils =
+        {
+            new[] { @"google\s*updat|googleupdate", "G", "il met Chrome à jour. Coupé, Chrome ne reçoit plus ses correctifs de sécurité tout seul." },
+            new[] { @"edge.*updat|edgeupdate", "G", "il met à jour Edge et WebView2, dont beaucoup d'applis ont besoin pour s'afficher." },
+            new[] { @"brave.*updat", "G", "il met Brave à jour. Coupé, Brave ne reçoit plus ses correctifs de sécurité tout seul." },
+            new[] { @"office automatic updates", "G", "il met Office à jour. Coupé, Office ne reçoit plus ses correctifs tout seul." },
+            new[] { @"default browser agent", "V", "il dit seulement à Mozilla quel navigateur tu utilises." },
+            new[] { @"firefox background update", "V", "Firefox se met aussi à jour quand tu l'ouvres." },
+            new[] { @"microsoftedgeautolaunch|msedge.*no-startup-window", "V", "Edge se prépare en avance pour s'ouvrir plus vite. Rien d'autre ne change." },
+            new[] { @"opera.*assistant|browser_assistant", "V", "un assistant d'Opera. Le navigateur marche sans lui." },
+            new[] { @"officebackgroundtaskhandler|office feature updates|office performance monitor", "V", "une tâche de fond d'Office. Office marche aussi sans elle." },
+            new[] { @"onedrive", "C", Synchro },
+            new[] { @"googledrivefs|google drive", "C", Synchro },
+            new[] { @"dropbox", "C", Synchro },
+            new[] { @"\bsteam", "V", Launcher },
+            new[] { @"epicgameslauncher|epic games", "V", Launcher },
+            new[] { @"eadesktop|\bea app\b", "V", Launcher },
+            new[] { @"ubisoft|\bupc\.exe|uplay", "V", Launcher },
+            new[] { @"battle\.net", "V", Launcher },
+            new[] { @"galaxyclient|gog galaxy", "V", Launcher },
+            new[] { @"riotclient|riot client", "V", Launcher },
+            new[] { @"discord|\bteams\b|msteams|skype|whatsapp|telegram", "V", Discussion },
+            new[] { @"\bzoom\b", "V", "Zoom s'ouvre quand tu rejoins une réunion." },
+            new[] { @"spotify", "V", "Spotify s'ouvre quand tu le lances. Rien d'autre ne change." },
+            new[] { @"claude", "C", "coupé, ouvre Claude toi-même après un redémarrage si tu veux piloter ce PC à distance." },
+            new[] { @"sharex", "C", "coupé, la touche Impr. écran ne passe plus par ShareX tant qu'il est fermé." },
+            new[] { @"blitz", "C", "coupé, ouvre Blitz toi-même avant tes parties." },
+            new[] { @"overwolf|outplayed|\bmedal", "C", "coupé, il n'enregistre plus tes clips tant que tu ne l'ouvres pas." },
+            new[] { @"powertoys", "C", "coupé, ses raccourcis (FancyZones, PowerToys Run…) attendent que tu l'ouvres." },
+            new[] { @"wallpaper\s*engine|wallpaper(32|64)\.exe", "C", "coupé, plus de fond d'écran animé tant que tu ne l'ouvres pas." },
+            new[] { @"rainmeter|translucenttb", "C", "coupé, ton bureau perd ses retouches tant que tu ne l'ouvres pas." },
+            new[] { @"parsec|anydesk|teamviewer|rustdesk", "C", "coupé, personne ne peut prendre la main sur ce PC à distance avant que tu l'ouvres." },
+            new[] { @"lghub|\bg hub\b|logitech g|razer|synapse|icue|corsair|steelseries", "G", Peripherique },
+            new[] { @"rtss|rivatuner", "G", "sans lui, plus de limite d'images par seconde ni de compteur en jeu." },
+            new[] { @"afterburner", "G", "sans lui, ta courbe de ventilateurs et ton overclock ne s'appliquent pas." },
+            new[] { @"elgato|stream\s*deck", "G", "sans lui, les touches de ton Stream Deck ne font rien." },
+            new[] { @"rtkaud|realtek|ravcpl|ravbg|rtkngui", "G", "il gère le son Realtek (prises jack, effets). Mieux vaut ne pas y toucher." },
+            new[] { @"nvtmrep", "V", "il envoie les rapports de plantage à Nvidia. Rien d'autre ne change." },
+            new[] { @"nvidia|nvbackend", "C", "coupé, l'overlay Nvidia (Alt+Z) et l'enregistrement des parties attendent que tu ouvres l'appli Nvidia." },
+            new[] { @"radeonsoftware|amd software|adrenalin", "C", "coupé, l'overlay AMD et ses réglages rapides attendent que tu ouvres le logiciel AMD." },
+            new[] { @"securityhealth", "C", "c'est juste l'icône de Sécurité Windows. L'antivirus de Windows marche aussi sans elle." },
+            new[] { @"malwarebytes|avast|\bavg\b|kaspersky|bitdefender|norton|\beset\b|mcafee", "G", "c'est ton antivirus. Coupé, il ne te protège plus dès le démarrage." },
+            new[] { @"adobe|acrobat|ccxprocess", "V", "les logiciels Adobe marchent aussi sans lui." },
+            new[] { @"jusched|java update", "V", "il cherche seulement les mises à jour de Java." },
+            new[] { @"itunes", "V", "il ouvre iTunes quand tu branches un iPhone. Rien d'autre ne change." },
+            new[] { @"ccleaner", "V", "lance CCleaner toi-même quand tu en as besoin." },
+        };
+        static readonly Regex[] MotifsConseils = Conseils.Select(c => new Regex(c[0], RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)).ToArray();
+
+        static string[] Conseil(ElementDemarrage e, string lisible)
+        {
+            string t = lisible + " " + e.Nom + " " + e.Commande + " " + e.Fichier;
+            for (int i = 0; i < Conseils.Length; i++) if (MotifsConseils[i].IsMatch(t)) return Conseils[i];
+            return null;
         }
 
         // Ce que fait l'élément, quand la description dit autre chose que le nom (sans les parenthèses qui l'entourent parfois).
