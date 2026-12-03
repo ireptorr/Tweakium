@@ -41,6 +41,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 - ♿ **Accessible au clavier** : le focus est toujours visible, chaque bouton a un texte, et les contrastes du thème Blanc respectent le minimum WCAG.
 - 🟩 **Page Nvidia, sans le panneau Nvidia**, rangée comme le vrai panneau (écrans, 3D, vidéo) avec pour chaque réglage ce qu'il change, le conseil et pourquoi : tous les réglages 3D (pour tous les jeux ou pour un jeu installé), G-SYNC, et pour chaque écran la définition, la fréquence, les couleurs de sortie (plage, 8/10 bits, RGB/YCbCr), la mise à l'échelle, la vibrance, la teinte, les couleurs du bureau et les résolutions personnalisées (retour automatique après 15 s si l'écran devient noir), plus la super résolution et le HDR vidéo RTX (grisés si la carte ne les permet pas). Tout passe directement par le pilote.
 - 🔬 **Nvidia Profile Inspector** (bouton en bas de la page Nvidia) : chaque profil de jeu et chaque réglage du pilote, même ceux que Nvidia cache, avec des noms en français. Créer, supprimer ou remettre un profil, ajouter un .exe, retrouver les profils que tu as changés, importer et exporter des fichiers `.nip`, sauvegarde complète. Une sauvegarde est faite avant le premier changement.
+- 🔌 **Page Carte réseau** (dans Performances) : les réglages cachés de ta carte Ethernet ou Wi-Fi (onglet *Avancé* du Gestionnaire de périphériques), triés entre ce qui aide vraiment en jeu et le reste : économies d'énergie, réveil par le réseau, contrôle de flux, mémoires de réception et d'envoi, découpage des gros envois, modération des interruptions, Nagle et composants de la carte. Chaque interrupteur montre la vraie valeur du pilote, seuls les réglages que ton pilote propose sont touchés, et un bouton remet tout comme à l'origine.
 - 🗑️ **Page Désinstaller**, façon Geek Uninstaller : le désinstalleur officiel, puis la recherche de tout ce qui reste (dossiers, raccourcis, registre, tâches, services, pare-feu). Les fichiers partent à la Corbeille et le reste est sauvegardé avant d'être retiré.
 
 <p align="center">
@@ -60,6 +61,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 | 🖱️ **Menu clic droit** | Aperçu du vrai menu Windows 11 avec les icônes des applis : coupe ce que tu ne veux pas, y compris les options de 7-Zip et WinRAR. |
 | 🚀 **Démarrage** | Ce qui se lance avec Windows, et le temps que chacun fait perdre. |
 | 🟩 **Nvidia** | Tout le panneau de configuration Nvidia (réglages 3D, G-SYNC, écrans, couleurs, mise à l'échelle) et Nvidia Profile Inspector intégré, sans rien installer de plus que le pilote. |
+| 🔌 **Carte réseau** | Les réglages cachés de ta carte réseau pour un ping plus stable : économies d'énergie, réveil, contrôle de flux, mémoires, modération des interruptions, Nagle. Seulement ce que ton pilote propose, avec un conseil pour chacun. |
 | 🎛️ **Pilotes** | Seulement les pilotes utiles, en dernière version, sans les surcouches des marques. Pilote Nvidia allégé (Game Ready ou Studio) et panneau NVIDIA classique sans Store. |
 | 💿 **Réinstallation** | Sauvegarde, téléchargement de l'ISO dans l'appli, clé USB avec toutes les options de Rufus (sans TPM, compte local…), puis tout remettre en place après le formatage. |
 | 📦 **Logiciels** | Installer des centaines de logiciels avec winget, et les désinstaller proprement, restes compris. |
@@ -133,6 +135,7 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 - **[Rufus](https://github.com/pbatard/rufus)** et **[Fido](https://github.com/pbatard/Fido)** de Pete Batard : utilisés depuis leurs dépôts officiels, non inclus.
 - **[NVAPI](https://github.com/NVIDIA/nvapi)** de Nvidia, licence MIT : la liste officielle des réglages du pilote.
 - **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** d'Orbmu2k, licence MIT : noms et valeurs des réglages cachés et format `.nip`. Son .exe n'est ni inclus ni lancé.
+- La documentation de **Microsoft** et d'**Intel** sur les cartes réseau, et les mesures de **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann : conseils réécrits pour la page Carte réseau.
 - **[RTX Video Tuner](https://github.com/marcmy/RTX-Video-Tuner)** de marcmy, licence MIT : où le pilote range les réglages vidéo RTX (super résolution, HDR).
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax (MIT) : extension installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu coches le réglage qui bloque les clés d'accès.
 

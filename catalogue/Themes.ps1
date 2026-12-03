@@ -377,6 +377,12 @@ $Script:Doublons = @{
     'CAP_EdgeDesinstaller' = 'WU_WPFTweaksRemoveEdge'
 }
 
+# Réglages repris par une page de l'appli, qui les montre carte par carte avec l'état réel du pilote :
+# « Couper les économies d'énergie de la carte réseau » (Ultimate) est dans la page Carte réseau, en deux lignes
+# (économies d'énergie, réveil par le réseau). Masqué ici ; s'il a été appliqué, « Tout annuler » le reprend toujours.
+$Script:RepriseParUnePage = @{ 'ULT_CartesReseau' = 'Carte réseau' }
+foreach ($t in @($Script:Tweaks)) { if ($t -is [hashtable] -and $t.Id -and $Script:RepriseParUnePage.ContainsKey([string]$t.Id)) { $t.Masque = $true } }
+
 # Lots de services : chaque service a déjà sa ligne dans la page Services (avec un interrupteur par groupe).
 # Le lot est masqué ; ses services gardent la source du lot (page Crédits).
 $Script:Dissous = @('ServicesInutiles', 'WU_WPFTweaksServices', 'CAP_ServicesCapet')
