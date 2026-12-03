@@ -592,7 +592,7 @@ namespace Tweakium
             new[] { "Minimal", "Seulement pour jouer, au plus léger", "" }
         };
 
-        void OptimiserPC()
+        public static void OptimiserPC()
         {
             string choix = null;
             var w = FenetreUsage(delegate(string nom) { choix = nom; });
@@ -779,7 +779,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
         }
 
         // ----- Où en est ton PC : pour chaque catégorie du menu, les réglages sans risque utiles à ce PC déjà en place
-        // (faits par Tweakium ou déjà réglés ainsi). Mêmes réglages que « Tout le vert » des pages ; un clic ouvre la page où il en reste le plus. -----
+        // (faits par Tweakium ou déjà réglés ainsi). Mêmes réglages que « Activer les réglages sans risque » des pages ; un clic ouvre la page où il en reste le plus. -----
         TextBlock pourcentEtat, phraseEtat;
         StackPanel lignesEtat;
         UIElement CarteEtat()

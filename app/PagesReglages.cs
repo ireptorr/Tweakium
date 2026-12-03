@@ -358,7 +358,7 @@ namespace Tweakium
             return null;
         }
 
-        // « Tout le vert » d'une page : sans risque, annulable, utile sur ce PC, sans usage à protéger, pas encore fait.
+        // « Activer les réglages sans risque » d'une page : sans risque, annulable, utile sur ce PC, sans usage à protéger, pas encore fait.
         public static List<Reglage> Verts(string cle)
         {
             return DeLaPage(cle).Where(t => t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
@@ -429,7 +429,7 @@ namespace Tweakium
         public static void ToutActiver(string cle, string couleur)
         {
             var l = Verts(cle);
-            if (l.Count == 0) { Toast.Montrer("Tout le vert de cette page est déjà activé.", null, couleur, true); return; }
+            if (l.Count == 0) { Toast.Montrer("Tous les réglages sans risque de cette page sont déjà activés.", null, couleur, true); return; }
             Lancer(l, true, couleur, "tous");
         }
 
@@ -784,7 +784,7 @@ namespace Tweakium
         }
     }
 
-    // ----- Bandeau en haut d'une page : « Tout le vert de cette page en un clic » -----
+    // ----- Bandeau en haut d'une page : « Activer les réglages sans risque de cette page » -----
     public class ElemBandeau : Element
     {
         public string Cle, Couleur;
@@ -805,7 +805,7 @@ namespace Tweakium
             var g = U.Grille("*", "Auto", "Auto");
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
-            textes.Children.Add(U.Gras(Services ? "Services coupés par Tweakium" : "Tout le vert de cette page en un clic", Coul.Texte, 16.5));
+            textes.Children.Add(U.Gras(Services ? "Services coupés par Tweakium" : "Activer les réglages sans risque de cette page", Coul.Texte, 16.5));
             texte = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 3, 12, 0));
             textes.Children.Add(texte);
             remettre = U.Bouton("Remettre la page comme avant", delegate { Direct.RemettreCommeAvant(Cle, Couleur); }, "BoutonLien", "E7A7");
@@ -836,7 +836,7 @@ namespace Tweakium
             else
             {
                 int n = Direct.Verts(Cle).Count;
-                texte.Text = n == 0 ? "Tout le vert est déjà activé." : U.Pluriel(n, "réglage sans risque pas encore activé.", "réglages sans risque pas encore activés.");
+                texte.Text = n == 0 ? "Ils sont tous déjà activés." : U.Pluriel(n, "réglage sans risque pas encore activé.", "réglages sans risque pas encore activés.");
                 activer.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             remettre.Visibility = faits > 0 ? Visibility.Visible : Visibility.Collapsed;

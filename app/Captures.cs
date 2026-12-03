@@ -75,6 +75,11 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = "Noir", Page = ex[1], Fichier = "texte-" + ex[2] + "-avant", Recherche = ex[0], Details = true, Anciens = true, Attente = 2000 });
                 plan.Add(new Etape { Theme = "Noir", Page = ex[1], Fichier = "texte-" + ex[2] + "-apres", Recherche = ex[0], Details = true, Attente = 1400 });
             }
+            // Programmes au démarrage (noms courts) et Après réinstallation (étapes dans l'ordre).
+            plan.Add(new Etape { Theme = "Noir", Page = "Démarrage", Fichier = "demarrage-noir", Attente = 3000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Démarrage", Fichier = "demarrage-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Après réinstallation", Fichier = "apres-noir", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Après réinstallation", Fichier = "apres-bas-noir", Bas = true, Attente = 1400 });
             // Menu de gauche réduit à une barre d'icônes (Services : catégorie « Système » ouverte, puis Jeu en Blanc).
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });

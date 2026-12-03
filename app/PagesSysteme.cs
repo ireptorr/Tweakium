@@ -168,12 +168,25 @@ namespace Tweakium
                     var ic = IconeFichier.Element(e.Icone, "E7E8");
                     ((FrameworkElement)ic).Margin = new Thickness(0, 0, 10, 0);
                     ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
+                    // Un nom court sur une ligne, l'explication sur deux lignes au plus, le nom technique complet en info-bulle.
                     var tx = new StackPanel();
                     tx.VerticalAlignment = VerticalAlignment.Center;
-                    var nom = U.Gras(!string.IsNullOrEmpty(e.Description) && e.Description != e.Nom && e.Type != "Appli" ? e.Nom + "  (" + e.Description + ")" : e.Nom, Coul.Texte, 13);
-                    nom.TextWrapping = TextWrapping.Wrap;
+                    string lisible = NomLisible(e), expl = Explication(e, lisible);
+                    var nom = U.Gras(lisible, Coul.Texte, 13);
+                    nom.TextWrapping = TextWrapping.NoWrap;
+                    nom.TextTrimming = TextTrimming.CharacterEllipsis;
                     tx.Children.Add(nom);
+                    if (expl.Length > 0)
+                    {
+                        var ex = U.Texte(expl, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
+                        ex.TextTrimming = TextTrimming.WordEllipsis;
+                        ex.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+                        ex.LineHeight = 17;
+                        ex.MaxHeight = 34;   // deux lignes au plus
+                        tx.Children.Add(ex);
+                    }
                     var sous = U.Texte(!string.IsNullOrEmpty(e.Editeur) ? e.Editeur : e.Commande, Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+                    sous.TextWrapping = TextWrapping.NoWrap;
                     sous.TextTrimming = TextTrimming.CharacterEllipsis;
                     tx.Children.Add(sous);
                     if (e.Impact > 0)
@@ -183,16 +196,75 @@ namespace Tweakium
                         pi.Margin = new Thickness(0, 6, 0, 0);
                         tx.Children.Add(pi);
                     }
-                    carte.ToolTip = e.Commande;
+                    carte.ToolTip = InfoTechnique(e);
                     U.Cellule(gr, cb, 0); U.Cellule(gr, ic, 1); U.Cellule(gr, tx, 2);
                     carte.Child = gr;
                     Liste.Children.Add(carte);
-                    lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
+                    lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (lisible + " " + e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
                 }
             }
             if (liste.Count == 0) Liste.Children.Add(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, 13.5));
             QuandFiltre();
             MajCompteur();
+        }
+
+        // Nom à afficher : les tâches planifiées portent souvent un nom technique (BraveSoftwareUpdateTaskMachineCore{GUID}) ;
+        // on prend alors la description du programme lancé, ou le nom sans GUID ni version, mots séparés.
+        static readonly Regex ReGuid = new Regex(@"\{?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}?");
+        static readonly Regex ReVersion = new Regex(@"\d+(\.\d+){1,3}");
+        static string Nettoyer(string s)
+        {
+            s = ReVersion.Replace(ReGuid.Replace(s ?? "", " "), " ");
+            s = Regex.Replace(s, "([a-z])([A-Z])", "$1 $2");          // GoogleUpdaterTask -> Google Updater Task
+            s = Regex.Replace(s, "[_]+", " ");
+            return Regex.Replace(s, @"\s+", " ").Trim();
+        }
+        static string Lettres(string s) { return Regex.Replace((s ?? "").ToLowerInvariant(), "[^a-z]", ""); }
+
+        static string NomLisible(ElementDemarrage e)
+        {
+            string n = e.Nom ?? "";
+            if (e.Type == "Tache")
+            {
+                string prog = "";
+                try { if (!string.IsNullOrEmpty(e.Fichier) && File.Exists(e.Fichier)) prog = (FileVersionInfo.GetVersionInfo(e.Fichier).FileDescription ?? "").Trim(); } catch { }
+                n = prog.Length > 0 ? prog : Nettoyer(n);
+                if (n.Length == 0) n = e.Nom ?? "";
+            }
+            else if (ReGuid.IsMatch(n) || n.Length > 48) { string c = Nettoyer(n); if (c.Length > 0) n = c; }
+            // « Brave Update », « Google Updater », « Microsoft Edge Update » -> « Mise à jour de … »
+            var m = Regex.Match(n, @"^(.+?)\s*(Update|Updater|Update Service)$", RegexOptions.IgnoreCase);
+            if (m.Success)
+            {
+                string produit = Regex.Replace(m.Groups[1].Value, "Software$", "", RegexOptions.IgnoreCase).Trim();
+                if (produit.Length > 0) n = "Mise à jour de " + produit;
+            }
+            return n;
+        }
+
+        // Ce que fait l'élément, quand la description dit autre chose que le nom (sans les parenthèses qui l'entourent parfois).
+        static string Explication(ElementDemarrage e, string lisible)
+        {
+            if (e.Type == "Appli") return "";
+            string d = (e.Description ?? "").Trim();
+            if (d.StartsWith("(") && d.EndsWith(")")) d = d.Substring(1, d.Length - 2).Trim();
+            if (d.Length == 0) return "";
+            string ld = Lettres(Nettoyer(d)), ln = Lettres(Nettoyer(e.Nom)), ll = Lettres(lisible);
+            if (ld.Length == 0 || ld == ll || ld == ln || ln.StartsWith(ld) || ld.StartsWith(ln) || ll.StartsWith(ld)) return "";
+            return d;
+        }
+
+        static object InfoTechnique(ElementDemarrage e)
+        {
+            var l = new List<string>();
+            l.Add((e.Type == "Tache" ? "Tâche planifiée : " : "Nom : ") + (e.Type == "Tache" && !string.IsNullOrEmpty(e.Chemin) ? e.Chemin : e.Nom));
+            if (!string.IsNullOrEmpty(e.Description)) l.Add(e.Description);
+            if (!string.IsNullOrEmpty(e.Commande)) l.Add("Lance : " + e.Commande);
+            var tb = new TextBlock();
+            tb.Text = string.Join("\n", l.ToArray());
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.MaxWidth = 560;
+            return tb;
         }
 
         public override void QuandFiltre()

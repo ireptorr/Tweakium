@@ -82,7 +82,7 @@ Ensuite, double-clique sur `Tweakium.exe` et accepte la demande administrateur. 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/jeu-noir.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : un interrupteur par réglage, et tout le vert en un clic.</sub></td>
+    <td width="50%"><img src="docs/captures/jeu-noir.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : un interrupteur par réglage, et tous les réglages sans risque activés d'un clic.</sub></td>
     <td width="50%"><img src="docs/captures/jeu-details-blanc.png" alt="Détails d'un réglage"><br><sub><b>Détails</b> : ce que ça change, le risque, comment revenir en arrière (thème Blanc).</sub></td>
   </tr>
   <tr>
