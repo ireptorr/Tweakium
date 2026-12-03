@@ -3,7 +3,7 @@
 # Scripts/Features/Telemetry-ScheduledTasks.ps1 (tâches) et Assets/Start/start2.bin (menu Démarrer vide). Vérifié le 03/12/2026.
 #
 # Chargé après Navigateurs.ps1. Une seule ligne par chose dans toute l'appli :
-#  - les réglages nouveaux ont leur ligne (source « Win11Debloat » pour la page Crédits) ;
+#  - les réglages nouveaux ont leur ligne (source « Win11Debloat » pour la page Crédits) ;
 #  - quand une ligne existante fait presque la même chose, elle reçoit les valeurs en plus (Fusions) ;
 #  - quand une ligne existante fait déjà exactement la même chose, elle est seulement créditée (Doublons).
 # Les réglages de navigateur de Win11Debloat (Edge, Chrome, Brave) sont déjà dans la rubrique Navigateurs.
@@ -20,7 +20,7 @@ $W11AIm     = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
 $W11CePC    = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace'
 
 # Une ligne = un réglage. Textes : N titre, L ce que c'est, P pour qui, R ce que tu perds.
-# « Pour tout le monde » (rien à perdre) = profils Recommandé et Minimal ; les autres ne sont dans aucun profil.
+# « Pour tout le monde » (rien à perdre) = profils Recommandé et Minimal ; les autres ne sont dans aucun profil.
 function New-ReglageW11D([string]$Id, [string]$Classement, [string]$Niveau, [bool]$PourTous, [string]$N, [string]$L, [string]$P, [string]$R, [hashtable]$Extra = @{}) {
     $Script:TextesClairs[$Id] = @{ N = $N; L = $L; P = $P; R = $R }
     $Script:ThemeParId[$Id] = $Classement
@@ -33,7 +33,7 @@ function New-ReglageW11D([string]$Id, [string]$Classement, [string]$Niveau, [boo
     $Script:CatalogueWin11Debloat += $t
 }
 
-# Lot d'applis à supprimer : motifs séparés par des virgules (« * » = n'importe quel texte).
+# Lot d'applis à supprimer : motifs séparés par des virgules (« * » = n'importe quel texte).
 function New-LotApplisW11D([string]$Id, [string]$Niveau, [string]$N, [string]$L, [string]$P, [string]$R, [string[]]$Motifs) {
     New-ReglageW11D $Id 'Applis Windows|Supprimer des applis' $Niveau $false $N $L $P $R @{ Appx = ($Motifs -join ','); Irreversible = $true }
 }
@@ -66,7 +66,7 @@ $Script:DossierStartW11D = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.Windo
 # =====================================================================================================
 New-ReglageW11D 'W11D_TachesTelemetrie' 'Confidentialité|Télémétrie et diagnostic' 'S' $true `
     "Couper les tâches de télémétrie qui tournent en fond" `
-    "Windows lance en cachette des tâches planifiées qui analysent tes programmes, ton disque et ton usage, puis envoient ces informations à Microsoft. La plus connue, « Compatibility Appraiser » (CompatTelRunner.exe), peut occuper le processeur et le disque pendant plusieurs minutes. Ce réglage coupe ces 8 tâches." `
+    "Windows lance en cachette des tâches planifiées qui analysent tes programmes, ton disque et ton usage, puis envoient le résultat à Microsoft. La plus lourde (CompatTelRunner.exe) peut occuper le processeur et le disque plusieurs minutes. Ce réglage coupe ces 8 tâches." `
     "Pour tout le monde, surtout sur un PC de jeu." `
     "Rien d'utile. Windows ne vérifie plus à l'avance si tes programmes passeront à sa prochaine grande version." `
     @{
@@ -92,8 +92,8 @@ New-ReglageW11D 'W11D_TachesTelemetrie' 'Confidentialité|Télémétrie et diagn
     }
 
 New-ReglageW11D 'W11D_LocaliserAppareil' 'Confidentialité|Télémétrie et diagnostic' 'S' $false `
-    "Couper « Localiser mon appareil »" `
-    "« Localiser mon appareil » enregistre régulièrement la position du PC sur ton compte Microsoft, pour le retrouver en cas de perte ou de vol. Ce réglage coupe la fonction et ces envois de position." `
+    "Couper « Localiser mon appareil »" `
+    "« Localiser mon appareil » enregistre régulièrement la position du PC sur ton compte Microsoft, pour le retrouver en cas de perte ou de vol. Ce réglage coupe la fonction et ces envois de position." `
     "Les PC fixes, qui ne quittent pas la maison." `
     "Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Microsoft. Utile surtout sur un portable." `
     @{ Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\FindMyDevice' 'AllowFindMyDevice' 0 ) }
@@ -122,7 +122,7 @@ New-ReglageW11D 'W11D_Copilot' 'Confidentialité|Copilot et IA' 'S' $false `
 
 New-ReglageW11D 'W11D_Recall' 'Confidentialité|Copilot et IA' 'S' $true `
     "Désactiver Recall (captures d'écran par l'IA)" `
-    "Recall prend une capture de ton écran toutes les quelques secondes et la fait analyser par une IA (intelligence artificielle), pour te laisser retrouver plus tard tout ce que tu as vu. Il n'existe que sur les PC « Copilot+ ». Ce réglage l'empêche de s'activer et d'enregistrer quoi que ce soit." `
+    "Recall photographie ton écran toutes les quelques secondes et fait analyser ces images par une IA (intelligence artificielle), pour retrouver plus tard ce que tu as vu. Il n'existe que sur les PC « Copilot+ ». Ce réglage l'empêche de s'activer et d'enregistrer." `
     "Pour tout le monde. Sans PC Copilot+, ce réglage ne change rien et ne gêne pas." `
     "Plus de recherche dans l'historique de ton écran." `
     @{ Registre = @(
@@ -133,8 +133,8 @@ New-ReglageW11D 'W11D_Recall' 'Confidentialité|Copilot et IA' 'S' $true `
     ) }
 
 New-ReglageW11D 'W11D_ClickToDo' 'Confidentialité|Copilot et IA' 'S' $false `
-    "Couper « Cliquer pour faire » (actions d'IA sur l'écran)" `
-    "Sur les PC « Copilot+ », Windows + clic fait analyser ce qui est à l'écran (texte, images) par une IA pour te proposer des actions : résumer, réécrire, effacer un objet d'une photo… Ce réglage coupe cette analyse." `
+    "Couper « Cliquer pour faire » (actions d'IA sur l'écran)" `
+    "Sur les PC « Copilot+ », Windows + clic fait analyser ce qui est à l'écran (texte, images) par une IA pour te proposer des actions : résumer, réécrire, effacer un objet d'une photo… Ce réglage coupe cette analyse." `
     "Pour toi si tu ne te sers pas de ces actions. Sans PC Copilot+, ça ne change rien." `
     "Plus d'actions d'IA avec Windows + clic." `
     @{ Registre = @(
@@ -158,7 +158,7 @@ New-ReglageW11D 'W11D_IAPaint' 'Confidentialité|Copilot et IA' 'S' $false `
 # =====================================================================================================
 New-ReglageW11D 'W11D_RechercheWebView2' 'Jeu et performances|Processeur et mémoire' 'A' $false `
     "Recherche de Windows plus légère, sans WebView2" `
-    "La recherche du menu Démarrer s'affiche avec WebView2, le moteur d'Edge intégré à Windows qui sert à montrer des pages web dans les applis. Il garde des processus « msedgewebview2.exe » en mémoire. Ce réglage active un interrupteur caché de Windows qui affiche la recherche sans WebView2, pour moins de mémoire utilisée." `
+    "La recherche du menu Démarrer s'affiche avec WebView2, le moteur d'Edge qui montre des pages web dans les applis, et garde des processus « msedgewebview2.exe » en mémoire. Ce réglage active un interrupteur caché de Windows qui affiche la recherche sans WebView2." `
     "Les PC qui manquent de mémoire, ou ceux qui veulent le moins de processus possible en fond." `
     "C'est un interrupteur caché, non documenté par Microsoft : une mise à jour peut l'ignorer, et le volet de recherche peut changer d'aspect. Il faut redémarrer." `
     @{
@@ -167,8 +167,8 @@ New-ReglageW11D 'W11D_RechercheWebView2' 'Jeu et performances|Processeur et mém
     }
 
 New-ReglageW11D 'W11D_GameBarLiens' 'Jeu et performances|Jeu' 'A' $false `
-    "Plus de fenêtre « ms-gamebar » après avoir supprimé la Game Bar" `
-    "Quand la Xbox Game Bar est supprimée, certains jeux et le bouton Xbox de la manette ouvrent une fenêtre « Il vous faut une nouvelle application pour ouvrir ce lien ms-gamebar ». Ce réglage fait ignorer ces liens par Windows et coupe l'ouverture de la Game Bar par le bouton Xbox." `
+    "Plus de fenêtre « ms-gamebar » après avoir supprimé la Game Bar" `
+    "Sans la Xbox Game Bar, certains jeux et le bouton Xbox de la manette ouvrent une fenêtre « Il vous faut une nouvelle application pour ouvrir ce lien ms-gamebar ». Ce réglage fait ignorer ces liens par Windows et coupe l'ouverture de la Game Bar par le bouton Xbox." `
     "Seulement si tu as supprimé la Xbox Game Bar." `
     "Si la Game Bar est encore installée, elle ne s'ouvre plus par ses liens ni par le bouton Xbox : laisse ce réglage éteint dans ce cas." `
     @{
@@ -206,8 +206,8 @@ New-ReglageW11D 'W11D_GameBarLiens' 'Jeu et performances|Jeu' 'A' $false `
 # Interface
 # =====================================================================================================
 New-ReglageW11D 'W11D_SpotlightBureau' 'Interface|Apparence' 'S' $false `
-    "Pas de « Windows à la une » en fond d'écran" `
-    "« Windows à la une » change le fond d'écran du bureau chaque jour avec une photo téléchargée depuis Bing. Ce réglage retire ce choix : le bureau garde l'image ou la couleur que tu as choisie." `
+    "Pas de « Windows à la une » en fond d'écran" `
+    "« Windows à la une » change le fond d'écran du bureau chaque jour avec une photo téléchargée depuis Bing. Ce réglage retire ce choix : le bureau garde l'image ou la couleur que tu as choisie." `
     "Pour toi si tu préfères un fond d'écran fixe." `
     "Plus de nouvelle photo chaque jour sur le bureau. L'écran de verrouillage n'est pas concerné." `
     @{
@@ -216,9 +216,9 @@ New-ReglageW11D 'W11D_SpotlightBureau' 'Interface|Apparence' 'S' $false `
     }
 
 New-ReglageW11D 'W11D_IconeSpotlight' 'Interface|Apparence' 'S' $false `
-    "Masquer l'icône « En savoir plus sur cette image »" `
-    "Avec le fond d'écran « Windows à la une », Windows pose sur le bureau une icône « En savoir plus sur cette image » qui ouvre Bing. Ce réglage la masque, sans changer le fond d'écran." `
-    "Ceux qui gardent « Windows à la une » sans vouloir son icône sur le bureau." `
+    "Masquer l'icône « En savoir plus sur cette image »" `
+    "Avec le fond d'écran « Windows à la une », Windows pose sur le bureau une icône « En savoir plus sur cette image » qui ouvre Bing. Ce réglage la masque, sans changer le fond d'écran." `
+    "Ceux qui gardent « Windows à la une » sans vouloir son icône sur le bureau." `
     "Tu ne peux plus passer à la photo suivante ni lire sa description depuis cette icône." `
     @{
         Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel' '{2cc5ca98-6485-489a-920e-b3e88a6ccce3}' 1 )
@@ -237,13 +237,13 @@ New-ReglageW11D 'W11D_AstucesVerrouillage' 'Interface|Connexion et verrouillage'
 
 New-ReglageW11D 'W11D_MobileDemarrage' 'Interface|Barre des tâches et menu Démarrer' 'S' $false `
     "Retirer le panneau du téléphone dans le menu Démarrer" `
-    "Le menu Démarrer peut afficher, sur le côté, un panneau « Mobile connecté » relié à ton téléphone (messages, appels, photos récentes). Ce réglage retire ce panneau du menu Démarrer." `
+    "Le menu Démarrer peut afficher, sur le côté, un panneau « Mobile connecté » relié à ton téléphone (messages, appels, photos récentes). Ce réglage retire ce panneau du menu Démarrer." `
     "Pour toi si tu n'as pas relié ton téléphone au PC." `
     "Plus d'aperçu du téléphone dans le menu Démarrer. L'appli Mobile connecté reste utilisable." `
     @{ Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe' 'IsEnabled' 0 ) }
 
 New-ReglageW11D 'W11D_ToutesApplis' 'Interface|Barre des tâches et menu Démarrer' 'A' $false `
-    "Masquer la liste « Toutes les applications » du menu Démarrer" `
+    "Masquer la liste « Toutes les applications » du menu Démarrer" `
     "Retire du menu Démarrer la liste complète de tes programmes : il ne reste que les applis épinglées. Pour ouvrir un autre programme, tape son nom, la recherche le trouve toujours." `
     "Ceux qui veulent un menu Démarrer réduit à leurs applis épinglées." `
     "Plus de liste de tous tes programmes : il faut les épingler ou les chercher par leur nom." `
@@ -253,8 +253,8 @@ New-ReglageW11D 'W11D_ToutesApplis' 'Interface|Barre des tâches et menu Démarr
     }
 
 New-ReglageW11D 'W11D_ToutesApplisListe' 'Interface|Barre des tâches et menu Démarrer' 'S' $false `
-    "« Toutes les applications » en simple liste dans le menu Démarrer" `
-    "Le nouveau menu Démarrer de Windows 11 (arrivé fin 2025) range « Toutes les applications » par catégories. Ce réglage les affiche en simple liste alphabétique, comme avant. Sans effet si ton menu Démarrer n'a pas encore cette nouvelle présentation." `
+    "« Toutes les applications » en simple liste dans le menu Démarrer" `
+    "Le nouveau menu Démarrer de Windows 11 (arrivé fin 2025) range « Toutes les applications » par catégories. Ce réglage les affiche en simple liste alphabétique, comme avant. Sans effet si ton menu Démarrer n'a pas encore cette nouvelle présentation." `
     "Ceux qui préfèrent retrouver leurs programmes par ordre alphabétique." `
     "Rien." `
     @{ Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start' 'AllAppsViewMode' 2 ) }
@@ -329,7 +329,7 @@ New-ReglageW11D 'W11D_AltTabOnglets' 'Interface|Fenêtres et notifications' 'S' 
 # =====================================================================================================
 New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $true `
     "Clés USB affichées une seule fois dans l'explorateur" `
-    "Dans le volet de gauche de l'explorateur, chaque clé USB ou disque amovible apparaît deux fois : sous « Ce PC » et tout seul plus bas. Ce réglage retire le doublon : le lecteur reste sous « Ce PC »." `
+    "Dans le volet de gauche de l'explorateur, chaque clé USB ou disque amovible apparaît deux fois : sous « Ce PC » et tout seul plus bas. Ce réglage retire le doublon : le lecteur reste sous « Ce PC »." `
     "Pour tout le monde." `
     "Rien." `
     @{
@@ -353,9 +353,9 @@ New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $
     }
 
 New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $false `
-    "Remettre Bureau, Documents, Téléchargements… dans « Ce PC »" `
-    "Windows 11 a retiré de la page « Ce PC » les raccourcis vers tes dossiers personnels. Ce réglage les remet au-dessus des disques : Bureau, Documents, Téléchargements, Images, Musique et Vidéos." `
-    "Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic." `
+    "Remettre Bureau, Documents, Téléchargements… dans « Ce PC »" `
+    "Windows 11 a retiré de la page « Ce PC » les raccourcis vers tes dossiers personnels. Ce réglage les remet au-dessus des disques : Bureau, Documents, Téléchargements, Images, Musique et Vidéos." `
+    "Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic." `
     "Rien." `
     @{
         Registre = @(
@@ -374,24 +374,24 @@ New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $fals
 # =====================================================================================================
 New-ReglageW11D 'W11D_ChiffrementAuto' 'Sécurité|Système' 'A' $false `
     "Empêcher le chiffrement automatique du disque (BitLocker)" `
-    "À l'installation, Windows peut chiffrer le disque tout seul avec BitLocker (le « chiffrement de l'appareil »), surtout si tu te connectes avec un compte Microsoft. Un disque chiffré est illisible sans sa clé de récupération, rangée sur ton compte Microsoft. Ce réglage empêche Windows de lancer ce chiffrement de lui-même. Un disque déjà chiffré le reste." `
+    "Windows peut chiffrer le disque tout seul avec BitLocker (« chiffrement de l'appareil »), surtout avec un compte Microsoft. Un disque chiffré est illisible sans sa clé de récupération. Ce réglage empêche Windows de le lancer de lui-même ; un disque déjà chiffré le reste." `
     "Les PC fixes qui restent à la maison, pour ne pas risquer de perdre tes fichiers si la clé de récupération est introuvable." `
-    "Si le PC est volé, ses fichiers sont lisibles par qui démonte le disque. Tu peux toujours chiffrer toi-même avec BitLocker." `
+    "Si le PC est volé, ses fichiers sont lisibles par qui démonte le disque. La clé de récupération d'un disque déjà chiffré est sur ton compte Microsoft. Tu peux toujours chiffrer toi-même avec BitLocker." `
     @{ Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\BitLocker' 'PreventDeviceEncryption' 1 ) }
 
 New-ReglageW11D 'W11D_MisesAJourEnAvance' 'Mises à jour|Windows Update' 'S' $true `
     "Ne pas recevoir les nouveautés de Windows en avant-première" `
-    "Coupe l'option « Recevoir les dernières mises à jour dès qu'elles sont disponibles » de Windows Update. Les nouvelles fonctions arrivent alors avec les mises à jour normales, une fois testées par plus de monde, au lieu d'être installées dès leur sortie." `
+    "Coupe l'option « Recevoir les dernières mises à jour dès qu'elles sont disponibles » de Windows Update. Les nouvelles fonctions arrivent alors avec les mises à jour normales, une fois testées par plus de monde, au lieu d'être installées dès leur sortie." `
     "Pour tout le monde : moins de risque de tomber sur un bug tout neuf." `
     "Les nouvelles fonctions de Windows arrivent quelques semaines plus tard. Les mises à jour de sécurité ne sont pas retardées." `
     @{ Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' 'IsContinuousInnovationOptedIn' 0 ) }
 
 # =====================================================================================================
-# Applis Windows : lots d'applis à supprimer (définitif). Sans aucune de ces applis, la ligne affiche « Déjà supprimées ».
+# Applis Windows : lots d'applis à supprimer (définitif). Sans aucune de ces applis, la ligne affiche « Déjà supprimées ».
 # =====================================================================================================
 New-LotApplisW11D 'W11D_AppxAnciennes' 'S' `
     "Supprimer les vieilles applis Microsoft abandonnées" `
-    "Des applis que Microsoft n'entretient plus et qui traînent encore sur certains PC : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Portail de réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Messagerie de l'opérateur, Test de débit, Power BI, Journal et l'ancienne appli Xbox (Compagnon de la console)." `
+    "Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…" `
     "Pour tout le monde : aucune n'est plus mise à jour." `
     "Ces applis ne reviennent qu'avec le Microsoft Store. Le nouvel OneNote, Paint et l'appli Xbox actuelle ne sont pas touchés." `
     @('Microsoft.BingFinance', 'Microsoft.BingFoodAndDrink', 'Microsoft.BingHealthAndFitness', 'Microsoft.BingSports', 'Microsoft.BingTranslator',
@@ -401,21 +401,21 @@ New-LotApplisW11D 'W11D_AppxAnciennes' 'S' `
 
 New-LotApplisW11D 'W11D_AppxPCManager' 'S' `
     "Supprimer Microsoft PC Manager" `
-    "PC Manager est un « optimiseur » de Microsoft (nettoyage, accélération du démarrage) qui reste en fond et met Edge et Bing en avant. Il fait doublon avec Tweakium." `
+    "PC Manager est un « optimiseur » de Microsoft (nettoyage, accélération du démarrage) qui reste en fond et met Edge et Bing en avant. Il fait doublon avec Tweakium." `
     "Pour tout le monde." `
     "Plus de PC Manager." `
-    @('Microsoft.PCManager', 'Microsoft.MicrosoftPCManager')
+    @('Microsoft.*PCManager')   # Microsoft.PCManager ou Microsoft.MicrosoftPCManager selon la version
 
 New-LotApplisW11D 'W11D_AppxAIHub' 'S' `
     "Supprimer le Hub IA des PC Copilot+" `
-    "Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence artificielle) de Windows et les applis qui s'en servent. C'est surtout une vitrine." `
+    "Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence artificielle) de Windows et les applis qui s'en servent. C'est surtout une vitrine." `
     "Pour tout le monde." `
     "Plus de vitrine des fonctions d'IA. Les fonctions elles-mêmes ne sont pas touchées." `
     @('Microsoft.Windows.AIHub')
 
 New-LotApplisW11D 'W11D_AppxM365Companions' 'S' `
-    "Supprimer les compagnons de la barre des tâches (Personnes, Fichiers, Calendrier)" `
-    "Les « compagnons » sont de petites applis qui s'ouvrent depuis la barre des tâches pour chercher un collègue, un fichier ou un rendez-vous dans ton compte Microsoft 365 du travail ou de l'école." `
+    "Supprimer l'appli des compagnons de la barre des tâches (Personnes, Fichiers, Calendrier)" `
+    "Cette appli ajoute des « compagnons » : de petites fenêtres qui s'ouvrent depuis la barre des tâches pour chercher un collègue, un fichier ou un rendez-vous dans ton compte Microsoft 365 du travail ou de l'école." `
     "Pour tout le monde sans compte Microsoft du travail ou de l'école." `
     "Plus de ces raccourcis vers ton compte du travail." `
     @('Microsoft.M365Companions')
@@ -458,21 +458,21 @@ New-LotApplisW11D 'W11D_AppxWindowsApp' 'A' `
 
 New-LotApplisW11D 'W11D_AppxBureauDistance' 'A' `
     "Supprimer l'appli Bureau à distance du Store" `
-    "L'appli « Bureau à distance » du Microsoft Store sert à prendre la main sur un autre PC. Microsoft l'abandonne au profit de Windows App ; la connexion Bureau à distance intégrée à Windows n'est pas concernée." `
+    "L'appli « Bureau à distance » du Microsoft Store sert à prendre la main sur un autre PC. Microsoft l'abandonne au profit de Windows App ; la connexion Bureau à distance intégrée à Windows n'est pas concernée." `
     "Ceux qui ne prennent jamais la main sur un autre PC avec cette appli." `
     "Plus de cette appli. La connexion Bureau à distance intégrée à Windows reste là." `
     @('Microsoft.RemoteDesktop')
 
 New-LotApplisW11D 'W11D_AppxXboxOverlay' 'A' `
     "Supprimer l'ancienne surcouche de jeu Xbox" `
-    "« Xbox Game Overlay » est l'ancienne surcouche de la Game Bar, gardée pour certains jeux. La Game Bar actuelle a sa propre ligne et n'est pas touchée ici." `
+    "« Xbox Game Overlay » est l'ancienne surcouche de la Game Bar, gardée pour certains jeux. La Game Bar actuelle a sa propre ligne et n'est pas touchée ici." `
     "Ceux qui n'utilisent pas la Game Bar." `
     "Certains jeux anciens n'affichent plus les succès ou les invitations Xbox par-dessus le jeu." `
     @('Microsoft.XboxGameOverlay')
 
 New-LotApplisW11D 'W11D_AppxSponsorisees' 'A' `
     "Supprimer les applis sponsorisées (Netflix, Spotify, TikTok…)" `
-    "Applis de partenaires que Windows ou le fabricant installe ou épingle d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, Sling TV, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, iHeartRadio, TuneIn, Adobe Express, Picsart, Polarr, Phototastic, Autodesk SketchBook, Drawboard PDF, WinZip, One Calendar, ACG Player, CyberLink, Actipro et les fonds d'écran animés de Samsung." `
+    "Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres." `
     "Ceux qui n'utilisent pas ces applis, ou qui passent par leur site." `
     "Celles que tu utilises disparaissent aussi, par exemple Spotify ou Netflix installés depuis le Microsoft Store. Les versions téléchargées sur leur site ne sont pas touchées." `
     @('*4DF9E0F8.Netflix*', '*SpotifyAB.SpotifyMusic*', '*Disney.37853FC22B2CE*', '*AmazonVideo.PrimeVideo*', '*HULULLC.HULUPLUS*', '*SlingTV*',
@@ -607,14 +607,14 @@ foreach ($k in $doublonsW11D.Keys) {
 }
 
 # =====================================================================================================
-# Rangement : une section « Copilot et IA » dans Confidentialité, avec la ligne qui retire l'IA de Windows.
+# Rangement : une section « Copilot et IA » dans Confidentialité, avec la ligne qui retire l'IA de Windows.
 # =====================================================================================================
 $secConf = $Script:Themes['Confidentialité'].Sections
 if (-not $secConf.Contains('Copilot et IA')) { $secConf.Insert([Math]::Min(2, $secConf.Count), 'Copilot et IA', 'E99A') }
 $Script:ThemeParId['WU_WPFTweaksWindowsAI'] = 'Confidentialité|Copilot et IA'
 
-# Les profils qui partent de « Recommandé » (Gamer, Stream / Gaming, Bureautique) reçoivent aussi les nouvelles
-# lignes « pour tout le monde ». Recommandé et Minimal les prennent déjà par leur Preset.
+# Les profils qui partent de « Recommandé » (Gamer, Stream / Gaming, Bureautique) reçoivent aussi les nouvelles
+# lignes « pour tout le monde ». Recommandé et Minimal les prennent déjà par leur Preset.
 $pourTousW11D = @($Script:CatalogueWin11Debloat | Where-Object { @($_.Presets) -contains 'Recommande' } | ForEach-Object { $_.Id })
 foreach ($nomProfil in 'Gamer', 'Stream / Gaming', 'Bureautique') {
     if (-not $Script:Profils.Contains($nomProfil)) { continue }
