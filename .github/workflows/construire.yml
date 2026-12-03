@@ -1,0 +1,55 @@
+# Construit Tweakium.exe sur une machine Windows de GitHub, à chaque modification.
+# - Vérifie que tout compile (C# et syntaxe des scripts PowerShell), y compris pour les pull requests.
+# - Garde l'exe construit (onglet Actions > l'exécution > Artifacts).
+# - Signature gratuite par SignPath Foundation : le job « signer » ne tourne que quand le projet est accepté
+#   et que la variable SIGNPATH_ORGANIZATION_ID existe (voir docs/SIGNATURE.md).
+name: Construire Tweakium
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.exe.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire Tweakium.exe
+        shell: powershell
+        run: .\lanceur\Construire-Exe.ps1 -Sortie "$env:GITHUB_WORKSPACE\Tweakium.exe"
+      - name: Garder l'exe
+        id: exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tweakium
+          path: Tweakium.exe
+          if-no-files-found: error
+
+  signer:
+    needs: construire
+    if: github.event_name != 'pull_request' && vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signer avec SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: tweakium
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ needs.construire.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signe
+      - name: Garder l'exe signé
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tweakium-signe
+          path: signe
+          if-no-files-found: error
