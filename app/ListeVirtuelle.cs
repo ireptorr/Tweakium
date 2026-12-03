@@ -158,12 +158,12 @@ namespace Tweakium
         public static void Libelle(Button b, string texte, string glyphe)
         {
             var sp = b.Content as StackPanel;
-            if (sp == null || sp.Children.Count < 2) { b.Content = texte; return; }
+            if (sp == null || sp.Children.Count < 2) { b.Content = L.T(texte); return; }
             var g = sp.Children[0] as TextBlock;
             var t = sp.Children[1] as TextBlock;
             if (g != null) g.Text = U.Chr(glyphe);
-            if (t != null) t.Text = texte;
-            AutomationProperties.SetName(b, texte);
+            if (t != null) t.Text = L.T(texte);
+            AutomationProperties.SetName(b, L.T(texte));
         }
 
         public static bool Dans(DependencyObject d, DependencyObject parent)
@@ -230,7 +230,7 @@ namespace Tweakium
         {
             bool r = Replie;
             chevron.Content = U.Chr(r ? "E76C" : "E70D");
-            string info = (r ? "Déplier : " : "Replier : ") + nom;
+            string info = L.T((r ? "Déplier : " : "Replier : ") + nom);
             chevron.ToolTip = info;
             AutomationProperties.SetName(chevron, info);
             chevron.Visibility = fige ? Visibility.Hidden : Visibility.Visible;
@@ -266,7 +266,7 @@ namespace Tweakium
         }
         public override void Actualiser()
         {
-            if (titre != null && titre.Text != Texte) titre.Text = Texte;
+            if (titre != null) { string tx = L.T(Texte); if (titre.Text != tx) titre.Text = tx; }
             if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
         }
     }

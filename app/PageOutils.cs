@@ -91,7 +91,7 @@ namespace Tweakium
 
             // Sites officiels : juste des liens, rien n'est téléchargé par l'outil.
             var sites = new ElemCartes();
-            foreach (var o in Cat.Outils)
+            foreach (var o in Cat.Outils.Where(x => Array.IndexOf(PageDiagnostic.SitesDeTest, x.Nom) < 0))   // outils de test : page Diagnostic
             {
                 var x = o;
                 sites.Ajouter(x.Nom + " " + x.Info + " " + x.Url, null, delegate { return CarteSite(x); });

@@ -45,7 +45,7 @@ namespace Tweakium
             jeux = Etapes.ChampTexte("", 280, "Programme du jeu (ex. : cs2.exe)");
             jeux.Height = 34;
             jeux.Margin = new Thickness(0, 0, 8, 8);
-            jeux.ToolTip = "Le programme du jeu (son nom de fichier .exe). Lance le jeu d'abord, puis « Actualiser » et clique sur son nom.";
+            jeux.ToolTip = L.T("Le programme du jeu (son nom de fichier .exe). Lance le jeu d'abord, puis « Actualiser » et clique sur son nom.");
             ligne.Children.Add(jeux);
             var actualiser = U.Bouton("Actualiser", RemplirJeux, null, "E72C");
             actualiser.Margin = new Thickness(0, 0, 8, 8);
@@ -90,11 +90,11 @@ namespace Tweakium
                 string nom = n;
                 var b = U.Bouton(nom, delegate { jeux.Text = nom; }, "BoutonLien", "E7FC");
                 b.Margin = new Thickness(0, 0, 8, 4);
-                b.ToolTip = "Mesurer ce programme";
+                b.ToolTip = L.T("Mesurer ce programme");
                 fenetres.Children.Add(b);
             }
             if (string.IsNullOrEmpty(avant) && noms.Count == 1) jeux.Text = noms.Min;   // plusieurs fenêtres : c'est toi qui choisis le jeu
-            if (etat != null && noms.Count == 0) etat.Text = "Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).";
+            if (etat != null && noms.Count == 0) etat.Text = L.T("Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).");
         }
 
         // ----- Téléchargement et vérification de PresentMon (une seule fois) -----
@@ -161,16 +161,16 @@ namespace Tweakium
         {
             if (enCours) return;
             string jeu = (jeux.Text ?? "").Trim();
-            if (jeu.Length == 0) { etat.Text = "Choisis ou tape d'abord le programme du jeu."; return; }
+            if (jeu.Length == 0) { etat.Text = L.T("Choisis ou tape d'abord le programme du jeu."); return; }
             if (!jeu.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) jeu += ".exe";
-            if (!Regex.IsMatch(jeu, @"^[\w .()+\-]+\.exe$")) { etat.Text = "Nom de programme invalide."; return; }
+            if (!Regex.IsMatch(jeu, @"^[\w .()+\-]+\.exe$")) { etat.Text = L.T("Nom de programme invalide."); return; }
             int duree = 60; int.TryParse(choixDuree, out duree);
             enCours = true;
             bouton.IsEnabled = false;
             string csv = Path.Combine(Dossier, "capture.csv");
             string erreur = null;
             Dictionary<string, object> res = null;
-            Action<string> avance = delegate (string t) { U.SurUI(delegate { etat.Text = t; }); };
+            Action<string> avance = delegate (string t) { U.SurUI(delegate { etat.Text = L.T(t); }); };
             U.Fond(delegate
             {
                 try
@@ -199,12 +199,12 @@ namespace Tweakium
             {
                 enCours = false;
                 bouton.IsEnabled = true;
-                if (res == null) { etat.Text = "Mesure impossible : " + erreur; Journal.Ecrire("Mesure des images par seconde impossible : " + erreur, "Attention"); return; }
+                if (res == null) { etat.Text = L.T("Mesure impossible : " + erreur); Journal.Ecrire("Mesure des images par seconde impossible : " + erreur, "Attention"); return; }
                 try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
                 var l = Lire();
                 l.Add(res);
                 try { File.WriteAllText(FichierMesures, J.Ecrire(l), new UTF8Encoding(true)); } catch (Exception e) { Journal.Ecrire("Mesure non enregistrée : " + e.Message, "Erreur"); }
-                etat.Text = "Mesure terminée : " + Convert.ToString(res["Fps"], CultureInfo.InvariantCulture) + " images par seconde en moyenne.";
+                etat.Text = L.T("Mesure terminée : " + Convert.ToString(res["Fps"], CultureInfo.InvariantCulture) + " images par seconde en moyenne.");
                 Journal.Ecrire("Images par seconde dans " + jeu + " : " + Convert.ToString(res["Fps"], CultureInfo.InvariantCulture) + " en moyenne, " + Convert.ToString(res["Bas1"], CultureInfo.InvariantCulture) + " au 1 % bas.", "OK");
                 Montrer();
             });

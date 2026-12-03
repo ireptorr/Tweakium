@@ -56,7 +56,7 @@ namespace Tweakium
                     {
                         bool voir = plus.Visibility != Visibility.Visible;
                         plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
-                        b.Content = voir ? "Moins" : "Détails";
+                        b.Content = L.T(voir ? "Moins" : "Détails");
                     }, "BoutonLien", null);
                     b.VerticalAlignment = VerticalAlignment.Center;
                     System.Windows.Automation.AutomationProperties.SetName(b, "Détails : " + titre);
@@ -380,7 +380,7 @@ namespace Tweakium
             var dossiers = new List<string>();
             foreach (var e in ElementsCoches()) { if (!string.IsNullOrEmpty(e.Chemin)) dossiers.Add(e.Chemin); if (e.Cle == "JeuxSauv") dossiers.Add(LocalLow); }
             string cible = Etapes.C("Disque");
-            texteTaille.Text = "Calcul de la taille en cours…";
+            texteTaille.Text = L.T("Calcul de la taille en cours…");
             long total = 0, libre = -1;
             U.Fond(delegate
             {
@@ -396,7 +396,7 @@ namespace Tweakium
                     double l = Math.Round(libre / 1073741824.0, 1);
                     txt += " Place libre sur " + cible + " : " + l + " Go." + (l < go ? " PAS ASSEZ DE PLACE." : " C'est bon.");
                 }
-                texteTaille.Text = txt;
+                texteTaille.Text = L.T(txt);
             });
         }
         static long TailleDossier(string d)
@@ -449,7 +449,7 @@ namespace Tweakium
             {
                 string code = (string)rb.Tag;
                 rb.IsEnabled = ok == null || ok.Contains(code);
-                rb.ToolTip = rb.IsEnabled ? null : "Pas proposé pour cette édition sur massgrave.dev (anglais seulement). Ajoute le français après l'installation (page Après réinstallation, étape 3).";
+                rb.ToolTip = L.T(rb.IsEnabled ? null : "Pas proposé pour cette édition sur massgrave.dev (anglais seulement). Ajoute le français après l'installation (page Après réinstallation, étape 3).");
             }
             if (ok != null && !ok.Contains(Etapes.C("Langue")))
                 foreach (RadioButton rb in pucesLangue.Children) if ((string)rb.Tag == ok[0]) rb.IsChecked = true;
@@ -571,7 +571,7 @@ namespace Tweakium
             string i = null;
             U.Fond(delegate { i = IsoPourCle(); }, delegate
             {
-                texteIso.Text = i != null ? "ISO : " + i : "ISO : aucun pour l'instant (télécharge-le à l'étape 2, ou choisis un fichier).";
+                texteIso.Text = L.T(i != null ? "ISO : " + i : "ISO : aucun pour l'instant (télécharge-le à l'étape 2, ou choisis un fichier).");
             });
         }
 
@@ -583,7 +583,7 @@ namespace Tweakium
             string t = gpt ? "Système cible : UEFI (sans CSM). Pour les PC récents (2012 et après)." : "Système cible : BIOS ou UEFI. Démarre aussi sur les vieux PC.";
             if (ntfs) t += " NTFS : une petite partition UEFI:NTFS (de Rufus, prise sur son GitHub officiel) est ajoutée pour le démarrage UEFI ; sur certains PC il faut couper Secure Boot.";
             if (Etapes.C("Mode") == "WTG") t += " Windows To Go : Windows est installé SUR la clé et démarre depuis elle (clé rapide de 32 Go ou plus conseillée).";
-            texteCible.Text = t;
+            texteCible.Text = L.T(t);
         }
 
         static Hashtable OptionsXml()
@@ -740,7 +740,7 @@ namespace Tweakium
 
         void MajTexte()
         {
-            texte.Text = dossier != null ? "Sauvegarde : " + dossier : "Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir le dossier de sauvegarde ».";
+            texte.Text = L.T(dossier != null ? "Sauvegarde : " + dossier : "Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir le dossier de sauvegarde ».");
         }
 
         void Choisir()

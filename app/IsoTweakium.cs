@@ -142,7 +142,7 @@ try {
                 New-Item -ItemType Directory -Path $d -Force | Out-Null
                 pnputil.exe /export-driver $inf $d | Out-Null
             }
-            if ($infs.Count) { Write-Host ""$($infs.Count) pilote(s) réseau de ce PC ajouté(s)."" } else { Write-Host 'Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
+            if ($infs.Count -gt 1) { Write-Host ""$($infs.Count) pilotes réseau de ce PC ajoutés."" } elseif ($infs.Count) { Write-Host '1 pilote réseau de ce PC ajouté.' } else { Write-Host 'Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
         } catch { Write-Host ('Pilotes réseau non ajoutés : ' + $_.Exception.Message) -ForegroundColor Yellow }
     }
 

@@ -348,7 +348,7 @@ namespace Tweakium
                     {
                         bool coupee = VeilleCoupee(c);
                         if (!coupee) tous = false;
-                        e.Details.Add("Windows peut éteindre la carte : " + (coupee ? "non" : "oui"));
+                        e.Details.Add(L.T(coupee ? "Windows peut éteindre la carte : non" : "Windows peut éteindre la carte : oui"));
                     }
                     e.Possible = cs.Count > 0 || l.Veille;
                     if (!e.Possible) { e.Raison = "le pilote de ta carte (" + c.Modele + ") ne propose pas ce réglage."; return e; }
@@ -507,7 +507,7 @@ namespace Tweakium
         public PageReseau()
         {
             Cle = "Carte réseau"; Titre = "Carte réseau"; Glyphe = "E839";
-            SousTitre = "Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes. " + PageReglages.PhraseInterrupteurs;
+            SousTitre = L.T("Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes.") + " " + L.T(PageReglages.PhraseInterrupteurs);
         }
 
         public CarteReseau CarteMontree { get { return carte; } }
@@ -602,7 +602,7 @@ namespace Tweakium
                     var st = U.Style("Segment");
                     if (st != null) rb.Style = st;
                     rb.GroupName = gr;
-                    rb.Content = (c.Wifi ? "Wi-Fi" : "Ethernet") + " · " + c.Nom;
+                    rb.Content = L.T((c.Wifi ? "Wi-Fi" : "Ethernet") + " · " + c.Nom);
                     rb.FontSize = 13;
                     rb.Margin = new Thickness(4, 0, 0, 0);
                     rb.IsChecked = c == carte;
@@ -636,7 +636,7 @@ namespace Tweakium
         void MajTexteCarte()
         {
             if (texteCarte == null || carte == null) return;
-            texteCarte.Text = (carte.Wifi ? "Wi-Fi" : "Câble Ethernet") + " « " + carte.Nom + " »  ·  " + carte.TexteVitesse + (carte.Pilote.Length > 0 ? "  ·  pilote " + carte.Pilote : "");
+            texteCarte.Text = L.F(carte.Wifi ? "Wi-Fi « {0} »" : "Câble Ethernet « {0} »", carte.Nom) + "  ·  " + L.T(carte.TexteVitesse) + (carte.Pilote.Length > 0 ? "  ·  " + L.F("pilote {0}", carte.Pilote) : "");
         }
 
         // Section repliable (état retenu comme dans les autres pages).
@@ -670,21 +670,21 @@ namespace Tweakium
             tb.FontSize = 13;
             tb.LineHeight = 19;
             tb.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Conseil : ");
+            var r1 = new Run(L.T("Conseil : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Vert);
             tb.Inlines.Add(r1);
-            var r2 = new Run((avis ?? "").TrimEnd('.'));
+            var r2 = new Run(L.T(avis ?? "").TrimEnd('.'));
             r2.FontWeight = FontWeights.SemiBold;
             r2.Foreground = Coul.P(Coul.Texte);
             tb.Inlines.Add(r2);
             if (!string.IsNullOrEmpty(pourquoi))
             {
-                var r3 = new Run(".  Pourquoi : ");
+                var r3 = new Run(".  " + L.T("Pourquoi : "));
                 r3.Foreground = Coul.P(Coul.Sous);
                 r3.FontWeight = FontWeights.SemiBold;
                 tb.Inlines.Add(r3);
-                var r4 = new Run(pourquoi);
+                var r4 = new Run(L.T(pourquoi));
                 r4.Foreground = Coul.P(Coul.Sous);
                 tb.Inlines.Add(r4);
             }
@@ -758,11 +758,11 @@ namespace Tweakium
                     boite.Opacity = 0.55;
                     droite.IsEnabled = false;
                     raison.Inlines.Clear();
-                    var r1 = new Run("Pas disponible : ");
+                    var r1 = new Run(L.T("Pas disponible : "));
                     r1.FontWeight = FontWeights.SemiBold;
                     r1.Foreground = Coul.P(Coul.Texte);
                     raison.Inlines.Add(r1);
-                    var r2 = new Run(e.Raison ?? "");
+                    var r2 = new Run(L.T(e.Raison ?? ""));
                     r2.Foreground = Coul.P(Coul.Sous);
                     raison.Inlines.Add(r2);
                     raison.Visibility = Visibility.Visible;
@@ -775,10 +775,10 @@ namespace Tweakium
                 droite.IsEnabled = !lecture;
                 raison.Visibility = Visibility.Collapsed;
                 note.Visibility = e.Details.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                note.Text = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
-                                                                    : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray());
+                note.Text = L.T(l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
+                                                                    : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray()));
                 bascule.IsChecked = e.Actif;
-                texteEtat.Text = lecture ? "" : (e.Actif ? "Activé" : "Désactivé");
+                texteEtat.Text = L.T(lecture ? "" : (e.Actif ? "Activé" : "Désactivé"));
                 texteEtat.Foreground = Coul.P(e.Actif ? Couleur : Coul.Discret);
             };
 

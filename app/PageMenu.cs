@@ -752,7 +752,7 @@ namespace Tweakium
                 if (st != null) rb.Style = st;
                 rb.GroupName = groupe;
                 rb.Margin = new Thickness(0, 0, 6, 6);
-                rb.Content = "Clic droit sur " + NomsLieux[cle].ToLower();
+                rb.Content = L.T("Clic droit sur " + NomsLieux[cle].ToLower());
                 if (cle == lieu) rb.IsChecked = true;
                 string c = cle;
                 rb.Checked += delegate { lieu = c; U.Proteger(Redessiner); };
@@ -775,7 +775,7 @@ namespace Tweakium
         {
             if (Compteur == null) return;
             int n = entrees.Count(e => !e.Reglage), m = entrees.Count(e => !e.Reglage && e.Masque);
-            Compteur.Text = n == 0 ? "" : U.Pluriel(n, "entrée trouvée", "entrées trouvées") + ", " + U.Pluriel(m, "masquée", "masquées") + ". Certaines ne partent qu'après « Redémarrer l'explorateur ».";
+            Compteur.Text = L.T(n == 0 ? "" : U.Pluriel(n, "entrée trouvée", "entrées trouvées") + ", " + U.Pluriel(m, "masquée", "masquées") + ". Certaines ne partent qu'après « Redémarrer l'explorateur ».");
         }
 
         // ----- Aperçu interactif : le menu tel que Windows l'affichera, un interrupteur par entrée -----
@@ -1126,7 +1126,7 @@ namespace Tweakium
             Func<EntreeMenu, bool> visApres = e => !e.Masque;
             int ecart = tout.Count(visAvant) - tout.Count(visApres);
             zoneAvantApres.Children.Add(ColonneRendu("Avant", "Windows sans Tweakium", tout, visAvant));
-            zoneAvantApres.Children.Add(ColonneRendu("Après", ecart > 0 ? "Avec tes choix : " + ecart + " entrée" + (ecart > 1 ? "s" : "") + " en moins" : "Avec tes choix", tout, visApres));
+            zoneAvantApres.Children.Add(ColonneRendu("Après", ecart > 0 ? "Avec tes choix : " + U.Pluriel(ecart, "entrée", "entrées") + " en moins" : "Avec tes choix", tout, visApres));
         }
     }
 }

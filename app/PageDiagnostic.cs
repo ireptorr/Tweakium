@@ -22,6 +22,8 @@ namespace Tweakium
         class Disque { public string Nom = "", Type = "", Sante = ""; public double Go, Temp, TempMax, Usure, Heures, ErrLecture, ErrEcriture; }
 
         StackPanel zoneConseils, zoneVerdict, zoneFaits, zoneDisques, zoneTemp, zoneMemoire;
+        // Sites officiels d'outils de test : ici plutôt que dans la page Outils (tout ce qui mesure et teste est dans « Diagnostic »).
+        public static readonly string[] SitesDeTest = { "OCCT", "CPU-Z", "GPU-Z", "FurMark", "TestUFO", "Test de bufferbloat" };
         Button relire;
         readonly StringBuilder rapport = new StringBuilder();
         string rConseils = "", rGels = "", rDisques = "", rTemp = "", rMemoire = "";
@@ -59,6 +61,18 @@ namespace Tweakium
             Etapes.Boutons(corps,
                 U.Bouton("Test de Windows au prochain redémarrage", delegate { U.Lancer(Path.Combine(Environment.SystemDirectory, "mdsched.exe"), null); }, null, "E777"),
                 U.Bouton("OCCT (test plus poussé, site officiel)", delegate { U.Lien("https://www.ocbase.com/download"); }, null, "E774"));
+
+            // Outils de test : liens vers les sites officiels (rien n'est téléchargé par Tweakium).
+            var tests = Cat.Outils.Where(o => Array.IndexOf(SitesDeTest, o.Nom) >= 0).ToList();
+            if (tests.Count > 0)
+            {
+                Liste.Children.Add(Etapes.Carte("E9D9", Coul.Bleu, "Outils de test", "Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.", out corps));
+                foreach (var o in tests)
+                {
+                    string url = o.Url;
+                    corps.Children.Add(Ligne(Coul.Discret, string.IsNullOrEmpty(o.Glyphe) ? "E774" : o.Glyphe, o.Nom, o.Info, "Ouvrir le site", delegate { U.Lien(url); }));
+                }
+            }
 
             relire = U.Bouton("Relire", Lire, "BoutonAccent", "E72C");
             var copier = U.Bouton("Copier le rapport", Copier, null, "E8C8");
@@ -117,20 +131,20 @@ namespace Tweakium
             {
                 var b0 = barrettes[0];
                 int v = barrettes.Max(b => b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse);
-                mat += " · " + barrettes.Count + " barrette" + (barrettes.Count > 1 ? "s" : "") + (PC.NomType(b0.Type).Length > 0 ? " " + PC.NomType(b0.Type) : "") + (v > 0 ? " à " + v + " MHz" : "");
+                mat += " · " + L.T(U.Pluriel(barrettes.Count, "barrette", "barrettes")) + (PC.NomType(b0.Type).Length > 0 ? " " + PC.NomType(b0.Type) : "") + (v > 0 ? ", " + v + " MHz" : "");
             }
-            foreach (var e in ecrans) mat += " · " + e.Nom + " " + e.Largeur + "×" + e.Hauteur + " à " + e.Hz + " Hz";
+            foreach (var e in ecrans) mat += " · " + e.Nom + " " + e.Largeur + "×" + e.Hauteur + ", " + e.Hz + " Hz";
             zoneConseils.Children.Add(U.Texte(mat.Trim(' ', '·'), Coul.Discret, 12.5, new Thickness(0, 0, 0, 10)));
-            r.AppendLine("Matériel : " + mat.Trim(' ', '·'));
+            r.AppendLine(L.T("Matériel : " + mat.Trim(' ', '·')));
             if (conseils.Count == 0)
             {
                 zoneConseils.Children.Add(Ligne(Coul.Vert, "E73E", "Rien de particulier", "Tweakium ne voit rien sur ton matériel qui le freine.", null, null));
-                r.AppendLine("Conseils : rien de particulier.");
+                r.AppendLine(L.T("Conseils : rien de particulier."));
             }
             foreach (var c in conseils)
             {
                 zoneConseils.Children.Add(Ligne(c.Couleur, c.Glyphe, c.Titre, c.Texte, c.TexteBouton, c.Clic));
-                r.AppendLine("- " + c.Titre + " : " + c.Texte);
+                r.AppendLine(L.T("- " + c.Titre + " : " + c.Texte));
             }
             rConseils = r.ToString();
         }
@@ -310,7 +324,7 @@ namespace Tweakium
             foreach (var p in pistes)
             {
                 zoneVerdict.Children.Add(Ligne(p[0], p[0] == Coul.Vert ? "E73E" : "E7BA", p[1], p[2], null, null));
-                r.AppendLine("- " + p[1] + " : " + p[2]);
+                r.AppendLine(L.T("- " + p[1] + " : " + p[2]));
             }
             var datees = faits.Where(f => f.Date != DateTime.MinValue).OrderByDescending(f => f.Date).ToList();
             var applis = faits.Where(f => f.Genre == "Appli").ToList();
@@ -341,14 +355,14 @@ namespace Tweakium
                 {
                     bool voir = plus.Visibility != Visibility.Visible;
                     plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
-                    b.Content = voir ? "Cacher le détail" : "Voir le détail (" + (datees.Count + applis.Count) + ")";
+                    b.Content = L.T(voir ? "Cacher le détail" : "Voir le détail (" + (datees.Count + applis.Count) + ")");
                 }, "BoutonLien", null);
                 b.HorizontalAlignment = HorizontalAlignment.Left;
                 zoneFaits.Children.Add(b);
                 zoneFaits.Children.Add(plus);
-                r.AppendLine("Détail :");
-                foreach (var f in datees.Take(60)) r.AppendLine("  " + f.Date.ToString("dd/MM/yyyy HH:mm") + "  " + f.Texte);
-                foreach (var a in applis) r.AppendLine("  " + a.Texte);
+                r.AppendLine(L.T("Détail :"));
+                foreach (var f in datees.Take(60)) r.AppendLine(L.T("  " + f.Date.ToString("dd/MM/yyyy HH:mm") + "  " + f.Texte));
+                foreach (var a in applis) r.AppendLine(L.T("  " + a.Texte));
             }
             rGels = r.ToString();
         }
@@ -397,10 +411,11 @@ namespace Tweakium
                 if (d.Heures > 0) details.Add(Math.Round(d.Heures).ToString(CultureInfo.InvariantCulture) + " h d'utilisation");
                 if (d.ErrLecture > 0 || d.ErrEcriture > 0) details.Add("erreurs non corrigées : " + Math.Max(0, d.ErrLecture) + " en lecture, " + Math.Max(0, d.ErrEcriture) + " en écriture");
                 string conseil = mauvais ? " Sauvegarde tes données sur un autre support dès maintenant et prévois de remplacer ce disque." : moyen ? " Surveille-le et garde une sauvegarde à jour." : "";
-                string titre = d.Nom + " (" + (d.Type == "Unspecified" || d.Type.Length == 0 ? "disque" : d.Type) + (d.Go > 0 ? ", " + d.Go + " Go" : "") + ")";
-                string texte = char.ToUpper(details[0][0]) + string.Join(", ", details.ToArray()).Substring(1) + "." + conseil;
+                string titre = d.Nom + " (" + (d.Type == "Unspecified" || d.Type.Length == 0 ? L.T("disque") : d.Type) + (d.Go > 0 ? ", " + d.Go + " " + L.Go : "") + ")";
+                for (int i = 0; i < details.Count; i++) details[i] = L.T(details[i]);
+                string texte = char.ToUpper(details[0][0]) + string.Join(", ", details.ToArray()).Substring(1) + "." + L.T(conseil);
                 zoneDisques.Children.Add(Ligne(mauvais ? Coul.Rouge : moyen ? Coul.Orange : Coul.Vert, "EDA2", titre, texte, null, null));
-                r.AppendLine("- " + titre + " : " + texte);
+                r.AppendLine(L.T("- " + titre + " : " + texte));
             }
             rDisques = r.ToString();
         }
@@ -415,12 +430,12 @@ namespace Tweakium
                 string coul = t.Degres >= 87 ? Coul.Rouge : t.Degres >= 80 ? Coul.Orange : Coul.Vert;
                 string texte = t.Degres >= 87 ? "Trop chaud : nettoie la poussière, vérifie que les ventilateurs tournent et que le boîtier aère bien." : t.Degres >= 80 ? "Chaud, mais encore dans les limites d'une carte en pleine charge." : "Normal.";
                 zoneTemp.Children.Add(Ligne(coul, "E7F4", t.Nom + " : " + Math.Round(t.Degres) + " °C", texte, null, null));
-                r.AppendLine("- " + t.Nom + " : " + Math.Round(t.Degres) + " °C");
+                r.AppendLine(L.T("- " + t.Nom + " : " + Math.Round(t.Degres) + " °C"));
             }
             string cpu = "Tweakium ne lit pas la température du processeur : il faudrait un pilote spécial que Windows Defender bloque désormais. HWiNFO (gratuit) l'affiche. Au-delà de 90 °C en jeu, le processeur ralentit pour se protéger.";
             if (temps.Count == 0) zoneTemp.Children.Add(Ligne(Coul.Discret, "E7F4", "Température de la carte graphique indisponible", "Le Gestionnaire des tâches (onglet Performances > GPU) l'affiche pour la plupart des cartes graphiques dédiées.", null, null));
             zoneTemp.Children.Add(Ligne(Coul.Discret, "E950", "Processeur", cpu, "HWiNFO (site officiel)", delegate { U.Lien("https://www.hwinfo.com/download/"); }));
-            if (temps.Count == 0) r.AppendLine("- Carte graphique : température indisponible.");
+            if (temps.Count == 0) r.AppendLine(L.T("- Carte graphique : température indisponible."));
             rTemp = r.ToString();
         }
 
@@ -448,9 +463,9 @@ namespace Tweakium
             var r = new StringBuilder();
             if (barrettes.Count > 0)
             {
-                string t = string.Join(" · ", barrettes.Select(b => (b.Emplacement.Length > 0 ? b.Emplacement + " : " : "") + Math.Round(b.Go) + " Go" + (PC.NomType(b.Type).Length > 0 ? " " + PC.NomType(b.Type) : "") + ((b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) > 0 ? " à " + (b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) + " MHz" : "")).ToArray());
+                string t = string.Join(" · ", barrettes.Select(b => (b.Emplacement.Length > 0 ? b.Emplacement + " : " : "") + Math.Round(b.Go) + " " + L.Go + (PC.NomType(b.Type).Length > 0 ? " " + PC.NomType(b.Type) : "") + ((b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) > 0 ? ", " + (b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) + " MHz" : "")).ToArray());
                 zoneMemoire.Children.Add(U.Texte(t, Coul.Discret, 12.5, new Thickness(0, 0, 0, 8)));
-                r.AppendLine("Barrettes : " + t);
+                r.AppendLine(L.T("Barrettes : " + t));
             }
             if (dernier.Length > 0)
             {
@@ -458,12 +473,12 @@ namespace Tweakium
                 bool ok = p[0] == "OK";
                 zoneMemoire.Children.Add(Ligne(ok ? Coul.Vert : Coul.Rouge, ok ? "E73E" : "E7BA", "Dernier test de Windows" + (p.Length > 1 && p[1].Length > 0 ? " (" + p[1] + ")" : "") + " : " + (ok ? "aucune erreur" : "erreurs trouvées"),
                     ok ? "Le test de Windows est rapide mais ne voit pas tout : OCCT, pendant 30 à 60 minutes, est plus sévère." : "Une barrette est défaillante, ou le profil XMP / EXPO est trop poussé. Désactive l'XMP / EXPO et refais le test ; si les erreurs restent, teste les barrettes une par une.", null, null));
-                r.AppendLine("Dernier test de la mémoire : " + (ok ? "aucune erreur" : "ERREURS") + (p.Length > 1 ? " (" + p[1] + ")" : ""));
+                r.AppendLine(L.T("Dernier test de la mémoire : " + (ok ? "aucune erreur" : "ERREURS") + (p.Length > 1 ? " (" + p[1] + ")" : "")));
             }
             else
             {
                 zoneMemoire.Children.Add(U.Texte("Aucun test de la mémoire récent. Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.", Coul.Discret, 12.5));
-                r.AppendLine("Dernier test de la mémoire : aucun.");
+                r.AppendLine(L.T("Dernier test de la mémoire : aucun."));
             }
             rMemoire = r.ToString();
         }
@@ -471,14 +486,14 @@ namespace Tweakium
         void Copier()
         {
             rapport.Clear();
-            rapport.AppendLine("Rapport Tweakium " + Programme.Version + " du " + DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-            rapport.AppendLine(Materiel.Edition);
+            rapport.AppendLine(L.T("Rapport Tweakium " + Programme.Version + " du " + DateTime.Now.ToString("dd/MM/yyyy HH:mm")));
+            rapport.AppendLine(L.T(Materiel.Edition));
             rapport.AppendLine();
-            rapport.AppendLine("== Ce qui freine le PC ==").Append(rConseils).AppendLine();
-            rapport.AppendLine("== Gels et plantages (30 jours) ==").Append(rGels).AppendLine();
-            rapport.AppendLine("== Disques ==").Append(rDisques).AppendLine();
-            rapport.AppendLine("== Températures ==").Append(rTemp).AppendLine();
-            rapport.AppendLine("== Mémoire ==").Append(rMemoire);
+            rapport.AppendLine(L.T("== Ce qui freine le PC ==")).Append(rConseils).AppendLine();
+            rapport.AppendLine(L.T("== Gels et plantages (30 jours) ==")).Append(rGels).AppendLine();
+            rapport.AppendLine(L.T("== Disques ==")).Append(rDisques).AppendLine();
+            rapport.AppendLine(L.T("== Températures ==")).Append(rTemp).AppendLine();
+            rapport.AppendLine(L.T("== Mémoire ==")).Append(rMemoire);
             try
             {
                 Clipboard.SetText(rapport.ToString());

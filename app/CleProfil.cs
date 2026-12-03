@@ -87,8 +87,8 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(b, "Changer le profil emporté");
             U.Cellule(g, t, 0); U.Cellule(g, b, 1);
             p.Children.Add(g);
-            Change += delegate { t.Text = Resume(); };
-            t.IsVisibleChanged += delegate { if (t.IsVisible) t.Text = Resume(); };
+            Change += delegate { t.Text = L.T(Resume()); };
+            t.IsVisibleChanged += delegate { if (t.IsVisible) t.Text = L.T(Resume()); };
         }
 
         // ----- La fenêtre de choix. iso non nul : il s'agit de mettre le profil dans cet ISO -----
@@ -127,9 +127,9 @@ namespace Tweakium
             detail.TextWrapping = TextWrapping.Wrap;
             Action majDetail = delegate
             {
-                if (source == "Usage") detail.Text = "Selon tes réponses. Ce qui ne va pas avec le PC où tu installes Windows est laissé de côté là-bas.";
+                if (source == "Usage") detail.Text = L.T("Selon tes réponses. Ce qui ne va pas avec le PC où tu installes Windows est laissé de côté là-bas.");
                 else if (source == "Fichier") detail.Text = fichier;
-                else detail.Text = "Ce qui est coché dans Tweakium et ce qu'il a déjà fait sur ce PC, avec tes logiciels et tes réponses.";
+                else detail.Text = L.T("Ce qui est coché dans Tweakium et ce qu'il a déjà fait sur ce PC, avec tes logiciels et tes réponses.");
             };
             bool pret = false, retour = false;
             WrapPanel puces = null;
@@ -170,9 +170,9 @@ namespace Tweakium
                 foreach (RadioButton rb in puces.Children)
                 {
                     string v = (string)rb.Tag;
-                    if (v == "Actuel") rb.Content = "Mon profil actuel (" + U.Pluriel(NombreActuel(), "réglage", "réglages") + ")";
-                    else if (v == "Usage") rb.Content = usage != null && source == "Usage" ? "Profil « " + usage + " » (" + U.Pluriel(NombreDansFichier(FichierUsage), "réglage", "réglages") + ")" : "Un profil selon l'usage…";
-                    else rb.Content = fichier != null && source == "Fichier" ? Path.GetFileName(fichier) + " (" + U.Pluriel(NombreDansFichier(fichier), "réglage", "réglages") + ")" : "Un profil enregistré…";
+                    if (v == "Actuel") rb.Content = L.T("Mon profil actuel (" + U.Pluriel(NombreActuel(), "réglage", "réglages") + ")");
+                    else if (v == "Usage") rb.Content = L.T(usage != null && source == "Usage" ? "Profil « " + usage + " » (" + U.Pluriel(NombreDansFichier(FichierUsage), "réglage", "réglages") + ")" : "Un profil selon l'usage…");
+                    else rb.Content = L.T(fichier != null && source == "Fichier" ? Path.GetFileName(fichier) + " (" + U.Pluriel(NombreDansFichier(fichier), "réglage", "réglages") + ")" : "Un profil enregistré…");
                 }
             };
             majLibelles();

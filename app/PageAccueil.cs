@@ -330,11 +330,11 @@ namespace Tweakium
             var liste = Selection.Cochees("*");
             var scripts = Selection.ScriptsCoches("*");
             int risques = liste.Count(t => t.Niveau != "S");
-            titre.Text = (Profils.Choisi != null ? "Profil « " + Profils.Choisi + " » : " : "Profil : ") + U.Pluriel(liste.Count, "élément coché", "éléments cochés");
+            titre.Text = L.T((Profils.Choisi != null ? "Profil « " + Profils.Choisi + " » : " : "Profil : ") + U.Pluriel(liste.Count, "élément coché", "éléments cochés"));
             string d = string.Join(" · ", liste.GroupBy(t => string.IsNullOrEmpty(t.Theme) ? "Services" : t.Theme).Select(g => g.Key + " " + g.Count()).ToArray());
             if (risques > 0) d += "\n" + risques + " orange ou rouge : je te demanderai pour chacun.";
             if (scripts.Count > 0) d += "\n+ " + U.Pluriel(scripts.Count, "script coché", "scripts cochés") + ".";
-            detail.Text = d;
+            detail.Text = L.T(d);
             panneau.Visibility = Visibility.Visible;
         }
     }
@@ -393,7 +393,7 @@ namespace Tweakium
                 MajPC();
             }, "BoutonLien", null);
             lienMasques.Margin = new Thickness(4, 0, 0, 0);
-            lienMasques.ToolTip = "Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).";
+            lienMasques.ToolTip = L.T("Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).");
             U.Cellule(ligneMasques, texteMasques, 0);
             U.Cellule(ligneMasques, lienMasques, 1);
             ligneMasques.Visibility = Visibility.Collapsed;
@@ -403,7 +403,7 @@ namespace Tweakium
             Recherche = new TextBox();
             var st = U.Style("Recherche");
             if (st != null) Recherche.Style = st;
-            Recherche.Tag = "Chercher un réglage dans toutes les pages…  (Ctrl+F)";
+            Recherche.Tag = L.T("Chercher un réglage dans toutes les pages…  (Ctrl+F)");
             Recherche.Height = 40;
             Recherche.MaxWidth = 560;
             Recherche.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -448,13 +448,13 @@ namespace Tweakium
             {
                 bool voir = listeFaits.Visibility != Visibility.Visible;
                 listeFaits.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
-                voirFaits.Content = voir ? "Masquer" : "Voir";
+                voirFaits.Content = L.T(voir ? "Masquer" : "Voir");
             }, "BoutonLien", null);
             toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, "BoutonLien", null);
             toutAnnuler.Foreground = Coul.P(Coul.Rouge);
-            toutAnnuler.ToolTip = "Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).";
+            toutAnnuler.ToolTip = L.T("Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).");
             var point = U.Bouton("Revenir à un point de restauration", delegate { U.Lancer("rstrui.exe", null); }, "BoutonLien", null);
-            point.ToolTip = "Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.";
+            point.ToolTip = L.T("Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.");
             boutons.Children.Add(voirFaits);
             boutons.Children.Add(toutAnnuler);
             boutons.Children.Add(point);
@@ -540,21 +540,21 @@ namespace Tweakium
             if (page)
             {
                 var fl = U.Glyphe("E72A", 14, Coul.Sous);
-                fl.ToolTip = "Ouvre une page";
+                fl.ToolTip = L.T("Ouvre une page");
                 U.Cellule(haut, fl, 1);
             }
             U.Rang(g, haut, 0);
             var bas = new StackPanel();
             bas.Margin = new Thickness(0, 12, 0, 0);
             var tt = new TextBlock();
-            tt.Text = titre;
+            tt.Text = L.T(titre);
             tt.FontFamily = U.Titres;
             tt.FontSize = 18;
             tt.FontWeight = FontWeights.Bold;
             tt.TextWrapping = TextWrapping.Wrap;
             bas.Children.Add(tt);
             var tx = new TextBlock();
-            tx.Text = texte;
+            tx.Text = L.T(texte);
             tx.FontSize = 13.5;
             tx.LineHeight = 19;
             tx.TextWrapping = TextWrapping.Wrap;
@@ -579,7 +579,7 @@ namespace Tweakium
         {
             TextBlock t;
             if (!etatTuiles.TryGetValue(cle, out t)) return;
-            t.Text = texte ?? "";
+            t.Text = L.T(texte ?? "");
             t.Visibility = string.IsNullOrEmpty(texte) ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -664,13 +664,13 @@ namespace Tweakium
                 var tx = new StackPanel();
                 tx.VerticalAlignment = VerticalAlignment.Center;
                 var t = U.Gras(titre, Coul.Texte, 14.5);
-                var r = new System.Windows.Documents.Run("   Profil " + nom + (nom == Profils.Choisi ? ", choisi" : ""));
+                var r = new System.Windows.Documents.Run("   " + L.F(nom == Profils.Choisi ? "Profil {0}, choisi" : "Profil {0}", L.T(nom)));
                 r.FontWeight = FontWeights.Normal;
                 r.FontSize = 12.5;
                 r.Foreground = Coul.P(Coul.Discret);
                 t.Inlines.Add(r);
                 tx.Children.Add(t);
-                tx.Children.Add(U.Texte(avant + p.Description, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                tx.Children.Add(U.Texte((avant.Length > 0 ? L.T(avant.Trim()) + " " : "") + L.T(p.Description), Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
                 var fl = U.Glyphe("E76C", 11, Coul.Discret);
                 fl.Margin = new Thickness(12, 0, 0, 0);
                 fl.VerticalAlignment = VerticalAlignment.Center;
@@ -856,10 +856,10 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 faitTout += fait; toutTout += tout;
                 lignesEtat.Children.Add(LigneEtat(nom, cat[1], Coul.Rubrique(pages[0].Cle), fait, tout, cible, resteMax));
             }
-            if (toutTout == 0) { pourcentEtat.Text = "…"; phraseEtat.Text = "Lecture de l'état du PC…"; return; }
+            if (toutTout == 0) { pourcentEtat.Text = "…"; phraseEtat.Text = L.T("Lecture de l'état du PC…"); return; }
             int pc = (int)Math.Floor(100.0 * faitTout / toutTout);
             pourcentEtat.Text = pc + "\u00A0%";
-            phraseEtat.Text = faitTout + " sur " + toutTout + " déjà en place. Le reste se fait d'un clic, page par page.";
+            phraseEtat.Text = L.T(faitTout + " sur " + toutTout + " déjà en place. Le reste se fait d'un clic, page par page.");
         }
 
         UIElement LigneEtat(string nom, string glyphe, string couleur, int fait, int tout, Page cible, int reste)
@@ -936,7 +936,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 bt.Padding = new Thickness(14, 6, 14, 6);
                 bt.Margin = new Thickness(16, 0, 0, 0);
                 bt.VerticalAlignment = VerticalAlignment.Center;
-                bt.ToolTip = "Quelques questions, puis la liste à confirmer. Les orange et rouges te sont demandés un par un.";
+                bt.ToolTip = L.T("Quelques questions, puis la liste à confirmer. Les orange et rouges te sont demandés un par un.");
                 System.Windows.Automation.AutomationProperties.SetName(bt, "Choisir le profil " + nom);
                 U.Cellule(g, tx, 0); U.Cellule(g, bt, 1);
                 b.Child = g;
@@ -1009,7 +1009,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             info.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(g, point, 0); U.Cellule(g, nom, 1); U.Cellule(g, info, 2);
             b.Content = g;
-            b.ToolTip = "Ouvrir la page où se trouve ce réglage";
+            b.ToolTip = L.T("Ouvrir la page où se trouve ce réglage");
             string nomR = t.Nom;
             b.Click += delegate { U.Proteger(delegate { Ouvrir(ou, nomR); }); };
             return b;
@@ -1058,14 +1058,14 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 bt.Padding = new Thickness(12, 4, 12, 4);
                 bt.Margin = new Thickness(0);
                 bt.FontSize = 12;
-                bt.ToolTip = "Remettre exactement la valeur d'avant";
+                bt.ToolTip = L.T("Remettre exactement la valeur d'avant");
                 U.Cellule(g, bt, 2);
             }
             else
             {
                 var d = U.Texte("définitif", Coul.Sous, 12.5);
                 d.VerticalAlignment = VerticalAlignment.Center;
-                d.ToolTip = "Ce réglage ne s'annule pas avec l'outil (le point de restauration reste possible).";
+                d.ToolTip = L.T("Ce réglage ne s'annule pas avec l'outil (le point de restauration reste possible).");
                 U.Cellule(g, d, 2);
             }
             b.Child = g;
@@ -1084,8 +1084,8 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
         void MajPC()
         {
             if (specs == null) return;
-            if (!Materiel.Pret) { specs.Text = "Lecture du matériel…"; return; }
-            if (Materiel.Inconnu) { specs.Text = "Le matériel n'a pas pu être lu : tous les réglages sont affichés."; ligneMasques.Visibility = Visibility.Collapsed; return; }
+            if (!Materiel.Pret) { specs.Text = L.T("Lecture du matériel…"); return; }
+            if (Materiel.Inconnu) { specs.Text = L.T("Le matériel n'a pas pu être lu : tous les réglages sont affichés."); ligneMasques.Visibility = Visibility.Collapsed; return; }
             var l = new List<string>();
             string cpu = NomCourt(Materiel.Processeur);
             if (cpu.Length > 0) l.Add(cpu);
@@ -1095,17 +1095,17 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             if (ed.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase)) ed = ed.Substring(10);
             if (ed.Length > 0) l.Add(ed);
             l.Add(Materiel.Portable ? "PC portable" : "PC fixe");
-            specs.Text = string.Join("  ·  ", l.ToArray());
+            specs.Text = L.T(string.Join("  ·  ", l.ToArray()));
             Func<bool, string> oui = b => b ? "oui" : "non";
             var detail = new List<string>();
             if (Materiel.Disques.Count > 0) detail.Add("Disques : " + string.Join(", ", Materiel.Disques.ToArray()));
             detail.Add("Bluetooth : " + oui(Materiel.Bluetooth) + "  ·  Wi-Fi : " + oui(Materiel.Wifi) + "  ·  Imprimante : " + oui(Materiel.Imprimante));
             specs.ToolTip = string.Join("\n", detail.ToArray());
             int n = Cat.Reglages.Count(t => !t.Masque && !t.EstService && Materiel.Incompatibilite(t) != null);
-            texteMasques.Text = Materiel.ToutAfficher
+            texteMasques.Text = L.T(Materiel.ToutAfficher
                 ? (n > 1 ? n + " réglages qui ne servent pas sur ce PC sont affichés." : "1 réglage qui ne sert pas sur ce PC est affiché.")
-                : (n > 1 ? n + " réglages ne servent pas sur ce PC." : "1 réglage ne sert pas sur ce PC.");
-            lienMasques.Content = Materiel.ToutAfficher ? "Les masquer" : "Les afficher";
+                : (n > 1 ? n + " réglages ne servent pas sur ce PC." : "1 réglage ne sert pas sur ce PC."));
+            lienMasques.Content = L.T(Materiel.ToutAfficher ? "Les masquer" : "Les afficher");
             ligneMasques.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -1117,8 +1117,8 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             if (texteEtat == null) return;
             var faits = Cat.Reglages.Where(t => Etat.Contient(t.Id)).ToList();
             int n = faits.Count;
-            texteEtat.Text = n == 0 ? "Rien n'est encore changé sur ce PC. Tout ce que Tweakium fera sera noté ici, avec Annuler."
-                                    : U.Pluriel(n, "réglage fait", "réglages faits") + " par Tweakium";
+            texteEtat.Text = L.T(n == 0 ? "Rien n'est encore changé sur ce PC. Tout ce que Tweakium fera sera noté ici, avec Annuler."
+                                    : U.Pluriel(n, "réglage fait", "réglages faits") + " par Tweakium");
             texteEtat.FontWeight = n == 0 ? FontWeights.Normal : FontWeights.SemiBold;
             texteEtat.Foreground = Coul.P(n == 0 ? Coul.Sous : Coul.Texte);
             listeFaits.Children.Clear();
@@ -1127,7 +1127,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             if (faits.Count > montres.Count)
                 listeFaits.Children.Add(U.Texte("… et " + U.Pluriel(faits.Count - montres.Count, "autre, marqué", "autres, marqués") + " « Activé » dans leur page.", Coul.Sous, 12.5, new Thickness(0, 10, 0, 0)));
             voirFaits.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (n == 0) { listeFaits.Visibility = Visibility.Collapsed; voirFaits.Content = "Voir"; }
+            if (n == 0) { listeFaits.Visibility = Visibility.Collapsed; voirFaits.Content = L.T("Voir"); }
             toutAnnuler.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             MajEtatPC();
             MajCompteur();
@@ -1146,7 +1146,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             string texte = aFaire + (aFaire > 1 ? " réglages cochés" : " réglage coché") + " à appliquer";
             if (scripts.Count > 0) texte += " + " + scripts.Count + (scripts.Count > 1 ? " scripts" : " script") + " Ultimate";
             if (Profils.Choisi != null) texte += " (profil " + Profils.Choisi + ")";
-            texteCoche.Text = texte + ".";
+            texteCoche.Text = L.T(texte + ".");
             if (a + c > 0) texteCoche.Text += "  " + (a + c) + " orange ou rouge : je te demanderai pour chacun.";
             barreCochee.Visibility = Visibility.Visible;
         }

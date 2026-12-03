@@ -78,7 +78,7 @@ namespace Tweakium
         public void Poser(int index, string libre)
         {
             choisi = index;
-            texte.Text = index >= 0 && index < libelles.Count ? libelles[index] : (libre ?? "");
+            texte.Text = L.T(index >= 0 && index < libelles.Count ? libelles[index] : (libre ?? ""));
             Bouton.ToolTip = texte.Text;
         }
 
@@ -157,7 +157,7 @@ namespace Tweakium
             barre.ValueChanged += delegate
             {
                 int v = Math.Max(Min, Math.Min(Max, (int)Math.Round(barre.Value)));
-                valeur.Text = Format(v);
+                valeur.Text = L.T(Format(v));
                 if (pose || v == Actuel) { Actuel = v; return; }
                 Actuel = v;
                 if (Change != null) Change(v);
@@ -171,7 +171,7 @@ namespace Tweakium
             Actuel = Math.Max(Min, Math.Min(Max, v));
             pose = true;
             try { barre.Minimum = Min; barre.Value = Actuel; } finally { pose = false; }
-            valeur.Text = Format(Actuel);
+            valeur.Text = L.T(Format(Actuel));
         }
 
         // Rail fin, partie remplie à gauche, poignée rectangulaire (ni pilule ni rond).
@@ -564,7 +564,7 @@ namespace Tweakium
                 etat.Inlines.Clear();
                 if (res == null)
                 {
-                    etat.Inlines.Add(new Run("Impossible de vérifier si le pilote est à jour : Nvidia n'a pas répondu.") { Foreground = Coul.P(Coul.Discret) });
+                    etat.Inlines.Add(new Run(L.T("Impossible de vérifier si le pilote est à jour : Nvidia n'a pas répondu.")) { Foreground = Coul.P(Coul.Discret) });
                     bMaj.Visibility = Visibility.Collapsed;
                     return;
                 }
@@ -574,19 +574,19 @@ namespace Tweakium
                     || DateTime.TryParse(res[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out d))) date = " du " + d.ToString("dd/MM/yyyy");
                 if (PiloteNvidia.Comparer(installe, res[0]) >= 0)
                 {
-                    etat.Inlines.Add(new Run("Pilote à jour") { Foreground = Coul.P(Coul.Vert), FontWeight = FontWeights.SemiBold });
-                    etat.Inlines.Add(new Run("  ·  dernier " + type + " : " + res[0] + date) { Foreground = Coul.P(Coul.Sous) });
+                    etat.Inlines.Add(new Run(L.T("Pilote à jour")) { Foreground = Coul.P(Coul.Vert), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  " + L.T("·  dernier " + type + " : " + res[0] + date)) { Foreground = Coul.P(Coul.Sous) });
                     bMaj.Visibility = Visibility.Collapsed;
                 }
                 else
                 {
-                    etat.Inlines.Add(new Run("Pilote pas à jour") { Foreground = Coul.P(Coul.Orange), FontWeight = FontWeights.SemiBold });
-                    etat.Inlines.Add(new Run("  ·  le dernier " + type + " est le " + res[0] + date + ".") { Foreground = Coul.P(Coul.Sous) });
+                    etat.Inlines.Add(new Run(L.T("Pilote pas à jour")) { Foreground = Coul.P(Coul.Orange), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  " + L.T("·  le dernier " + type + " est le " + res[0] + date + ".")) { Foreground = Coul.P(Coul.Sous) });
                     bMaj.Visibility = Visibility.Visible;
                 }
             };
             etat.Inlines.Clear();
-            etat.Inlines.Add(new Run("Recherche de la dernière version chez Nvidia…") { Foreground = Coul.P(Coul.Discret) });
+            etat.Inlines.Add(new Run(L.T("Recherche de la dernière version chez Nvidia…")) { Foreground = Coul.P(Coul.Discret) });
             string[] resultat = null;
             string err = null;
             U.Fond(delegate
@@ -767,21 +767,21 @@ namespace Tweakium
             tb.FontSize = 13;
             tb.LineHeight = 19;
             tb.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Conseil : ");
+            var r1 = new Run(L.T("Conseil : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Vert);
             tb.Inlines.Add(r1);
-            var r2 = new Run((avis ?? "").TrimEnd('.'));
+            var r2 = new Run(L.T(avis ?? "").TrimEnd('.'));
             r2.FontWeight = FontWeights.SemiBold;
             r2.Foreground = Coul.P(Coul.Texte);
             tb.Inlines.Add(r2);
             if (!string.IsNullOrEmpty(pourquoi))
             {
-                var r3 = new Run(".  Pourquoi : ");
+                var r3 = new Run(".  " + L.T("Pourquoi : "));
                 r3.Foreground = Coul.P(Coul.Sous);
                 r3.FontWeight = FontWeights.SemiBold;
                 tb.Inlines.Add(r3);
-                var r4 = new Run(pourquoi);
+                var r4 = new Run(L.T(pourquoi));
                 r4.Foreground = Coul.P(Coul.Sous);
                 tb.Inlines.Add(r4);
             }
@@ -939,13 +939,13 @@ namespace Tweakium
                 NvEtat e = null;
                 U.Fond(delegate { try { e = NvPanneau.Lire(l, profil); } catch (Exception x) { Programme.Trace("Nvidia : " + l.Nom + " : " + x.Message); } }, delegate
                 {
-                    if (e == null) { note.Text = "Pas lu par le pilote."; return; }
+                    if (e == null) { note.Text = L.T("Pas lu par le pilote."); return; }
                     etat = e;
                     string actuel = e.Option >= 0 ? l.Options[e.Option].Nom : l.NomOption(e.Valeurs[0]);
                     if (bascule != null)
                     {
                         bascule.IsChecked = e.Option == 1;
-                        texteEtat.Text = actuel;
+                        texteEtat.Text = L.T(actuel);
                         texteEtat.Foreground = Coul.P(e.Option == 1 ? Couleur : Coul.Discret);
                     }
                     if (liste != null) liste.Poser(e.Option, actuel);
@@ -954,7 +954,7 @@ namespace Tweakium
                     else if (e.DansProfil.Any(x => x)) morceaux.Add("Réglé par Nvidia pour ce jeu");
                     else morceaux.Add(Profil == null ? "Valeur du pilote" : "Comme pour tous les jeux");
                     if (l.Conseil != null) morceaux.Add(actuel == l.Conseil ? "déjà comme conseillé" : "pas comme conseillé");
-                    note.Text = string.Join("  ·  ", morceaux.ToArray());
+                    note.Text = L.T(string.Join("  ·  ", morceaux.ToArray()));
                     note.Foreground = Coul.P(e.Change ? Couleur : Coul.Discret);
                     if (mettre != null) mettre.Visibility = actuel != l.Conseil && !indispo.ContainsKey(l) ? Visibility.Visible : Visibility.Collapsed;
                     remettre.Visibility = e.Change ? Visibility.Visible : Visibility.Hidden;
@@ -1045,7 +1045,7 @@ namespace Tweakium
             t.Tick += delegate
             {
                 reste--;
-                compte.Text = "Retour automatique dans " + reste + " s.";
+                compte.Text = L.T("Retour automatique dans " + reste + " s.");
                 if (reste <= 0) { t.Stop(); try { w.Close(); } catch { } }
             };
             t.Start();
@@ -1057,10 +1057,10 @@ namespace Tweakium
         public override void Actualiser()
         {
             if (texteCible == null) return;
-            texteCible.Text = Profil == null
+            texteCible.Text = L.T(Profil == null
                 ? "Les réglages 3D ci-dessous valent pour tous les jeux (profil global du pilote)."
-                : "Les réglages 3D ci-dessous valent seulement pour le profil « " + Profil + " ». Le reste suit « tous les jeux ».";
-            if (rbTous != null) { rbTous.IsChecked = Profil == null; rbJeu.IsChecked = Profil != null; rbJeu.Content = Profil == null ? "Un jeu précis…" : Profil; }
+                : "Les réglages 3D ci-dessous valent seulement pour le profil « " + Profil + " ». Le reste suit « tous les jeux ».");
+            if (rbTous != null) { rbTous.IsChecked = Profil == null; rbJeu.IsChecked = Profil != null; rbJeu.Content = L.T(Profil == null ? "Un jeu précis…" : Profil); }
             foreach (var a in rafraichir.Values) a();
         }
 
@@ -1353,7 +1353,7 @@ namespace Tweakium
                 int? v = Reg.Entier(cle, valeur);
                 bool on = (v ?? oui) == oui;
                 cb.IsChecked = on;
-                etat.Text = on ? "Activé" : "Désactivé";
+                etat.Text = L.T(on ? "Activé" : "Désactivé");
                 etat.Foreground = Coul.P(on ? Couleur : Coul.Discret);
             };
             cb.Click += delegate
@@ -1366,7 +1366,7 @@ namespace Tweakium
                     catch (Exception e) { Toast.Montrer(e.Message, null, Couleur, false); }
                 }
                 lire();
-                if (Programme.Simulation) { cb.IsChecked = voulu; etat.Text = voulu ? "Simulé" : "Désactivé"; }
+                if (Programme.Simulation) { cb.IsChecked = voulu; etat.Text = L.T(voulu ? "Simulé" : "Désactivé"); }
                 Toast.Montrer(nom + " : " + (voulu ? "activé." : "désactivé.") + " Pris en compte à la prochaine ouverture de session.", null, Couleur, true);
             };
             lire();
@@ -1459,11 +1459,11 @@ namespace Tweakium
             t.TextWrapping = TextWrapping.Wrap;
             t.FontSize = 13;
             t.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Pas disponible : ");
+            var r1 = new Run(L.T("Pas disponible : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Texte);
             t.Inlines.Add(r1);
-            var r2 = new Run(raison);
+            var r2 = new Run(L.T(raison));
             r2.Foreground = Coul.P(Coul.Sous);
             t.Inlines.Add(r2);
             textes.Children.Add(t);
@@ -1533,13 +1533,13 @@ namespace Tweakium
                     bool ok = c != null;
                     dFormat.Bouton.IsEnabled = dBpc.Bouton.IsEnabled = dPlage.Bouton.IsEnabled = ok && c.Politique == 0;
                     bNvidia.IsEnabled = ok;
-                    if (!ok) { etatCouleur.Text = "Couleurs de sortie non lisibles pour cet écran."; return; }
+                    if (!ok) { etatCouleur.Text = L.T("Couleurs de sortie non lisibles pour cet écran."); return; }
                     bNvidia.IsChecked = c.Politique != 0;
                     dFormat.Options(NomsFormat, c.Format < NomsFormat.Length ? c.Format : -1);
                     dBpc.Options(new[] { "6 bits", "8 bits", "10 bits", "12 bits" }, (int)c.Bpc - 1);
                     dPlage.Options(new[] { "Complète", "Limitée" }, c.Plage <= 1 ? c.Plage : -1);
-                    etatCouleur.Text = (c.Politique != 0 ? "Choisi par Nvidia : " : "Choisi par toi : ") + (c.Format < NomsFormat.Length ? NomsFormat[c.Format] : "?") + ", "
-                        + (c.Bpc < NomsBpc.Length ? NomsBpc[c.Bpc] : "?") + ", plage " + (c.Plage == 0 ? "complète (0-255)" : c.Plage == 1 ? "limitée (16-235)" : "auto") + ".";
+                    etatCouleur.Text = L.T((c.Politique != 0 ? "Choisi par Nvidia : " : "Choisi par toi : ") + (c.Format < NomsFormat.Length ? NomsFormat[c.Format] : "?") + ", "
+                        + (c.Bpc < NomsBpc.Length ? NomsBpc[c.Bpc] : "?") + ", plage " + (c.Plage == 0 ? "complète (0-255)" : c.Plage == 1 ? "limitée (16-235)" : "auto") + ".");
                 });
             };
             Action<Action<NvCouleur>> changerCouleur = delegate (Action<NvCouleur> modif)
@@ -1734,7 +1734,7 @@ namespace Tweakium
             Intertitre(pile, "Configurer G-SYNC");
             pile.Children.Add(rGsync);
 
-            majResume = delegate { resume.Text = e.Largeur + " × " + e.Hauteur + " à " + e.Frequence + " Hz" + (e.IdNvidia == 0 ? "  ·  pas branché sur la carte Nvidia" : ""); };
+            majResume = delegate { resume.Text = L.T(e.Largeur + " × " + e.Hauteur + " à " + e.Frequence + " Hz" + (e.IdNvidia == 0 ? "  ·  pas branché sur la carte Nvidia" : "")); };
             majResume();
             carte.Child = pile;
             return carte;

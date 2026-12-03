@@ -67,6 +67,9 @@ if ($PSVersionTable.PSEdition -eq 'Core' -or -not $estAdmin) {
 
 $ErrorActionPreference = 'Stop'
 $Script:Chrono = if ((Get-Variable -Name TweakiumChrono -Scope Global -ErrorAction SilentlyContinue) -and $Global:TweakiumChrono -is [System.Diagnostics.Stopwatch]) { $Global:TweakiumChrono } else { [System.Diagnostics.Stopwatch]::StartNew() }
+# « 1 réglage », « 3 réglages » : jamais de « réglage(s) ».
+function Get-Pluriel([int]$n, [string]$un, [string]$plusieurs) { if ($n -gt 1) { "$n $plusieurs" } else { "$n $un" } }
+
 function Write-Chrono([string]$Etape) { Write-Host ('  [{0,6} ms] {1}' -f $Script:Chrono.ElapsedMilliseconds, $Etape) -ForegroundColor DarkGray }
 Write-Chrono 'script lu'
 $Script:Simulation = [bool]$Simulation
@@ -925,7 +928,7 @@ function Invoke-Selection([object[]]$Liste, [scriptblock]$Confirmer, [scriptbloc
         }
     }
     if ($explorateur -or $Script:ExplorateurDemande) { Restart-Explorateur }
-    Write-Journal ("Terminé : {0} réglage(s), {1} erreur(s)." -f $Liste.Count, $erreurs) $(if ($erreurs) { 'Attention' } else { 'OK' })
+    Write-Journal ("Terminé : {0}, {1}." -f (Get-Pluriel $Liste.Count 'réglage' 'réglages'), $(if ($erreurs) { Get-Pluriel $erreurs 'erreur' 'erreurs' } else { 'aucune erreur' })) $(if ($erreurs) { 'Attention' } else { 'OK' })
     if ($redemarrage) { Write-Journal 'Redémarre le PC pour que tout soit pris en compte.' 'Attention' }
 }
 
@@ -1035,7 +1038,7 @@ function Update-EtatLignesGardees {
     }
     if ($faits) {
         Save-Etat
-        Write-Journal "Doublons regroupés : $faits ligne(s) reprennent ce que faisaient des lignes en double."
+        Write-Journal ("Doublons regroupés : {0} ce que faisaient des lignes en double." -f $(if ($faits -gt 1) { "$faits lignes reprennent" } else { "$faits ligne reprend" }))
     }
 }
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
@@ -1331,7 +1334,7 @@ if ($Moteur) {
             } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }
         }
         if ($explorateur) { Restart-Explorateur }
-        Write-Journal ("Terminé : {0} réglage(s) remis comme Tweakium les avait faits." -f $n) 'OK'
+        Write-Journal ("Terminé : {0} comme Tweakium les avait faits." -f $(if ($n -gt 1) { "$n réglages remis" } else { "$n réglage remis" })) 'OK'
     }
 
     # ----- Réinstallation : sauvegarde, ISO, clé USB, Rufus -----
@@ -1612,7 +1615,7 @@ if (`$navigateur) {
         $desc = "{0}, {1} Go (disque n°{2})" -f $disque.FriendlyName.Trim(), [Math]::Round($disque.Size / 1GB), $disque.Number
         $resume = "Schéma $($o.Schema), $($o.Fs)" + $(if ($o.Cluster) { ", unités de $($o.Cluster) octets" } else { '' }) + ", nom « $($o.Label) »" +
                   $(if ($o.Wtg) { ', Windows To Go' } else { ', installation standard' }) + $(if (-not $o.Rapide) { ', formatage complet' } else { '' }) +
-                  $(if ($o.Passes) { ", test des blocs ($($o.Passes) passage(s))" } else { '' })
+                  $(if ($o.Passes) { ", test des blocs ($(Get-Pluriel $o.Passes 'passage' 'passages'))" } else { '' })
         $m1 = "Créer une clé Windows sur :`n`n    $desc`n`navec :`n    $iso`n`n$resume`n`nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur."
         $q = { param($s) "'" + ([string]$s -replace "'", "''") + "'" }
         $entete = @(
@@ -1701,9 +1704,9 @@ Set-Disk -Number $n -IsReadOnly $false -ErrorAction SilentlyContinue
 Set-Disk -Number $n -IsOffline $false -ErrorAction SilentlyContinue
 if ((Get-Disk -Number $n).PartitionStyle -ne 'RAW') { Clear-Disk -Number $n -RemoveData -RemoveOEM -Confirm:$false }
 if ($passes -gt 0) {
-    Etape "Test des blocs défectueux ($passes passage(s), c'est long)" 3
+    Etape "Test des blocs défectueux ($(if ($passes -gt 1) { "$passes passages" } else { '1 passage' }), c'est long)" 3
     $mauvais = Test-Blocs $n $passes
-    if ($mauvais) { Write-Host "$mauvais bloc(s) de 4 Mo défectueux : cette clé n'est pas fiable, utilise-en une autre." -ForegroundColor Red; throw 'Clé défectueuse : arrêt.' }
+    if ($mauvais) { Write-Host "$mauvais $(if ($mauvais -gt 1) { 'blocs' } else { 'bloc' }) de 4 Mo défectueux : cette clé n'est pas fiable, utilise-en une autre." -ForegroundColor Red; throw 'Clé défectueuse : arrêt.' }
     Write-Host '  Aucun bloc défectueux.' -ForegroundColor Green
     Update-Disk -Number $n -ErrorAction SilentlyContinue
 }
@@ -1820,7 +1823,7 @@ try {
                     New-Item -ItemType Directory -Path $d -Force | Out-Null
                     pnputil.exe /export-driver $inf $d | Out-Null
                 }
-                if ($infs.Count) { Write-Host "  $($infs.Count) pilote(s) réseau ajouté(s) : Windows les installera pendant l'installation." }
+                if ($infs.Count) { Write-Host "  $($infs.Count) $(if ($infs.Count -gt 1) { 'pilotes réseau ajoutés' } else { 'pilote réseau ajouté' }) : Windows les installera pendant l'installation." }
                 else { Write-Host '  Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
             } catch { Write-Host ('  Pilotes réseau non copiés : ' + $_.Exception.Message) -ForegroundColor Yellow }
         }

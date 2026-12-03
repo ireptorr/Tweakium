@@ -98,7 +98,7 @@ namespace Tweakium
             Content = racine;
             pose = false;
 
-            SourceInitialized += delegate { if (!string.IsNullOrEmpty(Title)) titreBarre.Text = Title; };
+            SourceInitialized += delegate { if (!string.IsNullOrEmpty(Title)) titreBarre.Text = L.T(Title); };
             Loaded += delegate { Ouverte = this; Voile.Montrer(); Apparaitre(); };
             Closed += delegate { if (ReferenceEquals(Ouverte, this)) Ouverte = null; Voile.Cacher(); };
             PreviewKeyDown += delegate (object s, KeyEventArgs e)
@@ -452,7 +452,7 @@ namespace Tweakium
                 c.Alerte = string.Join("\n", alertes.ToArray());
                 c.CouleurAlerte = t.Niveau == "C" ? Coul.Rouge : Coul.Orange;
             }
-            string verbe = t.EstService ? "Couper le service" : (!string.IsNullOrEmpty(t.Appx) ? (t.LotApplis ? "Supprimer les applis" : "Supprimer l'appli") : Verbe(c.Titre));
+            string verbe = t.EstService ? "Couper le service" : (!string.IsNullOrEmpty(t.Appx) ? (t.LotApplis ? "Supprimer les applis" : "Supprimer l'appli") : Verbe(t.NomFr ?? c.Titre));
             if (troisBoutons)
             {
                 c.Choix.Add(new Choix("Tout arrêter", MessageBoxResult.Cancel) { Lien = true });

@@ -30,8 +30,8 @@ namespace Tweakium
         {
             int n = occupeMoteur + occupeScripts + (texteTelechargement != null ? 1 : 0);
             badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (texteTelechargement != null) texteOccupe.Text = texteTelechargement;
-            else texteOccupe.Text = n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…";
+            if (texteTelechargement != null) texteOccupe.Text = L.T(texteTelechargement);
+            else texteOccupe.Text = L.T(n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…");
             badgeOccupe.ToolTip = texteOccupe.Text;
         }
         public Window Fenetre;
@@ -72,6 +72,7 @@ namespace Tweakium
             PoserCouleursXaml();
             U.Fenetre = Fenetre;
             ChoixTheme();
+            ChoixLangue();
             Apparence.Surveiller();
             Apparence.Change += QuandTheme;
             QuandTheme();
@@ -83,6 +84,14 @@ namespace Tweakium
             {
                 var e = Fenetre.FindName(n) as UIElement;
                 if (e != null) libellesMenu.Add(e);
+                // Les textes écrits dans le XAML passent eux aussi par la traduction.
+                var tb = e as TextBlock;
+                if (tb != null) tb.Text = L.T(tb.Text);
+            }
+            foreach (string n in new[] { "BadgeSimulation", "BoutonReduire" })
+            {
+                var e = Fenetre.FindName(n) as FrameworkElement;
+                if (e != null && e.ToolTip is string) e.ToolTip = L.T((string)e.ToolTip);
             }
             ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
             PanneauProfil.Init(Fenetre);
@@ -182,13 +191,13 @@ namespace Tweakium
             catch { }
             bool enCache = File.Exists(cache);
             if (enCache) ChargerCatalogue(cache, false);
-            else chargement.Text = "Préparation du catalogue (premier lancement de cette version, quelques secondes)…";
+            else chargement.Text = L.T("Préparation du catalogue (premier lancement de cette version, quelques secondes)…");
             Moteur.Demarrer(delegate (bool pret)
             {
                 if (!pret)
                 {
                     Journal.Ecrire("Le moteur PowerShell n'a pas pu démarrer : " + Moteur.Erreur + ". Les pages s'affichent, mais rien ne peut être appliqué. Détail : " + Programme.FichierTrace, "Erreur");
-                    if (!enCache) chargement.Text = "Le catalogue n'a pas pu être préparé : " + Moteur.Erreur;
+                    if (!enCache) chargement.Text = L.T("Le catalogue n'a pas pu être préparé : " + Moteur.Erreur);
                     return;
                 }
                 if (!enCache)
@@ -196,7 +205,7 @@ namespace Tweakium
                     Moteur.ExporterCatalogue(cache, delegate (bool ok)
                     {
                         if (ok) ChargerCatalogue(cache, true);
-                        else chargement.Text = "Le catalogue n'a pas pu être préparé : " + Moteur.Erreur + "\nDétail : " + Programme.FichierTrace;
+                        else chargement.Text = L.T("Le catalogue n'a pas pu être préparé : " + Moteur.Erreur) + "\n" + L.T("Détail : " + Programme.FichierTrace);
                     });
                 }
             });
@@ -215,7 +224,7 @@ namespace Tweakium
                 if (!ok)
                 {
                     try { File.Delete(fichier); } catch { }
-                    chargement.Text = "Catalogue illisible (" + erreur + "). Relance Tweakium : il sera refait.";
+                    chargement.Text = L.T("Catalogue illisible (" + erreur + "). Relance Tweakium : il sera refait.");
                     return;
                 }
                 Programme.Trace("catalogue chargé : " + Cat.Reglages.Count + " réglages");
@@ -245,8 +254,8 @@ namespace Tweakium
             var demarrage = new PageDemarrage();
             demarrage.TitreNav = "Programmes au démarrage";   // rangée dans Logiciels : à ne pas confondre avec « Alimentation et démarrage »
             Ajouter(demarrage, "Windows");
-            Ajouter(new PageMesures(), "Windows");
             Ajouter(new PageDiagnostic(), "Windows");
+            Ajouter(new PageMesures(), "Windows");
             Ajouter(new PageMenu(), "Windows");
             Ajouter(new PageOutils(), "Windows");
             Ajouter(new PageCredits(), "Tweakium");
@@ -291,15 +300,16 @@ namespace Tweakium
         static readonly string[][] Categories =
         {
             new[] { "Performances", "E945" }, new[] { "Confidentialité", "E72E" }, new[] { "Apparence", "E771" },
-            new[] { "Système", "E770" }, new[] { "Logiciels", "E7B8" }, new[] { "Réinstaller Windows", "E777" }, new[] { "Tweakium", "E946" }
+            new[] { "Système", "E770" }, new[] { "Diagnostic", "E9D9" }, new[] { "Logiciels", "E7B8" }, new[] { "Réinstaller Windows", "E777" }, new[] { "Tweakium", "E946" }
         };
         // Rubrique -> catégorie, dans l'ordre du menu. Une rubrique qui n'est pas dans la liste va dans « Système ».
         static readonly string[][] OrdreMenu =
         {
-            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" }, new[] { "Mesures", "Performances" },
+            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
-            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" }, new[] { "Diagnostic", "Système" },
+            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Diagnostic", "Diagnostic" }, new[] { "Mesures", "Diagnostic" },
             new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
             new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },
             new[] { "Crédits", "Tweakium" }, new[] { "À propos", "Tweakium" }
@@ -337,7 +347,7 @@ namespace Tweakium
                 U.Cellule(g, ic, 0);
             }
             var lib = new TextBlock();
-            lib.Text = p.TitreNav ?? p.Titre;
+            lib.Text = L.T(p.TitreNav ?? p.Titre);
             lib.VerticalAlignment = VerticalAlignment.Center;
             lib.TextTrimming = TextTrimming.CharacterEllipsis;
             U.Cellule(g, lib, 1);
@@ -349,8 +359,8 @@ namespace Tweakium
             U.Cellule(g, nb, 2);
             libellesMenu.Add(lib); libellesMenu.Add(nb);
             p.NombreNav = nb;
-            rb.ToolTip = p.Titre;
-            System.Windows.Automation.AutomationProperties.SetName(rb, p.Titre);
+            rb.ToolTip = L.T(p.Titre);
+            System.Windows.Automation.AutomationProperties.SetName(rb, L.T(p.Titre));
             rb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             rb.Content = g;
             // Un seul groupe pour tout le menu : sans lui, chaque catégorie gardait sa propre page cochée, et cliquer
@@ -407,8 +417,8 @@ namespace Tweakium
             chev.Margin = new Thickness(8, 0, 4, 0);
             U.Cellule(ligne, zoneIcone, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, chev, 2);
             b.Content = ligne;
-            b.ToolTip = nom;
-            System.Windows.Automation.AutomationProperties.SetName(b, nom);
+            b.ToolTip = L.T(nom);
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T(nom));
             var enfants = new StackPanel();
             enfants.Visibility = Visibility.Collapsed;
             enfants.Margin = new Thickness(14, 0, 0, 2);
@@ -475,8 +485,8 @@ namespace Tweakium
                 Grid.SetColumnSpan(bouton, reduire ? 2 : 1);
                 bouton.HorizontalAlignment = reduire ? HorizontalAlignment.Center : HorizontalAlignment.Right;
                 bouton.Margin = reduire ? new Thickness(0, 0, 8, 0) : new Thickness(0);
-                bouton.ToolTip = reduire ? "Agrandir le menu (Ctrl+B)" : "Réduire le menu (Ctrl+B)";
-                System.Windows.Automation.AutomationProperties.SetName(bouton, reduire ? "Agrandir le menu" : "Réduire le menu");
+                bouton.ToolTip = L.T(reduire ? "Agrandir le menu (Ctrl+B)" : "Réduire le menu (Ctrl+B)");
+                System.Windows.Automation.AutomationProperties.SetName(bouton, L.T(reduire ? "Agrandir le menu" : "Réduire le menu"));
             }
             var gr = Fenetre.FindName("GlypheReduire") as TextBlock;
             if (gr != null) gr.Text = U.Chr(reduire ? "E76C" : "E76B");
@@ -499,8 +509,8 @@ namespace Tweakium
                 if (p.NombreNav == null) continue;
                 string n = "";
                 try { n = p.NombreActuel() ?? ""; } catch { }
-                p.NombreNav.Text = n;
-                p.NombreNav.ToolTip = string.IsNullOrEmpty(n) ? null : p.InfoNombre(n);
+                p.NombreNav.Text = L.T(n);
+                p.NombreNav.ToolTip = string.IsNullOrEmpty(n) ? null : L.T(p.InfoNombre(n));
             }
         }
 
@@ -553,7 +563,7 @@ namespace Tweakium
             b.VerticalAlignment = VerticalAlignment.Center;
             b.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("Foreground") { Source = p.Nav });
             var tp = new TextBlock();
-            tp.Text = texte;
+            tp.Text = L.T(texte);
             tp.FontSize = 11;
             b.Child = tp;
             if (menuReduit) b.Visibility = Visibility.Collapsed;
@@ -593,9 +603,9 @@ namespace Tweakium
             U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
             libellesMenu.Add(lib); libellesMenu.Add(fleche);
             bouton.Content = ligne;
-            Action majLibelle = delegate { lib.Text = "Thème : " + Apparence.Choisi; };
+            Action majLibelle = delegate { lib.Text = L.T("Thème : " + Apparence.Choisi); };
             majLibelle();
-            bouton.ToolTip = "Changer les couleurs de Tweakium";
+            bouton.ToolTip = L.T("Changer les couleurs de Tweakium");
             bouton.Click += delegate
             {
                 bool ouvrir = choix.Visibility != Visibility.Visible;
@@ -613,12 +623,12 @@ namespace Tweakium
                 ((FrameworkElement)n).Margin = new Thickness(11, 0, 15, 0);
                 c.Children.Add(n);
                 var t = new TextBlock();
-                t.Text = nom;
+                t.Text = L.T(nom);
                 t.VerticalAlignment = VerticalAlignment.Center;
                 c.Children.Add(t);
                 libellesMenu.Add(t);
                 rb.Content = c;
-                rb.ToolTip = nom == "Système" ? "Comme Windows : clair ou sombre selon Paramètres > Personnalisation > Couleurs" : "Thème " + nom.ToLowerInvariant();
+                rb.ToolTip = L.T(nom == "Système" ? "Comme Windows : clair ou sombre selon Paramètres > Personnalisation > Couleurs" : "Thème " + nom.ToLowerInvariant());
                 rb.IsChecked = nom == Apparence.Choisi;
                 string pris = nom;
                 rb.Checked += delegate
@@ -629,6 +639,86 @@ namespace Tweakium
                     fleche.Text = U.Chr("E70E");
                 };
                 boutonsTheme[nom] = rb;
+                choix.Children.Add(rb);
+            }
+            zone.Children.Add(choix);
+            zone.Children.Add(bouton);
+        }
+
+        // ----- Langue : sous le thème, même présentation. Changer de langue relance Tweakium (tout est refait dans la nouvelle langue). -----
+        void ChoixLangue()
+        {
+            var zone = (StackPanel)Fenetre.FindName("ChoixTheme");
+            if (zone == null) return;
+            var choix = new StackPanel();
+            choix.Visibility = Visibility.Collapsed;
+            choix.Margin = new Thickness(0, 0, 0, 4);
+            var bouton = new Button();
+            var stb = U.Style("BoutonLien");
+            if (stb != null) bouton.Style = stb;
+            bouton.HorizontalAlignment = HorizontalAlignment.Stretch;
+            bouton.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            bouton.Padding = new Thickness(8, 7, 8, 7);
+            bouton.Margin = new Thickness(0, 0, 0, 2);
+            var ligne = U.Grille("Auto", "*", "Auto");
+            var ic = U.Glyphe("E774", 14, Coul.Sous);
+            ic.Width = 26; ic.Margin = new Thickness(4, 0, 8, 0); ic.TextAlignment = TextAlignment.Center;
+            // « Langue : » est toujours suivi du nom de la langue dans sa propre langue (English, Español…).
+            var lib = U.Texte(L.F("Langue : {0}", L.Nom(L.Code)), Coul.Sous, 13);
+            lib.VerticalAlignment = VerticalAlignment.Center;
+            var fleche = U.Glyphe("E70E", 10, Coul.Discret);
+            U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
+            libellesMenu.Add(lib); libellesMenu.Add(fleche);
+            bouton.Content = ligne;
+            bouton.ToolTip = L.T("Changer la langue de Tweakium (il se relance)");
+            System.Windows.Automation.AutomationProperties.SetName(bouton, L.T("Langue"));
+            bouton.Click += delegate
+            {
+                bool ouvrir = choix.Visibility != Visibility.Visible;
+                choix.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+                fleche.Text = U.Chr(ouvrir ? "E70D" : "E70E");
+            };
+            RadioButton actuel = null;
+            foreach (var l in L.Langues)
+            {
+                var rb = new RadioButton();
+                var st = U.Style("Nav");
+                if (st != null) rb.Style = st;
+                rb.GroupName = "Langue";
+                var c = U.Pile(Orientation.Horizontal);
+                // Code de la langue dans un petit carré (pas de drapeau : une langue n'est pas un pays).
+                var code = new Border();
+                code.Width = 22; code.Height = 16; code.CornerRadius = new CornerRadius(3);
+                code.BorderThickness = new Thickness(1); code.BorderBrush = Coul.P("#5C5C5C");
+                code.Margin = new Thickness(7, 0, 11, 0); code.VerticalAlignment = VerticalAlignment.Center;
+                var tc = new TextBlock();
+                tc.Text = l[0].ToUpperInvariant(); tc.FontSize = 9.5; tc.FontWeight = FontWeights.SemiBold;
+                tc.HorizontalAlignment = HorizontalAlignment.Center; tc.VerticalAlignment = VerticalAlignment.Center;
+                code.Child = tc;
+                c.Children.Add(code);
+                var t = new TextBlock();
+                t.Text = l[1];
+                t.VerticalAlignment = VerticalAlignment.Center;
+                c.Children.Add(t);
+                libellesMenu.Add(t);
+                rb.Content = c;
+                rb.ToolTip = l[1];
+                rb.IsChecked = l[0] == L.Code;
+                if (l[0] == L.Code) actuel = rb;
+                string pris = l[0];
+                rb.Checked += delegate
+                {
+                    if (pris == L.Code) return;
+                    if (occupeMoteur + occupeScripts > 0 || texteTelechargement != null)
+                    {
+                        Toast.Montrer("Attends la fin du travail en cours pour changer de langue.", null, null, false);
+                        if (actuel != null) actuel.IsChecked = true;
+                        return;
+                    }
+                    L.Enregistrer(pris);
+                    L.Relancer = true;
+                    Fenetre.Close();
+                };
                 choix.Children.Add(rb);
             }
             zone.Children.Add(choix);
@@ -861,7 +951,7 @@ namespace Tweakium
                 Recherche = new TextBox();
                 var st = U.Style("Recherche");
                 if (st != null) Recherche.Style = st;
-                Recherche.Tag = "Rechercher…  (Ctrl+F)";
+                Recherche.Tag = L.T("Rechercher…  (Ctrl+F)");
                 Recherche.Width = 320; Recherche.Height = 38;
                 var minuteur = new DispatcherTimer();
                 minuteur.Interval = TimeSpan.FromMilliseconds(90);
@@ -911,7 +1001,7 @@ namespace Tweakium
                         sp.Children.Add(pt);
                     }
                     var lib = new TextBlock();
-                    lib.Text = f[1]; lib.FontSize = 12.5;
+                    lib.Text = L.T(f[1]); lib.FontSize = 12.5;
                     sp.Children.Add(lib);
                     rb.Content = sp;
                     if (f[0] == "Tous") rb.IsChecked = true;
@@ -1077,7 +1167,7 @@ namespace Tweakium
             annuler = new Button();
             var st = U.Style("Bouton");
             if (st != null) annuler.Style = st;
-            annuler.Content = "Annuler";
+            annuler.Content = L.T("Annuler");
             annuler.Background = Coul.P(Coul.Noir);
             annuler.BorderBrush = Coul.P(Coul.Noir);
             annuler.Foreground = Coul.P(Coul.Texte);
@@ -1102,7 +1192,7 @@ namespace Tweakium
         public static void Montrer(string message, Action annulation, string couleur, bool ok)
         {
             if (cadre == null) return;
-            texte.Text = message ?? "";
+            texte.Text = L.T(message ?? "");
             surAnnuler = annulation;
             annuler.Visibility = annulation != null ? Visibility.Visible : Visibility.Collapsed;
             marque.Background = Coul.Fixe(ok ? (couleur ?? "#4ADE80") : "#FBBF24");

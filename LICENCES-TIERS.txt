@@ -154,3 +154,13 @@ projets n'est inclus ni lancé.
 marcmy/RTX-Video-Tuner (licence MIT)  -  https://github.com/marcmy/RTX-Video-Tuner
 Seuls les noms des réglages vidéo RTX du registre du pilote sont repris ;
 aucun fichier de ce projet n'est inclus.
+
+GameTechDev/PresentMon (licence MIT, Copyright (c) Intel Corporation)  -  https://github.com/GameTechDev/PresentMon
+Pas inclus : la page « Mesures » le télécharge depuis son GitHub officiel
+la première fois que tu mesures les images par seconde d'un jeu, et vérifie
+la signature d'Intel avant de le lancer.
+
+Disable Passkeys de TheConfax (licence MIT)  -  https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml
+Pas incluse : l'extension est installée depuis les boutiques officielles de
+Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les
+clés d'accès.

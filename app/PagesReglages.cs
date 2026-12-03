@@ -54,11 +54,11 @@ namespace Tweakium
             var c = new CheckBox();
             var lib = new TextBlock();
             lib.FontSize = 11.5; lib.Width = 92; lib.FontWeight = FontWeights.SemiBold; lib.TextWrapping = TextWrapping.NoWrap;
-            lib.Text = eteint; lib.Foreground = Coul.P(Coul.Discret);
+            lib.Text = L.T(eteint); lib.Foreground = Coul.P(Coul.Discret);
             c.Content = lib;
-            c.Checked += delegate { lib.Text = allume; lib.Foreground = Coul.P(Coul.Lilas); };
-            c.Unchecked += delegate { lib.Text = eteint; lib.Foreground = Coul.P(Coul.Discret); };
-            c.Indeterminate += delegate { lib.Text = "En partie"; lib.Foreground = Coul.P(Coul.Lilas); };
+            c.Checked += delegate { lib.Text = L.T(allume); lib.Foreground = Coul.P(Coul.Lilas); };
+            c.Unchecked += delegate { lib.Text = L.T(eteint); lib.Foreground = Coul.P(Coul.Discret); };
+            c.Indeterminate += delegate { lib.Text = L.T("En partie"); lib.Foreground = Coul.P(Coul.Lilas); };
             return c;
         }
     }
@@ -620,7 +620,7 @@ namespace Tweakium
         {
             string texte = TextesSimples.Nom(T);
             nom.Inlines.Clear();
-            nom.Inlines.Add(new System.Windows.Documents.Run(texte));
+            nom.Inlines.Add(new System.Windows.Documents.Run(L.T(texte)));
             if (!T.EstService || T.Services.Count == 0) return;
             string sv = T.Services[0].Nom;
             if (string.IsNullOrEmpty(sv) || texte.IndexOf("(" + sv + ")", StringComparison.OrdinalIgnoreCase) >= 0) return;
@@ -633,7 +633,7 @@ namespace Tweakium
             var v = Visuel;
             if (v == null || nom == null) return;
             PoserNom();
-            desc.Text = TexteLigne();
+            desc.Text = L.T(TexteLigne());
             if (detailFait) panneau.Child = Infos.Details(T);
         }
 
@@ -649,7 +649,7 @@ namespace Tweakium
             if (!detailFait) { panneau.Child = Infos.Details(T); detailFait = true; }
             bool ouvrir = panneau.Visibility != Visibility.Visible;
             panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
-            details.Content = ouvrir ? "Moins" : "Détails";
+            details.Content = L.T(ouvrir ? "Moins" : "Détails");
         }
 
         public override void Actualiser()
@@ -671,7 +671,7 @@ namespace Tweakium
             else if (s == "Absente") { txt = T.LotApplis ? "Déjà supprimées" : "Déjà supprimée"; coul = Coul.Sous; }
             else if (s == "Absent") { txt = "Absent"; coul = Coul.Discret; }
             else { txt = T.EstService ? "Laissé" : "Désactivé"; coul = Coul.Discret; }
-            etat.Text = txt;
+            etat.Text = L.T(txt);
             etat.Foreground = Coul.P(coul);
             bascule.ToolTip = bloque ?? (on ? (T.EstService ? "Éteins pour remettre le service comme avant." : "Éteins pour remettre comme avant.")
                                             : (T.Niveau == "S" && !T.Irreversible ? "Allume : c'est fait tout de suite." : "Allume : je te demande avant de le faire."));
@@ -685,7 +685,7 @@ namespace Tweakium
             string inc = T.Incompatible;
             if (inc != null) lignes.Add("Pas pour ce PC : " + inc);
             if (T.Irreversible && !on) lignes.Add("Ne s'annule pas avec l'interrupteur");
-            note.Text = string.Join("  ·  ", lignes.ToArray());
+            note.Text = L.T(string.Join("  ·  ", lignes.ToArray()));
             note.Visibility = lignes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T);
         }
@@ -771,7 +771,7 @@ namespace Tweakium
             if (chevron != null)
             {
                 chevron.Content = U.Chr(Replie ? "E76C" : "E70D");
-                chevron.ToolTip = (Replie ? "Déplier : " : "Replier : ") + Texte;
+                chevron.ToolTip = L.T((Replie ? "Déplier : " : "Replier : ") + Texte);
             }
             if (QuandBascule != null) QuandBascule();
         }
@@ -779,11 +779,11 @@ namespace Tweakium
         public override void Actualiser()
         {
             if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
-            if (Fixe != null) { compte.Text = Fixe; return; }
+            if (Fixe != null) { compte.Text = L.T(Fixe); return; }
             var vis = Reglages.Where(x => Materiel.Visible(x)).ToList();
             int n = vis.Count(x => Direct.Allume(x));
             bool svc = vis.Count > 0 && vis.All(x => x.EstService);
-            compte.Text = n + " sur " + vis.Count + (svc ? (n > 1 ? " coupés" : " coupé") : (n > 1 ? " activés" : " activé"));
+            compte.Text = L.T(n + " sur " + vis.Count + (svc ? (n > 1 ? " coupés" : " coupé") : (n > 1 ? " activés" : " activé")));
         }
     }
 
@@ -832,14 +832,14 @@ namespace Tweakium
             int faits = Direct.DeLaPage(Cle).Count(t => Etat.Contient(t.Id));
             if (Services)
             {
-                texte.Text = U.Pluriel(faits, "service coupé", "services coupés") + " sur cette page. Chacun se remet comme avant avec son interrupteur.";
+                texte.Text = L.T(U.Pluriel(faits, "service coupé", "services coupés") + " sur cette page. Chacun se remet comme avant avec son interrupteur.");
                 activer.Visibility = Visibility.Collapsed;
                 cadre.Visibility = faits > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             else
             {
                 int n = Direct.Verts(Cle).Count;
-                texte.Text = n == 0 ? "Ils sont tous déjà activés." : U.Pluriel(n, "réglage sans risque pas encore activé.", "réglages sans risque pas encore activés.");
+                texte.Text = L.T(n == 0 ? "Ils sont tous déjà activés." : U.Pluriel(n, "réglage sans risque pas encore activé.", "réglages sans risque pas encore activés."));
                 activer.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             remettre.Visibility = faits > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -882,7 +882,7 @@ namespace Tweakium
                 bool ouvrir = panneau.Visibility != Visibility.Visible;
                 if (ouvrir && panneau.Child == null) panneau.Child = Infos.DetailsScript(S);
                 panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
-                details.Content = ouvrir ? "Moins" : "Détails";
+                details.Content = L.T(ouvrir ? "Moins" : "Détails");
             }, null, null);
             details.Padding = new Thickness(12, 6, 12, 6);
             details.Margin = new Thickness(0, 0, 12, 0);
@@ -948,7 +948,7 @@ namespace Tweakium
             gl.Margin = new Thickness(0, 0, 8, 0);
             droite.Children.Add(gl);
             droite.Children.Add(U.Gras("À garder", Coul.Sous, 13));
-            droite.ToolTip = "Tweakium ne propose pas de le couper : ça casserait une fonction importante de Windows.";
+            droite.ToolTip = L.T("Tweakium ne propose pas de le couper : ça casserait une fonction importante de Windows.");
             U.Cellule(g, textes, 0); U.Cellule(g, droite, 1);
             carte.Child = g;
             return carte;
@@ -1117,7 +1117,7 @@ namespace Tweakium
         public PageTheme(ThemeT th)
         {
             Cle = th.Nom; Titre = th.Nom; Glyphe = th.Glyphe;
-            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : th.Intro + " ") + PhraseInterrupteurs;
+            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : L.T(th.Intro) + " ") + L.T(PhraseInterrupteurs);
         }
         protected override void Assembler()
         {
@@ -1236,14 +1236,14 @@ namespace Tweakium
             if (chevron != null)
             {
                 chevron.Content = U.Chr(Replie ? "E76C" : "E70D");
-                chevron.ToolTip = (Replie ? "Déplier : " : "Replier : ") + Texte;
+                chevron.ToolTip = L.T((Replie ? "Déplier : " : "Replier : ") + Texte);
             }
             if (Page != null) Page.Filtrer(false);
         }
 
         public override void Actualiser()
         {
-            if (Niveau == null) { compte.Text = U.Pluriel(Nombre, "service, jamais touché", "services, jamais touchés"); return; }
+            if (Niveau == null) { compte.Text = L.T(U.Pluriel(Nombre, "service, jamais touché", "services, jamais touchés")); return; }
             var vis = Visibles();
             int n = vis.Count(x => Direct.Allume(x));
             var reste = Direct.ACouper(vis);
@@ -1252,8 +1252,8 @@ namespace Tweakium
             bascule.IsChecked = tous ? true : (n > 0 ? (bool?)null : false);
             bool occupe = vis.Any(x => Direct.EnCours.Contains(x.Id));
             bascule.IsEnabled = !occupe && (n > 0 || reste.Count > 0);
-            string txt = n + " sur " + vis.Count + (n > 1 ? " coupés" : " coupé");
-            if (n > 0 && gardes > 0) txt += "  ·  " + gardes + (gardes > 1 ? " gardés" : " gardé");
+            string txt = L.T(n + " sur " + vis.Count + (n > 1 ? " coupés" : " coupé"));
+            if (n > 0 && gardes > 0) txt += "  ·  " + L.T(gardes + (gardes > 1 ? " gardés" : " gardé"));
             compte.Text = txt;
             bascule.ToolTip = occupe ? "Tweakium s'en occupe…"
                             : tous ? "Éteins pour remettre tout le groupe comme avant."
@@ -1355,12 +1355,12 @@ namespace Tweakium
                 foreach (var kv in cases) if (kv.Value.IsChecked == true) foreach (var u in kv.Key.Usages) gardes.Add(u);
                 couper = reste.Where(t => t.Usages == null || !t.Usages.Any(u => gardes.Contains(u))).ToList();
                 int k = reste.Count - couper.Count;
-                resume.Text = "Je coupe " + U.Pluriel(couper.Count, "service", "services") + " sur " + reste.Count
-                            + (k > 0 ? ". J'en garde " + k + " pour ce que tu as coché." : ".");
-                liste.Text = string.Join("  ·  ", couper.Select(t => NomCourt(t)).ToArray());
+                resume.Text = L.T("Je coupe " + U.Pluriel(couper.Count, "service", "services") + " sur " + reste.Count
+                            + (k > 0 ? ". J'en garde " + k + " pour ce que tu as coché." : "."));
+                liste.Text = L.T(string.Join("  ·  ", couper.Select(t => NomCourt(t)).ToArray()));
                 if (principal != null)
                 {
-                    principal.Content = couper.Count > 0 ? "Couper " + U.Pluriel(couper.Count, "service", "services") : "Rien à couper";
+                    principal.Content = L.T(couper.Count > 0 ? "Couper " + U.Pluriel(couper.Count, "service", "services") : "Rien à couper");
                     principal.IsEnabled = couper.Count > 0;
                 }
             };

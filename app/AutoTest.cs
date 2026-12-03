@@ -239,9 +239,9 @@ exit 3
                 Verifier(titres.Count == 0, "titres complets" + (titres.Count > 0 ? " (" + string.Join(", ", titres.Take(8).ToArray()) + ")" : ""));
                 var vides = visibles.Where(t => TextesSimples.Ligne(t).Trim().Length < 15).Select(t => t.Id).ToList();
                 Verifier(vides.Count == 0, "descriptions présentes" + (vides.Count > 0 ? " (" + string.Join(", ", vides.Take(8).ToArray()) + ")" : ""));
-                // Les sources ne s'affichent que dans Crédits : aucun titre ne doit en citer une.
+                // Les sources ne s'affichent que dans Crédits : aucun titre ne doit en citer une (« Ultimate Performance » est le nom anglais du plan Windows, pas la source).
                 var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "(version " };
-                var cites = visibles.Where(t => sources.Any(x => (t.Nom ?? "").IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).Select(t => t.Id).ToList();
+                var cites = visibles.Where(t => sources.Any(x => (t.Nom ?? "").Replace("Ultimate Performance", "").IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).Select(t => t.Id).ToList();
                 Verifier(cites.Count == 0, "aucune source dans les titres" + (cites.Count > 0 ? " (" + cites.Count + " : " + string.Join(", ", cites.Take(8).ToArray()) + ")" : ""));
                 var divers = visibles.Where(t => t.Section == "Divers").Select(t => t.Id).ToList();
                 Verifier(divers.Count == 0, "aucun réglage dans « Divers »" + (divers.Count > 0 ? " (" + divers.Count + " : " + string.Join(", ", divers.Take(8).ToArray()) + ")" : ""));

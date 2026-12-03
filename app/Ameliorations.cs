@@ -26,6 +26,8 @@ namespace Tweakium
                 if (string.Equals(a, "-Verifier", StringComparison.OrdinalIgnoreCase))
                 {
                     Programme.Exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                    // Notification dans la langue choisie (les traductions sont dans l'archive du .exe).
+                    try { L.Choisir(); if (!L.Fr) { Programme.ChargerFichiers(); L.Charger(); } } catch { }
                     Surveillance.Verifier();
                     return true;
                 }
@@ -114,7 +116,7 @@ namespace Tweakium
                 sv.Visibility = Visibility.Collapsed;
                 var conteneur = new StackPanel();
                 Button voir = null;
-                voir = U.Bouton("Voir la liste", delegate { bool v = sv.Visibility != Visibility.Visible; sv.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = v ? "Cacher la liste" : "Voir la liste"; }, "BoutonLien", null);
+                voir = U.Bouton("Voir la liste", delegate { bool v = sv.Visibility != Visibility.Visible; sv.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = L.T(v ? "Cacher la liste" : "Voir la liste"); }, "BoutonLien", null);
                 voir.HorizontalAlignment = HorizontalAlignment.Left;
                 conteneur.Children.Add(voir);
                 conteneur.Children.Add(sv);

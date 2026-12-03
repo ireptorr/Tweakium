@@ -1377,7 +1377,7 @@ namespace Tweakium
                 w.WriteEndElement();
                 w.WriteEndDocument();
             }
-            Journal.Ecrire("Nvidia : " + profils.Count + " profil(s) exporté(s) dans " + fichier + ".");
+            Journal.Ecrire("Nvidia : " + U.Pluriel(profils.Count, "profil exporté", "profils exportés") + " dans " + fichier + ".");
             return nb;
         }
 
@@ -1443,7 +1443,7 @@ namespace Tweakium
                     }
                     catch (Exception x) { soucis.Add(nom + " : " + x.Message); }
                 }
-                Enregistrer(profils + " profil(s) importé(s) depuis " + Path.GetFileName(fichier));
+                Enregistrer(U.Pluriel(profils, "profil importé", "profils importés") + " depuis " + Path.GetFileName(fichier));
             }
             return U.Pluriel(profils, "profil importé", "profils importés") + ", " + U.Pluriel(reglages, "réglage posé", "réglages posés")
                    + (soucis.Count > 0 ? ". À vérifier : " + string.Join(" ; ", soucis.Take(6).ToArray()) : ".");

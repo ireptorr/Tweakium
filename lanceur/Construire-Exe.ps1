@@ -30,7 +30,7 @@ try {
         if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $contenu }
         elseif ($f -eq 'Tweakium.ps1') { throw "Fichier manquant : $p" }
     }
-    foreach ($d in 'catalogue', 'Ultimate', 'nvidia') {
+    foreach ($d in 'catalogue', 'Ultimate', 'nvidia', 'langues') {
         $p = Join-Path $racine $d
         if (-not (Test-Path -LiteralPath $p)) { throw "Dossier manquant : $p" }
         Copy-Item -LiteralPath $p -Destination $contenu -Recurse

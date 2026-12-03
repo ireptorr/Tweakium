@@ -860,7 +860,7 @@ namespace Tweakium
             }
             foreach (string p in parents.Distinct(StringComparer.OrdinalIgnoreCase)) RetirerSiVide(p, liste);
             try { File.WriteAllText(Path.Combine(b.Sauvegarde, "liste.txt"), liste.ToString(), new UTF8Encoding(true)); } catch { }
-            Journal.Ecrire("Désinstallation de « " + l.Nom + " » : " + b.Ok + " reste(s) supprimé(s)" + (b.Echecs.Count > 0 ? ", " + b.Echecs.Count + " impossible(s)" : "") + ". Sauvegarde : " + b.Sauvegarde);
+            Journal.Ecrire("Désinstallation de « " + l.Nom + " » : " + U.Pluriel(b.Ok, "reste supprimé", "restes supprimés") + (b.Echecs.Count > 0 ? ", " + U.Pluriel(b.Echecs.Count, "échec", "échecs") : "") + ". Sauvegarde : " + b.Sauvegarde);
             return b;
         }
 
@@ -1442,7 +1442,7 @@ namespace Tweakium
             long t = choix.Where(r => r.Taille > 0).Sum(r => r.Taille);
             var sp = boutonSupprimer.Content as StackPanel;
             string texte = choix.Count == 0 ? "Rien de coché" : "Supprimer " + choix.Count + (choix.Count > 1 ? " éléments" : " élément") + (t > 0 ? "  ·  " + U.Taille(t) : "");
-            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = texte;
+            if (sp != null && sp.Children.Count > 1) ((TextBlock)sp.Children[1]).Text = Tweakium.L.T(texte);
             boutonSupprimer.IsEnabled = choix.Count > 0;
         }
 
@@ -1497,7 +1497,7 @@ namespace Tweakium
             {
                 corps.Children.Add(Para(b.Echecs.Count + (b.Echecs.Count > 1 ? " éléments n'ont pas pu être supprimés" : " élément n'a pas pu être supprimé") + " (souvent un fichier encore ouvert : redémarre le PC puis relance la désinstallation) :", Coul.Orange, 12.5));
                 foreach (string e in b.Echecs.Take(8)) corps.Children.Add(Para("•  " + e, Coul.Discret, 12));
-                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + (b.Echecs.Count - 8) + " autre(s), voir liste.txt dans la sauvegarde.", Coul.Discret, 12));
+                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + U.Pluriel(b.Echecs.Count - 8, "autre", "autres") + ", voir liste.txt dans la sauvegarde.", Coul.Discret, 12));
             }
             string dossier = b.Sauvegarde;
             corps.Children.Add(Boutons(U.Bouton("Ouvrir la sauvegarde", delegate { if (Directory.Exists(dossier)) U.Explorer(dossier); }, null, "E838"), Fermer("Fermer", "BoutonAccent")));
@@ -1545,7 +1545,7 @@ namespace Tweakium
                 var st = U.Style("Puce");
                 if (st != null) rb.Style = st;
                 rb.GroupName = groupe;
-                rb.Content = t[1];
+                rb.Content = L.T(t[1]);
                 rb.FontSize = 12.5;
                 rb.Margin = new Thickness(0, 0, 6, 0);
                 if (t[0] == "Nom") rb.IsChecked = true;
@@ -1658,7 +1658,7 @@ namespace Tweakium
             var bouton = U.Bouton(force ? "Retirer" : "Désinstaller", delegate { Desinstaller(el); }, force ? "BoutonDanger" : null, "E74D");
             bouton.Margin = new Thickness(16, 0, 0, 0);
             bouton.VerticalAlignment = VerticalAlignment.Center;
-            bouton.ToolTip = force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste";
+            bouton.ToolTip = L.T(force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste");
 
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, taille, 2); U.Cellule(g, date, 3); U.Cellule(g, bouton, 4);
             carte.Child = g;
@@ -1708,7 +1708,7 @@ namespace Tweakium
             if (n == 0) { Compteur.Text = ""; return; }
             int vis = lignes.Count(l => l.Carte.Visibility == Visibility.Visible);
             long t = tous.Sum(l => l.Taille);
-            Compteur.Text = (vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés") + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : "");
+            Compteur.Text = L.T((vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés")) + (t > 0 ? "  " + L.T("·  " + U.Taille(t) + " au total") : "");
         }
     }
 }

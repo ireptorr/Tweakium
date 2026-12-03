@@ -175,7 +175,7 @@ namespace Tweakium
             }
             return sb.ToString();
         }
-        // Un seul endroit pour toute l'appli : chaque texte affiché est corrigé quand il entre dans la fenêtre.
+        // Un seul endroit pour toute l'appli : chaque texte affiché est corrigé (et traduit, voir Langue.cs) quand il entre dans la fenêtre.
         public static void InstallerTypo()
         {
             EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.LoadedEvent, new RoutedEventHandler(TypoCharge));
@@ -193,7 +193,7 @@ namespace Tweakium
                 var r = i as System.Windows.Documents.Run;
                 if (r != null)
                 {
-                    string t = Typo(r.Text);
+                    string t = L.T(r.Text);
                     if (!string.Equals(t, r.Text, StringComparison.Ordinal)) r.Text = t;
                     continue;
                 }
@@ -205,7 +205,7 @@ namespace Tweakium
         public static TextBlock Texte(string texte, string couleur, double taille, Thickness marge)
         {
             var tb = new TextBlock();
-            tb.Text = texte ?? "";
+            tb.Text = L.T(texte ?? "");
             tb.TextWrapping = TextWrapping.Wrap;
             tb.Foreground = Coul.P(couleur);
             tb.FontSize = taille;
@@ -280,7 +280,7 @@ namespace Tweakium
             if (sp == null || sp.Children.Count < 2) return;
             ((Border)sp.Children[0]).Background = Coul.P(couleur);
             var tb = (TextBlock)sp.Children[1];
-            tb.Text = texte;
+            tb.Text = L.T(texte);
             tb.Foreground = Coul.P(couleur);
         }
 
@@ -296,14 +296,15 @@ namespace Tweakium
                 var g = Glyphe(glyphe, 13, null);
                 g.Margin = new Thickness(0, 0, 8, 0);
                 var t = new TextBlock();
-                t.Text = texte;
+                t.Text = L.T(texte);
                 t.FontSize = 13;
                 t.VerticalAlignment = VerticalAlignment.Center;
                 sp.Children.Add(g);
                 sp.Children.Add(t);
                 b.Content = sp;
             }
-            else b.Content = texte;
+            else b.Content = L.T(texte);
+            if (texte != null) System.Windows.Automation.AutomationProperties.SetName(b, L.T(texte));
             if (clic != null) b.Click += delegate { Proteger(clic); };
             return b;
         }
@@ -315,8 +316,8 @@ namespace Tweakium
             var st = Style("BoutonIcone");
             if (st != null) b.Style = st;
             b.Content = Chr(glyphe);
-            b.ToolTip = infobulle;
-            System.Windows.Automation.AutomationProperties.SetName(b, infobulle ?? "");   // lu par le lecteur d'écran
+            b.ToolTip = L.T(infobulle);
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T(infobulle ?? ""));   // lu par le lecteur d'écran
             if (clic != null) b.Click += delegate { Proteger(clic); };
             return b;
         }
@@ -511,8 +512,17 @@ namespace Tweakium
                 Journal.Ecrire("Adresse refusée : " + url, "Attention");
                 return;
             }
+            url = LienLangue(url);
             try { Process.Start("explorer.exe", "\"" + url + "\""); }
             catch (Exception e) { Journal.Ecrire("Impossible d'ouvrir " + url + " : " + e.Message, "Erreur"); }
+        }
+        // Sites de Microsoft et de Nvidia : la page dans la langue de Tweakium plutôt qu'en français.
+        public static string LienLangue(string url)
+        {
+            if (L.Fr || url == null || url.IndexOf("/fr-fr/", StringComparison.OrdinalIgnoreCase) < 0) return url;
+            string loc = L.Code == "es" ? "es-es" : L.Code == "pt" ? "pt-br" : L.Code == "de" ? "de-de" : "en-us";
+            if (url.IndexOf("microsoft.com", StringComparison.OrdinalIgnoreCase) < 0 && url.IndexOf("nvidia.com", StringComparison.OrdinalIgnoreCase) < 0) return url;
+            return System.Text.RegularExpressions.Regex.Replace(url, "/fr-fr/", "/" + loc + "/", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         }
         public static void Explorer(string dossier)
         {
@@ -597,9 +607,9 @@ namespace Tweakium
 
         public static string Taille(long octets)
         {
-            if (octets >= 1L << 30) return (octets / (double)(1L << 30)).ToString("0.0", CultureInfo.GetCultureInfo("fr-FR")) + " Go";
-            if (octets >= 1L << 20) return (octets / (double)(1L << 20)).ToString("0", CultureInfo.GetCultureInfo("fr-FR")) + " Mo";
-            return (octets / 1024.0).ToString("0", CultureInfo.GetCultureInfo("fr-FR")) + " Ko";
+            if (octets >= 1L << 30) return (octets / (double)(1L << 30)).ToString("0.0", L.Culture) + " " + L.Go;
+            if (octets >= 1L << 20) return (octets / (double)(1L << 20)).ToString("0", L.Culture) + " " + L.Mo;
+            return (octets / 1024.0).ToString("0", L.Culture) + " " + L.Ko;
         }
     }
 
@@ -615,12 +625,22 @@ namespace Tweakium
         public static void Ecrire(string message) { Ecrire(message, "Info"); }
         public static void Ecrire(string message, string niveau)
         {
-            string ligne = string.Format("{0}  [{1}]  {2}", DateTime.Now.ToString("HH:mm:ss"), niveau, message);
+            string ligne = string.Format("{0}  [{1}]  {2}", DateTime.Now.ToString("HH:mm:ss"), L.T(niveau), L.T(message));
             Fichier_(DateTime.Now.ToString("yyyy-MM-dd ") + ligne);
-            Afficher(ligne, niveau);
+            Montrer(ligne, niveau);
         }
-        // Ligne déjà formatée (venant du moteur, qui l'a déjà écrite dans le fichier).
+        // Ligne déjà formatée (venant du moteur, qui l'a déjà écrite dans le fichier) : traduite à l'affichage.
+        static readonly System.Text.RegularExpressions.Regex debutLigne = new System.Text.RegularExpressions.Regex(@"^(\d\d:\d\d:\d\d\s+\[)([^\]]+)(\]\s+)(.*)$", System.Text.RegularExpressions.RegexOptions.Singleline);
         public static void Afficher(string ligne, string niveau)
+        {
+            if (!L.Fr && ligne != null)
+            {
+                var m = debutLigne.Match(ligne);
+                ligne = m.Success ? m.Groups[1].Value + L.T(m.Groups[2].Value) + m.Groups[3].Value + L.T(m.Groups[4].Value) : L.T(ligne);
+            }
+            Montrer(ligne, niveau);
+        }
+        static void Montrer(string ligne, string niveau)
         {
             U.SurUI(delegate
             {
@@ -634,7 +654,7 @@ namespace Tweakium
                     string t = Boite.Text;
                     int coupe = 0;
                     for (int i = nbLignes - 1000; i > 0; i--) { int p = t.IndexOf('\n', coupe); if (p < 0) break; coupe = p + 1; }
-                    Boite.Text = "(lignes plus anciennes : voir le fichier journal.txt)" + Environment.NewLine + t.Substring(coupe);
+                    Boite.Text = L.T("(lignes plus anciennes : voir le fichier journal.txt)") + Environment.NewLine + t.Substring(coupe);
                     nbLignes = 1001;
                 }
                 Boite.ScrollToEnd();

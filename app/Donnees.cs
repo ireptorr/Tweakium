@@ -90,6 +90,7 @@ namespace Tweakium
     {
         public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
         public string NomOrigine, Ligne, Pour, Perds;     // textes simples (catalogue\Textes.ps1)
+        public string NomFr;                              // nom en français (le verbe du bouton de confirmation en dépend)
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public List<OpRegistre> Registre = new List<OpRegistre>();
@@ -151,6 +152,9 @@ namespace Tweakium
 
         public static string FichierCache { get { return Path.Combine(Path.Combine(Programme.Dossier, "cache"), "catalogue-" + Programme.Empreinte + ".json"); } }
 
+        // Textes affichés du catalogue : traduits une fois au chargement (les clés, thèmes et sections restent en français).
+        static string D(string s) { return L.Fr || string.IsNullOrEmpty(s) ? s : L.T(s); }
+
         public static bool Charger(string json)
         {
             object racine = J.Lire(json);
@@ -160,7 +164,7 @@ namespace Tweakium
             {
                 var t = new Reglage();
                 t.Id = J.S(o, "Id"); if (t.Id.Length == 0) continue;
-                t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque");
+                t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque"); t.NomFr = t.Nom;
                 t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
                 t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
                 t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
@@ -175,12 +179,18 @@ namespace Tweakium
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
                 t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
+                if (!L.Fr)
+                {
+                    t.Nom = D(t.Nom); t.Description = D(t.Description); t.Risque = D(t.Risque); t.Ligne = D(t.Ligne);
+                    t.Pour = D(t.Pour); t.Perds = D(t.Perds); t.Casse = D(t.Casse);
+                    t.TexteRecherche = t.Nom + " " + t.Ligne + " " + t.Description + " " + t.TexteRecherche;   // dans les deux langues
+                }
                 Reglages.Add(t);
                 ParId[t.Id] = t;
             }
             foreach (object o in J.A(racine, "Themes"))
             {
-                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro"), Repliable = J.B(o, "Repliable") };
+                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = D(J.S(o, "Intro")), Repliable = J.B(o, "Repliable") };
                 foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
                 Themes.Add(th);
             }
@@ -189,10 +199,10 @@ namespace Tweakium
             {
                 var u = new ScriptU
                 {
-                    Fichier = J.S(o, "Fichier"), Nom = J.S(o, "Nom"), Description = J.S(o, "Description"), Niveau = J.S(o, "Niveau"),
-                    Theme = J.S(o, "Theme"), Section = J.S(o, "Section"), Options = J.S(o, "Options"), Annulation = J.S(o, "Annulation"),
+                    Fichier = J.S(o, "Fichier"), Nom = D(J.S(o, "Nom")), Description = D(J.S(o, "Description")), Niveau = J.S(o, "Niveau"),
+                    Theme = J.S(o, "Theme"), Section = J.S(o, "Section"), Options = D(J.S(o, "Options")), Annulation = D(J.S(o, "Annulation")),
                     Bloques = J.S(o, "Bloques"), SiteUrl = J.S(o, "SiteUrl"), SiteNom = J.S(o, "SiteNom"), SiteSeul = J.B(o, "SiteSeul"),
-                    Ligne = J.S(o, "Ligne"), Pour = J.S(o, "Pour")
+                    Ligne = D(J.S(o, "Ligne")), Pour = D(J.S(o, "Pour"))
                 };
                 if (u.Niveau != "S" && u.Niveau != "A" && u.Niveau != "C") u.Niveau = "A";
                 if (u.Fichier.Length == 0) continue;
@@ -200,28 +210,28 @@ namespace Tweakium
                 ParFichier[u.Fichier] = u;
             }
             foreach (object o in J.A(racine, "ServicesAGarder"))
-                AGarder.Add(new ServiceGarde { Nom = J.S(o, "Nom"), Affiche = J.S(o, "Affiche"), Description = J.S(o, "Description"), Casse = J.S(o, "Casse") });
+                AGarder.Add(new ServiceGarde { Nom = J.S(o, "Nom"), Affiche = D(J.S(o, "Affiche")), Description = D(J.S(o, "Description")), Casse = D(J.S(o, "Casse")) });
             foreach (object o in J.A(racine, "Profils"))
-                Profils.Add(new Profil { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Description = J.S(o, "Description"), Preset = J.S(o, "Preset"), Reglages = J.L(o, "Reglages"), CouperUsages = J.L(o, "CouperUsages") });
+                Profils.Add(new Profil { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Description = D(J.S(o, "Description")), Preset = J.S(o, "Preset"), Reglages = J.L(o, "Reglages"), CouperUsages = J.L(o, "CouperUsages") });
             foreach (object o in J.A(racine, "QuestionsProfil"))
-                Questions.Add(new Question { Cle = J.S(o, "Cle"), Texte = J.S(o, "Texte"), Aide = J.S(o, "Aide"), Usages = J.L(o, "Usages"), Exclure = J.L(o, "Exclure") });
+                Questions.Add(new Question { Cle = J.S(o, "Cle"), Texte = D(J.S(o, "Texte")), Aide = D(J.S(o, "Aide")), Usages = J.L(o, "Usages"), Exclure = J.L(o, "Exclure") });
             var dbl = J.D(J.V(racine, "Doublons"));
             if (dbl != null) foreach (var kv in dbl) Doublons[kv.Key] = Convert.ToString(kv.Value, CultureInfo.InvariantCulture);
             var ap = J.D(J.V(racine, "Apercus"));
             if (ap != null) foreach (var kv in ap) Apercus[kv.Key] = kv.Value;
             foreach (object o in J.A(racine, "Logiciels"))
-                Logiciels.Add(new Logiciel { Nom = J.S(o, "Nom"), Categorie = J.S(o, "Categorie"), Winget = J.S(o, "Winget"), Lien = J.S(o, "Lien"), Description = J.S(o, "Description") });
+                Logiciels.Add(new Logiciel { Nom = J.S(o, "Nom"), Categorie = J.S(o, "Categorie"), Winget = J.S(o, "Winget"), Lien = J.S(o, "Lien"), Description = D(J.S(o, "Description")) });
             foreach (object o in J.A(racine, "Outils"))
-                Outils.Add(new OutilSite { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Info = J.S(o, "Info"), Url = J.S(o, "Url") });
+                Outils.Add(new OutilSite { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Info = D(J.S(o, "Info")), Url = J.S(o, "Url") });
             foreach (object o in J.A(racine, "Actions"))
-                Actions.Add(new ActionP { Nom = J.S(o, "Nom"), Niveau = J.S(o, "Niveau"), Info = J.S(o, "Info") });
+                Actions.Add(new ActionP { Nom = J.S(o, "Nom"), Niveau = J.S(o, "Niveau"), Info = D(J.S(o, "Info")) });
             foreach (object o in J.A(racine, "Panneaux")) Panneaux.Add(new PanneauW { Nom = J.S(o, "Nom") });
-            WinaeroNonApplicables = J.L(racine, "WinaeroNonApplicables");
+            WinaeroNonApplicables = J.L(racine, "WinaeroNonApplicables").Select(x => D(x)).ToList();
             foreach (object o in J.A(racine, "ElementsSauvegarde"))
-                ElementsSauvegarde.Add(new ElementSauvegarde { Cle = J.S(o, "Cle"), Nom = J.S(o, "Nom"), Chemin = J.S(o, "Chemin"), Defaut = J.B(o, "Defaut") });
-            foreach (object o in J.A(racine, "Massgrave")) Massgrave.Add(new ProduitMg { Cle = J.S(o, "Cle"), Page = J.S(o, "Page"), Nom = J.S(o, "Nom") });
-            AideReglages = J.S(racine, "AideReglages");
-            AideServices = J.S(racine, "AideServices");
+                ElementsSauvegarde.Add(new ElementSauvegarde { Cle = J.S(o, "Cle"), Nom = D(J.S(o, "Nom")), Chemin = J.S(o, "Chemin"), Defaut = J.B(o, "Defaut") });
+            foreach (object o in J.A(racine, "Massgrave")) Massgrave.Add(new ProduitMg { Cle = J.S(o, "Cle"), Page = J.S(o, "Page"), Nom = D(J.S(o, "Nom")) });
+            AideReglages = D(J.S(racine, "AideReglages"));
+            AideServices = D(J.S(racine, "AideServices"));
 
             foreach (var th in Themes) ParTheme[th.Nom] = new List<Reglage>();
             foreach (var t in Reglages)
