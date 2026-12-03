@@ -197,6 +197,7 @@ namespace Tweakium
             { 0x209DF23E, "OpenGL : seuil de gravité du journal d'événements" },
             { 0x20A29055, "OpenGL : tampon arrière et profondeur unifiés" },
             { 0x20D0F3E6, "OpenGL : carte préférée" },
+            { 0x104BC9A1, "Applis exemptées du blocage" },
         };
 
         public static readonly Dictionary<string, string> Groupes = new Dictionary<string, string>
@@ -307,6 +308,29 @@ namespace Tweakium
             { "Off (0x00)", "Désactivé (0x00)" },
             { "Enabled - Enable everything", "Activé : tout" },
             { "Disable - Clear all debug bits", "Désactivé : aucun drapeau" },
+            { "Enable", "Activer" },
+            { "Autoselect", "Choix automatique" },
+            { "Auto select", "Choix automatique" },
+            { "App controlled", "Le jeu décide" },
+            { "Prefer disabled", "Plutôt désactivé" },
+            { "Prefer enabled", "Plutôt activé" },
+            { "Use hw default", "Valeur de la carte par défaut" },
+            { "Integrated", "Carte intégrée" },
+            { "Default rendering mode", "Mode de rendu par défaut" },
+            { "Force single", "Forcer un seul GPU" },
+            { "Max", "Maximum" },
+            { "Min", "Minimum" },
+            { "Mode off", "Désactivé" },
+            { "Mode on", "Activé" },
+            { "Mode max", "Maximum" },
+            { "On always", "Toujours activé" },
+            { "Force disable", "Forcer la désactivation" },
+            { "Render preset latest", "Préréglage le plus récent" },
+            { "User editable", "Modifiable par l'utilisateur" },
+            { "One", "1" },
+            { "Two", "2" },
+            { "Three", "3" },
+            { "Four", "4" },
         };
 
         public static string Groupe(string g)

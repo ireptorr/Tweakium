@@ -34,6 +34,26 @@ Write-Output 'objet-de-sortie'
 exit 3
 ";
 
+        // Sections repliables : l'état se retient et se relit (fenetre.txt), puis on remet celui d'avant.
+        static void TesterRepli()
+        {
+            var avant = Repli.Copie();
+            try
+            {
+                string a = Repli.Cle("Nvidia avancé", "Synchro et fréquence"), b = Repli.Cle("Jeu et performances", "Jeu; souris");
+                Repli.ToutDeplier();
+                Repli.Mettre(a, true); Repli.Mettre(b, true);
+                string texte = Repli.Texte();
+                Repli.ToutDeplier();
+                Repli.Lire(texte);
+                Verifier(Repli.Est(a) && Repli.Est(b) && !Repli.Est(Repli.Cle("Nvidia", "Écrans")), "Sections repliables : état retenu puis relu (" + texte + ")");
+                Repli.Mettre(a, false);
+                Verifier(!Repli.Est(a) && Repli.Est(b), "Sections repliables : une section se déplie seule");
+            }
+            catch (Exception x) { Verifier(false, "Sections repliables : " + x.Message); }
+            finally { Repli.Remettre(avant); }
+        }
+
         // Pages Nvidia : lien avec le pilote, profils, écrans, listes de réglages. Lecture seulement, sauf en simulation
         // où un profil de test est créé, réglé, exporté puis supprimé dans la mémoire du pilote (rien n'est enregistré).
         static void TesterNvidia()
@@ -234,6 +254,7 @@ exit 3
                 }
                 catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
                 TesterNvidia();
+                TesterRepli();
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

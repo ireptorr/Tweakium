@@ -489,49 +489,50 @@ namespace Tweakium
             c.Child = g;
             zone.Children.Add(c);
 
-            // Réglages 3D, rangés comme dans le panneau.
+            // Réglages 3D, rangés comme dans le panneau. Chaque section se replie d'un clic sur son titre.
             string rubrique = null;
+            StackPanel corps = null;
             foreach (var l in NvPanneau.Lignes)
             {
-                if (l.Rubrique != rubrique)
+                if (l.Rubrique != rubrique || corps == null)
                 {
                     rubrique = l.Rubrique;
-                    zone.Children.Add(TitreSection(rubrique));
+                    corps = Section(rubrique);
                 }
-                zone.Children.Add(Ligne(l));
+                corps.Children.Add(Ligne(l));
             }
 
             // Écrans.
-            zone.Children.Add(TitreSection("Écrans"));
+            var sEcrans = Section("Écrans");
             zoneEcrans = new StackPanel();
-            zone.Children.Add(zoneEcrans);
+            sEcrans.Children.Add(zoneEcrans);
             foreach (var e in ecrans) zoneEcrans.Children.Add(CarteEcran(e));
 
             // Vidéo : améliorations RTX des vidéos (navigateur, lecteurs), réglées dans le registre du pilote.
-            zone.Children.Add(TitreSection("Vidéo"));
+            var video = Section("Vidéo");
             string cleNv = CleNvidiaAffichage();
-            if (cleNv == null) zone.Children.Add(LigneInfo("Améliorations vidéo RTX", "Clé du pilote introuvable.", true));
+            if (cleNv == null) video.Children.Add(LigneInfo("Améliorations vidéo RTX", "Clé du pilote introuvable.", true));
             else if (Nv.NomCarte.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) < 0)
-                zone.Children.Add(LigneInfo("Améliorations vidéo RTX", "Il faut une carte GeForce RTX (série 20 ou plus récente). Ta carte : " + Nv.NomCarte + ".", true));
+                video.Children.Add(LigneInfo("Améliorations vidéo RTX", "Il faut une carte GeForce RTX (série 20 ou plus récente). Ta carte : " + Nv.NomCarte + ".", true));
             else
             {
-                zone.Children.Add(LigneVideo("Super résolution vidéo RTX", "Les vidéos en basse définition (YouTube, Twitch, films) sont agrandies et affinées par la carte. « Auto » choisit la qualité selon la vidéo. Rouvre le navigateur ou le lecteur après un changement.",
+                video.Children.Add(LigneVideo("Super résolution vidéo RTX", "Les vidéos en basse définition (YouTube, Twitch, films) sont agrandies et affinées par la carte. « Auto » choisit la qualité selon la vidéo. Rouvre le navigateur ou le lecteur après un changement.",
                     cleNv, "SuperResolution", new[] { "Désactivée", "Auto", "Qualité 1 (légère)", "Qualité 2", "Qualité 3", "Qualité 4 (maximale)" }, new[] { 0, 5, 1, 2, 3, 4 }));
-                zone.Children.Add(LigneVideo("HDR vidéo RTX", "Les vidéos ordinaires passent en HDR, plus lumineuses et plus contrastées. Il faut un écran HDR avec le HDR activé dans Windows. Rouvre le navigateur ou le lecteur après un changement.",
+                video.Children.Add(LigneVideo("HDR vidéo RTX", "Les vidéos ordinaires passent en HDR, plus lumineuses et plus contrastées. Il faut un écran HDR avec le HDR activé dans Windows. Rouvre le navigateur ou le lecteur après un changement.",
                     cleNv, "TrueHDR", new[] { "Désactivé", "Activé" }, new[] { 0, 5 }));
-                zone.Children.Add(LigneVideo("Indicateur RTX Video", "Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.",
+                video.Children.Add(LigneVideo("Indicateur RTX Video", "Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.",
                     cleNv, "RTXVideoFlags", new[] { "Désactivé", "Activé" }, new[] { 0, 0x101 }));
             }
 
             // Bureau et système.
-            zone.Children.Add(TitreSection("Bureau et système"));
-            zone.Children.Add(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
+            var bureau = Section("Bureau et système");
+            bureau.Children.Add(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
                 @"HKCU:\Software\NVIDIA Corporation\NvTray", "StartOnLogin", 1, 0));
-            zone.Children.Add(LigneCompteurs());
-            zone.Children.Add(LigneInfo("Surround (un jeu sur 3 écrans)", ecrans.Count >= 3
+            bureau.Children.Add(LigneCompteurs());
+            bureau.Children.Add(LigneInfo("Surround (un jeu sur 3 écrans)", ecrans.Count >= 3
                 ? "Tes 3 écrans peuvent former un seul grand écran. Le réglage se fait écran par écran ci-dessus en attendant l'assistant Surround."
                 : "Il faut 3 écrans branchés sur la carte Nvidia. Tu en as " + ecrans.Count + " : rien à régler.", false));
-            zone.Children.Add(LigneInfo("PhysX", "Sur « Auto », c'est déjà ta carte Nvidia qui calcule PhysX. Rien à régler.", false));
+            bureau.Children.Add(LigneInfo("PhysX", "Sur « Auto », c'est déjà ta carte Nvidia qui calcule PhysX. Rien à régler.", false));
             Actualiser();
         }
 
@@ -547,13 +548,21 @@ namespace Tweakium
             return rb;
         }
 
+        // Section de la page : un titre qu'on replie d'un clic (état retenu), puis son contenu.
         readonly Dictionary<string, FrameworkElement> sections = new Dictionary<string, FrameworkElement>();
-        UIElement TitreSection(string t)
+        StackPanel Section(string t)
         {
-            var tb = U.Titre(t, 18);
-            tb.Margin = new Thickness(2, 22, 0, 10);
-            sections[t] = tb;
-            return tb;
+            var corps = new StackPanel();
+            string cle = Repli.Cle(Cle, t);
+            var titre = U.Titre(t, 18);
+            titre.Margin = new Thickness(2, 0, 0, 0);
+            var entete = new TitreRepliable(cle, t, titre, delegate { corps.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible; });
+            entete.Margin = new Thickness(0, 14, 0, 4);
+            corps.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible;
+            sections[t] = entete;
+            zone.Children.Add(entete);
+            zone.Children.Add(corps);
+            return corps;
         }
 
         // Position d'une section dans la page (pour les captures d'écran) ; -1 si elle n'existe pas.

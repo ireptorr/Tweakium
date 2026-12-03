@@ -410,6 +410,10 @@ namespace Tweakium
                 cb.Margin = new Thickness(16, 0, 0, 0);
                 cb.Click += delegate { toutVoir = cb.IsChecked == true; Filtrer(); };
                 sp.Children.Add(cb);
+                boutonRepli = U.Bouton("Tout replier", delegate { ToutReplier(!ToutReplie); }, "BoutonLien", "E70E");
+                boutonRepli.Margin = new Thickness(14, 0, 0, 0);
+                boutonRepli.VerticalAlignment = VerticalAlignment.Center;
+                sp.Children.Add(boutonRepli);
                 DockPanel.SetDock(sp, Dock.Left);
                 outils.Children.Insert(Math.Min(1, outils.Children.Count), sp);
             }
@@ -517,6 +521,43 @@ namespace Tweakium
             return l;
         }
 
+        // Sections repliables (« Compatibilité », « Synchro et fréquence »…) : un clic sur le titre.
+        readonly Dictionary<string, ElemSection> sections = new Dictionary<string, ElemSection>();
+        readonly List<ElemSection> sectionsVues = new List<ElemSection>();
+        Button boutonRepli;
+
+        ElemSection Section(string nom)
+        {
+            ElemSection s;
+            if (!sections.TryGetValue(nom, out s))
+            {
+                s = new ElemSection(nom, null) { Nom = nom, Cle = Repli.Cle(Cle, nom), QuandBascule = Filtrer };
+                sections[nom] = s;
+            }
+            return s;
+        }
+
+        // Toutes les sections affichées sont-elles repliées ?
+        bool ToutReplie { get { return sectionsVues.Count > 0 && sectionsVues.All(x => Repli.Est(x.Cle)); } }
+
+        void MajBoutonRepli()
+        {
+            if (boutonRepli == null) return;
+            bool tout = ToutReplie;
+            Repli.Libelle(boutonRepli, tout ? "Tout déplier" : "Tout replier", tout ? "E70D" : "E70E");
+            boutonRepli.ToolTip = tout ? "Ouvre toutes les sections." : "Ne garde que le titre de chaque section : un clic sur un titre l'ouvre.";
+            boutonRepli.IsEnabled = TexteRecherche.Length == 0 && sectionsVues.Count > 0;
+        }
+
+        public void ToutReplier(bool replier)
+        {
+            foreach (var s in sections.Values) Repli.Mettre(s.Cle, replier);
+            Filtrer();
+            foreach (var s in sections.Values) s.ActualiserSiConstruit();
+            var sv = ListeVirtuelle.Defilement(ListeV);
+            if (sv != null && replier) sv.ScrollToTop();
+        }
+
         ElemNvReglage Ligne(NvMeta m)
         {
             ElemNvReglage e;
@@ -546,12 +587,20 @@ namespace Tweakium
             }
             var l = new List<Element>();
             l.Add(entete);
+            sectionsVues.Clear();
             foreach (var g in metas.GroupBy(m => m.NumGroupe.Length >= 2 ? m.NumGroupe.Substring(0, 2) : m.NumGroupe).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 var liste = g.OrderBy(m => m.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
-                l.Add(new ElemSection(liste[0].Groupe + "  (" + liste.Count + ")", null));
+                var s = Section(liste[0].Groupe);
+                s.Texte = s.Nom + "  (" + liste.Count + ")";
+                s.Fige = q.Length > 0;   // une recherche déplie tout
+                s.ActualiserSiConstruit();
+                l.Add(s);
+                sectionsVues.Add(s);
+                if (s.Replie) continue;   // section repliée : seulement son titre
                 foreach (var m in liste) l.Add(Ligne(m));
             }
+            MajBoutonRepli();
             if (metas.Count == 0)
                 l.Add(new ElemVisuel(delegate
                 {

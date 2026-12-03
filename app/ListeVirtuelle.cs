@@ -6,8 +6,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Tweakium
@@ -131,21 +134,140 @@ namespace Tweakium
         }
     }
 
+    // ----- Sections repliables -----
+    // Sections repliées, par page : « Page|Section ». Retenues d'un lancement à l'autre (fenetre.txt).
+    public static class Repli
+    {
+        static readonly HashSet<string> repliees = new HashSet<string>(StringComparer.Ordinal);
+        public static string Cle(string page, string section) { return ((page ?? "") + "|" + (section ?? "")).Replace(";", ",").Trim(); }
+        public static bool Est(string cle) { return cle != null && repliees.Contains(cle); }
+        public static void Mettre(string cle, bool replie) { if (cle == null) return; if (replie) repliees.Add(cle); else repliees.Remove(cle); }
+        public static string Texte() { return string.Join(";", repliees.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
+        public static void Lire(string texte)
+        {
+            repliees.Clear();
+            if (string.IsNullOrEmpty(texte)) return;
+            foreach (string n in texte.Split(';')) if (n.Trim().Length > 0) repliees.Add(n.Trim());
+        }
+        // Captures d'écran : toutes les sections dépliées pendant les captures, puis l'état d'avant.
+        public static List<string> Copie() { return repliees.ToList(); }
+        public static void Remettre(IEnumerable<string> l) { repliees.Clear(); foreach (string n in l) repliees.Add(n); }
+        public static void ToutDeplier() { repliees.Clear(); }
+
+        // Un bouton « texte + icône » (U.Bouton) dont on change le texte et l'icône.
+        public static void Libelle(Button b, string texte, string glyphe)
+        {
+            var sp = b.Content as StackPanel;
+            if (sp == null || sp.Children.Count < 2) { b.Content = texte; return; }
+            var g = sp.Children[0] as TextBlock;
+            var t = sp.Children[1] as TextBlock;
+            if (g != null) g.Text = U.Chr(glyphe);
+            if (t != null) t.Text = texte;
+            AutomationProperties.SetName(b, texte);
+        }
+
+        public static bool Dans(DependencyObject d, DependencyObject parent)
+        {
+            if (parent == null) return false;
+            while (d != null)
+            {
+                if (ReferenceEquals(d, parent)) return true;
+                d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+            }
+            return false;
+        }
+    }
+
+    // Titre de section qu'on replie d'un clic : chevron devant, toute la ligne est cliquable.
+    // Figé (pendant une recherche) : tout reste déplié et le chevron est caché.
+    public class TitreRepliable : Border
+    {
+        readonly string cle, nom;
+        readonly Action apres;
+        readonly Button chevron;
+        bool fige;
+
+        public TitreRepliable(string cle, string nom, UIElement contenu, Action apres)
+        {
+            this.cle = cle; this.nom = nom; this.apres = apres;
+            Background = Brushes.Transparent;
+            CornerRadius = new CornerRadius(8);
+            Padding = new Thickness(0, 4, 10, 4);
+            var g = U.Grille("Auto", "*");
+            chevron = U.BoutonIcone("E70D", nom, Basculer);
+            chevron.Margin = new Thickness(0, 0, 6, 0);
+            chevron.VerticalAlignment = VerticalAlignment.Center;
+            var fe = contenu as FrameworkElement;
+            if (fe != null) fe.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(g, chevron, 0); U.Cellule(g, contenu, 1);
+            Child = g;
+            MouseEnter += delegate { if (!fige) Background = Coul.PA(Coul.Texte, 0x0D); };
+            MouseLeave += delegate { Background = Brushes.Transparent; };
+            MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            {
+                if (fige || Repli.Dans(e.OriginalSource as DependencyObject, chevron)) return;
+                Basculer();
+            };
+            Maj();
+        }
+
+        public bool Replie { get { return !fige && Repli.Est(cle); } }
+        public bool Fige
+        {
+            get { return fige; }
+            set { if (fige == value) return; fige = value; if (fige) Background = Brushes.Transparent; Maj(); }
+        }
+
+        public void Basculer()
+        {
+            if (fige) return;
+            Repli.Mettre(cle, !Repli.Est(cle));
+            Maj();
+            if (apres != null) apres();
+        }
+
+        public void Maj()
+        {
+            bool r = Replie;
+            chevron.Content = U.Chr(r ? "E76C" : "E70D");
+            string info = (r ? "Déplier : " : "Replier : ") + nom;
+            chevron.ToolTip = info;
+            AutomationProperties.SetName(chevron, info);
+            chevron.Visibility = fige ? Visibility.Hidden : Visibility.Visible;
+            Cursor = fige ? null : Cursors.Hand;
+        }
+    }
+
     // ----- Éléments simples -----
-    // Titre de section (texte en demi-gras, petite icône grise devant).
+    // Titre de section (texte en demi-gras, petite icône grise devant). Avec une Cle : la section se replie.
     public class ElemSection : Element
     {
         public string Texte, Glyphe;
+        public string Cle, Nom;            // Cle (Repli.Cle) : section repliable ; Nom : son nom sans le compte
+        public Action QuandBascule;        // la page refait sa liste
+        public bool Fige;                  // recherche en cours : tout est déplié
+        TextBlock titre;
+        TitreRepliable repliable;
         public ElemSection(string texte, string glyphe) { Texte = texte; Glyphe = glyphe; }
+        public bool Replie { get { return Cle != null && !Fige && Repli.Est(Cle); } }
         protected override UIElement Construire()
         {
             var sp = U.Pile(Orientation.Horizontal);
             sp.Margin = new Thickness(2, 24, 0, 10);
             if (!string.IsNullOrEmpty(Glyphe)) { var g = U.Glyphe(Glyphe, 14, Coul.Discret); g.Margin = new Thickness(0, 0, 10, 0); sp.Children.Add(g); }
-            var t = U.Titre(Texte, 18);   // échelle : page 30, section 18, corps 13,5-15
-            t.VerticalAlignment = VerticalAlignment.Center;
-            sp.Children.Add(t);
-            return sp;
+            titre = U.Titre(Texte, 18);   // échelle : page 30, section 18, corps 13,5-15
+            titre.VerticalAlignment = VerticalAlignment.Center;
+            sp.Children.Add(titre);
+            if (Cle == null) return sp;
+            sp.Margin = new Thickness(0);
+            repliable = new TitreRepliable(Cle, Nom ?? Texte, sp, QuandBascule);
+            repliable.Margin = new Thickness(0, 14, 0, 4);
+            return repliable;
+        }
+        public override void Actualiser()
+        {
+            if (titre != null && titre.Text != Texte) titre.Text = Texte;
+            if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
         }
     }
 

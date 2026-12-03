@@ -703,6 +703,8 @@ namespace Tweakium
                 string replie;
                 if (v.TryGetValue("MenuReplie", out replie))
                     foreach (string n in replie.Split(';')) if (n.Trim().Length > 0) repliees.Add(n.Trim());
+                string sections;
+                if (v.TryGetValue("SectionsRepliees", out sections)) Repli.Lire(sections);
                 double x, y, w, h;
                 if (!Nombre(v, "X", out x) || !Nombre(v, "Y", out y) || !Nombre(v, "Largeur", out w) || !Nombre(v, "Hauteur", out h)) return;
                 // Seulement si la fenêtre retombe sur un écran branché (sinon : place par défaut, agrandie).
@@ -741,7 +743,8 @@ namespace Tweakium
                     "Agrandie=" + (Fenetre.WindowState == WindowState.Normal ? "0" : "1"),
                     "Page=" + (Courante != null ? Courante.Cle : ""),
                     "MenuReduit=" + (menuReduit ? "1" : "0"),
-                    "MenuReplie=" + string.Join(";", groupesMenu.Count > 0 ? groupesMenu.Where(g => g.Libre && !g.Ouvert).Select(g => g.Nom).ToArray() : repliees.ToArray())
+                    "MenuReplie=" + string.Join(";", groupesMenu.Count > 0 ? groupesMenu.Where(g => g.Libre && !g.Ouvert).Select(g => g.Nom).ToArray() : repliees.ToArray()),
+                    "SectionsRepliees=" + Repli.Texte()
                 }, System.Text.Encoding.UTF8);
             }
             catch (Exception e) { Programme.Trace("Place de la fenêtre non enregistrée : " + e.Message); }

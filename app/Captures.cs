@@ -29,6 +29,7 @@ namespace Tweakium
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
             public double Defiler;          // descendre de tant de pixels dans la page avant la capture
             public string Section;          // page Nvidia : descendre jusqu'à cette section
+            public bool Replie;             // page Nvidia avancé : toutes les sections repliées
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -82,8 +83,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-noir", Attente = 4500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
+            var replisAvant = Repli.Copie();   // captures avec toutes les sections dépliées, puis l'état d'avant
+            Repli.ToutDeplier();
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
             var w = f.Fenetre;
             var etatAvant = w.WindowState;
@@ -107,6 +112,7 @@ namespace Tweakium
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
                     }
+                    Repli.Remettre(replisAvant);
                     f.ChoisirTheme(themeAvant);
                     if (f.MenuReduit != menuAvant) f.ReduireMenu(menuAvant);
                     f.Montrer(pageAvant);
@@ -148,6 +154,10 @@ namespace Tweakium
                     var sv = ListeVirtuelle.Defilement(p.ListeV);
                     if (sv != null) sv.ScrollToVerticalOffset(e.Defiler);
                 }
+                var pna2 = p as PageNvidiaAvance;
+                if (pna2 != null) pna2.ToutReplier(e.Replie);
+                var pr2 = p as PageReglages;
+                if (pr2 != null && !(p is PageServices)) pr2.ToutReplier(e.Replie, true);
                 var psv = p as PageServices;
                 if (psv != null)
                 {

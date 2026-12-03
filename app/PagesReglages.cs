@@ -688,7 +688,13 @@ namespace Tweakium
     {
         public string Texte, Fixe;              // Fixe : texte à droite du titre quand il n'y a rien à compter
         public List<Reglage> Reglages = new List<Reglage>();
+        public string Cle;                      // Repli.Cle : la section se replie d'un clic (posée par la page)
+        public Action QuandBascule;
+        public bool Fige;                       // recherche en cours : tout est déplié
         TextBlock compte;
+        TitreRepliable repliable;
+
+        public bool Replie { get { return Cle != null && !Fige && Repli.Est(Cle); } }
 
         protected override UIElement Construire()
         {
@@ -700,11 +706,16 @@ namespace Tweakium
             compte.VerticalAlignment = VerticalAlignment.Bottom;
             sp.Children.Add(t);
             sp.Children.Add(compte);
-            return sp;
+            if (Cle == null) return sp;
+            sp.Margin = new Thickness(0);
+            repliable = new TitreRepliable(Cle, Texte, sp, QuandBascule);
+            repliable.Margin = new Thickness(0, 12, 0, 4);
+            return repliable;
         }
 
         public override void Actualiser()
         {
+            if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
             if (Fixe != null) { compte.Text = Fixe; return; }
             var vis = Reglages.Where(x => Materiel.Visible(x)).ToList();
             int n = vis.Count(x => Direct.Allume(x));
@@ -915,6 +926,14 @@ namespace Tweakium
         {
             tete.Clear(); blocs.Clear();
             Assembler();
+            // Chaque titre de section se replie d'un clic (état retenu par page et par section).
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && ts.Cle == null) { ts.Cle = Repli.Cle(Cle, ts.Texte); ts.QuandBascule = delegate { Filtrer(false); }; }
+                var es = b.Titre as ElemSection;
+                if (es != null && es.Cle == null) { es.Cle = Repli.Cle(Cle, es.Texte); es.QuandBascule = delegate { Filtrer(false); }; }
+            }
             tous = new List<Element>(tete);
             foreach (var b in blocs)
             {
@@ -948,6 +967,19 @@ namespace Tweakium
                 if (b.Titre != null) liste.Add(b.Titre);
                 var gr = b.Titre as ElemGroupe;
                 if (gr != null && gr.Replie && q.Length == 0) continue;   // groupe replié (une recherche les déplie tous)
+                // Section repliée : seulement son titre. Une recherche les déplie toutes.
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null)
+                {
+                    if (ts.Fige != (q.Length > 0)) { ts.Fige = q.Length > 0; ts.ActualiserSiConstruit(); }
+                    if (ts.Replie) continue;
+                }
+                var es = b.Titre as ElemSection;
+                if (es != null)
+                {
+                    if (es.Fige != (q.Length > 0)) { es.Fige = q.Length > 0; es.ActualiserSiConstruit(); }
+                    if (es.Replie) continue;
+                }
                 liste.AddRange(items);
             }
             Elements.Remplacer(liste);
@@ -956,6 +988,21 @@ namespace Tweakium
                 var sv = ListeVirtuelle.Defilement(ListeV);
                 if (sv != null) sv.ScrollToTop();
             }
+        }
+
+        // Replie (ou déplie) toutes les sections de la page ; saufPremiere : la première reste ouverte.
+        public void ToutReplier(bool replier, bool saufPremiere = false)
+        {
+            bool premiere = true;
+            foreach (var b in blocs)
+            {
+                string cle = b.Titre is ElemTitreSection ? ((ElemTitreSection)b.Titre).Cle : b.Titre is ElemSection ? ((ElemSection)b.Titre).Cle : null;
+                if (cle == null) continue;
+                Repli.Mettre(cle, replier && !(saufPremiere && premiere));
+                premiere = false;
+                b.Titre.ActualiserSiConstruit();
+            }
+            Filtrer(false);
         }
 
         public ElemReglage PremierReglage() { return tous.OfType<ElemReglage>().FirstOrDefault(r => r.Correspond("")); }
