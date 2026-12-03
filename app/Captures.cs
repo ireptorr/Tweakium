@@ -38,6 +38,7 @@ namespace Tweakium
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-" + th[1] });
+                plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-bas-" + th[1], Bas = true });   // profils et « Où en est ton PC ? »
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Details = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });

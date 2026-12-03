@@ -343,7 +343,7 @@ namespace Tweakium
             Liste.Children.Add(BandeauEtat());
             Liste.Children.Add(BarreCochee());
             Liste.Children.Add(Tuiles());
-            Liste.Children.Add(CarteProfils());
+            Liste.Children.Add(ProfilsEtEtat());
             Profils.ChoixChange += MajProfils;
             Silencieux.Fini += ScriptFini;
             MajProfils();
@@ -727,24 +727,165 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             }, false);
         }
 
-        // ----- Profils : nom, puis une phrase ; bouton « Choisir… ». La tuile « Optimiser mon PC » propose les mêmes, par usage. -----
-        UIElement CarteProfils()
+        // ----- Bas de l'Accueil : les profils sur deux colonnes de tuiles, « Où en est ton PC » sur la troisième
+        // (mêmes bords que les tuiles du dessus). Fenêtre étroite : l'un sous l'autre. -----
+        Grid grilleBas;
+        UIElement[] blocsBas;   // titre des profils, carte des profils, liens, titre de l'état, carte de l'état
+        UIElement ProfilsEtEtat()
         {
-            var sp = new StackPanel();
-            sp.MaxWidth = 980;
-            sp.HorizontalAlignment = HorizontalAlignment.Left;
-            sp.Children.Add(U.Titre("Profils", 18));
-            sp.Children.Add(U.Texte("Quelques questions sur ton usage, puis ce qui va avec est coché. Je te demande avant d'appliquer, et rien de risqué n'est coché d'avance.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 10)));
-            var c = U.Carte(new Thickness(0), new Thickness(20, 4, 16, 4));
+            grilleBas = new Grid();
+            grilleBas.Margin = new Thickness(0, 0, -12, 0);
+            var teteP = new StackPanel();
+            teteP.Children.Add(U.Titre("Profils", 18));
+            teteP.Children.Add(U.Texte("Quelques questions sur ton usage, puis ce qui va avec est coché. Je te demande avant d'appliquer, et rien de risqué n'est coché d'avance.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 10)));
+            var carteP = U.Carte(new Thickness(0), new Thickness(20, 4, 16, 4));
             lignesProfils = new StackPanel();
-            c.Child = lignesProfils;
-            sp.Children.Add(c);
+            carteP.Child = lignesProfils;
             var liens = new WrapPanel();
             liens.Margin = new Thickness(-10, 8, 0, 0);
             liens.Children.Add(U.Bouton("Enregistrer mon profil", Profils.Exporter, "BoutonLien", "E74E"));
             liens.Children.Add(U.Bouton("Charger un profil", delegate { Profils.Importer(null); }, "BoutonLien", "E8E5"));
-            sp.Children.Add(liens);
-            return sp;
+            var teteE = new StackPanel();
+            teteE.Children.Add(U.Titre("Où en est ton PC ?", 18));
+            teteE.Children.Add(U.Texte("Les réglages sans risque déjà en place, par catégorie.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 10)));
+            blocsBas = new UIElement[] { teteP, carteP, liens, teteE, CarteEtat() };
+            foreach (var b in blocsBas) { ((FrameworkElement)b).Margin = new Thickness(0, ((FrameworkElement)b).Margin.Top, 12, ((FrameworkElement)b).Margin.Bottom); grilleBas.Children.Add(b); }
+            liens.Margin = new Thickness(-10, 8, 12, 0);
+            DisposerBas(true);
+            grilleBas.SizeChanged += delegate { bool large = grilleBas.ActualWidth >= 860; if (large != basLarge) DisposerBas(large); };
+            return grilleBas;
+        }
+
+        bool basLarge;
+        void DisposerBas(bool large)
+        {
+            basLarge = large;
+            grilleBas.ColumnDefinitions.Clear();
+            grilleBas.RowDefinitions.Clear();
+            if (large)
+            {
+                grilleBas.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+                grilleBas.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                U.Lignes(grilleBas, "Auto", "Auto", "Auto");
+                int[][] places = { new[] { 0, 0 }, new[] { 1, 0 }, new[] { 2, 0 }, new[] { 0, 1 }, new[] { 1, 1 } };
+                for (int i = 0; i < blocsBas.Length; i++) { Grid.SetRow(blocsBas[i], places[i][0]); Grid.SetColumn(blocsBas[i], places[i][1]); }
+            }
+            else
+            {
+                U.Lignes(grilleBas, "Auto", "Auto", "Auto", "Auto", "Auto");
+                for (int i = 0; i < blocsBas.Length; i++) { Grid.SetRow(blocsBas[i], i); Grid.SetColumn(blocsBas[i], 0); }
+            }
+            ((FrameworkElement)blocsBas[3]).Margin = new Thickness(0, large ? 0 : 22, 12, 0);   // titre de l'état : sous les liens quand tout est en une colonne
+        }
+
+        // ----- Où en est ton PC : pour chaque catégorie du menu, les réglages sans risque utiles à ce PC déjà en place
+        // (faits par Tweakium ou déjà réglés ainsi). Mêmes réglages que « Tout le vert » des pages ; un clic ouvre la page où il en reste le plus. -----
+        TextBlock pourcentEtat, phraseEtat;
+        StackPanel lignesEtat;
+        UIElement CarteEtat()
+        {
+            var c = U.Carte(new Thickness(0), new Thickness(10, 14, 10, 8));
+            var sp = new StackPanel();
+            var haut = U.Grille("Auto", "*");
+            haut.Margin = new Thickness(10, 0, 10, 8);
+            pourcentEtat = U.Gras("…", Coul.Texte, 30);
+            pourcentEtat.FontFamily = U.Titres;
+            pourcentEtat.VerticalAlignment = VerticalAlignment.Center;
+            pourcentEtat.Margin = new Thickness(0, 0, 14, 0);
+            phraseEtat = U.Texte("Lecture de l'état du PC…", Coul.Sous, 13);
+            phraseEtat.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(haut, pourcentEtat, 0); U.Cellule(haut, phraseEtat, 1);
+            sp.Children.Add(haut);
+            lignesEtat = new StackPanel();
+            sp.Children.Add(lignesEtat);
+            c.Child = sp;
+            return c;
+        }
+
+        static bool UtileEnVert(Reglage t)
+        {
+            return t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
+                   && t.Incompatible == null && Materiel.Visible(t);
+        }
+
+        void MajEtatPC()
+        {
+            if (lignesEtat == null) return;
+            var f = FenetrePrincipale.Instance;
+            if (f == null) return;
+            lignesEtat.Children.Clear();
+            int faitTout = 0, toutTout = 0;
+            foreach (var cat in FenetrePrincipale.CategoriesMenu)
+            {
+                string nom = cat[0];
+                var pages = f.Pages.Where(x => x.Groupe == nom).ToList();
+                int fait = 0, tout = 0, resteMax = -1;
+                Page cible = null;
+                foreach (var pg in pages)
+                {
+                    var l = Cat.DePage(pg.Cle).Where(UtileEnVert).ToList();
+                    if (l.Count == 0) continue;
+                    int ok = l.Count(Direct.Allume);
+                    fait += ok; tout += l.Count;
+                    if (l.Count - ok > resteMax) { resteMax = l.Count - ok; cible = pg; }
+                }
+                if (tout == 0 || cible == null) continue;
+                faitTout += fait; toutTout += tout;
+                lignesEtat.Children.Add(LigneEtat(nom, cat[1], Coul.Rubrique(pages[0].Cle), fait, tout, cible, resteMax));
+            }
+            if (toutTout == 0) { pourcentEtat.Text = "…"; phraseEtat.Text = "Lecture de l'état du PC…"; return; }
+            int pc = (int)Math.Floor(100.0 * faitTout / toutTout);
+            pourcentEtat.Text = pc + "\u00A0%";
+            phraseEtat.Text = faitTout + " sur " + toutTout + " déjà en place. Le reste se fait d'un clic, page par page.";
+        }
+
+        UIElement LigneEtat(string nom, string glyphe, string couleur, int fait, int tout, Page cible, int reste)
+        {
+            var b = new Button();
+            var st = U.Style("Tuile");
+            if (st != null) b.Style = st;
+            b.Background = Brushes.Transparent;
+            b.BorderThickness = new Thickness(0);
+            b.Padding = new Thickness(10, 9, 10, 9);
+            b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            b.ToolTip = reste > 0
+                ? "Ouvre « " + (cible.TitreNav ?? cible.Titre) + " » : " + U.Pluriel(reste, "réglage sans risque reste", "réglages sans risque restent") + " à faire."
+                : "Tout le sans-risque de " + nom + " est en place.";
+            System.Windows.Automation.AutomationProperties.SetName(b, nom + " : " + fait + " sur " + tout);
+            var g = U.Grille("Auto", "*", "Auto");
+            U.Lignes(g, "Auto", "Auto");
+            var ic = U.PastilleRubrique(glyphe, couleur, 26, 7, 13);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            Grid.SetRowSpan(ic, 2);
+            U.Cellule(g, ic, 0);
+            var t = U.Gras(nom, Coul.Texte, 14);
+            U.Cellule(g, t, 1);
+            var n = U.Texte(fait + "\u00A0/\u00A0" + tout, fait == tout ? Coul.Vert : Coul.Sous, 13);
+            n.Margin = new Thickness(12, 0, 0, 0);
+            n.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(g, n, 2);
+            // Barre : fond discret, part faite de la couleur de la catégorie (coins de 2 px : ni pilule ni rond).
+            var barre = U.Grille(fait.ToString(System.Globalization.CultureInfo.InvariantCulture) + "*", Math.Max(0, tout - fait).ToString(System.Globalization.CultureInfo.InvariantCulture) + "*");
+            barre.Height = 6;
+            barre.Margin = new Thickness(0, 7, 0, 0);
+            var fond = new Border();
+            fond.Background = Coul.P("#2E2E2E");
+            fond.CornerRadius = new CornerRadius(2);
+            Grid.SetColumnSpan(fond, 2);
+            barre.Children.Add(fond);
+            if (fait > 0)
+            {
+                var plein = new Border();
+                plein.Background = Coul.Fixe(couleur);
+                plein.CornerRadius = new CornerRadius(2);
+                barre.Children.Add(plein);
+            }
+            Grid.SetRow(barre, 1); Grid.SetColumn(barre, 1); Grid.SetColumnSpan(barre, 2);
+            g.Children.Add(barre);
+            b.Content = g;
+            string cle = cible.Cle;
+            b.Click += delegate { FenetrePrincipale.Instance.Montrer(cle); };
+            return b;
         }
 
         void MajProfils()
@@ -945,7 +1086,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             ligneMasques.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        public override void QuandMateriel() { MajPC(); }
+        public override void QuandMateriel() { MajPC(); MajEtatPC(); }
 
         // Ce que Tweakium a fait (change quand on applique ou annule).
         public override void Actualiser()
@@ -965,6 +1106,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             voirFaits.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             if (n == 0) { listeFaits.Visibility = Visibility.Collapsed; voirFaits.Content = "Voir"; }
             toutAnnuler.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MajEtatPC();
             MajCompteur();
         }
 
