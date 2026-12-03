@@ -882,19 +882,7 @@ namespace Tweakium
             string build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
             U.Fond(delegate
             {
-                try
-                {
-                    try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
-                    string q = "{\"dIDa\":[\"" + gpu.Dev + "_10DE\"],\"osC\":\"10.0\",\"osB\":\"" + build + "\",\"is6\":\"1\",\"lg\":\"1036\",\"iLp\":\"0\",\"prvMd\":\"0\",\"gcV\":\"3.28.0.417\",\"gIsB\":\"1\",\"dch\":\"1\",\"upCRD\":\"" + (studio ? "1" : "0") + "\",\"isCRD\":\"" + (studio ? "1" : "0") + "\"}";
-                    string url = "https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/" + Uri.EscapeDataString(q);
-                    string json = Web.Texte(url, 20000, null);
-                    var a = J.V(J.Lire(json), "DriverAttributes");
-                    if (a == null) { erreur = "réponse inattendue de Nvidia"; return; }
-                    string lien = J.S(a, "DownloadURLAdmin");
-                    if (lien.Length == 0) lien = J.S(a, "DownloadURL");
-                    res = new[] { J.S(a, "Version"), J.S(a, "ReleaseDateTime"), lien };
-                }
-                catch (Exception e) { erreur = e.Message; }
+                res = PiloteNvidia.Demander(gpu.Dev, studio, build, out erreur);
             }, delegate
             {
                 // Une demande plus récente (autre type choisi, page refaite) est passée depuis : cette réponse ne compte plus.
@@ -917,7 +905,7 @@ namespace Tweakium
         {
             if (texteNvidia == null) return;
             string inst = VersionNvidia(gpu.Version);
-            string etat = res[0] == inst ? "tu es à jour." : "une mise à jour est disponible.";
+            string etat = PiloteNvidia.Comparer(inst, res[0]) >= 0 ? "tu es à jour." : "une mise à jour est disponible.";
             texteNvidia.Text = gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat;
         }
 
@@ -1064,6 +1052,76 @@ namespace Tweakium
                     }
                 }
             });
+        }
+    }
+
+    // ----- Dernier pilote Nvidia : le service que le logiciel de Nvidia interroge lui-même -----
+    public static class PiloteNvidia
+    {
+        // Dernière réponse par type (« GameReady » / « Studio ») : { version, date, lien }, et son heure.
+        static readonly Dictionary<string, string[]> derniers = new Dictionary<string, string[]>();
+        static readonly Dictionary<string, DateTime> heures = new Dictionary<string, DateTime>();
+
+        public static bool Studio { get { return Etapes.C("TypeNvidia") == "Studio"; } }
+
+        // À appeler hors du fil de l'interface (accès réseau).
+        public static string[] Demander(string dev, bool studio, string build, out string erreur)
+        {
+            erreur = null;
+            try
+            {
+                if (string.IsNullOrEmpty(build)) build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
+                string q = "{\"dIDa\":[\"" + dev + "_10DE\"],\"osC\":\"10.0\",\"osB\":\"" + build + "\",\"is6\":\"1\",\"lg\":\"1036\",\"iLp\":\"0\",\"prvMd\":\"0\",\"gcV\":\"3.28.0.417\",\"gIsB\":\"1\",\"dch\":\"1\",\"upCRD\":\"" + (studio ? "1" : "0") + "\",\"isCRD\":\"" + (studio ? "1" : "0") + "\"}";
+                string url = "https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/" + Uri.EscapeDataString(q);
+                string json = Web.Texte(url, 20000, null);
+                var a = J.V(J.Lire(json), "DriverAttributes");
+                if (a == null) { erreur = "réponse inattendue de Nvidia"; return null; }
+                string lien = J.S(a, "DownloadURLAdmin");
+                if (lien.Length == 0) lien = J.S(a, "DownloadURL");
+                var res = new[] { J.S(a, "Version"), J.S(a, "ReleaseDateTime"), lien };
+                if (res[0].Length == 0) { erreur = "pas de version dans la réponse de Nvidia"; return null; }
+                string type = studio ? "Studio" : "GameReady";
+                lock (derniers) { derniers[dev + type] = res; heures[dev + type] = DateTime.Now; }
+                return res;
+            }
+            catch (Exception e) { erreur = e.Message; return null; }
+        }
+
+        // Réponse gardée de moins d'une heure (sinon null).
+        public static string[] Recent(string dev, bool studio)
+        {
+            string k = dev + (studio ? "Studio" : "GameReady");
+            lock (derniers)
+            {
+                string[] r; DateTime h;
+                if (derniers.TryGetValue(k, out r) && heures.TryGetValue(k, out h) && (DateTime.Now - h).TotalMinutes < 60) return r;
+            }
+            return null;
+        }
+
+        // Identifiant de la carte Nvidia (DEV_xxxx), lu par WMI. Hors du fil de l'interface.
+        public static string Dev()
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher("SELECT PNPDeviceID FROM Win32_VideoController"))
+                    foreach (ManagementObject o in s.Get())
+                        using (o)
+                        {
+                            var m = Regex.Match(Convert.ToString(o["PNPDeviceID"]), "VEN_10DE&DEV_([0-9A-F]{4})", RegexOptions.IgnoreCase);
+                            if (m.Success) return m.Groups[1].Value.ToUpperInvariant();
+                        }
+            }
+            catch { }
+            return null;
+        }
+
+        // « 621.47 » contre « 625.10 » : négatif si a est plus ancien que b.
+        public static int Comparer(string a, string b)
+        {
+            Version va, vb;
+            if (Version.TryParse((a ?? "").Trim(), out va) && Version.TryParse((b ?? "").Trim(), out vb)) return va.CompareTo(vb);
+            return string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.Ordinal) ? 0 : -1;
         }
     }
 

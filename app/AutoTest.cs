@@ -88,6 +88,16 @@ exit 3
             catch (Exception x) { Verifier(false, "Nvidia, profils : " + x.Message); }
             try
             {
+                // Pilote à jour ? (même question que l'en-tête de la page Nvidia)
+                Verifier(PiloteNvidia.Comparer("621.47", "625.10") < 0 && PiloteNvidia.Comparer("625.10", "625.10") == 0 && PiloteNvidia.Comparer("626.02", "625.10") > 0, "Nvidia : comparaison des versions du pilote");
+                string dev = PiloteNvidia.Dev(), err;
+                var res = dev == null ? null : PiloteNvidia.Demander(dev, PiloteNvidia.Studio, null, out err);
+                if (res == null) L("INFO    Nvidia : dernier pilote pas trouvé (carte " + (dev ?? "?") + ")");
+                else L("INFO    Nvidia : installé " + Nv.VersionPilote + ", dernier " + res[0] + " (" + res[1] + ") : " + (PiloteNvidia.Comparer(Nv.VersionPilote, res[0]) >= 0 ? "à jour" : "pas à jour"));
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, dernier pilote : " + x.Message); }
+            try
+            {
                 NvCatalogue.Charger();
                 var t = NvCatalogue.Tout;
                 Verifier(t.Count > 300 && t.Values.Count(m => m.Csn) >= 100 && t.Values.Count(m => m.Sdk) >= 100,
