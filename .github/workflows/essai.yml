@@ -10,8 +10,11 @@ on:
         description: "Langue de l'interface (fr, en, es, pt, de)"
         default: en
       captures:
-        description: "Images à afficher dans le journal (début du nom, séparés par des virgules ; vide = aucune)"
+        description: "Images à afficher dans le journal (début du nom, séparés par des virgules ; vide = aucune ; « aucune » = ne pas faire les captures)"
         default: ""
+      defender:
+        description: "oui = allumer la protection en temps réel de Microsoft Defender pendant l'auto-test et montrer ce qu'il détecte"
+        default: "non"
 
 permissions:
   contents: read
@@ -25,6 +28,18 @@ jobs:
       - name: Construire Tweakium.exe
         shell: powershell
         run: .\lanceur\Construire-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+      - name: Allumer Microsoft Defender
+        if: inputs.defender == 'oui'
+        shell: powershell
+        run: |
+          $p = Get-MpPreference
+          foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
+          foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures : $_" }
+          Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AntivirusSignatureVersion
+          Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring, MAPSReporting
       - name: Auto-test en simulation
         shell: powershell
         run: |
@@ -37,7 +52,19 @@ jobs:
           if (Test-Path "$env:RUNNER_TEMP\test.txt") { Get-Content "$env:RUNNER_TEMP\test.txt" -Encoding UTF8 }
           Write-Host '===== DÉMARRAGE ====='
           Get-Content "$d\dernier-lancement.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+      - name: Ce que Defender a vu
+        if: inputs.defender == 'oui'
+        shell: powershell
+        run: |
+          Start-Sleep 10
+          Write-Host '===== DÉTECTIONS ====='
+          Get-MpThreatDetection | Format-List *
+          Get-MpThreat | Format-List *
+          Write-Host '===== JOURNAL DEFENDER ====='
+          Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117, 1015 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
+          Write-Host "L'exe est-il encore là ? $(Test-Path "$env:RUNNER_TEMP\Tweakium.exe")"
       - name: Captures en simulation
+        if: inputs.captures != 'aucune'
         shell: powershell
         run: |
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt" -PassThru
@@ -52,7 +79,7 @@ jobs:
           Write-Host "===== $($t.Count) TEXTES SANS TRADUCTION ====="
           $t | ForEach-Object { Write-Host "MANQUE|$_" }
       - name: Images demandées (base64)
-        if: inputs.captures != ''
+        if: inputs.captures != '' && inputs.captures != 'aucune'
         shell: powershell
         run: |
           foreach ($n in '${{ inputs.captures }}'.Split(',')) {
