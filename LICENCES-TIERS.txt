@@ -137,3 +137,20 @@ Aucun n'est inclus. Les pilotes viennent de Windows Update ou du site du
 fabricant (signature Nvidia vérifiée avant installation). 7-Zip (licence
 LGPL, Igor Pavlov) est installé par winget seulement si besoin, pour ouvrir
 le paquet du pilote Nvidia.
+
+------------------------------------------------------------------------
+NVIDIA/nvapi (SDK NVAPI)  -  https://github.com/NVIDIA/nvapi
+Orbmu2k/nvidiaProfileInspector  -  https://github.com/Orbmu2k/nvidiaProfileInspector
+------------------------------------------------------------------------
+Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
+Copyright (c) 2019-2026 NVIDIA Corporation & affiliates et
+Copyright (c) 2016 Orbmu2k).
+Le dossier « nvidia » contient NvApiDriverSettings.h (SDK NVAPI) ainsi que
+CustomSettingNames.xml et Reference.xml (Profile Inspector), lus par les
+pages « Nvidia » et « Nvidia avancé ». Tweakium parle au pilote par
+nvapi64.dll, installée avec le pilote Nvidia. Aucun exécutable de ces
+projets n'est inclus ni lancé.
+
+marcmy/RTX-Video-Tuner (licence MIT)  -  https://github.com/marcmy/RTX-Video-Tuner
+Seuls les noms des réglages vidéo RTX du registre du pilote sont repris ;
+aucun fichier de ce projet n'est inclus.
