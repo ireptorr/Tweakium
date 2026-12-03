@@ -729,6 +729,8 @@ function Invoke-Tweak($T) {
         $autre = @($Script:Etat.Keys | Where-Object { $_ -like 'WU_DNS_*' })
         if ($autre.Count) { throw "Un autre DNS est déjà appliqué par l'outil ($($autre -join ', ')). Annule-le d'abord." }
     }
+    # Vérification propre au réglage, avant toute écriture (ex. : navigateur à fermer). Si elle refuse, rien n'est touché.
+    if ($T.Avant) { & $T.Avant }
     Write-Journal "Application : $($T.Nom)"
     $ops = @(Get-OperationsRegistre $T)
 
@@ -779,6 +781,7 @@ function Undo-Tweak($T) {
         Write-Journal "« $($T.Nom) » n'a pas été appliqué par l'outil : rien à annuler." 'Attention'
         return
     }
+    if ($T.Avant) { & $T.Avant }
     Write-Journal "Annulation : $($T.Nom)"
     $entree = $Script:Etat[$T.Id]
     $sauvegardes = @($entree.Registre)
@@ -1196,7 +1199,7 @@ if ($Moteur) {
         }
         $themes = foreach ($k in $Script:Themes.Keys) {
             $th = $Script:Themes[$k]
-            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
+            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
         }
         $ultimate = foreach ($u in $Script:CatalogueUltimate) {
             [ordered]@{ Fichier = [string]$u.Fichier; Nom = [string]$u.Nom; Description = [string]$u.Description; Niveau = [string]$u.Niveau; Theme = [string]$u.Theme

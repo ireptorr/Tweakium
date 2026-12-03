@@ -2,10 +2,10 @@
 # Sources : définitions des stratégies de Chromium (Google), de Brave (brave-core), de Firefox (policies-schema.json,
 # Mozilla) et documentation des stratégies de Microsoft Edge. Vérifié le 03/12/2026.
 #
-# Pourquoi pas de « flags » (chrome://flags, edge://flags, brave://flags) : ce sont des essais qui changent de nom ou
-# disparaissent à chaque version (souvent en quelques mois), le navigateur les remet à zéro sans prévenir, et ils
-# ne se règlent pas proprement depuis l'extérieur (fichier interne à modifier navigateur fermé). Les stratégies,
-# elles, sont prévues pour être posées par un outil, restent d'une version à l'autre et s'annulent en retirant la valeur.
+# Les stratégies d'abord : elles sont prévues pour être posées par un outil, restent d'une version à l'autre et
+# s'annulent en retirant la valeur. Les « flags » (chrome://flags, edge://flags, brave://flags) sont des essais qui
+# changent de nom ou disparaissent à chaque version, et ne s'écrivent que navigateur fermé : seuls quelques-uns,
+# vérifiés et encore utiles, sont proposés en bas de chaque navigateur (niveau Prudence, « (flag) » dans le titre).
 # Pour Firefox, l'équivalent des flags (about:config) passe par la stratégie officielle « Preferences ».
 #
 # Chargé juste après Themes.ps1 : ajoute ses réglages à $Script:Tweaks, crée la rubrique « Navigateurs », y range
@@ -74,7 +74,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Chrome_IA' 'Google Chrome' 'S' $false `
         "Couper Gemini et les fonctions d'IA de Chrome" `
-        "Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse ; l'aide à l'écriture ; la comparaison d'onglets ; les thèmes créés par IA ; le remplissage des formulaires par IA et l'IA des outils pour développeurs." `
+        "Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison d'onglets ; les thèmes créés par IA ; le remplissage des formulaires par IA et l'IA des outils pour développeurs." `
         "Pour toi si tu n'utilises pas Gemini dans Chrome." `
         "Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site." `
         @(
@@ -82,6 +82,11 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavChrome 'GeminiActOnWebSettings' 1
             RegVal $NavChrome 'GeminiSparkSettings' 1
             RegVal $NavChrome 'AIModeSettings' 1
+            RegVal $NavChrome 'SearchContentSharingSettings' 1
+            RegVal $NavChrome 'SmartTabSharingSettings' 1
+            RegVal $NavChrome 'ThirdPartyAiChatSettings' 1
+            RegVal $NavChrome 'ChromeSuggestionsSettings' 1
+            RegVal $NavChrome 'VoiceTypingSettings' 2
             RegVal $NavChrome 'HelpMeWriteSettings' 2
             RegVal $NavChrome 'TabCompareSettings' 2
             RegVal $NavChrome 'CreateThemesSettings' 2
@@ -418,7 +423,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Edge_Copilot' 'Microsoft Edge' 'S' $false `
         "Retirer Copilot et la barre latérale d'Edge" `
-        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, l'aide à l'écriture, la recherche « intelligente » dans l'historique et les thèmes créés par IA." `
+        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA et les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft)." `
         "Pour toi si tu ne te sers pas de Copilot dans Edge." `
         "Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site." `
         @(
@@ -429,6 +434,8 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavEdge 'ComposeInlineEnabled' 0
             RegVal $NavEdge 'EdgeHistoryAISearchEnabled' 0
             RegVal $NavEdge 'AIGenThemesEnabled' 0
+            RegVal $NavEdge 'NewTabPageBingChatEnabled' 0
+            RegVal $NavEdge 'TabServicesEnabled' 0
         )
 
     New-ReglageNavigateur 'NAV_Edge_ModeleIA' 'Microsoft Edge' 'S' $true `
@@ -467,6 +474,192 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavEdge 'QuickSearchShowMiniMenu' 0
             RegVal $NavEdge 'VisualSearchEnabled' 0
         )
+)
+
+# ----- Flags (chrome://flags, brave://flags, edge://flags) ---------------------------------------------
+# Un flag est un réglage d'essai caché du navigateur. Il est rangé dans le fichier « Local State » du profil
+# (liste browser.enabled_labs_experiments, entrée « nom@1 » = Enabled). Le navigateur réécrit ce fichier en se
+# fermant : il doit donc être fermé avant qu'on y touche. Seuls les flags vérifiés dans les sources de Chromium
+# (about_flags.cc, flag-metadata.json, version 161 le 03/12/2026) sont proposés : présents, sans date d'expiration
+# et pas déjà activés d'office sur Windows. Un flag retiré plus tard est simplement ignoré par le navigateur.
+$Script:NavFlagsInfos = @{
+    'Chrome' = @{ Nom = 'Google Chrome'; Processus = 'chrome'; Fichier = '%LOCALAPPDATA%\Google\Chrome\User Data\Local State' }
+    'Brave'  = @{ Nom = 'Brave'; Processus = 'brave'; Fichier = '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\Local State' }
+    'Edge'   = @{ Nom = 'Microsoft Edge'; Processus = 'msedge'; Fichier = '%LOCALAPPDATA%\Microsoft\Edge\User Data\Local State' }
+}
+
+# Ferme le navigateur avant de toucher à ses flags (avec l'accord de l'utilisateur s'il a une fenêtre ouverte).
+# Appelé par Invoke-Tweak et Undo-Tweak AVANT toute écriture : s'il refuse, rien n'est modifié.
+function Confirm-NavigateurFerme([string]$Cle) {
+    $i = $Script:NavFlagsInfos[$Cle]
+    if ($Script:Simulation) { Write-Journal "  (simulation) $($i.Nom) serait fermé s'il était ouvert."; return }
+    $procs = @(Get-Process -Name $i.Processus -ErrorAction SilentlyContinue)
+    if ($procs.Count -eq 0) { return }
+    $fenetres = @($procs | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero })
+    if ($fenetres.Count -gt 0) {
+        $q = "$($i.Nom) est ouvert. Pour changer ses flags, Tweakium doit le fermer, comme si tu cliquais sur la croix.`n`nTes onglets se rouvrent ensuite avec Ctrl+Maj+T.`n`nLe fermer maintenant ?"
+        $ok = $false
+        if (Get-Command Get-ConfirmationMoteur -ErrorAction SilentlyContinue) { $ok = Get-ConfirmationMoteur $q }
+        else { $ok = (Read-Host "$q (o/n)") -match '^[oOyY]' }
+        if (-not $ok) { throw "$($i.Nom) est resté ouvert : rien n'a été modifié. Ferme-le, puis réessaie" }
+        Write-Journal "  Fermeture de $($i.Nom)..."
+        # Une fenêtre à la fois : chaque fermeture laisse le navigateur enregistrer proprement.
+        for ($n = 0; $n -lt 40; $n++) {
+            $ouverts = @(Get-Process -Name $i.Processus -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero })
+            if ($ouverts.Count -eq 0) { break }
+            foreach ($p in $ouverts) { try { $null = $p.CloseMainWindow() } catch { } }
+            Start-Sleep -Milliseconds 500
+        }
+    }
+    # Attend la fin de ses processus (15 s au plus), puis arrête ceux qui restent en fond sans fenêtre.
+    $limite = (Get-Date).AddSeconds(15)
+    while ((Get-Date) -lt $limite -and @(Get-Process -Name $i.Processus -ErrorAction SilentlyContinue).Count -gt 0) { Start-Sleep -Milliseconds 300 }
+    $restants = @(Get-Process -Name $i.Processus -ErrorAction SilentlyContinue)
+    if ($restants.Count -gt 0) { $restants | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800 }
+    if (@(Get-Process -Name $i.Processus -ErrorAction SilentlyContinue).Count -gt 0) { throw "$($i.Nom) ne s'est pas fermé : rien n'a été modifié" }
+}
+
+# Positions, dans le texte JSON de « Local State », de l'objet « browser » (premier niveau) et de sa liste
+# « enabled_labs_experiments ». Lecture jeton par jeton : le reste du fichier est recopié tel quel, octet pour octet.
+function Get-PositionsFlags([string]$Texte) {
+    $r = @{ Racine = -1; Browser = -1; BrowserFin = -1; Liste = -1; ListeFin = -1 }
+    $prof = 0; $cle = $null; $dansBrowser = $false
+    foreach ($m in [regex]::Matches($Texte, '"(?:[^"\\]|\\.)*"|[{}\[\]]')) {
+        $v = $m.Value
+        if ($v[0] -eq [char]'"') {
+            $j = $m.Index + $m.Length
+            while ($j -lt $Texte.Length -and [char]::IsWhiteSpace($Texte[$j])) { $j++ }
+            if ($j -lt $Texte.Length -and $Texte[$j] -eq [char]':') { $cle = $v.Substring(1, $v.Length - 2) }
+            continue
+        }
+        if ($v -eq '{' -or $v -eq '[') {
+            if ($prof -eq 0 -and $v -eq '{' -and $r.Racine -lt 0) { $r.Racine = $m.Index }
+            elseif ($prof -eq 1 -and $v -eq '{' -and $cle -eq 'browser' -and $r.Browser -lt 0) { $r.Browser = $m.Index; $dansBrowser = $true }
+            elseif ($prof -eq 2 -and $dansBrowser -and $v -eq '[' -and $cle -eq 'enabled_labs_experiments') { $r.Liste = $m.Index }
+            $prof++; $cle = $null; continue
+        }
+        $prof--
+        if ($v -eq ']' -and $prof -eq 2 -and $r.Liste -ge 0 -and $r.ListeFin -lt 0) { $r.ListeFin = $m.Index }
+        if ($v -eq '}' -and $prof -eq 1 -and $dansBrowser) { $r.BrowserFin = $m.Index; $dansBrowser = $false }
+        $cle = $null
+    }
+    return $r
+}
+
+function Get-ListeFlags([string]$Texte, $Pos) {
+    if ($Pos.Liste -lt 0 -or $Pos.ListeFin -lt 0) { return @() }
+    $dedans = $Texte.Substring($Pos.Liste + 1, $Pos.ListeFin - $Pos.Liste - 1)
+    return @([regex]::Matches($dedans, '"((?:[^"\\]|\\.)*)"') | ForEach-Object { $_.Groups[1].Value })
+}
+
+# Renvoie le texte avec la liste de flags remplacée (ou ajoutée), sans toucher au reste.
+function Set-ListeFlags([string]$Texte, $Pos, [string[]]$Liste) {
+    $tableau = '[' + ((@($Liste) | Where-Object { $_ } | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
+    if ($Pos.Liste -ge 0 -and $Pos.ListeFin -ge 0) {
+        return $Texte.Substring(0, $Pos.Liste) + $tableau + $Texte.Substring($Pos.ListeFin + 1)
+    }
+    if ($Pos.Browser -ge 0) { $ou = $Pos.Browser; $ajout = '"enabled_labs_experiments":' + $tableau }
+    elseif ($Pos.Racine -ge 0) { $ou = $Pos.Racine; $ajout = '"browser":{"enabled_labs_experiments":' + $tableau + '}' }
+    else { return '{"browser":{"enabled_labs_experiments":' + $tableau + '}}' }
+    # Virgule seulement si l'objet n'était pas vide.
+    $j = $ou + 1
+    while ($j -lt $Texte.Length -and [char]::IsWhiteSpace($Texte[$j])) { $j++ }
+    if ($j -lt $Texte.Length -and $Texte[$j] -ne [char]'}') { $ajout += ',' }
+    return $Texte.Substring(0, $ou + 1) + $ajout + $Texte.Substring($ou + 1)
+}
+
+function Test-JsonValide([string]$Texte) {
+    $serialiseur = $null
+    try {
+        Add-Type -AssemblyName System.Web.Extensions -ErrorAction Stop
+        $serialiseur = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+        $serialiseur.MaxJsonLength = [int]::MaxValue; $serialiseur.RecursionLimit = 1000
+    } catch { }
+    try {
+        if ($serialiseur) { $null = $serialiseur.DeserializeObject($Texte) }
+        else { $null = $Texte | ConvertFrom-Json -ErrorAction Stop }
+        return $true
+    } catch { return $false }
+}
+
+# Écrit la liste de flags complète dans « Local State », après une copie de sécurité du fichier.
+function Write-FlagsNavigateur([string]$Cle, [scriptblock]$Calcul) {
+    $i = $Script:NavFlagsInfos[$Cle]
+    $chemin = [Environment]::ExpandEnvironmentVariables($i.Fichier)
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $texte = '{}'
+    if (Test-Path -LiteralPath $chemin) { $texte = [IO.File]::ReadAllText($chemin, $utf8) }
+    $pos = Get-PositionsFlags $texte
+    $avant = @(Get-ListeFlags $texte $pos)
+    $apres = @(& $Calcul $avant)
+    $nouveau = Set-ListeFlags $texte $pos $apres
+    $verif = @(Get-ListeFlags $nouveau (Get-PositionsFlags $nouveau))
+    if (-not (Test-JsonValide $nouveau) -or (($verif -join '|') -ne ((@($apres) | Where-Object { $_ }) -join '|'))) {
+        throw "le fichier des flags de $($i.Nom) n'a pas la forme attendue : rien n'a été modifié"
+    }
+    if (Test-Path -LiteralPath $chemin) { Copy-Item -LiteralPath $chemin -Destination ($chemin + '.avant-tweakium') -Force }
+    else { $null = New-Item -ItemType Directory -Path (Split-Path -Parent $chemin) -Force }
+    [IO.File]::WriteAllText($chemin, $nouveau, $utf8)
+    return ,$avant
+}
+
+function Get-NomFlag([string]$Entree) { return ($Entree -split '@')[0] }
+
+# Ajoute des flags ; garde dans $Donnees ce qu'il y avait avant pour ces mêmes flags (pour l'annulation).
+function Set-FlagsNavigateur([string]$Cle, [string[]]$Flags, $Donnees) {
+    $noms = @($Flags | ForEach-Object { Get-NomFlag $_ })
+    $avant = Write-FlagsNavigateur $Cle { param($liste) @($liste | Where-Object { $noms -notcontains (Get-NomFlag $_) }) + @($Flags) }
+    if ($Donnees) { $Donnees.Fichier = $Script:NavFlagsInfos[$Cle].Fichier; $Donnees.Avant = @($avant | Where-Object { $noms -contains (Get-NomFlag $_) }) }
+    Write-Journal "  Flags de $($Script:NavFlagsInfos[$Cle].Nom) : $($Flags -join ', '). Rouvre le navigateur pour en profiter."
+}
+
+# Retire ces flags et remet les valeurs d'avant Tweakium.
+function Restore-FlagsNavigateur([string]$Cle, [string[]]$Flags, $Donnees) {
+    $noms = @($Flags | ForEach-Object { Get-NomFlag $_ })
+    $remis = @()
+    if ($Donnees -and $Donnees.Avant) { $remis = @($Donnees.Avant | Where-Object { $_ } | ForEach-Object { [string]$_ }) }
+    $null = Write-FlagsNavigateur $Cle { param($liste) @($liste | Where-Object { $noms -notcontains (Get-NomFlag $_) }) + $remis }
+    Write-Journal "  Flags de $($Script:NavFlagsInfos[$Cle].Nom) remis comme avant."
+}
+
+# Une ligne de flag : niveau Prudence, dans aucun profil ; navigateur fermé avant d'écrire.
+function New-FlagNavigateur([string]$Id, [string]$Cle, [string[]]$Flags, [string]$N, [string]$L, [string]$P, [string]$R) {
+    $t = New-ReglageNavigateur $Id $Script:NavFlagsInfos[$Cle].Nom 'A' $false $N $L $P $R @()
+    $liste = "@('" + ($Flags -join "','") + "')"
+    $t.Avant = [scriptblock]::Create("Confirm-NavigateurFerme '$Cle'")
+    $t.Appliquer = [scriptblock]::Create("param(`$d) Set-FlagsNavigateur '$Cle' $liste `$d")
+    $t.Annuler = [scriptblock]::Create("param(`$d) Restore-FlagsNavigateur '$Cle' $liste `$d")
+    $t
+}
+
+$NavFlagUnFlag = "Un flag est un réglage d'essai caché du navigateur (la page //flags) : il peut disparaître dans une future version, le navigateur l'ignore alors."
+$NavFlagFerme = "Le navigateur doit être fermé : Tweakium te propose de le fermer s'il est ouvert."
+$NavNomsFlags = @{ 'Chrome' = 'Chrome'; 'Brave' = 'Brave'; 'Edge' = 'Edge' }
+$Script:CatalogueNavigateurs = @($Script:CatalogueNavigateurs) + @(
+    foreach ($c in 'Chrome', 'Brave', 'Edge') {
+        $nom = $NavNomsFlags[$c]
+        New-FlagNavigateur "NAV_$($c)_FlagTelechargements" $c @('enable-parallel-downloading@1') `
+            "Télécharger plus vite dans $nom (flag)" `
+            "Active le flag « Parallel downloading » : un gros fichier arrive en plusieurs morceaux à la fois au lieu d'un seul, ce qui va souvent plus vite quand le site le permet. Il n'est pas activé d'office sur Windows. $NavFlagUnFlag" `
+            "Pour toi si tu télécharges souvent de gros fichiers (jeux, ISO, vidéos)." `
+            "Rien de visible. De rares sites limitent les connexions et peuvent couper le téléchargement : relance-le alors. $NavFlagFerme"
+        New-FlagNavigateur "NAV_$($c)_FlagZeroCopy" $c @('enable-zero-copy@1') `
+            "Copie directe des pages vers la carte graphique dans $nom (flag)" `
+            "Active le flag « Zero-copy rasterizer » : les morceaux de page dessinés par le processeur vont directement dans la mémoire de la carte graphique, sans copie au passage. Sur un PC récent, la carte graphique dessine déjà presque tout elle-même et l'effet reste faible. $NavFlagUnFlag" `
+            "Pour toi si ta carte graphique est ancienne ou si le défilement des pages saccade." `
+            "Avec certains pilotes, des pages peuvent clignoter ou s'afficher mal : éteins alors l'interrupteur. $NavFlagFerme"
+        New-FlagNavigateur "NAV_$($c)_FlagModeSombre" $c @('enable-force-dark@1') `
+            "Mode sombre forcé sur tous les sites dans $nom (flag)" `
+            "Active le flag « Auto Dark Mode for Web Contents » : les sites qui n'ont pas de thème sombre sont assombris automatiquement (fond foncé, texte clair). Ça n'accélère rien, mais ça repose les yeux le soir. $NavFlagUnFlag" `
+            "Pour toi si les pages blanches t'éblouissent." `
+            "Certaines images, logos ou graphiques prennent des couleurs bizarres. $NavFlagFerme"
+    }
+    New-ReglageNavigateur 'NAV_Firefox_SauvegardeSession' 'Firefox' 'S' $false `
+        "Firefox écrit moins souvent sur le disque" `
+        "Firefox enregistre tes onglets ouverts toutes les 15 secondes, pour pouvoir les rouvrir après un plantage. Ce réglage passe à 60 secondes : quatre fois moins d'écritures sur le disque (réglage avancé browser.sessionstore.interval de about:config, posé par la stratégie officielle de Firefox)." `
+        "Pour toi si tu veux ménager ton SSD ou si Firefox écrit sans arrêt sur le disque." `
+        "Après un plantage, les onglets ouverts dans la dernière minute peuvent ne pas revenir." `
+        @( RegVal "$NavFirefox\Preferences\browser.sessionstore.interval" 'Value' 60000 )
 )
 
 # ----- Réglages navigateur déjà présents dans d'autres sources : rangés ici, textes réécrits ----------
@@ -536,8 +729,9 @@ foreach ($nomProfil in @($Script:Profils.Keys)) {
 # Rubrique « Navigateurs », après les autres rubriques de réglages.
 $Script:Themes['Navigateurs'] = @{
     Glyphe = 'E774'
-    Intro = 'Chrome, Brave, Firefox et Edge plus légers : moins de mémoire en fond, sans télémétrie ni gadgets. Seuls tes navigateurs installés s''affichent. Redémarre le navigateur pour voir le changement.'
+    Intro = 'Chrome, Brave, Firefox et Edge plus légers : moins de mémoire en fond, sans télémétrie ni gadgets, plus quelques flags utiles. Un menu par navigateur installé : clique dessus pour le déplier. Redémarre le navigateur pour voir le changement.'
     Sections = [ordered]@{ 'Google Chrome' = 'E774'; 'Brave' = 'EA18'; 'Firefox' = 'E909'; 'Microsoft Edge' = 'E12B'; 'Tous les navigateurs' = 'E72E' }
+    Repliable = $true   # un menu repliable par navigateur
 }
 
 $Script:Tweaks = @(@($Script:Tweaks) + @($Script:CatalogueNavigateurs))
