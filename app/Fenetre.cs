@@ -239,7 +239,9 @@ namespace Tweakium
             Ajouter(new PagePilotes(), "Logiciels");
             Ajouter(new PageReinstallation(), "Windows");
             Ajouter(new PageApres(), "Windows");
-            Ajouter(new PageDemarrage(), "Windows");
+            var demarrage = new PageDemarrage();
+            demarrage.TitreNav = "Programmes au démarrage";   // rangée dans Logiciels : à ne pas confondre avec « Alimentation et démarrage »
+            Ajouter(demarrage, "Windows");
             Ajouter(new PageMesures(), "Windows");
             Ajouter(new PageMenu(), "Windows");
             Ajouter(new PageOutils(), "Windows");
@@ -291,8 +293,8 @@ namespace Tweakium
             new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Mesures", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
-            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Démarrage", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
-            new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
+            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
             new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },
             new[] { "Crédits", "Tweakium" }, new[] { "À propos", "Tweakium" }
         };
@@ -322,7 +324,7 @@ namespace Tweakium
             var g = U.Grille("Auto", "*", "Auto", "Auto");
             if (!string.IsNullOrEmpty(p.Glyphe))
             {
-                var ic = U.PastilleRubrique(p.Glyphe, Coul.Rubrique(p.Cle), 26, 7, 14);
+                var ic = U.PastilleRubrique(p.Glyphe, Coul.Rubrique(p.Cle), 24, 7, 13);
                 ic.Margin = new Thickness(0, 0, 10, 0);
                 U.Cellule(g, ic, 0);
             }
@@ -363,11 +365,11 @@ namespace Tweakium
             var ligne = U.Grille("Auto", "*", "Auto");
             // Icône de catégorie : carré arrondi au contour fin (les rubriques, elles, sont pleines de couleur).
             var ic = new Border();
-            ic.Width = 26; ic.Height = 26;
+            ic.Width = 24; ic.Height = 24;
             ic.CornerRadius = new CornerRadius(7);
             ic.BorderThickness = new Thickness(1.5);
             ic.BorderBrush = Coul.P("#2E2E2E");
-            var gl = U.Glyphe(glyphe, 13, Coul.Sous);
+            var gl = U.Glyphe(glyphe, 12, Coul.Sous);
             gl.HorizontalAlignment = HorizontalAlignment.Center;
             ic.Child = gl;
             // Petit carré blanc sur l'icône quand une rubrique repliée a du nouveau (« Nouveau » sur À propos).
@@ -397,7 +399,7 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(b, nom);
             var enfants = new StackPanel();
             enfants.Visibility = Visibility.Collapsed;
-            enfants.Margin = new Thickness(14, 0, 0, 4);
+            enfants.Margin = new Thickness(14, 0, 0, 2);
             gm.Entete = b; gm.Enfants = enfants; gm.Icone = ic; gm.Signal = signal; gm.Chevron = chev;
             b.Click += delegate { OuvrirGroupe(gm, !gm.Ouvert); };
             libellesMenu.Add(lib); libellesMenu.Add(chev);
@@ -474,7 +476,7 @@ namespace Tweakium
             var gr = Fenetre.FindName("GlypheReduire") as TextBlock;
             if (gr != null) gr.Text = U.Chr(reduire ? "E76C" : "E76B");
             foreach (var e in libellesMenu) e.Visibility = vis;
-            foreach (var gm in groupesMenu) gm.Enfants.Margin = new Thickness(reduire ? 0 : 14, 0, 0, 4);
+            foreach (var gm in groupesMenu) gm.Enfants.Margin = new Thickness(reduire ? 0 : 14, 0, 0, 2);
             foreach (var p in Pages)
             {
                 var g = p.Nav == null ? null : p.Nav.Content as Grid;
@@ -756,6 +758,8 @@ namespace Tweakium
             foreach (var x in Pages) if (!ReferenceEquals(x, p)) x.Grille.Visibility = Visibility.Collapsed;
             Courante = p;
             GroupeMenu gmp = groupesMenu.FirstOrDefault(x => x.Nom == p.Groupe);
+            // Les grandes catégories se replient quand tu vas ailleurs : seule celle de la page affichée reste ouverte.
+            foreach (var x in groupesMenu) if (!x.Libre && x.Ouvert && !ReferenceEquals(x, gmp)) OuvrirGroupe(x, false);
             if (gmp != null && !gmp.Ouvert) OuvrirGroupe(gmp, true); else MajGroupes();
             if (!p.Construite)
             {

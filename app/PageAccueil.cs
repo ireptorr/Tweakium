@@ -332,7 +332,6 @@ namespace Tweakium
         readonly Dictionary<string, string> tuileDuScript = new Dictionary<string, string>();   // titre du script -> tuile
         readonly HashSet<string> tuilesOccupees = new HashSet<string>();
 
-        const string NomGamer = "Gamer";
         const string ActionReparer = "Vérifier et réparer Windows (SFC + DISM)";
 
         public PageAccueil() { Cle = "Accueil"; Titre = "Accueil"; Glyphe = "E80F"; SansDetail = true; SansEntete = true; }
@@ -480,7 +479,7 @@ namespace Tweakium
             grilleTuiles = new UniformGrid();
             grilleTuiles.Columns = 3;
             grilleTuiles.Margin = new Thickness(0, 12, -12, 0);
-            grilleTuiles.Children.Add(Tuile("Jeu", "E7FC", "#B8F33A", true, false, "Optimiser pour le jeu", "Le profil Gamer. Les réglages orange te sont demandés un par un.", OptimiserJeu));
+            grilleTuiles.Children.Add(Tuile("Jeu", "E945", "#B8F33A", true, false, "Optimiser mon PC", "Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.", OptimiserPC));
             grilleTuiles.Children.Add(Tuile("Nettoyer", "EA99", "#46C2FF", false, false, "Nettoyer le PC", "Fichiers temporaires et caches. Corbeille et Téléchargements intacts.", Nettoyer));
             grilleTuiles.Children.Add(Tuile("MAJ", "E895", "#FFD43B", false, false, "Mettre à jour mes logiciels", "Tout ce que winget connaît, d'un coup.", MettreAJour));
             grilleTuiles.Children.Add(Tuile("Reparer", "E90F", "#5EEAD4", false, false, "Réparer Windows", "Vérifie et répare les fichiers système (SFC et DISM).", Reparer));
@@ -583,10 +582,87 @@ namespace Tweakium
             EtatTuile(cle, code == -2 ? "Arrêté à " + heure + "." : (code == 0 ? "Terminé à " + heure + "." : "Terminé à " + heure + " avec des avertissements (voir le journal)."));
         }
 
-        void OptimiserJeu()
+        // ----- « Optimiser mon PC » : d'abord à quoi sert le PC, puis le profil qui va avec (ses questions, puis la confirmation) -----
+        static readonly string[][] UsagesProfils =
         {
-            if (!Cat.Profils.Any(p => p.Nom == NomGamer)) { Journal.Ecrire("Le profil « " + NomGamer + " » est introuvable dans le catalogue.", "Erreur"); return; }
-            AppliquerProfil(NomGamer);
+            new[] { "Recommandé", "Un peu de tout", "Si tu hésites. " },
+            new[] { "Gamer", "Surtout pour jouer", "" },
+            new[] { "Stream / Gaming", "Pour jouer et streamer", "" },
+            new[] { "Bureautique", "Pour le travail et Internet", "" },
+            new[] { "Minimal", "Seulement pour jouer, au plus léger", "" }
+        };
+
+        void OptimiserPC()
+        {
+            string choix = null;
+            var w = FenetreUsage(delegate(string nom) { choix = nom; });
+            if (w == null) { Journal.Ecrire("Aucun profil dans le catalogue.", "Erreur"); return; }
+            w.ShowDialog();
+            if (choix != null) AppliquerProfil(choix);
+        }
+
+        // Fenêtre « À quoi sert ton PC ? » : une ligne par profil, dans l'ordre d'UsagesProfils. Les captures l'ouvrent sans attendre.
+        public static FenetreTweakium FenetreUsage(Action<string> quandChoisi)
+        {
+            var profils = new List<Profil>();
+            foreach (var u in UsagesProfils)
+            {
+                var p = Cat.Profils.FirstOrDefault(x => x.Nom == u[0]);
+                if (p != null) profils.Add(p);
+            }
+            foreach (var p in Cat.Profils) if (!profils.Contains(p)) profils.Add(p);
+            if (profils.Count == 0) return null;
+            var w = (FenetreTweakium)U.NouvelleFenetre("Optimiser mon PC", 600);
+            var sp = new StackPanel();
+            sp.Margin = new Thickness(24, 20, 24, 20);
+            sp.Children.Add(U.Gras("À quoi sert ton PC ?", Coul.Texte, 19));
+            sp.Children.Add(U.Texte("Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 14)));
+            foreach (var p in profils)
+            {
+                string nom = p.Nom, titre = p.Nom, avant = "";
+                foreach (var u in UsagesProfils) if (u[0] == nom) { titre = u[1]; avant = u[2]; }
+                var b = new Button();
+                var st = U.Style("Tuile");
+                if (st != null) b.Style = st;
+                b.Padding = new Thickness(14, 11, 14, 11);
+                b.Margin = new Thickness(0, 0, 0, 8);
+                b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+                var g = U.Grille("Auto", "*", "Auto");
+                var ic = new Border();
+                ic.Width = 34; ic.Height = 34;
+                ic.CornerRadius = new CornerRadius(8);
+                ic.BorderThickness = new Thickness(1.5);
+                ic.BorderBrush = Coul.P("#2E2E2E");
+                ic.Margin = new Thickness(0, 0, 14, 0);
+                ic.VerticalAlignment = VerticalAlignment.Center;
+                var gl = U.Glyphe(string.IsNullOrEmpty(p.Glyphe) ? "E713" : p.Glyphe, 15, Coul.Texte);
+                gl.HorizontalAlignment = HorizontalAlignment.Center;
+                ic.Child = gl;
+                var tx = new StackPanel();
+                tx.VerticalAlignment = VerticalAlignment.Center;
+                var t = U.Gras(titre, Coul.Texte, 14.5);
+                var r = new System.Windows.Documents.Run("   Profil " + nom + (nom == Profils.Choisi ? ", choisi" : ""));
+                r.FontWeight = FontWeights.Normal;
+                r.FontSize = 12.5;
+                r.Foreground = Coul.P(Coul.Discret);
+                t.Inlines.Add(r);
+                tx.Children.Add(t);
+                tx.Children.Add(U.Texte(avant + p.Description, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                var fl = U.Glyphe("E76C", 11, Coul.Discret);
+                fl.Margin = new Thickness(12, 0, 0, 0);
+                fl.VerticalAlignment = VerticalAlignment.Center;
+                U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, fl, 2);
+                b.Content = g;
+                System.Windows.Automation.AutomationProperties.SetName(b, titre + " : profil " + nom);
+                b.Click += delegate { if (quandChoisi != null) quandChoisi(nom); w.Close(); };
+                sp.Children.Add(b);
+            }
+            var annuler = U.Bouton("Annuler", delegate { w.Close(); }, null, "E711");
+            annuler.Margin = new Thickness(0, 6, 0, 0);
+            annuler.HorizontalAlignment = HorizontalAlignment.Right;
+            sp.Children.Add(annuler);
+            w.Content = sp;
+            return w;
         }
 
         void Nettoyer()
@@ -651,7 +727,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             }, false);
         }
 
-        // ----- Profils : nom, puis une phrase ; bouton « Choisir… ». Gamer est la tuile « Optimiser pour le jeu ». -----
+        // ----- Profils : nom, puis une phrase ; bouton « Choisir… ». La tuile « Optimiser mon PC » propose les mêmes, par usage. -----
         UIElement CarteProfils()
         {
             var sp = new StackPanel();
@@ -675,7 +751,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
         {
             if (lignesProfils == null) return;
             lignesProfils.Children.Clear();
-            var liste = Cat.Profils.Where(p => p.Nom != NomGamer).ToList();
+            var liste = Cat.Profils.ToList();
             for (int i = 0; i < liste.Count; i++)
             {
                 var pr = liste[i];

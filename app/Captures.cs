@@ -24,7 +24,7 @@ namespace Tweakium
             public bool Bas, Details, Fait;
             public bool Anciens;            // textes d'origine des sources (capture « avant »)
             public string Deplier;          // page Services : groupe à déplier (« S », « A », « G »)
-            public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
+            public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question », « usage »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
         }
@@ -72,6 +72,7 @@ namespace Tweakium
             // Menu de gauche réduit à une barre d'icônes (Services : catégorie « Système » ouverte, puis Jeu en Blanc).
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
@@ -203,6 +204,11 @@ namespace Tweakium
                 Reglage t;
                 if (!Cat.ParId.TryGetValue(e.Boite.Substring(8), out t)) return;
                 Boite.Construire(Boite.ContenuReglage(t, false), null).Show();
+            }
+            else if (e.Boite == "usage")
+            {
+                var u = PageAccueil.FenetreUsage(null);
+                if (u != null) u.Show();
             }
             else if (e.Boite == "question")
             {
