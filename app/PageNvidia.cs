@@ -299,17 +299,17 @@ namespace Tweakium
                 .C(null, "Désactivée", "Les jeux récents ont déjà leurs propres ombres de ce type : ici, ça ne fait que ralentir les vieux jeux."));
             l.Add(new NvLigne(IMG, "Filtrage anisotrope", "Rend nets les sols, routes et murs vus de biais ou au loin, au lieu d'être flous.", 0x10D2BB16, 0x101E61A9)
                 .O("Contrôlé par l'application", 0, null).O("Désactivé", 1, 1).O("2x", 1, 2).O("4x", 1, 4).O("8x", 1, 8).O("16x", 1, 16)
-                .C(null, "Contrôlé par l'application, ou 16x si un jeu a des sols flous", "Ça ne coûte presque rien sur une carte récente. Mais forcé pour tous les jeux, il peut abîmer quelques jeux récents qui ont leur propre réglage : mets-le plutôt jeu par jeu."));
+                .C(null, "Contrôlé par l'application, ou 16x si un jeu a des sols flous", "Il coûte très peu sur la plupart des cartes, un peu plus sur une carte ancienne ou d'entrée de gamme. Forcé pour tous les jeux, il peut abîmer quelques jeux récents qui ont leur propre réglage : mets-le plutôt jeu par jeu."));
             l.Add(new NvLigne(IMG, "Rendu en lancer de rayons (DirectX)", "Le lancer de rayons (reflets et lumières réalistes) des jeux DirectX 12. « Désactivé » l'interdit à tous les jeux, même s'ils le demandent.", 0x00DE429A).O("Activé", 1).O("Désactivé", 0)
                 .C(null, "Activé", "Tu le règles ensuite dans chaque jeu. Le couper ici peut faire planter ou mal afficher les jeux qui en ont besoin."));
 
             l.Add(new NvLigne(TEX, "Filtrage des textures – qualité", "Règle d'un coup les optimisations des textures ci-dessous. « Haute performance » gagne 1 à 3 % d'images par seconde mais les textures scintillent un peu ; « Haute qualité » donne les textures les plus propres.", 0x00CE2691)
                 .O("Qualité", 0).O("Haute qualité", 0xFFFFFFF6).O("Performance", 10).O("Haute performance", 20)
-                .C(null, "Qualité (la valeur de Nvidia), ou Haute qualité si ta carte a de la marge", "Sur une carte récente, l'écart d'images par seconde est minuscule alors que le scintillement de « Performance » se voit parfois."));
+                .C(null, "Qualité (la valeur de Nvidia), ou Haute qualité si ta carte a de la marge", "L'écart d'images par seconde est faible sur la plupart des cartes, alors que le scintillement de « Performance » se voit parfois. « Performance » ne vaut le coup que sur une carte qui peine vraiment."));
             l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation de l'échantillon anisotrope", "Prend moins d'échantillons pour le filtrage anisotrope : un tout petit peu plus rapide, textures un peu moins fines au loin.", 0x00E73211).O("Désactivée", 0).O("Activée", 1)
-                .C(null, "Désactivée", "Le gain ne se mesure pas sur une carte récente."));
+                .C(null, "Désactivée", "Le gain est infime, sauf sur une carte ancienne ou qui peine vraiment : là, active-la."));
             l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation du filtre anisotrope", "Mélange plus simple des textures filtrées : un tout petit peu plus rapide, un peu moins fin.", 0x0084CD70).O("Désactivée", 0).O("Activée", 1)
-                .C(null, "Désactivée", "Le gain ne se mesure pas sur une carte récente."));
+                .C(null, "Désactivée", "Le gain est infime, sauf sur une carte ancienne ou qui peine vraiment : là, active-la."));
             l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation trilinéaire", "Passage plus simple d'une taille de texture à l'autre : un tout petit peu plus rapide, parfois une ligne visible au sol.", 0x002ECAF2).O("Désactivée", 1).O("Activée", 0)
                 .C(null, "Activée (la valeur de Nvidia)", "La différence ne se voit presque jamais."));
             l.Add(new NvLigne(TEX, "Filtrage des textures – polarisation négative de niveau de détail", "Certains jeux rendent leurs textures « trop » nettes, ce qui les fait scintiller. « Limiter » l'empêche.", 0x0019BB68).O("Autoriser", 0).O("Limiter", 1)
