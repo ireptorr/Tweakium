@@ -16,6 +16,7 @@ namespace Tweakium
     public static class Captures
     {
         public static string Dossier;   // non nul = mode captures
+        public static string Seulement; // non nul : seulement les images dont le nom commence par ce texte (-Seulement reseau)
 
         class Etape
         {
@@ -23,10 +24,13 @@ namespace Tweakium
             public string Recherche;        // non nul : la page est filtrée sur ce texte (un identifiant de réglage, par exemple)
             public bool Bas, Details, Fait;
             public bool Anciens;            // textes d'origine des sources (capture « avant »)
-            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G »)
+            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G ») ; thème repliable : section à déplier
             public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
+            public double Defiler;          // descendre de tant de pixels dans la page avant la capture
+            public string Section;          // page Nvidia : descendre jusqu'à cette section
+            public bool Replie;             // page Nvidia avancé : toutes les sections repliées
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -48,12 +52,14 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Services", Fichier = "services-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Confidentialité et réseau", Fichier = "confidentialite-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Navigateurs", Fichier = "navigateurs-" + th[1] });
+                plan.Add(new Etape { Theme = th[0], Page = "Navigateurs", Fichier = "navigateurs-chrome-" + th[1], Deplier = "Google Chrome" });
             }
             // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-flags-noir", Recherche = "(flag)", Attente = 2000 });
             // Services rangés en groupes, un groupe déplié, et les fenêtres de dialogue dans le style de Tweakium.
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "services-groupe-ouvert-noir", Deplier = "A", Attente = 2200 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-groupe-noir", Boite = "groupe:A", Attente = 1800 });
@@ -93,8 +99,30 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
+            // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-bas-noir", Bas = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Carte réseau", Fichier = "reseau-blanc", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Bleu nuit", Page = "Carte réseau", Fichier = "reseau-bleu-nuit", Attente = 1500 });
+            // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 6000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-couleurs-noir", Defiler = 420, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-3d-noir", Section = "Paramètres 3D", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-sync-noir", Section = "Synchronisation et G-SYNC", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-video-noir", Section = "Vidéo", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-bas-noir", Bas = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-jeu-noir", Boite = "profil-nvidia", Attente = 6000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-noir", Attente = 4500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
+            if (!string.IsNullOrEmpty(Seulement)) plan = plan.Where(e => e.Fichier.StartsWith(Seulement, StringComparison.OrdinalIgnoreCase)).ToList();
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
+            var replisAvant = Repli.Copie();   // captures avec toutes les sections dépliées, puis l'état d'avant
+            Repli.ToutDeplier();
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
             var w = f.Fenetre;
             var etatAvant = w.WindowState;
@@ -113,11 +141,12 @@ namespace Tweakium
                 {
                     minuteur.Stop();
                     TextesSimples.Anciens = false;
-                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances" })
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé" })
                     {
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
                     }
+                    Repli.Remettre(replisAvant);
                     f.ChoisirTheme(themeAvant);
                     if (f.MenuReduit != menuAvant) f.ReduireMenu(menuAvant);
                     f.Montrer(pageAvant);
@@ -145,7 +174,33 @@ namespace Tweakium
                 if (p != null && p.Defile != null)
                 {
                     if (e.Bas) p.Defile.ScrollToEnd(); else p.Defile.ScrollToHome();
+                    if (e.Defiler > 0) p.Defile.ScrollToVerticalOffset(e.Defiler);
+                    var pn = p as PageNvidia;
+                    if (pn != null && e.Section != null)
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = pn.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
+                    var prx = p as PageReseau;
+                    if (prx != null && e.Section != null)
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = prx.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
                 }
+                if (p != null && p.ListeV != null)
+                {
+                    var sv = ListeVirtuelle.Defilement(p.ListeV);
+                    if (sv != null) sv.ScrollToVerticalOffset(e.Defiler);
+                }
+                var pna2 = p as PageNvidiaAvance;
+                if (pna2 != null) pna2.ToutReplier(e.Replie);
+                var pr2 = p as PageReglages;
+                if (pr2 != null && !(p is PageServices)) pr2.ToutReplier(e.Replie, true);
+                var pth = p as PageTheme;
+                if (pth != null) pth.DeplierSeul(e.Deplier);   // thème repliable (Navigateurs) : tout replié, sauf la section demandée
                 var psv = p as PageServices;
                 if (psv != null)
                 {
@@ -228,6 +283,12 @@ namespace Tweakium
                 Reglage t;
                 if (!Cat.ParId.TryGetValue(e.Boite.Substring(8), out t)) return;
                 Boite.Construire(Boite.ContenuReglage(t, false), null).Show();
+            }
+            else if (e.Boite == "profil-nvidia")
+            {
+                // Fenêtre « Un jeu précis… » : la liste des jeux installés se remplit dès que la recherche est finie.
+                var w = PageNvidia.FenetreProfil("Réglages pour un jeu précis", "Cherche le jeu par son nom ou celui de son .exe. Nvidia a déjà un profil pour la plupart des jeux.", false, delegate { });
+                if (w != null) w.Show();
             }
             else if (e.Boite == "usage")
             {

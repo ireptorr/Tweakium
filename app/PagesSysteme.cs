@@ -1174,19 +1174,7 @@ namespace Tweakium
             string build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
             U.Fond(delegate
             {
-                try
-                {
-                    try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
-                    string q = "{\"dIDa\":[\"" + gpu.Dev + "_10DE\"],\"osC\":\"10.0\",\"osB\":\"" + build + "\",\"is6\":\"1\",\"lg\":\"1036\",\"iLp\":\"0\",\"prvMd\":\"0\",\"gcV\":\"3.28.0.417\",\"gIsB\":\"1\",\"dch\":\"1\",\"upCRD\":\"" + (studio ? "1" : "0") + "\",\"isCRD\":\"" + (studio ? "1" : "0") + "\"}";
-                    string url = "https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/" + Uri.EscapeDataString(q);
-                    string json = Web.Texte(url, 20000, null);
-                    var a = J.V(J.Lire(json), "DriverAttributes");
-                    if (a == null) { erreur = "réponse inattendue de Nvidia"; return; }
-                    string lien = J.S(a, "DownloadURLAdmin");
-                    if (lien.Length == 0) lien = J.S(a, "DownloadURL");
-                    res = new[] { J.S(a, "Version"), J.S(a, "ReleaseDateTime"), lien };
-                }
-                catch (Exception e) { erreur = e.Message; }
+                res = PiloteNvidia.Demander(gpu.Dev, studio, build, out erreur);
             }, delegate
             {
                 // Une demande plus récente (autre type choisi, page refaite) est passée depuis : cette réponse ne compte plus.
@@ -1209,7 +1197,7 @@ namespace Tweakium
         {
             if (texteNvidia == null) return;
             string inst = VersionNvidia(gpu.Version);
-            string etat = res[0] == inst ? "tu es à jour." : "une mise à jour est disponible.";
+            string etat = PiloteNvidia.Comparer(inst, res[0]) >= 0 ? "tu es à jour." : "une mise à jour est disponible.";
             texteNvidia.Text = gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat;
         }
 
@@ -1359,6 +1347,76 @@ namespace Tweakium
         }
     }
 
+    // ----- Dernier pilote Nvidia : le service que le logiciel de Nvidia interroge lui-même -----
+    public static class PiloteNvidia
+    {
+        // Dernière réponse par type (« GameReady » / « Studio ») : { version, date, lien }, et son heure.
+        static readonly Dictionary<string, string[]> derniers = new Dictionary<string, string[]>();
+        static readonly Dictionary<string, DateTime> heures = new Dictionary<string, DateTime>();
+
+        public static bool Studio { get { return Etapes.C("TypeNvidia") == "Studio"; } }
+
+        // À appeler hors du fil de l'interface (accès réseau).
+        public static string[] Demander(string dev, bool studio, string build, out string erreur)
+        {
+            erreur = null;
+            try
+            {
+                if (string.IsNullOrEmpty(build)) build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
+                string q = "{\"dIDa\":[\"" + dev + "_10DE\"],\"osC\":\"10.0\",\"osB\":\"" + build + "\",\"is6\":\"1\",\"lg\":\"1036\",\"iLp\":\"0\",\"prvMd\":\"0\",\"gcV\":\"3.28.0.417\",\"gIsB\":\"1\",\"dch\":\"1\",\"upCRD\":\"" + (studio ? "1" : "0") + "\",\"isCRD\":\"" + (studio ? "1" : "0") + "\"}";
+                string url = "https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/" + Uri.EscapeDataString(q);
+                string json = Web.Texte(url, 20000, null);
+                var a = J.V(J.Lire(json), "DriverAttributes");
+                if (a == null) { erreur = "réponse inattendue de Nvidia"; return null; }
+                string lien = J.S(a, "DownloadURLAdmin");
+                if (lien.Length == 0) lien = J.S(a, "DownloadURL");
+                var res = new[] { J.S(a, "Version"), J.S(a, "ReleaseDateTime"), lien };
+                if (res[0].Length == 0) { erreur = "pas de version dans la réponse de Nvidia"; return null; }
+                string type = studio ? "Studio" : "GameReady";
+                lock (derniers) { derniers[dev + type] = res; heures[dev + type] = DateTime.Now; }
+                return res;
+            }
+            catch (Exception e) { erreur = e.Message; return null; }
+        }
+
+        // Réponse gardée de moins d'une heure (sinon null).
+        public static string[] Recent(string dev, bool studio)
+        {
+            string k = dev + (studio ? "Studio" : "GameReady");
+            lock (derniers)
+            {
+                string[] r; DateTime h;
+                if (derniers.TryGetValue(k, out r) && heures.TryGetValue(k, out h) && (DateTime.Now - h).TotalMinutes < 60) return r;
+            }
+            return null;
+        }
+
+        // Identifiant de la carte Nvidia (DEV_xxxx), lu par WMI. Hors du fil de l'interface.
+        public static string Dev()
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher("SELECT PNPDeviceID FROM Win32_VideoController"))
+                    foreach (ManagementObject o in s.Get())
+                        using (o)
+                        {
+                            var m = Regex.Match(Convert.ToString(o["PNPDeviceID"]), "VEN_10DE&DEV_([0-9A-F]{4})", RegexOptions.IgnoreCase);
+                            if (m.Success) return m.Groups[1].Value.ToUpperInvariant();
+                        }
+            }
+            catch { }
+            return null;
+        }
+
+        // « 621.47 » contre « 625.10 » : négatif si a est plus ancien que b.
+        public static int Comparer(string a, string b)
+        {
+            Version va, vb;
+            if (Version.TryParse((a ?? "").Trim(), out va) && Version.TryParse((b ?? "").Trim(), out vb)) return va.CompareTo(vb);
+            return string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.Ordinal) ? 0 : -1;
+        }
+    }
+
     // ----- Petit client web (fil d'arrière-plan uniquement) -----
     public static class Web
     {
@@ -1485,11 +1543,17 @@ namespace Tweakium
             new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI. Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
             new[] { "ThisIsWin11", "builtbybel/ThisIsWin11, Copyright (c) 2021 Builtbybel. Tous ses réglages (OpenTweaks), plugins et scripts, réécrits ici.", "Licence MIT", "https://github.com/builtbybel/ThisIsWin11" },
             new[] { "WindowsSpyBlocker", "crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).", "Licence MIT", "https://github.com/crazy-max/WindowsSpyBlocker" },
+            new[] { "Win11Debloat", "Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.", "Licence MIT", "https://github.com/Raphire/Win11Debloat" },
             new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
             new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
             new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },
             new[] { "Fido", "Pete Batard / Akeo. Script lu sur le GitHub officiel pour obtenir les liens Microsoft.", "GPLv3", "https://github.com/pbatard/Fido" },
-            new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" }
+            new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" },
+            new[] { "NVAPI", "SDK NVAPI de Nvidia, Copyright (c) 2019-2026 NVIDIA Corporation. Liste des réglages publics du pilote (pages Nvidia).", "Licence MIT", "https://github.com/NVIDIA/nvapi" },
+            new[] { "Profile Inspector", "Orbmu2k/nvidiaProfileInspector, Copyright (c) 2016 Orbmu2k. Noms et valeurs des réglages cachés du pilote, format .nip (page Nvidia Profile Inspector). Son .exe n'est ni inclus ni lancé.", "Licence MIT", "https://github.com/Orbmu2k/nvidiaProfileInspector" },
+            new[] { "Cartes réseau", "Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.", "Documentation", "https://learn.microsoft.com/windows-hardware/drivers/network/standardized-inf-keywords-for-network-devices" },
+            new[] { "GamingPCSetup", "djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception). Conseils réécrits pour la page Carte réseau, aucun fichier repris.", "Conseils réécrits", "https://github.com/djdallmann/GamingPCSetup" },
+            new[] { "RTX Video Tuner", "marcmy/RTX-Video-Tuner. Emplacement des réglages vidéo RTX (super résolution, HDR) dans le registre du pilote, réécrit ici.", "Licence MIT", "https://github.com/marcmy/RTX-Video-Tuner" }
         };
 
         public PageCredits()

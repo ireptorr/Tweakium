@@ -34,6 +34,158 @@ Write-Output 'objet-de-sortie'
 exit 3
 ";
 
+        // Sections repliables : l'état se retient et se relit (fenetre.txt), puis on remet celui d'avant.
+        static void TesterRepli()
+        {
+            var avant = Repli.Copie();
+            try
+            {
+                string a = Repli.Cle("Nvidia avancé", "Synchro et fréquence"), b = Repli.Cle("Jeu et performances", "Jeu; souris");
+                Repli.ToutDeplier();
+                Repli.Mettre(a, true); Repli.Mettre(b, true);
+                string texte = Repli.Texte();
+                Repli.ToutDeplier();
+                Repli.Lire(texte);
+                Verifier(Repli.Est(a) && Repli.Est(b) && !Repli.Est(Repli.Cle("Nvidia", "Écrans")), "Sections repliables : état retenu puis relu (" + texte + ")");
+                Repli.Mettre(a, false);
+                Verifier(!Repli.Est(a) && Repli.Est(b), "Sections repliables : une section se déplie seule");
+            }
+            catch (Exception x) { Verifier(false, "Sections repliables : " + x.Message); }
+            finally { Repli.Remettre(avant); }
+        }
+
+        // Page Carte réseau : cartes trouvées, réglages du pilote lus, chaque ligne lue. En simulation, chaque ligne
+        // possible est aussi « écrite » dans les deux sens (rien n'est écrit pour de vrai, la carte n'est pas relancée).
+        static void TesterReseau()
+        {
+            try
+            {
+                Reglage ult;
+                Verifier(!Cat.ParId.TryGetValue("ULT_CartesReseau", out ult) || ult.Masque,
+                    "Carte réseau : « Couper les économies d'énergie de la carte réseau » (Ultimate) repris par la page, masqué ailleurs (une seule ligne)");
+                var cartes = Reseau.Lister();
+                if (cartes.Count == 0) { L("INFO    Carte réseau : aucune carte Ethernet ou Wi-Fi branchée"); return; }
+                foreach (var c in cartes)
+                {
+                    var ps = Reseau.Params(c);
+                    Dictionary<string, string[]> liaisons = null;
+                    try { liaisons = Reseau.LireLiaisons(c); } catch (Exception x) { L("INFO    Carte réseau : composants illisibles (" + x.Message + ")"); }
+                    var morceaux = new List<string>();
+                    int possibles = 0;
+                    foreach (var l in Reseau.Lignes)
+                    {
+                        var e = Reseau.Lire(l, c, ps, liaisons);
+                        if (!e.Possible) { morceaux.Add(l.Nom + " = pas disponible"); continue; }
+                        possibles++;
+                        morceaux.Add(l.Nom + " = " + (e.Actif ? "activé" : "désactivé"));
+                        if (Programme.Simulation) { Reseau.Ecrire(l, c, ps, !e.Actif); Reseau.Ecrire(l, c, ps, e.Actif); }
+                    }
+                    Verifier(ps.Count > 0 && possibles > 0, "Carte réseau « " + c.Nom + " » (" + c.Modele + ", " + c.TexteVitesse + ", pilote " + c.Pilote + ") : "
+                        + ps.Count + " réglages du pilote, " + possibles + " lignes possibles, composants " + (liaisons == null ? "non lus" : liaisons.Count + " lus"));
+                    L("INFO    Carte réseau « " + c.Nom + " » : " + string.Join(" ; ", morceaux.ToArray()));
+                }
+            }
+            catch (Exception x) { Verifier(false, "Carte réseau : " + x.Message); }
+        }
+
+        // Pages Nvidia : lien avec le pilote, profils, écrans, listes de réglages. Lecture seulement, sauf en simulation
+        // où un profil de test est créé, réglé, exporté puis supprimé dans la mémoire du pilote (rien n'est enregistré).
+        static void TesterNvidia()
+        {
+            var debut = DateTime.Now;
+            if (!Nv.Demarrer()) { L("INFO    Nvidia : pas de pilote Nvidia (" + Nv.Raison + ")"); return; }
+            L("OK      Nvidia : " + Nv.NomCarte + ", pilote " + Nv.VersionPilote + " (" + Nv.Branche + "), " + Nv.CheminDll);
+            try
+            {
+                var profils = Nv.Profils();
+                Verifier(profils.Count > 100, "Nvidia : " + profils.Count + " profils lus, global « " + Nv.NomProfilGlobal() + " »");
+                int tech = profils.Count(p => PageNvidia.Technique(p.Nom));
+                Verifier(PageNvidia.Technique("0x0C41:0x0097") && !PageNvidia.Technique("007 Legends") && !PageNvidia.Technique("[Remix] Painkiller"),
+                    "Nvidia : " + tech + " profils techniques (« 0x… ») reconnus, cachés dans « Un jeu précis… »");
+                var dj = DateTime.Now;
+                var jeux = JeuxInstalles.Calculer();
+                L("INFO    Nvidia : " + jeux.Count + " jeux installés reconnus en " + (int)(DateTime.Now - dj).TotalMilliseconds + " ms (" + JeuxInstalles.NbDossiers + " dossiers, " + JeuxInstalles.NbExe + " .exe) : "
+                    + string.Join(", ", jeux.Select(kv => kv.Key.Trim() + " [" + string.Join(", ", kv.Value.Take(2).ToArray()) + "]").Take(15).ToArray()));
+                var g = Nv.Reglages(null);
+                L("INFO    Nvidia : " + g.Count + " réglages posés dans le profil global, dont " + g.Count(v => v.ModifieParToi) + " par toi");
+                int poses = 0, defaut = 0;
+                var inconnues = new List<string>();
+                foreach (var l in NvPanneau.Lignes)
+                {
+                    foreach (uint id in l.Ids) { if (Nv.Lire(null, id) == null) defaut++; else poses++; }
+                    var et = NvPanneau.Lire(l, null);
+                    if (et.Option < 0) inconnues.Add(l.Nom + " = " + string.Join("/", et.Valeurs.Select(x => "0x" + x.ToString("X")).ToArray()));
+                }
+                L("OK      Nvidia : " + NvPanneau.Lignes.Count + " lignes du panneau lues (" + poses + " valeurs posées dans le profil global, " + defaut + " par défaut du pilote)");
+                if (inconnues.Count > 0) L("INFO    Nvidia : valeur sans nom dans la liste : " + string.Join(" ; ", inconnues.ToArray()));
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, profils : " + x.Message); }
+            try
+            {
+                // Pilote à jour ? (même question que l'en-tête de la page Nvidia)
+                Verifier(PiloteNvidia.Comparer("621.47", "625.10") < 0 && PiloteNvidia.Comparer("625.10", "625.10") == 0 && PiloteNvidia.Comparer("626.02", "625.10") > 0, "Nvidia : comparaison des versions du pilote");
+                string dev = PiloteNvidia.Dev(), err;
+                var res = dev == null ? null : PiloteNvidia.Demander(dev, PiloteNvidia.Studio, null, out err);
+                if (res == null) L("INFO    Nvidia : dernier pilote pas trouvé (carte " + (dev ?? "?") + ")");
+                else L("INFO    Nvidia : installé " + Nv.VersionPilote + ", dernier " + res[0] + " (" + res[1] + ") : " + (PiloteNvidia.Comparer(Nv.VersionPilote, res[0]) >= 0 ? "à jour" : "pas à jour"));
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, dernier pilote : " + x.Message); }
+            try
+            {
+                NvCatalogue.Charger();
+                var t = NvCatalogue.Tout;
+                Verifier(t.Count > 300 && t.Values.Count(m => m.Csn) >= 100 && t.Values.Count(m => m.Sdk) >= 100,
+                    "Nvidia : " + t.Count + " réglages connus (" + t.Values.Count(m => m.Csn) + " Profile Inspector, " + t.Values.Count(m => m.Sdk) + " SDK, " + t.Values.Count(m => m.Pilote) + " pilote, " + t.Values.Count(m => m.Nom != m.Anglais) + " en français)");
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, listes de réglages : " + x.Message); }
+            try
+            {
+                var ecrans = Ecrans.Lister();
+                Verifier(ecrans.Count > 0, "Nvidia : " + ecrans.Count + " écran(s) : " + string.Join(" ; ", ecrans.Select(e => e.Nom + " " + e.Largeur + "×" + e.Hauteur + " " + e.Frequence + " Hz").ToArray()));
+                foreach (var e in ecrans)
+                {
+                    uint id = Nv.IdEcran(e.NomGdi);
+                    if (id == 0) { L("INFO    Nvidia : " + e.Nom + " n'est pas sur la carte Nvidia"); continue; }
+                    var c = Nv.LireCouleur(id);
+                    var vrr = Nv.Vrr(id);
+                    var vib = Nv.LireVibrance(e.NomGdi);
+                    var te = Nv.LireTeinte(e.NomGdi);
+                    var perso = Nv.ResolutionsPerso(id);
+                    L("OK      Nvidia, " + e.Nom + " : modes " + Ecrans.Modes(e.NomGdi).Count + ", couleurs " + (c == null ? "illisibles" : "format " + c.Format + " plage " + c.Plage + " bpc " + c.Bpc)
+                      + ", mise à l'échelle " + Nv.LireMiseAEchelle(id) + ", G-SYNC " + (vrr == null ? "?" : string.Join("/", vrr.Select(b => b ? "1" : "0").ToArray()))
+                      + ", vibrance " + (vib == null ? "non" : vib[0] + " (" + vib[1] + "-" + vib[2] + ")") + ", teinte " + (te == null ? "non" : te[0].ToString())
+                      + ", " + perso.Count + " résolution(s) perso");
+                }
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, écrans : " + x.Message); }
+            if (Programme.Simulation)
+            {
+                const string nom = "Tweakium auto-test";
+                string f = Path.Combine(Path.GetTempPath(), "tweakium-test.nip");
+                try
+                {
+                    if (Nv.ProfilExiste(nom)) Nv.SupprimerProfil(nom);
+                    Nv.CreerProfil(nom);
+                    Nv.AjouterAppli(nom, "tweakium-auto-test.exe");
+                    Nv.Ecrire(nom, 0x1057EB71, 1);
+                    var v = Nv.Lire(nom, 0x1057EB71);
+                    Verifier(v != null && v.Lieu == 0 && v.Dword == 1 && v.ModifieParToi, "Nvidia (simulation) : réglage écrit et relu dans un profil de test");
+                    Verifier(Nv.ProfilDe("tweakium-auto-test.exe") == nom, "Nvidia (simulation) : programme rattaché au profil de test");
+                    int n = Nv.ExporterNip(new[] { nom }, f, false);
+                    Nv.SupprimerProfil(nom);
+                    string r = Nv.ImporterNip(f);
+                    var v2 = Nv.Lire(nom, 0x1057EB71);
+                    Verifier(n == 1 && v2 != null && v2.Dword == 1, "Nvidia (simulation) : export puis import .nip (" + n + " réglage, " + r + ")");
+                    Nv.SupprimerProfil(nom);
+                    var sc = Nv.Scanner(null);
+                    L("OK      Nvidia : scan de " + sc.Total + " profils, " + sc.Modifies.Count + " changé(s) ou créé(s) par toi, " + sc.Vues.Count + " réglages avec des valeurs de Nvidia");
+                }
+                catch (Exception x) { Verifier(false, "Nvidia (simulation) : " + x.Message); }
+                finally { try { File.Delete(f); } catch { } }
+            }
+            L("INFO    Nvidia : tests en " + (int)(DateTime.Now - debut).TotalMilliseconds + " ms");
+        }
+
         public static void Lancer(FenetrePrincipale f)
         {
             if (string.IsNullOrEmpty(Fichier)) return;
@@ -88,7 +240,7 @@ exit 3
                 var vides = visibles.Where(t => TextesSimples.Ligne(t).Trim().Length < 15).Select(t => t.Id).ToList();
                 Verifier(vides.Count == 0, "descriptions présentes" + (vides.Count > 0 ? " (" + string.Join(", ", vides.Take(8).ToArray()) + ")" : ""));
                 // Les sources ne s'affichent que dans Crédits : aucun titre ne doit en citer une.
-                var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "(version " };
+                var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "(version " };
                 var cites = visibles.Where(t => sources.Any(x => (t.Nom ?? "").IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).Select(t => t.Id).ToList();
                 Verifier(cites.Count == 0, "aucune source dans les titres" + (cites.Count > 0 ? " (" + cites.Count + " : " + string.Join(", ", cites.Take(8).ToArray()) + ")" : ""));
                 var divers = visibles.Where(t => t.Section == "Divers").Select(t => t.Id).ToList();
@@ -152,6 +304,9 @@ exit 3
                     L((url != null ? "OK      " : "INFO    ") + "Microsoft (Fido) Windows 11 French : " + (url != null ? new Uri(url).Host + " (" + url.Length + " caractères)" : "pas de lien (refus de Microsoft ?)"));
                 }
                 catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
+                TesterNvidia();
+                TesterRepli();
+                TesterReseau();
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

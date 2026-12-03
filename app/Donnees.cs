@@ -96,6 +96,8 @@ namespace Tweakium
         public List<OpService> Services = new List<OpService>();
         public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
         public bool Recommande { get { return Presets.Contains("Recommande"); } }
+        // Lot d'applis : plusieurs motifs séparés par des virgules dans Appx.
+        public bool LotApplis { get { return !string.IsNullOrEmpty(Appx) && Appx.IndexOf(',') >= 0; } }
         public string CleSection { get { return Theme + "|" + Section; } }
         public string TexteRecherche;
         // Ce réglage concerne-t-il ce PC ? (null = oui, sinon la raison)
@@ -108,7 +110,7 @@ namespace Tweakium
         public bool SiteSeul;
     }
     public class SectionT { public string Nom, Glyphe; }
-    public class ThemeT { public string Nom, Glyphe, Intro; public List<SectionT> Sections = new List<SectionT>(); }
+    public class ThemeT { public string Nom, Glyphe, Intro; public bool Repliable; public List<SectionT> Sections = new List<SectionT>(); }   // Repliable : un menu repliable par section
     public class ServiceGarde { public string Nom, Affiche, Description, Casse; }
     public class Profil { public string Nom, Glyphe, Description, Preset; public List<string> Reglages, CouperUsages; }
     public class Question { public string Cle, Texte, Aide; public List<string> Usages, Exclure; }
@@ -178,7 +180,7 @@ namespace Tweakium
             }
             foreach (object o in J.A(racine, "Themes"))
             {
-                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro") };
+                var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = J.S(o, "Intro"), Repliable = J.B(o, "Repliable") };
                 foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
                 Themes.Add(th);
             }
@@ -527,11 +529,23 @@ namespace Tweakium
             return new InfoService { Etat = "Maintenant : arrêté", Couleur = Coul.Sous, Aide = "Le service est arrêté en ce moment." };
         }
 
+        // -like de PowerShell : * et ? jokers, sans tenir compte de la casse. Plusieurs motifs séparés par des
+        // virgules (lot d'applis) : il suffit qu'un seul corresponde. Une expression par motif, gardée en cache.
+        static readonly Dictionary<string, Regex> motifsAppx = new Dictionary<string, Regex>();
         static bool Comme(string texte, string motif)
         {
-            // -like de PowerShell : * et ? jokers, sans tenir compte de la casse.
-            string rx = "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            return Regex.IsMatch(texte, rx, RegexOptions.IgnoreCase);
+            Regex rx;
+            lock (motifsAppx)
+            {
+                if (!motifsAppx.TryGetValue(motif, out rx))
+                {
+                    var parties = motif.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0)
+                                       .Select(m => Regex.Escape(m).Replace("\\*", ".*").Replace("\\?", "."));
+                    rx = new Regex("^(?:" + string.Join("|", parties.ToArray()) + ")$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                    motifsAppx[motif] = rx;
+                }
+            }
+            return rx.IsMatch(texte);
         }
 
         // Get-StatutTweak du moteur, sans PowerShell.

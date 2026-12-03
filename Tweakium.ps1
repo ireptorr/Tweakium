@@ -331,15 +331,20 @@ function Test-AppxPresente([string]$Nom) {
         # Mode console ou application d'un réglage : lecture directe.
         try { $Script:AppxListe = @(Get-AppxPackage -AllUsers | ForEach-Object { $_.Name }) } catch { $Script:AppxListe = @() }
     }
-    return (@($Script:AppxListe | Where-Object { $_ -like $Nom }).Count -gt 0)
+    # Plusieurs motifs séparés par des virgules (lot d'applis) : présente si au moins une l'est.
+    foreach ($m in ($Nom -split ',')) {
+        $m = $m.Trim()
+        if ($m -and @($Script:AppxListe | Where-Object { $_ -like $m }).Count -gt 0) { return $true }
+    }
+    return $false
 }
 
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Apercus', 'Textes'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes'
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -405,8 +410,9 @@ foreach ($t in $Script:CatalogueCapet)   { $t.Source = 'CAPET' }
 foreach ($t in $Script:CatalogueWinaero) { $t.Source = 'Winaero' }
 foreach ($t in $Script:CatalogueThisIsWin11) { $t.Source = 'ThisIsWin11' }
 foreach ($t in $Script:CatalogueWindowsSpyBlocker) { $t.Source = 'WindowsSpyBlocker' }
+foreach ($t in $Script:CatalogueWin11Debloat) { $t.Source = 'Win11Debloat' }
 foreach ($t in $Script:TweaksServices)   { $t.Source = 'Services' }
-$Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) + @($Script:CatalogueThisIsWin11) + @($Script:CatalogueWindowsSpyBlocker) | Where-Object { $_ -is [hashtable] -and $_.Id })
+$Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) + @($Script:CatalogueThisIsWin11) + @($Script:CatalogueWindowsSpyBlocker) + @($Script:CatalogueWin11Debloat) | Where-Object { $_ -is [hashtable] -and $_.Id })
 
 # Textes simples (catalogue\Textes.ps1) : titre plus clair (N), ce que c'est (L), pour qui (P), ce que tu perds (R).
 # Les textes d'origine des sources restent dans Description et Risque (pour l'avant/après des captures).
@@ -439,7 +445,7 @@ foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [s
 $Script:ParId = @{}
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { $t.Sources = @($t.Source); $Script:ParId[$t.Id] = $t }
 # Les sources ne s'affichent plus à l'écran (elles sont dans la page Crédits).
-$Script:MotifSource = '\s*\((Winaero|CAPET|WinUtil|Ultimate|ThisIsWin11|WindowsSpyBlocker)\)\s*$'
+$Script:MotifSource = '\s*\((Winaero|CAPET|WinUtil|Ultimate|ThisIsWin11|WindowsSpyBlocker|Win11Debloat)\)\s*$'
 foreach ($t in $Script:TousReglages) { if ($t.Nom) { $t.Nom = $t.Nom -replace $Script:MotifSource, '' } }
 
 # ----- Détection du PC (lancée en arrière-plan dès le démarrage) ---------------------------
@@ -584,6 +590,7 @@ foreach ($k in $Script:Themes.Keys) {
     $cible = if ($Script:FusionsThemes.ContainsKey($k)) { $Script:FusionsThemes[$k] } else { $k }
     $th = $Script:Themes[$k]
     if (-not $nouveauxThemes.Contains($cible)) { $nouveauxThemes[$cible] = @{ Glyphe = $th.Glyphe; Intro = $(if ($Script:IntrosFusion.ContainsKey($cible)) { $Script:IntrosFusion[$cible] } else { $th.Intro }); Sections = [ordered]@{} } }
+    if ($th.Repliable) { $nouveauxThemes[$cible].Repliable = $true }   # menus repliables (Navigateurs)
     foreach ($sec in $th.Sections.Keys) { $nouveauxThemes[$cible].Sections[$sec] = $th.Sections[$sec] }
 }
 $Script:Themes = $nouveauxThemes
@@ -707,17 +714,25 @@ function Disable-Fonctions($Donnees) {
 }
 
 function Remove-ApplisAppx([string]$Nom) {
-    if ($Script:Simulation) { Write-Journal "  (simulation) désinstallation de $Nom"; return }
-    $paquets = @(Get-AppxPackage -AllUsers -Name $Nom -ErrorAction SilentlyContinue)
-    if ($paquets.Count -eq 0) { Write-Journal "  $Nom n'est pas installée." }
-    foreach ($p in $paquets) {
-        try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop; Write-Journal "  Supprimée : $($p.Name)" }
-        catch { Write-Journal "  $($p.Name) : $($_.Exception.Message)" 'Attention' }
+    # $Nom : un nom d'appli, ou plusieurs motifs séparés par des virgules (lot d'applis, « * » accepté).
+    $motifs = @($Nom -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if ($Script:Simulation) { Write-Journal "  (simulation) désinstallation de $($motifs -join ', ')"; return }
+    $trouvees = 0
+    $provisionnees = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+    foreach ($m in $motifs) {
+        $paquets = @(Get-AppxPackage -AllUsers -Name $m -ErrorAction SilentlyContinue)
+        $trouvees += $paquets.Count
+        if ($paquets.Count -eq 0 -and $motifs.Count -eq 1) { Write-Journal "  $m n'est pas installée." }
+        foreach ($p in $paquets) {
+            try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop; Write-Journal "  Supprimée : $($p.Name)" }
+            catch { Write-Journal "  $($p.Name) : $($_.Exception.Message)" 'Attention' }
+        }
+        # Empêche aussi sa réinstallation automatique pour les nouveaux comptes.
+        foreach ($p in @($provisionnees | Where-Object { $_.DisplayName -like $m })) {
+            try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { }
+        }
     }
-    # Empêche aussi sa réinstallation automatique pour les nouveaux comptes.
-    foreach ($p in @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $Nom })) {
-        try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { }
-    }
+    if ($trouvees -eq 0 -and $motifs.Count -gt 1) { Write-Journal '  Aucune de ces applis n''est installée.' }
     $Script:AppxListe = $null
 }
 
@@ -730,6 +745,8 @@ function Invoke-Tweak($T) {
         $autre = @($Script:Etat.Keys | Where-Object { $_ -like 'WU_DNS_*' })
         if ($autre.Count) { throw "Un autre DNS est déjà appliqué par l'outil ($($autre -join ', ')). Annule-le d'abord." }
     }
+    # Vérification propre au réglage, avant toute écriture (ex. : navigateur à fermer). Si elle refuse, rien n'est touché.
+    if ($T.Avant) { & $T.Avant }
     Write-Journal "Application : $($T.Nom)"
     $ops = @(Get-OperationsRegistre $T)
 
@@ -780,6 +797,7 @@ function Undo-Tweak($T) {
         Write-Journal "« $($T.Nom) » n'a pas été appliqué par l'outil : rien à annuler." 'Attention'
         return
     }
+    if ($T.Avant) { & $T.Avant }
     Write-Journal "Annulation : $($T.Nom)"
     $entree = $Script:Etat[$T.Id]
     $sauvegardes = @($entree.Registre)
@@ -1201,7 +1219,7 @@ if ($Moteur) {
         }
         $themes = foreach ($k in $Script:Themes.Keys) {
             $th = $Script:Themes[$k]
-            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
+            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
         }
         $ultimate = foreach ($u in $Script:CatalogueUltimate) {
             [ordered]@{ Fichier = [string]$u.Fichier; Nom = [string]$u.Nom; Description = [string]$u.Description; Niveau = [string]$u.Niveau; Theme = [string]$u.Theme

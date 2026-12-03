@@ -434,7 +434,7 @@ namespace Tweakium
         public static ContenuBoite ContenuReglage(Reglage t, bool troisBoutons)
         {
             var c = new ContenuBoite();
-            c.Barre = t.EstService ? "Couper un service" : (!string.IsNullOrEmpty(t.Appx) ? "Supprimer une appli" : "Avant d'activer");
+            c.Barre = t.EstService ? "Couper un service" : (!string.IsNullOrEmpty(t.Appx) ? (t.LotApplis ? "Supprimer des applis" : "Supprimer une appli") : "Avant d'activer");
             c.Titre = TextesSimples.Nom(t);
             c.Niveau = t.Niveau;
             c.Intro = TextesSimples.Ligne(t);
@@ -452,7 +452,7 @@ namespace Tweakium
                 c.Alerte = string.Join("\n", alertes.ToArray());
                 c.CouleurAlerte = t.Niveau == "C" ? Coul.Rouge : Coul.Orange;
             }
-            string verbe = t.EstService ? "Couper le service" : (!string.IsNullOrEmpty(t.Appx) ? "Supprimer l'appli" : Verbe(c.Titre));
+            string verbe = t.EstService ? "Couper le service" : (!string.IsNullOrEmpty(t.Appx) ? (t.LotApplis ? "Supprimer les applis" : "Supprimer l'appli") : Verbe(c.Titre));
             if (troisBoutons)
             {
                 c.Choix.Add(new Choix("Tout arrêter", MessageBoxResult.Cancel) { Lien = true });

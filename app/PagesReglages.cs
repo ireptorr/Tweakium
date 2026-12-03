@@ -88,8 +88,12 @@ namespace Tweakium
                     if (Programme.Simulation) return new[] { "Simulé (rien écrit)", Coul.Orange, "Mode simulation : l'outil a fait semblant. Rien n'a été changé sur ton PC, et ça disparaît à la fermeture." };
                     return new[] { "Fait par l'outil", Coul.Accent, "Tweakium a fait ce réglage. Le bouton ↶ de la ligne remet exactement comme avant." };
                 case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire." };
-                case "Installée": return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
-                case "Absente": return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
+                case "Installée":
+                    if (t != null && t.LotApplis) return new[] { "Applis présentes", Coul.Discret, "Au moins une de ces applis est installée sur ton PC." };
+                    return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
+                case "Absente":
+                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Rien à faire." };
+                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
                 case "Absent": return new[] { "Absent de ce Windows", Coul.Discret, "Ce service n'existe pas sur ton Windows. Rien à faire." };
             }
             return null;
@@ -99,7 +103,8 @@ namespace Tweakium
         public static string Retour(Reglage t)
         {
             string retour;
-            if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            if (t.Irreversible && t.LotApplis) retour = "L'interrupteur ne les remet pas : réinstalle celles qui te manquent depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            else if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
             else if (t.Irreversible) retour = "C'est fait une fois pour toutes : seul le point de restauration, créé juste avant, permet de revenir.";
             else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service redémarre comme avant.";
@@ -351,7 +356,7 @@ namespace Tweakium
             if (Definitifs.Contains(t.Id)) return "Fait pour de bon : ce réglage ne s'annule pas avec l'interrupteur (le point de restauration le permet).";
             string s = Statuts.De(t.Id);
             if (s == "Déjà en place") return t.EstService ? "Ce service est déjà réglé ainsi : rien à faire ni à annuler." : "Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.";
-            if (s == "Absente") return "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
+            if (s == "Absente") return t.LotApplis ? "Aucune de ces applis n'est sur ton PC : rien à faire." : "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
             if (s == "Absent") return "Ce service n'existe pas sur ton Windows : rien à faire.";
             return null;
         }
@@ -663,7 +668,7 @@ namespace Tweakium
             }
             else if (Direct.Definitifs.Contains(T.Id)) { txt = "Fait (définitif)"; coul = Couleur; }
             else if (s == "Déjà en place") { txt = T.EstService ? "Déjà coupé" : "Déjà fait"; coul = Coul.Sous; }
-            else if (s == "Absente") { txt = "Déjà supprimée"; coul = Coul.Sous; }
+            else if (s == "Absente") { txt = T.LotApplis ? "Déjà supprimées" : "Déjà supprimée"; coul = Coul.Sous; }
             else if (s == "Absent") { txt = "Absent"; coul = Coul.Discret; }
             else { txt = T.EstService ? "Laissé" : "Désactivé"; coul = Coul.Discret; }
             etat.Text = txt;
@@ -691,10 +696,24 @@ namespace Tweakium
     {
         public string Texte, Fixe;              // Fixe : texte à droite du titre quand il n'y a rien à compter
         public List<Reglage> Reglages = new List<Reglage>();
+        // Section repliable (thème Repliable, ex. Navigateurs : un menu par navigateur) : carte cliquable, chevron et icône.
+        public bool Repliable, Replie;
+        public string Glyphe, Couleur, CleRepli;
+        public Action QuandBascule;             // la page se refiltre
+        public static readonly Dictionary<string, bool> Replis = new Dictionary<string, bool>();   // gardé pendant la session
+        public static bool EstReplie(string cle) { bool v; return !Replis.TryGetValue(cle, out v) || v; }
+        // Autres sections : titre simple qu'on replie d'un clic (Repli : état retenu d'un lancement à l'autre).
+        public string Cle;                      // Repli.Cle (posée par la page)
+        public bool Fige;                       // recherche en cours : tout est déplié
         TextBlock compte;
+        Button chevron;
+        TitreRepliable repliable;
+
+        public bool Fermee { get { return !Repliable && Cle != null && !Fige && Repli.Est(Cle); } }
 
         protected override UIElement Construire()
         {
+            if (Repliable) return Carte();
             var sp = U.Pile(Orientation.Horizontal);
             sp.Margin = new Thickness(2, 22, 0, 10);
             var t = U.Titre(Texte, 18);
@@ -703,11 +722,63 @@ namespace Tweakium
             compte.VerticalAlignment = VerticalAlignment.Bottom;
             sp.Children.Add(t);
             sp.Children.Add(compte);
-            return sp;
+            if (Cle == null) return sp;
+            sp.Margin = new Thickness(0);
+            repliable = new TitreRepliable(Cle, Texte, sp, QuandBascule);
+            repliable.Margin = new Thickness(0, 12, 0, 4);
+            return repliable;
+        }
+
+        UIElement Carte()
+        {
+            string c = string.IsNullOrEmpty(Couleur) ? Coul.Sous : Couleur;
+            var cadre = new Border();
+            cadre.Margin = new Thickness(0, 10, 0, 6);
+            cadre.Padding = new Thickness(10, 10, 16, 10);
+            cadre.CornerRadius = new CornerRadius(12);
+            cadre.Background = Coul.PA(c, 0x12);
+            cadre.BorderBrush = Coul.PA(c, 0x4D);
+            cadre.BorderThickness = new Thickness(1);
+            cadre.Cursor = Cursors.Hand;
+            cadre.MouseEnter += delegate { cadre.Background = Coul.PA(c, 0x1E); };
+            cadre.MouseLeave += delegate { cadre.Background = Coul.PA(c, 0x12); };
+            var g = U.Grille("Auto", "Auto", "*", "Auto");
+            chevron = U.BoutonIcone(Replie ? "E76C" : "E70D", (Replie ? "Déplier : " : "Replier : ") + Texte, Basculer);
+            chevron.Margin = new Thickness(0, 0, 8, 0);
+            chevron.VerticalAlignment = VerticalAlignment.Center;
+            var ic = U.Icone(string.IsNullOrEmpty(Glyphe) ? "E713" : Glyphe, c, 34, 9, 17);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var t = U.Titre(Texte, 18);
+            t.VerticalAlignment = VerticalAlignment.Center;
+            compte = U.Gras("", Coul.Sous, 13);
+            compte.VerticalAlignment = VerticalAlignment.Center;
+            compte.TextAlignment = TextAlignment.Right;
+            U.Cellule(g, chevron, 0); U.Cellule(g, ic, 1); U.Cellule(g, t, 2); U.Cellule(g, compte, 3);
+            cadre.Child = g;
+            cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            {
+                if (ElemGroupe.Dans(e.OriginalSource as DependencyObject, chevron)) return;
+                Basculer();
+            };
+            return cadre;
+        }
+
+        public void Basculer()
+        {
+            Replie = !Replie;
+            if (CleRepli != null) Replis[CleRepli] = Replie;
+            if (chevron != null)
+            {
+                chevron.Content = U.Chr(Replie ? "E76C" : "E70D");
+                chevron.ToolTip = (Replie ? "Déplier : " : "Replier : ") + Texte;
+            }
+            if (QuandBascule != null) QuandBascule();
         }
 
         public override void Actualiser()
         {
+            if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
             if (Fixe != null) { compte.Text = Fixe; return; }
             var vis = Reglages.Where(x => Materiel.Visible(x)).ToList();
             int n = vis.Count(x => Direct.Allume(x));
@@ -918,6 +989,14 @@ namespace Tweakium
         {
             tete.Clear(); blocs.Clear();
             Assembler();
+            // Chaque titre de section se replie d'un clic (état retenu par page et par section).
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && !ts.Repliable && ts.Cle == null) { ts.Cle = Repli.Cle(Cle, ts.Texte); ts.QuandBascule = delegate { Filtrer(false); }; }
+                var es = b.Titre as ElemSection;
+                if (es != null && es.Cle == null) { es.Cle = Repli.Cle(Cle, es.Texte); es.QuandBascule = delegate { Filtrer(false); }; }
+            }
             tous = new List<Element>(tete);
             foreach (var b in blocs)
             {
@@ -951,6 +1030,20 @@ namespace Tweakium
                 if (b.Titre != null) liste.Add(b.Titre);
                 var gr = b.Titre as ElemGroupe;
                 if (gr != null && gr.Replie && q.Length == 0) continue;   // groupe replié (une recherche les déplie tous)
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && ts.Repliable && ts.Replie && q.Length == 0) continue;
+                // Section repliée : seulement son titre. Une recherche les déplie toutes.
+                if (ts != null && !ts.Repliable)
+                {
+                    if (ts.Fige != (q.Length > 0)) { ts.Fige = q.Length > 0; ts.ActualiserSiConstruit(); }
+                    if (ts.Fermee) continue;
+                }
+                var es = b.Titre as ElemSection;
+                if (es != null)
+                {
+                    if (es.Fige != (q.Length > 0)) { es.Fige = q.Length > 0; es.ActualiserSiConstruit(); }
+                    if (es.Replie) continue;
+                }
                 liste.AddRange(items);
             }
             Elements.Remplacer(liste);
@@ -959,6 +1052,21 @@ namespace Tweakium
                 var sv = ListeVirtuelle.Defilement(ListeV);
                 if (sv != null) sv.ScrollToTop();
             }
+        }
+
+        // Replie (ou déplie) toutes les sections de la page ; saufPremiere : la première reste ouverte.
+        public void ToutReplier(bool replier, bool saufPremiere = false)
+        {
+            bool premiere = true;
+            foreach (var b in blocs)
+            {
+                string cle = b.Titre is ElemTitreSection ? ((ElemTitreSection)b.Titre).Cle : b.Titre is ElemSection ? ((ElemSection)b.Titre).Cle : null;
+                if (cle == null) continue;
+                Repli.Mettre(cle, replier && !(saufPremiere && premiere));
+                premiere = false;
+                b.Titre.ActualiserSiConstruit();
+            }
+            Filtrer(false);
         }
 
         public ElemReglage PremierReglage() { return tous.OfType<ElemReglage>().FirstOrDefault(r => r.Correspond("")); }
@@ -974,6 +1082,7 @@ namespace Tweakium
             var res = new List<Element>();
             var sections = new List<SectionT>();
             var th = Cat.Theme(cle);
+            bool repliable = th != null && th.Repliable;
             if (th != null) sections.AddRange(th.Sections);
             else if (cle == "Outils") sections.AddRange(Cat.SectionsOutils);
             var reglages = Cat.DePage(cle).ToList();
@@ -984,13 +1093,14 @@ namespace Tweakium
                 var r = reglages.Where(t => t.Section == sec.Nom)
                                 .OrderBy(t => Coul.OrdreNiveau(t.Niveau)).ThenBy(t => t.Recommande ? 0 : 1).ThenBy(t => t.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
                 if (r.Count == 0) continue;
-                res.Add(new ElemTitreSection { Texte = sec.Nom, Reglages = r });
+                res.Add(new ElemTitreSection { Texte = sec.Nom, Reglages = r, Repliable = repliable, Glyphe = sec.Glyphe, Couleur = couleur, CleRepli = cle + "|" + sec.Nom, Replie = repliable && ElemTitreSection.EstReplie(cle + "|" + sec.Nom) });
                 foreach (var t in r) res.Add(new ElemReglage(t, couleur));
             }
             var scripts = Cat.Ultimate.Where(u => u.Theme == cle).OrderBy(u => Coul.OrdreNiveau(u.Niveau)).ThenBy(u => u.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
             if (scripts.Count > 0)
             {
-                res.Add(new ElemTitreSection { Texte = "Scripts à lancer", Fixe = "Ils tournent sans fenêtre : leurs questions s'affichent dans Tweakium." });
+                res.Add(new ElemTitreSection { Texte = "Scripts à lancer", Fixe = "Ils tournent sans fenêtre : leurs questions s'affichent dans Tweakium.",
+                                               Repliable = repliable, Glyphe = "E768", Couleur = couleur, CleRepli = cle + "|Scripts", Replie = repliable && ElemTitreSection.EstReplie(cle + "|Scripts") });
                 foreach (var u in scripts) res.Add(new ElemScript(u));
             }
             return res;
@@ -1020,6 +1130,21 @@ namespace Tweakium
         {
             tete.Add(new ElemBandeau { Cle = Cle, Couleur = Couleur });
             RangerEnBlocs(Sections(Cle, Couleur));
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && ts.Repliable) ts.QuandBascule = delegate { Filtrer(false); };
+            }
+        }
+
+        // Sections repliables : n'ouvre que celle-ci (null : toutes repliées). Sert aux captures.
+        public void DeplierSeul(string section)
+        {
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && ts.Repliable && ts.Replie == (ts.Texte == section)) ts.Basculer();
+            }
         }
     }
 
@@ -1100,7 +1225,7 @@ namespace Tweakium
             return cadre;
         }
 
-        static bool Dans(DependencyObject d, DependencyObject parent)
+        internal static bool Dans(DependencyObject d, DependencyObject parent)
         {
             if (parent == null) return false;
             while (d != null)

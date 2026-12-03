@@ -234,6 +234,9 @@ namespace Tweakium
             foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
             foreach (var th in Cat.Themes) Ajouter(new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
+            Ajouter(new PageNvidia(), "Réglages");
+            Ajouter(new PageNvidiaAvance(), "Réglages");
+            Ajouter(new PageReseau(), "Réglages");
             Ajouter(new PageLogiciels(), "Logiciels");
             Ajouter(new PageDesinstaller(), "Logiciels");
             Ajouter(new PagePilotes(), "Logiciels");
@@ -293,7 +296,7 @@ namespace Tweakium
         // Rubrique -> catégorie, dans l'ordre du menu. Une rubrique qui n'est pas dans la liste va dans « Système ».
         static readonly string[][] OrdreMenu =
         {
-            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Mesures", "Performances" },
+            new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" }, new[] { "Mesures", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
             new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" }, new[] { "Diagnostic", "Système" },
@@ -354,6 +357,7 @@ namespace Tweakium
             // une page déjà vue n'affichait plus rien (la surbrillance restait sur l'ancienne catégorie).
             rb.GroupName = "PagesDuMenu";
             rb.Checked += delegate { Afficher(p); };
+            if (p.HorsMenu) rb.Visibility = Visibility.Collapsed;
             if (categorie == null) navigation.Children.Add(rb);
             else GroupeMenuDe(categorie).Enfants.Children.Add(rb);
             p.Nav = rb;
@@ -702,6 +706,8 @@ namespace Tweakium
                 string replie;
                 if (v.TryGetValue("MenuReplie", out replie))
                     foreach (string n in replie.Split(';')) if (n.Trim().Length > 0) repliees.Add(n.Trim());
+                string sections;
+                if (v.TryGetValue("SectionsRepliees", out sections)) Repli.Lire(sections);
                 double x, y, w, h;
                 if (!Nombre(v, "X", out x) || !Nombre(v, "Y", out y) || !Nombre(v, "Largeur", out w) || !Nombre(v, "Hauteur", out h)) return;
                 // Seulement si la fenêtre retombe sur un écran branché (sinon : place par défaut, agrandie).
@@ -740,7 +746,8 @@ namespace Tweakium
                     "Agrandie=" + (Fenetre.WindowState == WindowState.Normal ? "0" : "1"),
                     "Page=" + (Courante != null ? Courante.Cle : ""),
                     "MenuReduit=" + (menuReduit ? "1" : "0"),
-                    "MenuReplie=" + string.Join(";", groupesMenu.Count > 0 ? groupesMenu.Where(g => g.Libre && !g.Ouvert).Select(g => g.Nom).ToArray() : repliees.ToArray())
+                    "MenuReplie=" + string.Join(";", groupesMenu.Count > 0 ? groupesMenu.Where(g => g.Libre && !g.Ouvert).Select(g => g.Nom).ToArray() : repliees.ToArray()),
+                    "SectionsRepliees=" + Repli.Texte()
                 }, System.Text.Encoding.UTF8);
             }
             catch (Exception e) { Programme.Trace("Place de la fenêtre non enregistrée : " + e.Message); }
@@ -789,6 +796,7 @@ namespace Tweakium
     {
         public string Cle, Titre, SousTitre, Glyphe, Nombre;
         public string Groupe, TitreNav;     // groupe du menu de gauche ; libellé du menu s'il diffère du titre
+        public bool HorsMenu;               // page sans entrée dans le menu de gauche (ouverte par un bouton d'une autre page)
         public TextBlock NombreNav;
         public bool SansDetail = true;      // (ancien panneau de droite, retiré : gardé pour compatibilité)
         public bool SansEntete;             // true = la page fait son propre en-tête (Accueil)

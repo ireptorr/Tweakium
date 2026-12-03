@@ -2,7 +2,8 @@
 ================================================
 
 Tweakium reprend des idées et des valeurs de registre de ces projets,
-réécrites en français. Aucun fichier de ces projets n'est copié tel quel.
+réécrites en français. Aucun fichier de ces projets n'est copié tel quel,
+sauf le petit modèle de menu Démarrer vide de Win11Debloat (voir plus bas).
 
 ------------------------------------------------------------------------
 ChrisTitusTech/winutil  -  https://github.com/ChrisTitusTech/winutil
@@ -73,6 +74,37 @@ Les réglages du pack ont été lus comme données et réécrits en PowerShell.
 Aucun fichier du pack (.reg, .bat, .exe, .pow) n'est copié ni lancé.
 
 ------------------------------------------------------------------------
+Raphire/Win11Debloat  -  https://github.com/Raphire/Win11Debloat
+------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2020 Raphire (https://github.com/Raphire)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Tweakium réécrit les réglages de Win11Debloat (Config/Features.json et
+Regfiles), ses listes d'applis à supprimer (Apps.json) et sa liste de
+tâches planifiées de télémétrie. Seule exception à la règle du haut : le
+modèle de menu Démarrer sans applis épinglées (Assets/Start/start2.bin,
+972 octets) est repris tel quel, encodé dans catalogue/Win11Debloat.ps1.
+
+------------------------------------------------------------------------
 Winaero Tweaker  -  https://winaero.com/winaero-tweaker/
 ------------------------------------------------------------------------
 Logiciel gratuit de Sergey Tkachenko, dont la licence interdit la
@@ -105,3 +137,20 @@ Aucun n'est inclus. Les pilotes viennent de Windows Update ou du site du
 fabricant (signature Nvidia vérifiée avant installation). 7-Zip (licence
 LGPL, Igor Pavlov) est installé par winget seulement si besoin, pour ouvrir
 le paquet du pilote Nvidia.
+
+------------------------------------------------------------------------
+NVIDIA/nvapi (SDK NVAPI)  -  https://github.com/NVIDIA/nvapi
+Orbmu2k/nvidiaProfileInspector  -  https://github.com/Orbmu2k/nvidiaProfileInspector
+------------------------------------------------------------------------
+Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
+Copyright (c) 2019-2026 NVIDIA Corporation & affiliates et
+Copyright (c) 2016 Orbmu2k).
+Le dossier « nvidia » contient NvApiDriverSettings.h (SDK NVAPI) ainsi que
+CustomSettingNames.xml et Reference.xml (Profile Inspector), lus par les
+pages « Nvidia » et « Nvidia avancé ». Tweakium parle au pilote par
+nvapi64.dll, installée avec le pilote Nvidia. Aucun exécutable de ces
+projets n'est inclus ni lancé.
+
+marcmy/RTX-Video-Tuner (licence MIT)  -  https://github.com/marcmy/RTX-Video-Tuner
+Seuls les noms des réglages vidéo RTX du registre du pilote sont repris ;
+aucun fichier de ce projet n'est inclus.
