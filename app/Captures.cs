@@ -83,6 +83,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-ecrans-noir", Section = "Écrans", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-bas-noir", Bas = true, Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-jeu-noir", Boite = "profil-nvidia", Attente = 6000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-noir", Attente = 4500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
@@ -241,6 +242,12 @@ namespace Tweakium
                 Reglage t;
                 if (!Cat.ParId.TryGetValue(e.Boite.Substring(8), out t)) return;
                 Boite.Construire(Boite.ContenuReglage(t, false), null).Show();
+            }
+            else if (e.Boite == "profil-nvidia")
+            {
+                // Fenêtre « Un jeu précis… » : la liste des jeux installés se remplit dès que la recherche est finie.
+                var w = PageNvidia.FenetreProfil("Réglages pour un jeu précis", "Cherche le jeu par son nom ou celui de son .exe. Nvidia a déjà un profil pour la plupart des jeux.", false, delegate { });
+                if (w != null) w.Show();
             }
             else if (e.Boite == "usage")
             {

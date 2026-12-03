@@ -534,6 +534,7 @@ namespace Tweakium
                 : "Il faut 3 écrans branchés sur la carte Nvidia. Tu en as " + ecrans.Count + " : rien à régler.", false));
             bureau.Children.Add(LigneInfo("PhysX", "Sur « Auto », c'est déjà ta carte Nvidia qui calcule PhysX. Rien à régler.", false));
             Actualiser();
+            JeuxInstalles.Chercher(null);   // prêt pour « Un jeu précis… »
         }
 
         static RadioButton Segment(string texte, string groupe)
@@ -784,22 +785,57 @@ namespace Tweakium
         }
 
         // Fenêtre de choix d'un profil : recherche, liste, et « Ajouter un jeu (.exe) ». Rend le nom du profil, ou null.
-        public static string ChoisirProfil(string titre, string aide)
+        // avance (Nvidia avancé) : les profils techniques de Nvidia (« 0x0C41:0x0097 »…) sont trouvés par la recherche.
+        public static string ChoisirProfil(string titre, string aide, bool avance = false)
         {
-            List<NvProfil> profils = null;
+            string resultat = null;
+            var w = FenetreProfil(titre, aide, avance, delegate (string nom) { resultat = nom; });
+            if (w == null) return null;
+            return w.ShowDialog() == true ? resultat : null;
+        }
+
+        static void Fermer(Window w, bool ok)
+        {
+            try { w.DialogResult = ok; }
+            catch (InvalidOperationException) { w.Close(); }   // fenêtre ouverte sans attendre (captures d'écran)
+        }
+
+        // Profil technique du pilote, sans nom de jeu : « 0x0C41:0x0097 ».
+        public static bool Technique(string nom)
+        {
+            string n = (nom ?? "").Trim();
+            return n.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(n, @"^(0x[0-9A-Fa-f]+[\s:_\-/.,]*)+$");
+        }
+
+        // Nom affiché et clé de tri : sans espaces ni signes devant (« [Remix] Painkiller » se range à « R »).
+        static string Affiche(string nom) { return (nom ?? "").Trim(); }
+        static string CleTri(string nom)
+        {
+            string n = Affiche(nom);
+            int i = 0;
+            while (i < n.Length && !char.IsLetterOrDigit(n[i])) i++;
+            return i < n.Length ? n.Substring(i) : n;
+        }
+
+        public static Window FenetreProfil(string titre, string aide, bool avance, Action<string> choisi)
+        {
+            List<NvProfil> tous = null;
             string erreur = null;
-            try { profils = Nv.Profils().Where(p => !p.Global).OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).ToList(); }
+            try { tous = Nv.Profils().Where(p => !p.Global).OrderBy(p => CleTri(p.Nom), StringComparer.CurrentCultureIgnoreCase).ToList(); }
             catch (Exception e) { erreur = e.Message; }
-            if (profils == null) { U.Question(erreur ?? "Profils illisibles.", "Nvidia", MessageBoxButton.OK, MessageBoxImage.Warning); return null; }
+            if (tous == null) { U.Question(erreur ?? "Profils illisibles.", "Nvidia", MessageBoxButton.OK, MessageBoxImage.Warning); return null; }
+            var profils = tous.Where(p => !Technique(p.Nom)).ToList();
+            var techniques = tous.Where(p => Technique(p.Nom)).ToList();
+            var parNom = new Dictionary<string, NvProfil>();
+            foreach (var p in tous) parNom[p.Nom] = p;
             var w = U.NouvelleFenetre(titre, 620);
             w.MaxHeight = Math.Max(520, (U.Fenetre != null ? U.Fenetre.ActualHeight : 800) - 40);
-            string resultat = null;
             var racine = new Grid();
             U.Lignes(racine, "Auto", "*", "Auto");
             var haut = new StackPanel();
             haut.Margin = new Thickness(24, 20, 24, 10);
             haut.Children.Add(U.Gras(titre, Coul.Texte, 19));
-            haut.Children.Add(U.Texte(aide + " " + U.Pluriel(profils.Count, "profil", "profils") + " dans le pilote.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 10)));
+            haut.Children.Add(U.Texte(aide + " " + U.Pluriel(profils.Count, "profil de jeu", "profils de jeux") + " dans le pilote.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 10)));
             var recherche = new TextBox();
             var st = U.Style("Recherche");
             if (st != null) recherche.Style = st;
@@ -814,38 +850,82 @@ namespace Tweakium
             var liste = new StackPanel();
             defile.Content = liste;
             U.Rang(racine, defile, 1);
-            Action remplir = delegate
+
+            Action<string> titreListe = delegate (string t)
+            {
+                var tb = U.Gras(t, Coul.Sous, 12.5);
+                tb.Margin = new Thickness(2, liste.Children.Count == 0 ? 0 : 12, 0, 6);
+                liste.Children.Add(tb);
+            };
+            Action<NvProfil> ligne = delegate (NvProfil p)
+            {
+                var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
+                b.Cursor = Cursors.Hand;
+                var g = U.Grille("*", "Auto");
+                var nomTb = U.Gras(Affiche(p.Nom), Coul.Texte, 13.5);
+                nomTb.TextTrimming = TextTrimming.CharacterEllipsis;
+                g.Children.Add(nomTb);
+                var jeux = JeuxInstalles.Resultat;
+                List<string> exes = null;
+                bool installe = jeux != null && jeux.TryGetValue(p.Nom, out exes);
+                string quoi = installe ? "Installé : " + string.Join(", ", exes.Take(2).ToArray())
+                    : Technique(p.Nom) ? "Profil technique de Nvidia" + PremierExe(p.Nom)
+                    : p.Predefini ? "Profil Nvidia" : "Profil créé par toi";
+                var info = U.Texte(quoi + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), installe ? Coul.Vert : Coul.Discret, 12);
+                info.Margin = new Thickness(12, 0, 0, 0);
+                info.VerticalAlignment = VerticalAlignment.Center;
+                U.Cellule(g, info, 1);
+                b.Child = g;
+                U.Survol(b);
+                string nom = p.Nom;
+                b.MouseLeftButtonUp += delegate { choisi(nom); Fermer(w, true); };
+                liste.Children.Add(b);
+            };
+
+            Action remplir = null;
+            remplir = delegate
             {
                 liste.Children.Clear();
                 string q = recherche.Text.Trim();
+                var jeux = JeuxInstalles.Resultat;
+                Func<NvProfil, bool> estInstalle = p => jeux != null && jeux.ContainsKey(p.Nom);
+                if (q.Length == 0)
+                {
+                    // Sans recherche : tes profils, puis les jeux installés sur ce PC.
+                    var miens = profils.Where(p => !p.Predefini).ToList();
+                    if (miens.Count > 0) { titreListe("Tes profils"); foreach (var p in miens) ligne(p); }
+                    if (jeux == null)
+                    {
+                        titreListe("Jeux installés sur ton PC");
+                        liste.Children.Add(U.Texte("Recherche des jeux installés (Steam, Epic, GOG, Xbox, Ubisoft…)…", Coul.Discret, 12.5, new Thickness(2, 0, 0, 0)));
+                    }
+                    else
+                    {
+                        var inst = profils.Where(p => p.Predefini && estInstalle(p)).ToList();
+                        titreListe("Jeux installés sur ton PC" + (inst.Count > 0 ? "  (" + inst.Count + ")" : ""));
+                        if (inst.Count == 0) liste.Children.Add(U.Texte("Aucun jeu installé n'a de profil Nvidia. Cherche-le par son nom ou ajoute son .exe.", Coul.Discret, 12.5, new Thickness(2, 0, 0, 0)));
+                        foreach (var p in inst) ligne(p);
+                    }
+                    var fin = U.Texte("Tape le nom d'un jeu pour chercher parmi les " + profils.Count.ToString("N0", CultureInfo.CurrentCulture) + " profils de jeux de Nvidia."
+                        + (avance && techniques.Count > 0 ? " Les " + techniques.Count + " profils techniques (« 0x… ») se trouvent en tapant 0x." : ""), Coul.Discret, 12.5, new Thickness(2, 14, 0, 4));
+                    liste.Children.Add(fin);
+                    return;
+                }
                 var vus = new List<NvProfil>();
-                if (q.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                // Le nom d'un .exe (avec ou sans « .exe ») : le profil où Nvidia le range.
+                foreach (string exe in new[] { q, q + ".exe" })
                 {
-                    string p = null;
-                    try { p = Nv.ProfilDe(q); } catch { }
-                    var trouve = p == null ? null : profils.FirstOrDefault(x => x.Nom == p);
-                    if (trouve != null) vus.Add(trouve);
+                    if (!exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || exe.IndexOf(' ') >= 0) continue;
+                    string pr = null;
+                    try { pr = Nv.ProfilDe(exe); } catch { }
+                    NvProfil trouve;
+                    if (pr != null && parNom.TryGetValue(pr, out trouve) && !vus.Contains(trouve) && (avance || !Technique(pr))) vus.Add(trouve);
                 }
-                foreach (var p in profils)
-                {
-                    if (vus.Count >= 200) break;
-                    if (q.Length == 0 ? p.Predefini : p.Nom.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0) { if (!vus.Contains(p)) vus.Add(p); }
-                }
-                if (q.Length == 0) vus = profils.Where(p => !p.Predefini).Concat(vus.Take(60)).ToList();
-                foreach (var p in vus)
-                {
-                    var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
-                    b.Cursor = Cursors.Hand;
-                    var g = U.Grille("*", "Auto");
-                    g.Children.Add(U.Gras(p.Nom, Coul.Texte, 13.5));
-                    var info = U.Texte((p.Predefini ? "Profil Nvidia" : "Profil créé par toi") + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), Coul.Discret, 12);
-                    U.Cellule(g, info, 1);
-                    b.Child = g;
-                    U.Survol(b);
-                    string nom = p.Nom;
-                    b.MouseLeftButtonUp += delegate { resultat = nom; w.DialogResult = true; };
-                    liste.Children.Add(b);
-                }
+                var source = avance ? profils.Concat(techniques) : profils;
+                var corres = source.Where(p => p.Nom.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
+                                   .OrderBy(p => estInstalle(p) ? 0 : !p.Predefini ? 1 : Technique(p.Nom) ? 3 : 2).ToList();
+                foreach (var p in corres) { if (vus.Count >= 200) break; if (!vus.Contains(p)) vus.Add(p); }
+                foreach (var p in vus) ligne(p);
                 if (vus.Count == 0) liste.Children.Add(U.Texte("Aucun profil ne correspond. Ajoute le .exe du jeu avec le bouton en bas.", Coul.Discret, 12.5));
             };
             var minuteur = new DispatcherTimer();
@@ -855,18 +935,35 @@ namespace Tweakium
             var bas = U.Pile(Orientation.Horizontal);
             bas.HorizontalAlignment = HorizontalAlignment.Right;
             bas.Margin = new Thickness(24, 12, 24, 20);
-            bas.Children.Add(U.Bouton("Annuler", delegate { w.DialogResult = false; }, null, "E711"));
+            bas.Children.Add(U.Bouton("Annuler", delegate { Fermer(w, false); }, null, "E711"));
             var ajout = U.Bouton("Ajouter un jeu (.exe)…", delegate
             {
                 string p = AjouterJeu();
-                if (p != null) { resultat = p; w.DialogResult = true; }
+                if (p != null) { choisi(p); Fermer(w, true); }
             }, "BoutonAccent", "E710");
             ajout.Margin = new Thickness(8, 0, 0, 0);
             bas.Children.Add(ajout);
             U.Rang(racine, bas, 2);
             w.Content = racine;
-            w.Loaded += delegate { remplir(); recherche.Focus(); };
-            return w.ShowDialog() == true ? resultat : null;
+            w.Loaded += delegate
+            {
+                remplir();
+                recherche.Focus();
+                // Jeux installés : cherchés une fois (en arrière-plan), la liste se met à jour à la fin.
+                JeuxInstalles.Chercher(delegate { if (w.IsVisible && recherche.Text.Trim().Length == 0) remplir(); });
+            };
+            return w;
+        }
+
+        // Premier programme d'un profil technique (pour savoir à quoi il sert).
+        static string PremierExe(string profil)
+        {
+            try
+            {
+                var a = Nv.Applis(profil).FirstOrDefault();
+                return a == null || string.IsNullOrEmpty(a.Exe) ? "" : " (" + a.Exe + ")";
+            }
+            catch { return ""; }
         }
 
         // Choisit un .exe : s'il est déjà dans un profil, rend ce profil ; sinon crée un profil à son nom.
@@ -1406,6 +1503,196 @@ namespace Tweakium
             w.Content = sp;
             w.ShowDialog();
             if (apres != null) apres();
+        }
+    }
+
+    // ----- Jeux installés sur ce PC : dossiers de Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net, Riot… -----
+    // Chaque .exe trouvé est donné au pilote, qui dit dans quel profil il le range (le même calcul qu'au lancement
+    // du jeu). Lecture seule, une fois par lancement de Tweakium, en arrière-plan.
+    public static class JeuxInstalles
+    {
+        static Dictionary<string, List<string>> resultat;    // profil -> .exe trouvés
+        static bool enCours;
+        static readonly List<Action> attente = new List<Action>();
+        public static int NbExe, NbDossiers;
+
+        public static Dictionary<string, List<string>> Resultat { get { return resultat; } }
+
+        public static void Chercher(Action fini)
+        {
+            if (resultat != null) { if (fini != null) fini(); return; }
+            if (fini != null) attente.Add(fini);
+            if (enCours) return;
+            enCours = true;
+            Dictionary<string, List<string>> r = null;
+            U.Fond(delegate
+            {
+                try { r = Calculer(); }
+                catch (Exception e) { Programme.Trace("Jeux installés : " + e.Message); }
+            }, delegate
+            {
+                resultat = r ?? new Dictionary<string, List<string>>();
+                enCours = false;
+                var l = attente.ToList();
+                attente.Clear();
+                foreach (var a in l) { try { a(); } catch (Exception e) { Programme.Trace("Jeux installés : " + e.Message); } }
+            });
+        }
+
+        public static Dictionary<string, List<string>> Calculer()
+        {
+            var res = new Dictionary<string, List<string>>();
+            if (!Nv.Pret && !Nv.Demarrer()) return res;
+            var debut = DateTime.Now;
+            var dossiers = Dossiers();
+            NbDossiers = dossiers.Count;
+            int n = 0;
+            foreach (string d in dossiers)
+            {
+                foreach (string exe in Exes(d))
+                {
+                    if (++n > 8000 || (DateTime.Now - debut).TotalSeconds > 25) break;
+                    string nom = Path.GetFileName(exe);
+                    if (Ignorer(nom)) continue;
+                    string p = null;
+                    try { p = Nv.ProfilDe(exe); } catch { }
+                    if (p == null || PageNvidia.Technique(p)) continue;
+                    List<string> l;
+                    if (!res.TryGetValue(p, out l)) { l = new List<string>(); res[p] = l; }
+                    if (!l.Any(x => string.Equals(x, nom, StringComparison.OrdinalIgnoreCase))) l.Add(nom);
+                }
+            }
+            NbExe = n;
+            Programme.Trace("Jeux installés : " + res.Count + " profils, " + n + " .exe dans " + dossiers.Count + " dossiers (" + (int)(DateTime.Now - debut).TotalMilliseconds + " ms)");
+            return res;
+        }
+
+        static readonly string[] Bruit = { "unins", "crash", "setup", "redist", "install", "updat", "helper", "report", "dxsetup", "vcredist", "vc_redist", "dotnet", "cefsharp", "qtwebengine", "easyanticheat", "battleye", "uninst" };
+        static bool Ignorer(string nom)
+        {
+            string n = nom.ToLowerInvariant();
+            return Bruit.Any(b => n.Contains(b));
+        }
+
+        // .exe d'un dossier de jeux, sur quelques niveaux (les jeux rangent leur .exe près du haut).
+        static IEnumerable<string> Exes(string racine)
+        {
+            var pile = new Stack<KeyValuePair<string, int>>();
+            pile.Push(new KeyValuePair<string, int>(racine, 0));
+            int vus = 0;
+            while (pile.Count > 0 && vus < 4000)
+            {
+                var kv = pile.Pop();
+                vus++;
+                string[] fichiers = null, sous = null;
+                try { fichiers = Directory.GetFiles(kv.Key, "*.exe"); } catch { }
+                if (fichiers != null) foreach (string f in fichiers) yield return f;
+                if (kv.Value >= 5) continue;
+                try { sous = Directory.GetDirectories(kv.Key); } catch { }
+                if (sous == null) continue;
+                foreach (string s in sous)
+                {
+                    try { if ((File.GetAttributes(s) & FileAttributes.ReparsePoint) != 0) continue; } catch { continue; }
+                    string nom = Path.GetFileName(s).ToLowerInvariant();
+                    if (nom.StartsWith("_") || nom.StartsWith(".") || nom == "redist" || nom == "directx" || nom == "support" || nom.Contains("commonredist")) continue;
+                    pile.Push(new KeyValuePair<string, int>(s, kv.Value + 1));
+                }
+            }
+        }
+
+        static void Ajouter(List<string> l, string d)
+        {
+            if (string.IsNullOrEmpty(d)) return;
+            try
+            {
+                d = d.Trim().Trim('"').Replace('/', '\\').TrimEnd('\\');
+                if (d.Length < 4 || !Directory.Exists(d)) return;
+                if (!l.Any(x => string.Equals(x, d, StringComparison.OrdinalIgnoreCase))) l.Add(d);
+            }
+            catch { }
+        }
+
+        static string Lire(Microsoft.Win32.RegistryKey k, string nom) { try { return k == null ? null : k.GetValue(nom) as string; } catch { return null; } }
+
+        static List<string> Dossiers()
+        {
+            var l = new List<string>();
+            // Steam : toutes les bibliothèques (libraryfolders.vdf).
+            try
+            {
+                string steam = null;
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")) steam = Lire(k, "SteamPath");
+                if (steam == null) using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Valve\Steam")) steam = Lire(k, "InstallPath");
+                if (steam != null)
+                {
+                    steam = steam.Replace('/', '\\');
+                    var libs = new List<string> { steam };
+                    string vdf = Path.Combine(steam, @"steamapps\libraryfolders.vdf");
+                    if (File.Exists(vdf))
+                        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s+\"([^\"]+)\""))
+                            libs.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
+                    foreach (string lib in libs) Ajouter(l, Path.Combine(lib, @"steamapps\common"));
+                }
+            }
+            catch (Exception e) { Programme.Trace("Jeux Steam : " + e.Message); }
+            // Epic : un manifeste par jeu.
+            try
+            {
+                string man = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests");
+                if (Directory.Exists(man))
+                    foreach (string f in Directory.GetFiles(man, "*.item"))
+                    {
+                        var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(f), "\"InstallLocation\"\\s*:\\s*\"([^\"]+)\"");
+                        if (m.Success) Ajouter(l, m.Groups[1].Value.Replace(@"\\", @"\"));
+                    }
+            }
+            catch (Exception e) { Programme.Trace("Jeux Epic : " + e.Message); }
+            // GOG, Ubisoft : registre.
+            foreach (var cle in new[] { new[] { @"SOFTWARE\WOW6432Node\GOG.com\Games", "path" }, new[] { @"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs", "InstallDir" } })
+            {
+                try
+                {
+                    using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(cle[0]))
+                        if (k != null) foreach (string s in k.GetSubKeyNames()) using (var sk = k.OpenSubKey(s)) Ajouter(l, Lire(sk, cle[1]));
+                }
+                catch { }
+            }
+            // Programmes installés des éditeurs de jeux (EA, Battle.net, Riot, Rockstar…).
+            string[] editeurs = { "electronic arts", "blizzard", "riot games", "rockstar", "ubisoft", "bethesda", "cd projekt", "activision", "mojang", "square enix", "bandai namco", "sega", "capcom", "2k", "wargaming", "gaijin", "hoyoverse", "cognosphere", "krafton", "battlestate", "paradox" };
+            foreach (var vue in new[] { Microsoft.Win32.Registry.LocalMachine, Microsoft.Win32.Registry.CurrentUser })
+                foreach (string chemin in new[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" })
+                {
+                    try
+                    {
+                        using (var k = vue.OpenSubKey(chemin))
+                            if (k != null) foreach (string s in k.GetSubKeyNames())
+                                using (var sk = k.OpenSubKey(s))
+                                {
+                                    string ed = (Lire(sk, "Publisher") ?? "").ToLowerInvariant();
+                                    string lieu = Lire(sk, "InstallLocation");
+                                    if (string.IsNullOrEmpty(lieu)) continue;
+                                    if (s.StartsWith("Steam App", StringComparison.OrdinalIgnoreCase) || editeurs.Any(e => ed.Contains(e))) Ajouter(l, lieu);
+                                }
+                    }
+                    catch { }
+                }
+            // Dossiers de jeux habituels, sur chaque disque.
+            foreach (var di in DriveInfo.GetDrives())
+            {
+                try
+                {
+                    if (di.DriveType != DriveType.Fixed || !di.IsReady) continue;
+                    string r = di.RootDirectory.FullName;
+                    foreach (string s in new[] { "XboxGames", "Games", "Jeux", @"SteamLibrary\steamapps\common", "Epic Games", @"Program Files\Epic Games", "GOG Games", @"Program Files (x86)\GOG Galaxy\Games", "Riot Games", @"Program Files\EA Games", @"Program Files (x86)\Origin Games", @"Program Files\Rockstar Games", @"Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games", @"Program Files (x86)\Steam\steamapps\common" })
+                        Ajouter(l, Path.Combine(r, s));
+                }
+                catch { }
+            }
+            // Un dossier déjà compris dans un autre n'est parcouru qu'une fois.
+            var garde = new List<string>();
+            foreach (string d in l.OrderBy(x => x.Length))
+                if (!garde.Any(g => d.StartsWith(g + "\\", StringComparison.OrdinalIgnoreCase))) garde.Add(d);
+            return garde;
         }
     }
 }

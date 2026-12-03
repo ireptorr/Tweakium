@@ -65,6 +65,13 @@ exit 3
             {
                 var profils = Nv.Profils();
                 Verifier(profils.Count > 100, "Nvidia : " + profils.Count + " profils lus, global « " + Nv.NomProfilGlobal() + " »");
+                int tech = profils.Count(p => PageNvidia.Technique(p.Nom));
+                Verifier(PageNvidia.Technique("0x0C41:0x0097") && !PageNvidia.Technique("007 Legends") && !PageNvidia.Technique("[Remix] Painkiller"),
+                    "Nvidia : " + tech + " profils techniques (« 0x… ») reconnus, cachés dans « Un jeu précis… »");
+                var dj = DateTime.Now;
+                var jeux = JeuxInstalles.Calculer();
+                L("INFO    Nvidia : " + jeux.Count + " jeux installés reconnus en " + (int)(DateTime.Now - dj).TotalMilliseconds + " ms (" + JeuxInstalles.NbDossiers + " dossiers, " + JeuxInstalles.NbExe + " .exe) : "
+                    + string.Join(", ", jeux.Select(kv => kv.Key.Trim() + " [" + string.Join(", ", kv.Value.Take(2).ToArray()) + "]").Take(15).ToArray()));
                 var g = Nv.Reglages(null);
                 L("INFO    Nvidia : " + g.Count + " réglages posés dans le profil global, dont " + g.Count(v => v.ModifieParToi) + " par toi");
                 int poses = 0, defaut = 0;

@@ -715,7 +715,7 @@ namespace Tweakium
             rbTous.Click += delegate { if (profil != null) ChangerProfil(null); else MajEntete(); };
             rbProfil.Click += delegate
             {
-                string p = PageNvidia.ChoisirProfil("Choisir un profil", "Cherche un jeu par son nom ou celui de son .exe.");
+                string p = PageNvidia.ChoisirProfil("Choisir un profil", "Cherche un jeu par son nom ou celui de son .exe.", true);
                 if (p != null) ChangerProfil(p); else MajEntete();
             };
             droite.Children.Add(rbTous); droite.Children.Add(rbProfil);
