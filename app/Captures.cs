@@ -68,6 +68,14 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "ultimate-graphismes-noir", Recherche = "ULT_", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "ultimate-jeu-noir", Recherche = "ULT_", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "ultimate-securite-noir", Recherche = "ULT_", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "graphismes-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-noir", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-bios-noir", Recherche = "BIOS", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-jeu-noir", Recherche = "programme", Attente = 1600 });
             // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
             foreach (var ex in new[] { new[] { "WU_WPFFeaturenfs", "Confidentialité et réseau", "nfs" }, new[] { "MPO", "Graphismes", "mpo" },
                                        new[] { "WU_WPFAppxMicrosoft_XboxIdentityProvider", "Applis Windows", "xbox" }, new[] { "SVC_Spooler", "Services", "service" },
@@ -85,14 +93,15 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
-            // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-bas-noir", Bas = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Carte réseau", Fichier = "reseau-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Bleu nuit", Page = "Carte réseau", Fichier = "reseau-bleu-nuit", Attente = 1500 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
+            // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 6000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-couleurs-noir", Defiler = 420, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-3d-noir", Section = "Paramètres 3D", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-sync-noir", Section = "Synchronisation et G-SYNC", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-video-noir", Section = "Vidéo", Attente = 1500 });

@@ -60,8 +60,9 @@ exit 3
         {
             try
             {
-                Verifier(!Cat.Ultimate.Any(u => u.Fichier.IndexOf("Network Adapter Power", StringComparison.OrdinalIgnoreCase) >= 0 || u.Fichier.IndexOf("Network IPv4 Only", StringComparison.OrdinalIgnoreCase) >= 0),
-                    "Carte réseau : scripts Ultimate « Power Savings & Wake » et « IPv4 Only » remplacés par la page (plus de doublon)");
+                Reglage ult;
+                Verifier(!Cat.ParId.TryGetValue("ULT_CartesReseau", out ult) || ult.Masque,
+                    "Carte réseau : « Couper les économies d'énergie de la carte réseau » (Ultimate) repris par la page, masqué ailleurs (une seule ligne)");
                 var cartes = Reseau.Lister();
                 if (cartes.Count == 0) { L("INFO    Carte réseau : aucune carte Ethernet ou Wi-Fi branchée"); return; }
                 foreach (var c in cartes)
@@ -119,6 +120,16 @@ exit 3
                 if (inconnues.Count > 0) L("INFO    Nvidia : valeur sans nom dans la liste : " + string.Join(" ; ", inconnues.ToArray()));
             }
             catch (Exception x) { Verifier(false, "Nvidia, profils : " + x.Message); }
+            try
+            {
+                // Pilote à jour ? (même question que l'en-tête de la page Nvidia)
+                Verifier(PiloteNvidia.Comparer("621.47", "625.10") < 0 && PiloteNvidia.Comparer("625.10", "625.10") == 0 && PiloteNvidia.Comparer("626.02", "625.10") > 0, "Nvidia : comparaison des versions du pilote");
+                string dev = PiloteNvidia.Dev(), err;
+                var res = dev == null ? null : PiloteNvidia.Demander(dev, PiloteNvidia.Studio, null, out err);
+                if (res == null) L("INFO    Nvidia : dernier pilote pas trouvé (carte " + (dev ?? "?") + ")");
+                else L("INFO    Nvidia : installé " + Nv.VersionPilote + ", dernier " + res[0] + " (" + res[1] + ") : " + (PiloteNvidia.Comparer(Nv.VersionPilote, res[0]) >= 0 ? "à jour" : "pas à jour"));
+            }
+            catch (Exception x) { Verifier(false, "Nvidia, dernier pilote : " + x.Message); }
             try
             {
                 NvCatalogue.Charger();

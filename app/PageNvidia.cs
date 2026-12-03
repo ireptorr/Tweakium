@@ -113,37 +113,95 @@ namespace Tweakium
         }
     }
 
-    // ----- Petit compteur « − 50 % + » -----
-    public class Compteur
+    // ----- Curseur « ━━━━▮──── 50 % » (comme les curseurs du panneau Nvidia) -----
+    // Change : à chaque cran, pendant qu'on glisse (le réglage se voit tout de suite).
+    // Fin : une demi-seconde après le dernier cran (pour enregistrer une seule fois).
+    public class Curseur
     {
-        public readonly StackPanel Visuel;
+        public readonly Grid Visuel;
+        readonly Slider barre;
         readonly TextBlock valeur;
+        readonly DispatcherTimer attente;
         public int Min, Max, Pas, Actuel;
         public Func<int, string> Format;
-        public Action<int> Change;
+        public Action<int> Change, Fin;
+        bool pose;
+        static ControlTemplate gabarit;
 
-        public Compteur(int min, int max, int pas, Func<int, string> format)
+        public Curseur(int min, int max, int pas, Func<int, string> format)
         {
             Min = min; Max = max; Pas = pas; Format = format;
-            Visuel = U.Pile(Orientation.Horizontal);
-            Visuel.VerticalAlignment = VerticalAlignment.Center;
-            var moins = U.BoutonIcone("E738", "Moins", delegate { Aller(Actuel - Pas); });
-            var plus = U.BoutonIcone("E710", "Plus", delegate { Aller(Actuel + Pas); });
+            barre = new Slider();
+            barre.Template = Gabarit();
+            barre.Minimum = min; barre.Maximum = max;
+            barre.SmallChange = pas; barre.LargeChange = pas * 2;
+            barre.TickFrequency = pas; barre.IsSnapToTickEnabled = true;
+            barre.IsMoveToPointEnabled = true;
+            barre.Width = 230;
+            barre.VerticalAlignment = VerticalAlignment.Center;
+            barre.Foreground = Coul.P(Coul.Texte);
+            barre.BorderBrush = Coul.PA(Coul.Texte, 0x30);
+            barre.Background = Coul.P(Coul.Carte);
+            barre.FocusVisualStyle = null;
+            barre.Cursor = Cursors.Hand;
             valeur = U.Gras("", Coul.Texte, 13);
-            valeur.Width = 78;
-            valeur.TextAlignment = TextAlignment.Center;
+            valeur.Width = 54;
+            valeur.TextAlignment = TextAlignment.Right;
             valeur.VerticalAlignment = VerticalAlignment.Center;
-            Visuel.Children.Add(moins); Visuel.Children.Add(valeur); Visuel.Children.Add(plus);
+            Visuel = U.Grille("Auto", "Auto");
+            Visuel.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(Visuel, barre, 0);
+            U.Cellule(Visuel, valeur, 1);
+            attente = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            attente.Tick += delegate { attente.Stop(); if (Fin != null) Fin(Actuel); };
+            barre.ValueChanged += delegate
+            {
+                int v = Math.Max(Min, Math.Min(Max, (int)Math.Round(barre.Value)));
+                valeur.Text = Format(v);
+                if (pose || v == Actuel) { Actuel = v; return; }
+                Actuel = v;
+                if (Change != null) Change(v);
+                attente.Stop(); attente.Start();
+            };
         }
 
-        public void Poser(int v) { Actuel = Math.Max(Min, Math.Min(Max, v)); valeur.Text = Format(Actuel); }
-
-        void Aller(int v)
+        // Place le curseur sans rien appliquer.
+        public void Poser(int v)
         {
-            v = Math.Max(Min, Math.Min(Max, v));
-            if (v == Actuel) return;
-            Poser(v);
-            if (Change != null) Change(v);
+            Actuel = Math.Max(Min, Math.Min(Max, v));
+            pose = true;
+            try { barre.Minimum = Min; barre.Value = Actuel; } finally { pose = false; }
+            valeur.Text = Format(Actuel);
+        }
+
+        // Rail fin, partie remplie à gauche, poignée rectangulaire (ni pilule ni rond).
+        static ControlTemplate Gabarit()
+        {
+            if (gabarit != null) return gabarit;
+            const string x = @"<ControlTemplate xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"" TargetType=""Slider"">
+  <Grid Background=""Transparent"" Height=""26"">
+    <Border Height=""4"" CornerRadius=""1"" VerticalAlignment=""Center"" Background=""{TemplateBinding BorderBrush}""/>
+    <Track x:Name=""PART_Track"">
+      <Track.DecreaseRepeatButton>
+        <RepeatButton Focusable=""False"" OverridesDefaultStyle=""True"">
+          <RepeatButton.Template><ControlTemplate TargetType=""RepeatButton""><Grid Background=""Transparent""><Border Height=""4"" CornerRadius=""1"" VerticalAlignment=""Center"" Background=""{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}""/></Grid></ControlTemplate></RepeatButton.Template>
+        </RepeatButton>
+      </Track.DecreaseRepeatButton>
+      <Track.IncreaseRepeatButton>
+        <RepeatButton Focusable=""False"" OverridesDefaultStyle=""True"">
+          <RepeatButton.Template><ControlTemplate TargetType=""RepeatButton""><Grid Background=""Transparent""/></ControlTemplate></RepeatButton.Template>
+        </RepeatButton>
+      </Track.IncreaseRepeatButton>
+      <Track.Thumb>
+        <Thumb OverridesDefaultStyle=""True"">
+          <Thumb.Template><ControlTemplate TargetType=""Thumb""><Border Width=""12"" Height=""20"" CornerRadius=""3"" BorderThickness=""2"" Background=""{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}"" BorderBrush=""{Binding Background, RelativeSource={RelativeSource AncestorType=Slider}}""/></ControlTemplate></Thumb.Template>
+        </Thumb>
+      </Track.Thumb>
+    </Track>
+  </Grid>
+</ControlTemplate>";
+            gabarit = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(x);
+            return gabarit;
         }
     }
 
@@ -495,6 +553,50 @@ namespace Tweakium
             });
         }
 
+        // Compare le pilote installé au dernier pilote publié par Nvidia (Game Ready, ou Studio si c'est le choix de la page Pilotes).
+        static void EtatPilote(TextBlock etat, Button bMaj)
+        {
+            bool studio = PiloteNvidia.Studio;
+            string type = studio ? "Studio" : "Game Ready";
+            string installe = Nv.VersionPilote;
+            Action<string[], string> montrer = delegate (string[] res, string erreur)
+            {
+                etat.Inlines.Clear();
+                if (res == null)
+                {
+                    etat.Inlines.Add(new Run("Impossible de vérifier si le pilote est à jour : Nvidia n'a pas répondu.") { Foreground = Coul.P(Coul.Discret) });
+                    bMaj.Visibility = Visibility.Collapsed;
+                    return;
+                }
+                string date = "";
+                DateTime d;
+                if (res[1].Length > 0 && (DateTime.TryParseExact(res[1], new[] { "ddd MMM d, yyyy", "ddd MMM dd, yyyy", "yyyy-MM-dd" }, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out d)
+                    || DateTime.TryParse(res[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out d))) date = " du " + d.ToString("dd/MM/yyyy");
+                if (PiloteNvidia.Comparer(installe, res[0]) >= 0)
+                {
+                    etat.Inlines.Add(new Run("Pilote à jour") { Foreground = Coul.P(Coul.Vert), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  ·  dernier " + type + " : " + res[0] + date) { Foreground = Coul.P(Coul.Sous) });
+                    bMaj.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    etat.Inlines.Add(new Run("Pilote pas à jour") { Foreground = Coul.P(Coul.Orange), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  ·  le dernier " + type + " est le " + res[0] + date + ".") { Foreground = Coul.P(Coul.Sous) });
+                    bMaj.Visibility = Visibility.Visible;
+                }
+            };
+            etat.Inlines.Clear();
+            etat.Inlines.Add(new Run("Recherche de la dernière version chez Nvidia…") { Foreground = Coul.P(Coul.Discret) });
+            string[] resultat = null;
+            string err = null;
+            U.Fond(delegate
+            {
+                string dev = PiloteNvidia.Dev();
+                if (dev == null) { err = "carte introuvable"; return; }
+                resultat = PiloteNvidia.Recent(dev, studio) ?? PiloteNvidia.Demander(dev, studio, null, out err);
+            }, delegate { montrer(resultat, err); });
+        }
+
         // Réglages que la carte ou les écrans ne permettent pas : montrés grisés, avec la raison.
         readonly Dictionary<NvLigne, string> indispo = new Dictionary<NvLigne, string>();
         static string ecranChoisi;   // écran montré dans « Écrans » (comme le choix d'écran du panneau Nvidia)
@@ -532,13 +634,29 @@ namespace Tweakium
             if (frl != null && fmax > 30)
                 frl.Avis = "Avec G-SYNC : " + (fmax - 3) + " i/s (ton écran principal monte à " + fmax + " Hz). Sans G-SYNC : Désactivée";
 
-            // En-tête : la carte et le pilote.
+            // En-tête : la carte, le pilote, et s'il est à jour.
             var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var gh = new Grid();
+            gh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            gh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var hc = new StackPanel();
+            hc.VerticalAlignment = VerticalAlignment.Center;
             hc.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, 15));
-            hc.Children.Add(U.Texte("Rangé comme le panneau de configuration Nvidia : écrans, réglages 3D, vidéo. Chaque réglage dit ce qu'il change, ce qui est conseillé et pourquoi.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
-            c.Child = hc;
+            var etat = new TextBlock();
+            etat.FontSize = 13.5;
+            etat.Margin = new Thickness(0, 4, 0, 0);
+            etat.TextWrapping = TextWrapping.Wrap;
+            hc.Children.Add(etat);
+            gh.Children.Add(hc);
+            var bMaj = U.Bouton("Mettre à jour le pilote", delegate { U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { Aller("Pilotes"); })); }, "BoutonAccent", "E896");
+            bMaj.VerticalAlignment = VerticalAlignment.Center;
+            bMaj.Margin = new Thickness(12, 0, 0, 0);
+            bMaj.Visibility = Visibility.Collapsed;
+            Grid.SetColumn(bMaj, 1);
+            gh.Children.Add(bMaj);
+            c.Child = gh;
             zone.Children.Add(c);
+            EtatPilote(etat, bMaj);
 
             // 1. Écrans : un seul bloc, et le choix de l'écran comme dans le panneau Nvidia.
             var sEcrans = Section("Écrans", zone, 18);
@@ -1396,9 +1514,10 @@ namespace Tweakium
             };
             majFreq();
             int fMaxEcran = modes.Where(m => m[0] == e.Largeur && m[1] == e.Hauteur).Select(m => m[2]).DefaultIfEmpty(e.Frequence).Max();
-            var rDef = AvecConseil(Rang("Définition et fréquence", "Combien de points l'image a (définition) et combien de fois par seconde l'écran se redessine (fréquence). Tout revient comme avant après 15 s si tu ne confirmes pas.", dDef.Bouton, dFreq.Bouton),
-                "la plus grande définition et la fréquence la plus haute" + (fMaxEcran > 0 ? " (" + fMaxEcran + " Hz pour cet écran)" : ""),
-                "Une définition plus petite que celle de l'écran rend tout flou. Une fréquence plus haute rend la souris, les fenêtres et les jeux plus fluides." + (e.Frequence < fMaxEcran ? " Ton écran est en ce moment à " + e.Frequence + " Hz : monte-le à " + fMaxEcran + " Hz." : ""));
+            var rDef = Rang("Définition et fréquence", "Revient tout seul après 15 s si tu ne confirmes pas.", dDef.Bouton, dFreq.Bouton);
+            // Conseil seulement s'il y a quelque chose à gagner : l'écran n'est pas à sa fréquence la plus haute.
+            if (fMaxEcran > 0 && e.Frequence < fMaxEcran)
+                AvecConseil(rDef, "monte à " + fMaxEcran + " Hz", "Il est en ce moment à " + e.Frequence + " Hz. Plus haut, la souris, les fenêtres et les jeux sont plus fluides.");
 
             // Couleurs de sortie.
             var dFormat = new Deroulant(150); var dBpc = new Deroulant(110); var dPlage = new Deroulant(130);
@@ -1461,9 +1580,9 @@ namespace Tweakium
             dFormat.Bouton.Margin = dBpc.Bouton.Margin = new Thickness(0, 0, 6, 0);
             lc2.Children.Add(dFormat.Bouton); lc2.Children.Add(dBpc.Bouton); lc2.Children.Add(dPlage.Bouton);
             pc.Children.Add(lc2);
-            var rc = Rang("Couleurs de sortie", "Format, profondeur et plage dynamique envoyés à l'écran. Plage « Complète » pour un écran de PC, « Limitée » pour certaines télés.", pc);
+            var rc = Rang("Couleurs de sortie", "Format, profondeur et plage envoyés à l'écran.", pc);
             ((StackPanel)((Grid)rc).Children[0]).Children.Add(etatCouleur);
-            AvecConseil(rc, "« Laisser Nvidia choisir », ou RGB en plage Complète", "En plage « Limitée » sur un écran de PC, les noirs deviennent gris et l'image paraît délavée. 10 bits ne sert qu'aux écrans HDR ou 10 bits.");
+            AvecConseil(rc, "RGB en plage Complète (ou « Laisser Nvidia choisir »)", "En « Limitée » sur un écran de PC, les noirs deviennent gris.");
             lireCouleur();
 
             // Mise à l'échelle.
@@ -1506,84 +1625,102 @@ namespace Tweakium
             dMode.Choisi = delegate (int k) { var dp = decoder(echelle); changerEchelle(coder(k, k == 3 ? 1 : Math.Max(0, dp[1]))); };
             dPar.Choisi = delegate (int k) { var dp = decoder(echelle); int m = Math.Max(0, dp[0]); if (k == 0 && m == 3) m = 1; changerEchelle(coder(m, k)); };
             dMode.Bouton.Margin = new Thickness(0, 0, 6, 0);
-            var rEchelle = AvecConseil(Rang("Mise à l'échelle", "Quand un jeu tourne dans une définition plus petite que l'écran : l'étirer, garder ses proportions, ou le laisser au centre. Et qui s'en charge (l'écran ou la carte).", dMode.Bouton, dPar.Bouton),
-                "« Format » par « Processeur graphique »", "Un jeu en 4:3 ou en plus petite définition garde ses proportions (bandes noires) au lieu d'être déformé. Certains joueurs de jeux compétitifs choisissent exprès « Plein écran » pour étirer le 4:3.");
+            var rEchelle = AvecConseil(Rang("Mise à l'échelle", "Pour un jeu dans une définition plus petite que l'écran.", dMode.Bouton, dPar.Bouton),
+                "« Format » par « Processeur graphique »", "Le jeu garde ses proportions au lieu d'être déformé (« Plein écran » pour étirer le 4:3 exprès).");
             lireEchelle();
 
-            UIElement rVib = null, rTeinte = null;
-            // Vibrance numérique et teinte (non documentées : orange).
+            // Couleurs : les mêmes curseurs que la page « Régler les paramètres de couleur du bureau » du panneau Nvidia.
             var reglage = CouleursEcrans.De(e.NomGdi);
+            var couleurs = new StackPanel();
+            var culture = CultureInfo.GetCultureInfo("fr-FR");
+            Action garder = delegate { CouleursEcrans.Garder(reglage); };
+
+            // Luminosité, contraste, gamma (rampe gamma de Windows).
+            var cl = new Curseur(0, 100, 1, delegate (int p) { return p + " %"; });
+            var cc = new Curseur(0, 100, 1, delegate (int p) { return p + " %"; });
+            var cg = new Curseur(30, 280, 5, delegate (int p) { return (p / 100.0).ToString("0.00", culture); });
+            cl.Poser(reglage.Luminosite); cc.Poser(reglage.Contraste); cg.Poser(reglage.Gamma);
+            Func<bool> appliquerBureau = delegate
+            {
+                reglage.Luminosite = cl.Actuel; reglage.Contraste = cc.Actuel; reglage.Gamma = cg.Actuel;
+                return Ecrans.Gamma(e.NomGdi, cl.Actuel, cc.Actuel, cg.Actuel / 100.0);
+            };
+            cl.Change = cc.Change = cg.Change = delegate (int v) { appliquerBureau(); };
+            cl.Fin = cc.Fin = cg.Fin = delegate (int v)
+            {
+                if (!appliquerBureau()) Toast.Montrer("Windows refuse un réglage aussi fort.", null, Couleur, false);
+                garder();
+            };
+            couleurs.Children.Add(RangCurseur("Luminosité", null, cl));
+            couleurs.Children.Add(RangCurseur("Contraste", null, cc));
+            couleurs.Children.Add(RangCurseur("Gamma", null, cg));
+
+            // Vibrance numérique et teinte : fonctions du pilote que Nvidia ne documente pas (orange).
             int[] vib = null, tei = null;
             try { vib = Nv.LireVibrance(e.NomGdi); tei = Nv.LireTeinte(e.NomGdi); } catch { }
+            Curseur cv = null, ct = null;
+            Func<int, int> versPct = null;
             if (vib != null)
             {
                 int mn = vib[1], mx = vib[2];
-                var cv = new Compteur(0, 100, 5, delegate (int p) { return p + " %"; });
+                cv = new Curseur(50, 100, 1, delegate (int p) { return p + " %"; });
                 // Le panneau montre 50 % pour le niveau minimum du pilote, 100 % pour le maximum.
-                Func<int, int> versPct = delegate (int niv) { return 50 + (int)Math.Round((niv - mn) * 50.0 / (mx - mn)); };
+                versPct = delegate (int niv) { return 50 + (int)Math.Round((niv - mn) * 50.0 / (mx - mn)); };
                 Func<int, int> versNiv = delegate (int p) { return mn + (int)Math.Round(Math.Max(0, p - 50) * (mx - mn) / 50.0); };
                 cv.Poser(versPct(vib[0]));
-                cv.Min = 50;
                 cv.Change = delegate (int p)
                 {
-                    try
-                    {
-                        int niv = versNiv(p);
-                        Nv.EcrireVibrance(e.NomGdi, niv);
-                        reglage.Vibrance = niv == mn ? -1 : niv;
-                        CouleursEcrans.Garder(reglage);
-                    }
+                    try { int niv = versNiv(p); Nv.EcrireVibrance(e.NomGdi, niv); reglage.Vibrance = niv == mn ? -1 : niv; }
                     catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
                 };
-                rVib = AvecConseil(Rang("Vibrance numérique", "Couleurs plus vives sur tout l'écran (50 % = normal). Fonction du pilote que Nvidia ne documente pas : Tweakium la remet à chaque ouverture de session.", "A", cv.Visuel),
-                    "50 % pour des couleurs justes, 60 à 70 % pour des couleurs plus vives", "Plus haut, les couleurs sont plus éclatantes et certains joueurs repèrent mieux les ennemis, mais les visages et les photos paraissent faux.");
+                cv.Fin = delegate (int p) { garder(); };
+                couleurs.Children.Add(RangCurseur("Vibrance numérique", "A", cv));
             }
             if (tei != null)
             {
-                var ct = new Compteur(0, 359, 5, delegate (int d) { return d + "°"; });
+                ct = new Curseur(0, 359, 1, delegate (int d) { return d + "°"; });
                 ct.Poser(tei[0]);
                 ct.Change = delegate (int d)
                 {
-                    try { Nv.EcrireTeinte(e.NomGdi, d); reglage.Teinte = d == tei[1] ? -1 : d; CouleursEcrans.Garder(reglage); }
+                    try { Nv.EcrireTeinte(e.NomGdi, d); reglage.Teinte = d == tei[1] ? -1 : d; }
                     catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
                 };
-                rTeinte = AvecConseil(Rang("Teinte", "Fait tourner toutes les couleurs du cercle des couleurs (0° = normal). Même remarque que la vibrance.", "A", ct.Visuel),
-                    "0°", "Elle ne sert presque jamais : toute autre valeur change les vraies couleurs.");
+                ct.Fin = delegate (int d) { garder(); };
+                couleurs.Children.Add(RangCurseur("Teinte", "A", ct));
             }
-            if (vib == null && tei == null)
-                rVib = Rang("Vibrance numérique et teinte", "Ce pilote ne les donne pas pour cet écran.", (UIElement)null);
 
-            // Couleurs du bureau (rampe gamma de Windows).
-            var cl = new Compteur(0, 100, 5, delegate (int p) { return "Lum. " + p + " %"; });
-            var cc = new Compteur(0, 100, 5, delegate (int p) { return "Contr. " + p + " %"; });
-            var cg = new Compteur(30, 280, 10, delegate (int p) { return "Gamma " + (p / 100.0).ToString("0.00", CultureInfo.GetCultureInfo("fr-FR")); });
-            cl.Poser(reglage.Luminosite); cc.Poser(reglage.Contraste); cg.Poser(reglage.Gamma);
-            Action appliquerBureau = delegate
+            // Une seule ligne de texte, et le retour à la normale.
+            var pied = U.Grille("*", "Auto");
+            pied.Margin = new Thickness(0, 10, 0, 0);
+            var tp = U.Texte("50 % et 1,00 = normal. Tweakium remet ces couleurs à chaque ouverture de session." + (vib == null && tei == null ? " Vibrance et teinte : pas proposées par le pilote pour cet écran." : ""), Coul.Discret, 12.5);
+            tp.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(pied, tp, 0);
+            var remettreCouleurs = U.Bouton("Normal", delegate
             {
-                reglage.Luminosite = cl.Actuel; reglage.Contraste = cc.Actuel; reglage.Gamma = cg.Actuel;
-                if (!Ecrans.Gamma(e.NomGdi, cl.Actuel, cc.Actuel, cg.Actuel / 100.0)) { Toast.Montrer("Windows refuse un réglage aussi fort.", null, Couleur, false); return; }
-                CouleursEcrans.Garder(reglage);
-            };
-            cl.Change = cc.Change = cg.Change = delegate (int v) { appliquerBureau(); };
-            var pb = new StackPanel();
-            pb.Children.Add(cl.Visuel); pb.Children.Add(cc.Visuel); pb.Children.Add(cg.Visuel);
-            var remettreBureau = U.Bouton("Normal", delegate { cl.Poser(50); cc.Poser(50); cg.Poser(100); appliquerBureau(); }, null, "E777");
-            remettreBureau.Margin = new Thickness(0, 4, 0, 0);
-            pb.Children.Add(remettreBureau);
-            var rBureau = AvecConseil(Rang("Couleurs du bureau", "Luminosité, contraste et gamma de l'écran, pour le bureau et les jeux en fenêtre. Tweakium les remet à chaque ouverture de session.", pb),
-                "Normal (50 %, 50 %, 1,00)", "Règle plutôt la luminosité avec les boutons de l'écran : ici, les blancs ou les noirs peuvent perdre des détails.");
+                cl.Poser(50); cc.Poser(50); cg.Poser(100);
+                appliquerBureau();
+                try
+                {
+                    if (cv != null) { Nv.EcrireVibrance(e.NomGdi, vib[1]); reglage.Vibrance = -1; cv.Poser(50); }
+                    if (ct != null) { Nv.EcrireTeinte(e.NomGdi, tei[1]); reglage.Teinte = -1; ct.Poser(tei[1]); }
+                }
+                catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
+                garder();
+            }, null, "E777");
+            remettreCouleurs.Margin = new Thickness(12, 0, 0, 0);
+            U.Cellule(pied, remettreCouleurs, 1);
+            couleurs.Children.Add(pied);
 
             // Résolutions personnalisées.
             var bPerso = U.Bouton("Résolutions personnalisées…", delegate { ResolutionsPerso(e, majResume); }, null, "E7F4");
-            var rPerso = AvecConseil(Rang("Résolutions personnalisées", "Crée une définition ou une fréquence que l'écran n'annonce pas, par exemple pour le pousser un peu plus vite (essai de 15 s avant de la garder).", "C", bPerso),
-                "N'y touche pas sans raison précise", "Une fréquence trop haute donne un écran noir (il revient tout seul après 15 s) et peut fatiguer certains écrans.");
+            var rPerso = Rang("Résolutions personnalisées", "Une définition ou une fréquence que l'écran n'annonce pas (essai de 15 s).", "C", bPerso);
 
             // G-SYNC.
             var vrr = e.IdNvidia == 0 ? null : Nv.Vrr(e.IdNvidia);
             var rGsync = Rang("G-SYNC sur cet écran", vrr == null ? "État inconnu."
                 : !vrr[0] ? "Cet écran (ou son câble) ne permet pas G-SYNC."
                 : (vrr[1] ? "Compatible et activé" : "Compatible, mais pas activé") + (vrr[2] ? ", en marche en ce moment." : ".") + " Le réglage G-SYNC de la section « Synchronisation » vaut pour tous les écrans compatibles.", (UIElement)null);
-            if (vrr != null && vrr[0]) AvecConseil(rGsync, "activé (« G-SYNC » dans Paramètres 3D, Synchronisation)", "Plus de déchirure ni de saccade dans les jeux, sans le retard de la synchronisation verticale seule.");
+            if (vrr != null && vrr[0] && !vrr[1]) AvecConseil(rGsync, "active-le (« G-SYNC » dans Paramètres 3D, Synchronisation)", "Plus de déchirure ni de saccade dans les jeux.");
 
             // Rangées dans l'ordre du panneau Nvidia : Modifier la résolution, couleurs du bureau, taille et position, G-SYNC.
             Intertitre(pile, "Modifier la résolution");
@@ -1591,9 +1728,7 @@ namespace Tweakium
             pile.Children.Add(rPerso);
             pile.Children.Add(rc);
             Intertitre(pile, "Régler les paramètres de couleur du bureau");
-            pile.Children.Add(rBureau);
-            if (rVib != null) pile.Children.Add(rVib);
-            if (rTeinte != null) pile.Children.Add(rTeinte);
+            pile.Children.Add(couleurs);
             Intertitre(pile, "Régler la taille et la position du bureau");
             pile.Children.Add(rEchelle);
             Intertitre(pile, "Configurer G-SYNC");
@@ -1611,6 +1746,22 @@ namespace Tweakium
             var t = U.Gras(texte.ToUpperInvariant(), Coul.Discret, 11.5);
             t.Margin = new Thickness(0, pile.Children.Count > 2 ? 22 : 10, 0, 0);
             pile.Children.Add(t);
+        }
+
+        // Une rangée courte avec un curseur : le nom à gauche, le curseur et sa valeur à droite.
+        static UIElement RangCurseur(string nom, string niveau, Curseur c)
+        {
+            var g = U.Grille("*", "Auto");
+            g.Margin = new Thickness(0, 6, 0, 0);
+            var haut = U.Pile(Orientation.Horizontal);
+            haut.VerticalAlignment = VerticalAlignment.Center;
+            var n = U.Texte(nom, Coul.Texte, 14);
+            n.Margin = new Thickness(0, 0, 10, 0);
+            haut.Children.Add(n);
+            if (niveau != null && niveau != "S") haut.Children.Add(U.Risque(niveau));
+            U.Cellule(g, haut, 0);
+            U.Cellule(g, c.Visuel, 1);
+            return g;
         }
 
         // Une rangée dans la carte d'un écran : titre et texte à gauche, contrôles à droite.
