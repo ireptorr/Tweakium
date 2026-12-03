@@ -286,6 +286,7 @@ namespace Tweakium
             new[] { @"battle\.net", "V", Launcher },
             new[] { @"galaxyclient|gog galaxy", "V", Launcher },
             new[] { @"riotclient|riot client", "V", Launcher },
+            new[] { @"vanguard|vgtray", "C", "c'est l'anti-triche de Riot (Valorant, League of Legends). Si un de ces jeux refuse de se lancer, rallume-le." },
             new[] { @"discord|\bteams\b|msteams|skype|whatsapp|telegram", "V", Discussion },
             new[] { @"\bzoom\b", "V", "Zoom s'ouvre quand tu rejoins une réunion." },
             new[] { @"spotify", "V", "Spotify s'ouvre quand tu le lances. Rien d'autre ne change." },

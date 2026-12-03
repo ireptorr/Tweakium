@@ -63,6 +63,9 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
+            // Détails avec dessin : « Sans ce réglage » à gauche, « Avec ce réglage » à droite.
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "apercu-cote-noir", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Interface", Fichier = "apercu-cote-blanc", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "ultimate-graphismes-noir", Recherche = "ULT_", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "ultimate-jeu-noir", Recherche = "ULT_", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "ultimate-securite-noir", Recherche = "ULT_", Attente = 1600 });
