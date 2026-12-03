@@ -354,6 +354,7 @@ namespace Tweakium
             // une page déjà vue n'affichait plus rien (la surbrillance restait sur l'ancienne catégorie).
             rb.GroupName = "PagesDuMenu";
             rb.Checked += delegate { Afficher(p); };
+            if (p.HorsMenu) rb.Visibility = Visibility.Collapsed;
             if (categorie == null) navigation.Children.Add(rb);
             else GroupeMenuDe(categorie).Enfants.Children.Add(rb);
             p.Nav = rb;
@@ -792,6 +793,7 @@ namespace Tweakium
     {
         public string Cle, Titre, SousTitre, Glyphe, Nombre;
         public string Groupe, TitreNav;     // groupe du menu de gauche ; libellé du menu s'il diffère du titre
+        public bool HorsMenu;               // page sans entrée dans le menu de gauche (ouverte par un bouton d'une autre page)
         public TextBlock NombreNav;
         public bool SansDetail = true;      // (ancien panneau de droite, retiré : gardé pour compatibilité)
         public bool SansEntete;             // true = la page fait son propre en-tête (Accueil)

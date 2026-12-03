@@ -81,7 +81,9 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
             // Pages Nvidia (panneau de configuration et Profile Inspector) : rien n'est changé, c'est seulement lu.
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-noir", Attente = 3500 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-ecrans-noir", Section = "Écrans", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-3d-noir", Section = "Paramètres 3D", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-sync-noir", Section = "Synchronisation et G-SYNC", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-video-noir", Section = "Vidéo", Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-bas-noir", Bas = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia", Fichier = "nvidia-jeu-noir", Boite = "profil-nvidia", Attente = 6000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Nvidia", Fichier = "nvidia-blanc", Attente = 1500 });

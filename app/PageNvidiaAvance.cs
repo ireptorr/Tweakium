@@ -1,4 +1,4 @@
-﻿// Tweakium : page « Nvidia avancé », tout ce que fait Nvidia Profile Inspector (Orbmu2k, licence MIT), sans lancer son .exe.
+﻿// Tweakium : page « Nvidia Profile Inspector », tout ce que fait Nvidia Profile Inspector (Orbmu2k, licence MIT), sans lancer son .exe.
 // Chaque profil de jeu du pilote, chaque réglage (même ceux que le panneau Nvidia cache), les programmes d'un profil,
 // créer / supprimer / remettre un profil, import et export de fichiers .nip, sauvegarde complète des profils.
 // Les noms des réglages viennent de nvidia\CustomSettingNames.xml et Reference.xml (Profile Inspector), de
@@ -372,7 +372,8 @@ namespace Tweakium
 
         public PageNvidiaAvance()
         {
-            Cle = "Nvidia avancé"; Titre = "Nvidia avancé"; Glyphe = "E9E9";
+            Cle = "Nvidia avancé"; Titre = "Nvidia Profile Inspector"; Glyphe = "E9E9";
+            HorsMenu = true;   // ouverte par le bouton « Nvidia Profile Inspector » de la page Nvidia
             SousTitre = "Tout Profile Inspector : chaque profil de jeu et chaque réglage du pilote, même ceux que Nvidia cache. Import et export de fichiers .nip, sauvegarde complète. Pour jouer, la page Nvidia suffit.";
             Virtuelle = true; AvecRecherche = true;
         }
@@ -380,6 +381,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             Elements.Add(new ElemVisuel(delegate { return U.Texte("Lecture des profils du pilote Nvidia…", Coul.Sous, 13.5); }));
+            AjouterBouton(U.Bouton("Retour à Nvidia", delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer("Nvidia"); }, "BoutonLien", "E72B"));
             AjouterBouton(U.Bouton("Importer un fichier .nip…", Importer, "BoutonAccent", "E8B5"));
             AjouterBouton(U.Bouton("Exporter…", Exporter, null, "EDE1"));
             AjouterBouton(U.Bouton("Sauvegarde complète…", Sauvegarder, null, "E74E"));

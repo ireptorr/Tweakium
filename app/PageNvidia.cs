@@ -10,6 +10,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -157,6 +158,7 @@ namespace Tweakium
     public class NvLigne
     {
         public string Nom, Desc, Niveau = "S", Rubrique, Conseil;
+        public string Avis, Pourquoi;      // le conseil en clair (Avis, quand il n'y a pas une seule bonne valeur) et pourquoi
         public uint[] Ids;
         public List<NvOption> Options = new List<NvOption>();
         public bool Saisie;       // « Autre valeur… » (un nombre) pour le premier identifiant
@@ -165,6 +167,8 @@ namespace Tweakium
 
         public NvLigne(string rubrique, string nom, string desc, params uint[] ids) { Rubrique = rubrique; Nom = nom; Desc = desc; Ids = ids; }
         public NvLigne O(string nom, params uint?[] vals) { Options.Add(new NvOption(nom, vals)); return this; }
+        // Conseil : conseil = une option (reprise par « Réglages conseillés pour jouer »), ou null avec un avis en clair.
+        public NvLigne C(string conseil, string avis, string pourquoi) { Conseil = conseil; Avis = avis; Pourquoi = pourquoi; return this; }
 
         public string NomOption(uint v)
         {
@@ -194,65 +198,90 @@ namespace Tweakium
         static List<NvLigne> Creer()
         {
             var l = new List<NvLigne>();
-            const string IPS = "Images par seconde et latence", SYNC = "Synchronisation et G-SYNC", IMG = "Qualité de l'image", TEX = "Filtrage des textures", AA = "Anticrénelage", SYS = "Cache, OpenGL et Vulkan";
+            const string IPS = "Images par seconde et latence", SYNC = "Synchronisation et G-SYNC", IMG = "Qualité de l'image", TEX = "Filtrage des textures", AA = "Anticrénelage (bords lisses)", SYS = "Cache, OpenGL et Vulkan";
 
-            l.Add(new NvLigne(IPS, "Mode faible latence", "Le processeur prépare moins d'images d'avance : le jeu répond plus vite à la souris. « Ultra » envoie chaque image juste à temps.", 0x007BA09E, 0x0005F543, 0x10835000)
-                .O("Désactivé", 0, 0, 0).O("Activé", 1, 1, 0).O("Ultra", 1, 2, 1));
-            l[l.Count - 1].Conseil = "Activé";
-            var frl = new NvLigne(IPS, "Limite de fréquence d'images max", "Le jeu ne dépasse pas ce nombre d'images par seconde : moins de chaleur et une image plus régulière. Mets 3 à 5 de moins que la fréquence de l'écran avec G-SYNC.", 0x10835002);
+            l.Add(new NvLigne(IPS, "Mode faible latence", "Le processeur prépare moins d'images à l'avance : le jeu réagit plus vite quand tu bouges la souris ou appuies sur une touche (quelques millisecondes de moins). « Ultra » envoie chaque image juste à temps.", 0x007BA09E, 0x0005F543, 0x10835000)
+                .O("Désactivé", 0, 0, 0).O("Activé", 1, 1, 0).O("Ultra", 1, 2, 1)
+                .C("Activé", null, "Plus de réactivité sans perdre d'images par seconde. « Ultra » gagne encore un peu mais peut faire de petites saccades quand le processeur est à fond. Si un jeu propose NVIDIA Reflex, active Reflex dans le jeu : il fait mieux et remplace ce réglage."));
+            var frl = new NvLigne(IPS, "Limite de fréquence d'images max", "Le jeu ne dépasse jamais ce nombre d'images par seconde. La carte travaille moins : moins de chaleur et de bruit, et une image plus régulière.", 0x10835002);
             frl.O("Désactivée", 0);
-            foreach (uint f in new uint[] { 30, 60, 75, 90, 120, 141, 144, 160, 162, 165, 200, 240, 360 }) frl.O(f + " i/s", f);
+            foreach (uint f in new uint[] { 30, 60, 75, 90, 97, 120, 141, 144, 160, 162, 165, 200, 237, 240, 360 }) frl.O(f + " i/s", f);
             frl.Saisie = true; frl.Unite = " i/s";
+            frl.C(null, "Avec G-SYNC : 3 de moins que la fréquence de ton écran. Sans G-SYNC : Désactivée", "Juste sous la fréquence de l'écran, G-SYNC reste toujours actif et la synchronisation verticale n'ajoute aucun retard. Sans G-SYNC, limiter ne fait que perdre un peu de réactivité.");
             l.Add(frl);
-            var bg = new NvLigne(IPS, "Limite de fréquence d'images en arrière-plan", "Quand tu passes sur une autre fenêtre (Alt+Tab), le jeu ralentit à ce nombre d'images par seconde.", 0x10835005);
+            var bg = new NvLigne(IPS, "Limite de fréquence d'images en arrière-plan", "Quand tu quittes le jeu sans le fermer (Alt+Tab, clic sur l'autre écran), il ralentit à ce nombre d'images par seconde. La carte chauffe et consomme moins pendant ce temps.", 0x10835005);
             bg.O("Désactivée", 0);
             foreach (uint f in new uint[] { 5, 10, 20, 30, 60 }) bg.O(f + " i/s", f);
             bg.Saisie = true; bg.Unite = " i/s";
+            bg.C(null, "30 i/s, ou Désactivée si tu regardes souvent le jeu sur un écran en cliquant sur l'autre", "Ça ne change rien quand tu joues. Mais avec deux écrans, un clic sur l'autre écran fait aussi passer le jeu en arrière-plan : il devient saccadé.");
             l.Add(bg);
-            l.Add(new NvLigne(IPS, "Mode de gestion de l'alimentation", "« Performances maximales » garde la carte à pleine vitesse pendant les jeux : moins de baisses, un peu plus de consommation.", 0x1057EB71)
-                .O("Normal", 5).O("Performances maximales", 1).O("Adaptatif", 0).O("Performances constantes", 3));
-            l[l.Count - 1].Conseil = "Performances maximales";
-            l.Add(new NvLigne(IPS, "Taux de rafraîchissement préféré", "« Le plus élevé disponible » : le jeu prend la fréquence maximale de l'écran, même s'il demande moins.", 0x0064B541)
-                .O("Contrôlé par l'application", 0).O("Le plus élevé disponible", 1));
-            l[l.Count - 1].Conseil = "Le plus élevé disponible";
+            l.Add(new NvLigne(IPS, "Mode de gestion de l'alimentation", "Dit si la carte peut baisser sa vitesse quand le jeu lui demande peu. « Performances maximales » la garde à pleine vitesse tant qu'un jeu tourne.", 0x1057EB71)
+                .O("Normal", 5).O("Performances maximales", 1).O("Adaptatif", 0).O("Performances constantes", 3)
+                .C("Performances maximales", null, "Évite les petites baisses d'images par seconde quand la carte remonte en vitesse. Elle consomme un peu plus, parfois même sur le bureau quand un navigateur utilise la carte : si ça te gêne, choisis-le plutôt jeu par jeu (« Un jeu précis… »)."));
+            l.Add(new NvLigne(IPS, "Taux de rafraîchissement préféré", "Si un jeu demande une fréquence plus basse que ton écran (60 Hz par exemple), Nvidia lui donne quand même la plus haute.", 0x0064B541)
+                .O("Contrôlé par l'application", 0).O("Le plus élevé disponible", 1)
+                .C("Le plus élevé disponible", null, "Plus d'images affichées par seconde : les mouvements sont plus fluides et l'écran réagit plus vite. Ne joue que sur les jeux en plein écran ; sans effet ailleurs."));
 
-            l.Add(new NvLigne(SYNC, "Synchronisation verticale", "Évite les déchirures de l'image en suivant la fréquence de l'écran. Avec G-SYNC, « Activée » ici et une limite d'images un peu sous la fréquence.", 0x00A879CF, 0x005A375C)
+            l.Add(new NvLigne(SYNC, "Synchronisation verticale", "L'image attend que l'écran soit prêt : plus de « déchirure » (image coupée en deux quand tu tournes vite). Mais si le jeu va plus vite que l'écran, ça ajoute du retard.", 0x00A879CF, 0x005A375C)
                 .O("Utiliser le paramètre de l'application 3D", PASSIVE, null).O("Désactivée", FORCEOFF, null).O("Activée", FORCEON, DECHIRURE_NON)
-                .O("Rapide", RAPIDE, null).O("Adaptative", FORCEON, DECHIRURE_OUI).O("Adaptative (demi-taux de rafraîchissement)", DEMI, DECHIRURE_OUI));
-            l.Add(new NvLigne(SYNC, "G-SYNC (tous les écrans compatibles)", "La fréquence de l'écran suit le jeu : pas de déchirure ni de saccade. « Plein écran et fenêtré » marche aussi en fenêtre sans bordure.", 0x1094F157, 0x1094F1F7, 0x1194F158)
-                .O("Désactivé", 0, 0, 0).O("Plein écran", 1, 1, 1).O("Plein écran et fenêtré", 1, 2, 2));
-            l.Add(new NvLigne(SYNC, "Technologie d'écran", "Pour un jeu précis : « Fréquence fixe » coupe G-SYNC pour ce jeu seulement.", 0x10A879CF)
-                .O("G-SYNC compatible", 0).O("Fréquence fixe", 4).O("G-SYNC coupé", 1));
-            l.Add(new NvLigne(SYNC, "Indicateur G-SYNC à l'écran", "Affiche en haut de l'image si G-SYNC est en marche dans le jeu.", 0x008DF510).O("Désactivé", 0).O("Activé", 4));
+                .O("Rapide", RAPIDE, null).O("Adaptative", FORCEON, DECHIRURE_OUI).O("Adaptative (demi-taux de rafraîchissement)", DEMI, DECHIRURE_OUI)
+                .C(null, "Avec G-SYNC : Activée ici (et coupée dans le jeu). Sans G-SYNC : Utiliser le paramètre de l'application 3D", "Avec G-SYNC, elle ne sert qu'au moment où le jeu dépasse la fréquence de l'écran : plus aucune déchirure, et avec la limite d'images juste en dessous, aucun retard. Sans G-SYNC, c'est un choix : image propre mais plus de retard, ou très réactif avec des déchirures."));
+            l.Add(new NvLigne(SYNC, "G-SYNC (tous les écrans compatibles)", "L'écran change sa fréquence pour suivre le jeu, image par image : ni déchirure ni saccade, même quand le jeu descend sous la fréquence de l'écran.", 0x1094F157, 0x1094F1F7, 0x1194F158)
+                .O("Désactivé", 0, 0, 0).O("Plein écran", 1, 1, 1).O("Plein écran et fenêtré", 1, 2, 2)
+                .C(null, "Plein écran et fenêtré", "Beaucoup de jeux récents tournent en « fenêtré sans bordure » : sans ce choix, G-SYNC n'y marche pas. Si une appli scintille ou saccade (navigateur, vidéo), repasse sur « Plein écran »."));
+            l.Add(new NvLigne(SYNC, "Technologie d'écran", "Sert surtout pour un jeu précis : « Fréquence fixe » coupe G-SYNC dans ce jeu seulement.", 0x10A879CF)
+                .O("G-SYNC compatible", 0).O("Fréquence fixe", 4).O("G-SYNC coupé", 1)
+                .C(null, "G-SYNC compatible", "Ne change que pour un jeu qui scintille ou saccade avec G-SYNC : choisis ce jeu avec « Un jeu précis… » puis « Fréquence fixe »."));
+            l.Add(new NvLigne(SYNC, "Indicateur G-SYNC à l'écran", "Écrit « G-SYNC » en haut de l'image quand il est en marche dans le jeu.", 0x008DF510).O("Désactivé", 0).O("Activé", 4)
+                .C(null, "Désactivé", "Active-le quelques minutes pour vérifier que G-SYNC marche dans tes jeux, puis coupe-le."));
 
-            l.Add(new NvLigne(IMG, "Mise à l'échelle de l'image (NIS)", "Le jeu calcule l'image plus petite puis Nvidia l'agrandit et l'affine : plus d'images par seconde.", 0x10444444).O("Désactivée", 0).O("Activée", 1));
-            l.Add(new NvLigne(IMG, "Occlusion ambiante", "Ombres douces dans les coins (vieux jeux seulement). Coûte des images par seconde.", 0x00667329).O("Désactivée", 0).O("Performance", 1).O("Qualité", 2));
-            l.Add(new NvLigne(IMG, "Filtrage anisotrope", "Textures nettes au loin et de biais (sol, routes). Presque gratuit sur les cartes récentes.", 0x10D2BB16, 0x101E61A9)
-                .O("Contrôlé par l'application", 0, null).O("Désactivé", 1, 1).O("2x", 1, 2).O("4x", 1, 4).O("8x", 1, 8).O("16x", 1, 16));
-            l.Add(new NvLigne(IMG, "Rendu en lancer de rayons (DirectX)", "« Désactivé » coupe le lancer de rayons des jeux DirectX 12, même s'ils le demandent.", 0x00DE429A).O("Activé", 1).O("Désactivé", 0));
+            l.Add(new NvLigne(IMG, "Mise à l'échelle de l'image (NIS)", "Le jeu calcule une image plus petite, puis Nvidia l'agrandit et l'affine : beaucoup plus d'images par seconde, image un peu moins fine. Une fois activé, choisis une définition plus basse dans le jeu.", 0x10444444).O("Désactivée", 0).O("Activée", 1)
+                .C(null, "Désactivée", "Si un jeu propose le DLSS, utilise plutôt le DLSS : l'image est bien plus nette pour le même gain. Le NIS sert pour les jeux sans DLSS ni FSR quand la carte ne suit plus."));
+            l.Add(new NvLigne(IMG, "Occlusion ambiante", "Ajoute des ombres douces dans les coins et sous les objets, seulement dans de vieux jeux que Nvidia connaît. Coûte souvent 20 à 40 % d'images par seconde.", 0x00667329).O("Désactivée", 0).O("Performance", 1).O("Qualité", 2)
+                .C(null, "Désactivée", "Les jeux récents ont déjà leurs propres ombres de ce type : ici, ça ne fait que ralentir les vieux jeux."));
+            l.Add(new NvLigne(IMG, "Filtrage anisotrope", "Rend nets les sols, routes et murs vus de biais ou au loin, au lieu d'être flous.", 0x10D2BB16, 0x101E61A9)
+                .O("Contrôlé par l'application", 0, null).O("Désactivé", 1, 1).O("2x", 1, 2).O("4x", 1, 4).O("8x", 1, 8).O("16x", 1, 16)
+                .C(null, "Contrôlé par l'application, ou 16x si un jeu a des sols flous", "Ça ne coûte presque rien sur une carte récente. Mais forcé pour tous les jeux, il peut abîmer quelques jeux récents qui ont leur propre réglage : mets-le plutôt jeu par jeu."));
+            l.Add(new NvLigne(IMG, "Rendu en lancer de rayons (DirectX)", "Le lancer de rayons (reflets et lumières réalistes) des jeux DirectX 12. « Désactivé » l'interdit à tous les jeux, même s'ils le demandent.", 0x00DE429A).O("Activé", 1).O("Désactivé", 0)
+                .C(null, "Activé", "Tu le règles ensuite dans chaque jeu. Le couper ici peut faire planter ou mal afficher les jeux qui en ont besoin."));
 
-            l.Add(new NvLigne(TEX, "Filtrage des textures – qualité", "« Haute performance » gagne quelques images par seconde, « Haute qualité » donne des textures un peu plus propres.", 0x00CE2691)
-                .O("Qualité", 0).O("Haute qualité", 0xFFFFFFF6).O("Performance", 10).O("Haute performance", 20));
-            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation de l'échantillon anisotrope", "Un peu plus rapide, textures un peu moins fines au loin.", 0x00E73211).O("Désactivée", 0).O("Activée", 1));
-            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation du filtre anisotrope", "Mélange plus simple des textures : un peu plus rapide.", 0x0084CD70).O("Désactivée", 0).O("Activée", 1));
-            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation trilinéaire", "Passage plus rapide d'une taille de texture à l'autre.", 0x002ECAF2).O("Désactivée", 1).O("Activée", 0));
-            l.Add(new NvLigne(TEX, "Filtrage des textures – polarisation négative de niveau de détail", "« Limiter » évite le scintillement des textures quand le filtrage anisotrope est forcé.", 0x0019BB68).O("Autoriser", 0).O("Limiter", 1));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – qualité", "Règle d'un coup les optimisations des textures ci-dessous. « Haute performance » gagne 1 à 3 % d'images par seconde mais les textures scintillent un peu ; « Haute qualité » donne les textures les plus propres.", 0x00CE2691)
+                .O("Qualité", 0).O("Haute qualité", 0xFFFFFFF6).O("Performance", 10).O("Haute performance", 20)
+                .C(null, "Qualité (la valeur de Nvidia), ou Haute qualité si ta carte a de la marge", "Sur une carte récente, l'écart d'images par seconde est minuscule alors que le scintillement de « Performance » se voit parfois."));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation de l'échantillon anisotrope", "Prend moins d'échantillons pour le filtrage anisotrope : un tout petit peu plus rapide, textures un peu moins fines au loin.", 0x00E73211).O("Désactivée", 0).O("Activée", 1)
+                .C(null, "Désactivée", "Le gain ne se mesure pas sur une carte récente."));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation du filtre anisotrope", "Mélange plus simple des textures filtrées : un tout petit peu plus rapide, un peu moins fin.", 0x0084CD70).O("Désactivée", 0).O("Activée", 1)
+                .C(null, "Désactivée", "Le gain ne se mesure pas sur une carte récente."));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – optimisation trilinéaire", "Passage plus simple d'une taille de texture à l'autre : un tout petit peu plus rapide, parfois une ligne visible au sol.", 0x002ECAF2).O("Désactivée", 1).O("Activée", 0)
+                .C(null, "Activée (la valeur de Nvidia)", "La différence ne se voit presque jamais."));
+            l.Add(new NvLigne(TEX, "Filtrage des textures – polarisation négative de niveau de détail", "Certains jeux rendent leurs textures « trop » nettes, ce qui les fait scintiller. « Limiter » l'empêche.", 0x0019BB68).O("Autoriser", 0).O("Limiter", 1)
+                .C(null, "Autoriser (la valeur de Nvidia)", "Passe sur « Limiter » seulement si des textures scintillent quand le filtrage anisotrope est forcé ici."));
 
-            l.Add(new NvLigne(AA, "Anticrénelage – mode", "Qui décide de l'anticrénelage (bords lisses) : le jeu, ou ce panneau.", 0x107EFC5B)
-                .O("Contrôlé par l'application", 0).O("Améliorer le paramètre de l'application", 2).O("Remplacer tout paramètre de l'application", 1));
-            l.Add(new NvLigne(AA, "Anticrénelage – paramètre", "Force de l'anticrénelage quand ce panneau le remplace. Coûte cher en images par seconde.", 0x10D773D2)
-                .O("Aucun", 0).O("2x (multi-échantillons)", 0x0E).O("4x (multi-échantillons)", 0x10).O("8x (mixte)", 0x18).O("16x (mixte)", 0x1A).O("16x (multi-échantillons)", 0x1C));
-            l.Add(new NvLigne(AA, "Anticrénelage – FXAA", "Lissage rapide des bords sur toute l'image. Rend l'image un peu floue.", 0x1074C972).O("Désactivé", 0).O("Activé", 1));
-            l.Add(new NvLigne(AA, "Anticrénelage – correction gamma", "Bords lissés plus justes en luminosité.", 0x107D639D).O("Désactivée", 0).O("Activée", 2));
-            l.Add(new NvLigne(AA, "Anticrénelage – transparence", "Lisse aussi les feuillages et grillages (textures transparentes).", 0x10FC2D9C).O("Désactivé", 0).O("Multi-échantillons", 4));
-            l.Add(new NvLigne(AA, "Anticrénelage multi-image (MFAA)", "Rend l'anticrénelage du jeu moins coûteux en alternant les points d'une image à l'autre.", 0x0098C1AC).O("Désactivé", 0).O("Activé", 1));
+            l.Add(new NvLigne(AA, "Anticrénelage – mode", "Qui décide de l'anticrénelage (le lissage des bords en escalier) : le jeu, ou ce panneau.", 0x107EFC5B)
+                .O("Contrôlé par l'application", 0).O("Améliorer le paramètre de l'application", 2).O("Remplacer tout paramètre de l'application", 1)
+                .C(null, "Contrôlé par l'application", "Les jeux récents lissent mieux eux-mêmes (TAA, DLSS). Le forcer ici ne marche que dans de vieux jeux (DirectX 9, OpenGL)."));
+            l.Add(new NvLigne(AA, "Anticrénelage – paramètre", "Force du lissage quand ce panneau remplace celui du jeu. De 2x à 16x : bords de plus en plus lisses, mais jusqu'à 2 ou 3 fois moins d'images par seconde.", 0x10D773D2)
+                .O("Aucun", 0).O("2x (multi-échantillons)", 0x0E).O("4x (multi-échantillons)", 0x10).O("8x (mixte)", 0x18).O("16x (mixte)", 0x1A).O("16x (multi-échantillons)", 0x1C)
+                .C(null, "Aucun (le jeu décide)", "Ne sert que si le mode ci-dessus remplace le réglage du jeu, et seulement dans de vieux jeux."));
+            l.Add(new NvLigne(AA, "Anticrénelage – FXAA", "Lissage rapide de toute l'image, texte et menus compris : moins d'escaliers sur les bords, mais une image un peu floue.", 0x1074C972).O("Désactivé", 0).O("Activé", 1)
+                .C(null, "Désactivé", "Il floute tout l'écran. Le lissage du jeu (TAA, DLSS) donne un bien meilleur résultat."));
+            l.Add(new NvLigne(AA, "Anticrénelage – correction gamma", "Calcule le lissage des bords en tenant compte de la luminosité : bords plus justes, sans coût.", 0x107D639D).O("Désactivée", 0).O("Activée", 2)
+                .C(null, "Activée (la valeur de Nvidia)", "Meilleur résultat sans coût."));
+            l.Add(new NvLigne(AA, "Anticrénelage – transparence", "Lisse aussi les feuillages, grillages et cheveux (textures avec des trous) dans les vieux jeux. Coûte des images par seconde.", 0x10FC2D9C).O("Désactivé", 0).O("Multi-échantillons", 4)
+                .C(null, "Désactivé", "Les jeux récents s'en occupent eux-mêmes ; ici ça ne fait que coûter."));
+            l.Add(new NvLigne(AA, "Anticrénelage multi-image (MFAA)", "Rend l'anticrénelage MSAA d'un jeu presque deux fois moins coûteux, en alternant les points d'une image à l'autre.", 0x0098C1AC).O("Désactivé", 0).O("Activé", 1)
+                .C(null, "Désactivé, sauf si tu utilises le MSAA dans un jeu", "Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore."));
 
-            l.Add(new NvLigne(SYS, "Taille du cache des shaders", "Place sur le disque pour garder les effets déjà préparés : moins de saccades au lancement des jeux.", 0x00AC8497)
-                .O("Désactivé", 0).O("4 Go", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("16 Go", 0x4000).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF));
-            l.Add(new NvLigne(SYS, "Optimisation de threads", "Laisse le pilote répartir le travail sur plusieurs cœurs (jeux OpenGL surtout).", 0x20C1221E).O("Auto", 0).O("Activée", 1).O("Désactivée", 2));
-            l.Add(new NvLigne(SYS, "Triple mise en mémoire tampon", "Pour les jeux OpenGL avec synchronisation verticale : moins de baisses à 30 i/s.", 0x20FDD1F9).O("Désactivée", 0).O("Activée", 1));
-            l.Add(new NvLigne(SYS, "Méthode de présentation Vulkan/OpenGL", "« Préférer la couche DXGI » permet G-SYNC, la capture et les fenêtres sans bordure dans ces jeux.", 0x20D690F8)
-                .O("Auto", 2).O("Préférer le natif", 0).O("Préférer la couche DXGI", 1));
+            l.Add(new NvLigne(SYS, "Taille du cache des shaders", "Place réservée sur le disque pour garder les effets graphiques déjà préparés. Plus il y a de place, moins les jeux saccadent au lancement et quand ils découvrent un nouvel endroit.", 0x00AC8497)
+                .O("Désactivé", 0).O("4 Go", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("16 Go", 0x4000).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF)
+                .C(null, "La valeur de Nvidia, ou 100 Go si tu as beaucoup de jeux et de la place sur le disque", "Quand la place manque, Nvidia efface les plus vieux effets et le jeu doit les refaire : ça saccade. Ne choisis jamais « Désactivé »."));
+            l.Add(new NvLigne(SYS, "Optimisation de threads", "Laisse le pilote répartir son travail sur plusieurs cœurs du processeur.", 0x20C1221E).O("Auto", 0).O("Activée", 1).O("Désactivée", 2)
+                .C(null, "Auto", "Nvidia sait pour quels jeux ça aide. Forcé, ça peut ralentir quelques vieux jeux."));
+            l.Add(new NvLigne(SYS, "Triple mise en mémoire tampon", "Pour les jeux OpenGL avec la synchronisation verticale : une image d'avance de plus, pour ne pas tomber à 30 images par seconde dès que le jeu passe sous 60. Ajoute un peu de retard.", 0x20FDD1F9).O("Désactivée", 0).O("Activée", 1)
+                .C(null, "Désactivée", "Sans effet dans les jeux DirectX et Vulkan (presque tous les jeux récents)."));
+            l.Add(new NvLigne(SYS, "Méthode de présentation Vulkan/OpenGL", "Comment les jeux Vulkan et OpenGL envoient leurs images à Windows. « Préférer la couche DXGI » les fait passer par le même chemin que les jeux DirectX.", 0x20D690F8)
+                .O("Auto", 2).O("Préférer le natif", 0).O("Préférer la couche DXGI", 1)
+                .C(null, "Auto", "« Préférer la couche DXGI » aide si G-SYNC, la capture d'écran ou Alt+Tab marchent mal dans un jeu Vulkan ou OpenGL."));
             return l;
         }
 
@@ -424,7 +453,7 @@ namespace Tweakium
             Liste.Children.Add(zone);
             AjouterBouton(U.Bouton("Réglages conseillés pour jouer", Conseilles, "BoutonAccent", "E945"));
             AjouterBouton(U.Bouton("Tout remettre par défaut", RemettreTout, null, "E777"));
-            AjouterBouton(U.Bouton("Nvidia avancé", delegate { U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { Aller("Nvidia avancé"); })); }, null, "E713"));
+            AjouterBouton(U.Bouton("Nvidia Profile Inspector", delegate { U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { Aller("Nvidia avancé"); })); }, null, "E713"));
             Charger();
         }
 
@@ -466,13 +495,94 @@ namespace Tweakium
             });
         }
 
+        // Réglages que la carte ou les écrans ne permettent pas : montrés grisés, avec la raison.
+        readonly Dictionary<NvLigne, string> indispo = new Dictionary<NvLigne, string>();
+        static string ecranChoisi;   // écran montré dans « Écrans » (comme le choix d'écran du panneau Nvidia)
+
         void Construire(List<Ecran> ecrans)
         {
-            // En-tête : carte, pilote, et pour qui les réglages 3D s'appliquent.
+            // Ce que la carte et les écrans permettent.
+            bool rtx = Nv.NomCarte.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool? vrr = null;
+            foreach (var e in ecrans)
+            {
+                if (e.IdNvidia == 0) continue;
+                bool[] v = null;
+                try { v = Nv.Vrr(e.IdNvidia); } catch { }
+                if (v == null) continue;
+                if (v[0]) vrr = true; else if (vrr == null) vrr = false;
+            }
+            indispo.Clear();
+            foreach (var l in NvPanneau.Lignes)
+            {
+                if (vrr == false && l.Rubrique == NvPanneau.Lignes.First(x => x.Ids[0] == 0x1094F157).Rubrique && l.Ids[0] != 0x00A879CF)
+                    indispo[l] = "aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.";
+                if (l.Ids[0] == 0x00DE429A && !rtx)
+                    indispo[l] = "le lancer de rayons demande une carte GeForce RTX. Ta carte : " + Nv.NomCarte + ".";
+            }
+            // Limite d'images : le bon chiffre pour l'écran principal.
+            var principal = ecrans.FirstOrDefault(e => e.Principal) ?? ecrans.FirstOrDefault();
+            int fmax = 0;
+            if (principal != null)
+            {
+                try { fmax = Ecrans.Modes(principal.NomGdi).Where(m => m[0] == principal.Largeur && m[1] == principal.Hauteur).Select(m => m[2]).DefaultIfEmpty(principal.Frequence).Max(); }
+                catch { fmax = principal.Frequence; }
+            }
+            var frl = NvPanneau.Lignes.FirstOrDefault(x => x.Ids[0] == 0x10835002);
+            if (frl != null && fmax > 30)
+                frl.Avis = "Avec G-SYNC : " + (fmax - 3) + " i/s (ton écran principal monte à " + fmax + " Hz). Sans G-SYNC : Désactivée";
+
+            // En-tête : la carte et le pilote.
             var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            var hc = new StackPanel();
+            hc.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, 15));
+            hc.Children.Add(U.Texte("Rangé comme le panneau de configuration Nvidia : écrans, réglages 3D, vidéo. Chaque réglage dit ce qu'il change, ce qui est conseillé et pourquoi.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
+            c.Child = hc;
+            zone.Children.Add(c);
+
+            // 1. Écrans : un seul bloc, et le choix de l'écran comme dans le panneau Nvidia.
+            var sEcrans = Section("Écrans", zone, 18);
+            zoneEcrans = new StackPanel();
+            var cartes = new List<UIElement>();
+            foreach (var e in ecrans) cartes.Add(CarteEcran(e));
+            int choisi = Math.Max(0, ecrans.FindIndex(e => e.NomGdi == ecranChoisi));
+            if (ecranChoisi == null && principal != null) choisi = ecrans.IndexOf(principal);
+            if (ecrans.Count > 1)
+            {
+                var choix = new WrapPanel();
+                choix.Margin = new Thickness(0, 0, 0, 10);
+                var tc = U.Texte("Choisis l'écran :", Coul.Sous, 13.5, new Thickness(2, 0, 6, 0));
+                tc.VerticalAlignment = VerticalAlignment.Center;
+                choix.Children.Add(tc);
+                string gr = "EcranNv" + Guid.NewGuid().ToString("N");
+                for (int i = 0; i < ecrans.Count; i++)
+                {
+                    var e = ecrans[i];
+                    var rb = Segment((i + 1) + ". " + e.Nom + (e.Principal ? " (principal)" : "") + "  ·  " + e.Frequence + " Hz", gr);
+                    rb.IsChecked = i == choisi;
+                    int k = i;
+                    rb.Checked += delegate
+                    {
+                        ecranChoisi = ecrans[k].NomGdi;
+                        for (int j = 0; j < cartes.Count; j++) cartes[j].Visibility = j == k ? Visibility.Visible : Visibility.Collapsed;
+                    };
+                    choix.Children.Add(rb);
+                }
+                sEcrans.Children.Add(choix);
+            }
+            for (int j = 0; j < cartes.Count; j++)
+            {
+                cartes[j].Visibility = j == choisi ? Visibility.Visible : Visibility.Collapsed;
+                zoneEcrans.Children.Add(cartes[j]);
+            }
+            sEcrans.Children.Add(zoneEcrans);
+
+            // 2. Paramètres 3D : pour qui ils s'appliquent, puis les réglages rangés par thème (chaque thème se replie).
+            var s3d = Section("Paramètres 3D", zone, 18);
+            var cc = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
             var g = U.Grille("*", "Auto");
             var gauche = new StackPanel();
-            gauche.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, 15));
+            gauche.Children.Add(U.Gras("Pour qui ?", Coul.Texte, 15));
             texteCible = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0));
             gauche.Children.Add(texteCible);
             var droite = U.Pile(Orientation.Horizontal);
@@ -486,10 +596,8 @@ namespace Tweakium
             rbJeu.Click += delegate { ChoisirJeu(); };
             droite.Children.Add(rbTous); droite.Children.Add(rbJeu);
             U.Cellule(g, gauche, 0); U.Cellule(g, droite, 1);
-            c.Child = g;
-            zone.Children.Add(c);
-
-            // Réglages 3D, rangés comme dans le panneau. Chaque section se replie d'un clic sur son titre.
+            cc.Child = g;
+            s3d.Children.Add(cc);
             string rubrique = null;
             StackPanel corps = null;
             foreach (var l in NvPanneau.Lignes)
@@ -497,44 +605,81 @@ namespace Tweakium
                 if (l.Rubrique != rubrique || corps == null)
                 {
                     rubrique = l.Rubrique;
-                    corps = Section(rubrique);
+                    corps = Section(rubrique, s3d, 16);
                 }
                 corps.Children.Add(Ligne(l));
             }
+            var sp = Section("Surround et PhysX", s3d, 16);
+            sp.Children.Add(AvecConseil(LigneInfo("Surround (un jeu sur 3 écrans)", ecrans.Count >= 3
+                ? "Tes 3 écrans peuvent former un seul grand écran pour les jeux."
+                : "Il faut 3 écrans branchés sur la carte Nvidia. Tu en as " + ecrans.Count + ".", ecrans.Count < 3),
+                ecrans.Count >= 3 ? "seulement pour les jeux de course ou de simulation" : "rien à régler", ecrans.Count >= 3 ? "Les autres jeux s'affichent mal (étirés) sur 3 écrans." : null));
+            sp.Children.Add(AvecConseil(LigneInfo("PhysX", "Les effets physiques (débris, fumée, tissus) de certains jeux. Sur « Auto », c'est ta carte Nvidia qui les calcule.", false),
+                "Auto (déjà le cas)", "La carte graphique les calcule bien plus vite que le processeur."));
 
-            // Écrans.
-            var sEcrans = Section("Écrans");
-            zoneEcrans = new StackPanel();
-            sEcrans.Children.Add(zoneEcrans);
-            foreach (var e in ecrans) zoneEcrans.Children.Add(CarteEcran(e));
-
-            // Vidéo : améliorations RTX des vidéos (navigateur, lecteurs), réglées dans le registre du pilote.
-            var video = Section("Vidéo");
+            // 3. Vidéo : améliorations RTX des vidéos (navigateur, lecteurs), réglées dans le registre du pilote.
+            var video = Section("Vidéo", zone, 18);
             string cleNv = CleNvidiaAffichage();
-            if (cleNv == null) video.Children.Add(LigneInfo("Améliorations vidéo RTX", "Clé du pilote introuvable.", true));
-            else if (Nv.NomCarte.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) < 0)
-                video.Children.Add(LigneInfo("Améliorations vidéo RTX", "Il faut une carte GeForce RTX (série 20 ou plus récente). Ta carte : " + Nv.NomCarte + ".", true));
-            else
-            {
-                video.Children.Add(LigneVideo("Super résolution vidéo RTX", "Les vidéos en basse définition (YouTube, Twitch, films) sont agrandies et affinées par la carte. « Auto » choisit la qualité selon la vidéo. Rouvre le navigateur ou le lecteur après un changement.",
-                    cleNv, "SuperResolution", new[] { "Désactivée", "Auto", "Qualité 1 (légère)", "Qualité 2", "Qualité 3", "Qualité 4 (maximale)" }, new[] { 0, 5, 1, 2, 3, 4 }));
-                video.Children.Add(LigneVideo("HDR vidéo RTX", "Les vidéos ordinaires passent en HDR, plus lumineuses et plus contrastées. Il faut un écran HDR avec le HDR activé dans Windows. Rouvre le navigateur ou le lecteur après un changement.",
-                    cleNv, "TrueHDR", new[] { "Désactivé", "Activé" }, new[] { 0, 5 }));
-                video.Children.Add(LigneVideo("Indicateur RTX Video", "Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.",
-                    cleNv, "RTXVideoFlags", new[] { "Désactivé", "Activé" }, new[] { 0, 0x101 }));
-            }
+            string manqueVideo = cleNv == null ? "réglages du pilote introuvables."
+                : !rtx ? "il faut une carte GeForce RTX (série 20 ou plus récente). Ta carte : " + Nv.NomCarte + "." : null;
+            video.Children.Add(AvecConseil(LigneVideo("Super résolution vidéo RTX", "Les vidéos en basse définition (YouTube, Twitch, films en 720p ou 1080p) sont agrandies et affinées par la carte : image plus nette. Rouvre le navigateur ou le lecteur après un changement.",
+                cleNv, "SuperResolution", new[] { "Désactivée", "Auto", "Qualité 1 (légère)", "Qualité 2", "Qualité 3", "Qualité 4 (maximale)" }, new[] { 0, 5, 1, 2, 3, 4 }, manqueVideo),
+                "Auto si tu regardes souvent des vidéos ; Désactivée sinon", "La carte travaille pendant les vidéos (elle consomme et chauffe un peu plus). « Auto » choisit la force selon la vidéo, sans rien à régler."));
+            video.Children.Add(AvecConseil(LigneVideo("HDR vidéo RTX", "Les vidéos ordinaires passent en HDR : plus lumineuses et plus contrastées. Il faut un écran HDR avec le HDR activé dans Windows. Rouvre le navigateur ou le lecteur après un changement.",
+                cleNv, "TrueHDR", new[] { "Désactivé", "Activé" }, new[] { 0, 5 }, manqueVideo),
+                "Activé seulement si ton écran est HDR et le HDR activé dans Windows", "Sans écran HDR, ça ne fait rien."));
+            video.Children.Add(AvecConseil(LigneVideo("Indicateur RTX Video", "Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.",
+                cleNv, "RTXVideoFlags", new[] { "Désactivé", "Activé" }, new[] { 0, 0x101 }, manqueVideo),
+                "Désactivé", "Il sert juste à vérifier que ça marche."));
 
-            // Bureau et système.
-            var bureau = Section("Bureau et système");
-            bureau.Children.Add(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
-                @"HKCU:\Software\NVIDIA Corporation\NvTray", "StartOnLogin", 1, 0));
-            bureau.Children.Add(LigneCompteurs());
-            bureau.Children.Add(LigneInfo("Surround (un jeu sur 3 écrans)", ecrans.Count >= 3
-                ? "Tes 3 écrans peuvent former un seul grand écran. Le réglage se fait écran par écran ci-dessus en attendant l'assistant Surround."
-                : "Il faut 3 écrans branchés sur la carte Nvidia. Tu en as " + ecrans.Count + " : rien à régler.", false));
-            bureau.Children.Add(LigneInfo("PhysX", "Sur « Auto », c'est déjà ta carte Nvidia qui calcule PhysX. Rien à régler.", false));
+            // 4. Bureau et système (le menu « Bureau » du panneau Nvidia).
+            var bureau = Section("Bureau et système", zone, 18);
+            bureau.Children.Add(AvecConseil(LigneRegistre("Icône Nvidia dans la zone de notification", "L'icône Nvidia près de l'horloge, en bas à droite.", "S",
+                @"HKCU:\Software\NVIDIA Corporation\NvTray", "StartOnLogin", 1, 0), "Désactivé", "Elle ne sert qu'à ouvrir le panneau Nvidia : tout est ici."));
+            bureau.Children.Add(AvecConseil(LigneCompteurs(), "Désactivé", "Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe quel programme peut lire ce que fait la carte."));
             Actualiser();
             JeuxInstalles.Chercher(null);   // prêt pour « Un jeu précis… »
+        }
+
+        // « Conseil : … Pourquoi : … » sous le texte d'un réglage.
+        static TextBlock BlocConseil(string avis, string pourquoi)
+        {
+            var tb = new TextBlock();
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.FontSize = 13;
+            tb.LineHeight = 19;
+            tb.Margin = new Thickness(0, 6, 0, 0);
+            var r1 = new Run("Conseil : ");
+            r1.FontWeight = FontWeights.SemiBold;
+            r1.Foreground = Coul.P(Coul.Vert);
+            tb.Inlines.Add(r1);
+            var r2 = new Run((avis ?? "").TrimEnd('.'));
+            r2.FontWeight = FontWeights.SemiBold;
+            r2.Foreground = Coul.P(Coul.Texte);
+            tb.Inlines.Add(r2);
+            if (!string.IsNullOrEmpty(pourquoi))
+            {
+                var r3 = new Run(".  Pourquoi : ");
+                r3.Foreground = Coul.P(Coul.Sous);
+                r3.FontWeight = FontWeights.SemiBold;
+                tb.Inlines.Add(r3);
+                var r4 = new Run(pourquoi);
+                r4.Foreground = Coul.P(Coul.Sous);
+                tb.Inlines.Add(r4);
+            }
+            else tb.Inlines.Add(new Run("."));
+            return tb;
+        }
+
+        // Ajoute le conseil sous les textes d'une carte ou d'une rangée.
+        static UIElement AvecConseil(UIElement e, string avis, string pourquoi)
+        {
+            if (string.IsNullOrEmpty(avis)) return e;
+            var b = e as Border;
+            var g = (b != null ? b.Child : e) as Grid;
+            StackPanel t = g != null ? g.Children.OfType<StackPanel>().FirstOrDefault() : (b != null ? b.Child as StackPanel : null);
+            if (t != null) t.Children.Add(BlocConseil(avis, pourquoi));
+            return e;
         }
 
         static RadioButton Segment(string texte, string groupe)
@@ -551,18 +696,18 @@ namespace Tweakium
 
         // Section de la page : un titre qu'on replie d'un clic (état retenu), puis son contenu.
         readonly Dictionary<string, FrameworkElement> sections = new Dictionary<string, FrameworkElement>();
-        StackPanel Section(string t)
+        StackPanel Section(string t, StackPanel parent, double taille)
         {
             var corps = new StackPanel();
             string cle = Repli.Cle(Cle, t);
-            var titre = U.Titre(t, 18);
+            var titre = U.Titre(t, taille);
             titre.Margin = new Thickness(2, 0, 0, 0);
             var entete = new TitreRepliable(cle, t, titre, delegate { corps.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible; });
-            entete.Margin = new Thickness(0, 14, 0, 4);
+            entete.Margin = taille >= 18 ? new Thickness(0, 18, 0, 4) : new Thickness(0, 6, 0, 2);
             corps.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible;
             sections[t] = entete;
-            zone.Children.Add(entete);
-            zone.Children.Add(corps);
+            parent.Children.Add(entete);
+            parent.Children.Add(corps);
             return corps;
         }
 
@@ -593,8 +738,22 @@ namespace Tweakium
             var desc = U.Texte(l.Desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
             desc.LineHeight = 19;
             textes.Children.Add(desc);
-            var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 5, 0, 0));
-            textes.Children.Add(note);
+            string avis = l.Conseil != null ? "« " + l.Conseil + " »" + (l.Avis != null ? " " + l.Avis : "") : l.Avis;
+            if (avis != null) textes.Children.Add(BlocConseil(avis, l.Pourquoi));
+            var rangNote = new WrapPanel();
+            rangNote.Margin = new Thickness(0, 5, 0, 0);
+            var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 10, 0));
+            note.VerticalAlignment = VerticalAlignment.Center;
+            rangNote.Children.Add(note);
+            Button mettre = null;
+            if (l.Conseil != null)
+            {
+                mettre = U.Bouton("Mettre « " + l.Conseil + " »", null, "BoutonLien", "E73E");
+                mettre.Padding = new Thickness(8, 2, 8, 2);
+                mettre.Visibility = Visibility.Collapsed;
+                rangNote.Children.Add(mettre);
+            }
+            textes.Children.Add(rangNote);
 
             var remettre = U.BoutonIcone("E777", "Remettre par défaut", null);
             remettre.Margin = new Thickness(0, 0, 10, 0);
@@ -676,12 +835,23 @@ namespace Tweakium
                     if (e.Change) morceaux.Add(Profil == null ? "Changé par toi" : "Changé pour ce jeu");
                     else if (e.DansProfil.Any(x => x)) morceaux.Add("Réglé par Nvidia pour ce jeu");
                     else morceaux.Add(Profil == null ? "Valeur du pilote" : "Comme pour tous les jeux");
-                    if (l.Conseil != null && actuel != l.Conseil) morceaux.Add("conseillé pour jouer : " + l.Conseil);
+                    if (l.Conseil != null) morceaux.Add(actuel == l.Conseil ? "déjà comme conseillé" : "pas comme conseillé");
                     note.Text = string.Join("  ·  ", morceaux.ToArray());
                     note.Foreground = Coul.P(e.Change ? Couleur : Coul.Discret);
+                    if (mettre != null) mettre.Visibility = actuel != l.Conseil && !indispo.ContainsKey(l) ? Visibility.Visible : Visibility.Collapsed;
                     remettre.Visibility = e.Change ? Visibility.Visible : Visibility.Hidden;
                 });
             };
+
+            if (mettre != null)
+                mettre.Click += delegate { int k = l.Options.FindIndex(o => o.Nom == l.Conseil); if (k >= 0) Choisir(l, etat, k); };
+            string manque;
+            if (indispo.TryGetValue(l, out manque))
+            {
+                droite.IsEnabled = false;
+                remettre.IsEnabled = false;
+                Griser(carte, textes, manque);
+            }
 
             U.Cellule(g, textes, 0); U.Cellule(g, remettre, 1); U.Cellule(g, droite, 2);
             carte.Child = g;
@@ -1107,7 +1277,7 @@ namespace Tweakium
 
         // Réglage vidéo RTX : « _User_Global_VAL_<nom> » dans la clé du pilote, et « _User_Global_XEN_<nom> » = 0x80000001
         // pour dire au pilote que la valeur a été choisie (c'est ce qu'écrit l'appli Nvidia).
-        UIElement LigneVideo(string nom, string desc, string cle, string reglage, string[] libelles, int[] valeurs)
+        UIElement LigneVideo(string nom, string desc, string cle, string reglage, string[] libelles, int[] valeurs, string manque)
         {
             string val = "_User_Global_VAL_" + reglage, xen = "_User_Global_XEN_" + reglage;
             var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
@@ -1148,10 +1318,36 @@ namespace Tweakium
                 Toast.Montrer(nom + " : " + libelles[k] + (Programme.Simulation ? " (simulation)." : ". Rouvre le navigateur ou le lecteur vidéo."),
                     delegate { try { poser(avant); } catch (Exception e) { Programme.Trace(e.Message); } lire(); }, Couleur, true);
             };
-            lire();
+            if (manque == null) lire();
+            else
+            {
+                // Pas possible avec cette carte : montré grisé, avec la raison.
+                d.Options(libelles, 0);
+                d.Poser(-1, "Indisponible");
+                d.Bouton.IsEnabled = false;
+                Griser(carte, textes, manque);
+            }
             U.Cellule(g, textes, 0); U.Cellule(g, d.Bouton, 1);
             carte.Child = g;
             return carte;
+        }
+
+        // Réglage impossible avec cette carte ou ces écrans : carte grisée et raison en clair.
+        static void Griser(Border carte, StackPanel textes, string raison)
+        {
+            carte.Opacity = 0.55;
+            var t = new TextBlock();
+            t.TextWrapping = TextWrapping.Wrap;
+            t.FontSize = 13;
+            t.Margin = new Thickness(0, 6, 0, 0);
+            var r1 = new Run("Pas disponible : ");
+            r1.FontWeight = FontWeights.SemiBold;
+            r1.Foreground = Coul.P(Coul.Texte);
+            t.Inlines.Add(r1);
+            var r2 = new Run(raison);
+            r2.Foreground = Coul.P(Coul.Sous);
+            t.Inlines.Add(r2);
+            textes.Children.Add(t);
         }
 
         UIElement LigneInfo(string nom, string texte, bool grise)
@@ -1198,7 +1394,10 @@ namespace Tweakium
                 ChangerMode(e, w, h, f, delegate { if (majResume != null) majResume(); dDef.Poser(defs.IndexOf(e.Largeur + " × " + e.Hauteur), null); majFreq(); });
             };
             majFreq();
-            pile.Children.Add(Rang("Définition et fréquence", "Les définitions et fréquences que l'écran annonce. Tout revient comme avant après 15 s si tu ne confirmes pas.", dDef.Bouton, dFreq.Bouton));
+            int fMaxEcran = modes.Where(m => m[0] == e.Largeur && m[1] == e.Hauteur).Select(m => m[2]).DefaultIfEmpty(e.Frequence).Max();
+            var rDef = AvecConseil(Rang("Définition et fréquence", "Combien de points l'image a (définition) et combien de fois par seconde l'écran se redessine (fréquence). Tout revient comme avant après 15 s si tu ne confirmes pas.", dDef.Bouton, dFreq.Bouton),
+                "la plus grande définition et la fréquence la plus haute" + (fMaxEcran > 0 ? " (" + fMaxEcran + " Hz pour cet écran)" : ""),
+                "Une définition plus petite que celle de l'écran rend tout flou. Une fréquence plus haute rend la souris, les fenêtres et les jeux plus fluides." + (e.Frequence < fMaxEcran ? " Ton écran est en ce moment à " + e.Frequence + " Hz : monte-le à " + fMaxEcran + " Hz." : ""));
 
             // Couleurs de sortie.
             var dFormat = new Deroulant(150); var dBpc = new Deroulant(110); var dPlage = new Deroulant(130);
@@ -1263,7 +1462,7 @@ namespace Tweakium
             pc.Children.Add(lc2);
             var rc = Rang("Couleurs de sortie", "Format, profondeur et plage dynamique envoyés à l'écran. Plage « Complète » pour un écran de PC, « Limitée » pour certaines télés.", pc);
             ((StackPanel)((Grid)rc).Children[0]).Children.Add(etatCouleur);
-            pile.Children.Add(rc);
+            AvecConseil(rc, "« Laisser Nvidia choisir », ou RGB en plage Complète", "En plage « Limitée » sur un écran de PC, les noirs deviennent gris et l'image paraît délavée. 10 bits ne sert qu'aux écrans HDR ou 10 bits.");
             lireCouleur();
 
             // Mise à l'échelle.
@@ -1306,9 +1505,11 @@ namespace Tweakium
             dMode.Choisi = delegate (int k) { var dp = decoder(echelle); changerEchelle(coder(k, k == 3 ? 1 : Math.Max(0, dp[1]))); };
             dPar.Choisi = delegate (int k) { var dp = decoder(echelle); int m = Math.Max(0, dp[0]); if (k == 0 && m == 3) m = 1; changerEchelle(coder(m, k)); };
             dMode.Bouton.Margin = new Thickness(0, 0, 6, 0);
-            pile.Children.Add(Rang("Mise à l'échelle", "Quand un jeu tourne dans une définition plus petite que l'écran : l'étirer, garder ses proportions, ou le laisser au centre. Et qui s'en charge.", dMode.Bouton, dPar.Bouton));
+            var rEchelle = AvecConseil(Rang("Mise à l'échelle", "Quand un jeu tourne dans une définition plus petite que l'écran : l'étirer, garder ses proportions, ou le laisser au centre. Et qui s'en charge (l'écran ou la carte).", dMode.Bouton, dPar.Bouton),
+                "« Format » par « Processeur graphique »", "Un jeu en 4:3 ou en plus petite définition garde ses proportions (bandes noires) au lieu d'être déformé. Certains joueurs de jeux compétitifs choisissent exprès « Plein écran » pour étirer le 4:3.");
             lireEchelle();
 
+            UIElement rVib = null, rTeinte = null;
             // Vibrance numérique et teinte (non documentées : orange).
             var reglage = CouleursEcrans.De(e.NomGdi);
             int[] vib = null, tei = null;
@@ -1333,7 +1534,8 @@ namespace Tweakium
                     }
                     catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
                 };
-                pile.Children.Add(Rang("Vibrance numérique", "Couleurs plus vives (50 % = normal). Fonction du pilote que Nvidia ne documente pas : Tweakium la remet à chaque ouverture de session.", "A", cv.Visuel));
+                rVib = AvecConseil(Rang("Vibrance numérique", "Couleurs plus vives sur tout l'écran (50 % = normal). Fonction du pilote que Nvidia ne documente pas : Tweakium la remet à chaque ouverture de session.", "A", cv.Visuel),
+                    "50 % pour des couleurs justes, 60 à 70 % pour des couleurs plus vives", "Plus haut, les couleurs sont plus éclatantes et certains joueurs repèrent mieux les ennemis, mais les visages et les photos paraissent faux.");
             }
             if (tei != null)
             {
@@ -1344,10 +1546,11 @@ namespace Tweakium
                     try { Nv.EcrireTeinte(e.NomGdi, d); reglage.Teinte = d == tei[1] ? -1 : d; CouleursEcrans.Garder(reglage); }
                     catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
                 };
-                pile.Children.Add(Rang("Teinte", "Fait tourner toutes les couleurs (0° = normal). Même remarque que la vibrance.", "A", ct.Visuel));
+                rTeinte = AvecConseil(Rang("Teinte", "Fait tourner toutes les couleurs du cercle des couleurs (0° = normal). Même remarque que la vibrance.", "A", ct.Visuel),
+                    "0°", "Elle ne sert presque jamais : toute autre valeur change les vraies couleurs.");
             }
             if (vib == null && tei == null)
-                pile.Children.Add(Rang("Vibrance numérique et teinte", "Ce pilote ne les donne pas pour cet écran.", (UIElement)null));
+                rVib = Rang("Vibrance numérique et teinte", "Ce pilote ne les donne pas pour cet écran.", (UIElement)null);
 
             // Couleurs du bureau (rampe gamma de Windows).
             var cl = new Compteur(0, 100, 5, delegate (int p) { return "Lum. " + p + " %"; });
@@ -1366,22 +1569,47 @@ namespace Tweakium
             var remettreBureau = U.Bouton("Normal", delegate { cl.Poser(50); cc.Poser(50); cg.Poser(100); appliquerBureau(); }, null, "E777");
             remettreBureau.Margin = new Thickness(0, 4, 0, 0);
             pb.Children.Add(remettreBureau);
-            pile.Children.Add(Rang("Couleurs du bureau", "Luminosité, contraste et gamma de l'écran. Tweakium les remet à chaque ouverture de session.", pb));
+            var rBureau = AvecConseil(Rang("Couleurs du bureau", "Luminosité, contraste et gamma de l'écran, pour le bureau et les jeux en fenêtre. Tweakium les remet à chaque ouverture de session.", pb),
+                "Normal (50 %, 50 %, 1,00)", "Règle plutôt la luminosité avec les boutons de l'écran : ici, les blancs ou les noirs peuvent perdre des détails.");
 
             // Résolutions personnalisées.
             var bPerso = U.Bouton("Résolutions personnalisées…", delegate { ResolutionsPerso(e, majResume); }, null, "E7F4");
-            pile.Children.Add(Rang("Résolutions personnalisées", "Crée une définition ou une fréquence que l'écran n'annonce pas (essai de 15 s avant de la garder).", "C", bPerso));
+            var rPerso = AvecConseil(Rang("Résolutions personnalisées", "Crée une définition ou une fréquence que l'écran n'annonce pas, par exemple pour le pousser un peu plus vite (essai de 15 s avant de la garder).", "C", bPerso),
+                "N'y touche pas sans raison précise", "Une fréquence trop haute donne un écran noir (il revient tout seul après 15 s) et peut fatiguer certains écrans.");
 
             // G-SYNC.
             var vrr = e.IdNvidia == 0 ? null : Nv.Vrr(e.IdNvidia);
-            pile.Children.Add(Rang("G-SYNC sur cet écran", vrr == null ? "État inconnu."
+            var rGsync = Rang("G-SYNC sur cet écran", vrr == null ? "État inconnu."
                 : !vrr[0] ? "Cet écran (ou son câble) ne permet pas G-SYNC."
-                : (vrr[1] ? "Compatible et activé" : "Compatible, mais pas activé") + (vrr[2] ? ", en marche en ce moment." : ".") + " Le réglage G-SYNC de la section « Synchronisation » vaut pour tous les écrans compatibles.", (UIElement)null));
+                : (vrr[1] ? "Compatible et activé" : "Compatible, mais pas activé") + (vrr[2] ? ", en marche en ce moment." : ".") + " Le réglage G-SYNC de la section « Synchronisation » vaut pour tous les écrans compatibles.", (UIElement)null);
+            if (vrr != null && vrr[0]) AvecConseil(rGsync, "activé (« G-SYNC » dans Paramètres 3D, Synchronisation)", "Plus de déchirure ni de saccade dans les jeux, sans le retard de la synchronisation verticale seule.");
+
+            // Rangées dans l'ordre du panneau Nvidia : Modifier la résolution, couleurs du bureau, taille et position, G-SYNC.
+            Intertitre(pile, "Modifier la résolution");
+            pile.Children.Add(rDef);
+            pile.Children.Add(rPerso);
+            pile.Children.Add(rc);
+            Intertitre(pile, "Régler les paramètres de couleur du bureau");
+            pile.Children.Add(rBureau);
+            if (rVib != null) pile.Children.Add(rVib);
+            if (rTeinte != null) pile.Children.Add(rTeinte);
+            Intertitre(pile, "Régler la taille et la position du bureau");
+            pile.Children.Add(rEchelle);
+            Intertitre(pile, "Configurer G-SYNC");
+            pile.Children.Add(rGsync);
 
             majResume = delegate { resume.Text = e.Largeur + " × " + e.Hauteur + " à " + e.Frequence + " Hz" + (e.IdNvidia == 0 ? "  ·  pas branché sur la carte Nvidia" : ""); };
             majResume();
             carte.Child = pile;
             return carte;
+        }
+
+        // Petit titre dans la carte d'un écran : les pages du panneau Nvidia (« Modifier la résolution »…).
+        static void Intertitre(StackPanel pile, string texte)
+        {
+            var t = U.Gras(texte.ToUpperInvariant(), Coul.Discret, 11.5);
+            t.Margin = new Thickness(0, pile.Children.Count > 2 ? 22 : 10, 0, 0);
+            pile.Children.Add(t);
         }
 
         // Une rangée dans la carte d'un écran : titre et texte à gauche, contrôles à droite.
