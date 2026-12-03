@@ -815,7 +815,7 @@ namespace Tweakium
         public PageMesures()
         {
             Cle = "Mesures"; Titre = "Mesures"; Glyphe = "E9D9";
-            SousTitre = "Ce que tes réglages changent vraiment : démarrage, mémoire, latence.";
+            SousTitre = "Ce que tes réglages changent vraiment : images par seconde en jeu, démarrage, mémoire, latence.";
         }
 
         protected override void Remplir()
@@ -845,6 +845,7 @@ namespace Tweakium
             corps.Children.Add(zone);
             Liste.Children.Add(c2);
             Montrer();
+            MesureFps.Ajouter(Liste);   // images par seconde dans un jeu, avant / après (MesureFps.cs)
         }
 
         static List<object> Lire()
@@ -1621,7 +1622,7 @@ namespace Tweakium
         {
             var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(22, 18, 22, 18));
             var t = U.Texte(
-"Tweakium " + Programme.Version + ", fait pour un PC de jeu sous Windows 11 IoT Enterprise LTSC 2024 (MSI Z370, i7-8700K, 32 Go, Nvidia, 2 écrans).\n\n" +
+"Tweakium " + Programme.Version + ", pour Windows 10 et 11 (toutes éditions, LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel. Ce qui ne concerne pas ton PC est caché (bouton « Tout afficher » pour le voir quand même).\n\n" +
 "Version 4 : l'interface est réécrite en C# (WPF) pour être fluide. Les pages s'ouvrent tout de suite, les lectures (états, matériel, menu clic droit, démarrage) se font en arrière-plan, et seules les lignes visibles sont dessinées. Le moteur qui applique et annule les réglages reste le même (PowerShell), avec les mêmes fichiers d'état.\n\n" +
 "Comment ça marche\n" +
 "•  Vert = sûr. Orange = attention. Rouge = risqué. Les orange et rouge ne sont jamais cochés d'avance et l'outil demande pour chacun.\n" +

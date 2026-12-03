@@ -246,6 +246,7 @@ namespace Tweakium
             demarrage.TitreNav = "Programmes au démarrage";   // rangée dans Logiciels : à ne pas confondre avec « Alimentation et démarrage »
             Ajouter(demarrage, "Windows");
             Ajouter(new PageMesures(), "Windows");
+            Ajouter(new PageDiagnostic(), "Windows");
             Ajouter(new PageMenu(), "Windows");
             Ajouter(new PageOutils(), "Windows");
             Ajouter(new PageCredits(), "Tweakium");
@@ -260,6 +261,7 @@ namespace Tweakium
             Programme.Trace("pages prêtes");
             if (Captures.Dossier != null) Captures.Lancer(this);
             if (AutoTest.Fichier != null) AutoTest.Lancer(this);
+            Ameliorations.PagesPretes(this);   // profil donné au lancement, images de pages (Ameliorations.cs)
             // Une fois tout affiché : lectures longues faites en arrière-plan à l'avance (menu clic droit).
             var m = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             m.Interval = TimeSpan.FromSeconds(2);
@@ -297,7 +299,7 @@ namespace Tweakium
             new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" }, new[] { "Mesures", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
-            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" }, new[] { "Diagnostic", "Système" },
             new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
             new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },
             new[] { "Crédits", "Tweakium" }, new[] { "À propos", "Tweakium" }

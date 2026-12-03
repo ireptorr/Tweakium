@@ -178,6 +178,7 @@ namespace Tweakium
                     return 0;
                 }
             System.Windows.Forms.Application.EnableVisualStyles();
+            if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
             Apparence.Charger();
             Ecran = new EcranDemarrage();
             Ecran.Lancer();
@@ -204,6 +205,8 @@ namespace Tweakium
                         Captures.Dossier = Directory.Exists(sources) ? Path.Combine(sources, "captures") : Path.Combine(Dossier, "captures");
                     }
                 }
+                // -Profil, -CapturesPages : voir Ameliorations.cs.
+                else if (Ameliorations.Argument(args, ref i)) { }
             }
 
             // L'outil s'appelait « Tweaker Abel » : ses données sont reprises (dossier renommé), et l'ancien raccourci retiré.

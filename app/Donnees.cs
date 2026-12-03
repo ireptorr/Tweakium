@@ -443,6 +443,7 @@ namespace Tweakium
             else if (t.Id.StartsWith("NAV_Edge_", StringComparison.OrdinalIgnoreCase) && !Appli("^Microsoft Edge$")) r = "Microsoft Edge n'est pas installé.";
             else if (m("\\bOffice\\b|Microsoft 365") && !m("OfficeHub") && !Appli("Microsoft (Office|365)")) r = "Microsoft Office n'est pas installé.";
             else if (m("Logi") && m("Logi(tech|Block)") && !Appli("Logi")) r = "Aucun logiciel Logitech installé.";
+            if (r == null) r = Conseils.Incompatibilite(t);   // réglages qui feraient du tort sur ce matériel (ConseilsPC.cs)
             lock (cacheCompat) cacheCompat[t.Id] = r;
             return r;
         }

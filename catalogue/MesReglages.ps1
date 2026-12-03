@@ -85,7 +85,7 @@ $Script:Tweaks = @(
     @{
         Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'
         Nom = 'Désactiver le Multiplane Overlay (MPO)'
-        Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif connu pour ton souci d'Alt+Tab. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
+        Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif le plus connu de ces soucis. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
         Risque = 'Aucun connu. À annuler seulement si un problème d''affichage apparaît.'
         Presets = @('Recommande', 'Agressif')
         Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5 )
@@ -188,7 +188,7 @@ $Script:Tweaks = @(
     @{
         Id = 'ProfilMultimedia'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
         Nom = 'Profil multimédia orienté jeu'
-        Description = "Réduit la part de CPU réservée aux tâches de fond par le planificateur multimédia (20 % → 10 %), retire la limite réseau pendant la lecture audio/vidéo et donne la priorité « Haute » aux jeux qui s'enregistrent comme tels. Classique de tous les tweakers ; en pratique le gain n'est pas mesurable sur un 6 cœurs / 12 threads. Inclus parce que sans risque."
+        Description = "Réduit la part de CPU réservée aux tâches de fond par le planificateur multimédia (20 % → 10 %), retire la limite réseau pendant la lecture audio/vidéo et donne la priorité « Haute » aux jeux qui s'enregistrent comme tels. Classique de tous les tweakers ; en pratique le gain est rarement mesurable sur un processeur de 6 cœurs ou plus. Inclus parce que sans risque."
         Risque = 'Aucun.'
         Presets = @('Agressif')
         Registre = @(
@@ -204,8 +204,8 @@ $Script:Tweaks = @(
     @{
         Id = 'CompressionMemoire'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
         Nom = 'Désactiver la compression de la mémoire'
-        Description = "Windows compresse la RAM peu utilisée pour en libérer. Avec 32 Go, ça n'arrive presque jamais : la couper économise un peu de CPU dans de rares cas. Gain négligeable, mais sans risque avec ta quantité de RAM. Repris du script « Memory Compression » d'Ultimate."
-        Risque = 'Aucun avec 32 Go.'
+        Description = "Windows compresse la RAM peu utilisée pour en libérer. Avec 16 Go ou plus, ça arrive rarement : la couper économise un peu de CPU dans de rares cas. Gain négligeable. Avec 8 Go ou moins, garde-la : elle évite que le PC rame quand la mémoire est pleine (Tweakium cache ce réglage sur ces PC). Repris du script « Memory Compression » d'Ultimate."
+        Risque = 'Aucun avec 16 Go ou plus. Avec peu de mémoire, le PC peut ralentir quand la mémoire se remplit.'
         Presets = @('Agressif')
         Appliquer = {
             param($d)
@@ -218,7 +218,7 @@ $Script:Tweaks = @(
     @{
         Id = 'HVCI'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'; Niveau = 'A'
         Nom = 'Désactiver l''intégrité de la mémoire (HVCI)'
-        Description = "C'est le plus gros gain logiciel possible chez toi. Ton i7-8700K n'a pas l'instruction (MBEC) qui rend cette protection légère : elle coûte souvent 5 à 10 % dans les jeux limités par le processeur. Defender, le pare-feu et le reste de la sécurité continuent de fonctionner normalement."
+        Description = "C'est souvent le plus gros gain logiciel possible : Tom's Hardware a mesuré environ 5 % d'images par seconde en moyenne, jusqu'à 10 % dans certains jeux, même sur un processeur récent. Le coût est plus élevé sur les processeurs qui n'ont pas l'instruction qui allège cette protection (MBEC chez Intel avant la 7e génération, GMET chez AMD avant les Ryzen 3000). Defender, le pare-feu et le reste de la sécurité continuent de fonctionner normalement."
         Risque = "Tu perds une protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) exigent qu'elle soit activée. Si elle est verrouillée par l'UEFI, ce réglage n'aura pas d'effet : vérifie dans Sécurité Windows > Sécurité de l'appareil > Isolation du noyau."
         Presets = @('Agressif')
         Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Enabled' 0 )
@@ -259,8 +259,8 @@ $Script:Tweaks = @(
     @{
         Id = 'RapportsErreurs'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
         Nom = 'Couper les rapports d''erreurs Windows'
-        Description = "Désactive le service WerSvc qui prépare et envoie les rapports de plantage à Microsoft. Tu as dit que les diagnostics ne t'intéressent pas. L'Observateur d'événements et l'écran bleu détaillé restent disponibles."
-        Risque = "Si des freezes reviennent, tu auras moins de traces pour comprendre. Annule-le le temps d'enquêter."
+        Description = "Désactive le service WerSvc qui prépare et envoie les rapports de plantage à Microsoft. Pour ceux que les diagnostics n'intéressent pas. L'Observateur d'événements et l'écran bleu détaillé restent disponibles."
+        Risque = "Si ton PC se fige ou plante, tu auras moins de traces pour comprendre (page « Pourquoi mon PC a gelé ? »). Annule-le le temps d'enquêter."
         Presets = @('Agressif')
         Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting' 'Disabled' 1 )
         Services = @( @{ Nom = 'WerSvc'; Start = 4 } )
@@ -537,4 +537,120 @@ $Script:Tweaks = @(
         Appliquer = { param($d) Invoke-Externe 'bcdedit.exe' @('/set', '{current}', 'bootmenupolicy', 'legacy') }
         Annuler   = { param($d) Invoke-Externe 'bcdedit.exe' @('/set', '{current}', 'bootmenupolicy', 'standard') }
     }
+
+    # ----- Ajouts de Tweakium 1.0 (idées venues des autres outils, valables sur tous les PC) -----
+    @{
+        Id = 'JeuxFenetre'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Nom = 'Optimisations pour les jeux en fenêtre'
+        Description = "Les jeux DirectX 10 et 11 lancés en fenêtre ou en plein écran fenêtré passent au mode d'affichage moderne de Windows : moins de latence, et l'écran à fréquence variable (G-Sync, FreeSync) ainsi que l'Auto HDR marchent aussi en fenêtre. C'est le réglage « Optimisations pour les jeux en fenêtre » de Paramètres > Affichage > Graphismes (Windows 11)."
+        Risque = "Rare : un vieux jeu peut afficher un écran noir ou scintiller en fenêtre. Tu peux l'exclure jeu par jeu dans Paramètres > Affichage > Graphismes."
+        Presets = @('Recommande', 'Agressif')
+        Appliquer = {
+            param($d)
+            $cle = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
+            $avant = (Get-ItemProperty -LiteralPath $cle -Name DirectXUserGlobalSettings -ErrorAction SilentlyContinue).DirectXUserGlobalSettings
+            $d.Avant = [string]$avant
+            # La valeur contient d'autres réglages (« VRROptimizeEnable=0; ») : on ne change que celui-ci.
+            $parties = @(([string]$avant) -split ';' | Where-Object { $_ -and $_ -notlike 'SwapEffectUpgradeEnable=*' })
+            if (-not (Test-Path -LiteralPath $cle)) { New-Item -Path $cle -Force | Out-Null }
+            Set-ItemProperty -LiteralPath $cle -Name DirectXUserGlobalSettings -Type String -Value (((@($parties) + 'SwapEffectUpgradeEnable=1') -join ';') + ';')
+        }
+        Annuler = {
+            param($d)
+            $cle = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
+            if ($d.Avant) { Set-ItemProperty -LiteralPath $cle -Name DirectXUserGlobalSettings -Type String -Value ([string]$d.Avant) }
+            else { Remove-ItemProperty -LiteralPath $cle -Name DirectXUserGlobalSettings -ErrorAction SilentlyContinue }
+        }
+    }
+    @{
+        Id = 'ExclusionsJeux'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
+        Nom = 'Ne plus analyser les dossiers de jeux avec l''antivirus de Windows'
+        Description = "Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique."
+        Risque = "Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Sans effet si tu utilises un autre antivirus que Defender."
+        Presets = @('Agressif')
+        Appliquer = {
+            param($d)
+            $dossiers = New-Object System.Collections.Generic.List[string]
+            $ajouter = { param($p) if ($p) { $p = ([string]$p).TrimEnd('\'); if ((Test-Path -LiteralPath $p) -and -not $dossiers.Contains($p)) { $dossiers.Add($p) } } }
+            # Steam : dossier principal et autres bibliothèques (libraryfolders.vdf).
+            $steam = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction SilentlyContinue).SteamPath
+            if ($steam) {
+                $steam = $steam -replace '/', '\'
+                & $ajouter (Join-Path $steam 'steamapps\common')
+                $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+                if (Test-Path -LiteralPath $vdf) {
+                    foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) { & $ajouter (Join-Path ($m.Groups[1].Value -replace '\\\\', '\') 'steamapps\common') }
+                }
+            }
+            # Epic Games : un fichier .item par jeu installé.
+            $manifestes = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests'
+            foreach ($f in @(Get-ChildItem -LiteralPath $manifestes -Filter '*.item' -ErrorAction SilentlyContinue)) {
+                try { & $ajouter (Get-Content -LiteralPath $f.FullName -Raw | ConvertFrom-Json).InstallLocation } catch { }
+            }
+            # GOG, Ubisoft Connect, EA.
+            foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SOFTWARE\WOW6432Node\GOG.com\Games' -ErrorAction SilentlyContinue)) { & $ajouter (Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).path }
+            foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs' -ErrorAction SilentlyContinue)) { & $ajouter (Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).InstallDir }
+            & $ajouter (Join-Path $env:ProgramFiles 'EA Games')
+            # Xbox (Game Pass) et Riot : un dossier à la racine d'un disque.
+            foreach ($r in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) { foreach ($n in 'XboxGames', 'Riot Games') { & $ajouter (Join-Path $r.Root $n) } }
+            $d.Ajoutes = @()
+            if ($dossiers.Count -eq 0) { Write-Journal '  Aucun dossier de jeux trouvé : rien n''est exclu.' 'Attention'; return }
+            $deja = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+            $d.Ajoutes = @($dossiers | Where-Object { $deja -notcontains $_ })
+            if ($d.Ajoutes.Count) { Add-MpPreference -ExclusionPath $d.Ajoutes -ErrorAction Stop }
+            foreach ($x in $dossiers) { Write-Journal "  Exclu de l'analyse : $x" }
+        }
+        Annuler = {
+            param($d)
+            $a = @($d.Ajoutes | Where-Object { $_ })
+            if ($a.Count) { Remove-MpPreference -ExclusionPath $a -ErrorAction SilentlyContinue }
+        }
+    }
+)
+
+# Actions ponctuelles ajoutées par Tweakium (page Outils).
+$Script:ActionsTweakium = @(
+    @{ Nom = 'Vider les caches de shaders'; Niveau = 'S'
+       Info = 'Vide les caches de shaders de DirectX, Nvidia, AMD et Intel. Utile après une mise à jour du pilote graphique, si un jeu saccade ou plante au chargement. Le premier lancement de chaque jeu sera un peu plus long, le temps que le cache se refasse.'
+       Code = @'
+$dossiers = @(
+    "$env:LOCALAPPDATA\D3DSCache",
+    "$env:LOCALAPPDATA\NVIDIA\DXCache", "$env:LOCALAPPDATA\NVIDIA\GLCache",
+    "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\DXCache", "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\GLCache",
+    "$env:LOCALAPPDATA\AMD\DxCache", "$env:LOCALAPPDATA\AMD\DxcCache", "$env:LOCALAPPDATA\AMD\VkCache", "$env:LOCALAPPDATA\AMD\GLCache",
+    "$env:USERPROFILE\AppData\LocalLow\Intel\ShaderCache", "$env:LOCALAPPDATA\Intel\ShaderCache"
+)
+$total = 0L
+foreach ($dos in $dossiers) {
+    if (-not (Test-Path -LiteralPath $dos)) { continue }
+    foreach ($f in @(Get-ChildItem -LiteralPath $dos -Recurse -Force -File -ErrorAction SilentlyContinue)) {
+        try { $taille = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $total += $taille } catch { }
+    }
+    Write-Host "Vidé : $dos"
+}
+Write-Host ("Place libérée : {0:N0} Mo. Les fichiers d'un jeu ouvert sont gardés." -f ($total / 1MB)) -ForegroundColor Green
+'@ }
+    @{ Nom = 'Installer le Microsoft Store (Windows LTSC)'; Niveau = 'A'
+       Info = 'Windows LTSC et certains Windows allégés n''ont pas le Microsoft Store. Windows sait le réinstaller lui-même (commande wsreset -i, fournie par Microsoft mais peu documentée) : il faut Internet, et quelques minutes. Une notification s''affiche quand c''est fini.'
+       Code = @'
+if (Get-AppxPackage -Name Microsoft.WindowsStore -ErrorAction SilentlyContinue) { Write-Host 'Le Microsoft Store est déjà installé.' -ForegroundColor Green }
+else {
+    Write-Host 'Installation du Microsoft Store par Windows (quelques minutes)...'
+    Start-Process -FilePath "$env:SystemRoot\System32\wsreset.exe" -ArgumentList '-i' -Wait
+    Write-Host 'Demande envoyée : Windows installe le Store en arrière-plan. Une notification s''affiche quand c''est fini.' -ForegroundColor Green
+}
+'@ }
+    @{ Nom = 'Installer l''appli Xbox et les Services de jeux'; Niveau = 'A'
+       Info = 'Pour le Game Pass et les jeux du Microsoft Store : l''appli Xbox, les Services de jeux et la connexion Xbox. Il faut le Microsoft Store (sur Windows LTSC, installe-le d''abord avec l''action au-dessus).'
+       Code = @'
+$wg = Get-Command winget.exe -ErrorAction SilentlyContinue
+if (-not $wg) { Write-Host 'winget est absent : installe d''abord le Microsoft Store, puis « Programme d''installation d''application » depuis le Store.' -ForegroundColor Yellow }
+else {
+    foreach ($x in @(@('9MV0B5HZVK9Z', 'Xbox'), @('9MWPM2CQNLHN', 'Services de jeux'), @('9WZDNCRD1HKW', 'Connexion Xbox (Xbox Identity Provider)'))) {
+        Write-Host "Installation : $($x[1])..."
+        & $wg.Source install --id $x[0] --source msstore --accept-package-agreements --accept-source-agreements --silent | Out-Host
+    }
+    Write-Host 'Terminé.' -ForegroundColor Green
+}
+'@ }
 )

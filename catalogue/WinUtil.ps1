@@ -105,7 +105,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
         Id = 'WU_WPFTweaksSvcHostSplitting'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Regrouper les svchost'
         Description = 'Regroupe les services dans moins de processus svchost.exe pour économiser un peu de RAM. Pensé pour 12 Go de RAM ou moins.'
-        Risque = 'Inutile avec 32 Go ; un service qui plante peut entraîner les autres ; peut gêner les services Xbox.'
+        Risque = 'Inutile avec 16 Go ou plus ; un service qui plante peut entraîner les autres ; peut gêner les services Xbox.'
         Presets = @()
         Appliquer = {
             param($d)

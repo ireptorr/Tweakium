@@ -81,7 +81,7 @@ Add-Tiw 'AssistantAncrage' 'bureau' 'S' 'Pas de choix de disposition au survol d
     Registre = @( RegVal $advTiw 'EnableSnapAssistFlyout' 0 ) }
 Add-Tiw 'Autocollants' 'bureau' 'S' 'Autocollants sur le fond d''écran' 'Active les autocollants (stickers) qu''on peut poser sur le fond d''écran (clic droit sur le bureau).' 'Aucun. Peut être sans effet sur certaines versions de Windows 11.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\PolicyManager\current\device\Stickers' 'EnableStickers' 1 ) }
-Add-Tiw 'Filigrane' 'bureau' 'S' 'Retirer le filigrane « Configuration requise non remplie »' 'Sur un PC que Microsoft juge non compatible (ton i7-8700K par exemple), Windows 11 affiche un message sur le bureau et dans Paramètres. Il disparaît.' 'Aucun.' @{
+Add-Tiw 'Filigrane' 'bureau' 'S' 'Retirer le filigrane « Configuration requise non remplie »' 'Sur un PC que Microsoft juge non compatible (processeur trop ancien, pas de TPM 2.0…), Windows 11 affiche un message sur le bureau et dans Paramètres. Il disparaît.' 'Aucun.' @{
     Registre = @(
         RegVal 'HKCU:\Control Panel\UnsupportedHardwareNotificationCache' 'SV1' 0
         RegVal 'HKCU:\Control Panel\UnsupportedHardwareNotificationCache' 'SV2' 0
