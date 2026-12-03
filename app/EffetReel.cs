@@ -43,8 +43,8 @@ namespace Tweakium
             if (e == null) return;
             var tb = U.Texte("", Coul.Sous, 12, new Thickness(0, 10, 0, 0));
             tb.TextWrapping = TextWrapping.Wrap;
-            tb.Inlines.Add(new System.Windows.Documents.Run("Effet réel : ") { FontWeight = FontWeights.SemiBold, Foreground = Coul.P(Coul.Texte) });
-            tb.Inlines.Add(new System.Windows.Documents.Run(e));
+            tb.Inlines.Add(new System.Windows.Documents.Run(L.T("Effet réel : ")) { FontWeight = FontWeights.SemiBold, Foreground = Coul.P(Coul.Texte) });
+            tb.Inlines.Add(new System.Windows.Documents.Run(L.T(e)));
             sp.Children.Add(tb);
         }
     }

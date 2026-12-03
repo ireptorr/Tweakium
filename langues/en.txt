@@ -1338,6 +1338,7 @@ Connexions cellulaires. Couper : rien sur un PC fixe.\n\nAction : démarrage Dé
 Connexions par réseau mobile	Mobile network connections
 Connexions réseau	Network connections
 Connexions réseau des jeux Xbox (chat de groupe, multi). Couper : multi et chat cassés dans les jeux Xbox.\n\nAction : démarrage Désactivé.	Network connections for Xbox games (party chat, multiplayer). Turning it off: multiplayer and chat broken in Xbox games.\n\nAction: startup Disabled.
+Conseil :	Advice:
 Conseils : rien de particulier.	Tips: nothing special.
 Conseils réécrits	Rewritten tips
 Consommation au repos un peu plus élevée.	Slightly higher idle power use.
@@ -1428,6 +1429,7 @@ Coupe les « expériences consommateur » : applis promues installées toutes se
 Coupe télémétrie, achats, récompenses, collections et popups d'Edge par stratégies.	Turns off Edge's telemetry, shopping, rewards, collections and popups through policies.
 Coupe « Améliorer la précision du pointeur ».	Turns off "Enhance pointer precision".
 Coupe « Améliorer la précision du pointeur ». Le curseur se déplace toujours de la même distance pour un même mouvement de main, quelle que soit la vitesse : indispensable pour viser de façon régulière. La plupart des jeux utilisent l'entrée brute et ne sont pas concernés, mais les menus et le bureau, si.	Turns off “Enhance pointer precision”. The cursor always moves the same distance for the same hand movement, whatever the speed: essential for consistent aiming. Most games use raw input and aren't affected, but menus and the desktop are.
+Coupe-le sans souci :	Turn it off safely:
 Couper	Turn off
 Couper 5 services	Turn off 5 services
 Couper Brave Rewards	Turn off Brave Rewards
@@ -1826,6 +1828,7 @@ Effacer ces mesures	Clear these measurements
 Effacer les mesures	Clear measurements
 Effacer toutes les mesures ?	Clear all measurements?
 Effacer toutes les mesures d'images par seconde ?	Clear all frame rate measurements?
+Effet réel :	Real effect:
 Effets visuels : meilleures performances	Visual effects: best performance
 Elevated Shortcut, Default Lock Screen Background, Login Screen Image, Edge Download Folder, Taskbar Thumbnails, Navigation Pane Custom Items, Change RDP Port : demandent un choix personnel (image, dossier, numéro), à faire dans Winaero Tweaker lui-même.	Elevated Shortcut, Default Lock Screen Background, Login Screen Image, Edge Download Folder, Taskbar Thumbnails, Navigation Pane Custom Items, Change RDP Port: require a personal choice (image, folder, number), to be done in Winaero Tweaker itself.
 Elle ne sert qu'à ouvrir le panneau Nvidia : tout est ici.	It's only used to open the Nvidia panel: everything is here.
@@ -2111,6 +2114,7 @@ Garde les services et applis Xbox (connexion, Game Pass, multijoueur) et le Stor
 Garde sur ton PC une copie des dossiers réseau marqués « Toujours disponible hors connexion ».	Keeps on your PC a copy of network folders marked "Always available offline".
 Garde tes applis connectées à tes comptes en ligne (Microsoft, Xbox, travail).	Keeps your apps connected to your online accounts (Microsoft, Xbox, work).
 Garde {*}	Keep {0}
+Garde-le :	Keep it:
 Garder	Keep
 Garder Maj enfoncé quand tu réduis ou ouvres une fenêtre joue l'animation au ralenti.	Holding Shift when you minimize or open a window plays the animation in slow motion.
 Garder PhysX (quelques anciens jeux)	Keep PhysX (a few old games)
@@ -3559,6 +3563,7 @@ Pas de remplacement	No substitution
 Pas de retour complet par l'interrupteur : certaines applis supprimées ne reviennent pas.	The switch doesn't bring everything back: some removed apps don't return.
 Pas de résultats Bing dans la recherche	No Bing results in search
 Pas de « Windows à la une » en fond d'écran	No “Windows Spotlight” wallpaper
+Pas disponible :	Not available:
 Pas d’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.	No automatic undo: without the Microsoft Store (LTSC), reinstalling is complicated. Many of these apps are absent from LTSC.
 Pas fait : le détail est dans le journal en bas.	Not done: the detail is in the log at the bottom.
 Pas grand monde : le gain à le couper est nul.	Hardly anyone: the gain from turning it off is zero.
@@ -3879,6 +3884,7 @@ Pour économiser la batterie, la carte peut retenir certains paquets et les livr
 Pour éteindre depuis l'écran de connexion, il reste le bouton du boîtier.	To shut down from the sign-in screen, there's still the case button.
 Pour éteindre sans te connecter, il reste le bouton du boîtier.	To shut down without signing in, there's still the case button.
 Pourcentage de la définition calculée avant agrandissement. Mets d'abord « qualité forcée » sur Personnalisé.	Percentage of the resolution rendered before upscaling. First set "forced quality" to Custom.
+Pourquoi :	Why:
 Pourquoi ton PC gèle ou plante, la santé de tes disques, et ce qui freine ton matériel. Tweakium lit seulement : rien n'est modifié.	Why your PC freezes or crashes, the health of your disks, and what holds your hardware back. Tweakium only reads: nothing is changed.
 Pouvoir planter le PC exprès (Ctrl droit + Arrêt défil deux fois)	Allow crashing the PC on purpose (Right Ctrl + Scroll Lock twice)
 Power Automate sert à automatiser des tâches répétitives (cliquer, copier, renommer…) sans programmer.	Power Automate is for automating repetitive tasks (clicking, copying, renaming…) without programming.
@@ -5912,6 +5918,8 @@ winget trouvé : {*}	winget found: {0}
 {*} : voir le journal.	{0}: see the log.
 {*} a renvoyé une page web au lieu de l'ISO.	{0} returned a web page instead of the ISO.
 {*} est déjà active.	{0} is already on.
+{*} gardé	{0} kept
+{*} gardés	{0} kept
 {*} modifié via TrustedInstaller.	{0} changed via TrustedInstaller.
 {*} n'est pas installée.	{0} isn't installed.
 {*} orange ou rouge : je te demanderai pour chacun.	{0} orange or red: I'll ask you for each one.
@@ -6058,6 +6066,7 @@ winget trouvé : {*}	winget found: {0}
 À quoi sert ton PC ?	What is your PC for?
 À ta première session sur le nouveau Windows, Tweakium s'ouvre tout seul et te montre ce que ton profil va remettre (ce qui est coché et ce qui est déjà fait sur ce PC) avant de l'appliquer. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	On your first session on the new Windows, Tweakium opens by itself and shows you what your profile will restore (what's checked and what's already done on this PC) before applying it. The apps you removed from this PC aren't even installed. Tweakium is also placed on your Desktop.
 À tester : joue avec et sans, et garde ce qui saccade le moins. Les saccades avec deux écrans viennent souvent de là.	To test: play with and without it, and keep whichever stutters less. Stutters with two screens often come from here.
+À toi de voir :	Your call:
 À éviter si tu utilises : {*}.	Avoid if you use: {0}.
 Ça arrive surtout après une mise à jour de Windows (valeur remise comme avant, appli réinstallée). Tweakium peut les refaire exactement comme avant ; « Annuler » remettra toujours les valeurs d'origine.	It mostly happens after a Windows update (value reset, app reinstalled). Tweakium can redo them exactly as before; "Undo" will always restore the original values.
 Ça n'aide que les jeux qui passent par TCP (de vieux jeux en ligne, certains MMO). Les jeux récents utilisent UDP et le règlent déjà eux-mêmes.	It only helps games that use TCP (old online games, some MMOs). Recent games use UDP and already handle it themselves.

@@ -1196,6 +1196,7 @@ Connexions VPN et PPPoE de Windows	VPN- und PPPoE-Verbindungen von Windows
 Connexions VPN ou modem automatiques	Automatische VPN- oder Modemverbindungen
 Connexions par réseau mobile	Mobilfunkverbindungen
 Connexions réseau	Netzwerkverbindungen
+Conseil :	Tipp:
 Conseils : rien de particulier.	Tipps: nichts Besonderes.
 Conseils réécrits	Neu geschriebene Tipps
 Contacts : bloquer les applis du Store	Kontakte: Store-Apps sperren
@@ -1269,6 +1270,7 @@ Coupe les messages qui poussent les services de Microsoft : conseils et recomman
 Coupe les récompenses, l'IA Leo, le portefeuille crypto et le VPN de Brave.	Schaltet Prämien, die KI Leo, die Krypto-Wallet und das VPN von Brave ab.
 Coupe télémétrie, achats, récompenses, collections et popups d'Edge par stratégies.	Schaltet Telemetrie, Shopping, Prämien, Sammlungen und Pop-ups von Edge per Richtlinien ab.
 Coupe « Améliorer la précision du pointeur ».	Schaltet „Zeigerbeschleunigung verbessern“ ab.
+Coupe-le sans souci :	Bedenkenlos abschalten:
 Couper	Ausschalten
 Couper 5 services	5 Dienste abschalten
 Couper Brave Rewards	Brave Rewards abschalten
@@ -1598,6 +1600,7 @@ Effacer ces mesures	Diese Messungen löschen
 Effacer les mesures	Messungen löschen
 Effacer toutes les mesures ?	Alle Messungen löschen?
 Effacer toutes les mesures d'images par seconde ?	Alle FPS-Messungen löschen?
+Effet réel :	Echte Wirkung:
 Effets visuels : meilleures performances	Visuelle Effekte: optimale Leistung
 Elevated Shortcut, Default Lock Screen Background, Login Screen Image, Edge Download Folder, Taskbar Thumbnails, Navigation Pane Custom Items, Change RDP Port : demandent un choix personnel (image, dossier, numéro), à faire dans Winaero Tweaker lui-même.	Elevated Shortcut, Default Lock Screen Background, Login Screen Image, Edge Download Folder, Taskbar Thumbnails, Navigation Pane Custom Items, Change RDP Port: verlangen eine persönliche Wahl (Bild, Ordner, Nummer), die man in Winaero Tweaker selbst trifft.
 Elle ne sert qu'à ouvrir le panneau Nvidia : tout est ici.	Sie dient nur zum Öffnen der Nvidia-Systemsteuerung: Alles ist hier.
@@ -1847,6 +1850,7 @@ Garde les services et applis Xbox (connexion, Game Pass, multijoueur) et le Stor
 Garde sur ton PC une copie des dossiers réseau marqués « Toujours disponible hors connexion ».	Speichert auf deinem PC eine Kopie der Netzwerkordner, die als „Immer offline verfügbar“ markiert sind.
 Garde tes applis connectées à tes comptes en ligne (Microsoft, Xbox, travail).	Hält deine Apps mit deinen Onlinekonten verbunden (Microsoft, Xbox, Arbeit).
 Garde {*}	Behält {0}
+Garde-le :	Behalten:
 Garder	Behalten
 Garder Maj enfoncé quand tu réduis ou ouvres une fenêtre joue l'animation au ralenti.	Wenn du beim Minimieren oder Öffnen eines Fensters Umschalt gedrückt hältst, läuft die Animation in Zeitlupe.
 Garder PhysX (quelques anciens jeux)	PhysX behalten (einige alte Spiele)
@@ -3140,6 +3144,7 @@ Pas de remplacement	Kein Ersatz
 Pas de retour complet par l'interrupteur : certaines applis supprimées ne reviennent pas.	Der Schalter macht nicht alles rückgängig: Manche entfernte Apps kommen nicht zurück.
 Pas de résultats Bing dans la recherche	Keine Bing-Ergebnisse in der Suche
 Pas de « Windows à la une » en fond d'écran	Kein „Windows-Blickpunkt“ als Hintergrund
+Pas disponible :	Nicht verfügbar:
 Pas fait : le détail est dans le journal en bas.	Nicht erledigt: Details im Protokoll unten.
 Pas grand monde : le gain à le couper est nul.	Kaum jemand: Abschalten bringt nichts.
 Pas installé.	Nicht installiert.
@@ -3427,6 +3432,7 @@ Pour {*}. Rien qui abîme l'image : seulement moins d'attente et une carte qui r
 Pour économiser la batterie, la carte peut retenir certains paquets et les livrer par lots.	Um Akku zu sparen, kann die Karte Pakete zurückhalten und gebündelt ausliefern.
 Pour éteindre sans te connecter, il reste le bouton du boîtier.	Zum Ausschalten ohne Anmeldung bleibt der Knopf am Gehäuse.
 Pourcentage de la définition calculée avant agrandissement. Mets d'abord « qualité forcée » sur Personnalisé.	Anteil der berechneten Auflösung vor der Vergrößerung. Stelle zuerst „erzwungene Qualität“ auf Benutzerdefiniert.
+Pourquoi :	Warum:
 Pourquoi ton PC gèle ou plante, la santé de tes disques, et ce qui freine ton matériel. Tweakium lit seulement : rien n'est modifié.	Warum dein PC einfriert oder abstürzt, wie gesund deine Laufwerke sind und was deine Hardware bremst. Tweakium liest nur: Nichts wird geändert.
 Pouvoir planter le PC exprès (Ctrl droit + Arrêt défil deux fois)	Den PC absichtlich abstürzen lassen können (rechte Strg + Rollen zweimal)
 Power Automate sert à automatiser des tâches répétitives (cliquer, copier, renommer…) sans programmer.	Power Automate dient dazu, wiederkehrende Aufgaben (Klicken, Kopieren, Umbenennen…) ohne Programmieren zu automatisieren.
@@ -5285,6 +5291,8 @@ winget trouvé : {*}	winget gefunden: {0}
 {*} : voir le journal.	{0}: siehe Protokoll.
 {*} a renvoyé une page web au lieu de l'ISO.	{0} hat eine Webseite statt der ISO geliefert.
 {*} est déjà active.	{0} ist bereits aktiv.
+{*} gardé	{0} behalten
+{*} gardés	{0} behalten
 {*} modifié via TrustedInstaller.	{0} über TrustedInstaller geändert.
 {*} n'est pas installée.	{0} ist nicht installiert.
 {*} orange ou rouge : je te demanderai pour chacun.	{0} orange oder rot: Ich frage dich bei jedem.
@@ -5369,6 +5377,7 @@ winget trouvé : {*}	winget gefunden: {0}
 À quoi sert ton PC ?	Wofür nutzt du deinen PC?
 À ta première session sur le nouveau Windows, Tweakium s'ouvre tout seul et te montre ce que ton profil va remettre (ce qui est coché et ce qui est déjà fait sur ce PC) avant de l'appliquer. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	Bei deiner ersten Sitzung im neuen Windows öffnet sich Tweakium von selbst und zeigt dir, was dein Profil wiederherstellen wird (Angehaktes und auf diesem PC bereits Erledigtes), bevor es angewendet wird. Apps, die du von diesem PC entfernt hast, werden gar nicht erst installiert. Tweakium liegt auch auf deinem Desktop.
 À tester : joue avec et sans, et garde ce qui saccade le moins. Les saccades avec deux écrans viennent souvent de là.	Zum Ausprobieren: Spiele mit und ohne und behalte, was weniger ruckelt. Ruckler mit zwei Bildschirmen kommen oft daher.
+À toi de voir :	Deine Entscheidung:
 À éviter si tu utilises : {*}.	Vermeiden, wenn du nutzt: {0}.
 Ça arrive surtout après une mise à jour de Windows (valeur remise comme avant, appli réinstallée). Tweakium peut les refaire exactement comme avant ; « Annuler » remettra toujours les valeurs d'origine.	Das passiert vor allem nach einem Windows-Update (Wert zurückgesetzt, App neu installiert). Tweakium kann sie exakt wie vorher wiederherstellen; „Rückgängig“ stellt immer die Originalwerte her.
 Ça n'aide que les jeux qui passent par TCP (de vieux jeux en ligne, certains MMO). Les jeux récents utilisent UDP et le règlent déjà eux-mêmes.	Hilft nur Spielen, die TCP nutzen (alte Onlinespiele, manche MMOs). Neuere Spiele nutzen UDP und regeln das selbst.

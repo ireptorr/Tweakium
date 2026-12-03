@@ -670,21 +670,21 @@ namespace Tweakium
             tb.FontSize = 13;
             tb.LineHeight = 19;
             tb.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Conseil : ");
+            var r1 = new Run(L.T("Conseil : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Vert);
             tb.Inlines.Add(r1);
-            var r2 = new Run((avis ?? "").TrimEnd('.'));
+            var r2 = new Run(L.T(avis ?? "").TrimEnd('.'));
             r2.FontWeight = FontWeights.SemiBold;
             r2.Foreground = Coul.P(Coul.Texte);
             tb.Inlines.Add(r2);
             if (!string.IsNullOrEmpty(pourquoi))
             {
-                var r3 = new Run(".  Pourquoi : ");
+                var r3 = new Run(".  " + L.T("Pourquoi : "));
                 r3.Foreground = Coul.P(Coul.Sous);
                 r3.FontWeight = FontWeights.SemiBold;
                 tb.Inlines.Add(r3);
-                var r4 = new Run(pourquoi);
+                var r4 = new Run(L.T(pourquoi));
                 r4.Foreground = Coul.P(Coul.Sous);
                 tb.Inlines.Add(r4);
             }
@@ -758,11 +758,11 @@ namespace Tweakium
                     boite.Opacity = 0.55;
                     droite.IsEnabled = false;
                     raison.Inlines.Clear();
-                    var r1 = new Run("Pas disponible : ");
+                    var r1 = new Run(L.T("Pas disponible : "));
                     r1.FontWeight = FontWeights.SemiBold;
                     r1.Foreground = Coul.P(Coul.Texte);
                     raison.Inlines.Add(r1);
-                    var r2 = new Run(e.Raison ?? "");
+                    var r2 = new Run(L.T(e.Raison ?? ""));
                     r2.Foreground = Coul.P(Coul.Sous);
                     raison.Inlines.Add(r2);
                     raison.Visibility = Visibility.Visible;

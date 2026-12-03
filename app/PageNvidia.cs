@@ -564,7 +564,7 @@ namespace Tweakium
                 etat.Inlines.Clear();
                 if (res == null)
                 {
-                    etat.Inlines.Add(new Run("Impossible de vérifier si le pilote est à jour : Nvidia n'a pas répondu.") { Foreground = Coul.P(Coul.Discret) });
+                    etat.Inlines.Add(new Run(L.T("Impossible de vérifier si le pilote est à jour : Nvidia n'a pas répondu.")) { Foreground = Coul.P(Coul.Discret) });
                     bMaj.Visibility = Visibility.Collapsed;
                     return;
                 }
@@ -574,19 +574,19 @@ namespace Tweakium
                     || DateTime.TryParse(res[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out d))) date = " du " + d.ToString("dd/MM/yyyy");
                 if (PiloteNvidia.Comparer(installe, res[0]) >= 0)
                 {
-                    etat.Inlines.Add(new Run("Pilote à jour") { Foreground = Coul.P(Coul.Vert), FontWeight = FontWeights.SemiBold });
-                    etat.Inlines.Add(new Run("  ·  dernier " + type + " : " + res[0] + date) { Foreground = Coul.P(Coul.Sous) });
+                    etat.Inlines.Add(new Run(L.T("Pilote à jour")) { Foreground = Coul.P(Coul.Vert), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  " + L.T("·  dernier " + type + " : " + res[0] + date)) { Foreground = Coul.P(Coul.Sous) });
                     bMaj.Visibility = Visibility.Collapsed;
                 }
                 else
                 {
-                    etat.Inlines.Add(new Run("Pilote pas à jour") { Foreground = Coul.P(Coul.Orange), FontWeight = FontWeights.SemiBold });
-                    etat.Inlines.Add(new Run("  ·  le dernier " + type + " est le " + res[0] + date + ".") { Foreground = Coul.P(Coul.Sous) });
+                    etat.Inlines.Add(new Run(L.T("Pilote pas à jour")) { Foreground = Coul.P(Coul.Orange), FontWeight = FontWeights.SemiBold });
+                    etat.Inlines.Add(new Run("  " + L.T("·  le dernier " + type + " est le " + res[0] + date + ".")) { Foreground = Coul.P(Coul.Sous) });
                     bMaj.Visibility = Visibility.Visible;
                 }
             };
             etat.Inlines.Clear();
-            etat.Inlines.Add(new Run("Recherche de la dernière version chez Nvidia…") { Foreground = Coul.P(Coul.Discret) });
+            etat.Inlines.Add(new Run(L.T("Recherche de la dernière version chez Nvidia…")) { Foreground = Coul.P(Coul.Discret) });
             string[] resultat = null;
             string err = null;
             U.Fond(delegate
@@ -767,21 +767,21 @@ namespace Tweakium
             tb.FontSize = 13;
             tb.LineHeight = 19;
             tb.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Conseil : ");
+            var r1 = new Run(L.T("Conseil : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Vert);
             tb.Inlines.Add(r1);
-            var r2 = new Run((avis ?? "").TrimEnd('.'));
+            var r2 = new Run(L.T(avis ?? "").TrimEnd('.'));
             r2.FontWeight = FontWeights.SemiBold;
             r2.Foreground = Coul.P(Coul.Texte);
             tb.Inlines.Add(r2);
             if (!string.IsNullOrEmpty(pourquoi))
             {
-                var r3 = new Run(".  Pourquoi : ");
+                var r3 = new Run(".  " + L.T("Pourquoi : "));
                 r3.Foreground = Coul.P(Coul.Sous);
                 r3.FontWeight = FontWeights.SemiBold;
                 tb.Inlines.Add(r3);
-                var r4 = new Run(pourquoi);
+                var r4 = new Run(L.T(pourquoi));
                 r4.Foreground = Coul.P(Coul.Sous);
                 tb.Inlines.Add(r4);
             }
@@ -1459,11 +1459,11 @@ namespace Tweakium
             t.TextWrapping = TextWrapping.Wrap;
             t.FontSize = 13;
             t.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run("Pas disponible : ");
+            var r1 = new Run(L.T("Pas disponible : "));
             r1.FontWeight = FontWeights.SemiBold;
             r1.Foreground = Coul.P(Coul.Texte);
             t.Inlines.Add(r1);
-            var r2 = new Run(raison);
+            var r2 = new Run(L.T(raison));
             r2.Foreground = Coul.P(Coul.Sous);
             t.Inlines.Add(r2);
             textes.Children.Add(t);

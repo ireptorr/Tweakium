@@ -1545,7 +1545,7 @@ namespace Tweakium
                 var st = U.Style("Puce");
                 if (st != null) rb.Style = st;
                 rb.GroupName = groupe;
-                rb.Content = t[1];
+                rb.Content = L.T(t[1]);
                 rb.FontSize = 12.5;
                 rb.Margin = new Thickness(0, 0, 6, 0);
                 if (t[0] == "Nom") rb.IsChecked = true;
@@ -1708,7 +1708,7 @@ namespace Tweakium
             if (n == 0) { Compteur.Text = ""; return; }
             int vis = lignes.Count(l => l.Carte.Visibility == Visibility.Visible);
             long t = tous.Sum(l => l.Taille);
-            Compteur.Text = L.T((vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés") + (t > 0 ? "  ·  " + U.Taille(t) + " au total" : ""));
+            Compteur.Text = L.T((vis < n ? vis + " sur " : "") + U.Pluriel(n, "logiciel installé", "logiciels installés")) + (t > 0 ? "  " + L.T("·  " + U.Taille(t) + " au total") : "");
         }
     }
 }

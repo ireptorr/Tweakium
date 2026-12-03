@@ -200,10 +200,10 @@ namespace Tweakium
                         tc.TextWrapping = TextWrapping.Wrap;
                         tc.FontSize = 12.5;
                         tc.Margin = new Thickness(0, 4, 0, 0);
-                        var r1 = new System.Windows.Documents.Run(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : "));
+                        var r1 = new System.Windows.Documents.Run(L.T(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : ")));
                         r1.Foreground = Coul.P(cs[1] == "V" ? Coul.Vert : (cs[1] == "G" ? Coul.Orange : Coul.Texte));
                         r1.FontWeight = FontWeights.SemiBold;
-                        var r2 = new System.Windows.Documents.Run(cs[2]);
+                        var r2 = new System.Windows.Documents.Run(L.T(cs[2]));
                         r2.Foreground = Coul.P(Coul.Sous);
                         tc.Inlines.Add(r1);
                         tc.Inlines.Add(r2);

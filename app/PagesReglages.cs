@@ -620,7 +620,7 @@ namespace Tweakium
         {
             string texte = TextesSimples.Nom(T);
             nom.Inlines.Clear();
-            nom.Inlines.Add(new System.Windows.Documents.Run(texte));
+            nom.Inlines.Add(new System.Windows.Documents.Run(L.T(texte)));
             if (!T.EstService || T.Services.Count == 0) return;
             string sv = T.Services[0].Nom;
             if (string.IsNullOrEmpty(sv) || texte.IndexOf("(" + sv + ")", StringComparison.OrdinalIgnoreCase) >= 0) return;
@@ -1252,9 +1252,9 @@ namespace Tweakium
             bascule.IsChecked = tous ? true : (n > 0 ? (bool?)null : false);
             bool occupe = vis.Any(x => Direct.EnCours.Contains(x.Id));
             bascule.IsEnabled = !occupe && (n > 0 || reste.Count > 0);
-            string txt = n + " sur " + vis.Count + (n > 1 ? " coupés" : " coupé");
-            if (n > 0 && gardes > 0) txt += "  ·  " + gardes + (gardes > 1 ? " gardés" : " gardé");
-            compte.Text = L.T(txt);
+            string txt = L.T(n + " sur " + vis.Count + (n > 1 ? " coupés" : " coupé"));
+            if (n > 0 && gardes > 0) txt += "  ·  " + L.T(gardes + (gardes > 1 ? " gardés" : " gardé"));
+            compte.Text = txt;
             bascule.ToolTip = occupe ? "Tweakium s'en occupe…"
                             : tous ? "Éteins pour remettre tout le groupe comme avant."
                             : "Allume pour couper tout le groupe : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…).";
