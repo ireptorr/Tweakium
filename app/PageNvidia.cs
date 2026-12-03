@@ -1031,20 +1031,21 @@ namespace Tweakium
             {
                 var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
                 b.Cursor = Cursors.Hand;
-                var g = U.Grille("*", "Auto");
+                // Le nom du jeu sur sa ligne, ce qu'on sait de lui en dessous (un long nom de .exe n'écrase plus le nom).
+                var g = new StackPanel();
                 var nomTb = U.Gras(Affiche(p.Nom), Coul.Texte, 13.5);
                 nomTb.TextTrimming = TextTrimming.CharacterEllipsis;
                 g.Children.Add(nomTb);
                 var jeux = JeuxInstalles.Resultat;
                 List<string> exes = null;
                 bool installe = jeux != null && jeux.TryGetValue(p.Nom, out exes);
-                string quoi = installe ? "Installé : " + string.Join(", ", exes.Take(2).ToArray())
+                string quoi = installe ? "Installé sur ton PC (" + string.Join(", ", exes.Take(2).ToArray()) + ")"
                     : Technique(p.Nom) ? "Profil technique de Nvidia" + PremierExe(p.Nom)
                     : p.Predefini ? "Profil Nvidia" : "Profil créé par toi";
-                var info = U.Texte(quoi + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), installe ? Coul.Vert : Coul.Discret, 12);
-                info.Margin = new Thickness(12, 0, 0, 0);
-                info.VerticalAlignment = VerticalAlignment.Center;
-                U.Cellule(g, info, 1);
+                var info = U.Texte(quoi + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), installe ? Coul.Vert : Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+                info.TextWrapping = TextWrapping.NoWrap;
+                info.TextTrimming = TextTrimming.CharacterEllipsis;
+                g.Children.Add(info);
                 b.Child = g;
                 U.Survol(b);
                 string nom = p.Nom;
@@ -1795,7 +1796,9 @@ namespace Tweakium
             return res;
         }
 
-        static readonly string[] Bruit = { "unins", "crash", "setup", "redist", "install", "updat", "helper", "report", "dxsetup", "vcredist", "vc_redist", "dotnet", "cefsharp", "qtwebengine", "easyanticheat", "battleye", "uninst" };
+        // .exe qui ne sont pas des jeux : installateurs, rapports de plantage, et les lanceurs (Epic, Riot, Steam, EA, Ubisoft, Battle.net…).
+        static readonly string[] Bruit = { "unins", "crash", "setup", "redist", "install", "updat", "helper", "report", "dxsetup", "vcredist", "vc_redist", "dotnet", "cefsharp", "qtwebengine", "easyanticheat", "battleye", "uninst",
+            "launcher", "overlay", "leagueclient", "riotclient", "epicgames", "steam.exe", "steamwebhelper", "eadesktop", "origin.exe", "upc.exe", "uplay", "battle.net", "galaxyclient", "socialclub", "rockstarservice" };
         static bool Ignorer(string nom)
         {
             string n = nom.ToLowerInvariant();
