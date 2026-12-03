@@ -179,13 +179,16 @@ namespace Tweakium
         static List<Reglage> derniers = new List<Reglage>();
         static bool calcul;
 
+        static bool abonne;
         public static UIElement Bandeau()
         {
             bandeau = U.Carte(new Thickness(0, 0, 0, 18), new Thickness(18, 14, 18, 14));
             bandeau.Visibility = Visibility.Collapsed;
             contenu = new StackPanel();
             bandeau.Child = contenu;
-            Statuts.Changes += Recalculer;
+            if (!abonne) { Statuts.Changes += Recalculer; abonne = true; }
+            // Page construite après le premier calcul des états : on n'attend pas le prochain.
+            if (Statuts.ParId.Count > 0) U.Plus_tard(Recalculer);
             VerifierChemin();
             return bandeau;
         }

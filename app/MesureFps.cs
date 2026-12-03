@@ -69,7 +69,7 @@ namespace Tweakium
         }
 
         // Programmes avec une fenêtre visible, sans ceux de Windows et les plus courants qui ne sont pas des jeux.
-        static readonly Regex PasUnJeu = new Regex(@"^(explorer|Tweakium|ApplicationFrameHost|SystemSettings|TextInputHost|ShellExperienceHost|StartMenuExperienceHost|SearchHost|LockApp|chrome|msedge|firefox|brave|opera|Discord|Spotify|steamwebhelper|EpicGamesLauncher|EADesktop|Battle\.net|Origin|GalaxyClient|devenv|Code|notepad|Taskmgr|mmc|cmd|powershell|WindowsTerminal|OpenConsole|conhost|obs64|NVIDIA Share|NVIDIA app|nvcplui|RadeonSoftware|WhatsApp|Teams|ms-teams|Outlook|WINWORD|EXCEL|POWERPNT|vlc|mpc-hc64|Telegram|Signal|Slack)$", RegexOptions.IgnoreCase);
+        static readonly Regex PasUnJeu = new Regex(@"^(explorer|Tweakium|ApplicationFrameHost|SystemSettings|TextInputHost|ShellExperienceHost|StartMenuExperienceHost|SearchHost|LockApp|chrome|msedge|firefox|brave|opera|Discord|Spotify|steamwebhelper|EpicGamesLauncher|EADesktop|Battle\.net|Origin|GalaxyClient|devenv|Code|notepad|Taskmgr|mmc|cmd|powershell|WindowsTerminal|OpenConsole|conhost|obs64|NVIDIA Share|NVIDIA app|nvcplui|RadeonSoftware|WhatsApp|Teams|ms-teams|Outlook|WINWORD|EXCEL|POWERPNT|vlc|mpc-hc64|Telegram|Signal|Slack|claude|ChatGPT|Notion|Obsidian|Figma|thunderbird|Zoom|Skype|OneDrive|steam|upc|RiotClientServices|RiotClientUx|Overwolf|MSIAfterburner|RTSS|HWiNFO64|HWiNFO32|cpuz|Everything|7zFM|WinRAR|qbittorrent|Photoshop|Acrobat|AcroRd32|CalculatorApp|mspaint|SnippingTool|ScreenClippingHost|Razer Synapse|Razer Synapse 3|iCUE|lghub|SteelSeriesGG|ArmouryCrate|ShareX|Parsec|AnyDesk|TeamViewer|Twitch|Streamlabs OBS|PowerToys.*|GameBar|XboxPcApp|Playnite.DesktopApp|Ubisoft Connect)$", RegexOptions.IgnoreCase);
 
         static void RemplirJeux()
         {
@@ -84,7 +84,7 @@ namespace Tweakium
             jeux.Items.Clear();
             foreach (string n in noms) jeux.Items.Add(n);
             if (!string.IsNullOrEmpty(avant)) jeux.Text = avant;
-            else if (jeux.Items.Count > 0) jeux.SelectedIndex = 0;
+            else if (jeux.Items.Count == 1) jeux.SelectedIndex = 0;   // plusieurs fenêtres : c'est toi qui choisis le jeu
             if (etat != null && jeux.Items.Count == 0) etat.Text = "Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).";
         }
 
