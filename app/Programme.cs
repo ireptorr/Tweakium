@@ -201,6 +201,8 @@ namespace Tweakium
                     if (i + 1 < args.Length && !args[i + 1].StartsWith("-")) AutoTest.Fichier = args[++i];
                     else AutoTest.Fichier = Path.Combine(Dossier, "auto-test.txt");
                 }
+                // -TextesManquants <fichier> : textes affichés sans traduction (langue autre que le français).
+                else if (string.Equals(a, "-TextesManquants", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) L.FichierManquants = args[++i];
                 // -Seulement <début du nom> : avec -Captures, seulement ces images (ex. : -Seulement reseau).
                 else if (string.Equals(a, "-Seulement", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) Captures.Seulement = args[++i];
                 // -Captures [dossier] : images de quelques pages dans chaque thème (pour le README), puis fermeture.
@@ -261,6 +263,7 @@ namespace Tweakium
                 var fenetre = new FenetrePrincipale();
                 Trace("fenêtre créée");
                 app.Run(fenetre.Fenetre);
+                L.EcrireManquants();
                 Moteur.Arreter();
                 Trace("Tweakium fermé normalement.");
                 // Langue changée : Tweakium se rouvre tout seul dans la nouvelle langue (mêmes droits, même mode).

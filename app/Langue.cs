@@ -1,4 +1,4 @@
-// Tweakium : langue de l'interface. Le texte d'origine est en français ; les autres langues sont des fichiers
+﻿// Tweakium : langue de l'interface. Le texte d'origine est en français ; les autres langues sont des fichiers
 // « langues\xx.txt » intégrés au .exe (une ligne par texte : « texte français<TAB>traduction »).
 // La traduction se fait à l'affichage (U.Texte et chaque TextBlock qui entre dans la fenêtre) : le code et les
 // clés internes restent en français, rien d'autre ne change. Un texte inconnu reste tel quel.
@@ -22,6 +22,9 @@ namespace Tweakium
         public static string Code = "fr";
         public static bool Fr = true;
         public static bool Relancer;     // langue changée : Tweakium se relance en fermant
+        // -TextesManquants fichier : note les textes affichés sans traduction (pour compléter les fichiers de langue).
+        public static string FichierManquants;
+        static readonly HashSet<string> manquants = new HashSet<string>(StringComparer.Ordinal);
         static string FichierChoix { get { return Path.Combine(Programme.Dossier, "langue.txt"); } }
 
         static readonly Dictionary<string, string> exacts = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -30,7 +33,7 @@ namespace Tweakium
         static readonly List<Motif> autres = new List<Motif>();
         static readonly Dictionary<string, string> deja = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly object verrou = new object();
-        static readonly Regex nombreDevant = new Regex(@"^([0-9][0-9   .,]*)\s+(\D.*)$", RegexOptions.Singleline | RegexOptions.Compiled);
+        static readonly Regex nombreDevant = new Regex(@"^([0-9][0-9\u00A0\u202F .,]*)\s+(\D.*)$", RegexOptions.Singleline | RegexOptions.Compiled);
 
         class Motif
         {
@@ -113,7 +116,7 @@ namespace Tweakium
         }
 
         // Espaces insécables (typographie française) : comparés comme des espaces ordinaires.
-        static string Normal(string s) { return s.IndexOf(' ') < 0 && s.IndexOf(' ') < 0 ? s : s.Replace(' ', ' ').Replace(' ', ' '); }
+        static string Normal(string s) { return s.IndexOf('\u00A0') < 0 && s.IndexOf('\u202F') < 0 ? s : s.Replace('\u00A0', ' ').Replace('\u202F', ' '); }
 
         static void AjouterMotif(string fr, string tr)
         {
@@ -149,6 +152,7 @@ namespace Tweakium
                 string r;
                 if (deja.TryGetValue(s, out r)) return r;
                 r = Traduire(s, 0);
+                if (FichierManquants != null && ReferenceEquals(r, s) && s.Any(char.IsLetter)) manquants.Add(s);
                 if (deja.Count > 40000) deja.Clear();
                 deja[s] = r;
                 return r;
@@ -256,6 +260,17 @@ namespace Tweakium
                 catch { return null; }
             }
             return null;
+        }
+
+        public static void EcrireManquants()
+        {
+            if (FichierManquants == null) return;
+            try
+            {
+                lock (verrou)
+                    File.WriteAllLines(FichierManquants, manquants.OrderBy(x => x, StringComparer.Ordinal).Select(x => x.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\t", "\\t")).ToArray(), new UTF8Encoding(false));
+            }
+            catch { }
         }
 
         // Unités de taille : Go/Mo/Ko en français, GB/MB/KB ailleurs.
