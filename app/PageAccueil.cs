@@ -592,7 +592,7 @@ namespace Tweakium
             new[] { "Minimal", "Seulement pour jouer, au plus léger", "" }
         };
 
-        void OptimiserPC()
+        public static void OptimiserPC()
         {
             string choix = null;
             var w = FenetreUsage(delegate(string nom) { choix = nom; });

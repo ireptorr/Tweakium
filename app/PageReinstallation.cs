@@ -1,4 +1,4 @@
-﻿// Tweakium : pages Réinstallation (sauvegarde, ISO, clé USB, langues, activation) et Après réinstallation.
+﻿// Tweakium : pages Réinstallation (sauvegarde, ISO, clé USB) et Après réinstallation (profil, activation, langue, retour de la sauvegarde).
 // Les longues opérations (copie, téléchargements, clé USB) tournent sans fenêtre, en arrière-plan : leur avancement
 // s'affiche dans le journal du bas et la fenêtre de l'outil ne se fige jamais.
 using System;
@@ -162,7 +162,7 @@ namespace Tweakium
         public PageReinstallation()
         {
             Cle = "Réinstallation"; Titre = "Réinstallation"; Glyphe = "E777";
-            SousTitre = "Formater proprement, étape par étape : sauvegarde, Windows, clé USB, langues et activation.";
+            SousTitre = "Formater proprement, étape par étape : sauvegarde, Windows, clé USB. La suite (profil, activation, langue) est dans Après réinstallation.";
         }
 
         protected override void Remplir()
@@ -196,7 +196,7 @@ namespace Tweakium
             var e2 = Etapes.Carte("E896", Coul.Orange, "2. Télécharger Windows (massgrave.dev)", "Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.", "Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque est choisi à l'étape 1, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.", out corps);
             corps.Children.Add(Etapes.Sous("Produit", new Thickness(0, 4, 0, 0)));
             corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "Seulement en anglais (en-us) sur massgrave.dev" }, new[] { "W10", "Windows 10 22H2" } }, "W11", LanguesDispo));
-            corps.Children.Add(Etapes.Sous("Langue (seules celles proposées pour l'édition choisie sont actives ; un ISO ne contient qu'une langue, les autres s'ajoutent après l'installation à l'étape 4)", new Thickness(0)));
+            corps.Children.Add(Etapes.Sous("Langue (seules celles proposées pour l'édition choisie sont actives ; un ISO ne contient qu'une langue, les autres s'ajoutent après l'installation, page Après réinstallation)", new Thickness(0)));
             pucesLangue = Etapes.Puces("Langue", Langues, "French", null);
             corps.Children.Add(pucesLangue);
             LanguesDispo();
@@ -290,24 +290,10 @@ namespace Tweakium
                 U.Bouton("Rufus (secours)", delegate { Moteur.Appeler("Start-Rufus", null); }, null, "E768"));
             Liste.Children.Add(e3);
 
-            // 4. Langues
-            var e4 = Etapes.Carte("E775", Coul.Violet, "4. Langues de Windows", "Ajoute une langue d'affichage (menus, clavier, voix) et mets-la par défaut si tu veux.", "Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé.", out corps);
-            corps.Children.Add(Etapes.Puces("Pack", new[] { new[] { "fr-FR", "Français" }, new[] { "fr-CA", "Français (Canada)" }, new[] { "en-US", "English (US)" }, new[] { "en-GB", "English (UK)" }, new[] { "de-DE", "Deutsch" }, new[] { "es-ES", "Español" }, new[] { "it-IT", "Italiano" }, new[] { "pt-PT", "Português" }, new[] { "pt-BR", "Português (Brasil)" }, new[] { "nl-NL", "Nederlands" }, new[] { "ar-SA", "العربية" }, new[] { "ja-JP", "日本語" } }, "fr-FR", null));
-            Etapes.Boutons(corps,
-                U.Bouton("Installer cette langue", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue " + lg, "Write-Host 'Téléchargement et installation de " + lg + " (plusieurs minutes)...' -ForegroundColor Cyan; Install-Language -Language '" + lg + "' -CopyToSettings; Write-Host 'Installée.' -ForegroundColor Green; Get-InstalledLanguage | Format-Table -AutoSize", false); }, "BoutonAccent", "E896"),
-                U.Bouton("La mettre par défaut", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue par défaut " + lg, "Set-SystemPreferredUILanguage -Language '" + lg + "'; Set-WinUILanguageOverride -Language '" + lg + "'; Set-WinUserLanguageList -LanguageList '" + lg + "' -Force; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true; Write-Host 'Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.' -ForegroundColor Green", false); }, null, "E8AB"),
-                U.Bouton("Langues installées", delegate { U.FenetrePS("Langues installées", "Get-InstalledLanguage | Format-Table -AutoSize; Write-Host \"Langue d'affichage : $(Get-SystemPreferredUILanguage)\"", true); }, null, "E8FD"),
-                U.Bouton("Paramètres > Langue", delegate { U.Lancer("ms-settings:regionlanguage", null); }, null, "E713"));
+            // 4. La suite se fait après l'installation (profil, activation, langue) : page Après réinstallation.
+            var e4 = Etapes.Carte("E895", Coul.Accent, "4. Après l'installation", "Une fois Windows installé, la page Après réinstallation te guide dans l'ordre : ton profil, l'activation, la langue, puis ta sauvegarde.", out corps);
+            Etapes.Boutons(corps, U.Bouton("Ouvrir Après réinstallation", delegate { FenetrePrincipale.Instance.Montrer("Après réinstallation"); }, "BoutonAccent", "E72A"));
             Liste.Children.Add(e4);
-
-            // 5. Activation (uniquement les moyens officiels)
-            var e5 = Etapes.Carte("E8D7", Coul.Accent, "5. Activation de Windows", "Ta licence numérique se réactive seule si tu réinstalles la même édition. Sinon, entre ta clé produit.", "Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", out corps);
-            Etapes.Boutons(corps,
-                U.Bouton("État de la licence", delegate { U.FenetrePS("État de la licence", "cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /dli; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /xpr", true); }, null, "E9D9"),
-                U.Bouton("Clé enregistrée dans la carte mère", delegate { U.FenetrePS("Clé du BIOS / UEFI", "$k = (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey; if ($k) { Write-Host \"Clé d'origine du PC : $k\" -ForegroundColor Green; Write-Host (\"Édition prévue : \" + (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKeyDescription) } else { Write-Host \"Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).\" -ForegroundColor Yellow }", true); }, null, "E8D7"),
-                U.Bouton("Entrer une clé produit", delegate { U.FenetrePS("Entrer une clé produit", "$k = Read-Host \"Clé produit (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)\"; if ($k -match \"^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$\") { cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ipk $k; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ato } else { Write-Host \"Format de clé invalide.\" -ForegroundColor Red }", false); }, "BoutonAccent", "E8D7"),
-                U.Bouton("Paramètres > Activation (dépannage)", delegate { U.Lancer("ms-settings:activation", null); }, null, "E713"));
-            Liste.Children.Add(e5);
 
             // 6. Réinitialiser sans clé USB
             var e6 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 1).", "Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud ».", out corps);
@@ -458,7 +444,7 @@ namespace Tweakium
             {
                 string code = (string)rb.Tag;
                 rb.IsEnabled = ok == null || ok.Contains(code);
-                rb.ToolTip = rb.IsEnabled ? null : "Pas proposé pour cette édition sur massgrave.dev (anglais seulement). Ajoute le français après l'installation, étape 4.";
+                rb.ToolTip = rb.IsEnabled ? null : "Pas proposé pour cette édition sur massgrave.dev (anglais seulement). Ajoute le français après l'installation (page Après réinstallation, étape 3).";
             }
             if (ok != null && !ok.Contains(Etapes.C("Langue")))
                 foreach (RadioButton rb in pucesLangue.Children) if ((string)rb.Tag == ok[0]) rb.IsChecked = true;
@@ -645,8 +631,7 @@ namespace Tweakium
             new[] { "Fichiers", "Remettre tes fichiers (Bureau, Documents, Images, sauvegardes de jeux…)" },
             new[] { "Applis", "Réinstaller tes applis avec winget (applis-winget.json)" },
             new[] { "Pilotes", "Remettre tes pilotes sauvegardés" },
-            new[] { "Wifi", "Remettre tes réseaux Wi-Fi" },
-            new[] { "Profil", "Recharger ton profil Tweakium (réglages, logiciels, clic droit)" }
+            new[] { "Wifi", "Remettre tes réseaux Wi-Fi" }
         };
         readonly Dictionary<string, CheckBox> cases = new Dictionary<string, CheckBox>();
         string dossier;
@@ -655,41 +640,81 @@ namespace Tweakium
         public PageApres()
         {
             Cle = "Après réinstallation"; Titre = "Après réinstallation"; Glyphe = "E895";
-            SousTitre = "Tout remettre en place après un formatage, en une fois.";
+            SousTitre = "Tout remettre en place après un formatage, étape par étape et dans l'ordre.";
         }
 
+        // Dans l'ordre : ton profil (réglages), l'activation, la langue, ta sauvegarde, les pilotes, puis un redémarrage.
         protected override void Remplir()
         {
             StackPanel corps;
-            var e1 = Etapes.Carte("E8B7", Coul.Bleu, "Ta sauvegarde", "Celle faite avec la page Réinstallation (dossier « Sauvegarde-PC-… » sur un autre disque).", out corps);
+            // 1. Profil : celui de la sauvegarde, sinon un profil selon l'usage
+            var e1 = Etapes.Carte("E74E", Coul.Vert, "1. Choisir ton profil", "Recharge le profil de ta sauvegarde : tes réglages sont cochés, tu vérifies, puis tu appliques. Pas de sauvegarde ? Choisis un profil selon l'usage de ton PC.", "La sauvegarde est le dossier « Sauvegarde-PC-… » fait avec la page Réinstallation, sur un autre disque. Le profil contient tes réglages, tes scripts, tes logiciels, les entrées masquées du clic droit et tes réponses aux questions.", out corps);
             texte = U.Texte("Recherche de ta sauvegarde sur tes autres disques…", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
             corps.Children.Add(texte);
-            Etapes.Boutons(corps, U.Bouton("Choisir le dossier", Choisir, null, "E8DA"));
+            Etapes.Boutons(corps,
+                U.Bouton("Recharger mon profil", RechargerProfil, "BoutonAccent", "E8E5"),
+                U.Bouton("Choisir un profil selon l'usage", PageAccueil.OptimiserPC, null, "E945"),
+                U.Bouton("Choisir le dossier de sauvegarde", Choisir, null, "E8DA"),
+                U.Bouton("Charger un autre fichier", delegate { Profils.Importer(null); }, null, "E8B7"));
             Liste.Children.Add(e1);
 
-            var e2 = Etapes.Carte("E73E", Coul.Vert, "Ce qu'il faut remettre", "Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas) ; le profil coche tes réglages ici, puis tu cliques « Appliquer ».", out corps);
+            // 2. Activation (uniquement les moyens officiels)
+            var e2 = Etapes.Carte("E8D7", Coul.Accent, "2. Activer Windows", "Ta licence numérique se réactive seule si tu réinstalles la même édition. Sinon, entre ta clé produit.", "Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", out corps);
+            Etapes.Boutons(corps,
+                U.Bouton("État de la licence", delegate { U.FenetrePS("État de la licence", "cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /dli; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /xpr", true); }, null, "E9D9"),
+                U.Bouton("Clé enregistrée dans la carte mère", delegate { U.FenetrePS("Clé du BIOS / UEFI", "$k = (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey; if ($k) { Write-Host \"Clé d'origine du PC : $k\" -ForegroundColor Green; Write-Host (\"Édition prévue : \" + (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKeyDescription) } else { Write-Host \"Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).\" -ForegroundColor Yellow }", true); }, null, "E8D7"),
+                U.Bouton("Entrer une clé produit", delegate { U.FenetrePS("Entrer une clé produit", "$k = Read-Host \"Clé produit (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)\"; if ($k -match \"^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$\") { cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ipk $k; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ato } else { Write-Host \"Format de clé invalide.\" -ForegroundColor Red }", false); }, "BoutonAccent", "E8D7"),
+                U.Bouton("Paramètres > Activation (dépannage)", delegate { U.Lancer("ms-settings:activation", null); }, null, "E713"));
+            Liste.Children.Add(e2);
+
+            // 3. Langue
+            var e3 = Etapes.Carte("E775", Coul.Violet, "3. Mettre Windows dans ta langue", "Si l'ISO n'était pas dans ta langue (Windows IoT LTSC n'existe qu'en anglais), ajoute-la ici et mets-la par défaut.", "Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé.", out corps);
+            corps.Children.Add(Etapes.Puces("Pack", new[] { new[] { "fr-FR", "Français" }, new[] { "fr-CA", "Français (Canada)" }, new[] { "en-US", "English (US)" }, new[] { "en-GB", "English (UK)" }, new[] { "de-DE", "Deutsch" }, new[] { "es-ES", "Español" }, new[] { "it-IT", "Italiano" }, new[] { "pt-PT", "Português" }, new[] { "pt-BR", "Português (Brasil)" }, new[] { "nl-NL", "Nederlands" }, new[] { "ar-SA", "العربية" }, new[] { "ja-JP", "日本語" } }, "fr-FR", null));
+            Etapes.Boutons(corps,
+                U.Bouton("Installer cette langue", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue " + lg, "Write-Host 'Téléchargement et installation de " + lg + " (plusieurs minutes)...' -ForegroundColor Cyan; Install-Language -Language '" + lg + "' -CopyToSettings; Write-Host 'Installée.' -ForegroundColor Green; Get-InstalledLanguage | Format-Table -AutoSize", false); }, "BoutonAccent", "E896"),
+                U.Bouton("La mettre par défaut", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue par défaut " + lg, "Set-SystemPreferredUILanguage -Language '" + lg + "'; Set-WinUILanguageOverride -Language '" + lg + "'; Set-WinUserLanguageList -LanguageList '" + lg + "' -Force; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true; Write-Host 'Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.' -ForegroundColor Green", false); }, null, "E8AB"),
+                U.Bouton("Langues installées", delegate { U.FenetrePS("Langues installées", "Get-InstalledLanguage | Format-Table -AutoSize; Write-Host \"Langue d'affichage : $(Get-SystemPreferredUILanguage)\"", true); }, null, "E8FD"),
+                U.Bouton("Paramètres > Langue", delegate { U.Lancer("ms-settings:regionlanguage", null); }, null, "E713"));
+            Liste.Children.Add(e3);
+
+            // 4. Ta sauvegarde : fichiers, applis, pilotes sauvegardés, Wi-Fi
+            var e4 = Etapes.Carte("E8F7", Coul.Bleu, "4. Remettre ta sauvegarde", "Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.", out corps);
             foreach (var x in EtapesApres)
             {
                 var cb = Etapes.Option(null, x[1], true, null);
                 cases[x[0]] = cb;
                 corps.Children.Add(cb);
             }
-            Etapes.Boutons(corps,
-                U.Bouton("Tout remettre", ToutRemettre, "BoutonAccent", "E768"),
-                U.Bouton("Redémarrer le PC", delegate
-                {
-                    if (!U.Oui("Redémarrer maintenant ?")) return;
-                    if (Programme.Simulation) { Journal.Ecrire("(simulation) Le PC n'est pas redémarré.", "Attention"); return; }
-                    U.Lancer(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /t 0");
-                }, null, "E777"));
-            Liste.Children.Add(e2);
+            Etapes.Boutons(corps, U.Bouton("Tout remettre", ToutRemettre, "BoutonAccent", "E768"));
+            Liste.Children.Add(e4);
 
-            var e3 = Etapes.Carte("E74E", Coul.Violet, "Ton profil", "Tous tes choix dans un fichier : réglages cochés ou faits, scripts, logiciels, entrées masquées du clic droit et réponses aux questions. Il est aussi enregistré automatiquement dans chaque sauvegarde.", out corps);
-            Etapes.Boutons(corps, U.Bouton("Enregistrer mon profil", Profils.Exporter, null, "E74E"), U.Bouton("Charger un profil", delegate { Profils.Importer(null); }, null, "E8E5"));
-            Liste.Children.Add(e3);
+            // 5. Pilotes à jour
+            var e5 = Etapes.Carte("E950", Coul.Orange, "5. Mettre tes pilotes à jour", "Carte graphique, puce de la carte mère, réseau : la page Pilotes trouve les dernières versions, sans les surcouches des marques.", out corps);
+            Etapes.Boutons(corps, U.Bouton("Ouvrir la page Pilotes", delegate { FenetrePrincipale.Instance.Montrer("Pilotes"); }, "BoutonAccent", "E72A"));
+            Liste.Children.Add(e5);
+
+            // 6. Redémarrer : la langue, les pilotes et certains réglages ne sont pris en compte qu'après.
+            var e6 = Etapes.Carte("E777", Coul.Rouge, "6. Redémarrer", "La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.", out corps);
+            Etapes.Boutons(corps, U.Bouton("Redémarrer le PC", delegate
+            {
+                if (!U.Oui("Redémarrer maintenant ?")) return;
+                if (Programme.Simulation) { Journal.Ecrire("(simulation) Le PC n'est pas redémarré.", "Attention"); return; }
+                U.Lancer(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /t 0");
+            }, null, "E777"));
+            Liste.Children.Add(e6);
 
             string trouve = null;
             U.Fond(delegate { trouve = Trouver(); }, delegate { if (dossier == null) dossier = trouve; MajTexte(); });
+        }
+
+        // Profil de la sauvegarde (étape 1) : coche tes réglages ; tu vérifies puis tu appliques.
+        void RechargerProfil()
+        {
+            if (dossier == null || !Directory.Exists(dossier)) { U.Question("Aucune sauvegarde trouvée : branche le disque et clique « Choisir le dossier de sauvegarde », ou choisis un profil selon l'usage.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+            string f = Path.Combine(dossier, "profil-tweakium.json");
+            if (!File.Exists(f)) f = Path.Combine(dossier, "profil-tweaker-abel.json");   // sauvegarde faite avec l'ancien nom
+            if (File.Exists(f)) Profils.Importer(f);
+            else U.Question("Pas de profil dans cette sauvegarde. Choisis un profil selon l'usage, ou « Charger un autre fichier ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         static string Trouver()
@@ -710,7 +735,7 @@ namespace Tweakium
 
         void MajTexte()
         {
-            texte.Text = dossier != null ? "Sauvegarde : " + dossier : "Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir le dossier ».";
+            texte.Text = dossier != null ? "Sauvegarde : " + dossier : "Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir le dossier de sauvegarde ».";
         }
 
         void Choisir()
@@ -727,17 +752,9 @@ namespace Tweakium
             if (dossier == null || !Directory.Exists(dossier)) { U.Question("Choisis d'abord le dossier de sauvegarde.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             var choix = EtapesApres.Where(x => cases[x[0]].IsChecked == true).ToList();
             if (choix.Count == 0) return;
-            string msg = "Lancer ces étapes depuis :\n" + dossier + "\n\n" + string.Join("\n", choix.Select(x => "  •  " + x[1]).ToArray()) + "\n\nLes fichiers déjà présents ne sont pas écrasés s'ils sont plus récents. Une fenêtre montre la progression.";
+            string msg = "Remettre depuis :\n" + dossier + "\n\n" + string.Join("\n", choix.Select(x => "  •  " + x[1]).ToArray()) + "\n\nLes fichiers déjà présents ne sont pas écrasés s'ils sont plus récents. Une fenêtre montre la progression.";
             if (U.Question(msg, "Tweakium : après réinstallation", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            var etapes = choix.Select(x => x[0]).Where(k => k != "Profil").ToArray();
-            if (etapes.Length > 0) Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", dossier, "Etapes", etapes));
-            if (choix.Any(x => x[0] == "Profil"))
-            {
-                string f = Path.Combine(dossier, "profil-tweakium.json");
-                if (!File.Exists(f)) f = Path.Combine(dossier, "profil-tweaker-abel.json");   // sauvegarde faite avec l'ancien nom
-                if (File.Exists(f)) Profils.Importer(f);
-                else Journal.Ecrire("Pas de profil dans cette sauvegarde : charge-le à la main (Accueil > Charger un profil).", "Attention");
-            }
+            Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", dossier, "Etapes", choix.Select(x => x[0]).ToArray()));
         }
     }
 }
