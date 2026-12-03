@@ -116,7 +116,6 @@ try {
     $racine = [IO.Path]::GetPathRoot($sortie)
     $libre = (New-Object IO.DriveInfo($racine)).AvailableFreeSpace
     $besoin = $taille + 300MB
-    if (Test-Path -LiteralPath $sortie) { $besoin -= (Get-Item -LiteralPath $sortie).Length }
     if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
 
     Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
@@ -214,7 +213,8 @@ public static class TweakiumFluxIso
         }
     } finally { [TweakiumFluxIso]::Fermer($dest) }
     if ((Get-Item -LiteralPath $part).Length -ne $total) { throw ""Le nouvel ISO n'a pas la bonne taille."" }
-    if ($monte) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
+    # Si on refait le même ISO, il ne doit plus être monté pour être remplacé (même s'il l'était déjà avant).
+    if ($monte -or $sortie -eq $iso) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
     if (Test-Path -LiteralPath $sortie) { Remove-Item -LiteralPath $sortie -Force }
     Move-Item -LiteralPath $part -Destination $sortie
     Set-Content -LiteralPath $dernier -Value $sortie -Encoding UTF8
