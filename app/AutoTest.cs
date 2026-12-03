@@ -88,7 +88,7 @@ exit 3
                 var vides = visibles.Where(t => TextesSimples.Ligne(t).Trim().Length < 15).Select(t => t.Id).ToList();
                 Verifier(vides.Count == 0, "descriptions présentes" + (vides.Count > 0 ? " (" + string.Join(", ", vides.Take(8).ToArray()) + ")" : ""));
                 // Les sources ne s'affichent que dans Crédits : aucun titre ne doit en citer une.
-                var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "(version " };
+                var sources = new[] { "WinUtil", "CAPET", "Winaero", "Ultimate", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "(version " };
                 var cites = visibles.Where(t => sources.Any(x => (t.Nom ?? "").IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).Select(t => t.Id).ToList();
                 Verifier(cites.Count == 0, "aucune source dans les titres" + (cites.Count > 0 ? " (" + cites.Count + " : " + string.Join(", ", cites.Take(8).ToArray()) + ")" : ""));
                 var divers = visibles.Where(t => t.Section == "Divers").Select(t => t.Id).ToList();
