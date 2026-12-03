@@ -90,6 +90,7 @@ namespace Tweakium
     {
         public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
         public string NomOrigine, Ligne, Pour, Perds;     // textes simples (catalogue\Textes.ps1)
+        public string NomFr;                              // nom en français (le verbe du bouton de confirmation en dépend)
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public List<OpRegistre> Registre = new List<OpRegistre>();
@@ -163,7 +164,7 @@ namespace Tweakium
             {
                 var t = new Reglage();
                 t.Id = J.S(o, "Id"); if (t.Id.Length == 0) continue;
-                t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque");
+                t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque"); t.NomFr = t.Nom;
                 t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
                 t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
                 t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");

@@ -75,11 +75,24 @@ namespace Tweakium
         }
 
         // Lit les traductions de la langue choisie (archive du .exe). Sans fichier : l'interface reste en français.
+        // Un texte absent de la langue choisie s'affiche en anglais plutôt qu'en français.
         public static void Charger()
         {
             if (Fr) return;
-            string t = Programme.TexteInterne("langues\\" + Code + ".txt");
-            if (t == null) { Programme.Trace("Langue " + Code + " : fichier absent, interface en français"); Fr = true; return; }
+            var vus = new HashSet<string>(StringComparer.Ordinal);
+            int[] nm = Lire(Code, vus);
+            if (nm == null) { Programme.Trace("Langue " + Code + " : fichier absent, interface en français"); Fr = true; return; }
+            if (Code != "en") Lire("en", vus);
+            foreach (var l in parDebut.Values) l.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
+            foreach (var l in parFin.Values) l.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
+            autres.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
+            Programme.Trace("Langue " + Code + " : " + nm[0] + " textes et " + nm[1] + " motifs");
+        }
+
+        static int[] Lire(string code, HashSet<string> vus)
+        {
+            string t = Programme.TexteInterne("langues\\" + code + ".txt");
+            if (t == null) return null;
             int n = 0, m = 0;
             foreach (string brute in t.Split('\n'))
             {
@@ -88,14 +101,12 @@ namespace Tweakium
                 int tab = ligne.IndexOf('\t');
                 if (tab <= 0 || tab == ligne.Length - 1) continue;
                 string fr = Normal(Echap(ligne.Substring(0, tab)));
+                if (!vus.Add(fr)) continue;
                 string tr = Echap(ligne.Substring(tab + 1));
                 if (fr.Contains("{*}")) { AjouterMotif(fr, tr); m++; }
                 else { exacts[fr] = tr; n++; }
             }
-            foreach (var l in parDebut.Values) l.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
-            foreach (var l in parFin.Values) l.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
-            autres.Sort((a, b) => b.Lettres.CompareTo(a.Lettres));
-            Programme.Trace("Langue " + Code + " : " + n + " textes et " + m + " motifs");
+            return new[] { n, m };
         }
 
         static string Echap(string s)
