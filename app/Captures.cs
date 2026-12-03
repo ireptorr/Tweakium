@@ -67,6 +67,14 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "ultimate-graphismes-noir", Recherche = "ULT_", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "ultimate-jeu-noir", Recherche = "ULT_", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "ultimate-securite-noir", Recherche = "ULT_", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "graphismes-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-noir", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-bios-noir", Recherche = "BIOS", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-jeu-noir", Recherche = "programme", Attente = 1600 });
             // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
             foreach (var ex in new[] { new[] { "WU_WPFFeaturenfs", "Confidentialité et réseau", "nfs" }, new[] { "MPO", "Graphismes", "mpo" },
                                        new[] { "WU_WPFAppxMicrosoft_XboxIdentityProvider", "Applis Windows", "xbox" }, new[] { "SVC_Spooler", "Services", "service" },

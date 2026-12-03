@@ -404,6 +404,7 @@ foreach ($s in $Script:CatalogueServices) { $Script:ParNomService[$s.Nom] = $s }
 # ----- Classement par thème (catalogue\Themes.ps1) -----
 # Chaque réglage garde sa source (pour la page Crédits) et est rangé par thème, toutes sources mélangées.
 foreach ($t in $Script:Tweaks)           { $t.Source = 'Ma sélection' }
+foreach ($t in @($Script:ReglagesUltimate)) { if ($t) { $t.Source = 'Ultimate' } }   # réglages d'Ultimate repris en interrupteurs
 foreach ($t in $Script:CatalogueWinUtil) { $t.Source = 'WinUtil' }
 foreach ($t in $Script:CatalogueCapet)   { $t.Source = 'CAPET' }
 foreach ($t in $Script:CatalogueWinaero) { $t.Source = 'Winaero' }
@@ -1153,13 +1154,17 @@ if ($Moteur) {
         @{ Nom = 'Autoruns'; Glyphe = 'E7E8'; Info = 'Tout ce qui démarre avec Windows (Microsoft Sysinternals).'; Url = 'https://learn.microsoft.com/fr-fr/sysinternals/downloads/autoruns' }
         @{ Nom = 'DirectX'; Glyphe = 'E7FC'; Info = 'Anciennes DLL DirectX 9 à 11 pour les vieux jeux.'; Url = 'https://www.microsoft.com/fr-fr/download/details.aspx?id=35' }
         @{ Nom = 'Visual C++'; Glyphe = 'E943'; Info = 'Redistribuables dont beaucoup de jeux ont besoin.'; Url = 'https://learn.microsoft.com/fr-fr/cpp/windows/latest-supported-vc-redist' }
+        @{ Nom = 'FurMark'; Glyphe = 'E7F4'; Info = 'Fait chauffer la carte graphique à fond pour vérifier qu''elle tient (températures, plantages).'; Url = 'https://www.geeks3d.com/furmark/downloads/' }
+        @{ Nom = 'TestUFO'; Glyphe = 'E7F4'; Info = 'Dans le navigateur : vérifie la fréquence de l''écran et le flou de mouvement.'; Url = 'https://www.testufo.com/' }
+        @{ Nom = 'Test de bufferbloat'; Glyphe = 'E774'; Info = 'Dans le navigateur : mesure la latence de ta connexion quand elle est chargée (lag en ligne).'; Url = 'https://www.waveform.com/tools/bufferbloat' }
+        @{ Nom = 'hidusbf'; Glyphe = 'E962'; Info = 'Monte la fréquence USB d''une souris ou d''une manette. Demande « Accepter les pilotes non signés » (page Sécurité).'; Url = 'https://github.com/LordOfMice/hidusbf' }
         @{ Nom = 'Winaero Tweaker'; Glyphe = 'E771'; Info = 'L''outil d''origine (freeware), pour les réglages qui demandent un choix personnel.'; Url = 'https://winaero.com/winaero-tweaker/' }
         @{ Nom = 'WinUtil sur GitHub'; Glyphe = 'E90F'; Info = 'Le projet d''origine de Chris Titus.'; Url = 'https://github.com/ChrisTitusTech/winutil' }
         @{ Nom = 'Ultimate sur GitHub'; Glyphe = 'E945'; Info = 'Le projet d''origine de FR33THY.'; Url = 'https://github.com/FR33THYFR33THY/Ultimate' }
     ) + @($Script:OutilsCapet | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E7FC'; $o.Nom = $o.Nom; $o }) + @($Script:OutilsThisIsWin11 | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E771'; $o })
-    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11)
+    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11) + @($Script:ActionsUltimate)
     foreach ($x in $Script:ActionsToutes) { if ($x -is [hashtable] -and $x.Nom) { $x.Nom = $x.Nom -replace $Script:MotifSource, '' } }
-    $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' })
+    $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' }, @{ Nom = 'Comptes utilisateurs (netplwiz)'; Cmd = 'netplwiz.exe' })
     $Script:ElementsSauvegarde = @(
         @{ Cle = 'Bureau'; Nom = 'Bureau'; Dossier = { [Environment]::GetFolderPath('Desktop') }; Defaut = $true }
         @{ Cle = 'Documents'; Nom = 'Documents (dont les sauvegardes de beaucoup de jeux, dans « My Games »)'; Dossier = { [Environment]::GetFolderPath('MyDocuments') }; Defaut = $true }
