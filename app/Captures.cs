@@ -24,7 +24,7 @@ namespace Tweakium
             public bool Bas, Details, Fait;
             public bool Anciens;            // textes d'origine des sources (capture « avant »)
             public string Deplier;          // page Services : groupe à déplier (« S », « A », « G »)
-            public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question », « usage »
+            public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
         }
