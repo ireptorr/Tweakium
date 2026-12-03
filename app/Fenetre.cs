@@ -266,8 +266,8 @@ namespace Tweakium
             m.Start();
         }
 
-        // ----- Menu de gauche : quelques grandes catégories qui se déplient (une seule des grandes ouverte à la fois ;
-        // Logiciels, Réinstaller Windows et Tweakium dépliées d'office), et un bouton en haut qui réduit le menu à une barre d'icônes. -----
+        // ----- Menu de gauche : quelques grandes catégories qui se déplient (une catégorie dépliée d'un clic reste ouverte jusqu'à ce
+        // que tu la replies ; Logiciels, Réinstaller Windows et Tweakium dépliées d'office), et un bouton en haut qui réduit le menu à une barre d'icônes. -----
         class GroupeMenu
         {
             public string Nom;
@@ -276,7 +276,8 @@ namespace Tweakium
             public Border Icone, Signal;
             public TextBlock Chevron;
             public bool Ouvert;
-            public bool Libre;   // dépliée d'office, hors de la règle « une seule ouverte »
+            public bool Libre;   // dépliée d'office
+            public bool ParToi;  // dépliée d'un clic : reste ouverte jusqu'à ce que tu la replies
         }
         readonly List<GroupeMenu> groupesMenu = new List<GroupeMenu>();
         readonly List<UIElement> libellesMenu = new List<UIElement>();   // textes cachés quand le menu est réduit
@@ -310,6 +311,8 @@ namespace Tweakium
             for (int i = 0; i < OrdreMenu.Length; i++) if (string.Equals(OrdreMenu[i][0], cle, StringComparison.OrdinalIgnoreCase)) return i;
             return OrdreMenu.Length;
         }
+        // Catégories du menu (nom, glyphe), dans l'ordre : l'Accueil s'en sert pour « Où en est ton PC ».
+        public static string[][] CategoriesMenu { get { return Categories; } }
 
         // groupe : null pour l'Accueil (seul en haut du menu) ; sinon la catégorie vient de OrdreMenu.
         void Ajouter(Page p, string groupe)
@@ -347,6 +350,9 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(rb, p.Titre);
             rb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             rb.Content = g;
+            // Un seul groupe pour tout le menu : sans lui, chaque catégorie gardait sa propre page cochée, et cliquer
+            // une page déjà vue n'affichait plus rien (la surbrillance restait sur l'ancienne catégorie).
+            rb.GroupName = "PagesDuMenu";
             rb.Checked += delegate { Afficher(p); };
             if (categorie == null) navigation.Children.Add(rb);
             else GroupeMenuDe(categorie).Enfants.Children.Add(rb);
@@ -403,7 +409,7 @@ namespace Tweakium
             enfants.Visibility = Visibility.Collapsed;
             enfants.Margin = new Thickness(14, 0, 0, 2);
             gm.Entete = b; gm.Enfants = enfants; gm.Icone = ic; gm.Signal = signal; gm.Chevron = chev;
-            b.Click += delegate { OuvrirGroupe(gm, !gm.Ouvert); };
+            b.Click += delegate { gm.ParToi = !gm.Ouvert; OuvrirGroupe(gm, !gm.Ouvert); };
             libellesMenu.Add(lib); libellesMenu.Add(chev);
             navigation.Children.Add(b);
             navigation.Children.Add(enfants);
@@ -424,19 +430,12 @@ namespace Tweakium
             }
         }
 
-        // Une seule grande catégorie ouverte à la fois : le menu reste court. Les petites (Libre) ne bougent pas.
+        // Ouvre ou replie une catégorie ; les autres ne bougent pas.
         void OuvrirGroupe(GroupeMenu gm, bool ouvrir)
         {
-            foreach (var x in groupesMenu)
-            {
-                bool o;
-                if (ReferenceEquals(x, gm)) o = ouvrir;
-                else if (ouvrir && !gm.Libre && !x.Libre) o = false;
-                else o = x.Ouvert;
-                x.Ouvert = o;
-                x.Enfants.Visibility = o ? Visibility.Visible : Visibility.Collapsed;
-                x.Chevron.Text = U.Chr(o ? "E70D" : "E76C");
-            }
+            gm.Ouvert = ouvrir;
+            gm.Enfants.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+            gm.Chevron.Text = U.Chr(ouvrir ? "E70D" : "E76C");
             MajGroupes();
         }
 
@@ -763,8 +762,9 @@ namespace Tweakium
             foreach (var x in Pages) if (!ReferenceEquals(x, p)) x.Grille.Visibility = Visibility.Collapsed;
             Courante = p;
             GroupeMenu gmp = groupesMenu.FirstOrDefault(x => x.Nom == p.Groupe);
-            // Les grandes catégories se replient quand tu vas ailleurs : seule celle de la page affichée reste ouverte.
-            foreach (var x in groupesMenu) if (!x.Libre && x.Ouvert && !ReferenceEquals(x, gmp)) OuvrirGroupe(x, false);
+            // Une catégorie ouverte toute seule (en arrivant sur une de ses pages) se replie quand tu vas ailleurs ;
+            // celles que tu as dépliées toi-même restent ouvertes jusqu'à ce que tu les replies.
+            foreach (var x in groupesMenu) if (!x.Libre && !x.ParToi && x.Ouvert && !ReferenceEquals(x, gmp)) OuvrirGroupe(x, false);
             if (gmp != null && !gmp.Ouvert) OuvrirGroupe(gmp, true); else MajGroupes();
             if (!p.Construite)
             {
