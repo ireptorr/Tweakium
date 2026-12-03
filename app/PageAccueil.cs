@@ -256,6 +256,7 @@ namespace Tweakium
             try { p = J.Lire(J.LireFichier(fichier)); }
             catch (Exception e) { U.Question("Fichier illisible : " + e.Message, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Error); return; }
             if (J.S(p, "Outil") != "Tweakium") { U.Question("Ce fichier n'est pas un profil de Tweakium.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+            if (!ApercuProfil.Confirmer(p)) return;   // ce que le profil changera vraiment sur ce PC (Ameliorations.cs)
             var ids = new HashSet<string>(J.L(p, "Reglages"), StringComparer.OrdinalIgnoreCase);
             foreach (var t in Cat.DePage("*")) Selection.Cocher(t.Id, ids.Contains(t.Id) && Materiel.Visible(t));
             Selection.Scripts.Clear();
@@ -341,6 +342,7 @@ namespace Tweakium
             Liste.Margin = new Thickness(0, 0, 16, 28);
             Liste.Children.Add(Haut());
             Liste.Children.Add(BandeauEtat());
+            Liste.Children.Add(Surveillance.Bandeau());   // réglages défaits par Windows (Surveillance.cs)
             Liste.Children.Add(BarreCochee());
             Liste.Children.Add(Tuiles());
             Liste.Children.Add(ProfilsEtEtat());

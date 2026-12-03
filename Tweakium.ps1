@@ -3,7 +3,7 @@
     Tweakium 3 : WinUtil, Ultimate, CAPET et Winaero Tweaker, en français, avec annulation.
 
 .DESCRIPTION
-    Outil de réglages pour Windows 11 (pensé pour LTSC 2024, PC fixe de jeu, GPU Nvidia).
+    Outil de réglages pour Windows 10 et 11 (toutes éditions, PC fixes et portables, cartes Nvidia, AMD et Intel).
     Tout est rangé PAR THÈME, toutes sources mélangées (Ma sélection, WinUtil, Ultimate, CAPET,
     Winaero) : Jeu et performances, Graphismes, Alimentation et démarrage, Confidentialité,
     Interface, Explorateur, Réseau, Mises à jour, Sécurité, Applis Windows, Services, Logiciels, Outils.
@@ -1128,7 +1128,7 @@ if ($Moteur) {
         @{ Cle = 'Portable'; Texte = 'C''est un PC portable (sur batterie)'; Aide = 'Ne touche pas à la batterie : pas de plan Performances ultimes, veille prolongée et économies USB gardées.'; Usages = @(); Exclure = @('PlanUltime', 'Hibernation', 'EconomiesUSB', 'CAP_TIW_PowerThrottling', 'CAP_PerfUltimes', 'CAP_VeillePro') }
     )
     $Script:Outils = @(
-        @{ Nom = 'OCCT'; Glyphe = 'E9D9'; Info = 'Priorité n°1 : teste la RAM 30 à 60 min avec l''XMP activé. Une erreur = la cause de tes freezes.'; Url = 'https://www.ocbase.com/download' }
+        @{ Nom = 'OCCT'; Glyphe = 'E9D9'; Info = 'Teste la mémoire vive (RAM) 30 à 60 min, avec l''XMP ou l''EXPO activé s''il l''est. Une seule erreur suffit à expliquer des gels ou des écrans bleus.'; Url = 'https://www.ocbase.com/download' }
         @{ Nom = 'CPU-Z'; Glyphe = 'E950'; Info = 'Vérifie la fréquence de la RAM et que l''XMP est bien actif.'; Url = 'https://www.cpuid.com/softwares/cpu-z.html' }
         @{ Nom = 'GPU-Z'; Glyphe = 'E7F4'; Info = 'État et capteurs de la carte graphique.'; Url = 'https://www.techpowerup.com/gpuz/' }
         @{ Nom = 'DDU'; Glyphe = 'E74D'; Info = 'Désinstalle proprement le pilote graphique, en mode sans échec.'; Url = 'https://www.guru3d.com/download/display-driver-uninstaller-download/' }
@@ -1144,7 +1144,7 @@ if ($Moteur) {
         @{ Nom = 'WinUtil sur GitHub'; Glyphe = 'E90F'; Info = 'Le projet d''origine de Chris Titus.'; Url = 'https://github.com/ChrisTitusTech/winutil' }
         @{ Nom = 'Ultimate sur GitHub'; Glyphe = 'E945'; Info = 'Le projet d''origine de FR33THY.'; Url = 'https://github.com/FR33THYFR33THY/Ultimate' }
     ) + @($Script:OutilsCapet | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E7FC'; $o.Nom = $o.Nom; $o }) + @($Script:OutilsThisIsWin11 | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E771'; $o })
-    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11) + @($Script:ActionsUltimate)
+    $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11) + @($Script:ActionsUltimate) + @($Script:ActionsTweakium)
     foreach ($x in $Script:ActionsToutes) { if ($x -is [hashtable] -and $x.Nom) { $x.Nom = $x.Nom -replace $Script:MotifSource, '' } }
     $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' }, @{ Nom = 'Comptes utilisateurs (netplwiz)'; Cmd = 'netplwiz.exe' })
     $Script:ElementsSauvegarde = @(
@@ -1288,6 +1288,32 @@ if ($Moteur) {
     function Start-MoteurWinget([string[]]$Ids, [string]$Verbe) {
         $titre = if ($Verbe -eq 'install') { 'Installation (winget)' } else { 'Désinstallation (winget)' }
         Start-FenetrePowerShell $titre (Get-CommandeWinget $Ids $Verbe)
+    }
+    # Réglages que Windows a défaits (souvent après une mise à jour) : réécrits tels que Tweakium les avait faits,
+    # SANS toucher aux valeurs d'origine gardées dans etat.json (« Annuler » remet toujours l'état d'avant Tweakium).
+    function Invoke-MoteurReappliquer([string[]]$Ids) {
+        $explorateur = $false; $n = 0
+        foreach ($id in $Ids) {
+            $t = $Script:ParId[$id]
+            if (-not $t -or -not $Script:Etat.ContainsKey($id)) { continue }
+            try {
+                Write-Journal "Remis : $($t.Nom)"
+                foreach ($o in @($t.Registre)) { if ($o) { Set-Operation $o } }
+                foreach ($s in @($t.Services)) {
+                    if (-not $s) { continue }
+                    $cle = "HKLM:\SYSTEM\CurrentControlSet\Services\$($s.Nom)"
+                    if (-not (Test-Path -LiteralPath $cle)) { continue }
+                    $o = RegVal $cle 'Start' $s.Start; $o.Tolerant = $true; $o.Service = $s.Nom
+                    Set-Operation $o
+                    if ($s.Start -eq 4 -and -not $Script:Simulation) { Stop-Service -Name $s.Nom -Force -ErrorAction SilentlyContinue }
+                }
+                if ($t.Appx) { Remove-ApplisAppx $t.Appx }
+                if ($t.Explorateur) { $explorateur = $true }
+                $n++
+            } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }
+        }
+        if ($explorateur) { Restart-Explorateur }
+        Write-Journal ("Terminé : {0} réglage(s) remis comme Tweakium les avait faits." -f $n) 'OK'
     }
 
     # ----- Réinstallation : sauvegarde, ISO, clé USB, Rufus -----
@@ -1484,6 +1510,12 @@ if (`$navigateur) {
         if ([bool]$OptionsXml['SansCompteMS']) { $cmds += 'reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansCollecte']) { $cmds += 'reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansBitLocker']) { $cmds += 'reg add HKLM\SYSTEM\CurrentControlSet\Control\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f' }
+        # Clé « déjà réglée » (app\CleReglee.cs) : Tweakium et le profil passent de la clé (\Tweakium) au nouveau Windows, puis les applis retirées sont enlevées de l'image.
+        $tweakiumCle = (-not $PourWtg) -and [bool]$OptionsXml['TweakiumSurCle']
+        if ($tweakiumCle) {
+            $cmds += 'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do @if exist %d:\Tweakium\Tweakium.exe xcopy %d:\Tweakium C:\ProgramData\Tweakium\Cle\ /E /I /Y /Q'
+            $cmds += 'cmd /c if exist C:\ProgramData\Tweakium\Cle\avant-session.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File C:\ProgramData\Tweakium\Cle\avant-session.ps1'
+        }
         if ($cmds.Count) {
             $L.Add('  <settings pass="specialize">'); $L.Add((& $comp 'Microsoft-Windows-Deployment')); $L.Add('      <RunSynchronous>')
             $i = 1
@@ -1504,12 +1536,19 @@ if (`$navigateur) {
         $L.Add((& $comp 'Microsoft-Windows-Shell-Setup'))
         $nomCompte = ''
         if ([bool]$OptionsXml['CompteLocal']) { $nomCompte = ([string]$CompteSaisi).Trim() -replace '[\\/\[\]:;|=,+*?<>"@]', '' }
+        $premiers = @()
         if ($nomCompte) {
             $n = & $esc $nomCompte
             $L.Add("      <AutoLogon><Enabled>true</Enabled><LogonCount>1</LogonCount><Username>$n</Username><Password><Value></Value><PlainText>true</PlainText></Password></AutoLogon>")
+            $premiers += "net user &quot;$n&quot; /logonpasswordchg:yes"
+            $premiers += 'net accounts /maxpwage:unlimited'
+        }
+        # Première session : Tweakium s'ouvre et montre ce que le profil va remettre (rien n'est appliqué sans ton accord).
+        if ($tweakiumCle) { $premiers += (& $esc 'cmd /c if exist C:\ProgramData\Tweakium\Cle\Tweakium.exe start "" C:\ProgramData\Tweakium\Cle\Tweakium.exe -Profil C:\ProgramData\Tweakium\Cle\profil-tweakium.json') }
+        if ($premiers.Count) {
             $L.Add('      <FirstLogonCommands>')
-            $L.Add("        <SynchronousCommand wcm:action=""add""><Order>1</Order><CommandLine>net user &quot;$n&quot; /logonpasswordchg:yes</CommandLine></SynchronousCommand>")
-            $L.Add('        <SynchronousCommand wcm:action="add"><Order>2</Order><CommandLine>net accounts /maxpwage:unlimited</CommandLine></SynchronousCommand>')
+            $i = 1
+            foreach ($c in $premiers) { $L.Add("        <SynchronousCommand wcm:action=""add""><Order>$i</Order><CommandLine>$c</CommandLine></SynchronousCommand>"); $i++ }
             $L.Add('      </FirstLogonCommands>')
         }
         $oobe = @()
@@ -1531,7 +1570,7 @@ if (`$navigateur) {
         [IO.File]::WriteAllText($f, (New-XmlInstallation $OptionsXml $CompteSaisi), (New-Object System.Text.UTF8Encoding($false)))
         return $f
     }
-    function Start-CreationCle([int]$Numero, [string]$Iso, [hashtable]$Choix, [hashtable]$OptionsXml, [string]$CompteSaisi, [string]$NomVolume) {
+    function Start-CreationCle([int]$Numero, [string]$Iso, [hashtable]$Choix, [hashtable]$OptionsXml, [string]$CompteSaisi, [string]$NomVolume, [string]$DossierTweakium) {
         $num = $Numero
         if ($Script:Simulation) { Write-Journal '(simulation) La clé USB n''est pas effacée.' 'Attention'; return }
         if (-not (Test-Path -LiteralPath $Iso)) { Write-Journal "ISO introuvable : $Iso" 'Erreur'; return }
@@ -1561,7 +1600,8 @@ if (`$navigateur) {
         $entete = @(
             "`$n = $([int]$num)", "`$iso = $(& $q $Iso)", "`$schema = '$($o.Schema)'", "`$fs = '$($o.Fs)'", "`$cluster = $($o.Cluster)",
             "`$label = $(& $q $o.Label)", "`$rapide = `$$($o.Rapide)", "`$passes = $($o.Passes)", "`$labelEtendu = `$$($o.LabelEtendu)",
-            "`$wtg = `$$($o.Wtg)", "`$sanPolicy = `$$($o.SanPolicy)", "`$xml = $(& $q $xml)", "`$dossierTemp = $(& $q $Script:Dossier)"
+            "`$wtg = `$$($o.Wtg)", "`$sanPolicy = `$$($o.SanPolicy)", "`$xml = $(& $q $xml)", "`$dossierTemp = $(& $q $Script:Dossier)",
+            "`$tweakiumCle = $(& $q $DossierTweakium)", "`$piloteReseau = `$$([bool]$OptionsXml['PiloteReseau'])"
         ) -join "`r`n"
         Start-FenetrePowerShell 'Création de la clé USB Windows' ($entete + "`r`n" + $Script:CodeCle) -Toujours
     }
@@ -1748,6 +1788,24 @@ try {
             & "$src\boot\bootsect.exe" /nt60 $usb /force /mbr | Out-Host
         }
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
+        if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
+            Etape 'Copie de Tweakium et de tes réglages' 94
+            Copy-Item -LiteralPath $tweakiumCle -Destination "$usb\Tweakium" -Recurse -Force
+        }
+        if ($piloteReseau) {
+            # Windows Setup installe tout seul les pilotes du dossier $WinPEDriver$ à la racine de la clé.
+            Etape 'Copie des pilotes réseau de ce PC' 95
+            try {
+                $infs = @(Get-CimInstance Win32_PnPSignedDriver -Filter "DeviceClass='NET'" -ErrorAction Stop | Where-Object { $_.InfName -like 'oem*.inf' } | ForEach-Object { $_.InfName } | Sort-Object -Unique)
+                foreach ($inf in $infs) {
+                    $d = Join-Path (Join-Path $usb '$WinPEDriver$') ([IO.Path]::GetFileNameWithoutExtension($inf))
+                    New-Item -ItemType Directory -Path $d -Force | Out-Null
+                    pnputil.exe /export-driver $inf $d | Out-Null
+                }
+                if ($infs.Count) { Write-Host "  $($infs.Count) pilote(s) réseau ajouté(s) : Windows les installera pendant l'installation." }
+                else { Write-Host '  Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
+            } catch { Write-Host ('  Pilotes réseau non copiés : ' + $_.Exception.Message) -ForegroundColor Yellow }
+        }
     }
 } finally {
     Dismount-DiskImage -ImagePath $iso | Out-Null
@@ -1759,7 +1817,8 @@ if ($labelEtendu -and -not $wtg) {
 Etape 'Vérification' 98
 if (-not $wtg -and -not (Test-Path -LiteralPath "$usb\efi\boot\bootx64.efi") -and $schema -eq 'GPT') { Write-Host 'Attention : efi\boot\bootx64.efi absent, la clé risque de ne pas démarrer en UEFI.' -ForegroundColor Yellow }
 Write-Progress -Activity 'Clé USB Windows' -Completed
-Write-Host ''; Write-Host "Clé prête ($usb). Démarre le PC dessus (touche F11 sur les cartes mères MSI)." -ForegroundColor Green
+Write-Host ''; Write-Host "Clé prête ($usb). Démarre le PC dessus avec le menu de démarrage (F12, F11, F8 ou Échap selon la marque de la carte mère ou du PC)." -ForegroundColor Green
+if (-not $wtg -and $tweakiumCle) { Write-Host 'Tweakium est sur la clé : il s''ouvrira tout seul à ta première session et te montrera ce que ton profil va remettre.' -ForegroundColor Green }
 if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont dans autounattend.xml à la racine de la clé.' -ForegroundColor Green }
 } catch {
     Write-Host ("Erreur : " + $_.Exception.Message) -ForegroundColor Red

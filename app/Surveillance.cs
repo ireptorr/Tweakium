@@ -1,0 +1,292 @@
+﻿// Tweakium : réglages surveillés. Une mise à jour de Windows remet parfois des valeurs comme avant ou réinstalle des
+// applis supprimées. Tweakium compare ce qu'il a fait (etat.json) avec l'état réel du PC, le signale à l'Accueil, et
+// le refait en un clic sans toucher aux valeurs d'origine gardées pour « Annuler ».
+// Option : une tâche planifiée lance « Tweakium.exe -Verifier » à l'ouverture de session (rien ne reste en mémoire) ;
+// s'il y a du nouveau, une notification de Windows le dit, et un clic ouvre Tweakium.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Tweakium
+{
+    public static class Surveillance
+    {
+        const string NomTache = "Tweakium\\Surveillance";
+        static string Fichier { get { return Path.Combine(Programme.Dossier, "surveillance.json"); } }
+
+        // ----- Réglages défaits -----
+        // appx : noms des applis installées (null = ne pas regarder les applis).
+        public static List<Reglage> Ecarts(IEnumerable<string> ids, HashSet<string> appx)
+        {
+            var l = new List<Reglage>();
+            foreach (string id in ids)
+            {
+                Reglage t;
+                if (!Cat.ParId.TryGetValue(id, out t)) continue;
+                try { if (Defait(t, appx)) l.Add(t); } catch { }
+            }
+            return l;
+        }
+
+        static bool Defait(Reglage t, HashSet<string> appx)
+        {
+            if (!string.IsNullOrEmpty(t.Appx))
+                return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
+            if (t.Irreversible) return false;
+            foreach (var o in t.Registre)
+            {
+                bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
+                if (!ok) return true;
+            }
+            foreach (var s in t.Services)
+            {
+                string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
+                if (!Reg.Existe(cle)) continue;
+                if (!Reg.Teste(cle, "Start", s.Start.ToString(System.Globalization.CultureInfo.InvariantCulture))) return true;
+            }
+            return false;
+        }
+
+        static bool Comme(string texte, string motif)
+        {
+            return Regex.IsMatch(texte, "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$", RegexOptions.IgnoreCase);
+        }
+
+        // Applis installées pour la session ouverte, lues dans le registre (rapide, sans PowerShell) : nom du paquet sans version.
+        public static HashSet<string> AppxDuRegistre()
+        {
+            var r = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string k in Reg.SousCles(@"HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages") ?? new string[0])
+            {
+                int i = k.IndexOf('_');
+                r.Add(i > 0 ? k.Substring(0, i) : k);
+            }
+            return r;
+        }
+
+        // ----- Préférences -----
+        static Dictionary<string, object> LirePrefs()
+        {
+            try { if (File.Exists(Fichier)) { var d = J.D(J.Lire(J.LireFichier(Fichier))); if (d != null) return d; } } catch { }
+            return new Dictionary<string, object>();
+        }
+        static void EcrirePrefs(Dictionary<string, object> d)
+        {
+            try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(Fichier, J.Ecrire(d), new UTF8Encoding(true)); } catch { }
+        }
+        public static bool Active { get { return J.B(LirePrefs(), "Active"); } }
+
+        // ----- Tâche planifiée -----
+        static int Schtasks(string arguments)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), arguments);
+                psi.UseShellExecute = false; psi.CreateNoWindow = true; psi.WindowStyle = ProcessWindowStyle.Hidden;
+                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                using (var p = Process.Start(psi)) { p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit(20000); return p.ExitCode; }
+            }
+            catch (Exception e) { Programme.Trace("schtasks : " + e.Message); return -1; }
+        }
+
+        public static bool Activer(bool oui)
+        {
+            var d = LirePrefs();
+            if (Programme.Simulation) { Journal.Ecrire("(simulation) tâche planifiée « " + NomTache + " » non " + (oui ? "créée" : "supprimée") + ".", "Attention"); return true; }
+            bool ok;
+            if (oui)
+            {
+                string utilisateur = Environment.UserDomainName + "\\" + Environment.UserName;
+                // À l'ouverture de ta session, 2 minutes après (le temps que Windows démarre), avec les droits administrateur, sans fenêtre.
+                ok = Schtasks("/Create /F /TN \"" + NomTache + "\" /SC ONLOGON /DELAY 0002:00 /RL HIGHEST /IT /RU \"" + utilisateur + "\" /TR \"\\\"" + Programme.Exe + "\\\" -Verifier\"") == 0;
+                if (ok) d["Exe"] = Programme.Exe;
+            }
+            else ok = Schtasks("/Delete /F /TN \"" + NomTache + "\"") == 0 || Schtasks("/Query /TN \"" + NomTache + "\"") != 0;
+            if (ok) { d["Active"] = oui; EcrirePrefs(d); }
+            Journal.Ecrire(ok ? (oui ? "Surveillance activée : à chaque ouverture de session, Tweakium vérifie que Windows n'a pas défait tes réglages, sans rien laisser tourner." : "Surveillance désactivée (tâche planifiée supprimée).") : "La tâche planifiée n'a pas pu être " + (oui ? "créée." : "supprimée."), ok ? "OK" : "Erreur");
+            return ok;
+        }
+
+        // Au lancement : si Tweakium.exe a changé de place, la tâche est refaite avec le nouveau chemin.
+        public static void VerifierChemin()
+        {
+            var d = LirePrefs();
+            if (!J.B(d, "Active") || Programme.Simulation) return;
+            if (string.Equals(J.S(d, "Exe"), Programme.Exe, StringComparison.OrdinalIgnoreCase)) return;
+            U.Fond(delegate { Activer(true); }, null);
+        }
+
+        // ----- Mode « -Verifier » : sans fenêtre, à l'ouverture de session -----
+        public static int Verifier()
+        {
+            try
+            {
+                string cache = Path.Combine(Programme.Dossier, "cache");
+                var fichier = Directory.Exists(cache) ? new DirectoryInfo(cache).GetFiles("catalogue-*.json").OrderByDescending(f => f.LastWriteTime).FirstOrDefault() : null;
+                if (fichier == null) return 0;
+                if (!Cat.Charger(J.LireFichier(fichier.FullName))) return 0;
+                Etat.LireFichier();
+                var ecarts = Ecarts(Etat.Ids, AppxDuRegistre());
+                var d = LirePrefs();
+                var deja = new HashSet<string>(J.L(d, "Signales"), StringComparer.OrdinalIgnoreCase);
+                var ignores = new HashSet<string>(J.L(d, "Ignores"), StringComparer.OrdinalIgnoreCase);
+                var nouveaux = ecarts.Where(t => !deja.Contains(t.Id) && !ignores.Contains(t.Id)).ToList();
+                d["Signales"] = ecarts.Select(t => t.Id).ToArray();
+                d["DerniereVerification"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                EcrirePrefs(d);
+                if (nouveaux.Count == 0) return 0;
+                Notifier(nouveaux);
+            }
+            catch (Exception e) { try { File.AppendAllText(Path.Combine(Programme.Dossier, "surveillance-erreur.txt"), DateTime.Now + " " + e + Environment.NewLine); } catch { } }
+            return 0;
+        }
+
+        static void Notifier(List<Reglage> nouveaux)
+        {
+            var icone = new System.Windows.Forms.NotifyIcon();
+            try { icone.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Programme.Exe); } catch { icone.Icon = System.Drawing.SystemIcons.Information; }
+            icone.Text = "Tweakium";
+            icone.Visible = true;
+            int n = nouveaux.Count;
+            string titre = n > 1 ? "Windows a défait " + n + " de tes réglages" : "Windows a défait un de tes réglages";
+            string texte = string.Join(", ", nouveaux.Take(3).Select(t => t.Nom).ToArray()) + (n > 3 ? "…" : "") + "\nClique ici pour les remettre en un clic.";
+            System.Windows.Forms.Timer fin = new System.Windows.Forms.Timer();
+            Action ouvrir = delegate
+            {
+                try { Process.Start(Programme.Exe); } catch { }
+                icone.Visible = false;
+                System.Windows.Forms.Application.Exit();
+            };
+            icone.BalloonTipClicked += delegate { ouvrir(); };
+            icone.Click += delegate { ouvrir(); };
+            fin.Interval = 60000;
+            fin.Tick += delegate { fin.Stop(); icone.Visible = false; System.Windows.Forms.Application.Exit(); };
+            icone.ShowBalloonTip(20000, titre, texte, System.Windows.Forms.ToolTipIcon.Info);
+            fin.Start();
+            System.Windows.Forms.Application.Run();
+            icone.Dispose();
+        }
+
+        // ----- Bandeau de l'Accueil -----
+        static Border bandeau;
+        static StackPanel contenu;
+        static List<Reglage> derniers = new List<Reglage>();
+        static bool calcul;
+
+        public static UIElement Bandeau()
+        {
+            bandeau = U.Carte(new Thickness(0, 0, 0, 18), new Thickness(18, 14, 18, 14));
+            bandeau.Visibility = Visibility.Collapsed;
+            contenu = new StackPanel();
+            bandeau.Child = contenu;
+            Statuts.Changes += Recalculer;
+            VerifierChemin();
+            return bandeau;
+        }
+
+        static void Recalculer()
+        {
+            if (calcul || bandeau == null || Cat.Reglages.Count == 0) return;
+            var ids = Etat.Ids.ToList();
+            var appx = Statuts.Appx;
+            calcul = true;
+            List<Reglage> res = null;
+            U.Fond(delegate { res = Ecarts(ids, appx); }, delegate { calcul = false; derniers = res ?? new List<Reglage>(); Montrer(); });
+        }
+
+        static void Montrer()
+        {
+            contenu.Children.Clear();
+            var d = LirePrefs();
+            var ignores = new HashSet<string>(J.L(d, "Ignores"), StringComparer.OrdinalIgnoreCase);
+            var aMontrer = derniers.Where(t => !ignores.Contains(t.Id)).ToList();
+            bool actif = J.B(d, "Active");
+            if (aMontrer.Count > 0)
+            {
+                bandeau.BorderBrush = Coul.P(Coul.Orange);
+                bandeau.BorderThickness = new Thickness(1);
+                var g = U.Grille("Auto", "*");
+                var gl = U.Glyphe("E7BA", 20, Coul.Orange);
+                gl.Margin = new Thickness(0, 2, 14, 0);
+                gl.VerticalAlignment = VerticalAlignment.Top;
+                var sp = new StackPanel();
+                sp.Children.Add(U.Gras(aMontrer.Count > 1 ? "Windows a défait " + aMontrer.Count + " de tes réglages" : "Windows a défait un de tes réglages", Coul.Texte, 16));
+                sp.Children.Add(U.Texte("Ça arrive surtout après une mise à jour de Windows (valeur remise comme avant, appli réinstallée). Tweakium peut les refaire exactement comme avant ; « Annuler » remettra toujours les valeurs d'origine.", Coul.Sous, 13, new Thickness(0, 4, 0, 6)));
+                var liste = new StackPanel();
+                liste.Visibility = Visibility.Collapsed;
+                foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, 12.5, new Thickness(0, 1, 0, 1)));
+                Button voir = null;
+                voir = U.Bouton("Voir lesquels", delegate { bool v = liste.Visibility != Visibility.Visible; liste.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = v ? "Cacher la liste" : "Voir lesquels"; }, "BoutonLien", null);
+                var remettre = U.Bouton(aMontrer.Count > 1 ? "Les remettre" : "Le remettre", delegate { Reappliquer(aMontrer); }, "BoutonAccent", "E72C");
+                var ignorer = U.Bouton("Ignorer", delegate
+                {
+                    var p = LirePrefs();
+                    p["Ignores"] = J.L(p, "Ignores").Concat(aMontrer.Select(t => t.Id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                    EcrirePrefs(p);
+                    Montrer();
+                }, null, "E711");
+                ignorer.ToolTip = "Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).";
+                var boutons = new WrapPanel();
+                foreach (var b in new[] { remettre, ignorer, voir }) { b.Margin = new Thickness(0, 4, 8, 0); boutons.Children.Add(b); }
+                if (!actif)
+                {
+                    var prevenir = U.Bouton("Me prévenir la prochaine fois", delegate { if (Activer(true)) Montrer(); }, "BoutonLien", "EA8F");
+                    prevenir.Margin = new Thickness(0, 4, 8, 0);
+                    prevenir.ToolTip = "À chaque ouverture de session, Tweakium vérifie (en une seconde, sans rester en mémoire) et une notification te prévient.";
+                    boutons.Children.Add(prevenir);
+                }
+                sp.Children.Add(boutons);
+                sp.Children.Add(liste);
+                U.Cellule(g, gl, 0); U.Cellule(g, sp, 1);
+                contenu.Children.Add(g);
+                bandeau.Visibility = Visibility.Visible;
+                return;
+            }
+            // Rien de défait : proposer la surveillance une fois que Tweakium a fait quelque chose, sauf si on a dit non.
+            if (!actif && Etat.Ids.Count > 0 && !J.B(d, "Refuse"))
+            {
+                bandeau.BorderBrush = Coul.P(Coul.Bord);
+                bandeau.BorderThickness = new Thickness(1);
+                var g = U.Grille("Auto", "*", "Auto");
+                var gl = U.Glyphe("EA8F", 18, Coul.Sous);
+                gl.Margin = new Thickness(0, 0, 14, 0);
+                gl.VerticalAlignment = VerticalAlignment.Center;
+                var sp = new StackPanel();
+                sp.VerticalAlignment = VerticalAlignment.Center;
+                sp.Children.Add(U.Gras("Être prévenu si une mise à jour de Windows défait tes réglages ?", Coul.Texte, 14));
+                sp.Children.Add(U.Texte("À chaque ouverture de session, Tweakium vérifie en une seconde, puis se ferme. S'il y a du nouveau, une notification te le dit.", Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                var boutons = U.Pile(Orientation.Horizontal);
+                boutons.VerticalAlignment = VerticalAlignment.Center;
+                var oui = U.Bouton("Oui, me prévenir", delegate { if (Activer(true)) Montrer(); }, "BoutonAccent", "E73E");
+                var non = U.Bouton("Non merci", delegate { var p = LirePrefs(); p["Refuse"] = true; EcrirePrefs(p); Montrer(); }, null, null);
+                oui.Margin = new Thickness(12, 0, 8, 0); non.Margin = new Thickness(0);
+                boutons.Children.Add(oui); boutons.Children.Add(non);
+                U.Cellule(g, gl, 0); U.Cellule(g, sp, 1); U.Cellule(g, boutons, 2);
+                contenu.Children.Add(g);
+                bandeau.Visibility = Visibility.Visible;
+                return;
+            }
+            bandeau.Visibility = Visibility.Collapsed;
+        }
+
+        static void Reappliquer(List<Reglage> liste)
+        {
+            int applis = liste.Count(t => !string.IsNullOrEmpty(t.Appx));
+            string msg = "Refaire " + U.Pluriel(liste.Count, "réglage", "réglages") + " exactement comme Tweakium les avait faits ?" +
+                         (applis > 0 ? "\n\n" + U.Pluriel(applis, "appli revenue sera supprimée", "applis revenues seront supprimées") + " à nouveau." : "") +
+                         "\n\nLes valeurs d'origine gardées pour « Annuler » ne changent pas.";
+            if (!U.Oui(msg)) return;
+            Moteur.Appeler("Invoke-MoteurReappliquer", Moteur.P("Ids", liste.Select(t => t.Id).ToArray()), delegate
+            {
+                Statuts.LireAppx();
+                Statuts.Rafraichir();
+            }, true);
+        }
+    }
+}

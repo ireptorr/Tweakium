@@ -128,6 +128,7 @@ namespace Tweakium
             U.Cellule(g, Colonne(t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds), 1);
             U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
             sp.Children.Add(g);
+            EffetReel.Ajouter(sp, t);   // ce que ça change vraiment (EffetReel.cs)
             AjouterApercu(sp, t);
             return sp;
         }
@@ -168,6 +169,7 @@ namespace Tweakium
             U.Cellule(g, Colonne("Le risque", risque), 1);
             U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
             sp.Children.Add(g);
+            EffetReel.Ajouter(sp, t);
             if (Cat.AApercu(t.Id))
             {
                 var a = Apercus.Creer(t.Id, 0);
@@ -227,6 +229,7 @@ namespace Tweakium
     // ----- Appliquer / annuler -----
     public static class Operations
     {
+        public static bool SansQuestion;   // profil appliqué au lancement : l'aperçu a déjà posé la question
         // Appliquer ce qui est coché dans une page (« * » = partout) : questions d'abord, puis le moteur fait tout.
         public static void Appliquer(string page)
         {
@@ -239,7 +242,7 @@ namespace Tweakium
             msg += " ?\n\nUn point de restauration sera créé d'abord.\nLes réglages déjà appliqués par l'outil sont ignorés.";
             if (risques > 0) msg += "\n\n" + (risques > 1 ? risques + " sont orange ou rouges : je te demanderai pour chacun." : "1 est orange ou rouge : je te le demanderai.");
             if (scripts.Count > 0) msg += "\n\nScripts (après les réglages, sans fenêtre ; leurs questions s'affichent dans Tweakium) :\n" + string.Join("\n", scripts.Select(u => "  •  " + u.Nom).ToArray());
-            if (!U.Oui(msg)) return;
+            if (!SansQuestion && !U.Oui(msg)) return;
 
             // Chaque élément orange ou rouge est proposé un par un (Oui / Non / Annuler = tout arrêter).
             var aFaire = liste.Where(t => !Etat.Contient(t.Id) || t.Irreversible).ToList();

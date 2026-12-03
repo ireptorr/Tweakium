@@ -271,6 +271,7 @@ namespace Tweakium
             droite.Children.Add(Etapes.Option("SansCollecte", "Désactiver les questions de collecte de données", true, null));
             droite.Children.Add(Etapes.Option("SansBitLocker", "Désactiver le chiffrement BitLocker automatique", true, null));
             droite.Children.Add(Etapes.Option("WtgSansDisques", "Windows To Go : empêcher l'accès aux disques internes", true, "Évite que Windows To Go modifie les disques du PC sur lequel tu le démarres."));
+            CleReglee.Options(droite);   // Tweakium et tes réglages sur la clé, pilotes réseau (CleReglee.cs)
             grilleOpt.Children.Add(gauche);
             grilleOpt.Children.Add(droite);
             corps.Children.Add(grilleOpt);
@@ -584,7 +585,7 @@ namespace Tweakium
         static Hashtable OptionsXml()
         {
             var h = new Hashtable();
-            foreach (string k in new[] { "SansTpm", "SansCompteMS", "CompteLocal", "Region", "SansCollecte", "SansBitLocker", "Rapide", "BlocsDefectueux", "LabelEtendu", "WtgSansDisques" })
+            foreach (string k in new[] { "SansTpm", "SansCompteMS", "CompteLocal", "Region", "SansCollecte", "SansBitLocker", "Rapide", "BlocsDefectueux", "LabelEtendu", "WtgSansDisques", "TweakiumSurCle", "PiloteReseau" })
                 h[k] = Etapes.O(k);
             return h;
         }
@@ -608,7 +609,7 @@ namespace Tweakium
             string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go (disque n°" + cle.Numero + ")";
             string resume = "Schéma " + schema + ", " + fs + (cluster > 0 ? ", unités de " + cluster + " octets" : "") + ", nom « " + label + " »" +
                             (wtg ? ", Windows To Go" : ", installation standard") + (!Etapes.O("Rapide") ? ", formatage complet" : "") +
-                            (passes > 0 ? ", test des blocs (" + U.Pluriel(passes, "passage", "passages") + ")" : "");
+                            (passes > 0 ? ", test des blocs (" + U.Pluriel(passes, "passage", "passages") + ")" : "") + CleReglee.Resume(wtg);
             if (Programme.Simulation)
             {
                 U.Question("Mode simulation : la clé " + desc + " n'est pas effacée.\n\nOptions choisies : " + resume, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -619,7 +620,7 @@ namespace Tweakium
             if (U.Question("Dernière confirmation : effacer « " + desc + " » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.", "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Stop) != MessageBoxResult.Yes) return;
             var choix = new Hashtable();
             choix["Schema"] = schema; choix["Fs"] = fs; choix["Cluster"] = cluster.ToString(); choix["Mode"] = wtg ? "WTG" : "Standard"; choix["Passes"] = passes.ToString();
-            Moteur.Appeler("Start-CreationCle", Moteur.P("Numero", cle.Numero, "Iso", iso, "Choix", choix, "OptionsXml", OptionsXml(), "CompteSaisi", nomCompte.Text, "NomVolume", nomVolume.Text));
+            Moteur.Appeler("Start-CreationCle", Moteur.P("Numero", cle.Numero, "Iso", iso, "Choix", choix, "OptionsXml", OptionsXml(), "CompteSaisi", nomCompte.Text, "NomVolume", nomVolume.Text, "DossierTweakium", CleReglee.Preparer(wtg)));
         }
     }
 

@@ -4,7 +4,7 @@
 
 $Script:Themes = [ordered]@{
     'Jeu et performances' = @{ Glyphe = 'E7FC'; Intro = 'Ce qui joue sur les FPS, la latence et la réactivité.'; Sections = [ordered]@{ 'Jeu' = 'E7FC'; 'Souris et clavier' = 'E962'; 'Processeur et mémoire' = 'E950'; 'Stockage et nettoyage' = 'EDA2' } }
-    'Graphismes' = @{ Glyphe = 'E7F4'; Intro = 'Carte graphique, pilote Nvidia, écran et son.'; Sections = [ordered]@{ 'Carte graphique' = 'E7F4'; 'Écran et son' = 'E767' } }
+    'Graphismes' = @{ Glyphe = 'E7F4'; Intro = 'Carte graphique (Nvidia, AMD ou Intel), écran et son.'; Sections = [ordered]@{ 'Carte graphique' = 'E7F4'; 'Écran et son' = 'E767' } }
     'Alimentation et démarrage' = @{ Glyphe = 'E7E8'; Intro = 'Plans d''alimentation, veille, démarrage et arrêt du PC.'; Sections = [ordered]@{ 'Alimentation et veille' = 'E7E8'; 'Démarrage et arrêt' = 'E777' } }
     'Confidentialité' = @{ Glyphe = 'E72E'; Intro = 'Télémétrie, pubs, suggestions et pistage, y compris dans les logiciels tiers.'; Sections = [ordered]@{ 'Télémétrie et diagnostic' = 'E9D9'; 'Pubs et suggestions' = 'E946'; 'Permissions des applis' = 'E8D7'; 'Bloquer les serveurs de Microsoft' = 'E968'; 'Logiciels tiers' = 'E774' } }
     'Interface' = @{ Glyphe = 'E771'; Intro = 'Apparence, barre des tâches, menu Démarrer, connexion et notifications.'; Sections = [ordered]@{ 'Apparence' = 'E790'; 'Barre des tâches et menu Démarrer' = 'E8A9'; 'Connexion et verrouillage' = 'E77B'; 'Fenêtres et notifications' = 'E737' } }
@@ -110,6 +110,8 @@ $Script:ThemeParId = @{
     'GameDVR' = 'Jeu et performances|Jeu'
     'HAGS' = 'Graphismes|Carte graphique'
     'HVCI' = 'Sécurité|Defender et protections'
+    'JeuxFenetre' = 'Graphismes|Carte graphique'
+    'ExclusionsJeux' = 'Jeu et performances|Jeu'
     'Hibernation' = 'Alimentation et démarrage|Alimentation et veille'
     'HistoriqueActivite' = 'Confidentialité|Télémétrie et diagnostic'
     'Indexation' = 'Jeu et performances|Stockage et nettoyage'

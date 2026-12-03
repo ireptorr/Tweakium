@@ -470,7 +470,7 @@ $Script:CatalogueCapet = @(
     @{
         Id = 'CAP_TIW_TPM'; Categorie = 'CAPET : ThisIsWin11'; Niveau = 'A'; Impact = 'CAPET'
         Nom = 'Ignorer la vérification TPM 2.0, RAM et Secure Boot'
-        Description = 'Plugin ThisIsWin11 : écrit les clés LabConfig que l''installateur de Windows 11 lit, pour installer ou mettre à niveau sur un PC « non compatible ». Ton i7-8700K est officiellement non pris en charge par Windows 11, d''où l''intérêt pour une réinstallation.'
+        Description = 'Plugin ThisIsWin11 : écrit les clés LabConfig que l''installateur de Windows 11 lit, pour installer ou mettre à niveau sur un PC « non compatible » : processeur trop ancien (Intel avant la 8e génération, AMD avant les Ryzen 2000), pas de TPM 2.0 ou pas de démarrage sécurisé.'
         Risque = 'Ne change rien au Windows en cours. Sert uniquement au prochain lancement de l''installateur.'
         Presets = @()
         Registre = @(
