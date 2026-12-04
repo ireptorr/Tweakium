@@ -13,7 +13,8 @@ namespace Tweakium
         // IMAPI2, fourni avec Windows : UDF comme les ISO de Microsoft, démarrage BIOS et UEFI repris de l'original.
         public const string Code = @"
 $ErrorActionPreference = 'Stop'
-$monte = $false
+$ouvert = $null
+$exclusion = $null
 $part = $sortie + '.part'
 $ajouts = Join-Path $env:TEMP 'Tweakium\iso-ajouts'
 $travail = $null
@@ -26,13 +27,11 @@ try {
     $besoin = $taille + [long]$tailleSauvegarde + $(if ($langue) { 2GB } else { 300MB })
     if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
 
+    # Sans lettre de lecteur : l'ISO n'apparaît pas dans « Ce PC » pendant le travail (Open-TweakiumIso, CodeOuvrir).
     Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
-    $img = Get-DiskImage -ImagePath $iso
-    if (-not $img.Attached) { $img = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; $monte = $true; Start-Sleep -Seconds 2 }
-    $vol = $img | Get-Volume
-    $lettre = [string]$vol.DriveLetter
-    if (-not $lettre -or $lettre -eq [string][char]0) { throw ""L'ISO n'a pas reçu de lettre de lecteur."" }
-    $src = $lettre + ':\'
+    $ouvert = Open-TweakiumIso $iso 'source'
+    $vol = $ouvert.Volume
+    $src = $ouvert.Racine
     if (-not (Test-Path -LiteralPath ($src + 'sources\boot.wim'))) { throw ""Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)."" }
     if (-not (Test-Path -LiteralPath ($src + 'efi\microsoft\boot\efisys.bin'))) { throw ""Fichier de démarrage UEFI absent de l'ISO (efi\microsoft\boot\efisys.bin)."" }
     if ($langue) {
@@ -86,6 +85,20 @@ try {
     # Ta langue dans l'image de Windows (fichiers de Microsoft déjà téléchargés par Tweakium dans $paquets).
     if ($langue) {
         Write-Host ""Ajout de $langue à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
+        # Defender analyse chaque fichier que DISM lit et écrit dans l'image ouverte (des dizaines de milliers), ce qui
+        # ralentit beaucoup le travail ; Microsoft conseille d'exclure ces dossiers. Le dossier de travail (créé par
+        # Tweakium, effacé à la fin) est exclu jusqu'à la fin du nouvel ISO, puis remis. Une note permet de retirer
+        # l'exclusion au démarrage suivant si Tweakium est fermé en plein travail.
+        try {
+            if ((Get-MpComputerStatus -ErrorAction Stop).RealTimeProtectionEnabled -and @((Get-MpPreference -ErrorAction Stop).ExclusionPath) -notcontains $travail) {
+                $note = Join-Path $env:ProgramData 'Tweakium\iso-ouvert\defender.exclusion'
+                [void][IO.Directory]::CreateDirectory((Split-Path $note))
+                [IO.File]::WriteAllText($note, $travail)
+                $exclusion = $note
+                Add-MpPreference -ExclusionPath $travail -ErrorAction Stop
+                Write-Host ""Defender ne scanne pas le dossier de travail pendant l'ajout de la langue (remis à la fin).""
+            }
+        } catch { }
         Add-TweakiumLangue -Image $image -Index ([int]$edition) -Langue $langue -Paquets $paquets -Travail $travail
     }
 
@@ -170,9 +183,12 @@ public static class TweakiumFluxIso
         }
     } finally { [TweakiumFluxIso]::Fermer($dest) }
     if ((Get-Item -LiteralPath $part).Length -ne $total) { throw ""Le nouvel ISO n'a pas la bonne taille."" }
-    # Si on refait le même ISO, il ne doit plus être monté pour être remplacé (même s'il l'était déjà avant).
-    if ($monte -or $sortie -eq $iso) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
-    if (Test-Path -LiteralPath $sortie) { Remove-Item -LiteralPath $sortie -Force }
+    Close-TweakiumIso $ouvert; $ouvert = $null
+    # L'ISO à remplacer ne doit plus être ouvert (même par un double-clic dans l'Explorateur, ou si c'est l'ISO de départ).
+    if (Test-Path -LiteralPath $sortie) {
+        if ((Get-DiskImage -ImagePath $sortie).Attached) { Dismount-DiskImage -ImagePath $sortie | Out-Null }
+        Remove-Item -LiteralPath $sortie -Force
+    }
     Move-Item -LiteralPath $part -Destination $sortie
     Set-Content -LiteralPath $dernier -Value $sortie -Encoding UTF8
     Write-Host ""ISO prêt : $sortie"" -ForegroundColor Green
@@ -180,10 +196,11 @@ public static class TweakiumFluxIso
 } catch {
     Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red
     if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
-    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null; $monte = $false }
+    Close-TweakiumIso $ouvert; $ouvert = $null
     exit 1
 } finally {
-    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
+    Close-TweakiumIso $ouvert
+    if ($exclusion) { Remove-MpPreference -ExclusionPath $travail -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $exclusion -Force -ErrorAction SilentlyContinue }
     # IMAPI garde les fichiers ajoutés ouverts tant que ses objets vivent : libérés avant d'effacer le dossier.
     foreach ($x in @($flux, $res, $sources, $dossierSauvegarde, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
     $flux = $null; $res = $null; $sources = $null; $dossierSauvegarde = $null; $fsi = $null; $demarrage = $null; $o = $null; $s = $null
@@ -192,36 +209,109 @@ public static class TweakiumFluxIso
 }
 ";
 
+        // Ouvrir un ISO sans lettre de lecteur (Open-TweakiumIso) et le refermer (Close-TweakiumIso) : il n'apparaît pas dans
+        // « Ce PC » pendant le travail. Son volume est relié à un dossier vide, ProgramData\Tweakium\iso-ouvert\<nom> (point de
+        // montage NTFS, mountvol), retiré à la fin. Une note <nom>.txt garde le chemin d'un ISO ouvert par Tweakium : si
+        // Tweakium est fermé en plein travail, il est refermé à la prochaine ouverture ou au démarrage suivant (CodeNettoyer).
+        // Utilisé par Code, ContenuIso et la clé USB (le moteur en a une copie dans engine\Tweakium.ps1, $Script:CodeCle).
+        public const string CodeOuvrir = @"
+function Open-TweakiumIso([string]$Chemin, [string]$Nom) {
+    $base = Join-Path $env:ProgramData 'Tweakium\iso-ouvert'
+    $o = @{ Iso = $Chemin; Monte = $false; Dossier = (Join-Path $base $Nom); Note = (Join-Path $base ($Nom + '.txt')); Volume = $null; Racine = $null }
+    # Reste d'une fois où Tweakium a été fermé en plein travail : refermé d'abord.
+    if (Test-Path -LiteralPath $o.Note) {
+        $avant = ([IO.File]::ReadAllText($o.Note)).Trim()
+        Close-TweakiumIso @{ Iso = $avant; Monte = [bool]$avant; Dossier = $o.Dossier; Note = $o.Note }
+    }
+    Close-TweakiumIso @{ Dossier = $o.Dossier }
+    try {
+        if (-not (Get-DiskImage -ImagePath $Chemin).Attached) {
+            [void][IO.Directory]::CreateDirectory($base)
+            [IO.File]::WriteAllText($o.Note, $Chemin)
+            Mount-DiskImage -ImagePath $Chemin -Access ReadOnly -NoDriveLetter | Out-Null
+            $o.Monte = $true
+        }
+        for ($i = 0; $i -lt 40 -and -not $o.Volume; $i++) {
+            $o.Volume = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue) | Select-Object -First 1
+            if (-not $o.Volume) { Start-Sleep -Milliseconds 500 }
+        }
+        if (-not $o.Volume) { throw ""Windows n'arrive pas à ouvrir l'ISO."" }
+        # Déjà ouvert avec une lettre (double-clic dans l'Explorateur) : lu tel quel, laissé ouvert s'il l'était.
+        $l = [string]$o.Volume.DriveLetter
+        if ($l -match '^[A-Za-z]$') { $o.Dossier = $null; $o.Racine = $l + ':\'; return $o }
+        [void][IO.Directory]::CreateDirectory($o.Dossier)
+        $r = @(& mountvol.exe ($o.Dossier + '\') ([string]$o.Volume.Path) 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw (""Windows n'arrive pas à ouvrir l'ISO (mountvol : "" + ((@($r) | ForEach-Object { [string]$_ }) -join ' ').Trim() + ').') }
+        $o.Racine = $o.Dossier + '\'
+        return $o
+    } catch {
+        Close-TweakiumIso $o
+        throw
+    }
+}
+function Close-TweakiumIso($O) {
+    if (-not $O) { return }
+    if ($O.Dossier -and (Test-Path -LiteralPath $O.Dossier)) {
+        & mountvol.exe ($O.Dossier + '\') /D 2>&1 | Out-Null
+        try { [IO.Directory]::Delete($O.Dossier) } catch { }
+    }
+    if ($O.Monte -and $O.Iso) { try { Dismount-DiskImage -ImagePath $O.Iso -ErrorAction Stop | Out-Null } catch { } }
+    if ($O.Note -and (Test-Path -LiteralPath $O.Note)) { Remove-Item -LiteralPath $O.Note -Force -ErrorAction SilentlyContinue }
+}
+";
+
+        // Au démarrage de Tweakium ($avant = heure de son lancement) : les ISO et l'exclusion Defender laissés par un travail
+        // interrompu avant ce lancement sont refermés et retirés. Chaque ligne renvoyée dit ce qui a été fait.
+        public const string CodeNettoyer = @"
+$base = Join-Path $env:ProgramData 'Tweakium\iso-ouvert'
+if (Test-Path -LiteralPath $base) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $base -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $avant })) {
+        $t = ([IO.File]::ReadAllText($f.FullName)).Trim()
+        if ($f.Extension -eq '.exclusion') {
+            if ($t) { Remove-MpPreference -ExclusionPath $t -ErrorAction SilentlyContinue }
+            Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+            'exclusion Defender retirée : ' + $t
+        } elseif ($f.Extension -eq '.txt') {
+            Close-TweakiumIso @{ Iso = $t; Monte = [bool]$t; Dossier = (Join-Path $base $f.BaseName); Note = $f.FullName }
+            'ISO refermé : ' + $t
+        }
+    }
+    foreach ($d in @(Get-ChildItem -LiteralPath $base -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -lt $avant })) {
+        Close-TweakiumIso @{ Dossier = $d.FullName }
+        'dossier retiré : ' + $d.Name
+    }
+}
+";
+
         // Fonction Add-TweakiumLangue, utilisée par Code quand une langue est ajoutée.
         public const string CodeLangue = @"
 # Ajoute une langue à une édition de Windows : l'édition est copiée seule dans un nouvel install.wim, qui reçoit le pack
 # de langue, ses fonctionnalités et la langue des fonctionnalités déjà présentes ; la langue devient celle par défaut et
 # lang.ini est refait. Résultat : $Travail\sources\install.wim et $Travail\sources\lang.ini.
+# Pour aller vite : l'image est ouverte en mode rapide (/Optimize) et tous les paquets sont ajoutés en un seul passage de
+# DISM (comme dans la documentation de Microsoft), au lieu d'un passage par paquet.
 function Add-TweakiumLangue([string]$Image, [int]$Index, [string]$Langue, [string]$Paquets, [string]$Travail) {
     $ProgressPreference = 'SilentlyContinue'
     $montage = Join-Path $Travail 'montage'
     $sources = Join-Path $Travail 'sources'
     $wim = Join-Path $sources 'install.wim'
-    $satellites = Join-Path $Travail 'satellites'
     # Un montage resté d'un essai interrompu (Tweakium fermé pendant le travail) est abandonné.
     $cible = [IO.Path]::GetFullPath($montage).TrimEnd('\')
     foreach ($m in @(Get-WindowsImage -Mounted -ErrorAction SilentlyContinue)) {
         if ($m.Path -and [IO.Path]::GetFullPath($m.Path).TrimEnd('\') -eq $cible) { Dismount-WindowsImage -Path $m.Path -Discard -ErrorAction SilentlyContinue | Out-Null }
     }
     if (Test-Path -LiteralPath $Travail) { Remove-Item -LiteralPath $Travail -Recurse -Force }
-    New-Item -ItemType Directory -Path $montage, $sources, $satellites -Force | Out-Null
+    New-Item -ItemType Directory -Path $montage, $sources -Force | Out-Null
 
-    # Seulement des fichiers de Microsoft : chaque .cab doit porter une signature valide de Microsoft.
     $cabs = @(Get-ChildItem -LiteralPath $Paquets -Filter '*.cab' | Where-Object { -not $_.PSIsContainer })
-    foreach ($c in $cabs) {
-        $s = Get-AuthenticodeSignature -LiteralPath $c.FullName
-        if ($s.Status -ne 'Valid' -or [string]$s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw ""$($c.Name) n'est pas signé par Microsoft ($($s.Status)) : rien n'est ajouté."" }
-    }
     $lp = @($cabs | Where-Object { $_.Name -like 'Microsoft-Windows-Client-Language-Pack_*' })
     if (-not $lp.Count) { throw ""Pack de langue $Langue absent de $Paquets."" }
-    # « Basic » d'abord (les autres en dépendent), la synthèse vocale avant la reconnaissance vocale.
-    $ordre = 'basic', 'fonts', 'handwriting', 'ocr', 'texttospeech', 'speech'
-    $fonctions = @($cabs | Where-Object { $_.Name -like 'Microsoft-Windows-LanguageFeatures-*' } | Sort-Object { $n = $_.Name.Split('-')[3].ToLowerInvariant(); $i = [array]::IndexOf($ordre, $n); if ($i -lt 0) { 9 } else { $i } }, Name)
+    # Fonctionnalités de la langue : Basic (orthographe, saisie) d'abord, les autres en dépendent ; Fonts quand la langue
+    # en a ; OCR ; synthèse vocale (Narrateur). L'écriture au stylet et la reconnaissance vocale sont laissées à Windows,
+    # qui les télécharge si on s'en sert : elles allongeaient le travail sans servir à la plupart des gens.
+    $ordre = 'basic', 'fonts', 'ocr', 'texttospeech'
+    $fonctions = @($cabs | Where-Object { $_.Name -like 'Microsoft-Windows-LanguageFeatures-*' -and $ordre -contains $_.Name.Split('-')[3].ToLowerInvariant() } |
+        Sort-Object { [array]::IndexOf($ordre, $_.Name.Split('-')[3].ToLowerInvariant()) }, Name)
     $autres = @($cabs | Where-Object { $_.Name -notlike 'Microsoft-Windows-Client-Language-Pack_*' -and $_.Name -notlike 'Microsoft-Windows-LanguageFeatures-*' })
 
     Write-Host ""Copie de l'édition choisie dans un nouvel install.wim (quelques minutes)..."" -ForegroundColor Cyan
@@ -229,30 +319,26 @@ function Add-TweakiumLangue([string]$Image, [int]$Index, [string]$Langue, [strin
     $monte = $false
     try {
         Write-Host ""Ouverture de l'image de Windows..."" -ForegroundColor Cyan
-        Mount-WindowsImage -ImagePath $wim -Index 1 -Path $montage | Out-Null
+        Mount-WindowsImage -ImagePath $wim -Index 1 -Path $montage -Optimize | Out-Null
         $monte = $true
-        Write-Host ""Pack de langue $Langue (quelques minutes)..."" -ForegroundColor Cyan
-        Add-WindowsPackage -Path $montage -PackagePath $lp[0].FullName | Out-Null
-        foreach ($f in $fonctions) {
-            Write-Host ('  ' + $f.Name.Split('-')[3])
-            Add-WindowsPackage -Path $montage -PackagePath $f.FullName | Out-Null
-        }
-        # Satellites : la langue des fonctionnalités déjà dans cette édition (Bloc-notes, Paint, Lecteur Windows Media…).
-        $installes = @(Get-WindowsPackage -Path $montage | ForEach-Object { [string]$_.PackageName })
-        $n = 0
-        foreach ($c in $autres) {
+        # Satellites : la langue des fonctionnalités déjà dans cette édition (Bloc-notes, Paint, Lecteur Windows Media…),
+        # d'après les paquets de l'image (noms des fichiers .mum, bien plus rapide que Get-WindowsPackage).
+        $installes = @(Get-ChildItem -LiteralPath (Join-Path $montage 'Windows\servicing\Packages') -Filter '*.mum' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName })
+        $satellites = @(foreach ($c in $autres) {
             $p = $c.Name.Split('~')
             if ($p.Count -lt 4) { continue }
             $prefixe = ($p[0..2] -join '~') + '~~'
-            if (@($installes | Where-Object { $_.StartsWith($prefixe, [StringComparison]::OrdinalIgnoreCase) }).Count) {
-                Copy-Item -LiteralPath $c.FullName -Destination $satellites
-                $n++
-            }
+            if (@($installes | Where-Object { $_.StartsWith($prefixe, [StringComparison]::OrdinalIgnoreCase) }).Count) { $c }
+        })
+        $tous = @($lp[0]) + $fonctions + $satellites
+        # Seulement des fichiers de Microsoft : chaque .cab ajouté doit porter une signature valide de Microsoft.
+        foreach ($c in $tous) {
+            $s = Get-AuthenticodeSignature -LiteralPath $c.FullName
+            if ($s.Status -ne 'Valid' -or [string]$s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw ""$($c.Name) n'est pas signé par Microsoft ($($s.Status)) : rien n'est ajouté."" }
         }
-        if ($n) {
-            Write-Host ""$n fonctionnalités de Windows en $Langue..."" -ForegroundColor Cyan
-            Add-WindowsPackage -Path $montage -PackagePath $satellites | Out-Null
-        }
+        Write-Host (""Pack de langue $Langue, ses options et la langue de {0} fonctionnalités de Windows (quelques minutes)..."" -f $satellites.Count) -ForegroundColor Cyan
+        $r = @(& dism.exe /English ""/Image:$montage"" /Add-Package @($tous | ForEach-Object { '/PackagePath:' + $_.FullName }))
+        if ($LASTEXITCODE -ne 0) { throw ""DISM /Add-Package : code $LASTEXITCODE. "" + ((@($r) | Where-Object { [string]$_ -match '\S' } | Select-Object -Last 3) -join ' ') }
         Write-Host ""$Langue par défaut..."" -ForegroundColor Cyan
         $r = @(& dism.exe /English ""/Image:$montage"" ""/Set-AllIntl:$Langue"")
         if ($LASTEXITCODE -ne 0) { throw ""DISM /Set-AllIntl : code $LASTEXITCODE. "" + (($r | Select-Object -Last 3) -join ' ') }
@@ -264,7 +350,7 @@ function Add-TweakiumLangue([string]$Image, [int]$Index, [string]$Langue, [strin
     } finally {
         if ($monte) { Dismount-WindowsImage -Path $montage -Discard -ErrorAction SilentlyContinue | Out-Null }
     }
-    Remove-Item -LiteralPath $montage, $satellites -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $montage -Recurse -Force -ErrorAction SilentlyContinue
     $info = Get-WindowsImage -ImagePath $wim -Index 1
     $langues = @($info.Languages)
     if ($langues -notcontains $Langue) { throw ""$Langue n'apparaît pas dans la nouvelle image de Windows."" }

@@ -35,6 +35,14 @@ jobs:
       - name: Build Tweakium.exe
         shell: powershell
         run: .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+      - name: Parse the USB drive script (engine, run only when a drive is made)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCle = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'USB drive script: parse errors.' }
+          Write-Host "USB drive script: $($b - $a) characters, no parse error."
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
@@ -130,6 +138,24 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Parse the USB drive script (engine, run only when a drive is made)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCle = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'USB drive script: parse errors.' }
+          Write-Host "USB drive script: $($b - $a) characters, no parse error."
+      - name: Turn on Microsoft Defender (to measure the ISO script as on a normal PC)
+        if: inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          $p = Get-MpPreference
+          foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
+          foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -ErrorAction Continue
+          Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, OnAccessProtectionEnabled, IsTamperProtected
       - name: Take one language from Microsoft's language pack ISO (only its files)
         shell: powershell
         run: |
@@ -208,10 +234,21 @@ jobs:
           if (-not $e) { $e = $eds[0] }
           $edition = $e.ImageIndex
           Dismount-DiskImage -ImagePath $iso | Out-Null
-          $t = [Diagnostics.Stopwatch]::StartNew()
+          . ([scriptblock]::Create([Tweakium.ScriptIso]::CodeOuvrir))
           . ([scriptblock]::Create([Tweakium.ScriptIso]::CodeLangue))
+          Write-Host '===== OPEN THE ISO WITHOUT A DRIVE LETTER ====='
+          $o = Open-TweakiumIso $iso 'essai'
+          Write-Host "Root: $($o.Racine) / mounted by us: $($o.Monte) / drive letter: '$((Get-DiskImage -ImagePath $iso | Get-Volume).DriveLetter)' / boot.wim: $(Test-Path ($o.Racine + 'sources\boot.wim'))"
+          Write-Host "CD-ROM volumes with a letter: $(@(Get-Volume | Where-Object { $_.DriveType -eq 'CD-ROM' -and $_.DriveLetter }).Count)"
+          Close-TweakiumIso $o
+          Write-Host "After closing: attached $((Get-DiskImage -ImagePath $iso).Attached) / folder left: $(Test-Path $o.Dossier) / note left: $(Test-Path $o.Note)"
+          if ((Get-DiskImage -ImagePath $iso).Attached -or (Test-Path $o.Dossier)) { throw 'The ISO was not closed.' }
+          $t = [Diagnostics.Stopwatch]::StartNew()
           & ([scriptblock]::Create([Tweakium.ScriptIso]::Code))
           Write-Host "Script time: $($t.Elapsed)"
+          Write-Host "After the script: source ISO attached $((Get-DiskImage -ImagePath $iso).Attached) / left in iso-ouvert: $(@(Get-ChildItem "$env:ProgramData\Tweakium\iso-ouvert" -Force -ErrorAction SilentlyContinue).Count)"
+          try { Write-Host "Defender exclusions now: $(@((Get-MpPreference).ExclusionPath) -join ', ')" } catch { }
+          if ((Get-DiskImage -ImagePath $iso).Attached) { throw 'The script left the source ISO open.' }
           if (-not (Test-Path $sortie)) { throw 'No new ISO.' }
           Write-Host ("New ISO: {0:N0} bytes (original {1:N0})" -f (Get-Item $sortie).Length, (Get-Item $iso).Length)
           $m = Mount-DiskImage -ImagePath $sortie -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter

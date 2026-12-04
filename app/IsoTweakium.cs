@@ -51,6 +51,21 @@ namespace Tweakium
         }
 
         // « Windows-11.iso » -> « Windows-11-Tweakium.iso » (un ISO déjà fait est refait sous le même nom).
+        // ISO de départ de « Créer ton ISO » : quand l'ISO proposé est un « …-Tweakium.iso » déjà fait et que l'original est
+        // encore à côté, le nouvel ISO repart de l'original (sans les ajouts de la fois d'avant, qui sont refaits).
+        public static string Origine(string iso)
+        {
+            if (string.IsNullOrEmpty(iso)) return iso;
+            try
+            {
+                string nom = Path.GetFileNameWithoutExtension(iso);
+                if (!nom.EndsWith("-Tweakium", StringComparison.OrdinalIgnoreCase)) return iso;
+                string o = Path.Combine(Path.GetDirectoryName(iso), nom.Substring(0, nom.Length - 9) + Path.GetExtension(iso));
+                return File.Exists(o) ? o : iso;
+            }
+            catch { return iso; }
+        }
+
         public static string Sortie(string iso)
         {
             string nom = Path.GetFileNameWithoutExtension(iso);
@@ -137,7 +152,7 @@ namespace Tweakium
                                 "\r\n$sauvegarde = @(" + string.Join(", ", ch.Sauvegarde.Select(U.PSChaine).ToArray()) + ")\r\n$tailleSauvegarde = " + ch.TailleSauvegarde +
                                 "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
                 bool avecSauvegarde = ch.Sauvegarde.Length > 0;
-                Silencieux.Lancer(Titre, entete + ScriptIso.CodeLangue + ScriptIso.Code, null, null, delegate (int code)
+                Silencieux.Lancer(Titre, entete + ScriptIso.CodeOuvrir + ScriptIso.CodeLangue + ScriptIso.Code, null, null, delegate (int code)
                 {
                     EnCours = false;
                     if (code == 0 && File.Exists(sortie))
@@ -190,7 +205,7 @@ namespace Tweakium
         // et ajouter un dossier de sauvegarde (essai sur un mini dossier dans TEMP, effacé ensuite ; aucun ISO n'est écrit).
         public static IEnumerable<KeyValuePair<bool, string>> Verifications()
         {
-            foreach (var x in new[] { new[] { "ISO avec ton profil : script lisible", "$iso = 'a'\r\n" + ScriptIso.Code }, new[] { "ISO avec ta langue : script lisible", ScriptIso.CodeLangue } })
+            foreach (var x in new[] { new[] { "ISO avec ton profil : script lisible", "$iso = 'a'\r\n" + ScriptIso.Code }, new[] { "ISO avec ta langue : script lisible", ScriptIso.CodeLangue }, new[] { "ISO ouvert sans lettre de lecteur : script lisible", ScriptIso.CodeOuvrir + "$avant = Get-Date\r\n" + ScriptIso.CodeNettoyer } })
             {
                 System.Management.Automation.Language.Token[] jetons;
                 System.Management.Automation.Language.ParseError[] erreurs;

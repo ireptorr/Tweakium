@@ -35,9 +35,11 @@ $ProgressPreference = 'SilentlyContinue'
 $ErrorView = 'CategoryView'
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function global:Write-Host {
-    param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
-    $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
-    $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    param([Parameter(Position = 0, ValueFromPipeline = $true, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
+    process {
+        $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
+        $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    }
 }
 function global:Read-Host {
     param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Prompt, [switch]$AsSecureString, [switch]$MaskInput)

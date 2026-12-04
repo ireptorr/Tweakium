@@ -287,11 +287,19 @@ namespace Tweakium
             return (nom ?? "").StartsWith("Microsoft-Windows-LanguageFeatures-", StringComparison.OrdinalIgnoreCase);
         }
 
+        // L'écriture au stylet et la reconnaissance vocale ne sont pas prises : peu de gens s'en servent, Windows les
+        // télécharge si on en a besoin, et elles allongeaient l'ajout de la langue (environ 50 Mo de plus).
+        public static bool Utile(string nom)
+        {
+            string n = (nom ?? "").ToLowerInvariant();
+            return !EstFonctionnaliteDeLangue(nom) || !(n.Contains("-handwriting-") || n.Contains("-speech-"));
+        }
+
         // Fichiers de la langue dans l'ISO officiel, dans l'ordre où Windows doit les recevoir.
         public List<Element> FichiersDe(string langue)
         {
             var liste = new List<Element>();
-            foreach (var x in Lister(Dossier)) if (!x.EstDossier && DeLaLangue(x.Nom, langue)) liste.Add(x);
+            foreach (var x in Lister(Dossier)) if (!x.EstDossier && DeLaLangue(x.Nom, langue) && Utile(x.Nom)) liste.Add(x);
             liste.Sort(delegate (Element a, Element b) { return Rang(a.Nom).CompareTo(Rang(b.Nom)) != 0 ? Rang(a.Nom).CompareTo(Rang(b.Nom)) : string.Compare(a.Nom, b.Nom, StringComparison.OrdinalIgnoreCase); });
             return liste;
         }
@@ -330,7 +338,10 @@ namespace Tweakium
                 && DeLaLangue("Microsoft-Windows-LanguageFeatures-Fonts-Arab-Package~31bf3856ad364e35~amd64~~.cab", "ar-SA")
                 && !DeLaLangue("Microsoft-Windows-LanguageFeatures-Fonts-Arab-Package~31bf3856ad364e35~amd64~~.cab", "fr-FR")
                 && PaquetDuSatellite("Microsoft-Windows-Notepad-System-FoD-Package~31bf3856ad364e35~wow64~fr-FR~.cab") == "Microsoft-Windows-Notepad-System-FoD-Package"
-                && Rang("Microsoft-Windows-LanguageFeatures-TextToSpeech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab") < Rang("Microsoft-Windows-LanguageFeatures-Speech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab");
+                && Rang("Microsoft-Windows-LanguageFeatures-TextToSpeech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab") < Rang("Microsoft-Windows-LanguageFeatures-Speech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab")
+                && Utile("Microsoft-Windows-LanguageFeatures-TextToSpeech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab") && Utile("Microsoft-Windows-LanguageFeatures-Basic-fr-fr-Package~31bf3856ad364e35~amd64~~.cab")
+                && !Utile("Microsoft-Windows-LanguageFeatures-Speech-fr-fr-Package~31bf3856ad364e35~amd64~~.cab") && !Utile("Microsoft-Windows-LanguageFeatures-Handwriting-fr-fr-Package~31bf3856ad364e35~amd64~~.cab")
+                && Utile("Microsoft-Windows-Client-Language-Pack_x64_fr-fr.cab") && Utile("Microsoft-Windows-Notepad-System-FoD-Package~31bf3856ad364e35~wow64~fr-FR~.cab");
             yield return new KeyValuePair<bool, string>(ok, "Pack de langue : bons fichiers choisis pour une langue");
         }
     }

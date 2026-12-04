@@ -23,6 +23,7 @@ namespace Tweakium
 @"Write-Host 'vert' -ForegroundColor Green
 Write-Host 'jaune' -ForegroundColor Yellow
 Write-Host 'accents : éèàçù « » ✓'
+'tube-1', 'tube-2' | Write-Host -ForegroundColor Cyan
 cmd /c echo sortie-de-cmd
 Write-Error 'erreur-de-test'
 $r = Read-Host 'Choisis 1 ou 2'
@@ -207,6 +208,7 @@ exit 3
                 L("Sortie du script (" + s.Count + " ligne(s)) : " + string.Join(" ‖ ", s.ToArray()));
                 Verifier(code == 3, "code de sortie 3 (reçu " + code + ")");
                 Verifier(s.Contains("vert") && s.Contains("jaune"), "Write-Host passe par le journal");
+                Verifier(s.Contains("tube-1") && s.Contains("tube-2"), "Write-Host reçoit aussi ce qu'on lui passe par | (une ligne par objet)");
                 Verifier(s.Any(x => x.Contains("éèàçù")), "accents conservés");
                 Verifier(s.Any(x => x.Contains("sortie-de-cmd")), "sortie d'un programme externe (cmd)");
                 Verifier(s.Any(x => x.Contains("erreur-de-test")), "Write-Error passe par le journal");

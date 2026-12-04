@@ -1660,14 +1660,50 @@ function Add-UefiNtfs([int]$Disque) {
     [Array]::Copy($octets, $complet, $octets.Length)
     Write-Brut $Disque $p.Offset $complet
 }
-# Lettre de l'ISO ouvert (« E: »). Windows peut mettre quelques secondes à la donner, surtout juste après une fermeture.
-function Get-LettreIso([string]$Chemin) {
-    for ($i = 0; $i -lt 20; $i++) {
-        Start-Sleep -Seconds 1
-        $l = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue | ForEach-Object { [string]$_.DriveLetter } | Where-Object { $_ -match '^[A-Za-z]$' })
-        if ($l.Count) { return ($l[0] + ':') }
+# L'ISO est ouvert sans lettre de lecteur : il n'apparaît pas dans « Ce PC » pendant la copie. Même code que
+# ScriptIso.CodeOuvrir (app\ScriptIso.cs), qui explique le principe.
+function Open-TweakiumIso([string]$Chemin, [string]$Nom) {
+    $base = Join-Path $env:ProgramData 'Tweakium\iso-ouvert'
+    $o = @{ Iso = $Chemin; Monte = $false; Dossier = (Join-Path $base $Nom); Note = (Join-Path $base ($Nom + '.txt')); Volume = $null; Racine = $null }
+    # Reste d'une fois où Tweakium a été fermé en plein travail : refermé d'abord.
+    if (Test-Path -LiteralPath $o.Note) {
+        $avant = ([IO.File]::ReadAllText($o.Note)).Trim()
+        Close-TweakiumIso @{ Iso = $avant; Monte = [bool]$avant; Dossier = $o.Dossier; Note = $o.Note }
     }
-    throw 'L''ISO n''a pas reçu de lettre de lecteur.'
+    Close-TweakiumIso @{ Dossier = $o.Dossier }
+    try {
+        if (-not (Get-DiskImage -ImagePath $Chemin).Attached) {
+            [void][IO.Directory]::CreateDirectory($base)
+            [IO.File]::WriteAllText($o.Note, $Chemin)
+            Mount-DiskImage -ImagePath $Chemin -Access ReadOnly -NoDriveLetter | Out-Null
+            $o.Monte = $true
+        }
+        for ($i = 0; $i -lt 40 -and -not $o.Volume; $i++) {
+            $o.Volume = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue) | Select-Object -First 1
+            if (-not $o.Volume) { Start-Sleep -Milliseconds 500 }
+        }
+        if (-not $o.Volume) { throw "Windows n'arrive pas à ouvrir l'ISO." }
+        # Déjà ouvert avec une lettre (double-clic dans l'Explorateur) : lu tel quel, laissé ouvert s'il l'était.
+        $l = [string]$o.Volume.DriveLetter
+        if ($l -match '^[A-Za-z]$') { $o.Dossier = $null; $o.Racine = $l + ':\'; return $o }
+        [void][IO.Directory]::CreateDirectory($o.Dossier)
+        $r = @(& mountvol.exe ($o.Dossier + '\') ([string]$o.Volume.Path) 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw ("Windows n'arrive pas à ouvrir l'ISO (mountvol : " + ((@($r) | ForEach-Object { [string]$_ }) -join ' ').Trim() + ').') }
+        $o.Racine = $o.Dossier + '\'
+        return $o
+    } catch {
+        Close-TweakiumIso $o
+        throw
+    }
+}
+function Close-TweakiumIso($O) {
+    if (-not $O) { return }
+    if ($O.Dossier -and (Test-Path -LiteralPath $O.Dossier)) {
+        & mountvol.exe ($O.Dossier + '\') /D 2>&1 | Out-Null
+        try { [IO.Directory]::Delete($O.Dossier) } catch { }
+    }
+    if ($O.Monte -and $O.Iso) { try { Dismount-DiskImage -ImagePath $O.Iso -ErrorAction Stop | Out-Null } catch { } }
+    if ($O.Note -and (Test-Path -LiteralPath $O.Note)) { Remove-Item -LiteralPath $O.Note -Force -ErrorAction SilentlyContinue }
 }
 # Copie tout le contenu de l'ISO sur la clé, sauf $Exclus. Les dossiers sont créés par .NET : New-Item -Force sur la
 # racine de la clé (« F:\ ») échoue dans Windows PowerShell 5.1 avec « Le chemin d'accès n'a pas une forme conforme ».
@@ -1689,7 +1725,7 @@ function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
     Write-Host ('    {0} fichiers copiés ({1} Go).' -f $fichiers.Count, [Math]::Round($total / 1GB, 1))
 }
 $efface = $false
-$monte = $false
+$ouvert = $null
 try {
 $ErrorActionPreference = 'Stop'
 $d = Get-Disk -Number $n
@@ -1749,10 +1785,10 @@ if ($wtg) {
 }
 Start-Sleep -Seconds 2
 Etape 'Ouverture de l''ISO' 10
-# ISO déjà ouvert (par l'Explorateur ou par toi) : il est repris tel quel et laissé ouvert à la fin.
-if (-not (Get-DiskImage -ImagePath $iso).Attached) { [void](Mount-DiskImage -ImagePath $iso -Access ReadOnly); $monte = $true }
+# ISO déjà ouvert avec une lettre (par l'Explorateur ou par toi) : il est repris tel quel et laissé ouvert à la fin.
+$ouvert = Open-TweakiumIso $iso 'cle'
 try {
-    $src = Get-LettreIso $iso
+    $src = $ouvert.Racine.TrimEnd('\')
     if (-not (Test-Path -LiteralPath "$src\sources\boot.wim")) { throw "Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)." }
     $image = @("$src\sources\install.wim", "$src\sources\install.esd") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if ($wtg) {
@@ -1832,7 +1868,7 @@ try {
         }
     }
 } finally {
-    if ($monte) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
+    Close-TweakiumIso $ouvert; $ouvert = $null
 }
 if ($labelEtendu -and -not $wtg) {
     Set-Content -LiteralPath "$usb\autorun.inf" -Encoding Unicode -Value "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label"
@@ -1847,7 +1883,7 @@ if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont d
 } catch {
     if (-not $efface -and $_.Exception.Message -like 'Annulé*') { Write-Host $_.Exception.Message -ForegroundColor Yellow; exit 2 }
     Write-Host ("Erreur : " + $_.Exception.Message) -ForegroundColor Red
-    if ($monte) { try { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null } catch { } }
+    Close-TweakiumIso $ouvert
     if ($efface) { Write-Host 'La clé n''est PAS prête : elle a été effacée, mais Windows n''y a pas été copié en entier. Ne démarre pas dessus : recrée-la.' -ForegroundColor Red }
     exit 1
 }

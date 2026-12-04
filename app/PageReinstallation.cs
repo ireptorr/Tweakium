@@ -321,8 +321,8 @@ namespace Tweakium
                 U.Bouton("Choisir un autre ISO", ChoisirIso, null, "E8E5"),
                 U.Bouton("Empreinte SHA-256", delegate
                 {
-                    string i = IsoPourCle();
-                    if (i != null) U.FenetrePS("Empreinte de l'ISO", "Write-Host 'Calcul en cours...'; (Get-FileHash -Algorithm SHA256 -LiteralPath " + U.PSChaine(i) + ").Hash | Write-Host -ForegroundColor Green", true);
+                    string i = IsoTweakium.Origine(IsoPourCle());
+                    if (i != null) U.FenetrePS("Empreinte de l'ISO", "Write-Host 'Calcul en cours...'; Write-Host (Get-FileHash -Algorithm SHA256 -LiteralPath " + U.PSChaine(i) + ").Hash -ForegroundColor Green", true);
                     else Journal.Ecrire("Aucun ISO trouvé.", "Attention");
                 }, null, "E8D7"));
             // Langue de Windows : celle de ce PC par défaut. Si l'ISO ne l'a pas, elle est ajoutée dans son image (PackLangue.cs).
@@ -386,7 +386,7 @@ namespace Tweakium
             var repli = Etapes.Repliable("Installation sans questions : compte local, sans TPM, sans compte Microsoft…", rep, Repli.Cle(Cle, "Réponses d'installation"), true);
             repli.Margin = new Thickness(0, 10, 0, 4);
             corps.Children.Add(repli);
-            boutonIso = Etapes.Principal("Créer l'ISO", delegate { IsoTweakium.Proposer(IsoPourCle()); }, "E7B8", C3);
+            boutonIso = Etapes.Principal("Créer l'ISO", delegate { IsoTweakium.Proposer(IsoTweakium.Origine(IsoPourCle())); }, "E7B8", C3);
             Etapes.Boutons(corps, boutonIso);
             etatIso = Etapes.Note("");
             etatIso.Foreground = Coul.P(Coul.Orange);
@@ -808,14 +808,14 @@ namespace Tweakium
         void MajIso()
         {
             if (texteIso == null) return;
-            string i = null;
-            U.Fond(delegate { i = IsoPourCle(); }, delegate
+            string i = null, depart = null;
+            U.Fond(delegate { i = IsoPourCle(); depart = IsoTweakium.Origine(i); }, delegate
             {
                 if (exemple) return;
-                texteIso.Text = i != null ? Path.GetFileName(i) : L.T("Aucun ISO pour l'instant : télécharge-le à l'étape 1, ou choisis-en un.");
-                texteIso.ToolTip = i;
+                texteIso.Text = depart != null ? Path.GetFileName(depart) : L.T("Aucun ISO pour l'instant : télécharge-le à l'étape 1, ou choisis-en un.");
+                texteIso.ToolTip = depart;
                 texteIsoCle.Text = L.T(i != null ? "Avec : " + Path.GetFileName(i) + (Etapes.O("TweakiumSurCle") ? ", Tweakium et ton profil" : "") : "Pas encore d'ISO : télécharge-le à l'étape 1.");
-                LireContenu(i);
+                LireContenu(depart);
             });
         }
 

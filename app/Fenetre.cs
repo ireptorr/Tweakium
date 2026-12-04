@@ -173,6 +173,7 @@ namespace Tweakium
         void Demarrer()
         {
             Etat.LireFichier();
+            ContenuIso.NettoyerAuDemarrage();
             U.Fond(Materiel.Detecter, delegate
             {
                 Programme.Trace("matériel détecté");

@@ -1,8 +1,8 @@
 ﻿// Tweakium : ce que contient un ISO de Windows (langues, éditions), lu en l'ouvrant quelques secondes en lecture seule.
 // Sert à l'étape « Créer ton ISO » : dire dans quelle langue sera Windows, et proposer d'y ajouter la tienne
 // (seulement pour Windows 11 24H2 et 25H2 : le pack de langues de Microsoft est fait pour eux, PackLangue.cs).
-// L'ISO n'est refermé que si c'est cette lecture qui l'a ouvert. Pendant la lecture, la clé et l'ISO avec ton profil
-// attendent (ils ouvrent le même fichier).
+// L'ISO est ouvert sans lettre de lecteur (ScriptIso.CodeOuvrir) et refermé seulement si c'est cette lecture qui l'a
+// ouvert. Pendant la lecture, la clé et l'ISO avec ton profil attendent (ils ouvrent le même fichier).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -80,7 +80,7 @@ namespace Tweakium
                 using (var ps = System.Management.Automation.PowerShell.Create())
                 {
                     ps.Runspace = rs;
-                    ps.AddScript(Code);
+                    ps.AddScript(ScriptIso.CodeOuvrir + Code);
                     var ar = ps.BeginInvoke();
                     // Un disque qui ne répond plus peut bloquer l'ouverture : on abandonne au bout d'une minute.
                     if (!ar.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(60))) { try { ps.Stop(); } catch { } c.Erreur = L.T("lecture trop longue"); return; }
@@ -129,16 +129,10 @@ namespace Tweakium
 
         const string Code = @"
 $ErrorActionPreference = 'Stop'
-$monte = $false
+$ouvert = $null
 try {
-    if (-not (Get-DiskImage -ImagePath $iso).Attached) { [void](Mount-DiskImage -ImagePath $iso -Access ReadOnly); $monte = $true }
-    $lettre = $null
-    for ($i = 0; $i -lt 20 -and -not $lettre; $i++) {
-        $l = @(Get-DiskImage -ImagePath $iso | Get-Volume -ErrorAction SilentlyContinue | ForEach-Object { [string]$_.DriveLetter } | Where-Object { $_ -match '^[A-Za-z]$' })
-        if ($l.Count) { $lettre = $l[0] } else { Start-Sleep -Milliseconds 500 }
-    }
-    if (-not $lettre) { throw ""pas de lettre de lecteur"" }
-    $src = $lettre + ':\sources\'
+    $ouvert = Open-TweakiumIso $iso 'lecture'
+    $src = $ouvert.Racine + 'sources\'
     $langues = @()
     if (Test-Path -LiteralPath ($src + 'lang.ini')) {
         $dans = $false
@@ -166,9 +160,36 @@ try {
 } catch {
     'ERREUR=' + $_.Exception.Message
 } finally {
-    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
+    Close-TweakiumIso $ouvert
 }
 ";
+
+        // Au démarrage : les ISO restés ouverts et l'exclusion Defender laissés par un travail interrompu (Tweakium fermé
+        // pendant « Créer l'ISO », une clé ou une lecture) sont refermés et retirés (ScriptIso.CodeNettoyer). Rien à faire
+        // (cas normal) : le dossier iso-ouvert n'existe pas ou est vide.
+        public static void NettoyerAuDemarrage()
+        {
+            string b = Path.Combine(Programme.Dossier, "iso-ouvert");
+            try { if (!Directory.Exists(b) || !Directory.EnumerateFileSystemEntries(b).Any()) return; } catch { return; }
+            DateTime avant;
+            try { avant = System.Diagnostics.Process.GetCurrentProcess().StartTime; } catch { avant = DateTime.Now; }
+            U.Fond(delegate
+            {
+                var iss = System.Management.Automation.Runspaces.InitialSessionState.CreateDefault2();
+                iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+                using (var rs = System.Management.Automation.Runspaces.RunspaceFactory.CreateRunspace(iss))
+                {
+                    rs.Open();
+                    rs.SessionStateProxy.SetVariable("avant", avant);
+                    using (var ps = System.Management.Automation.PowerShell.Create())
+                    {
+                        ps.Runspace = rs;
+                        ps.AddScript(ScriptIso.CodeOuvrir + ScriptIso.CodeNettoyer);
+                        foreach (var o in ps.Invoke()) Programme.Trace("Démarrage : " + o);
+                    }
+                }
+            }, null);
+        }
 
         // Auto-test : le script se lit sans erreur.
         public static IEnumerable<KeyValuePair<bool, string>> Verifications()
