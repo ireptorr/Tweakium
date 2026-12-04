@@ -18,6 +18,8 @@ namespace Tweakium
         public static string Dossier;   // non nul = mode captures
         public static string Seulement; // non nul : seulement les images dont le nom commence par un de ces textes (-Seulement reseau ou -Seulement jeu-noir,services)
 
+        static readonly List<string> faitsCapture = new List<string>();
+
         class Etape
         {
             public string Theme, Page, Fichier;
@@ -31,6 +33,7 @@ namespace Tweakium
             public double Defiler;          // descendre de tant de pixels dans la page avant la capture
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
+            public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -99,6 +102,10 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-affichage-noir", Deplier = "Affichage des fichiers", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-clic-droit-noir", Deplier = "Menu clic droit", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
+            // « Accueil » masqué : les réglages qui ne touchent qu'« Accueil » sont grisés, avec une note.
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-inutile-noir", Deplier = "Accueil et fichiers récents", Faits = new[] { "WA_MasquerAccueil" }, Attente = 2000 });
+            // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-boite-lot-noir", Boite = "reglage:W11D_AppxSponsorisees", Attente = 1600 });
             // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
@@ -186,6 +193,12 @@ namespace Tweakium
                 }
                 var e = plan[i];
                 Toast.Cacher();
+                // Réglages « faits » pour cette capture seulement : ceux de la capture d'avant sont retirés.
+                bool avait = faitsCapture.Count > 0;
+                foreach (string id in faitsCapture) Etat.Ids.Remove(id);
+                faitsCapture.Clear();
+                foreach (string id in e.Faits ?? new string[0]) if (Etat.Ids.Add(id)) faitsCapture.Add(id);
+                if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);

@@ -121,6 +121,7 @@ namespace Tweakium
     public class ActionP { public string Nom, Niveau, Info; }
     public class PanneauW { public string Nom; }
     public class ElementSauvegarde { public string Cle, Nom, Chemin; public bool Defaut; }
+    public class InutileT { public List<string> Si; public string Note; }   // réglage rendu inutile quand un de Si est fait
     public class ProduitMg { public string Cle, Page, Nom; }
 
     // ----- Catalogue (exporté une fois par version par le moteur, puis relu en un instant) -----
@@ -143,6 +144,7 @@ namespace Tweakium
         public static List<ActionP> Actions = new List<ActionP>();
         public static List<PanneauW> Panneaux = new List<PanneauW>();
         public static List<string> WinaeroNonApplicables = new List<string>();
+        public static Dictionary<string, InutileT> Inutiles = new Dictionary<string, InutileT>(StringComparer.OrdinalIgnoreCase);
         public static List<ElementSauvegarde> ElementsSauvegarde = new List<ElementSauvegarde>();
         public static List<ProduitMg> Massgrave = new List<ProduitMg>();
         public static string AideReglages = "", AideServices = "";
@@ -228,6 +230,11 @@ namespace Tweakium
                 Actions.Add(new ActionP { Nom = J.S(o, "Nom"), Niveau = J.S(o, "Niveau"), Info = D(J.S(o, "Info")) });
             foreach (object o in J.A(racine, "Panneaux")) Panneaux.Add(new PanneauW { Nom = J.S(o, "Nom") });
             WinaeroNonApplicables = J.L(racine, "WinaeroNonApplicables").Select(x => D(x)).ToList();
+            foreach (object o in J.A(racine, "Inutiles"))
+            {
+                string id = J.S(o, "Id");
+                if (id.Length > 0) Inutiles[id] = new InutileT { Si = J.L(o, "Si"), Note = J.S(o, "Note") };
+            }
             foreach (object o in J.A(racine, "ElementsSauvegarde"))
                 ElementsSauvegarde.Add(new ElementSauvegarde { Cle = J.S(o, "Cle"), Nom = D(J.S(o, "Nom")), Chemin = J.S(o, "Chemin"), Defaut = J.B(o, "Defaut") });
             foreach (object o in J.A(racine, "Massgrave")) Massgrave.Add(new ProduitMg { Cle = J.S(o, "Cle"), Page = J.S(o, "Page"), Nom = D(J.S(o, "Nom")) });
@@ -452,7 +459,7 @@ namespace Tweakium
             else if (m("firefox") && !Appli("Firefox")) r = "Firefox n'est pas installé.";
             else if (t.Id.StartsWith("NAV_Brave_", StringComparison.OrdinalIgnoreCase) && !Appli("^Brave")) r = "Brave n'est pas installé.";
             else if (t.Id.StartsWith("NAV_Edge_", StringComparison.OrdinalIgnoreCase) && !Appli("^Microsoft Edge$")) r = "Microsoft Edge n'est pas installé.";
-            else if (m("\\bOffice\\b|Microsoft 365") && !m("OfficeHub") && !Appli("Microsoft (Office|365)")) r = "Microsoft Office n'est pas installé.";
+            else if (m("\\bOffice\\b|Microsoft 365") && !m("OfficeHub") && t.Theme != "Explorateur Windows" && !Appli("Microsoft (Office|365)")) r = "Microsoft Office n'est pas installé.";   // les pubs et fichiers Microsoft 365 de l'Explorateur viennent aussi sans Office
             else if (m("Logi") && m("Logi(tech|Block)") && !Appli("Logi")) r = "Aucun logiciel Logitech installé.";
             if (r == null) r = Conseils.Incompatibilite(t);   // réglages qui feraient du tort sur ce matériel (ConseilsPC.cs)
             lock (cacheCompat) cacheCompat[t.Id] = r;

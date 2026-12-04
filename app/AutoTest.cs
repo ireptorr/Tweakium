@@ -280,6 +280,13 @@ exit 3
                 Verifier(explo.Count >= 50 && manquent.Count == 0 && ailleurs.Count == 0, "page Explorateur Windows : " + explo.Count + " réglages en " + explo.Select(t => t.Section).Distinct().Count() + " catégories"
                     + (manquent.Count > 0 ? " ; manquent : " + string.Join(", ", manquent.ToArray()) : "") + (ailleurs.Count > 0 ? " ; ailleurs : " + string.Join(", ", ailleurs.ToArray()) : ""));
             }
+            // 1 ter bis. Réglages rendus inutiles par un autre : chaque identifiant existe.
+            {
+                var inconnus = Cat.Inutiles.SelectMany(kv => new[] { kv.Key }.Concat(kv.Value.Si))
+                                  .Where(id => !Cat.ParId.ContainsKey(id) && !Cat.Doublons.ContainsKey(id)).Distinct().ToList();
+                Verifier(Cat.Inutiles.Count >= 7 && inconnus.Count == 0 && Cat.Inutiles.Values.All(i => i.Si.Count > 0 && !string.IsNullOrEmpty(i.Note)),
+                         "réglages rendus inutiles par un autre : " + Cat.Inutiles.Count + (inconnus.Count > 0 ? " ; inconnus : " + string.Join(", ", inconnus.ToArray()) : ""));
+            }
             // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);
 
@@ -299,7 +306,18 @@ exit 3
                         Moteur.Appeler("Undo-MoteurIds", Moteur.P("Ids", new[] { id }), delegate
                         {
                             Verifier(!Etat.Contient(id), "interrupteur direct éteint : « " + t.Nom + " » remis comme avant");
-                            Interlocked.Increment(ref fini);
+                            // « Déjà fait » sans trace : éteindre remet le réglage de base de Windows ; appli absente : réinstallation.
+                            var appli = Cat.Reglages.FirstOrDefault(x => !string.IsNullOrEmpty(x.Appx) && !x.LotApplis);
+                            Moteur.Appeler("Reset-MoteurDefaut", Moteur.P("Ids", new[] { id }), delegate (List<object> r2)
+                            {
+                                Verifier(r2.Any(o => (o as string) == "FAIT:" + id) && !Etat.Contient(id), "réglage de base de Windows remis (simulation) : « " + t.Nom + " »");
+                                if (appli == null) { L("INFO    réinstallation d'appli : aucune appli dans le catalogue"); Interlocked.Increment(ref fini); return; }
+                                Moteur.Appeler("Install-MoteurApplis", Moteur.P("Ids", new[] { appli.Id }), delegate (List<object> r3)
+                                {
+                                    Verifier(r3.Any(o => (o as string) == "FAIT:" + appli.Id), "appli réinstallée (simulation) : « " + appli.Nom + " »");
+                                    Interlocked.Increment(ref fini);
+                                }, true);
+                            }, true);
                         }, true);
                     }, true);
                 }

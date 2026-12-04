@@ -80,20 +80,20 @@ namespace Tweakium
             if (t != null && t.EstService && !(Programme.Simulation && s == "Appliqué"))
             {
                 if (s == "Appliqué") return new[] { "Coupé par l'outil", Coul.Accent, "Tweakium a coupé ce service. Le bouton ↶ de la ligne le remet comme avant." };
-                if (s == "Déjà en place") return new[] { "Déjà réglé ainsi", Coul.Bleu, "Le démarrage de ce service est déjà réglé comme l'outil le ferait. Rien à faire." };
+                if (s == "Déjà en place") return new[] { "Déjà réglé ainsi", Coul.Bleu, "Le démarrage de ce service est déjà réglé comme l'outil le ferait. Éteins l'interrupteur pour qu'il puisse de nouveau démarrer." };
             }
             switch (s)
             {
                 case "Appliqué":
                     if (Programme.Simulation) return new[] { "Simulé (rien écrit)", Coul.Orange, "Mode simulation : l'outil a fait semblant. Rien n'a été changé sur ton PC, et ça disparaît à la fermeture." };
                     return new[] { "Fait par l'outil", Coul.Accent, "Tweakium a fait ce réglage. Le bouton ↶ de la ligne remet exactement comme avant." };
-                case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire." };
+                case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows." };
                 case "Installée":
                     if (t != null && t.LotApplis) return new[] { "Applis présentes", Coul.Discret, "Au moins une de ces applis est installée sur ton PC." };
                     return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
                 case "Absente":
-                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Rien à faire." };
-                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
+                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller." };
+                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Éteins l'interrupteur pour la réinstaller." };
                 case "Absent": return new[] { "Absent de ce Windows", Coul.Discret, "Ce service n'existe pas sur ton Windows. Rien à faire." };
             }
             return null;
@@ -103,10 +103,10 @@ namespace Tweakium
         public static string Retour(Reglage t)
         {
             string retour;
-            if (t.Irreversible && t.LotApplis) retour = "L'interrupteur ne les remet pas : réinstalle celles qui te manquent depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
-            else if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            if (t.LotApplis) retour = "Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store. Le point de restauration créé juste avant marche aussi.";
+            else if (!string.IsNullOrEmpty(t.Appx)) retour = "Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle. Le point de restauration créé juste avant marche aussi.";
             else if (t.Irreversible) retour = "C'est fait une fois pour toutes : seul le point de restauration, créé juste avant, permet de revenir.";
-            else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
+            else if (Statuts.De(t.Id) == "Déjà en place") retour = Direct.ModeRetour(t) != null ? "Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows." : "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service redémarre comme avant.";
             else retour = "Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.";
             if (t.Redemarrage) retour += "\nDans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.";
@@ -191,8 +191,9 @@ namespace Tweakium
             string inc = t.Incompatible;
             if (inc != null) risque += "\nPas pour ce PC : " + inc;
             string retour;
-            if (t.Irreversible) retour = "Pas d'annulation par Tweakium : seul le point de restauration, créé juste avant, permet de revenir.";
-            else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
+            if (!string.IsNullOrEmpty(t.Appx)) retour = t.LotApplis ? "Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store." : "Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle.";
+            else if (t.Irreversible) retour = "Pas d'annulation par Tweakium : seul le point de restauration, créé juste avant, permet de revenir.";
+            else if (Statuts.De(t.Id) == "Déjà en place") retour = Direct.ModeRetour(t) != null ? "Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows." : "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service retrouve son démarrage d'avant.";
             else retour = "Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.";
             U.Cellule(g, Colonne(t.EstService ? "Ce que ça coupe" : "Ce que ça change", change), 0);
@@ -440,10 +441,10 @@ namespace Tweakium
         public static string Bloque(Reglage t)
         {
             if (EnCours.Contains(t.Id)) return "Tweakium s'en occupe…";
-            if (Etat.Contient(t.Id)) return null;
+            if (Etat.Contient(t.Id) || ModeRetour(t) != null) return null;
             if (Definitifs.Contains(t.Id)) return "Fait pour de bon : ce réglage ne s'annule pas avec l'interrupteur (le point de restauration le permet).";
             string s = Statuts.De(t.Id);
-            if (s == "Déjà en place") return t.EstService ? "Ce service est déjà réglé ainsi : rien à faire ni à annuler." : "Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.";
+            if (s == "Déjà en place") return "Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à remettre.";
             if (s == "Absente") return t.LotApplis ? "Aucune de ces applis n'est sur ton PC : rien à faire." : "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
             if (s == "Absent") return "Ce service n'existe pas sur ton Windows : rien à faire.";
             return null;
@@ -453,7 +454,7 @@ namespace Tweakium
         public static List<Reglage> Verts(string cle)
         {
             return DeLaPage(cle).Where(t => t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
-                                            && t.Incompatible == null && Materiel.Visible(t) && !Allume(t) && !EnCours.Contains(t.Id)).ToList();
+                                            && t.Incompatible == null && Materiel.Visible(t) && !Allume(t) && !EnCours.Contains(t.Id) && Inutile(t) == null).ToList();
         }
 
         public static void Basculer(Reglage t, bool allumer, string couleur)
@@ -464,11 +465,96 @@ namespace Tweakium
                 if (Allume(t) || !Confirmer(t)) return;
                 Lancer(new List<Reglage> { t }, true, couleur, null);
             }
+            else if (Etat.Contient(t.Id)) Lancer(new List<Reglage> { t }, false, couleur, null);
             else
             {
-                if (!Etat.Contient(t.Id)) return;
-                Lancer(new List<Reglage> { t }, false, couleur, null);
+                string mode = ModeRetour(t);
+                if (mode != null) LancerRetour(new List<Reglage> { t }, mode, couleur);
             }
+        }
+
+        // Ce que fait l'interrupteur éteint quand Tweakium n'a rien gardé à remettre (null = rien de possible) :
+        // « Défaut » = remettre le réglage de base de Windows (« Déjà fait » par Windows, un autre outil ou le profil de l'ISO) ;
+        // « Appli » = réinstaller l'appli (« Déjà supprimée », ou supprimée pendant cette session).
+        public static string ModeRetour(Reglage t)
+        {
+            if (Etat.Contient(t.Id)) return null;
+            string s = Statuts.De(t.Id);
+            if (!string.IsNullOrEmpty(t.Appx)) return Definitifs.Contains(t.Id) || s == "Absente" ? "Appli" : null;
+            if (Definitifs.Contains(t.Id) || s != "Déjà en place") return null;
+            bool ecrit = t.Services.Count > 0 || t.Registre.Any(o => !string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase));
+            return ecrit ? "Défaut" : null;
+        }
+
+        // Note quand un autre réglage déjà fait rend celui-ci inutile (null = il garde son intérêt).
+        public static string Inutile(Reglage t)
+        {
+            InutileT i;
+            if (!Cat.Inutiles.TryGetValue(t.Id, out i) || Allume(t)) return null;
+            foreach (string id in i.Si)
+            {
+                Reglage r;
+                string garde;
+                if (!Cat.ParId.TryGetValue(id, out r) && Cat.Doublons.TryGetValue(id, out garde)) Cat.ParId.TryGetValue(garde, out r);
+                if (r != null && Allume(r)) return i.Note;
+            }
+            return null;
+        }
+
+        static void LancerRetour(List<Reglage> liste, string mode, string couleur)
+        {
+            bool appli = mode == "Appli";
+            var ids = liste.Select(t => t.Id).ToArray();
+            if (ids.Length == 0) return;
+            foreach (string id in ids) EnCours.Add(id);
+            Actualiser();
+            Moteur.Appeler(appli ? "Install-MoteurApplis" : "Reset-MoteurDefaut", Moteur.P("Ids", ids), delegate (List<object> res)
+            {
+                foreach (string id in ids) EnCours.Remove(id);
+                // Le moteur renvoie « FAIT:<id> », « STORE:<id> » ou « SANSSTORE:<id> ».
+                var codes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (object o in res)
+                {
+                    string s = o as string;
+                    int i = s == null ? -1 : s.IndexOf(':');
+                    if (i > 0) codes[s.Substring(i + 1)] = s.Substring(0, i);
+                }
+                var faits = liste.Where(t => codes.ContainsKey(t.Id) && codes[t.Id] == "FAIT").ToList();
+                foreach (var t in faits) Definitifs.Remove(t.Id);
+                if (appli) Statuts.LireAppx(); else Statuts.Rafraichir();
+                Actualiser();
+                string msg;
+                Action annuler = null;
+                bool ok = faits.Count > 0;
+                if (faits.Count == 1 && liste.Count == 1)
+                {
+                    var t = faits[0];
+                    if (Programme.Simulation) msg = t.Nom + " : simulé, rien n'a été écrit.";
+                    else if (appli) msg = t.Nom + (t.LotApplis ? " : applis réinstallées." : " : appli réinstallée.");
+                    else msg = t.Nom + (t.EstService ? " : le service peut de nouveau démarrer." : " : remis comme Windows de base.");
+                }
+                else if (ok)
+                {
+                    bool svc = faits.All(t => t.EstService);
+                    msg = Programme.Simulation ? U.Pluriel(faits.Count, "réglage simulé", "réglages simulés") + ", rien n'a été écrit."
+                        : svc ? U.Pluriel(faits.Count, "service peut", "services peuvent") + " de nouveau démarrer."
+                        : U.Pluriel(faits.Count, "réglage remis", "réglages remis") + " comme Windows de base.";
+                    if (faits.Count < liste.Count) msg += " " + U.Pluriel(liste.Count - faits.Count, "pas fait", "pas faits") + " : voir le journal.";
+                }
+                else if (codes.ContainsValue("STORE")) msg = "Le Microsoft Store s'ouvre : clique sur « Obtenir » pour réinstaller.";
+                else if (codes.ContainsValue("SANSSTORE")) msg = "Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie.";
+                else msg = "Pas fait : le détail est dans le journal en bas.";
+                if (ok && !appli)
+                {
+                    var remis = faits.ToList();
+                    annuler = delegate
+                    {
+                        var l = remis.Where(t => !Allume(t) && Confirmer(t)).ToList();
+                        if (l.Count > 0) Lancer(l, true, couleur, null);
+                    };
+                }
+                Toast.Montrer(msg, annuler, couleur, ok || codes.ContainsValue("STORE"));
+            }, true);
         }
 
         // Orange, rouge, définitif ou « pas pour ce PC » : je demande avant. Vert : c'est fait tout de suite.
@@ -504,7 +590,7 @@ namespace Tweakium
         public static void RemettreGroupe(ElemGroupe g)
         {
             var l = g.Visibles().Where(t => Etat.Contient(t.Id) && !EnCours.Contains(t.Id)).ToList();
-            if (l.Count == 0) return;
+            if (l.Count == 0) { LaisserDemarrerGroupe(g); return; }
             var c = new ContenuBoite();
             c.Barre = "Services";
             c.Titre = "Remettre comme avant " + (l.Count > 1 ? "les " + l.Count + " services coupés" : "le service coupé") + " du groupe « " + g.Texte + " » ?";
@@ -515,6 +601,24 @@ namespace Tweakium
             c.SiFerme = MessageBoxResult.No;
             if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
             Lancer(l, false, g.Couleur, "groupe");
+        }
+
+        // Groupe dont les services étaient déjà coupés avant Tweakium (par Windows, un autre outil ou le profil de l'ISO) :
+        // il n'y a pas de valeur d'avant, alors ils repassent en Manuel (en Automatique ceux que le réglage voulait en Manuel).
+        static void LaisserDemarrerGroupe(ElemGroupe g)
+        {
+            var l = g.Visibles().Where(t => !EnCours.Contains(t.Id) && ModeRetour(t) == "Défaut").ToList();
+            if (l.Count == 0) return;
+            var c = new ContenuBoite();
+            c.Barre = "Services";
+            c.Titre = "Laisser de nouveau démarrer " + (l.Count > 1 ? "les " + l.Count + " services" : "le service") + " du groupe « " + g.Texte + " » ?";
+            c.Intro = "Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.";
+            c.Glyphe = "E7A7";
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Laisser démarrer", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
+            LancerRetour(l, "Défaut", g.Couleur);
         }
 
         public static void ToutActiver(string cle, string couleur)
@@ -622,6 +726,7 @@ namespace Tweakium
         public string Couleur;
         CheckBox bascule;
         TextBlock etat, note, nom, desc;
+        StackPanel textes;
         Button details;
         Border carte, panneau;
         bool detailFait;
@@ -644,7 +749,7 @@ namespace Tweakium
             var pile = new StackPanel();
             var g = U.Grille("*", "Auto", "Auto");
 
-            var textes = new StackPanel();
+            textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
             var tete = U.Grille("Auto", "*");
@@ -823,13 +928,19 @@ namespace Tweakium
             etat.Text = L.T(txt);
             etat.Foreground = Coul.P(coul);
             etat.ToolTip = txt.Length > 0 ? L.T(txt) : null;
-            bascule.ToolTip = bloque ?? (on ? (T.EstService ? "Éteins pour remettre le service comme avant." : "Éteins pour remettre comme avant.")
-                                            : (T.Niveau == "S" && !T.Irreversible ? "Allume : c'est fait tout de suite." : "Allume : je te demande avant de le faire."));
+            string retour = on ? Direct.ModeRetour(T) : null;
+            bascule.ToolTip = bloque ?? (retour == "Appli" ? (T.LotApplis ? "Éteins pour réinstaller ces applis." : "Éteins pour réinstaller l'appli.")
+                                       : retour == "Défaut" ? (T.EstService ? "Éteins pour que le service puisse de nouveau démarrer." : "Éteins pour remettre le réglage de base de Windows.")
+                                       : on ? (T.EstService ? "Éteins pour remettre le service comme avant." : "Éteins pour remettre comme avant.")
+                                       : (T.Niveau == "S" && !T.Irreversible ? "Allume : c'est fait tout de suite." : "Allume : je te demande avant de le faire."));
 
-            // Sous la phrase, seulement ce qui empêche de l'utiliser ici (l'état d'un service est dans « Détails »).
+            // Sous la phrase, seulement ce qui empêche de l'utiliser ici (l'état d'un service est dans « Détails »),
+            // ou ce qui le rend inutile (un autre réglage déjà fait) : la ligne est alors grisée.
             string inc = T.Incompatible;
-            note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : "";
-            note.Visibility = inc != null ? Visibility.Visible : Visibility.Collapsed;
+            string inutile = inc == null ? Direct.Inutile(T) : null;
+            note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : inutile != null ? L.T(inutile) : "";
+            note.Visibility = note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (textes != null) textes.Opacity = inutile != null ? 0.55 : 1;
             if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T, Couleur);
         }
     }
