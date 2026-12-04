@@ -16,7 +16,7 @@ namespace Tweakium
     public static class Captures
     {
         public static string Dossier;   // non nul = mode captures
-        public static string Seulement; // non nul : seulement les images dont le nom commence par ce texte (-Seulement reseau)
+        public static string Seulement; // non nul : seulement les images dont le nom commence par un de ces textes (-Seulement reseau ou -Seulement jeu-noir,services)
 
         class Etape
         {
@@ -129,7 +129,11 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
-            if (!string.IsNullOrEmpty(Seulement)) plan = plan.Where(e => e.Fichier.StartsWith(Seulement, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (!string.IsNullOrEmpty(Seulement))
+            {
+                var debuts = Seulement.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();   // plusieurs débuts possibles : -Seulement jeu-noir,services
+                plan = plan.Where(e => debuts.Any(d => e.Fichier.StartsWith(d, StringComparison.OrdinalIgnoreCase))).ToList();
+            }
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
             var replisAvant = Repli.Copie();   // captures avec chaque page dans son état d'office, puis l'état d'avant

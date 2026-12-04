@@ -89,7 +89,11 @@ jobs:
         if: inputs.screenshots != 'skip'
         shell: powershell
         run: |
-          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt" -PassThru
+          $a = @('-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt")
+          # Only the requested screenshots when some are named (the full set takes longer than the time limit here).
+          $seulement = '${{ inputs.screenshots }}' -replace '\s', ''
+          if ($seulement -ne '') { $a += '-Seulement', $seulement }
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList $a -PassThru
           if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
           Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
       - name: Untranslated texts
