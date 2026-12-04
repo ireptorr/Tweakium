@@ -267,6 +267,7 @@ Alléger Edge (sans le supprimer)	Aligerar Edge (sin eliminarlo)
 Alléger Edge (version WinUtil)	Aligerar Edge (versión WinUtil)
 Alt+Tab affiche une grille de petites icônes, comme sur Windows 7, au lieu de grandes miniatures.	Alt+Tab muestra una cuadrícula de iconos pequeños, como en Windows 7, en lugar de miniaturas grandes.
 Alt+Tab classique (petites icônes)	Alt+Tab clásico (iconos pequeños)
+Alt+Tab devient lent (écran noir), et la Game Bar ne s'affiche plus sur ces jeux.	Alt+Tab se vuelve lento (pantalla negra) y la Game Bar ya no aparece sobre estos juegos.
 Alt+Tab ne montre plus chaque onglet à part.	Alt+Tab ya no muestra cada pestaña por separado.
 Alt+Tab peut montrer chaque onglet de Microsoft Edge comme une fenêtre à part, ce qui encombre la liste. Avec ce réglage, Alt+Tab et l'ancrage des fenêtres ne montrent que les fenêtres ouvertes.	Alt+Tab puede mostrar cada pestaña de Microsoft Edge como una ventana aparte, lo que llena la lista. Con este ajuste, Alt+Tab y el ajuste de ventanas solo muestran las ventanas abiertas.
 Alt+Tab sans les onglets d'Edge	Alt+Tab sin las pestañas de Edge
@@ -818,6 +819,7 @@ Ceux qui n'ajoutent jamais d'appareil sans fil.	Quienes nunca añaden dispositiv
 Ceux qui n'appellent pas depuis le PC.	Quienes no llaman desde el PC.
 Ceux qui n'appellent pas depuis leur PC.	Quienes no llaman desde su PC.
 Ceux qui n'en ont pas besoin. Les arnaqueurs au faux support technique s'en servent souvent.	Quienes no lo necesitan. Los estafadores del falso soporte técnico lo usan a menudo.
+Ceux qui n'enregistrent pas avec la Game Bar. OBS, ShadowPlay et Discord ne sont pas touchés.	Quienes no graban con la Game Bar. OBS, ShadowPlay y Discord no se ven afectados.
 Ceux qui n'impriment jamais, même en PDF.	Quienes nunca imprimen, ni siquiera en PDF.
 Ceux qui n'installent pas d'applis du Store et acceptent des premières connexions plus lentes.	Quienes no instalan aplicaciones de la Store y aceptan primeros inicios de sesión más lentos.
 Ceux qui n'ont aucun appareil Bluetooth.	Quienes no tienen ningún dispositivo Bluetooth.
@@ -898,6 +900,7 @@ Ceux qui ne diffusent pas leur écran sans fil.	Quienes no transmiten su pantall
 Ceux qui ne diffusent rien vers une TV et n'ont pas de souci de connexion en multijoueur.	Quienes no envían nada a una TV y no tienen problemas de conexión en multijugador.
 Ceux qui ne diffusent rien vers une TV.	Quienes no envían nada a una TV.
 Ceux qui ne diffusent rien vers une TV. Si un jeu en ligne signale un NAT strict ou modéré, rallume-le.	Quienes no envían nada a una TV. Si un juego en línea indica un NAT estricto o moderado, vuelve a activarlo.
+Ceux qui ne diffusent rien vers une TV. Si un jeu signale un NAT strict, rallume-le.	Quienes no envían nada a una TV. Si un juego indica un NAT estricto, vuelve a activarlo.
 Ceux qui ne font ni captures ni partage d'écran, ou qui passent par OBS ou ShadowPlay.	Quienes no hacen capturas ni comparten pantalla, o usan OBS o ShadowPlay.
 Ceux qui ne font pas d'image système avec Windows.	Quienes no hacen imágenes del sistema con Windows.
 Ceux qui ne font pas de relevés avec l'Analyseur de performances.	Quienes no hacen registros con el Monitor de rendimiento.
@@ -911,6 +914,7 @@ Ceux qui ne jumellent pas d'appareil depuis une appli.	Quienes no emparejan disp
 Ceux qui ne l'utilisent pas pour le travail ou l'école.	Quienes no lo usan para el trabajo o la escuela.
 Ceux qui ne l'utilisent pas.	Quienes no lo usan.
 Ceux qui ne montent pas de vidéos, ou qui utilisent un autre logiciel.	Quienes no editan vídeos, o usan otro programa.
+Ceux qui ne parlent ni dans l'appli Xbox, ni dans les jeux du Game Pass.	Quienes no hablan ni en la app Xbox ni en los juegos de Game Pass.
 Ceux qui ne parlent pas à leur PC.	Quienes no hablan con su PC.
 Ceux qui ne partagent aucun dossier depuis ce PC.	Quienes no comparten ninguna carpeta desde este PC.
 Ceux qui ne partagent pas de dossiers avec d'autres PC.	Quienes no comparten carpetas con otros PC.
@@ -981,6 +985,7 @@ Ceux qui se connectent avec un mot de passe ou un code PIN.	Quienes inician sesi
 Ceux qui se connectent souvent à leurs propres PC à distance.	Quienes se conectan a menudo a sus propios PC a distancia.
 Ceux qui se retrouvent coincés dans la boucle de réparation.	Quienes se quedan atascados en el bucle de reparación.
 Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Quienes salen del juego por error con la tecla Windows y no usan sus atajos (Win+G, Win+Mayús+S, Win+V…).
+Ceux qui sortent du jeu par erreur et n'utilisent pas Win+G ni Win+V.	Quienes salen del juego por error y no usan Win+G ni Win+V.
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Quienes vigilan su tarjeta gráfica con otra herramienta (MSI Afterburner, HWiNFO).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Quienes escriben su PIN o cifras con el teclado numérico.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Quienes escriben su contraseña delante de otras personas o en directo.
@@ -1019,6 +1024,7 @@ Ceux qui veulent toujours voir où ils sont.	Quienes quieren ver siempre dónde 
 Ceux qui veulent trouver la cause d'un plantage (pilote, mémoire…).	Quienes quieren encontrar la causa de un bloqueo (controlador, memoria…).
 Ceux qui veulent un Windows propre après une réinstallation. Les pilotes ne sont pas concernés.	Quienes quieren un Windows limpio tras una reinstalación. Los controladores no se ven afectados.
 Ceux qui veulent un Windows stable et installent leurs pilotes eux-mêmes.	Quienes quieren un Windows estable e instalan sus controladores ellos mismos.
+Ceux qui veulent un calme total, même sans les messages de Discord.	Quienes quieren calma total, incluso sin los mensajes de Discord.
 Ceux qui veulent un calme total, par exemple sur un PC dédié au jeu.	Quienes quieren calma total, por ejemplo en un PC dedicado al juego.
 Ceux qui veulent un calme total. Les messages de Discord et des autres applis ne s'affichent plus non plus.	Quienes quieren calma total. Los mensajes de Discord y de las demás apps tampoco se muestran.
 Ceux qui veulent un démarrage plus rapide dans ce cas.	Quienes quieren un arranque más rápido en este caso.
@@ -2393,6 +2399,7 @@ La Corbeille dans la colonne de gauche.	La Papelera en la columna de la izquierd
 La Game Bar (Win+G) affiche des outils par-dessus les jeux : volume par appli, performances, enregistrement des parties.	La Game Bar (Win+G) muestra herramientas sobre los juegos: volumen por aplicación, rendimiento, grabación de partidas.
 La Game Bar actuelle n'est pas touchée.	La Game Bar actual no se toca.
 La Game Bar n'enregistre plus ; OBS et ShadowPlay, si.	La Game Bar deja de grabar; OBS y ShadowPlay siguen.
+La Game Bar n'enregistre plus tes parties (Win+Alt+G, Win+Alt+R).	La Game Bar ya no graba tus partidas (Win+Alt+G, Win+Alt+R).
 La Game Bar ne peut plus enregistrer ni diffuser.	La Game Bar ya no puede grabar ni transmitir.
 La Game Bar ne peut plus enregistrer tes parties (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS et Discord marchent toujours.	La Game Bar ya no puede grabar tus partidas (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS y Discord siguen funcionando.
 La barre de titre prend la couleur d'accent de Windows.	La barra de título toma el color de énfasis de Windows.
@@ -2560,6 +2567,7 @@ Le bouton « Numériser » de ton scanner.	El botón «Escanear» de tu escáner
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	El escritorio puede ir lento unos segundos justo después de iniciar sesión, mientras todo arranca.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Escritorio remoto o máquinas virtuales (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	No se pudo preparar el catálogo: {0}
+Le chat vocal de l'appli Xbox et des jeux du Game Pass.	El chat de voz de la app Xbox y de los juegos de Game Pass.
 Le chiffrement de fichiers un par un.	El cifrado de archivos uno a uno.
 Le clavier tactile ou le panneau d'emojis (Win + point)	El teclado táctil o el panel de emojis (Win + punto)
 Le clic droit affiche directement le menu complet de Windows 10, sans passer par « Afficher plus d'options ».	El clic derecho muestra directamente el menú completo de Windows 10, sin pasar por «Mostrar más opciones».
@@ -2580,6 +2588,7 @@ Le désinstalleur de « {*} » est ouvert. Suis ses étapes ; Tweakium attend qu
 Le désinstalleur n'a pas pu être lancé (	No se pudo ejecutar el desinstalador (
 Le désinstalleur n'a pas pu être lancé ({*}). Tweakium peut quand même chercher ce qui reste et le retirer.	No se pudo ejecutar el desinstalador ({0}). Tweakium puede buscar igualmente lo que queda y quitarlo.
 Le détail complet est dans :	El detalle completo está en:
+Le fenêtré sans bordure, sans OBS ni overlay (Discord, Steam).	Jugar en ventana sin bordes, sin OBS ni overlay (Discord, Steam).
 Le fichier quitte l'ancien disque au lieu d'être copié.	El archivo sale del disco anterior en lugar de copiarse.
 Le fuseau horaire automatique et la météo locale ne trouvent plus ta position : règle le fuseau horaire toi-même si besoin.	La zona horaria automática y el tiempo local ya no encuentran tu posición: ajusta tú mismo la zona horaria si hace falta.
 Le gain est infime, sauf sur une carte ancienne ou qui peine vraiment : là, active-la.	La ganancia es mínima, salvo en una tarjeta antigua o que de verdad va justa: ahí, actívala.
@@ -2756,6 +2765,7 @@ Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utilis
 Les applis du Store (Courrier, Météo, Xbox, Phone Link…) ne tournent plus en tâche de fond. Les programmes classiques (Discord, Steam) ne sont pas concernés.	Las aplicaciones de la Store (Correo, El Tiempo, Xbox, Phone Link…) ya no funcionan en segundo plano. Los programas clásicos (Discord, Steam) no se ven afectados.
 Les applis du Store (Enregistreur vocal, appli Xbox, jeux du Game Pass…) ne peuvent plus utiliser ton micro. Discord, OBS, Steam et les navigateurs ont leur propre réglage et le gardent.	Las apps de la Store (Grabadora de voz, app Xbox, juegos de Game Pass…) ya no pueden usar tu micrófono. Discord, OBS, Steam y los navegadores tienen su propio ajuste y lo conservan.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro. Discord, OBS, les jeux et les navigateurs ont leur propre réglage et le gardent.	Las aplicaciones de la Store (Grabadora de voz, nuevo Teams…) ya no pueden usar tu micrófono. Discord, OBS, los juegos y los navegadores tienen su propio ajuste y lo conservan.
+Les applis du Store (appli Xbox, jeux du Game Pass, Enregistreur vocal…) n'ont plus le micro. Discord, OBS, Steam et les navigateurs le gardent.	Las apps de la Store (app Xbox, juegos de Game Pass, Grabadora de voz…) pierden el micrófono. Discord, OBS, Steam y los navegadores lo conservan.
 Les applis du Store ne peuvent plus allumer ou éteindre le Wi-Fi et le Bluetooth.	Las aplicaciones de la Store ya no pueden encender ni apagar el Wi-Fi y el Bluetooth.
 Les applis du Store ne peuvent plus fouiller seules dans ton dossier Documents.	Las aplicaciones de la Store ya no pueden rebuscar solas en tu carpeta Documentos.
 Les applis du Store ne peuvent plus lire l'historique de tes appels téléphoniques.	Las aplicaciones de la Store ya no pueden leer el historial de tus llamadas telefónicas.
@@ -4599,6 +4609,7 @@ Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. In
 Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Solo quienes nunca tienen fotos de iPhone en su PC.
 Seulement ceux qui n'utilisent aucun service Microsoft.	Solo quienes no usan ningún servicio de Microsoft.
 Seulement ceux qui savent s'en servir, par exemple pour gérer le PC depuis un portable.	Solo quienes saben usarlo, por ejemplo para gestionar el PC desde un portátil.
+Seulement contre les écrans noirs, le scintillement ou les Alt+Tab qui bloquent.	Solo contra pantallas negras, parpadeo o Alt+Tab que se bloquea.
 Seulement dans le dossier : {*}	Solo en la carpeta: {0}
 Seulement en anglais (en-us) sur massgrave.dev	Solo en inglés (en-us) en massgrave.dev
 Seulement les PC avec 12 Go de mémoire ou moins.	Solo los PC con 12 GB de memoria o menos.
@@ -5024,6 +5035,7 @@ Tous les profils sont comme Nvidia les a prévus	Todos los perfiles están como 
 Tous les profils sont comme Nvidia les a prévus{*}	Todos los perfiles están como los previó Nvidia{0}
 Tous les profils sont sauvegardés dans {*}.	Todos los perfiles están guardados en {0}.
 Tous les programmes ont tous les droits.	Todos los programas tienen todos los derechos.
+Tous les raccourcis Windows + une touche, dont Win+G, Win+Maj+S et Win+V.	Todos los atajos Windows + tecla, incluidos Win+G, Win+Mayús+S y Win+V.
 Tous les réglages du panneau de configuration Nvidia, sans l'installer. Ils vont directement au pilote de ta carte.	Todos los ajustes del panel de control de Nvidia, sin instalarlo. Van directamente al controlador de tu tarjeta.
 Tous les réglages que tu as changés dans ce profil reviennent à ceux de Nvidia. Une sauvegarde complète est faite avant.	Todos los ajustes que cambiaste en este perfil vuelven a los de Nvidia. Antes se hace una copia de seguridad completa.
 Tous les réglages sans risque de cette page sont déjà activés.	Todos los ajustes sin riesgo de esta página ya están activados.
@@ -5098,6 +5110,7 @@ Tout remettre par défaut	Restablecer todo por defecto
 Tout remettre par défaut pour {*} ?	¿Restablecer todo por defecto para {0}?
 Tout replier	Contraer todo
 Tout réafficher	Volver a mostrar todo
+Toutes les alertes : antivirus, mises à jour, messages de Discord.	Todas las alertas: antivirus, actualizaciones, mensajes de Discord.
 Toutes les options tout de suite, comme sur Windows 10.	Todas las opciones enseguida, como en Windows 10.
 Traduction IPv4/IPv6 (réseaux mobiles)	Traducción IPv4/IPv6 (redes móviles)
 Transactions des logiciels de base de données (MSDTC)	Transacciones de software de bases de datos (MSDTC)
@@ -5279,6 +5292,7 @@ Un peu moins de latence en fenêtré, sans OBS ni overlay.	Un poco menos de late
 Un peu moins de mémoire, pour les PC qui en manquent.	Un poco menos de memoria, para PC que van justos.
 Un peu moins de travail pour le pilote Nvidia.	Un poco menos de trabajo para el driver de Nvidia.
 Un peu plus de FPS, une protection en moins.	Algunos FPS más, una protección menos.
+Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.	Algo más de latencia en ventana sin bordes. Sin efecto en algunas versiones recientes de Windows 11.
 Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Posiblemente algo más de latencia en los juegos en ventana sin bordes. En las versiones recientes de Windows 11, este ajuste puede no cambiar nada.
 Un peu plus rapide sur les vieux processeurs Intel.	Un poco más rápido en procesadores Intel antiguos.
 Un peu plus rapide, transitions de textures un peu moins douces.	Algo más rápido, transiciones de texturas algo menos suaves.
@@ -5311,6 +5325,7 @@ Un très vieil appareil peut ne plus être trouvé par son nom. Son adresse IP m
 Un type de VPN de Microsoft.	Un tipo de VPN de Microsoft.
 Un téléchargement d'ISO est déjà en cours : attends qu'il finisse (voir le journal).	Ya hay una descarga de ISO en curso: espera a que termine (mira el registro).
 Un téléphone branché en USB n'apparaît plus dans l'explorateur. La recharge marche toujours.	Un teléfono conectado por USB ya no aparece en el explorador. La carga sigue funcionando.
+Un vieux jeu en plein écran qui saccade, si tu ne fais pas d'Alt+Tab en jouant.	Un juego antiguo a pantalla completa con tirones, si no haces Alt+Tab mientras juegas.
 Un vieux portefeuille, presque plus utilisé.	Una cartera antigua, casi sin uso.
 Un vieux réseau pair-à-pair, presque plus utilisé.	Una vieja red entre pares, casi en desuso.
 Un vieux service que Windows n'utilise plus.	Un servicio antiguo que Windows ya no usa.
@@ -5674,6 +5689,7 @@ connectée à {*} Gbit/s	conectada a {0} Gbit/s
 connectée à {*} Mbit/s	conectada a {0} Mbit/s
 connexion coupée à {*} sur {*}. Relance le téléchargement : il reprendra où il s'est arrêté.	conexión cortada en {0} de {1}. Vuelve a lanzar la descarga: se reanudará donde se detuvo.
 corrige un problème précis ; sans ce problème, rien à gagner.	corrige un problema concreto; sin ese problema, no hay nada que ganar.
+corrige un problème précis ; sinon, rien à gagner.	corrige un problema concreto; si no, no hay nada que ganar.
 coupé, il n'enregistre plus tes clips tant que tu ne l'ouvres pas.	desactivado, ya no graba tus clips hasta que lo abras.
 coupé, l'overlay AMD et ses réglages rapides attendent que tu ouvres le logiciel AMD.	desactivado, la superposición de AMD y sus ajustes rápidos esperan a que abras el software de AMD.
 coupé, l'overlay Nvidia (Alt+Z) et l'enregistrement des parties attendent que tu ouvres l'appli Nvidia.	desactivado, la superposición de Nvidia (Alt+Z) y la grabación de partidas esperan a que abras la aplicación de Nvidia.

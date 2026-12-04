@@ -312,6 +312,7 @@ Alléger Edge (sans le supprimer)	Lighten Edge (without removing it)
 Alléger Edge (version WinUtil)	Lighten Edge (WinUtil version)
 Alt+Tab affiche une grille de petites icônes, comme sur Windows 7, au lieu de grandes miniatures.	Alt+Tab shows a grid of small icons, like on Windows 7, instead of large thumbnails.
 Alt+Tab classique (petites icônes)	Classic Alt+Tab (small icons)
+Alt+Tab devient lent (écran noir), et la Game Bar ne s'affiche plus sur ces jeux.	Alt+Tab gets slow (black screen), and the Game Bar no longer shows over these games.
 Alt+Tab ne montre plus chaque onglet à part.	Alt+Tab no longer shows each tab separately.
 Alt+Tab peut montrer chaque onglet de Microsoft Edge comme une fenêtre à part, ce qui encombre la liste. Avec ce réglage, Alt+Tab et l'ancrage des fenêtres ne montrent que les fenêtres ouvertes.	Alt+Tab can show each Microsoft Edge tab as a separate window, which clutters the list. With this setting, Alt+Tab and window snapping only show open windows.
 Alt+Tab sans les onglets d'Edge	Alt+Tab without Edge tabs
@@ -928,6 +929,7 @@ Ceux qui n'ajoutent jamais d'appareil sans fil.	Those who never add a wireless d
 Ceux qui n'appellent pas depuis le PC.	Those who don't make calls from the PC.
 Ceux qui n'appellent pas depuis leur PC.	Those who don't make calls from their PC.
 Ceux qui n'en ont pas besoin. Les arnaqueurs au faux support technique s'en servent souvent.	Those who don't need it. Fake tech support scammers often use it.
+Ceux qui n'enregistrent pas avec la Game Bar. OBS, ShadowPlay et Discord ne sont pas touchés.	Those who don't record with the Game Bar. OBS, ShadowPlay and Discord are not affected.
 Ceux qui n'impriment jamais, même en PDF.	Those who never print, not even to PDF.
 Ceux qui n'installent pas d'applis du Store et acceptent des premières connexions plus lentes.	Those who don't install Store apps and accept slower first sign-ins.
 Ceux qui n'ont aucun appareil Bluetooth.	Those with no Bluetooth device.
@@ -1008,6 +1010,7 @@ Ceux qui ne diffusent pas leur écran sans fil.	Those who don't cast their scree
 Ceux qui ne diffusent rien vers une TV et n'ont pas de souci de connexion en multijoueur.	Those who don't cast anything to a TV and have no connection issues in multiplayer.
 Ceux qui ne diffusent rien vers une TV.	Those who don't cast anything to a TV.
 Ceux qui ne diffusent rien vers une TV. Si un jeu en ligne signale un NAT strict ou modéré, rallume-le.	Those who don't cast anything to a TV. If an online game reports a strict or moderate NAT, turn it back on.
+Ceux qui ne diffusent rien vers une TV. Si un jeu signale un NAT strict, rallume-le.	Those who don't cast anything to a TV. If a game reports a strict NAT, turn it back on.
 Ceux qui ne font ni captures ni partage d'écran, ou qui passent par OBS ou ShadowPlay.	Those who don't take screenshots or share their screen, or who use OBS or ShadowPlay.
 Ceux qui ne font pas d'image système avec Windows.	Those who don't make system images with Windows.
 Ceux qui ne font pas de relevés avec l'Analyseur de performances.	Those who don't take readings with Performance Monitor.
@@ -1021,6 +1024,7 @@ Ceux qui ne jumellent pas d'appareil depuis une appli.	Those who don't pair devi
 Ceux qui ne l'utilisent pas pour le travail ou l'école.	Those who don't use it for work or school.
 Ceux qui ne l'utilisent pas.	Those who don't use it.
 Ceux qui ne montent pas de vidéos, ou qui utilisent un autre logiciel.	Those who don't edit videos, or who use other software.
+Ceux qui ne parlent ni dans l'appli Xbox, ni dans les jeux du Game Pass.	Those who don't talk in the Xbox app or in Game Pass games.
 Ceux qui ne parlent pas à leur PC.	Those who don't talk to their PC.
 Ceux qui ne partagent aucun dossier depuis ce PC.	Those who don't share any folder from this PC.
 Ceux qui ne partagent pas de dossiers avec d'autres PC.	Those who don't share folders with other PCs.
@@ -1091,6 +1095,7 @@ Ceux qui se connectent avec un mot de passe ou un code PIN.	Those who sign in wi
 Ceux qui se connectent souvent à leurs propres PC à distance.	Those who often connect to their own PCs remotely.
 Ceux qui se retrouvent coincés dans la boucle de réparation.	Those who get stuck in the repair loop.
 Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Those who leave the game by mistake with the Windows key and don't use its shortcuts (Win+G, Win+Shift+S, Win+V…).
+Ceux qui sortent du jeu par erreur et n'utilisent pas Win+G ni Win+V.	Those who leave the game by mistake and don't use Win+G or Win+V.
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Those who monitor their graphics card with another tool (MSI Afterburner, HWiNFO).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Those who type their PIN or numbers with the number pad.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Those who type their password in front of others or on stream.
@@ -1129,6 +1134,7 @@ Ceux qui veulent toujours voir où ils sont.	Those who always want to see where 
 Ceux qui veulent trouver la cause d'un plantage (pilote, mémoire…).	Those who want to find the cause of a crash (driver, memory…).
 Ceux qui veulent un Windows propre après une réinstallation. Les pilotes ne sont pas concernés.	Those who want a clean Windows after a reinstall. Drivers aren't affected.
 Ceux qui veulent un Windows stable et installent leurs pilotes eux-mêmes.	Those who want a stable Windows and install their drivers themselves.
+Ceux qui veulent un calme total, même sans les messages de Discord.	Those who want total calm, even without Discord messages.
 Ceux qui veulent un calme total, par exemple sur un PC dédié au jeu.	Those who want total peace, for example on a PC dedicated to gaming.
 Ceux qui veulent un calme total. Les messages de Discord et des autres applis ne s'affichent plus non plus.	Those who want total calm. Messages from Discord and other apps no longer show either.
 Ceux qui veulent un démarrage plus rapide dans ce cas.	Those who want a faster startup in this case.
@@ -2699,6 +2705,7 @@ La Corbeille dans la colonne de gauche.	The Recycle Bin in the left column.
 La Game Bar (Win+G) affiche des outils par-dessus les jeux : volume par appli, performances, enregistrement des parties.	Game Bar (Win+G) shows tools over your games: per-app volume, performance, game recording.
 La Game Bar actuelle n'est pas touchée.	The current Game Bar isn't touched.
 La Game Bar n'enregistre plus ; OBS et ShadowPlay, si.	The Game Bar stops recording; OBS and ShadowPlay still do.
+La Game Bar n'enregistre plus tes parties (Win+Alt+G, Win+Alt+R).	The Game Bar no longer records your games (Win+Alt+G, Win+Alt+R).
 La Game Bar ne peut plus enregistrer ni diffuser.	Game Bar can no longer record or stream.
 La Game Bar ne peut plus enregistrer tes parties (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS et Discord marchent toujours.	The Game Bar can no longer record your games (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS and Discord still work.
 La barre de titre prend la couleur d'accent de Windows.	The title bar takes the Windows accent color.
@@ -2881,6 +2888,7 @@ Le bureau peut ramer quelques secondes juste après la connexion, le temps que t
 Le bureau peut être un peu chargé juste après la connexion.	The desktop may be a bit busy right after sign-in.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Remote desktop or virtual machines (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	The catalog couldn't be prepared: {0}
+Le chat vocal de l'appli Xbox et des jeux du Game Pass.	Voice chat in the Xbox app and in Game Pass games.
 Le chiffrement de fichiers un par un.	Encrypting files one by one.
 Le clavier tactile ou le panneau d'emojis (Win + point)	Touch keyboard or emoji panel (Win + period)
 Le clic droit affiche directement le menu complet de Windows 10, sans passer par « Afficher plus d'options ».	Right-click shows the full Windows 10 menu directly, without going through “Show more options”.
@@ -2903,6 +2911,7 @@ Le désinstalleur de « {*} » est ouvert. Suis ses étapes ; Tweakium attend qu
 Le désinstalleur n'a pas pu être lancé (	The uninstaller couldn't be started (
 Le désinstalleur n'a pas pu être lancé ({*}). Tweakium peut quand même chercher ce qui reste et le retirer.	The uninstaller couldn't be started ({0}). Tweakium can still look for what's left and remove it.
 Le détail complet est dans :	The full detail is in:
+Le fenêtré sans bordure, sans OBS ni overlay (Discord, Steam).	Borderless windowed play, without OBS or overlays (Discord, Steam).
 Le fichier quitte l'ancien disque au lieu d'être copié.	The file leaves the old drive instead of being copied.
 Le fuseau horaire automatique et la météo locale ne pourront plus deviner ta position (règle le fuseau à la main si besoin).	Automatic time zone and local weather can no longer guess your location (set the time zone by hand if needed).
 Le fuseau horaire automatique et la météo locale ne trouvent plus ta position : règle le fuseau horaire toi-même si besoin.	Automatic time zone and local weather can no longer find your location: set the time zone yourself if needed.
@@ -3094,6 +3103,7 @@ Les applis du Store (Courrier, Météo, Xbox, Phone Link…) ne tournent plus en
 Les applis du Store (Enregistreur vocal, appli Xbox, jeux du Game Pass…) ne peuvent plus utiliser ton micro. Discord, OBS, Steam et les navigateurs ont leur propre réglage et le gardent.	Store apps (Voice Recorder, Xbox app, Game Pass games…) can no longer use your microphone. Discord, OBS, Steam and browsers have their own setting and keep it.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro.	Store apps (Voice Recorder, new Teams…) can no longer use your mic.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro. Discord, OBS, les jeux et les navigateurs ont leur propre réglage et le gardent.	Store apps (Voice Recorder, new Teams…) can no longer use your mic. Discord, OBS, games and browsers have their own setting and keep it.
+Les applis du Store (appli Xbox, jeux du Game Pass, Enregistreur vocal…) n'ont plus le micro. Discord, OBS, Steam et les navigateurs le gardent.	Store apps (Xbox app, Game Pass games, Voice Recorder…) lose the microphone. Discord, OBS, Steam and browsers keep it.
 Les applis du Store n'ouvrent plus ton dossier Documents toutes seules.	Store apps no longer open your Documents folder on their own.
 Les applis du Store n'utilisent plus un appareil de suivi des yeux.	Store apps no longer use an eye tracking device.
 Les applis du Store n'utilisent plus une connexion mobile (4G/5G).	Store apps no longer use a mobile connection (4G/5G).
@@ -5229,6 +5239,7 @@ Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. In
 Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Only those who never have iPhone photos on their PC.
 Seulement ceux qui n'utilisent aucun service Microsoft.	Only those who use no Microsoft services.
 Seulement ceux qui savent s'en servir, par exemple pour gérer le PC depuis un portable.	Only those who know how to use it, for example to manage the PC from a laptop.
+Seulement contre les écrans noirs, le scintillement ou les Alt+Tab qui bloquent.	Only for black screens, flickering or Alt+Tab freezes.
 Seulement dans le dossier : {*}	Only in the folder: {0}
 Seulement en anglais (en-us) sur massgrave.dev	Only in English (en-us) on massgrave.dev
 Seulement les PC avec 12 Go de mémoire ou moins.	Only PCs with 12 GB of memory or less.
@@ -5646,6 +5657,7 @@ Tous les profils sont comme Nvidia les a prévus	All profiles are as Nvidia inte
 Tous les profils sont comme Nvidia les a prévus{*}	All profiles are as Nvidia intended{0}
 Tous les profils sont sauvegardés dans {*}.	All profiles are saved in {0}.
 Tous les programmes ont tous les droits.	Every program gets full rights.
+Tous les raccourcis Windows + une touche, dont Win+G, Win+Maj+S et Win+V.	Every Windows + key shortcut, including Win+G, Win+Shift+S and Win+V.
 Tous les réglages du panneau de configuration Nvidia, sans l'installer. Ils vont directement au pilote de ta carte.	All the Nvidia Control Panel settings, without installing it. They go straight to your card's driver.
 Tous les réglages que tu as changés dans ce profil reviennent à ceux de Nvidia. Une sauvegarde complète est faite avant.	All the settings you changed in this profile go back to Nvidia's. A full backup is made first.
 Tous les réglages sans risque de cette page sont déjà activés.	All the risk-free settings on this page are already on.
@@ -5720,6 +5732,7 @@ Tout remettre par défaut	Reset everything to default
 Tout remettre par défaut pour {*} ?	Reset everything to default for {0}?
 Tout replier	Collapse all
 Tout réafficher	Show all again
+Toutes les alertes : antivirus, mises à jour, messages de Discord.	Every alert: antivirus, updates, Discord messages.
 Toutes les options tout de suite, comme sur Windows 10.	All the options right away, like on Windows 10.
 Traduction IPv4/IPv6 (réseaux mobiles)	IPv4/IPv6 translation (mobile networks)
 Traduction IPv4/IPv6 pour les réseaux mobiles. Couper : rien sur un PC fixe.\n\nAction : démarrage Désactivé.	IPv4/IPv6 translation for mobile networks. Turning it off: nothing on a desktop PC.\n\nAction: startup Disabled.
@@ -5920,6 +5933,7 @@ Un peu moins de latence en fenêtré, sans OBS ni overlay.	A bit less latency in
 Un peu moins de mémoire, pour les PC qui en manquent.	A bit less memory, for PCs that are short on it.
 Un peu moins de travail pour le pilote Nvidia.	A bit less work for the Nvidia driver.
 Un peu plus de FPS, une protection en moins.	A few more FPS, one less protection.
+Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.	A bit more latency in borderless windowed mode. No effect on some recent Windows 11 versions.
 Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Possibly a bit more latency in borderless windowed games. On recent versions of Windows 11, this setting may no longer change anything.
 Un peu plus rapide sur les vieux processeurs Intel.	A bit faster on old Intel processors.
 Un peu plus rapide, transitions de textures un peu moins douces.	A bit faster, slightly less smooth texture transitions.
@@ -5954,6 +5968,7 @@ Un très vieil appareil peut ne plus être trouvé par son nom. Son adresse IP m
 Un type de VPN de Microsoft.	A type of Microsoft VPN.
 Un téléchargement d'ISO est déjà en cours : attends qu'il finisse (voir le journal).	An ISO download is already running: wait for it to finish (see the log).
 Un téléphone branché en USB n'apparaît plus dans l'explorateur. La recharge marche toujours.	A phone plugged in by USB no longer shows up in File Explorer. Charging still works.
+Un vieux jeu en plein écran qui saccade, si tu ne fais pas d'Alt+Tab en jouant.	An old fullscreen game that stutters, if you don't Alt+Tab while playing.
 Un vieux portefeuille, presque plus utilisé.	An old wallet, hardly used anymore.
 Un vieux réseau pair-à-pair, presque plus utilisé.	An old peer-to-peer network, hardly used anymore.
 Un vieux service que Windows n'utilise plus.	An old service Windows no longer uses.
@@ -6303,6 +6318,7 @@ connectée à {*} Gbit/s	connected at {0} Gbit/s
 connectée à {*} Mbit/s	connected at {0} Mbit/s
 connexion coupée à {*} sur {*}. Relance le téléchargement : il reprendra où il s'est arrêté.	connection lost at {0} of {1}. Restart the download: it will resume where it stopped.
 corrige un problème précis ; sans ce problème, rien à gagner.	fixes a specific problem; without that problem, nothing to gain.
+corrige un problème précis ; sinon, rien à gagner.	fixes a specific problem; otherwise, nothing to gain.
 coupé, il n'enregistre plus tes clips tant que tu ne l'ouvres pas.	off, it no longer records your clips until you open it.
 coupé, l'overlay AMD et ses réglages rapides attendent que tu ouvres le logiciel AMD.	off, the AMD overlay and its quick settings wait until you open the AMD software.
 coupé, l'overlay Nvidia (Alt+Z) et l'enregistrement des parties attendent que tu ouvres l'appli Nvidia.	off, the Nvidia overlay (Alt+Z) and game recording wait until you open the Nvidia app.

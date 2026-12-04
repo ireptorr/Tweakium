@@ -74,7 +74,7 @@ $Script:Tweaks = @(
         Id = 'GameDVR'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
         Nom = 'Désactiver l''enregistrement en arrière-plan (Game DVR)'
         Description = "Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc."
-        Risque = 'La Game Bar ne peut plus enregistrer tes parties (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS et Discord marchent toujours.'
+        Risque = 'La Game Bar n''enregistre plus tes parties (Win+Alt+G, Win+Alt+R).'
         Presets = @('Recommande', 'Agressif')
         Registre = @(
             RegVal 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' 0
@@ -86,7 +86,7 @@ $Script:Tweaks = @(
         Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Correctif'
         Nom = 'Désactiver le Multiplane Overlay (MPO)'
         Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif le plus connu de ces soucis. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
-        Risque = 'Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.'
+        Risque = 'Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.'
         Presets = @()   # pas d'office : sans écran noir ni scintillement, garder le MPO donne un peu moins de latence
         Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5 )
         Redemarrage = $true

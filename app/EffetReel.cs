@@ -16,7 +16,7 @@ namespace Tweakium
             {
                 case "Gain réel": return "des images par seconde ou de la latence en plus, mesurables. Vérifie-le sur ton PC avec la page Mesures (avant et après).";
                 case "Petit gain": return "un petit gain, surtout moins de saccades ou de latence ; rarement visible en images par seconde.";
-                case "Correctif": return "corrige un problème précis ; sans ce problème, rien à gagner.";
+                case "Correctif": return "corrige un problème précis ; sinon, rien à gagner.";
                 case "Confort": return "du confort au quotidien, rien sur les images par seconde.";
                 case "Propreté (0 FPS)": return "un Windows plus propre et plus discret, rien sur les images par seconde.";
             }
