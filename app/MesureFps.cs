@@ -267,11 +267,13 @@ namespace Tweakium
             var l = new List<object>();
             try
             {
-                if (!File.Exists(FichierMesures)) return l;
-                object o = J.Lire(J.LireFichier(FichierMesures));
-                var lst = o as System.Collections.IList;
-                if (lst != null) { foreach (object x in lst) l.Add(x); }
-                else if (o != null) l.Add(o);
+                if (File.Exists(FichierMesures))
+                {
+                    object o = J.Lire(J.LireFichier(FichierMesures));
+                    var lst = o as System.Collections.IList;
+                    if (lst != null) { foreach (object x in lst) l.Add(x); }
+                    else if (o != null) l.Add(o);
+                }
             }
             catch { }
             // Captures d'écran sans mesure sur le PC : deux mesures d'exemple (jamais enregistrées), pour montrer les résultats.
