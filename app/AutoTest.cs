@@ -23,6 +23,7 @@ namespace Tweakium
 @"Write-Host 'vert' -ForegroundColor Green
 Write-Host 'jaune' -ForegroundColor Yellow
 Write-Host 'accents : éèàçù « » ✓'
+'tube-1', 'tube-2' | Write-Host -ForegroundColor Cyan
 cmd /c echo sortie-de-cmd
 Write-Error 'erreur-de-test'
 $r = Read-Host 'Choisis 1 ou 2'
@@ -210,6 +211,7 @@ exit 3
                 L("Sortie du script (" + s.Count + " ligne(s)) : " + string.Join(" ‖ ", s.ToArray()));
                 Verifier(code == 3, "code de sortie 3 (reçu " + code + ")");
                 Verifier(s.Contains("vert") && s.Contains("jaune"), "Write-Host passe par le journal");
+                Verifier(s.Contains("tube-1") && s.Contains("tube-2"), "Write-Host reçoit aussi ce qu'on lui passe par | (une ligne par objet)");
                 Verifier(s.Any(x => x.Contains("éèàçù")), "accents conservés");
                 Verifier(s.Any(x => x.Contains("sortie-de-cmd")), "sortie d'un programme externe (cmd)");
                 Verifier(s.Any(x => x.Contains("erreur-de-test")), "Write-Error passe par le journal");
@@ -289,6 +291,8 @@ exit 3
             }
             // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in ContenuIso.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in PackLangue.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
@@ -333,7 +337,7 @@ exit 3
                     {
                         string nom, lien = null;
                         lien = Telechargements.LienMassgrave(e[0], Telechargements.CodeLangue(e[1]), out nom);
-                        if (nom == null && e[0] == "IOTLTSC" && e[1] != "English") L("INFO    massgrave IOTLTSC " + e[1] + " : n'existe qu'en anglais (Tweakium prend alors en-us)");
+                        if (nom == null && e[0] == "IOTLTSC" && e[1] != "English") L("INFO    massgrave IOTLTSC " + e[1] + " : n'existe qu'en anglais (Tweakium prend l'anglais et « Créer ton ISO » y ajoute la langue)");
                         else Verifier(nom != null && lien != null, "massgrave " + e[0] + " " + e[1] + " : " + (nom ?? "(pas de nom)") + " -> " + (lien ?? "(pas de lien)"));
                     }
                     catch (Exception x) { Verifier(false, "massgrave " + e[0] + " " + e[1] + " : " + x.Message); }

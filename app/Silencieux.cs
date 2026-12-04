@@ -23,6 +23,7 @@ namespace Tweakium
     {
         const string M = "§§";   // marque des lignes spéciales : §§H| (Write-Host), §§E| (erreur), §§N| (sortie d'erreur d'un programme)
         static int enCours;
+        static readonly List<string> titresEnCours = new List<string>();   // scripts en cours, par titre (EnCours)
         public static event Action<int> Occupation;                       // nombre de scripts en cours (sur le fil de la fenêtre)
         public static event Action<string, int> Fini;                     // titre et code de sortie d'un script terminé (fil de la fenêtre)
         public static Func<string, string, List<string>, string> RepondreAuto;  // mode test : réponse automatique aux questions
@@ -34,9 +35,11 @@ $ProgressPreference = 'SilentlyContinue'
 $ErrorView = 'CategoryView'
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function global:Write-Host {
-    param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
-    $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
-    $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    param([Parameter(Position = 0, ValueFromPipeline = $true, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
+    process {
+        $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
+        $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    }
 }
 function global:Read-Host {
     param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Prompt, [switch]$AsSecureString, [switch]$MaskInput)
@@ -66,7 +69,11 @@ function global:Pause { }
             public DateTime DerniereProgression = DateTime.MinValue;
             public Action<string> Sortie;
             public volatile bool Arrete;
+            public volatile bool Erreur;     // une ligne d'erreur est passée : jamais « ✓ terminé » ensuite
         }
+
+        // Un script de ce titre tourne-t-il encore ? (ex. la clé USB et l'ISO avec ton profil ne doivent pas se croiser)
+        public static bool EnCours(string titre) { lock (titresEnCours) return titresEnCours.Contains(titre); }
 
         public static void Lancer(string titre, string code) { Lancer(titre, code, null, null, null); }
 
@@ -76,6 +83,7 @@ function global:Pause { }
         {
             var t = new Tache { Titre = titre, Sortie = sortie };
             string script = Entete + (code ?? "") + Pied;
+            lock (titresEnCours) titresEnCours.Add(titre);   // avant Changer : ceux qui écoutent Occupation le voient déjà
             Changer(1);
             Journal.Ecrire("▶ " + titre);
             var fil = new Thread(delegate ()
@@ -85,9 +93,12 @@ function global:Pause { }
                 catch (Exception e) { Journal.Ecrire("« " + titre + " » : " + e.Message, "Erreur"); }
                 finally
                 {
+                    // Le dernier mot ne dit « terminé » que si rien n'a échoué.
                     if (t.Arrete) Journal.Ecrire("■ " + titre + " : arrêté.", "Attention");
+                    else if (codeSortie > 0) Journal.Ecrire("✗ " + titre + " : pas terminé (code " + codeSortie + ").", "Erreur");
+                    else if (codeSortie == 0 && t.Erreur) Journal.Ecrire("⚠ " + titre + " : terminé, avec des erreurs (voir au-dessus).", "Attention");
                     else if (codeSortie == 0) Journal.Ecrire("✓ " + titre + " : terminé.", "OK");
-                    else if (codeSortie > 0) Journal.Ecrire("✓ " + titre + " : terminé (code " + codeSortie + ").", "Attention");
+                    lock (titresEnCours) titresEnCours.Remove(titre);
                     Changer(-1);
                     int c = t.Arrete ? -2 : codeSortie;
                     U.SurUI(delegate { if (Fini != null) Fini(titre, c); if (fin != null) fin(c); });
@@ -242,6 +253,7 @@ function global:Pause { }
             else if (l.StartsWith(M + "N|")) { niveau = "Info"; l = l.Substring(4); }
             l = l.TrimEnd();
             if (l.Trim().Length == 0 || Toupie.IsMatch(l)) return;
+            if (niveau == "Erreur") t.Erreur = true;
             lock (t.Contexte)
             {
                 t.Contexte.Add(l);

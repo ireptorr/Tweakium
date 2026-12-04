@@ -36,6 +36,7 @@ namespace Tweakium
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
             public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
+            public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -81,10 +82,17 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
-            // Réinstallation : « Ton ISO est prêt. Y mettre ton profil et Tweakium ? », et l'étape 3 avec le profil emporté.
-            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-iso-profil-noir", Boite = "iso-profil", Attente = 1400 });
-            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-iso-profil-blanc", Boite = "iso-profil", Attente = 1400 });
+            // Réinstallation : le profil emporté (« Changer »), l'étape 1 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
+            // (langue ajoutée dans l'ISO, sauvegarde à remettre, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-profil-emporte-noir", Boite = "profil-emporte", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-profil-emporte-blanc", Boite = "profil-emporte", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-noir", Section = "1", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Section = "3", Attente = 4000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape4-noir", Section = "4", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-editions-noir", Boite = "editions", Attente = 1400 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
             // Détails avec dessin : « Sans ce réglage » à gauche, « Avec ce réglage » à droite.
             plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "apercu-cote-noir", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
@@ -237,6 +245,14 @@ namespace Tweakium
                         double y = pn.PositionSection(e.Section);
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
+                    var pri = p as PageReinstallation;
+                    if (pri != null) pri.ExempleIso(e.ExempleIso);
+                    if (pri != null && e.Section != null)
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = pri.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
                     var prx = p as PageReseau;
                     if (prx != null && e.Details) { prx.OuvrirPremierDetails(); p.Defile.UpdateLayout(); }
                     if (prx != null && e.Section != null)
@@ -352,9 +368,13 @@ namespace Tweakium
                 var u = PageAccueil.FenetreUsage(null);
                 if (u != null) u.Show();
             }
-            else if (e.Boite == "iso-profil")
+            else if (e.Boite == "profil-emporte")
             {
-                Boite.Construire(CleProfil.Contenu(Path.Combine(Telechargements.DossierTelechargements, "Win11_25H2_French_x64.iso"), true), null).Show();
+                Boite.Construire(CleProfil.Contenu(null, false), null).Show();
+            }
+            else if (e.Boite == "editions")
+            {
+                Boite.Construire(PageReinstallation.Editions(), null).Show();
             }
             else if (e.Boite == "question")
             {

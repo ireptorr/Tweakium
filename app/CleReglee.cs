@@ -25,14 +25,21 @@ namespace Tweakium
         // Vrai : à la première session, ce qui est sans risque est appliqué sans attendre de clic (Tweakium -Profil … -Auto).
         public static bool SansApercu;
 
-        // Options de l'étape « Créer la clé » (page Réinstallation).
+        // Options de l'étape « Créer ton ISO » (page Réinstallation) : un seul endroit pour ce qui part avec Windows.
+        // Elles partent dans le nouvel ISO (IsoTweakium.cs) et sur la clé que Tweakium crée.
         public static void Options(StackPanel p)
         {
-            p.Children.Add(Etapes.Sous("Après l'installation", new Thickness(0, 4, 0, 2)));
-            p.Children.Add(Etapes.Option("TweakiumSurCle", "Mettre Tweakium et mes réglages sur la clé", true,
-                "À ta première session sur le nouveau Windows, Tweakium s'ouvre tout seul et te montre ce que ton profil va remettre (ce qui est coché et ce qui est déjà fait sur ce PC) avant de l'appliquer. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau."));
+            var cb = Etapes.Option("TweakiumSurCle", "Ajouter Tweakium et mon profil", true,
+                "Ils partent avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.");
+            p.Children.Add(cb);
+            var profil = CleProfil.Ligne(p);   // quel profil part, et s'il s'applique tout seul (CleProfil.cs)
             p.Children.Add(Etapes.Option("PiloteReseau", "Ajouter les pilotes réseau de ce PC (Ethernet et Wi-Fi)", true,
                 "Windows les installe pendant l'installation : tu as Internet tout de suite, même si ta carte réseau est trop récente pour Windows. Utile seulement pour réinstaller ce PC (ou un PC avec la même carte réseau)."));
+            // Sans Tweakium, la ligne du profil ne sert à rien : elle passe en retrait.
+            Action maj = delegate { profil.Opacity = cb.IsChecked == true ? 1 : 0.4; };
+            cb.Checked += delegate { maj(); };
+            cb.Unchecked += delegate { maj(); };
+            maj();
         }
 
         // Ajouté au résumé montré avant d'effacer la clé.
@@ -45,7 +52,7 @@ namespace Tweakium
             return r;
         }
 
-        // Prépare le dossier à copier sur la clé. Renvoie son chemin, ou "" (option éteinte, Windows To Go, ou échec).
+        // Prépare le dossier à copier sur la clé ou dans l'ISO. Renvoie son chemin, ou "" (option éteinte, Windows To Go, ou échec).
         public static string Preparer(bool wtg)
         {
             if (wtg || !Etapes.O("TweakiumSurCle")) return "";
@@ -111,6 +118,60 @@ namespace Tweakium
             s.AppendLine("    }");
             s.AppendLine("}");
             return s.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n");
+        }
+
+        // Sauvegarde mise dans l'ISO par « Créer ton ISO » : recopiée avec Tweakium sur le nouveau Windows.
+        public static string SauvegardeVenue { get { return Path.Combine(SurLeNouveauPc, "Sauvegarde"); } }
+        // Sauvegarde restée sur son disque : cette note (dans \Tweakium de l'ISO) donne le nom de son dossier, puis son chemin d'avant.
+        public const string NoteSauvegarde = "sauvegarde-sur-disque.txt";
+
+        // Première session : ta sauvegarde est remise toute seule, une fois (tes dossiers, tes réseaux Wi-Fi, tes pilotes,
+        // tes applis avec winget). Venue dans l'ISO : chaque dossier remis est retiré de la copie pour libérer la place.
+        // Restée sur son disque : retrouvée par le nom de son dossier (la lettre du disque peut changer), et rien n'y est effacé.
+        public static void RemettreSauvegarde()
+        {
+            try
+            {
+                string ici = Path.GetDirectoryName(Programme.Exe ?? "");
+                if (!string.Equals(ici, SurLeNouveauPc, StringComparison.OrdinalIgnoreCase)) return;
+                string marque = Path.Combine(SurLeNouveauPc, "sauvegarde-remise.txt");
+                if (File.Exists(marque)) return;
+                string source = null;
+                bool effacer = false;
+                if (Directory.Exists(SauvegardeVenue)) { source = SauvegardeVenue; effacer = true; }
+                else
+                {
+                    string note = Path.Combine(SurLeNouveauPc, NoteSauvegarde);
+                    if (!File.Exists(note)) return;
+                    string nom = (File.ReadAllLines(note).FirstOrDefault() ?? "").Trim();
+                    if (nom.Length == 0) return;
+                    source = PageApres.TrouverSurDisques(nom);
+                    if (source == null)
+                    {
+                        Journal.Ecrire(L.F("Ta sauvegarde « {0} » n'est sur aucun disque branché : branche son disque, puis page Après réinstallation, « Tout remettre ».", nom), "Attention");
+                        return;
+                    }
+                }
+                // Le moteur PowerShell démarre en même temps que la fenêtre : on l'attend (une minute au plus).
+                var debut = DateTime.Now;
+                var m = new System.Windows.Threading.DispatcherTimer();
+                m.Interval = TimeSpan.FromMilliseconds(500);
+                m.Tick += delegate
+                {
+                    if (!Moteur.Pret && (DateTime.Now - debut).TotalSeconds < 60) return;
+                    m.Stop();
+                    try
+                    {
+                        File.WriteAllText(marque, DateTime.Now.ToString("yyyy-MM-dd HH:mm"), new UTF8Encoding(true));
+                        Journal.Ecrire(effacer ? L.T("Ta sauvegarde est venue avec Windows : Tweakium la remet en place (une fenêtre montre l'avancement).")
+                                               : L.F("Ta sauvegarde est sur {0} : Tweakium la remet en place (une fenêtre montre l'avancement).", source), "Info");
+                        Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", source, "Etapes", new[] { "Fichiers", "Wifi", "Pilotes", "Applis" }, "Effacer", effacer));
+                    }
+                    catch (Exception e) { Journal.Ecrire("Ta sauvegarde n'a pas pu être remise : " + e.Message, "Attention"); }
+                };
+                m.Start();
+            }
+            catch (Exception e) { Journal.Ecrire("Ta sauvegarde n'a pas pu être remise : " + e.Message, "Attention"); }
         }
 
         // Tweakium lancé depuis la clé à la première session : une copie sur le Bureau, pour la suite.

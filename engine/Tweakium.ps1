@@ -1430,12 +1430,27 @@ if ($Moteur) {
         [void]$l.AppendLine("`$dest = '$($dest -replace "'", "''")'")
         [void]$l.AppendLine('New-Item -ItemType Directory -Path $dest -Force | Out-Null')
         [void]$l.AppendLine('Write-Host "Sauvegarde vers $dest" -ForegroundColor Cyan')
+        # Dossiers node_modules d'un projet JavaScript (un package.json à côté) : des dizaines de milliers de petits fichiers,
+        # refaits par npm install, donc pas copiés. Ceux qui font partie d'un site déjà construit (sans package.json à côté)
+        # sont gardés. Ni node_modules, ni .git, ni les jonctions ne sont parcourus.
+        [void]$l.AppendLine(@'
+function Get-NodeModules([string]$d, [int]$p = 0) {
+    if ($p -gt 20) { return }
+    try { $sous = [IO.Directory]::GetDirectories($d) } catch { return }
+    foreach ($s in $sous) {
+        try { if ([IO.File]::GetAttributes($s) -band [IO.FileAttributes]::ReparsePoint) { continue } } catch { continue }
+        $n = [IO.Path]::GetFileName($s)
+        if ($n -eq 'node_modules') { if ([IO.File]::Exists([IO.Path]::Combine($d, 'package.json'))) { $s } }
+        elseif ($n -ne '.git') { Get-NodeModules $s ($p + 1) }
+    }
+}
+'@)
         foreach ($e in $liste) {
             foreach ($src in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
                 [void]$l.AppendLine("Write-Host ''; Write-Host '== $($e.Nom -replace "'", "''") : $($src -replace "'", "''")' -ForegroundColor Yellow")
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' | Out-Host }")
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' @(Get-NodeModules '$($src -replace "'", "''")') | Out-Host }")
             }
         }
         if ($options.Applis) {
@@ -1593,13 +1608,19 @@ if (`$navigateur) {
         }
         $L.Add('  <settings pass="oobeSystem">')
         $region = [bool]$OptionsXml['Region']
-        if ($region) {
-            $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
-            $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+        # Langue de Windows choisie à la page Réinstallation : seulement si l'ISO l'a déjà, ou si « Créer l'ISO » l'ajoute.
+        $langueWin = [string]$OptionsXml['LangueWindows']
+        if ($langueWin -notmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)+$') { $langueWin = '' }
+        if ($region -or $langueWin) {
             $L.Add((& $comp 'Microsoft-Windows-International-Core'))
-            if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
-            if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
-            $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>")
+            if ($region) {
+                $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
+                $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+                if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
+                if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
+            }
+            if ($langueWin) { $L.Add("      <UILanguage>$langueWin</UILanguage>") }
+            if ($region) { $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>") }
             $L.Add('    </component>')
         }
         $L.Add((& $comp 'Microsoft-Windows-Shell-Setup'))
@@ -1738,6 +1759,72 @@ function Add-UefiNtfs([int]$Disque) {
     [Array]::Copy($octets, $complet, $octets.Length)
     Write-Brut $Disque $p.Offset $complet
 }
+# L'ISO est ouvert sans lettre de lecteur : il n'apparaît pas dans « Ce PC » pendant la copie. Même code que
+# ScriptIso.CodeOuvrir (app\ScriptIso.cs), qui explique le principe.
+function Open-TweakiumIso([string]$Chemin, [string]$Nom) {
+    $base = Join-Path $env:ProgramData 'Tweakium\iso-ouvert'
+    $o = @{ Iso = $Chemin; Monte = $false; Dossier = (Join-Path $base $Nom); Note = (Join-Path $base ($Nom + '.txt')); Volume = $null; Racine = $null }
+    # Reste d'une fois où Tweakium a été fermé en plein travail : refermé d'abord.
+    if (Test-Path -LiteralPath $o.Note) {
+        $avant = ([IO.File]::ReadAllText($o.Note)).Trim()
+        Close-TweakiumIso @{ Iso = $avant; Monte = [bool]$avant; Dossier = $o.Dossier; Note = $o.Note }
+    }
+    Close-TweakiumIso @{ Dossier = $o.Dossier }
+    try {
+        if (-not (Get-DiskImage -ImagePath $Chemin).Attached) {
+            [void][IO.Directory]::CreateDirectory($base)
+            [IO.File]::WriteAllText($o.Note, $Chemin)
+            Mount-DiskImage -ImagePath $Chemin -Access ReadOnly -NoDriveLetter | Out-Null
+            $o.Monte = $true
+        }
+        for ($i = 0; $i -lt 40 -and -not $o.Volume; $i++) {
+            $o.Volume = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue) | Select-Object -First 1
+            if (-not $o.Volume) { Start-Sleep -Milliseconds 500 }
+        }
+        if (-not $o.Volume) { throw "Windows n'arrive pas à ouvrir l'ISO." }
+        # Déjà ouvert avec une lettre (double-clic dans l'Explorateur) : lu tel quel, laissé ouvert s'il l'était.
+        $l = [string]$o.Volume.DriveLetter
+        if ($l -match '^[A-Za-z]$') { $o.Dossier = $null; $o.Racine = $l + ':\'; return $o }
+        [void][IO.Directory]::CreateDirectory($o.Dossier)
+        $r = @(& mountvol.exe ($o.Dossier + '\') ([string]$o.Volume.Path) 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw ("Windows n'arrive pas à ouvrir l'ISO (mountvol : " + ((@($r) | ForEach-Object { [string]$_ }) -join ' ').Trim() + ').') }
+        $o.Racine = $o.Dossier + '\'
+        return $o
+    } catch {
+        Close-TweakiumIso $o
+        throw
+    }
+}
+function Close-TweakiumIso($O) {
+    if (-not $O) { return }
+    if ($O.Dossier -and (Test-Path -LiteralPath $O.Dossier)) {
+        & mountvol.exe ($O.Dossier + '\') /D 2>&1 | Out-Null
+        try { [IO.Directory]::Delete($O.Dossier) } catch { }
+    }
+    if ($O.Monte -and $O.Iso) { try { Dismount-DiskImage -ImagePath $O.Iso -ErrorAction Stop | Out-Null } catch { } }
+    if ($O.Note -and (Test-Path -LiteralPath $O.Note)) { Remove-Item -LiteralPath $O.Note -Force -ErrorAction SilentlyContinue }
+}
+# Copie tout le contenu de l'ISO sur la clé, sauf $Exclus. Les dossiers sont créés par .NET : New-Item -Force sur la
+# racine de la clé (« F:\ ») échoue dans Windows PowerShell 5.1 avec « Le chemin d'accès n'a pas une forme conforme ».
+function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
+    $fichiers = @(Get-ChildItem -LiteralPath ($Source + '\') -Recurse -File -Force | Where-Object { $Exclus -notcontains $_.FullName })
+    if (-not $fichiers.Count) { throw 'L''ISO ouvert est vide.' }
+    $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
+    $fait = 0L; $palier = 0
+    foreach ($f in $fichiers) {
+        $rel = $f.FullName.Substring($Source.Length)
+        $dest = $Cible + $rel
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+        Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+        $fait += $f.Length
+        Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
+        $p = [int][Math]::Floor(100 * $fait / $total)
+        if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host "    $palier %" }
+    }
+    Write-Host ('    {0} fichiers copiés ({1} Go).' -f $fichiers.Count, [Math]::Round($total / 1GB, 1))
+}
+$efface = $false
+$ouvert = $null
 try {
 $ErrorActionPreference = 'Stop'
 $d = Get-Disk -Number $n
@@ -1748,6 +1835,7 @@ Write-Host "ISO : $iso" -ForegroundColor Yellow
 Write-Host ("Options : {0}, {1}, {2}" -f $schema, $fs, $(if ($wtg) { 'Windows To Go' } else { 'installation standard' })) -ForegroundColor Yellow
 if ((Read-Host 'Tape EFFACER (en majuscules) pour tout effacer sur cette clé') -cne 'EFFACER') { throw 'Annulé : rien n''a été touché.' }
 Etape 'Effacement' 2
+$efface = $true
 Set-Disk -Number $n -IsReadOnly $false -ErrorAction SilentlyContinue
 Set-Disk -Number $n -IsOffline $false -ErrorAction SilentlyContinue
 if ((Get-Disk -Number $n).PartitionStyle -ne 'RAW') { Clear-Disk -Number $n -RemoveData -RemoveOEM -Confirm:$false }
@@ -1796,11 +1884,11 @@ if ($wtg) {
 }
 Start-Sleep -Seconds 2
 Etape 'Ouverture de l''ISO' 10
-$img = Mount-DiskImage -ImagePath $iso -PassThru
-Start-Sleep -Seconds 2
-$src = [string]($img | Get-Volume).DriveLetter + ':'
-if ($src -eq ':') { throw 'L''ISO n''a pas reçu de lettre de lecteur.' }
+# ISO déjà ouvert avec une lettre (par l'Explorateur ou par toi) : il est repris tel quel et laissé ouvert à la fin.
+$ouvert = Open-TweakiumIso $iso 'cle'
 try {
+    $src = $ouvert.Racine.TrimEnd('\')
+    if (-not (Test-Path -LiteralPath "$src\sources\boot.wim")) { throw "Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)." }
     $image = @("$src\sources\install.wim", "$src\sources\install.esd") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if ($wtg) {
         if (-not $image) { throw 'install.wim / install.esd introuvable dans l''ISO.' }
@@ -1830,17 +1918,15 @@ try {
     } else {
         $usb = Get-Lettre $n $part.PartitionNumber
         $exclus = if ($fs -eq 'FAT32') { @("$src\sources\install.wim", "$src\sources\install.esd") } else { @() }
-        $fichiers = @(Get-ChildItem -LiteralPath "$src\" -Recurse -File | Where-Object { $exclus -notcontains $_.FullName })
-        $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
-        $fait = 0L
-        foreach ($f in $fichiers) {
-            $rel = $f.FullName.Substring($src.Length)
-            $dest = "$usb$rel"
-            New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-            Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
-            $fait += $f.Length
-            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
+        if ($fs -eq 'FAT32' -and (Test-Path -LiteralPath "$src\Tweakium\Sauvegarde")) {
+            # FAT32 refuse les fichiers de plus de 4 Go : ceux de ta sauvegarde restent sur ton disque de sauvegarde.
+            foreach ($g in @(Get-ChildItem -LiteralPath "$src\Tweakium\Sauvegarde" -Recurse -File -Force | Where-Object { $_.Length -gt 4GB - 1 })) {
+                $exclus += $g.FullName
+                Write-Host ("  Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({0})." -f $g.FullName.Substring($src.Length)) -ForegroundColor Yellow
+            }
         }
+        Etape 'Copie des fichiers de Windows sur la clé' 12
+        Copy-Iso $src $usb $exclus
         if ($fs -eq 'FAT32' -and $image) {
             if ((Get-Item -LiteralPath $image).Length -gt 4GB - 1) {
                 if ($image -like '*.esd') { throw 'install.esd fait plus de 4 Go : choisis NTFS comme système de fichiers.' }
@@ -1859,7 +1945,11 @@ try {
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
-            Copy-Item -LiteralPath $tweakiumCle -Destination "$usb\Tweakium" -Recurse -Force
+            # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon l'ancien profil gagnerait), sauf la
+            # sauvegarde que « Créer l'ISO » a mise dedans, ou la note qui dit où elle est restée.
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { $_.Name -ne 'Sauvegarde' -and $_.Name -ne 'sauvegarde-sur-disque.txt' } | Remove-Item -Recurse -Force }
+            else { New-Item -ItemType Directory -Path "$usb\Tweakium" -Force | Out-Null }
+            Get-ChildItem -LiteralPath $tweakiumCle -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Copy-Item -Destination "$usb\Tweakium" -Recurse -Force
         }
         if ($piloteReseau) {
             # Windows Setup installe tout seul les pilotes du dossier $WinPEDriver$ à la racine de la clé.
@@ -1877,7 +1967,7 @@ try {
         }
     }
 } finally {
-    Dismount-DiskImage -ImagePath $iso | Out-Null
+    Close-TweakiumIso $ouvert; $ouvert = $null
 }
 if ($labelEtendu -and -not $wtg) {
     Set-Content -LiteralPath "$usb\autorun.inf" -Encoding Unicode -Value "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label"
@@ -1890,8 +1980,11 @@ Write-Host ''; Write-Host "Clé prête ($usb). Démarre le PC dessus avec le men
 if (-not $wtg -and $tweakiumCle) { Write-Host 'Tweakium est sur la clé : il s''ouvrira tout seul à ta première session et te montrera ce que ton profil va remettre.' -ForegroundColor Green }
 if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont dans autounattend.xml à la racine de la clé.' -ForegroundColor Green }
 } catch {
+    if (-not $efface -and $_.Exception.Message -like 'Annulé*') { Write-Host $_.Exception.Message -ForegroundColor Yellow; exit 2 }
     Write-Host ("Erreur : " + $_.Exception.Message) -ForegroundColor Red
-    try { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null } catch { }
+    Close-TweakiumIso $ouvert
+    if ($efface) { Write-Host 'La clé n''est PAS prête : elle a été effacée, mais Windows n''y a pas été copié en entier. Ne démarre pas dessus : recrée-la.' -ForegroundColor Red }
+    exit 1
 }
 '@
     $Script:DossierOutils = if ($Script:ModeExe) { Join-Path (Join-Path $env:ProgramData 'Tweakium') 'outils' } else { Join-Path $Script:Racine 'outils' }
@@ -1900,6 +1993,11 @@ if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont d
     function Start-Rufus([switch]$MettreAJour) {
         $iso = ''
         try { if (Test-Path -LiteralPath $Script:FichierDernierIso) { $x = (Get-Content -LiteralPath $Script:FichierDernierIso -Raw).Trim(); if ($x -and (Test-Path -LiteralPath $x)) { $iso = $x } } } catch { }
+        # Rufus déjà ouvert (ou encore en train de lire les disques, sans fenêtre) : on ne le relance pas. Plusieurs Rufus
+        # lancés d'un coup se bloquent ensemble sur le service de disque virtuel, et Gestion des disques avec eux.
+        if ($Script:Simulation) { Write-Journal '(simulation) Rufus n''est pas lancé.' 'Attention'; return }
+        $deja = @(Get-Process -Name 'rufus*' -ErrorAction SilentlyContinue)
+        if ($deja.Count) { Write-Journal 'Rufus est déjà ouvert : il n''est pas relancé. S''il ne s''affiche pas encore, attends un peu (il lit les disques au démarrage).' 'Attention'; return }
         $exe = Get-CheminRufus
         if ($exe -and -not $MettreAJour) {
             $sig = Get-AuthenticodeSignature -LiteralPath $exe
@@ -1939,17 +2037,20 @@ if (`$iso) { Start-Process -FilePath (Join-Path `$dossier 'rufus.exe') -Argument
 "@
         Start-FenetrePowerShell 'Rufus' $code -Toujours
     }
-    function Start-AssistantApres([string]$Source, [string[]]$Etapes) {
+    function Start-AssistantApres([string]$Source, [string[]]$Etapes, [bool]$Effacer) {
         $src = $Source
         $choix = @($Etapes)
         $l = New-Object System.Text.StringBuilder
         [void]$l.AppendLine("`$src = '$($src -replace "'", "''")'")
+        # Effacer : sauvegarde venue avec Windows (dans C:\ProgramData\Tweakium\Cle) ; chaque dossier remis en place est retiré
+        # de la copie pour libérer la place. Les petits fichiers (applis, Wi-Fi, pilotes) restent pour la page Après réinstallation.
+        [void]$l.AppendLine("`$effacer = `$$([bool]$Effacer)")
         if ($choix -contains 'Fichiers') {
             foreach ($e in $Script:ElementsSauvegarde) {
                 foreach ($cible in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                     if (-not $cible) { continue }
                     $leaf = Split-Path $cible -Leaf
-                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host }")
+                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host; if (`$effacer -and `$LASTEXITCODE -lt 8) { Remove-Item -LiteralPath `$d -Recurse -Force -ErrorAction SilentlyContinue } }")
                 }
             }
         }
