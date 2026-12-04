@@ -957,34 +957,32 @@ namespace Tweakium
             SousTitre = "Ce que tes réglages changent vraiment : images par seconde en jeu, démarrage, mémoire, latence.";
         }
 
+        // Même présentation que Réinstallation : une carte de couleur par mesure, un bouton principal plein, le dernier
+        // résultat en grandes tuiles (avec l'écart à la première mesure), et toutes les mesures dans un tableau repliable.
         protected override void Remplir()
         {
+            MesureFps.Ajouter(Liste);   // images par seconde dans un jeu, avant / après (MesureFps.cs) : la mesure qui compte le plus pour un joueur
             StackPanel corps;
-            var c = Etapes.Carte("E9D9", Coul.Bleu, "Prendre une mesure", "Fais une mesure avant tes réglages, puis une après un redémarrage. Ferme tes jeux et logiciels lourds pendant la mesure.", out corps);
-            var ligne = new WrapPanel();
-            etiquette = Etapes.ChampTexte("", 240, "Nom (ex. : avant, après jeu)");
+            var c = Cartes.Carte("E9D9", Cartes.Pervenche, "Démarrage, mémoire et latence", "Une mesure avant tes réglages, une autre après un redémarrage.",
+                "Fais une mesure avant tes réglages, puis une après un redémarrage. Ferme tes jeux et logiciels lourds pendant la mesure.", out corps);
+            corps.Children.Add(Etapes.Section("Nom de la mesure"));
+            etiquette = Etapes.ChampTexte("", 280, "Nom (ex. : avant, après jeu)");
             etiquette.Height = 34;
-            etiquette.Margin = new Thickness(0, 0, 8, 8);
-            ligne.Children.Add(etiquette);
-            bouton = U.Bouton("Mesurer maintenant", Mesurer, "BoutonAccent", "E9D9");
-            bouton.Margin = new Thickness(0, 0, 8, 8);
-            ligne.Children.Add(bouton);
+            etiquette.Margin = new Thickness(0, 0, 0, 10);
+            corps.Children.Add(etiquette);
+            bouton = Etapes.Principal("Mesurer maintenant", Mesurer, "E9D9", Cartes.Pervenche);
             var eff = U.Bouton("Effacer les mesures", delegate
             {
                 if (!U.Oui("Effacer toutes les mesures ?")) return;
                 try { File.Delete(Fichier); } catch { }
                 Montrer();
             }, null, "E74D");
-            eff.Margin = new Thickness(0, 0, 8, 8);
-            ligne.Children.Add(eff);
-            corps.Children.Add(ligne);
-            Liste.Children.Add(c);
-            var c2 = Etapes.Carte("E8A5", Coul.Vert, "Résultats", "", out corps);
+            Etapes.Boutons(corps, bouton, eff);
             zone = new StackPanel();
+            zone.Margin = new Thickness(0, 6, 0, 0);
             corps.Children.Add(zone);
-            Liste.Children.Add(c2);
+            Liste.Children.Add(c);
             Montrer();
-            MesureFps.Ajouter(Liste);   // images par seconde dans un jeu, avant / après (MesureFps.cs)
         }
 
         static List<object> Lire()
@@ -998,7 +996,18 @@ namespace Tweakium
                 }
             }
             catch { }
+            if (l.Count == 0 && BlocsTypes.EnCaptures) l.AddRange(Exemple());
             return l;
+        }
+
+        // Captures d'écran sans mesure sur le PC : deux mesures d'exemple (jamais enregistrées), pour montrer les résultats.
+        static List<object> Exemple()
+        {
+            return new List<object>
+            {
+                new Dictionary<string, object> { { "Etiquette", "Avant" }, { "Date", "2026-12-04 18:02" }, { "Demarrage", 24.3 }, { "DemarrageBureau", 9.8 }, { "MemoireUtilisee", 5.42 }, { "Processus", 182 }, { "Services", 121 }, { "Dpc", 0.41 }, { "Interruptions", 0.22 }, { "CpuRepos", 4 } },
+                new Dictionary<string, object> { { "Etiquette", "Après" }, { "Date", "2026-12-04 18:31" }, { "Demarrage", 18.1 }, { "DemarrageBureau", 7.2 }, { "MemoireUtilisee", 4.61 }, { "Processus", 141 }, { "Services", 96 }, { "Dpc", 0.18 }, { "Interruptions", 0.12 }, { "CpuRepos", 2 } }
+            };
         }
 
         // Les mesures enregistrées par l'ancienne version PowerShell sont parfois emballées
@@ -1018,21 +1027,43 @@ namespace Tweakium
         {
             zone.Children.Clear();
             var l = Lire();
-            if (l.Count == 0) { zone.Children.Add(U.Texte("Aucune mesure pour l'instant. Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.", Coul.Discret, 12.5)); return; }
-            var cols = new[] { new[] { "Etiquette", "Mesure" }, new[] { "Date", "Date" }, new[] { "Demarrage", "Démarrage (s)" }, new[] { "DemarrageBureau", "Jusqu'au Bureau (s)" }, new[] { "MemoireUtilisee", "Mémoire utilisée (Go)" }, new[] { "Processus", "Processus" }, new[] { "Services", "Services actifs" }, new[] { "Dpc", "DPC (%)" }, new[] { "Interruptions", "Interruptions (%)" }, new[] { "CpuRepos", "Processeur au repos (%)" } };
-            var g = new Grid();
-            foreach (var c in cols) g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            for (int r = 0; r <= l.Count; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            for (int ci = 0; ci < cols.Length; ci++)
+            if (l.Count == 0)
             {
-                var t = U.Gras(cols[ci][1], Coul.Discret, 12);
-                t.Margin = new Thickness(0, 0, 18, 6);
-                Grid.SetColumn(t, ci); Grid.SetRow(t, 0); g.Children.Add(t);
-                for (int ri = 0; ri < l.Count; ri++)
+                zone.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E9D9", "Aucune mesure pour l'instant", "Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.").Cadre);
+                return;
+            }
+            // Dernière mesure en grandes tuiles, avec l'écart à la première (plus bas = mieux pour toutes ces valeurs).
+            object der = l[l.Count - 1], pre = l[0];
+            bool seule = l.Count == 1;
+            zone.Children.Add(Etapes.Section("Dernière mesure : « " + J.S(der, "Etiquette") + " »"));
+            var tuiles = new List<Cartes.Chiffre>();
+            foreach (var x in new[] { new[] { "Demarrage", "Démarrage", "s", "E7E8" }, new[] { "MemoireUtilisee", "Mémoire utilisée", L.Go, "E964" }, new[] { "Processus", "Processus", "", "E9F5" }, new[] { "Dpc", "Latence (DPC)", "%", "EC4A" } })
+            {
+                var t = Cartes.NouveauChiffre(x[1], x[3]);
+                object v = J.V(der, x[0]);
+                if (v == null) { Cartes.PoserBrut(t, "—", L.T("non mesuré"), Coul.Discret); tuiles.Add(t); continue; }
+                double dv = J.N(der, x[0]);
+                string valeur = dv.ToString(x[0] == "Processus" ? "0" : "0.##", L.Culture) + (x[2].Length > 0 ? " " + x[2] : "");
+                string coul = Coul.Discret, sous = L.T("première mesure");
+                if (!seule && J.V(pre, x[0]) != null)
+                {
+                    sous = Cartes.Ecart(dv, J.N(pre, x[0]), true, false, x[2], 3, out coul) + "  " + L.T("depuis « " + J.S(pre, "Etiquette") + " »");
+                }
+                Cartes.PoserBrut(t, valeur, sous, coul);
+                tuiles.Add(t);
+            }
+            zone.Children.Add(Cartes.Rangee(tuiles.ToArray()));
+            var cols = new[] { new[] { "Etiquette", "Mesure" }, new[] { "Date", "Date" }, new[] { "Demarrage", "Démarrage (s)" }, new[] { "DemarrageBureau", "Jusqu'au Bureau (s)" }, new[] { "MemoireUtilisee", "Mémoire utilisée (Go)" }, new[] { "Processus", "Processus" }, new[] { "Services", "Services actifs" }, new[] { "Dpc", "DPC (%)" }, new[] { "Interruptions", "Interruptions (%)" }, new[] { "CpuRepos", "Processeur au repos (%)" } };
+            var lignes = new List<string[]>();
+            var couleurs = new List<string[]>();
+            for (int ri = 0; ri < l.Count; ri++)
+            {
+                var ligne = new string[cols.Length];
+                var cl = new string[cols.Length];
+                for (int ci = 0; ci < cols.Length; ci++)
                 {
                     object v = J.V(l[ri], cols[ci][0]);
                     string txt = v != null ? Convert.ToString(v, CultureInfo.InvariantCulture) : "—";
-                    string coul = Coul.Sous;
                     // Référence : la première mesure qui a une valeur dans cette colonne.
                     object p0 = null; int r0 = -1;
                     for (int k = 0; k < l.Count && p0 == null; k++) { p0 = J.V(l[k], cols[ci][0]); r0 = k; }
@@ -1041,21 +1072,19 @@ namespace Tweakium
                         try
                         {
                             double d = Convert.ToDouble(v, CultureInfo.InvariantCulture) - Convert.ToDouble(p0, CultureInfo.InvariantCulture);
-                            if (d < 0) { coul = Coul.Vert; txt += "  ▼"; } else if (d > 0) { coul = Coul.Orange; txt += "  ▲"; }
+                            if (d < 0) { cl[ci] = Coul.Vert; txt += "  ▼"; } else if (d > 0) { cl[ci] = Coul.Orange; txt += "  ▲"; }
                         }
                         catch { }
                     }
-                    var tv = U.Texte(txt, coul, 12.5);
-                    tv.Margin = new Thickness(0, 0, 18, 4);
-                    Grid.SetColumn(tv, ci); Grid.SetRow(tv, ri + 1); g.Children.Add(tv);
+                    ligne[ci] = txt;
                 }
+                lignes.Add(ligne);
+                couleurs.Add(cl);
             }
-            var sv = new ScrollViewer();
-            sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
-            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            sv.Content = g;
-            zone.Children.Add(sv);
-            zone.Children.Add(U.Texte("▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+            var tableau = new StackPanel();
+            tableau.Children.Add(Cartes.Tableau(cols.Select(x => x[1]).ToArray(), lignes, couleurs));
+            tableau.Children.Add(Etapes.Note("▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures."));
+            zone.Children.Add(Etapes.Repliable("Toutes les mesures (" + l.Count + ")", tableau, "Mesures|Toutes", false));
         }
 
         void Mesurer()
@@ -1148,7 +1177,11 @@ namespace Tweakium
 
         List<Gpu> gpus = new List<Gpu>();
         StackPanel zoneGpu, zoneNvcp, zoneWU, zoneInventaire;
+        Cartes.Etat etatNvidia, etatNvcp;   // tuiles d'état : pilote Nvidia (à jour ?), panneau classique (installé ?)
         TextBlock texteNvidia, texteNvcp;
+        Button boutonInstallerWU;
+        // Couleurs des cartes (comme les étapes de Réinstallation ; vert, orange et rouge restent pour l'état).
+        const string CGpu = "#FFD43B", CNvcp = Cartes.Ciel, CWU = Cartes.Pervenche, CInventaire = Cartes.Lavande;
         string[] dernierNvidia;   // { version, date, lien }
         string typeDernierNvidia; // type (Game Ready / Studio) de dernierNvidia
         int demandeNvidia;        // numéro de la dernière demande : une réponse plus ancienne est ignorée
@@ -1161,28 +1194,33 @@ namespace Tweakium
             SousTitre = "Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.";
         }
 
+        // Même présentation que Réinstallation : une carte de couleur par sujet, une phrase, le reste derrière « Détails »,
+        // l'état dans une tuile teintée (vert = à jour, orange = mise à jour), un bouton principal plein.
         protected override void Remplir()
         {
             StackPanel corps;
-            var e1 = Etapes.Carte("E7F4", Coul.Vert, "Carte graphique", "Le pilote seul, sans Nvidia App, GeForce Experience ni Adrenalin complet.", out corps);
+            var e1 = Cartes.Carte("E7F4", CGpu, "Carte graphique", "Le pilote seul, sans Nvidia App, GeForce Experience ni Adrenalin complet.", null, out corps);
             zoneGpu = new StackPanel();
-            zoneGpu.Children.Add(U.Texte("Lecture de la carte graphique…", Coul.Discret, 12.5));
+            zoneGpu.Children.Add(Etapes.Note("Lecture de la carte graphique…"));
             corps.Children.Add(zoneGpu);
             Liste.Children.Add(e1);
 
             zoneNvcp = new StackPanel();
             Liste.Children.Add(zoneNvcp);
 
-            var e3 = Etapes.Carte("E895", Coul.Bleu, "Autres pilotes (chipset, réseau, Wi-Fi, son, Bluetooth, stockage)", "Pris chez Windows Update : pilotes officiels des fabricants (Intel, AMD, Realtek…), signés par Microsoft. Les logiciels en plus (Nahimic, MSI Center, Killer, RGB…) sont écartés.", out corps);
+            var e3 = Cartes.Carte("E895", CWU, "Autres pilotes", "Chipset, réseau, Wi-Fi, son, Bluetooth et stockage, pris chez Windows Update.",
+                "Pris chez Windows Update : pilotes officiels des fabricants (Intel, AMD, Realtek…), signés par Microsoft. Les logiciels en plus (Nahimic, MSI Center, Killer, RGB…) sont écartés.", out corps);
             zoneWU = new StackPanel();
-            zoneWU.Children.Add(U.Texte("Clique « Chercher » (une à deux minutes).", Coul.Discret, 12.5));
+            zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E721", "Pas encore cherché", "Clique « Chercher » (une à deux minutes).").Cadre);
             corps.Children.Add(zoneWU);
-            Etapes.Boutons(corps, U.Bouton("Chercher", ChercherWU, null, "E721"), U.Bouton("Installer la sélection", InstallerWU, "BoutonAccent", "E896"));
+            boutonInstallerWU = U.Bouton("Installer la sélection", InstallerWU, null, "E896");
+            boutonInstallerWU.IsEnabled = false;
+            Etapes.Boutons(corps, Etapes.Principal("Chercher", ChercherWU, "E721", CWU), boutonInstallerWU);
             Liste.Children.Add(e3);
 
-            var e4 = Etapes.Carte("E950", Coul.Sous, "Pilotes installés", "Version et date des pilotes de tes composants (sans les pilotes génériques de Windows).", out corps);
+            var e4 = Cartes.Carte("E950", CInventaire, "Pilotes installés", "Version et date des pilotes de tes composants (sans les pilotes génériques de Windows).", null, out corps);
             zoneInventaire = new StackPanel();
-            zoneInventaire.Children.Add(U.Texte("Lecture…", Coul.Discret, 12.5));
+            zoneInventaire.Children.Add(Etapes.Note("Lecture…"));
             corps.Children.Add(zoneInventaire);
             Liste.Children.Add(e4);
 
@@ -1212,20 +1250,28 @@ namespace Tweakium
         {
             zoneGpu.Children.Clear();
             texteNvidia = null;   // l'ancien texte n'est plus affiché : pas de recherche pendant la reconstruction
+            etatNvidia = null;
             bool nvidia = gpus.Any(g => g.Ven == "10DE"), amd = gpus.Any(g => g.Ven == "1002"), intel = gpus.Any(g => g.Ven == "8086");
-            foreach (var g in gpus) zoneGpu.Children.Add(U.Texte(g.Nom + "  ·  pilote " + g.Version, Coul.Sous, 12.5, new Thickness(0, 0, 0, 4)));
+            // Chaque carte : une ligne discrète (nom et version) ; l'état du pilote Nvidia va dans sa tuile.
+            foreach (var g in gpus.Where(x => x.Ven != "10DE" || !(nvidia || Materiel.ToutAfficher)))
+                zoneGpu.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E7F4", g.Nom, "Pilote installé : " + g.Version).Cadre);
             if (nvidia || Materiel.ToutAfficher)
             {
-                zoneGpu.Children.Add(Etapes.Sous("Nvidia : type de pilote", new Thickness(0, 8, 0, 0)));
+                var gn = gpus.FirstOrDefault(x => x.Ven == "10DE");
+                etatNvidia = Cartes.NouvelEtat(Coul.Discret, "E721", gn != null ? gn.Nom : "Nvidia", "");
+                zoneGpu.Children.Add(etatNvidia.Cadre);
+                texteNvidia = etatNvidia.Texte;
+                zoneGpu.Children.Add(Etapes.Section("Type de pilote Nvidia"));
                 zoneGpu.Children.Add(Etapes.Puces("TypeNvidia", new[] { new[] { "GameReady", "Game Ready", "Pour les jeux : sort le jour des nouveaux jeux." }, new[] { "Studio", "Studio", "Pour la création (montage, 3D, stream) : sort moins souvent, testé plus longtemps." } }, Etapes.C("TypeNvidia") ?? "GameReady", ChercherNvidia));
-                zoneGpu.Children.Add(Etapes.Option("NvHdAudio", "Garder le son par HDMI / DisplayPort", true, "Utile si ton écran ou ta télé a des haut-parleurs. Sinon, décoche."));
-                zoneGpu.Children.Add(Etapes.Option("NvPhysX", "Garder PhysX (quelques anciens jeux)", true, null));
-                zoneGpu.Children.Add(Etapes.Option("NvPropre", "Installation propre (remet les réglages du pilote à zéro)", false, null));
-                texteNvidia = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 8, 0, 8));
-                zoneGpu.Children.Add(texteNvidia);
+                var options = new StackPanel();
+                options.Margin = new Thickness(26, 0, 0, 6);
+                options.Children.Add(Etapes.Option("NvHdAudio", "Garder le son par HDMI / DisplayPort", true, "Utile si ton écran ou ta télé a des haut-parleurs. Sinon, décoche."));
+                options.Children.Add(Etapes.Option("NvPhysX", "Garder PhysX (quelques anciens jeux)", true, null));
+                options.Children.Add(Etapes.Option("NvPropre", "Installation propre (remet les réglages du pilote à zéro)", false, null));
+                zoneGpu.Children.Add(Etapes.Repliable("Ce que garde le pilote allégé", options, "Pilotes|OptionsNvidia", true));
                 Etapes.Boutons(zoneGpu,
+                    Etapes.Principal("Installer le pilote allégé", delegate { InstallerNvidia(null); }, "E896", CGpu),
                     U.Bouton("Chercher la dernière version", delegate { dernierNvidia = null; ChercherNvidia(); }, null, "E721"),
-                    U.Bouton("Installer le pilote allégé", delegate { InstallerNvidia(null); }, "BoutonAccent", "E896"),
                     U.Bouton("J'ai déjà le fichier", delegate
                     {
                         var d = new Microsoft.Win32.OpenFileDialog();
@@ -1239,24 +1285,28 @@ namespace Tweakium
             }
             if (amd || Materiel.ToutAfficher)
             {
-                zoneGpu.Children.Add(Etapes.Sous("AMD : type de pilote", new Thickness(0, 8, 0, 0)));
+                zoneGpu.Children.Add(Etapes.Section("AMD : type de pilote"));
                 zoneGpu.Children.Add(Etapes.Puces("TypeAmd", new[] { new[] { "Recent", "Adrenalin récent", "Le plus récent (optionnel), avec les derniers correctifs de jeux." }, new[] { "WHQL", "Recommandé (WHQL)", "Version certifiée par Microsoft, plus stable." } }, "WHQL", null));
-                zoneGpu.Children.Add(U.Texte("AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.", Coul.Discret, 12, new Thickness(0, 0, 0, 8)));
-                Etapes.Boutons(zoneGpu, U.Bouton("Page des pilotes AMD", delegate { U.Lien("https://www.amd.com/fr/support/download/drivers.html"); }, null, "E8A7"));
+                zoneGpu.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E946", "Sur le site d'AMD, choisis « Pilote uniquement »", "Tu as le pilote sans le logiciel Adrenalin.",
+                    "AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.", null, null).Cadre);
+                Etapes.Boutons(zoneGpu, Etapes.Principal("Page des pilotes AMD", delegate { U.Lien("https://www.amd.com/fr/support/download/drivers.html"); }, "E8A7", CGpu));
             }
-            if (intel && !nvidia && !amd) zoneGpu.Children.Add(U.Texte("Graphismes Intel : le pilote arrive par Windows Update (plus bas).", Coul.Discret, 12, new Thickness(0, 4, 0, 0)));
+            if (intel && !nvidia && !amd) zoneGpu.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E895", "Graphismes Intel", "Le pilote arrive par Windows Update (plus bas).").Cadre);
 
             // Panneau Nvidia classique
             zoneNvcp.Children.Clear();
+            etatNvcp = null;
             if (nvidia || Materiel.ToutAfficher)
             {
                 StackPanel corps;
-                var e2 = Etapes.Carte("E713", Coul.Vert, "Panneau de configuration NVIDIA classique", "Le vrai panneau d'avant, sans passer par le Microsoft Store ni par la Nvidia App, avec son entrée dans le clic droit du Bureau.", out corps);
-                texteNvcp = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
-                corps.Children.Add(texteNvcp);
+                var e2 = Cartes.Carte("E713", CNvcp, "Panneau de configuration NVIDIA classique", "Le vrai panneau d'avant, sans le Microsoft Store ni la Nvidia App.",
+                    "Le vrai panneau d'avant, sans passer par le Microsoft Store ni par la Nvidia App, avec son entrée dans le clic droit du Bureau.", out corps);
+                etatNvcp = Cartes.NouvelEtat(Coul.Discret, "E713", "Lecture…", "");
+                corps.Children.Add(etatNvcp.Cadre);
+                texteNvcp = etatNvcp.Texte;
                 MajNvcp();
                 Etapes.Boutons(corps,
-                    U.Bouton("Installer la version classique", delegate { Moteur.Appeler("Install-NvcpClassique", null); }, "BoutonAccent", "E896"),
+                    Etapes.Principal("Installer la version classique", delegate { Moteur.Appeler("Install-NvcpClassique", null); }, "E896", CNvcp),
                     U.Bouton("Ajouter au clic droit du Bureau", delegate { Moteur.Appeler("Set-MenuNvcp", Moteur.P("Oui", true), delegate { MajNvcp(); }, false); }, null, "E710"),
                     U.Bouton("Retirer du clic droit", delegate { Moteur.Appeler("Set-MenuNvcp", Moteur.P("Oui", false), delegate { MajNvcp(); }, false); }, null, "E738"),
                     U.Bouton("Ouvrir le panneau", delegate { if (File.Exists(ExeNvcp)) U.Lancer(ExeNvcp, null); else U.Lancer("explorer.exe", AppNvcp); }, null, "E8A7"));
@@ -1277,9 +1327,11 @@ namespace Tweakium
                     if (k.StartsWith("NVIDIACorp.NVIDIAControlPanel_", StringComparison.OrdinalIgnoreCase)) { var p = k.Split('_'); version = p.Length > 1 ? p[1] : "?"; break; }
             }, delegate
             {
-                string t = autonome ? "Version classique installée (sans Store) : " + ExeNvcp : (version != null ? "Installé en version Store (" + version + ")." : "Pas installé.");
-                t += "\n" + (menu ? "Présent dans le clic droit du Bureau." : "Absent du clic droit du Bureau.");
-                texteNvcp.Text = L.T(t);
+                if (etatNvcp == null) return;
+                string titre = autonome ? "Version classique installée (sans Store)" : (version != null ? "Installé en version Store (" + version + ")." : "Pas installé.");
+                string t = menu ? "Présent dans le clic droit du Bureau." : "Absent du clic droit du Bureau.";
+                etatNvcp.Poser(autonome ? Coul.Vert : version != null ? Coul.Orange : Coul.Discret, autonome ? "E73E" : "E713", titre, t);
+                etatNvcp.Cadre.ToolTip = autonome ? ExeNvcp : null;
             });
         }
 
@@ -1300,14 +1352,14 @@ namespace Tweakium
         {
             if (texteNvidia == null) return;
             var gpu = gpus.FirstOrDefault(g => g.Ven == "10DE");
-            if (gpu == null) { texteNvidia.Text = L.T("Aucune carte Nvidia détectée."); return; }
+            if (gpu == null) { if (etatNvidia != null) etatNvidia.Poser(Coul.Discret, "E7F4", "Nvidia", "Aucune carte Nvidia détectée."); return; }
             bool studio = Etapes.C("TypeNvidia") == "Studio";
             string type = studio ? "Studio" : "GameReady";
             if (dernierNvidia != null && typeDernierNvidia == type) { MontrerNvidia(gpu, dernierNvidia); return; }
             dernierNvidia = null;
             int demande = ++demandeNvidia;
             var texte = texteNvidia;
-            texte.Text = L.T("Recherche du dernier pilote " + (studio ? "Studio" : "Game Ready") + "…");
+            if (etatNvidia != null) etatNvidia.Poser(Coul.Discret, "E721", gpu.Nom, "Installé : " + VersionNvidia(gpu.Version) + "  ·  Recherche du dernier pilote " + (studio ? "Studio" : "Game Ready") + "…");
             string[] res = null;
             string erreur = null;
             string build = Reg.Chaine(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") ?? Environment.OSVersion.Version.Build.ToString();
@@ -1327,7 +1379,7 @@ namespace Tweakium
                 else
                 {
                     dernierNvidia = null;
-                    texteNvidia.Text = L.T(gpu.Nom + " (installé : " + VersionNvidia(gpu.Version) + ")\nLe service de Nvidia n'a pas répondu (" + (erreur ?? "?") + "). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».");
+                    if (etatNvidia != null) etatNvidia.Poser(Coul.Discret, "E7BA", gpu.Nom + " (installé : " + VersionNvidia(gpu.Version) + ")", "Le service de Nvidia n'a pas répondu (" + (erreur ?? "?") + "). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».");
                 }
             });
         }
@@ -1336,8 +1388,10 @@ namespace Tweakium
         {
             if (texteNvidia == null) return;
             string inst = VersionNvidia(gpu.Version);
-            string etat = PiloteNvidia.Comparer(inst, res[0]) >= 0 ? "tu es à jour." : "une mise à jour est disponible.";
-            texteNvidia.Text = L.T(gpu.Nom + "\nInstallé : " + inst + "   ·   Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : "") + " : " + etat);
+            bool aJour = PiloteNvidia.Comparer(inst, res[0]) >= 0;
+            if (etatNvidia != null)
+                etatNvidia.Poser(aJour ? Coul.Vert : Coul.Orange, aJour ? "E73E" : "E896", gpu.Nom + " : " + (aJour ? "tu es à jour" : "une mise à jour est disponible"),
+                    "Installé : " + inst + "  ·  Dernier : " + res[0] + (res[1].Length > 0 ? " (" + res[1] + ")" : ""));
         }
 
         // Installation « pilote seul » : on garde le pilote, le panneau de configuration classique et, au choix,
@@ -1364,7 +1418,8 @@ namespace Tweakium
             if (rechercheWU) return;
             rechercheWU = true;
             zoneWU.Children.Clear();
-            zoneWU.Children.Add(U.Texte("Recherche chez Windows Update…", Coul.Discret, 12.5));
+            zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E721", "Recherche chez Windows Update…", "Une à deux minutes.").Cadre);
+            if (boutonInstallerWU != null) boutonInstallerWU.IsEnabled = false;
             var l = new List<PiloteWU>();
             string erreur = null;
             U.FondSta(delegate
@@ -1401,31 +1456,68 @@ namespace Tweakium
         {
             zoneWU.Children.Clear();
             pilotesWU = new List<PiloteWU>();
-            if (erreur != null) { zoneWU.Children.Add(U.Texte(erreur, Coul.Rouge, 12.5)); return; }
-            if (liste.Count == 0)
+            if (boutonInstallerWU != null) boutonInstallerWU.IsEnabled = false;
+            if (erreur != null) { zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Rouge, "E7BA", "Windows Update n'a pas répondu", erreur).Cadre); return; }
+            var vrais = liste.Where(x => !EstSurcouche(x)).ToList();
+            if (vrais.Count == 0)
             {
                 string msg = "Windows Update ne propose aucun pilote plus récent : tout est à jour.";
                 if (Reg.Entier(@"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate") == 1)
                     msg += " (Les pilotes sont exclus de Windows Update par un réglage de la page Mises à jour : la liste peut être incomplète.)";
-                zoneWU.Children.Add(U.Texte(msg, Coul.Vert, 12.5));
-                return;
+                zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Vert, "E73E", "Tout est à jour", msg).Cadre);
             }
-            foreach (var u in liste.Where(x => !EstSurcouche(x)))
+            else
             {
-                var cb = new CheckBox();
-                cb.Margin = new Thickness(0, 3, 0, 3);
-                cb.HorizontalAlignment = HorizontalAlignment.Left;
-                string t = u.Titre + (u.Date.Length > 0 ? "  ·  " + u.Date : "") + (u.Taille > 0 ? "  ·  " + Math.Round(u.Taille / 1048576.0) + " Mo" : "");
-                cb.Content = U.Texte(t, Coul.Sous, 12.5);
-                cb.IsChecked = u.Classe != "Firmware";
-                if (u.Classe == "Firmware") cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
-                u.Case = cb;
-                pilotesWU.Add(u);
-                zoneWU.Children.Add(cb);
+                zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Orange, "E896", U.Pluriel(vrais.Count, "pilote plus récent", "pilotes plus récents"), "Coche ceux à installer, puis « Installer la sélection ».").Cadre);
+                // Une ligne par pilote : case, nom, date et taille à droite, dans un cadre arrondi.
+                var cadre = new Border();
+                cadre.CornerRadius = new CornerRadius(10);
+                cadre.BorderBrush = Coul.P(Coul.Bord);
+                cadre.BorderThickness = new Thickness(1);
+                cadre.Background = Coul.P(Coul.Surface);
+                cadre.Margin = new Thickness(0, 0, 0, 8);
+                var pile = new StackPanel();
+                foreach (var u in vrais)
+                {
+                    var g = U.Grille("Auto", "*", "Auto");
+                    var cb = new CheckBox();
+                    var stc = U.Style("Case");
+                    if (stc != null) cb.Style = stc;
+                    cb.VerticalAlignment = VerticalAlignment.Center;
+                    cb.Margin = new Thickness(0, 0, 12, 0);
+                    cb.IsChecked = u.Classe != "Firmware";
+                    System.Windows.Automation.AutomationProperties.SetName(cb, u.Titre);
+                    var t = U.Texte(u.Titre, Coul.Texte, 13);
+                    t.TextWrapping = TextWrapping.NoWrap;
+                    t.TextTrimming = TextTrimming.CharacterEllipsis;
+                    t.VerticalAlignment = VerticalAlignment.Center;
+                    t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur);
+                    var info = U.Texte(string.Join("  ·  ", new[] { u.Classe == "Firmware" ? L.T("Micrologiciel") : null, u.Date, u.Taille > 0 ? Math.Round(u.Taille / 1048576.0) + " " + L.Mo : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), u.Classe == "Firmware" ? Coul.Orange : Coul.Discret, 12.5);
+                    info.TextWrapping = TextWrapping.NoWrap;
+                    info.Margin = new Thickness(12, 0, 0, 0);
+                    info.VerticalAlignment = VerticalAlignment.Center;
+                    if (u.Classe == "Firmware") cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
+                    U.Cellule(g, cb, 0); U.Cellule(g, t, 1); U.Cellule(g, info, 2);
+                    var ligne = new Border();
+                    ligne.Padding = new Thickness(14, 8, 14, 8);
+                    ligne.BorderBrush = Coul.P(Coul.Bord);
+                    ligne.BorderThickness = new Thickness(0, pile.Children.Count == 0 ? 0 : 1, 0, 0);
+                    ligne.Child = g;
+                    ligne.Background = Brushes.Transparent;
+                    ligne.Cursor = System.Windows.Input.Cursors.Hand;
+                    var cbl = cb;
+                    ligne.MouseLeftButtonUp += delegate (object s2, System.Windows.Input.MouseButtonEventArgs ev) { if (!Repli.Dans(ev.OriginalSource as DependencyObject, cbl)) cbl.IsChecked = cbl.IsChecked != true; };
+                    u.Case = cb;
+                    pilotesWU.Add(u);
+                    pile.Children.Add(ligne);
+                }
+                cadre.Child = pile;
+                zoneWU.Children.Add(cadre);
+                if (boutonInstallerWU != null) boutonInstallerWU.IsEnabled = true;
             }
             var surcouches = liste.Where(EstSurcouche).ToList();
             if (surcouches.Count > 0)
-                zoneWU.Children.Add(U.Texte("Ignorés car ce ne sont pas des pilotes (logiciels en plus) : " + string.Join(" ; ", surcouches.Select(x => x.Titre).ToArray()), Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+                zoneWU.Children.Add(Etapes.Note("Ignorés car ce ne sont pas des pilotes (logiciels en plus) : " + string.Join(" ; ", surcouches.Select(x => x.Titre).ToArray())));
         }
 
         void InstallerWU()
@@ -1464,23 +1556,41 @@ namespace Tweakium
             }, delegate
             {
                 zoneInventaire.Children.Clear();
-                if (res.Count == 0) { zoneInventaire.Children.Add(U.Texte("Aucun pilote lu.", Coul.Discret, 12.5)); return; }
-                foreach (var grp in res.OrderBy(x => x[0], StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x[1], StringComparer.CurrentCultureIgnoreCase).GroupBy(x => x[0]))
+                if (res.Count == 0) { zoneInventaire.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E946", "Aucun pilote lu.", "").Cadre); return; }
+                // Un bloc repliable par composant (fermé d'office), ses pilotes collés dessous.
+                var glyphes = new Dictionary<string, string> { { "Carte graphique", "E7F4" }, { "Réseau", "E968" }, { "Son", "E767" }, { "Bluetooth", "E702" }, { "Carte mère et chipset", "E950" }, { "Stockage", "EDA2" } };
+                var groupes = res.OrderBy(x => x[0], StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x[1], StringComparer.CurrentCultureIgnoreCase).GroupBy(x => x[0]).ToList();
+                bool premier = true;
+                foreach (var grp in groupes)
                 {
-                    zoneInventaire.Children.Add(U.Texte(grp.Key, Coul.Texte, 12.5, new Thickness(0, 8, 0, 2)));
+                    string gl;
+                    if (!glyphes.TryGetValue(grp.Key, out gl)) gl = "E950";
+                    bool basique = grp.Any(d => d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase));
+                    var bloc = Cartes.NouveauPliable(U.Icone(gl, CInventaire, 36, 9, 16), grp.Key, basique ? "Pilote de base de Windows : installe le vrai pilote ci-dessus" : null, Repli.Cle("Pilotes", grp.Key));
+                    if (basique) bloc.Phrase.Foreground = Coul.P(Coul.Orange);
+                    bloc.Racine.Margin = new Thickness(0, 0, 0, 8);
+                    bloc.Compte.Text = L.T(U.Pluriel(grp.Count(), "pilote", "pilotes"));
+                    // Captures d'écran : le premier bloc ouvert, pour montrer ses lignes.
+                    if (premier && BlocsTypes.EnCaptures) Repli.Mettre(bloc.Cle, false);
+                    premier = false;
                     foreach (var d in grp)
                     {
                         var g = U.Grille("*", "Auto");
-                        var n = U.Texte(d[1], Coul.Sous, 12.5);
+                        var n = U.Texte(d[1], Coul.Texte, 13);
                         n.TextTrimming = TextTrimming.CharacterEllipsis;
                         n.TextWrapping = TextWrapping.NoWrap;
+                        n.VerticalAlignment = VerticalAlignment.Center;
                         n.ToolTip = L.T(d[1] + "\nFournisseur : " + d[2] + "\n" + d[5]);
-                        var v = U.Texte(d[3] + "  ·  " + d[4], Coul.Discret, 12);
+                        var v = U.Texte(d[2] + "  ·  " + d[3] + "  ·  " + d[4], Coul.Discret, 12.5);
+                        v.TextWrapping = TextWrapping.NoWrap;
                         v.Margin = new Thickness(12, 0, 0, 0);
+                        v.VerticalAlignment = VerticalAlignment.Center;
                         if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = L.T("Pilote de base de Windows : installe le vrai pilote ci-dessus"); v.Foreground = Coul.P(Coul.Orange); }
                         U.Cellule(g, n, 0); U.Cellule(g, v, 1);
-                        zoneInventaire.Children.Add(g);
+                        bloc.Lignes.Children.Add(Cartes.LigneBloc(g));
                     }
+                    bloc.Maj();
+                    zoneInventaire.Children.Add(bloc.Racine);
                 }
             });
         }

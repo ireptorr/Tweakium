@@ -52,7 +52,7 @@ namespace Tweakium
             return Construire(b, titre, texte, details, out corps);
         }
 
-        static Border Construire(FrameworkElement icone, string titre, string texte, string details, out StackPanel corps)
+        public static Border Construire(FrameworkElement icone, string titre, string texte, string details, out StackPanel corps)
         {
             var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 16, 20, 16));
             var sp = new StackPanel();

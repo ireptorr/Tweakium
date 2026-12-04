@@ -33,14 +33,16 @@ namespace Tweakium
         static bool enCours;
         static string choixDuree = "60";
 
-        // Carte ajoutée à la page Mesures.
+        // Carte ajoutée à la page Mesures, au style des pages refaites : carré de couleur, une phrase, le mode d'emploi
+        // derrière « Détails », un bouton principal plein, le dernier résultat en grandes tuiles et l'historique en tableau.
+        public const string Couleur = "#5EEAD4";
         public static void Ajouter(StackPanel liste)
         {
             StackPanel corps;
-            // En premier dans la page : c'est la mesure qui compte le plus pour un joueur.
-            liste.Children.Insert(0, Etapes.Carte("E7FC", Coul.Vert, "Images par seconde dans un jeu (avant / après)",
-                "Lance ton jeu et mets-toi toujours au même endroit (même carte, même scène). Choisis-le ici puis clique sur « Mesurer » : tu as 10 secondes pour revenir dans le jeu, la mesure se fait ensuite toute seule. Refais-la après tes réglages pour comparer.",
+            liste.Children.Add(Cartes.Carte("E7FC", Couleur, "Images par seconde dans un jeu", "Mesure ton jeu au même endroit, avant puis après tes réglages.",
+                "Lance ton jeu et mets-toi toujours au même endroit (même carte, même scène). Choisis-le ici puis clique sur « Mesurer » : tu as 10 secondes pour revenir dans le jeu, la mesure se fait ensuite toute seule. Refais-la après tes réglages pour comparer.\n" +
                 "Tweakium utilise PresentMon d'Intel (libre, licence MIT), téléchargé une fois depuis sa page GitHub officielle et vérifié (signature d'Intel). Il compte chaque image que le jeu envoie à l'écran, quelle que soit ta carte graphique. « 1 % bas » : la vitesse pendant les 1 % de moments les plus lents ; c'est ce qui se ressent comme des saccades, plus que la moyenne. Un écart de moins de 3 % entre deux mesures est dans la marge normale.", out corps));
+            corps.Children.Add(Etapes.Section("Ton jeu"));
             var ligne = new WrapPanel();
             jeux = Etapes.ChampTexte("", 280, "Programme du jeu (ex. : cs2.exe)");
             jeux.Height = 34;
@@ -54,8 +56,9 @@ namespace Tweakium
             fenetres = new WrapPanel();
             fenetres.Margin = new Thickness(0, 0, 0, 4);
             corps.Children.Add(fenetres);
+            corps.Children.Add(Etapes.Section("Durée"));
             corps.Children.Add(Etapes.Puces("DureeFps", new List<string[]> { new[] { "30", "30 secondes" }, new[] { "60", "1 minute" }, new[] { "120", "2 minutes" } }, choixDuree, delegate { choixDuree = Etapes.C("DureeFps") ?? "60"; }));
-            bouton = U.Bouton("Mesurer", Mesurer, "BoutonAccent", "E7FC");
+            bouton = Etapes.Principal("Mesurer", Mesurer, "E7FC", Couleur);
             var effacer = U.Bouton("Effacer ces mesures", delegate
             {
                 if (!U.Oui("Effacer toutes les mesures d'images par seconde ?")) return;
@@ -63,9 +66,10 @@ namespace Tweakium
                 Montrer();
             }, null, "E74D");
             Etapes.Boutons(corps, bouton, effacer);
-            etat = U.Texte("", Coul.Sous, 13, new Thickness(0, 0, 0, 6));
+            etat = Etapes.Note("");
             corps.Children.Add(etat);
             zone = new StackPanel();
+            zone.Margin = new Thickness(0, 6, 0, 0);
             corps.Children.Add(zone);
             RemplirJeux();
             Montrer();
@@ -270,6 +274,12 @@ namespace Tweakium
                 else if (o != null) l.Add(o);
             }
             catch { }
+            // Captures d'écran sans mesure sur le PC : deux mesures d'exemple (jamais enregistrées), pour montrer les résultats.
+            if (l.Count == 0 && BlocsTypes.EnCaptures && !File.Exists(FichierMesures))
+            {
+                l.Add(new Dictionary<string, object> { { "Date", "04/12 18:05" }, { "Jeu", "cs2.exe" }, { "Fps", 212.4 }, { "Bas1", 141.2 }, { "Bas01", 98.6 }, { "TempsMoyen", 4.71 }, { "Saccades", 31 } });
+                l.Add(new Dictionary<string, object> { { "Date", "04/12 18:40" }, { "Jeu", "cs2.exe" }, { "Fps", 231.8 }, { "Bas1", 163.5 }, { "Bas01", 117.2 }, { "TempsMoyen", 4.31 }, { "Saccades", 18 } });
+            }
             return l;
         }
 
@@ -278,27 +288,39 @@ namespace Tweakium
             if (zone == null) return;
             zone.Children.Clear();
             var l = Lire();
-            if (l.Count == 0) { zone.Children.Add(U.Texte("Aucune mesure pour l'instant.", Coul.Discret, 12.5)); return; }
-            var cols = new[] { new[] { "Date", "Date" }, new[] { "Jeu", "Jeu" }, new[] { "Fps", "Moyenne (FPS)" }, new[] { "Bas1", "1 % bas" }, new[] { "Bas01", "0,1 % bas" }, new[] { "TempsMoyen", "Temps par image (ms)" }, new[] { "Saccades", "Saccades" } };
-            var g = new Grid();
-            foreach (var c in cols) g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            for (int r = 0; r <= l.Count; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            for (int ci = 0; ci < cols.Length; ci++)
+            if (l.Count == 0) { zone.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E7FC", "Aucune mesure pour l'instant", "Lance ton jeu, choisis-le ici, puis « Mesurer ».").Cadre); return; }
+            // Dernière mesure en grandes tuiles, comparée à la première du même jeu (au-delà de 3 %, la marge normale).
+            object der = l[l.Count - 1];
+            string jeuDer = J.S(der, "Jeu");
+            object pre = l.FirstOrDefault(x => J.S(x, "Jeu") == jeuDer);
+            bool seule = ReferenceEquals(pre, der) || pre == null;
+            zone.Children.Add(Etapes.Section("Dernière mesure : " + jeuDer));
+            var tuiles = new List<Cartes.Chiffre>();
+            foreach (var x in new[] { new[] { "Fps", "Moyenne", "FPS", "E7FC" }, new[] { "Bas1", "1 % bas", "FPS", "E9D9" }, new[] { "Bas01", "0,1 % bas", "FPS", "E9D9" }, new[] { "Saccades", "Saccades", "", "E7BA" } })
             {
-                var tt = U.Gras(cols[ci][1], Coul.Discret, 12);
-                tt.Margin = new Thickness(0, 0, 18, 6);
-                Grid.SetColumn(tt, ci); Grid.SetRow(tt, 0); g.Children.Add(tt);
+                var t = Cartes.NouveauChiffre(x[1], x[3]);
+                if (J.V(der, x[0]) == null) { Cartes.PoserBrut(t, "—", L.T("non mesuré"), Coul.Discret); tuiles.Add(t); continue; }
+                double v = J.N(der, x[0]);
+                string coul = Coul.Discret, sous = L.T("première mesure de ce jeu");
+                if (!seule && J.V(pre, x[0]) != null) sous = Cartes.Ecart(v, J.N(pre, x[0]), x[0] == "Saccades", true, null, 3, out coul) + "  " + L.T("depuis la première mesure");
+                Cartes.PoserBrut(t, v.ToString(x[0] == "Saccades" ? "0" : "0.#", L.Culture) + (x[2].Length > 0 ? " " + x[2] : ""), sous, coul);
+                tuiles.Add(t);
             }
+            zone.Children.Add(Cartes.Rangee(tuiles.ToArray()));
+            var cols = new[] { new[] { "Date", "Date" }, new[] { "Jeu", "Jeu" }, new[] { "Fps", "Moyenne (FPS)" }, new[] { "Bas1", "1 % bas" }, new[] { "Bas01", "0,1 % bas" }, new[] { "TempsMoyen", "Temps par image (ms)" }, new[] { "Saccades", "Saccades" } };
+            var lignes = new List<string[]>();
+            var couleurs = new List<string[]>();
             for (int ri = 0; ri < l.Count; ri++)
             {
                 string jeu = J.S(l[ri], "Jeu");
                 object reference = l.FirstOrDefault(x => J.S(x, "Jeu") == jeu);   // première mesure du même jeu
+                var ligne = new string[cols.Length];
+                var cl = new string[cols.Length];
                 for (int ci = 0; ci < cols.Length; ci++)
                 {
                     string k = cols[ci][0];
                     string txt = J.S(l[ri], k);
                     if (txt.Length == 0) txt = "—";
-                    string coul = Coul.Sous;
                     if (ci >= 2 && !ReferenceEquals(reference, l[ri]) && reference != null)
                     {
                         double v = J.N(l[ri], k), v0 = J.N(reference, k);
@@ -306,20 +328,18 @@ namespace Tweakium
                         {
                             double pc = (v - v0) / v0 * 100.0;
                             bool mieux = (k == "TempsMoyen" || k == "Saccades") ? pc < 0 : pc > 0;
-                            if (Math.Abs(pc) >= 3) { coul = mieux ? Coul.Vert : Coul.Orange; txt += "  (" + (pc > 0 ? "+" : "") + Math.Round(pc) + " %)"; }
+                            if (Math.Abs(pc) >= 3) { cl[ci] = mieux ? Coul.Vert : Coul.Orange; txt += "  (" + (pc > 0 ? "+" : "") + Math.Round(pc) + " %)"; }
                         }
                     }
-                    var tv = U.Texte(txt, coul, 12.5);
-                    tv.Margin = new Thickness(0, 0, 18, 4);
-                    Grid.SetColumn(tv, ci); Grid.SetRow(tv, ri + 1); g.Children.Add(tv);
+                    ligne[ci] = txt;
                 }
+                lignes.Add(ligne);
+                couleurs.Add(cl);
             }
-            var sv = new ScrollViewer();
-            sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
-            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            sv.Content = g;
-            zone.Children.Add(sv);
-            zone.Children.Add(U.Texte("En vert : mieux que la première mesure du même jeu, en orange : moins bien (seulement au-delà de 3 %, la marge normale). « Saccades » : images qui ont mis plus de 2,5 fois le temps moyen.", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+            var tableau = new StackPanel();
+            tableau.Children.Add(Cartes.Tableau(cols.Select(x => x[1]).ToArray(), lignes, couleurs));
+            tableau.Children.Add(Etapes.Note("En vert : mieux que la première mesure du même jeu, en orange : moins bien (seulement au-delà de 3 %, la marge normale). « Saccades » : images qui ont mis plus de 2,5 fois le temps moyen."));
+            zone.Children.Add(Etapes.Repliable("Toutes les mesures (" + l.Count + ")", tableau, "Mesures|Fps", false));
         }
     }
 }

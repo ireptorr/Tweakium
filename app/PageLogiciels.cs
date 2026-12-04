@@ -263,22 +263,30 @@ namespace Tweakium
         }
     }
 
-    // ----- Page Logiciels -----
+    // ----- Page Logiciels (Installer) -----
+    // Même présentation que Désinstaller et Programmes au démarrage : un bloc repliable par catégorie (icône de couleur,
+    // nom, une phrase, nombre de logiciels et de cochés), fermé d'office ; une ligne par logiciel avec son icône
+    // officielle, son nom et ce qu'il fait en une phrase. La recherche ouvre tout ce qui correspond.
     public class PageLogiciels : Page
     {
-        // Une ligne existe dès le départ (pour la recherche), son visuel (Element, Case) est fabriqué un peu plus tard.
-        class Ligne { public Logiciel A; public Grid Element; public CheckBox Case; public string Texte; public Border Carte; public bool Visible = true; public bool Installe; public Border Badge; }
-        class CarteCat { public Border Carte; public StackPanel Pile; public int Poids; public List<Ligne> Lignes = new List<Ligne>(); }
+        class Ligne { public Logiciel A; public Border Cadre; public CheckBox Case; public string Texte; public bool Visible = true; public bool Installe; public Border Badge; public BlocsTypes.Element E; }
         readonly List<Ligne> lignes = new List<Ligne>();
-        readonly List<CarteCat> cartes = new List<CarteCat>();
-        Grid colonnes;
-        int nbColonnes;
+        BlocsTypes blocs;
         bool maj;
 
-        static readonly Dictionary<string, string> Glyphes = new Dictionary<string, string>
+        // Catégories du catalogue : icône, couleur et phrase de chaque bloc (mêmes couleurs que les types de Désinstaller).
+        static readonly TypeLogiciel[] Categories =
         {
-            { "Auto-hébergement", "E968" }, { "Communication", "E8BD" }, { "Documents", "E8A5" }, { "Développement", "E943" }, { "Jeux", "E7FC" },
-            { "Multimédia", "E8B2" }, { "Navigateurs", "E774" }, { "Outils Microsoft", "E713" }, { "Outils pro", "E821" }, { "Utilitaires", "E90F" }
+            new TypeLogiciel("Navigateurs", "E774", "#4F8BFF", "Pour aller sur internet"),
+            new TypeLogiciel("Communication", "E8BD", "#FF8FCF", "Messagerie, appels, visio et mails"),
+            new TypeLogiciel("Jeux", "E7FC", "#B8F33A", "Lanceurs, boutiques et émulateurs"),
+            new TypeLogiciel("Multimédia", "E8B2", "#FFB38A", "Musique, vidéo, photo, dessin et 3D"),
+            new TypeLogiciel("Documents", "E8A5", "#FFD43B", "Documents, PDF et notes"),
+            new TypeLogiciel("Utilitaires", "E90F", "#E5E5E5", "Petits outils du quotidien : archives, nettoyage, partage…"),
+            new TypeLogiciel("Développement", "E943", "#B69CFF", "Outils pour programmer"),
+            new TypeLogiciel("Outils pro", "E821", "#5EEAD4", "Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…"),
+            new TypeLogiciel("Outils Microsoft", "E713", "#46C2FF", "Outils officiels de Microsoft : PowerShell, .NET, PowerToys…"),
+            new TypeLogiciel("Auto-hébergement", "E968", "#9DB0FF", "Serveurs chez toi : films, fichiers, jeux à distance")
         };
 
         public PageLogiciels()
@@ -291,73 +299,58 @@ namespace Tweakium
 
         protected override void Remplir()
         {
-            foreach (var groupe in Cat.Logiciels.GroupBy(a => a.Categorie).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+            blocs = new BlocsTypes("Installer");
+            blocs.Fige = delegate { return TexteRecherche.Length > 0; };
+            blocs.TexteCompte = delegate (BlocsTypes.Bloc b, bool fige)
             {
-                var cc = new CarteCat();
-                var carte = U.Carte(new Thickness(0, 0, 12, 12), new Thickness(14, 12, 14, 12));
-                carte.VerticalAlignment = VerticalAlignment.Top;
-                var sp = new StackPanel();
-                var entete = U.Pile(Orientation.Horizontal);
-                entete.Margin = new Thickness(2, 0, 0, 8);
-                string gl;
-                if (!Glyphes.TryGetValue(groupe.Key ?? "", out gl)) gl = "E71D";
-                var ge = U.Glyphe(gl, 14, Coul.Accent);
-                ge.Margin = new Thickness(0, 0, 9, 0);
-                var te = U.Texte(groupe.Key + "  ·  " + groupe.Count(), Coul.Texte, 13.5);
-                te.FontWeight = FontWeights.SemiBold;
-                entete.Children.Add(ge); entete.Children.Add(te);
-                sp.Children.Add(entete);
-                foreach (var a in groupe.OrderBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase))
-                {
-                    var l = new Ligne { A = a, Carte = carte, Texte = (a.Nom + " " + a.Winget + " " + a.Categorie + " " + a.Description).ToLowerInvariant() };
-                    cc.Lignes.Add(l);
-                    lignes.Add(l);
-                }
-                carte.Child = sp;
-                cc.Carte = carte;
-                cc.Pile = sp;
-                cc.Poids = groupe.Count() + 2;
-                cartes.Add(cc);
+                int n = fige ? b.Elements.Count(x => x.Visible) : b.Elements.Count;
+                int coches = b.Elements.Count(x => Selection.Logiciels.Contains(((Ligne)x.Objet).A.Winget));
+                return L.T(U.Pluriel(n, "logiciel", "logiciels")) + (coches > 0 ? "  ·  " + L.T(U.Pluriel(coches, "coché", "cochés")) : "");
+            };
+            // Les catégories du catalogue, dans l'ordre ci-dessus ; une catégorie inconnue a son bloc en fin de liste.
+            var noms = Cat.Logiciels.Select(a => a.Categorie ?? "").Distinct().ToList();
+            var types = Categories.Where(t => noms.Contains(t.Nom)).ToList();
+            foreach (string n in noms.Where(x => !Categories.Any(t => t.Nom == x)).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+                types.Add(new TypeLogiciel(n, "E71D", "#C9D1D9", ""));
+            blocs.Construire(types);
+            // Chaque ligne a sa place tout de suite (les blocs montrent leur nombre) ; son contenu est fabriqué par petits paquets.
+            var elements = new List<BlocsTypes.Element>();
+            foreach (var a in Cat.Logiciels.OrderBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var cadre = Cartes.LigneBloc(null);
+                cadre.Padding = new Thickness(16, 8, 12, 8);
+                var l = new Ligne { A = a, Cadre = cadre, Texte = (a.Nom + " " + a.Winget + " " + a.Categorie + " " + a.Description).ToLowerInvariant() };
+                l.E = new BlocsTypes.Element { Type = a.Categorie, Carte = cadre, Objet = l };
+                lignes.Add(l);
+                elements.Add(l.E);
+                ordre.Add(l);
             }
-            colonnes = new Grid();
-            Liste.Children.Add(colonnes);
-            Defile.SizeChanged += delegate { Repartir(); };
-            // Les ~240 lignes sont fabriquées par petits paquets (25 ms max chacun) : la page s'affiche tout de suite
-            // et reste utilisable pendant qu'elle se remplit. Une ligne de chaque catégorie à tour de rôle, pour que
-            // toutes les colonnes se remplissent ensemble, du haut vers le bas.
-            int max = cartes.Count == 0 ? 0 : cartes.Max(c => c.Lignes.Count);
-            for (int i = 0; i < max; i++)
-                foreach (var c in cartes)
-                    if (i < c.Lignes.Count) ordre.Add(new KeyValuePair<Ligne, CarteCat>(c.Lignes[i], c));
+            blocs.Placer(elements);
+            Liste.Children.Add(blocs.Zone);
             FabriquerPaquet();
 
+            AjouterBouton(blocs.CreerBoutonTout());
             AjouterBouton(U.Bouton("Tout mettre à jour", delegate
             {
                 if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
                 U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
             }, null, "E895"));
             AjouterBouton(U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D"));
-            boutonInstaller = U.Bouton("Installer", delegate { Lancer("install"); }, "BoutonAccent", "E896");
+            boutonInstaller = Etapes.Principal("Installer", delegate { Lancer("install"); }, "E896", Couleur);
             AjouterBouton(boutonInstaller);
         }
 
         Button boutonInstaller;
-        readonly List<KeyValuePair<Ligne, CarteCat>> ordre = new List<KeyValuePair<Ligne, CarteCat>>();
+        readonly List<Ligne> ordre = new List<Ligne>();
         int prochaine;   // prochaine ligne à fabriquer dans « ordre »
         void FabriquerPaquet()
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             while (prochaine < ordre.Count && (sw.ElapsedMilliseconds < 25 || prochaine == 0))
             {
-                var l = ordre[prochaine].Key;
-                var pile = ordre[prochaine].Value.Pile;
+                var l = ordre[prochaine];
                 prochaine++;
-                try
-                {
-                    CreerLigne(l);
-                    if (!l.Visible) l.Element.Visibility = Visibility.Collapsed;
-                    pile.Children.Add(l.Element);
-                }
+                try { CreerLigne(l); }
                 catch (Exception e) { Programme.Trace("Logiciels, ligne " + l.A.Nom + " : " + e.Message); }
             }
             if (prochaine < ordre.Count) U.Plus_tard(FabriquerPaquet);
@@ -373,118 +366,78 @@ namespace Tweakium
         {
             var a = l.A;
             var g = U.Grille("Auto", "Auto", "*", "Auto", "Auto");
-            g.Background = Brushes.Transparent;
-            g.Margin = new Thickness(0, 1, 0, 1);
-            g.MinHeight = 32;
-            g.Cursor = Cursors.Hand;
+            g.MinHeight = 38;
             // Case carrée (pas un interrupteur) : on coche, puis on installe d'un coup.
             var cb = new CheckBox();
             var stc = U.Style("Case");
             if (stc != null) cb.Style = stc;
-            cb.Margin = new Thickness(0, 0, 10, 0);
+            cb.Margin = new Thickness(0, 0, 12, 0);
             cb.VerticalAlignment = VerticalAlignment.Center;
             System.Windows.Automation.AutomationProperties.SetName(cb, a.Nom);
             cb.IsChecked = Selection.Logiciels.Contains(a.Winget);
             cb.Checked += delegate { if (maj) return; Selection.Logiciels.Add(a.Winget); Selection.Signaler(); };
             cb.Unchecked += delegate { if (maj) return; Selection.Logiciels.Remove(a.Winget); Selection.Signaler(); };
-            var ic = IconesSites.Creer(a.Lien, "E71D", 20);
-            ic.Margin = new Thickness(0, 0, 10, 0);
-            var nom = U.Texte(a.Nom, Coul.Texte, 13);
+            var ic = IconesSites.Creer(a.Lien, "E71D", 22);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            // Nom, puis ce que fait le logiciel en une ligne (le texte entier est dans l'infobulle).
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            var nom = U.Gras(a.Nom, Coul.Texte, 13.5);
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
-            nom.VerticalAlignment = VerticalAlignment.Center;
+            textes.Children.Add(nom);
+            if (!string.IsNullOrEmpty(a.Description))
+            {
+                var d = U.Texte(a.Description, Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+                d.TextWrapping = TextWrapping.NoWrap;
+                d.TextTrimming = TextTrimming.CharacterEllipsis;
+                textes.Children.Add(d);
+            }
             var lien = U.BoutonIcone("E8A7", "Site officiel", delegate { U.Lien(a.Lien); });
-            // Petite étiquette « Installé » (montrée une fois la liste de winget lue).
-            var badge = new Border();
-            badge.CornerRadius = new CornerRadius(6);
-            badge.Padding = new Thickness(6, 1, 6, 1);
-            badge.Margin = new Thickness(6, 0, 4, 0);
-            badge.VerticalAlignment = VerticalAlignment.Center;
-            badge.Background = Coul.P(Coul.Survol);
-            badge.BorderBrush = Coul.P(Coul.Bord);
-            badge.BorderThickness = new Thickness(1);
-            badge.Child = U.Texte("Installé", Coul.Sous, 11);
+            lien.VerticalAlignment = VerticalAlignment.Center;
+            // Étiquette « Installé » (montrée une fois la liste de winget lue).
+            var badge = U.Pastille("Installé", Coul.Vert);
+            badge.Margin = new Thickness(10, 0, 6, 0);
             badge.ToolTip = L.T("Déjà installé sur ce PC (d'après winget).");
             badge.Visibility = l.Installe ? Visibility.Visible : Visibility.Collapsed;
             l.Badge = badge;
-            U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, nom, 2); U.Cellule(g, badge, 3); U.Cellule(g, lien, 4);
-            g.MouseEnter += delegate { g.Background = Coul.P(Coul.Survol); };
-            // Ce que fait le logiciel : dans une infobulle sur la ligne (plus de panneau à droite).
-            Detail.InfoBulle(g, a.Nom, delegate
+            U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, textes, 2); U.Cellule(g, badge, 3); U.Cellule(g, lien, 4);
+            var cadre = l.Cadre;
+            cadre.Child = g;
+            cadre.Cursor = Cursors.Hand;
+            // Ce que fait le logiciel : en entier dans l'infobulle de la ligne.
+            Detail.InfoBulle(cadre, a.Nom, delegate
             {
                 var pastilles = l.Installe ? new[] { Detail.P(a.Categorie, Coul.Neutre), Detail.P("Déjà installé", Coul.Neutre) } : new[] { Detail.P(a.Categorie, Coul.Neutre) };
                 return Detail.Carte(a.Nom, pastilles, a.Description, "", "Identifiant winget : " + a.Winget + "\nSite officiel : " + a.Lien);
             });
-            g.MouseLeave += delegate { g.Background = Brushes.Transparent; };
-            g.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
             {
                 // Un clic sur la case ou le bouton du site est déjà traité par eux.
                 var src = e.OriginalSource as DependencyObject;
-                while (src != null && !ReferenceEquals(src, g))
+                while (src != null && !ReferenceEquals(src, cadre))
                 {
                     if (src is System.Windows.Controls.Primitives.ButtonBase) return;
                     src = src is Visual ? VisualTreeHelper.GetParent(src) : null;
                 }
                 cb.IsChecked = cb.IsChecked != true;
             };
-            l.Element = g;
             l.Case = cb;
-        }
-        // Répartit les catégories sur autant de colonnes que la largeur le permet, chacune dans la colonne la moins remplie.
-        void Repartir()
-        {
-            double largeur = Defile.ActualWidth - 20;
-            if (largeur <= 0) return;
-            int n = (int)Math.Max(1, Math.Min(5, Math.Floor(largeur / 300)));
-            if (n == nbColonnes) return;
-            nbColonnes = n;
-            Placer();
-        }
-
-        void Placer()
-        {
-            if (nbColonnes <= 0) return;
-            foreach (UIElement c in colonnes.Children) { var p = c as StackPanel; if (p != null) p.Children.Clear(); }
-            colonnes.Children.Clear();
-            colonnes.ColumnDefinitions.Clear();
-            var piles = new StackPanel[nbColonnes];
-            var hauteurs = new int[nbColonnes];
-            for (int i = 0; i < nbColonnes; i++)
-            {
-                var cd = new ColumnDefinition();
-                cd.Width = new GridLength(1, GridUnitType.Star);
-                colonnes.ColumnDefinitions.Add(cd);
-                piles[i] = new StackPanel();
-                Grid.SetColumn(piles[i], i);
-                colonnes.Children.Add(piles[i]);
-            }
-            foreach (var c in cartes)
-            {
-                if (c.Carte.Visibility != Visibility.Visible) continue;
-                int k = 0;
-                for (int i = 1; i < nbColonnes; i++) if (hauteurs[i] < hauteurs[k]) k = i;
-                piles[k].Children.Add(c.Carte);
-                hauteurs[k] += c.Poids;
-            }
         }
 
         public override void QuandFiltre()
         {
+            if (blocs == null) return;
             string q = TexteRecherche.ToLowerInvariant();
-            foreach (var c in cartes)
+            foreach (var l in lignes)
             {
-                int vis = 0;
-                foreach (var l in c.Lignes)
-                {
-                    bool ok = q.Length == 0 || l.Texte.Contains(q) || (l.Installe && "déjà installé".Contains(q));
-                    l.Visible = ok;
-                    if (l.Element != null) l.Element.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
-                    if (ok) vis++;
-                }
-                c.Carte.Visibility = vis > 0 ? Visibility.Visible : Visibility.Collapsed;
-                c.Poids = vis + 2;
+                bool ok = q.Length == 0 || l.Texte.Contains(q) || (l.Installe && "déjà installé".Contains(q));
+                l.Visible = ok;
+                l.E.Visible = ok;
+                l.Cadre.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
             }
-            Placer();
+            blocs.Maj();
             if (Defile != null) Defile.ScrollToTop();
         }
 
@@ -497,6 +450,7 @@ namespace Tweakium
 
         public override void MajCompteur()
         {
+            if (blocs != null) blocs.Maj();   // « 2 cochés » sur chaque bloc
             int n = lignes.Count(l => Selection.Logiciels.Contains(l.A.Winget));
             Compteur.Text = L.T(n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés"));
             if (boutonInstaller != null) MajLibelle(boutonInstaller, n == 0 ? "Installer" : "Installer (" + n + ")");

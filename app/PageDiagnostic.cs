@@ -22,6 +22,8 @@ namespace Tweakium
         class Disque { public string Nom = "", Type = "", Sante = ""; public double Go, Temp, TempMax, Usure, Heures, ErrLecture, ErrEcriture; }
 
         StackPanel zoneConseils, zoneVerdict, zoneFaits, zoneDisques, zoneTemp, zoneMemoire;
+        // Résumé en haut de page : une grande tuile par sujet, un clic descend jusqu'à sa carte.
+        Cartes.Chiffre tuileGels, tuileDisques, tuileTemp, tuileMemoire;
         // Sites officiels d'outils de test : ici plutôt que dans la page Outils (tout ce qui mesure et teste est dans « Diagnostic »).
         public static readonly string[] SitesDeTest = { "OCCT", "CPU-Z", "GPU-Z", "FurMark", "TestUFO", "Test de bufferbloat" };
         Button relire;
@@ -35,54 +37,112 @@ namespace Tweakium
             SousTitre = "Pourquoi ton PC gèle ou plante, la santé de tes disques, et ce qui freine ton matériel. Tweakium lit seulement : rien n'est modifié.";
         }
 
+        // Même présentation que Réinstallation : un bandeau de la couleur de la page, un résumé en grandes tuiles,
+        // puis une carte de couleur par sujet (une phrase, le détail derrière « Détails »), des tuiles d'état teintées.
         protected override void Remplir()
         {
             StackPanel corps;
-            Liste.Children.Add(Etapes.Carte("E946", Coul.Bleu, "Ce qui freine ton PC", "Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.", out corps));
-            zoneConseils = new StackPanel(); corps.Children.Add(zoneConseils);
+            relire = Cartes.Lien("Relire", Lire, "E72C");
+            var bandeau = Cartes.NouveauBandeau(Couleur, "Tout est lu, rien n'est modifié.", "Le rapport reprend toute la page, pour demander de l'aide.");
+            bandeau.Boutons.Children.Add(relire);
+            bandeau.Boutons.Children.Add(Cartes.Plein("Copier le rapport", Copier, "E8C8", Couleur));
+            Liste.Children.Add(bandeau.Cadre);
 
-            Liste.Children.Add(Etapes.Carte("E7BA", Coul.Orange, "Gels, plantages et écrans bleus (30 derniers jours)",
-                "Windows note chaque arrêt brutal, écran bleu, erreur matérielle et plantage du pilote graphique. Voici ce qu'il a noté, avec ce que ça veut dire.",
-                "Sources : journal Système (Kernel-Power 41 = arrêt sans extinction propre, y compris quand tu dois appuyer sur le bouton ; BugCheck 1001 = écran bleu ; WHEA-Logger = erreur signalée par le processeur, la mémoire ou le PCI Express ; Display 4101 = pilote graphique relancé ; disk, Ntfs, stornvme, storahci = erreurs de disque), dossiers Minidump et LiveKernelReports, journal Application (programmes plantés ou figés).", out corps));
+            tuileGels = Cartes.NouveauChiffre("Gels et plantages", "E7BA");
+            tuileDisques = Cartes.NouveauChiffre("Disques", "EDA2");
+            tuileTemp = Cartes.NouveauChiffre("Carte graphique", "E9CA");
+            tuileMemoire = Cartes.NouveauChiffre("Mémoire", "E964");
+            Liste.Children.Add(Cartes.Rangee(tuileGels, tuileDisques, tuileTemp, tuileMemoire));
+
+            var cGels = Cartes.Carte("E7BA", Cartes.Rose, "Gels, plantages et écrans bleus", "Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.",
+                "Sources : journal Système (Kernel-Power 41 = arrêt sans extinction propre, y compris quand tu dois appuyer sur le bouton ; BugCheck 1001 = écran bleu ; WHEA-Logger = erreur signalée par le processeur, la mémoire ou le PCI Express ; Display 4101 = pilote graphique relancé ; disk, Ntfs, stornvme, storahci = erreurs de disque), dossiers Minidump et LiveKernelReports, journal Application (programmes plantés ou figés).", out corps);
+            Liste.Children.Add(cGels);
             zoneVerdict = new StackPanel(); corps.Children.Add(zoneVerdict);
             zoneFaits = new StackPanel(); corps.Children.Add(zoneFaits);
             Etapes.Boutons(corps,
-                U.Bouton("Historique de fiabilité de Windows", delegate { U.Lancer("perfmon.exe", "/rel"); }, null, "E9D2"),
+                Etapes.Principal("Historique de fiabilité de Windows", delegate { U.Lancer("perfmon.exe", "/rel"); }, "E9D2", Cartes.Rose),
                 U.Bouton("Dossier des écrans bleus", delegate { string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Minidump"); if (Directory.Exists(d)) U.Explorer(d); else Journal.Ecrire("Aucun fichier d'écran bleu sur ce PC.", "OK"); }, null, "E8B7"));
 
-            Liste.Children.Add(Etapes.Carte("EDA2", Coul.Bleu, "Santé des disques", "Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.", out corps));
+            Liste.Children.Add(Cartes.Carte("EC4A", Cartes.Lavande, "Ce qui freine ton PC", "Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.", null, out corps));
+            zoneConseils = new StackPanel(); corps.Children.Add(zoneConseils);
+
+            var cDisques = Cartes.Carte("EDA2", Cartes.Ciel, "Santé des disques", "Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.", null, out corps);
+            Liste.Children.Add(cDisques);
             zoneDisques = new StackPanel(); corps.Children.Add(zoneDisques);
 
-            Liste.Children.Add(Etapes.Carte("E9CA", Coul.Bleu, "Températures", "Lance un jeu une dizaine de minutes, reviens ici et clique sur « Relire » : c'est en charge que la température compte.", out corps));
+            var cTemp = Cartes.Carte("E9CA", Cartes.Orchidee, "Températures", "C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».",
+                "Lance un jeu une dizaine de minutes, reviens ici et clique sur « Relire » : c'est en charge que la température compte.", out corps);
+            Liste.Children.Add(cTemp);
             zoneTemp = new StackPanel(); corps.Children.Add(zoneTemp);
 
-            Liste.Children.Add(Etapes.Carte("E964", Coul.Bleu, "Tester la mémoire", "Une barrette de mémoire défaillante ou un profil XMP / EXPO trop poussé est la cause la plus fréquente des gels sans écran bleu.", out corps));
+            var cMem = Cartes.Carte("E964", Cartes.Menthe, "Tester la mémoire", "Première cause des gels sans écran bleu.",
+                "Une barrette de mémoire défaillante ou un profil XMP / EXPO trop poussé est la cause la plus fréquente des gels sans écran bleu.", out corps);
+            Liste.Children.Add(cMem);
             zoneMemoire = new StackPanel(); corps.Children.Add(zoneMemoire);
             Etapes.Boutons(corps,
-                U.Bouton("Test de Windows au prochain redémarrage", delegate { U.Lancer(Path.Combine(Environment.SystemDirectory, "mdsched.exe"), null); }, null, "E777"),
+                Etapes.Principal("Test de Windows au prochain redémarrage", delegate { U.Lancer(Path.Combine(Environment.SystemDirectory, "mdsched.exe"), null); }, "E777", Cartes.Menthe),
                 U.Bouton("OCCT (test plus poussé, site officiel)", delegate { U.Lien("https://www.ocbase.com/download"); }, null, "E774"));
 
-            // Outils de test : liens vers les sites officiels (rien n'est téléchargé par Tweakium).
+            Cartes.VersCarte(tuileGels, cGels);
+            Cartes.VersCarte(tuileDisques, cDisques);
+            Cartes.VersCarte(tuileTemp, cTemp);
+            Cartes.VersCarte(tuileMemoire, cMem);
+
+            // Outils de test : liens vers les sites officiels (rien n'est téléchargé par Tweakium), en petites tuiles.
             var tests = Cat.Outils.Where(o => Array.IndexOf(SitesDeTest, o.Nom) >= 0).ToList();
             if (tests.Count > 0)
             {
-                Liste.Children.Add(Etapes.Carte("E9D9", Coul.Bleu, "Outils de test", "Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.", out corps));
+                Liste.Children.Add(Cartes.Carte("E9D9", Cartes.Pervenche, "Outils de test", "Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.", null, out corps));
+                var grille = new System.Windows.Controls.Primitives.UniformGrid();
+                grille.Columns = 3;
+                grille.Margin = new Thickness(0, 4, -8, 0);
+                grille.SizeChanged += delegate { int n = Math.Max(1, Math.Min(3, (int)Math.Floor((grille.ActualWidth + 8) / 280))); if (grille.Columns != n) grille.Columns = n; };
                 foreach (var o in tests)
                 {
                     string url = o.Url;
-                    corps.Children.Add(Ligne(Coul.Discret, string.IsNullOrEmpty(o.Glyphe) ? "E774" : o.Glyphe, o.Nom, o.Info, "Ouvrir le site", delegate { U.Lien(url); }));
+                    grille.Children.Add(TuileOutil(string.IsNullOrEmpty(o.Glyphe) ? "E774" : o.Glyphe, o.Nom, o.Info, delegate { U.Lien(url); }));
                 }
+                corps.Children.Add(grille);
             }
-
-            relire = U.Bouton("Relire", Lire, "BoutonAccent", "E72C");
-            var copier = U.Bouton("Copier le rapport", Copier, null, "E8C8");
-            var bas = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 14, 20, 14));
-            var sp = new StackPanel();
-            sp.Children.Add(U.Texte("Le rapport reprend tout ce qui est sur cette page, en texte, pour demander de l'aide sur un forum ou à un proche.", Coul.Sous, 13.5, new Thickness(0, 0, 0, 6)));
-            Etapes.Boutons(sp, relire, copier);
-            bas.Child = sp;
-            Liste.Children.Add(bas);
             Lire();
+        }
+
+        // Petite tuile d'un outil de test : icône, nom, une ligne, et toute la tuile ouvre le site.
+        static Border TuileOutil(string glyphe, string nom, string info, Action clic)
+        {
+            var b = new Border();
+            b.CornerRadius = new CornerRadius(10);
+            b.BorderThickness = new Thickness(1);
+            b.BorderBrush = Coul.P(Coul.Bord);
+            b.Background = Coul.P(Coul.Surface);
+            b.Padding = new Thickness(12, 10, 12, 10);
+            b.Margin = new Thickness(0, 0, 8, 8);
+            b.Cursor = System.Windows.Input.Cursors.Hand;
+            var g = U.Grille("Auto", "*", "Auto");
+            var ic = U.Icone(glyphe, Cartes.Pervenche, 30, 8, 15);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            var sp = new StackPanel();
+            sp.VerticalAlignment = VerticalAlignment.Center;
+            var t = U.Gras(nom, Coul.Texte, 13.5);
+            t.TextWrapping = TextWrapping.NoWrap;
+            sp.Children.Add(t);
+            if (!string.IsNullOrEmpty(info))
+            {
+                var d = U.Texte(info, Coul.Sous, 12.5);
+                d.TextWrapping = TextWrapping.NoWrap;
+                d.TextTrimming = TextTrimming.CharacterEllipsis;
+                d.ToolTip = L.T(info);
+                sp.Children.Add(d);
+            }
+            var fl = U.Glyphe("E8A7", 13, Coul.Discret);
+            fl.Margin = new Thickness(10, 0, 0, 0);
+            U.Cellule(g, ic, 0); U.Cellule(g, sp, 1); U.Cellule(g, fl, 2);
+            b.Child = g;
+            b.MouseEnter += delegate { b.Background = Coul.P(Coul.Survol); };
+            b.MouseLeave += delegate { b.Background = Coul.P(Coul.Surface); };
+            b.MouseLeftButtonUp += delegate { U.Proteger(clic); };
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T("Ouvrir le site") + " : " + nom);
+            return b;
         }
 
         static TextBlock Attente() { return U.Texte("Lecture en cours…", Coul.Discret, 13); }
@@ -93,6 +153,7 @@ namespace Tweakium
             enCours = true;
             relire.IsEnabled = false;
             foreach (var z in new[] { zoneConseils, zoneVerdict, zoneDisques, zoneTemp, zoneMemoire }) { z.Children.Clear(); z.Children.Add(Attente()); }
+            foreach (var t in new[] { tuileGels, tuileDisques, tuileTemp, tuileMemoire }) t.Poser("…", "Lecture en cours…", Coul.Discret);
             zoneFaits.Children.Clear();
             int restants = 4;
             Action fini = delegate { if (--restants == 0) { enCours = false; relire.IsEnabled = true; } };
@@ -134,7 +195,9 @@ namespace Tweakium
                 mat += " · " + L.T(U.Pluriel(barrettes.Count, "barrette", "barrettes")) + (PC.NomType(b0.Type).Length > 0 ? " " + PC.NomType(b0.Type) : "") + (v > 0 ? ", " + v + " MHz" : "");
             }
             foreach (var e in ecrans) mat += " · " + e.Nom + " " + e.Largeur + "×" + e.Hauteur + ", " + e.Hz + " Hz";
-            zoneConseils.Children.Add(U.Texte(mat.Trim(' ', '·'), Coul.Discret, 12.5, new Thickness(0, 0, 0, 10)));
+            var note = Etapes.Note(mat.Trim(' ', '·'));
+            note.Margin = new Thickness(0, 0, 0, 10);
+            zoneConseils.Children.Add(note);
             r.AppendLine(L.T("Matériel : " + mat.Trim(' ', '·')));
             if (conseils.Count == 0)
             {
@@ -149,37 +212,10 @@ namespace Tweakium
             rConseils = r.ToString();
         }
 
+        // Une ligne de résultat : tuile teintée de la couleur de l'état (vert, orange, rouge, ou grise pour une info).
         static Border Ligne(string couleur, string glyphe, string titre, string texte, string bouton, Action clic)
         {
-            var c = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 10, 14, 10));
-            c.BorderBrush = Coul.P(couleur);
-            c.BorderThickness = new Thickness(3, 0, 0, 0);
-            var g = U.Grille("Auto", "*");
-            var gl = U.Glyphe(glyphe ?? "E946", 16, couleur);
-            gl.Margin = new Thickness(0, 2, 12, 0);
-            gl.VerticalAlignment = VerticalAlignment.Top;
-            var sp = new StackPanel();
-            var t = U.Gras(titre, Coul.Texte, 14);
-            t.TextWrapping = TextWrapping.Wrap;
-            sp.Children.Add(t);
-            if (!string.IsNullOrEmpty(texte))
-            {
-                var d = U.Texte(texte, Coul.Sous, 13, new Thickness(0, 3, 0, 0));
-                d.LineHeight = 19;
-                d.MaxWidth = 900;
-                d.HorizontalAlignment = HorizontalAlignment.Left;
-                sp.Children.Add(d);
-            }
-            if (!string.IsNullOrEmpty(bouton) && clic != null)
-            {
-                var b = U.Bouton(bouton, clic, "BoutonLien", null);
-                b.HorizontalAlignment = HorizontalAlignment.Left;
-                b.Margin = new Thickness(0, 4, 0, 0);
-                sp.Children.Add(b);
-            }
-            U.Cellule(g, gl, 0); U.Cellule(g, sp, 1);
-            c.Child = g;
-            return c;
+            return Cartes.NouvelEtat(couleur, glyphe ?? "E946", titre, texte, null, bouton, clic).Cadre;
         }
 
         // ----- Journaux de Windows -----
@@ -313,51 +349,48 @@ namespace Tweakium
             var r = new StringBuilder();
             Func<string, int> n = g => faits.Count(f => f.Genre == g);
             int arrets = n("Arret"), materiel = n("Materiel"), gpu = n("Gpu"), disque = n("Disque"), pilote = n("Pilote"), pcie = n("Pcie");
-            var pistes = new List<string[]>();   // { couleur, titre, texte }
-            if (materiel > 0) pistes.Add(new[] { Coul.Rouge, "Ton matériel signale des erreurs (" + materiel + ")", "Le processeur ou la mémoire n'est pas stable. Dans l'ordre : retire un overclock ou un undervolt, désactive l'XMP / EXPO dans le BIOS une semaine, puis teste la mémoire (plus bas). Si les erreurs continuent tout d'origine, le matériel est en cause." });
-            if (arrets > 0) pistes.Add(new[] { arrets >= 3 ? Coul.Rouge : Coul.Orange, U.Pluriel(arrets, "arrêt brutal", "arrêts brutaux") + " sans écran bleu", "Le PC s'est figé ou éteint sans laisser d'écran bleu. Causes les plus fréquentes : mémoire instable (XMP / EXPO), alimentation faible ou défaillante, surchauffe, puis pilote. Commence par le test de la mémoire et les températures." + (materiel == 0 ? " Si tu as simplement coupé le courant ou maintenu le bouton toi-même, ignore ces lignes." : "") });
-            if (gpu > 0) pistes.Add(new[] { Coul.Orange, "Le pilote graphique a planté (" + gpu + ")", "Réinstalle le pilote proprement (DDU en mode sans échec, puis le dernier pilote du fabricant), retire un overclock de la carte, vérifie sa température et ses câbles d'alimentation. Le réglage « Désactiver le MPO » corrige aussi des écrans noirs avec plusieurs écrans." });
-            if (disque > 0) pistes.Add(new[] { Coul.Orange, "Erreurs de disque (" + disque + ")", "Sauvegarde tes données, vérifie la santé des disques plus bas, puis le câble (SATA) ou le micrologiciel du SSD. Des petits gels de quelques secondes viennent souvent de là." });
-            if (pilote > 0) pistes.Add(new[] { Coul.Orange, "Un pilote a planté (" + pilote + ")", "Mets à jour les pilotes de la carte mère (chipset, réseau, son) depuis le site du fabricant, et retire les logiciels de surveillance ou d'éclairage RGB en trop." });
-            if (pcie > 20 && materiel == 0) pistes.Add(new[] { Coul.Bleu, "Beaucoup d'erreurs PCI Express corrigées (" + pcie + ")", "Sans gravité en général. Si tu as aussi des gels : mets à jour le BIOS, ou règle le PCI Express sur « Gen 3 » dans le BIOS pour la carte graphique ou le SSD concerné." });
-            if (pistes.Count == 0) pistes.Add(new[] { Coul.Vert, "Rien d'anormal ces 30 derniers jours", "Windows n'a noté ni arrêt brutal, ni écran bleu, ni erreur matérielle. Si ton PC a gelé plus anciennement, ce n'est plus visible ici." });
+            var pistes = new List<string[]>();   // { couleur, titre, phrase courte, que faire }
+            if (materiel > 0) pistes.Add(new[] { Coul.Rouge, "Ton matériel signale des erreurs (" + materiel + ")", "Le processeur ou la mémoire n'est pas stable.", "Le processeur ou la mémoire n'est pas stable. Dans l'ordre : retire un overclock ou un undervolt, désactive l'XMP / EXPO dans le BIOS une semaine, puis teste la mémoire (plus bas). Si les erreurs continuent tout d'origine, le matériel est en cause." });
+            if (arrets > 0) pistes.Add(new[] { arrets >= 3 ? Coul.Rouge : Coul.Orange, U.Pluriel(arrets, "arrêt brutal", "arrêts brutaux") + " sans écran bleu", materiel == 0 ? "Le PC s'est figé ou éteint d'un coup. Si c'était toi (bouton, courant), ignore-le." : "Le PC s'est figé ou éteint d'un coup.", "Le PC s'est figé ou éteint sans laisser d'écran bleu. Causes les plus fréquentes : mémoire instable (XMP / EXPO), alimentation faible ou défaillante, surchauffe, puis pilote. Commence par le test de la mémoire et les températures." + (materiel == 0 ? " Si tu as simplement coupé le courant ou maintenu le bouton toi-même, ignore ces lignes." : "") });
+            if (gpu > 0) pistes.Add(new[] { Coul.Orange, "Le pilote graphique a planté (" + gpu + ")", "Écran noir quelques secondes, ou jeu fermé d'un coup.", "Réinstalle le pilote proprement (DDU en mode sans échec, puis le dernier pilote du fabricant), retire un overclock de la carte, vérifie sa température et ses câbles d'alimentation. Le réglage « Désactiver le MPO » corrige aussi des écrans noirs avec plusieurs écrans." });
+            if (disque > 0) pistes.Add(new[] { Coul.Orange, "Erreurs de disque (" + disque + ")", "Un disque a mal répondu : souvent la cause de petits gels.", "Sauvegarde tes données, vérifie la santé des disques plus bas, puis le câble (SATA) ou le micrologiciel du SSD. Des petits gels de quelques secondes viennent souvent de là." });
+            if (pilote > 0) pistes.Add(new[] { Coul.Orange, "Un pilote a planté (" + pilote + ")", "Souvent un pilote de carte mère ou un logiciel de surveillance.", "Mets à jour les pilotes de la carte mère (chipset, réseau, son) depuis le site du fabricant, et retire les logiciels de surveillance ou d'éclairage RGB en trop." });
+            if (pcie > 20 && materiel == 0) pistes.Add(new[] { Coul.Bleu, "Beaucoup d'erreurs PCI Express corrigées (" + pcie + ")", "Sans gravité en général.", "Sans gravité en général. Si tu as aussi des gels : mets à jour le BIOS, ou règle le PCI Express sur « Gen 3 » dans le BIOS pour la carte graphique ou le SSD concerné." });
+            if (pistes.Count == 0) pistes.Add(new[] { Coul.Vert, "Rien d'anormal ces 30 derniers jours", "Ni arrêt brutal, ni écran bleu, ni erreur matérielle.", null });
             foreach (var p in pistes)
             {
-                zoneVerdict.Children.Add(Ligne(p[0], p[0] == Coul.Vert ? "E73E" : "E7BA", p[1], p[2], null, null));
-                r.AppendLine(L.T("- " + p[1] + " : " + p[2]));
+                zoneVerdict.Children.Add(Cartes.NouvelEtat(p[0], p[0] == Coul.Vert ? "E73E" : "E7BA", p[1], p[2], p[3], null, null).Cadre);
+                r.AppendLine(L.T("- " + p[1] + " : " + (p[3] ?? "Windows n'a noté ni arrêt brutal, ni écran bleu, ni erreur matérielle. Si ton PC a gelé plus anciennement, ce n'est plus visible ici.")));
             }
+            // Tuile du haut : le nombre d'incidents sérieux.
+            int graves = arrets + materiel + gpu + disque + pilote;
+            tuileGels.Poser(graves == 0 ? "Rien" : graves.ToString(), graves == 0 ? "ces 30 derniers jours" : (graves > 1 ? "incidents en 30 jours" : "incident en 30 jours"),
+                materiel > 0 || arrets >= 3 ? Coul.Rouge : graves > 0 ? Coul.Orange : Coul.Vert);
             var datees = faits.Where(f => f.Date != DateTime.MinValue).OrderByDescending(f => f.Date).ToList();
             var applis = faits.Where(f => f.Genre == "Appli").ToList();
             if (datees.Count + applis.Count > 0)
             {
                 var plus = new StackPanel();
                 plus.Visibility = Visibility.Collapsed;
-                plus.Margin = new Thickness(0, 6, 0, 0);
-                foreach (var f in datees.Take(60))
-                {
-                    var g = U.Grille("Auto", "*");
-                    var d = U.Texte(f.Date.ToString("dd/MM HH:mm"), Coul.Discret, 12.5);
-                    d.Width = 92;
-                    var t = U.Texte(f.Texte, Coul.Sous, 12.5);
-                    t.TextWrapping = TextWrapping.Wrap;
-                    U.Cellule(g, d, 0); U.Cellule(g, t, 1);
-                    g.Margin = new Thickness(0, 0, 0, 3);
-                    plus.Children.Add(g);
-                }
-                if (datees.Count > 60) plus.Children.Add(U.Texte("… et " + (datees.Count - 60) + " de plus.", Coul.Discret, 12.5));
+                plus.Margin = new Thickness(0, 2, 0, 4);
+                var rangs = datees.Take(60).Select(f => new[] { f.Date.ToString("dd/MM HH:mm"), L.T(f.Texte) }).ToList();
+                if (rangs.Count > 0) plus.Children.Add(Cartes.Tableau(new[] { "Date", "Ce qui s'est passé" }, rangs, null));
+                if (datees.Count > 60) plus.Children.Add(Etapes.Note("… et " + (datees.Count - 60) + " de plus."));
                 if (applis.Count > 0)
                 {
-                    plus.Children.Add(U.Gras("Programmes plantés ou figés", Coul.Texte, 13));
-                    foreach (var a in applis) plus.Children.Add(U.Texte(a.Texte, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                    plus.Children.Add(Etapes.Section("Programmes plantés ou figés"));
+                    foreach (var a in applis) plus.Children.Add(Etapes.Note(a.Texte));
                 }
+                int nb = datees.Count + applis.Count;
                 Button b = null;
-                b = U.Bouton("Voir le détail (" + (datees.Count + applis.Count) + ")", delegate
+                b = U.Bouton("Voir les événements (" + nb + ")", delegate
                 {
                     bool voir = plus.Visibility != Visibility.Visible;
                     plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
-                    b.Content = L.T(voir ? "Cacher le détail" : "Voir le détail (" + (datees.Count + applis.Count) + ")");
-                }, "BoutonLien", null);
+                    Repli.Libelle(b, voir ? "Cacher les événements" : "Voir les événements (" + nb + ")", voir ? "E70E" : "E70D");
+                }, "BoutonLien", "E70D");
                 b.HorizontalAlignment = HorizontalAlignment.Left;
+                b.Margin = new Thickness(0, 0, 0, 4);
                 zoneFaits.Children.Add(b);
                 zoneFaits.Children.Add(plus);
                 r.AppendLine(L.T("Détail :"));
@@ -396,9 +429,11 @@ namespace Tweakium
             {
                 string t = "Windows n'a pas donné l'état des disques" + (erreur != null ? " (" + erreur + ")" : "") + ". CrystalDiskInfo (gratuit) affiche la même chose en détail.";
                 zoneDisques.Children.Add(Ligne(Coul.Discret, "EDA2", "État des disques indisponible", t, "CrystalDiskInfo (site officiel)", delegate { U.Lien("https://crystalmark.info/en/software/crystaldiskinfo/"); }));
+                tuileDisques.Poser("—", "état indisponible", Coul.Discret);
                 rDisques = t;
                 return;
             }
+            int nMauvais = 0, nMoyens = 0;
             foreach (var d in disques)
             {
                 bool mauvais = d.Sante == "Unhealthy" || d.ErrLecture > 0 || d.ErrEcriture > 0;
@@ -415,7 +450,10 @@ namespace Tweakium
                 string texte = char.ToUpper(details[0][0]) + string.Join(", ", details.ToArray()).Substring(1) + "." + L.T(conseil);
                 zoneDisques.Children.Add(Ligne(mauvais ? Coul.Rouge : moyen ? Coul.Orange : Coul.Vert, "EDA2", titre, texte, null, null));
                 r.AppendLine(L.T("- " + titre + " : " + texte));
+                if (mauvais) nMauvais++; else if (moyen) nMoyens++;
             }
+            tuileDisques.Poser(nMauvais > 0 ? "Défaillant" : nMoyens > 0 ? "À surveiller" : "Bon état", U.Pluriel(disques.Count, "disque lu", "disques lus"),
+                nMauvais > 0 ? Coul.Rouge : nMoyens > 0 ? Coul.Orange : Coul.Vert);
             rDisques = r.ToString();
         }
 
@@ -433,7 +471,13 @@ namespace Tweakium
             }
             string cpu = "Tweakium ne lit pas la température du processeur : il faudrait un pilote spécial que Windows Defender bloque désormais. HWiNFO (gratuit) l'affiche. Au-delà de 90 °C en jeu, le processeur ralentit pour se protéger.";
             if (temps.Count == 0) zoneTemp.Children.Add(Ligne(Coul.Discret, "E7F4", "Température de la carte graphique indisponible", "Le Gestionnaire des tâches (onglet Performances > GPU) l'affiche pour la plupart des cartes graphiques dédiées.", null, null));
-            zoneTemp.Children.Add(Ligne(Coul.Discret, "E950", "Processeur", cpu, "HWiNFO (site officiel)", delegate { U.Lien("https://www.hwinfo.com/download/"); }));
+            zoneTemp.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E950", "Processeur", "Tweakium ne la lit pas : HWiNFO (gratuit) l'affiche.", cpu, "HWiNFO (site officiel)", delegate { U.Lien("https://www.hwinfo.com/download/"); }).Cadre);
+            if (temps.Count == 0) tuileTemp.Poser("—", "température indisponible", Coul.Discret);
+            else
+            {
+                var chaud = temps.OrderByDescending(x => x.Degres).First();
+                tuileTemp.Poser(Math.Round(chaud.Degres) + " °C", chaud.Degres >= 87 ? "Trop chaud" : chaud.Degres >= 80 ? "Chaud" : "Normal", chaud.Degres >= 87 ? Coul.Rouge : chaud.Degres >= 80 ? Coul.Orange : Coul.Vert);
+            }
             if (temps.Count == 0) r.AppendLine(L.T("- Carte graphique : température indisponible."));
             rTemp = r.ToString();
         }
@@ -463,7 +507,9 @@ namespace Tweakium
             if (barrettes.Count > 0)
             {
                 string t = string.Join(" · ", barrettes.Select(b => (b.Emplacement.Length > 0 ? b.Emplacement + " : " : "") + Math.Round(b.Go) + " " + L.Go + (PC.NomType(b.Type).Length > 0 ? " " + PC.NomType(b.Type) : "") + ((b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) > 0 ? ", " + (b.VitesseReglee > 0 ? b.VitesseReglee : b.Vitesse) + " MHz" : "")).ToArray());
-                zoneMemoire.Children.Add(U.Texte(t, Coul.Discret, 12.5, new Thickness(0, 0, 0, 8)));
+                var note = Etapes.Note(t);
+                note.Margin = new Thickness(0, 0, 0, 8);
+                zoneMemoire.Children.Add(note);
                 r.AppendLine(L.T("Barrettes : " + t));
             }
             if (dernier.Length > 0)
@@ -473,11 +519,13 @@ namespace Tweakium
                 zoneMemoire.Children.Add(Ligne(ok ? Coul.Vert : Coul.Rouge, ok ? "E73E" : "E7BA", "Dernier test de Windows" + (p.Length > 1 && p[1].Length > 0 ? " (" + p[1] + ")" : "") + " : " + (ok ? "aucune erreur" : "erreurs trouvées"),
                     ok ? "Le test de Windows est rapide mais ne voit pas tout : OCCT, pendant 30 à 60 minutes, est plus sévère." : "Une barrette est défaillante, ou le profil XMP / EXPO est trop poussé. Désactive l'XMP / EXPO et refais le test ; si les erreurs restent, teste les barrettes une par une.", null, null));
                 r.AppendLine(L.T("Dernier test de la mémoire : " + (ok ? "aucune erreur" : "ERREURS") + (p.Length > 1 ? " (" + p[1] + ")" : "")));
+                tuileMemoire.Poser(ok ? "Aucune erreur" : "Erreurs", p.Length > 1 && p[1].Length > 0 ? "Test du " + p[1] : "Dernier test de Windows", ok ? Coul.Vert : Coul.Rouge);
             }
             else
             {
-                zoneMemoire.Children.Add(U.Texte("Aucun test de la mémoire récent. Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.", Coul.Discret, 12.5));
+                zoneMemoire.Children.Add(Ligne(Coul.Discret, "E946", "Aucun test de la mémoire récent", "Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.", null, null));
                 r.AppendLine(L.T("Dernier test de la mémoire : aucun."));
+                tuileMemoire.Poser("Pas testée", "Lance le test plus bas", Coul.Discret);
             }
             rMemoire = r.ToString();
         }

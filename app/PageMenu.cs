@@ -686,6 +686,8 @@ namespace Tweakium
     {
         string lieu = "Fichier";
         StackPanel zoneApercu, zoneAvantApres;
+        Cartes.Bandeau bandeau;
+        TextBlock noteMenu;
         List<EntreeMenu> entrees = new List<EntreeMenu>();
 
         static readonly string[] OrdreLieux = { "Fichier", "Dossier", "Fond", "Bureau", "Lecteur" };
@@ -714,16 +716,10 @@ namespace Tweakium
         public PageMenu()
         {
             Cle = "Menu clic droit"; Titre = "Menu clic droit"; Glyphe = "E8C1";
-            SousTitre = "Ton vrai menu clic droit : éteins une entrée pour la masquer (rien n'est supprimé). L'avant / après à droite montre le menu tel que Windows l'affichera.";
+            SousTitre = "Éteins une entrée pour la masquer : rien n'est supprimé. L'avant / après montre le menu tel que Windows l'affichera.";
         }
 
-        protected override void Remplir()
-        {
-            AjouterBouton(U.Bouton("Relire", delegate { Charger(true); }, null, "E721"));
-            AjouterBouton(U.Bouton("Tout réafficher", MenuCD.ToutReafficher, null, "E7A7"));
-            AjouterBouton(U.Bouton("Redémarrer l'explorateur", MenuCD.RedemarrerExplorateur, "BoutonAccent", "E72C"));
-            Charger(false);
-        }
+        protected override void Remplir() { Charger(false); }
 
         // Lecture faite à l'avance, en arrière-plan, quelques secondes après l'ouverture de l'outil.
         public override void PreparerEnAvance() { MenuCD.Lire(false, null); }
@@ -733,17 +729,25 @@ namespace Tweakium
             if (relire || MenuCD.Donnees == null)
             {
                 Liste.Children.Clear();
-                Liste.Children.Add(U.Texte("Lecture du menu clic droit…", Coul.Discret, 12.5));
+                Liste.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E72C", "Lecture du menu clic droit…", "").Cadre);
             }
             MenuCD.Lire(relire, Afficher);
         }
 
+        // Même présentation que les pages refaites : un bandeau de la couleur de la page (combien d'entrées sont masquées,
+        // « Redémarrer l'explorateur » en bouton plein), le choix de l'endroit du clic droit, puis à gauche les entrées
+        // rangées par appli dans des blocs repliables (un interrupteur par entrée), à droite l'avant / après.
         void Afficher(List<EntreeMenu> l)
         {
             entrees = l;
             Liste.Children.Clear();
+            bandeau = Cartes.NouveauBandeau(Couleur, "", "");
+            bandeau.Boutons.Children.Add(Cartes.Lien("Relire", delegate { Charger(true); }, "E72C"));
+            bandeau.Boutons.Children.Add(Cartes.Lien("Tout réafficher", MenuCD.ToutReafficher, "E7A7"));
+            bandeau.Boutons.Children.Add(Cartes.Plein("Redémarrer l'explorateur", MenuCD.RedemarrerExplorateur, "E72C", Couleur));
+            Liste.Children.Add(bandeau.Cadre);
             var puces = new WrapPanel();
-            puces.Margin = new Thickness(0, 0, 0, 12);
+            puces.Margin = new Thickness(0, 0, 0, 8);
             string groupe = "ApercuMenu" + Guid.NewGuid().ToString("N");
             foreach (string cle in OrdreLieux)
             {
@@ -759,26 +763,52 @@ namespace Tweakium
                 puces.Children.Add(rb);
             }
             Liste.Children.Add(puces);
-            var zone = new WrapPanel();
+            noteMenu = Etapes.Note("");
+            noteMenu.Margin = new Thickness(2, 0, 0, 10);
+            Liste.Children.Add(noteMenu);
+
+            // Deux colonnes : les entrées à gauche, l'aperçu à droite (l'un sous l'autre quand la fenêtre est étroite).
+            var deux = new Grid();
+            deux.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            deux.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            deux.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            deux.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             zoneApercu = new StackPanel();
-            zoneApercu.Width = 520;
+            zoneApercu.MinWidth = 420;
+            StackPanel corps;
+            var carteApercu = Cartes.Carte("E7B3", Couleur, "Avant / après", "Le menu tel que Windows l'affichera.", null, out corps);
+            carteApercu.Margin = new Thickness(16, 0, 0, 12);
+            carteApercu.VerticalAlignment = VerticalAlignment.Top;
             zoneAvantApres = U.Pile(Orientation.Horizontal);
-            zone.Children.Add(zoneApercu);
-            zone.Children.Add(zoneAvantApres);
-            Liste.Children.Add(zone);
-            if (l.Count == 0) Liste.Children.Add(U.Texte("Aucune entrée ajoutée par une appli.", Coul.Discret, 12.5));
+            corps.Children.Add(zoneAvantApres);
+            Grid.SetColumn(zoneApercu, 0);
+            Grid.SetColumn(carteApercu, 1);
+            deux.Children.Add(zoneApercu);
+            deux.Children.Add(carteApercu);
+            deux.SizeChanged += delegate
+            {
+                bool etroit = deux.ActualWidth < 1080;
+                Grid.SetColumn(carteApercu, etroit ? 0 : 1);
+                Grid.SetRow(carteApercu, etroit ? 1 : 0);
+                Grid.SetColumnSpan(carteApercu, etroit ? 2 : 1);
+                carteApercu.Margin = etroit ? new Thickness(0, 2, 0, 12) : new Thickness(16, 0, 0, 12);
+                carteApercu.HorizontalAlignment = etroit ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            };
+            Liste.Children.Add(deux);
             Redessiner();
             MajCompteur();
         }
 
         public override void MajCompteur()
         {
-            if (Compteur == null) return;
+            if (bandeau == null) return;
             int n = entrees.Count(e => !e.Reglage), m = entrees.Count(e => !e.Reglage && e.Masque);
-            Compteur.Text = L.T(n == 0 ? "" : U.Pluriel(n, "entrée trouvée", "entrées trouvées") + ", " + U.Pluriel(m, "masquée", "masquées") + ". Certaines ne partent qu'après « Redémarrer l'explorateur ».");
+            if (n == 0) bandeau.Poser("", "Aucune entrée ajoutée par une appli.");
+            else if (m == 0) bandeau.Poser(U.Pluriel(n, "entrée trouvée", "entrées trouvées"), "Éteins celles qui ne te servent pas.");
+            else bandeau.Poser(U.Pluriel(m, "entrée masquée", "entrées masquées"), "sur " + n + ". Certaines ne partent qu'après « Redémarrer l'explorateur ».");
         }
 
-        // ----- Aperçu interactif : le menu tel que Windows l'affichera, un interrupteur par entrée -----
+        // ----- Liste : les entrées rangées par appli, un interrupteur par entrée -----
         static UIElement IconeEntree(EntreeMenu e, string glypheDefaut)
         {
             if (e != null && e.Icone != null)
@@ -796,50 +826,66 @@ namespace Tweakium
         }
         static UIElement IconeEntree(EntreeMenu e) { return IconeEntree(e, "E71D"); }
 
-        UIElement LigneApercu(UIElement icone, string texte, string fin, int retrait, EntreeMenu e)
+        // Où l'entrée apparaît, en morceaux courts (chacun traduit à part).
+        string PhraseEntree(EntreeMenu e, bool classique)
+        {
+            var p = new List<string>();
+            if (e.Nom == "Tout le menu 7-Zip") p.Add("Coupe tout le menu de 7-Zip d'un coup");
+            else if (e.Reglage) p.Add("Réglage du menu de l'appli");
+            else if (!string.IsNullOrEmpty(e.Parent)) p.Add("Dans le sous-menu « " + e.Parent + " »");
+            else if (classique) p.Add("Dans le menu clic droit");
+            else p.Add(e.Moderne ? "Dans le menu de Windows 11" : "Dans « Afficher plus d'options »");
+            if (e.Etendu) p.Add("Avec Maj + clic droit");
+            if (e.Rare != null) p.Add("Rare");
+            if (e.Essentiel) p.Add("Fonction de base de Windows");
+            else if (e.Windows) p.Add("Fait partie de Windows");
+            if (e.ParAppli) p.Add("Masquée par l'appli elle-même");
+            return string.Join("  ·  ", p.ToArray());
+        }
+
+        Border LigneEntree(EntreeMenu e, string nom, bool classique)
         {
             var g = U.Grille("Auto", "*", "Auto", "Auto");
-            g.Margin = new Thickness(4 + 22 * retrait, 0, 6, 0);
-            g.MinHeight = 32;
-            var fe = icone as FrameworkElement;
-            if (fe != null) { fe.Margin = new Thickness(8, 0, 12, 0); fe.VerticalAlignment = VerticalAlignment.Center; }
-            string coul = e != null && e.Masque ? "#7D8495" : "#F2F2F3";
-            if (e != null && e.Rare != null) texte += "  (rare)";
-            var t = U.Texte(texte, coul, 13);
-            t.VerticalAlignment = VerticalAlignment.Center;
-            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            g.MinHeight = 40;
+            var ic = new Border();
+            ic.Width = 28; ic.Height = 28;
+            ic.CornerRadius = new CornerRadius(7);
+            ic.Background = Coul.PA(Couleur, 0x14);
+            ic.Margin = new Thickness(!string.IsNullOrEmpty(e.Parent) && e.Type != "Option7z" ? 18 : 0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var image = IconeEntree(e) as FrameworkElement;
+            if (image != null) { image.HorizontalAlignment = HorizontalAlignment.Center; image.VerticalAlignment = VerticalAlignment.Center; }
+            ic.Child = image;
+            if (e.Masque) ic.Opacity = 0.45;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            var t = U.Texte(nom, e.Masque ? Coul.Discret : Coul.Texte, 13.5);
             t.TextWrapping = TextWrapping.NoWrap;
-            if (e != null && e.Masque) { t.TextDecorations = TextDecorations.Strikethrough; icone.Opacity = 0.4; }
-            U.Cellule(g, icone, 0);
-            U.Cellule(g, t, 1);
-            if (!string.IsNullOrEmpty(fin))
-            {
-                var f = U.Texte(fin, "#BDBDBE", 13);
-                f.Margin = new Thickness(8, 0, 8, 0);
-                f.VerticalAlignment = VerticalAlignment.Center;
-                U.Cellule(g, f, 2);
-            }
-            if (e != null)
-            {
-                var cb = Interrupteur.Creer("Masqué", "Affiché");
-                cb.Margin = new Thickness(8, 0, 0, 0);
-                cb.VerticalAlignment = VerticalAlignment.Center;
-                cb.IsChecked = !e.Masque;
-                if (e.ParAppli) cb.IsEnabled = false;
-                cb.Click += delegate { U.Proteger(delegate { Basculer(e, cb); }); };
-                U.Cellule(g, cb, 3);
-                var tip = new StringBuilder(e.Appli);
-                if (!string.IsNullOrEmpty(e.Fichier)) tip.Append("\n" + e.Fichier);
-                if (e.Etendu) tip.Append("\nVisible avec Maj + clic droit");
-                if (e.Essentiel) tip.Append("\nFonction de base de Windows");
-                else if (e.Windows) tip.Append("\nFait partie de Windows");
-                if (e.ParAppli) tip.Append("\nMasquée par l'appli elle-même");
-                if (e.Rare != null) tip.Append("\n" + e.Rare);
-                if (!string.IsNullOrEmpty(e.NomTechnique) && e.NomTechnique != e.Nom) tip.Append("\nNom interne : " + e.NomTechnique);
-                t.ToolTip = tip.ToString();
-            }
-            else t.Foreground = Coul.P("#C9CDD7");
-            return g;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(t);
+            var ph = U.Texte(PhraseEntree(e, classique), Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+            ph.TextWrapping = TextWrapping.NoWrap;
+            ph.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(ph);
+            var tip = new StringBuilder(e.Appli);
+            if (!string.IsNullOrEmpty(e.Fichier)) tip.Append("\n" + e.Fichier);
+            if (e.Rare != null) tip.Append("\n" + e.Rare);
+            if (!string.IsNullOrEmpty(e.NomTechnique) && e.NomTechnique != e.Nom) tip.Append("\n" + L.T("Nom interne") + " : " + e.NomTechnique);
+            textes.ToolTip = tip.ToString();
+            // Comme sur les pages de réglages : « Prudence » quand masquer l'entrée peut gêner au quotidien.
+            UIElement risque = null;
+            if (e.Essentiel) { var r = U.Risque("A"); r.Margin = new Thickness(12, 0, 4, 0); risque = r; }
+            var cb = Interrupteur.Creer("Masqué", "Affiché");
+            cb.Margin = new Thickness(12, 0, 0, 0);
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.IsChecked = !e.Masque;
+            if (e.ParAppli) cb.IsEnabled = false;
+            System.Windows.Automation.AutomationProperties.SetName(cb, nom);
+            cb.Click += delegate { U.Proteger(delegate { Basculer(e, cb); }); };
+            U.Cellule(g, ic, 0); U.Cellule(g, textes, 1);
+            if (risque != null) U.Cellule(g, risque, 2);
+            U.Cellule(g, cb, 3);
+            return Cartes.LigneBloc(g);
         }
 
         void Basculer(EntreeMenu e, CheckBox cb)
@@ -857,30 +903,6 @@ namespace Tweakium
             U.Plus_tard(delegate { Redessiner(); MajCompteur(); });
         }
 
-        static StackPanel CadreMenu(string titre, out StackPanel lignes)
-        {
-            var sp = new StackPanel();
-            sp.Margin = new Thickness(0, 0, 16, 10);
-            if (!string.IsNullOrEmpty(titre))
-            {
-                var tt = U.Texte(titre, Coul.Sous, 12.5, new Thickness(2, 0, 0, 6));
-                tt.FontWeight = FontWeights.SemiBold;
-                sp.Children.Add(tt);
-            }
-            var b = new Border();
-            b.Width = 500;
-            b.CornerRadius = new CornerRadius(8);
-            b.Padding = new Thickness(0, 4, 0, 4);
-            b.HorizontalAlignment = HorizontalAlignment.Left;
-            b.VerticalAlignment = VerticalAlignment.Top;
-            b.Background = Coul.P("#2C2C2D");
-            b.BorderBrush = Coul.P("#4A4A4B");
-            b.BorderThickness = new Thickness(1);
-            lignes = new StackPanel();
-            b.Child = lignes;
-            sp.Children.Add(b);
-            return sp;
-        }
         static void Separateur(Panel p)
         {
             var s = new Border();
@@ -891,46 +913,6 @@ namespace Tweakium
         }
 
         EntreeMenu Maitre7z() { return entrees.FirstOrDefault(e => e.Nom == "Tout le menu 7-Zip"); }
-
-        // Entrées d'une liste (affichées ou masquées), avec les sous-menus (7-Zip, WinRAR…) dépliés en retrait.
-        void EntreesApercu(Panel panneau, List<EntreeMenu> liste)
-        {
-            var parents = new Dictionary<string, List<EntreeMenu>>();
-            var ordreParents = new List<string>();
-            foreach (var e in liste)
-                if (!string.IsNullOrEmpty(e.Parent))
-                {
-                    if (!parents.ContainsKey(e.Parent)) { parents[e.Parent] = new List<EntreeMenu>(); ordreParents.Add(e.Parent); }
-                    parents[e.Parent].Add(e);
-                }
-            var maitres = new Dictionary<string, EntreeMenu>();
-            var m7 = Maitre7z();
-            if (m7 != null) maitres["7-Zip"] = m7;
-            var faits = new HashSet<string>();
-            foreach (var e in liste)
-            {
-                if (!string.IsNullOrEmpty(e.Parent) || e.Reglage || e.Nom == "Tout le menu 7-Zip") continue;
-                panneau.Children.Add(LigneApercu(IconeEntree(e), e.Nom, e.SousMenu ? "›" : "", 0, e));
-                if (parents.ContainsKey(e.Nom))
-                {
-                    foreach (var s in parents[e.Nom]) panneau.Children.Add(LigneApercu(IconeEntree(s), s.Nom, "", 1, s));
-                    faits.Add(e.Nom);
-                }
-            }
-            foreach (string p in ordreParents)
-            {
-                if (faits.Contains(p)) continue;
-                var premier = parents[p][0];
-                EntreeMenu m;
-                maitres.TryGetValue(p, out m);
-                panneau.Children.Add(LigneApercu(IconeEntree(premier), p, "›", 0, m));
-                if (m != null && m.Masque) continue;
-                foreach (var s in parents[p]) panneau.Children.Add(LigneApercu(IconeEntree(s), s.Nom, "", 1, s));
-            }
-            // Options de 7-Zip à plat (sans sous-menu) : son interrupteur général en tête.
-            if (m7 != null && !parents.ContainsKey("7-Zip") && liste.Any(e => e.Type == "Option7z"))
-                panneau.Children.Insert(0, LigneApercu(IconeEntree(m7), "Tout le menu 7-Zip", "", 0, m7));
-        }
 
         List<EntreeMenu> DuLieu(bool sansRares)
         {
@@ -952,49 +934,40 @@ namespace Tweakium
             zoneApercu.Children.Clear();
             var tout = DuLieu(false);
             bool classique = MenuCD.MenuClassique();
-            var bas = Base(tout);
-            StackPanel lignes;
-            if (classique)
+            if (noteMenu != null) noteMenu.Text = L.T(classique ? "Menu classique activé : toutes les entrées sont dans un seul menu." : "Windows 11 : les entrées des anciennes applis sont dans « Afficher plus d'options ».");
+            var m7 = Maitre7z();
+            // Un bloc par appli (Windows à la fin), puis les réglages du menu des applis (7-Zip, WinRAR…).
+            var groupes = tout.Where(e => e.Nom != "Tout le menu 7-Zip").GroupBy(e => string.IsNullOrEmpty(e.Appli) ? "Autres" : e.Appli)
+                              .OrderBy(g => g.Key == "Windows" ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
+            bool premier = true;
+            foreach (var g in groupes)
             {
-                var cadre = CadreMenu("Ton menu clic droit (menu classique activé)", out lignes);
-                foreach (var l in bas) lignes.Children.Add(LigneApercu(U.Glyphe(l[0], 14, "#E0E0E1"), l[1], l.Length > 2 ? l[2] : "", 0, null));
-                if (tout.Count > 0) { Separateur(lignes); EntreesApercu(lignes, tout); }
-                zoneApercu.Children.Add(cadre);
+                var liste = g.OrderBy(e => string.IsNullOrEmpty(e.Parent) ? e.Nom : e.Parent + " " + e.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
+                if (m7 != null && liste.Any(e => e.Type == "Option7z" || e.Parent == "7-Zip")) liste.Insert(0, m7);
+                Ajouter(g.Key, liste, premier, classique, false);
+                premier = false;
             }
-            else
-            {
-                var cadre = CadreMenu("Ton menu clic droit (Windows 11)", out lignes);
-                if (lieu == "Fichier" || lieu == "Dossier")
-                {
-                    var haut = U.Pile(Orientation.Horizontal);
-                    haut.Margin = new Thickness(12, 6, 0, 6);
-                    foreach (string gl in new[] { "E8C6", "E8C8", "E8AC", "E72D", "E74D" }) { var x = U.Glyphe(gl, 15, "#E0E0E1"); x.Margin = new Thickness(0, 0, 22, 0); haut.Children.Add(x); }
-                    lignes.Children.Add(haut);
-                    Separateur(lignes);
-                }
-                foreach (var l in bas) lignes.Children.Add(LigneApercu(U.Glyphe(l[0], 14, "#E0E0E1"), l[1], l.Length > 2 ? l[2] : "", 0, null));
-                var modernes = tout.Where(e => e.Moderne).ToList();
-                if (modernes.Count > 0) { Separateur(lignes); EntreesApercu(lignes, modernes); }
-                Separateur(lignes);
-                lignes.Children.Add(LigneApercu(U.Glyphe("E712", 14, "#E0E0E1"), "Afficher plus d'options", "", 0, null));
-                zoneApercu.Children.Add(cadre);
-                StackPanel lignes2;
-                var cadre2 = CadreMenu("« Afficher plus d'options » (ou Maj + F10)", out lignes2);
-                var anciens = tout.Where(e => !e.Moderne).ToList();
-                if (anciens.Count > 0) EntreesApercu(lignes2, anciens);
-                else lignes2.Children.Add(LigneApercu(U.Glyphe("E946", 14, "#9E9E9F"), "Rien d'autre ici", "", 0, null));
-                zoneApercu.Children.Add(cadre2);
-            }
-            // Réglages des applis (7-Zip : sous-menu, icônes ; WinRAR…).
             var reglages = entrees.Where(e => e.Reglage).ToList();
-            if (reglages.Count > 0)
-            {
-                StackPanel lignes3;
-                var cadre3 = CadreMenu("Réglages du menu des applis", out lignes3);
-                foreach (var e in reglages) lignes3.Children.Add(LigneApercu(IconeEntree(e), e.Appli + " : " + e.Nom, "", 0, e));
-                zoneApercu.Children.Add(cadre3);
-            }
+            if (reglages.Count > 0) Ajouter("Réglages du menu des applis", reglages, premier && groupes.Count == 0, classique, true);
+            if (groupes.Count == 0)
+                zoneApercu.Children.Insert(0, Cartes.NouvelEtat(Coul.Discret, "E8C1", "Aucune entrée ajoutée par une appli ici", "Le menu de cet endroit n'a que les entrées de Windows.").Cadre);
             AvantApres();
+        }
+
+        void Ajouter(string appli, List<EntreeMenu> liste, bool premier, bool classique, bool reglages)
+        {
+            var icone = Cartes.IconeImage(reglages ? null : liste.Select(e => e.Icone).FirstOrDefault(i => i != null), Couleur, 40, 22, reglages ? "E713" : "E8C1");
+            int n = liste.Count, masques = liste.Count(e => e.Masque);
+            string phrase = string.Join(", ", liste.Where(e => e.Nom != "Tout le menu 7-Zip").Take(3).Select(e => e.Nom).ToArray()) + (liste.Count > 3 ? "…" : "");
+            var bloc = Cartes.NouveauPliable(icone, appli, phrase, Repli.Cle("Menu clic droit", appli));
+            bloc.Compte.Text = masques == 0 ? L.T(U.Pluriel(n, reglages ? "réglage" : "entrée affichée", reglages ? "réglages" : "entrées affichées"))
+                                            : L.T(U.Pluriel(masques, reglages ? "éteint" : "masquée", reglages ? "éteints" : "masquées")) + "  ·  " + L.T(U.Pluriel(n, reglages ? "réglage" : "entrée", reglages ? "réglages" : "entrées"));
+            if (masques > 0) bloc.Compte.Foreground = Coul.P(Couleur);
+            // Captures d'écran : le premier bloc ouvert, pour montrer ses lignes.
+            if (premier && BlocsTypes.EnCaptures) Repli.Mettre(bloc.Cle, false);
+            foreach (var e in liste) bloc.Lignes.Children.Add(LigneEntree(e, reglages ? e.Appli + " : " + e.Nom : e.Nom, classique));
+            bloc.Maj();
+            zoneApercu.Children.Add(bloc.Racine);
         }
 
         // ----- Avant / après : le menu tel que Windows l'affiche, sans les réglages de Tweakium puis avec -----
