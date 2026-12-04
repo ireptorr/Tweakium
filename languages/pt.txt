@@ -114,6 +114,7 @@ Accepter les pilotes non signés par Microsoft	Aceitar drivers não assinados pe
 Accessoires Xbox (manettes)	Acessórios Xbox (controles)
 Accorder l'accès à	Conceder acesso a
 Accueil	Início
+Accueil et fichiers récents	Início e arquivos recentes
 Accès au mode sans échec avec F8.	Acesso ao modo de segurança com F8.
 Accès aux dossiers partagés et au NAS (client SMB)	Acesso a pastas compartilhadas e NAS (cliente SMB)
 Accès des applis à tes contacts et agendas	Acesso dos aplicativos aos seus contatos e agendas
@@ -165,6 +166,8 @@ Adresse de téléchargement inattendue, refusée :\n{*}	Endereço de download in
 Adresse refusée : {*}	Endereço recusado: {0}
 Aero Colors, Aero Lite, Custom Accents, Sync Metro/Aero Color, Theme Behavior : thèmes de Windows 8 et 10.	Aero Colors, Aero Lite, Custom Accents, Sync Metro/Aero Color, Theme Behavior: temas do Windows 8 e 10.
 Affichage	Tela
+Affichage compact	Exibição compacta
+Affichage des fichiers	Exibição dos arquivos
 Affichage direct des jeux en fenêtré	Exibição direta dos jogos em janela
 Affichage direct des jeux en fenêtré (Independent Flip)	Exibição direta dos jogos em janela (Independent Flip)
 Affichage sans carte graphique (WARP)	Exibição sem placa de vídeo (WARP)
@@ -192,10 +195,12 @@ Afficher les Bibliothèques dans l'Explorateur	Mostrar as Bibliotecas no Explore
 Afficher les extensions de fichiers	Mostrar as extensões de arquivo
 Afficher les extensions des fichiers	Mostrar as extensões dos arquivos
 Afficher les fichiers cachés	Mostrar os arquivos ocultos
+Afficher les fichiers protégés de Windows	Mostrar os arquivos protegidos do Windows
 Afficher plus	Mostrar mais
 Afficher plus d'options	Mostrar mais opções
 Afficher ta dernière connexion	Mostrar seu último login
 Afficher tous les dossiers dans l'Explorateur	Mostrar todas as pastas no Explorer
+Afficher « Ce PC » sur le Bureau	Mostrar «Este Computador» na Área de Trabalho
 Affiché	Exibido
 Agent de programmation par IA, libre, dans le terminal ; marche avec des modèles locaux ou en ligne.	Agente de programação com IA, livre, no terminal; funciona com modelos locais ou online.
 Agents d'IA de Windows (MCP)	Agentes de IA do Windows (MCP)
@@ -338,6 +343,7 @@ Appareils connectés	Dispositivos conectados
 Appareils connectés (ta session)	Dispositivos conectados (sua sessão)
 Appareils connectés (téléphone, partage de proximité)	Dispositivos conectados (telefone, compartilhamento por proximidade)
 Apparence	Aparência
+Apparence, barre des tâches, menu Démarrer, connexion et notifications.	Aparência, barra de tarefas, menu Iniciar, entrada e notificações.
 Apparence, barre des tâches, menu Démarrer, explorateur de fichiers et clic droit.	Aparência, barra de tarefas, menu Iniciar, explorador de arquivos e clique direito.
 Appeler avec ton téléphone depuis le PC.	Ligar com seu celular pelo PC.
 Appels téléphoniques : bloquer les applis du Store	Chamadas telefônicas: bloquear os aplicativos da Store
@@ -572,6 +578,7 @@ Boîte à outils PDF gratuite et simple : fusionner, compresser, convertir…	Ca
 BranchCache garde une copie des fichiers téléchargés depuis le serveur d'une entreprise pour que les PC d'une même agence se les partagent.	O BranchCache guarda uma cópia dos arquivos baixados do servidor de uma empresa para que os PCs de uma mesma filial os compartilhem.
 Branche le câble ou active le Wi-Fi, puis rouvre cette page.	Conecte o cabo ou ative o Wi-Fi e abra esta página de novo.
 Brancher du Razer n'installe plus Synapse.	Conectar algo da Razer não instala mais o Synapse.
+Brancher une clé USB, un disque ou un CD n'ouvre plus de fenêtre « Que faire ? » et ne lance plus rien tout seul. Plus sûr contre les clés infectées.	Conectar um pen drive, um disco ou um CD não abre mais uma janela «O que fazer?» e não executa mais nada sozinho. Mais seguro contra pen drives infectados.
 Brave News affiche un fil d'actualités sous la page Nouvel onglet, téléchargé en fond. Ce réglage le retire.	O Brave News mostra um feed de notícias na página Nova aba, baixado em segundo plano. Este ajuste o remove.
 Brave Rewards affiche des publicités de Brave et te paie en BAT, une cryptomonnaie. Ce réglage retire Rewards, ses publicités et son icône.	O Brave Rewards mostra anúncios do Brave e paga você em BAT, uma criptomoeda. Este ajuste remove o Rewards, os anúncios e o ícone.
 Brave Talk est le service d'appels vidéo de Brave. Ce réglage retire son raccourci et ses invitations.	O Brave Talk é o serviço de chamadas de vídeo do Brave. Este ajuste remove o atalho e os convites.
@@ -656,6 +663,7 @@ Cartes réseau	Adaptadores de rede
 Cas très particuliers (PC hors ligne). Déconseillé.	Casos muito específicos (PC offline). Não recomendado.
 Cas très particuliers (PC hors ligne, Windows figé pour un usage précis). Déconseillé pour un PC connecté à Internet.	Casos muito específicos (PC offline, Windows congelado para um uso preciso). Não recomendado para um PC conectado à Internet.
 Cas très particuliers (partage de connexion avancé). Inutile pour un PC de jeu.	Casos muito específicos (compartilhamento de conexão avançado). Inútil para um PC para jogos.
+Cases à cocher pour choisir des fichiers	Caixas de seleção para escolher arquivos
 Casques de réalité mixte (OpenXR)	Headsets de realidade mista (OpenXR)
 Casse	Quebra
 Casse la connexion aux Wi-Fi d'hôtel ou de gare.	Quebra a conexão a Wi-Fi de hotel ou estação.
@@ -666,6 +674,7 @@ Caster l'écran (Miracast) ou un casque VR	Transmitir a tela (Miracast) ou um he
 Caster sur un appareil	Transmitir para dispositivo
 Catalogue illisible (	Catálogo ilegível (
 Catalogue illisible ({*}). Relance Tweakium : il sera refait.	Catálogo ilegível ({0}). Reabra o Tweakium: ele será refeito.
+Ce PC et ouverture	Este Computador e abertura
 Ce PC n'est pas un portable (pas de batterie).	Este PC não é um notebook (sem bateria).
 Ce PC ne peut plus ouvrir un NAS (disque dur réseau) ni le dossier partagé d'un autre PC.	Este PC não consegue mais abrir um NAS (disco de rede) nem a pasta compartilhada de outro PC.
 Ce composant affiche les fenêtres de connexion au compte Microsoft dans les jeux.	Este componente mostra as janelas de entrada da conta Microsoft nos jogos.
@@ -697,6 +706,7 @@ Ce programme est déjà rangé dans un autre profil.	Este programa já está em 
 Ce programme n'est pas dans ce profil.	Este programa não está neste perfil.
 Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.	O que o Tweakium vê no seu hardware, do mais útil ao menos útil.
 Ce que Windows envoie à Microsoft sur ton usage.	O que o Windows envia à Microsoft sobre o seu uso.
+Ce que l'Explorateur retient et te propose.	O que o Explorador guarda e sugere para você.
 Ce que le panneau Nvidia affiche pour le mode faible latence.	O que o painel da Nvidia mostra para o modo de baixa latência.
 Ce que les applis du Store ont le droit de voir.	O que os apps da Store podem ver.
 Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.	O que os discos dizem sobre si mesmos (SMART), lido pelo Windows sem instalar nada.
@@ -714,6 +724,7 @@ Ce qui freine ton PC	O que deixa seu PC lento
 Ce qui joue sur les FPS, la latence et la réactivité.	O que influencia os FPS, a latência e a resposta.
 Ce qui n'était pas enregistré dans ces applis est perdu.	O que não foi salvo nesses aplicativos é perdido.
 Ce qui part avec Windows	O que vai com o Windows
+Ce qui s'affiche à gauche de l'Explorateur.	O que aparece à esquerda do Explorador.
 Ce qui se lance avec Windows. Allumé, ça se lance ; éteint, plus rien au démarrage (rien n'est désinstallé). « Ralentit le démarrage » vient des mesures de Windows.	O que inicia com o Windows. Ativado, inicia; desativado, nada na inicialização (nada é desinstalado). "Deixa a inicialização lenta" vem das medições do Windows.
 Ce qui se passe quand tu allumes ou éteins le PC.	O que acontece quando você liga ou desliga o PC.
 Ce réglage existe à partir de Windows 11 22H2.	Este ajuste existe a partir do Windows 11 22H2.
@@ -723,6 +734,7 @@ Ce service est déjà réglé ainsi : rien à faire ni à annuler.	Este serviço
 Ce service n'existe pas sur ton Windows : rien à faire.	Este serviço não existe no seu Windows: nada a fazer.
 Ce service n'existe pas sur ton Windows.	Este serviço não existe no seu Windows.
 Ce service n'existe pas sur ton Windows. Rien à faire.	Este serviço não existe no seu Windows. Nada a fazer.
+Celles de Windows et de tes logiciels (7-Zip, WinRAR…), avec un avant / après.	Os do Windows e dos seus programas (7-Zip, WinRAR…), com um antes / depois.
 Celles que tu utilises disparaissent aussi, par exemple Spotify ou Netflix installés depuis le Microsoft Store. Les versions téléchargées sur leur site ne sont pas touchées.	As que você usa também somem, por exemplo Spotify ou Netflix instalados pela Microsoft Store. As versões baixadas do site deles não são tocadas.
 Centre multimédia libre : lit la plupart des vidéos, musiques, podcasts et autres fichiers multimédias.	Central multimídia livre: reproduz a maioria dos vídeos, músicas, podcasts e outros arquivos multimídia.
 Certaines applis ne peuvent plus jumeler leur appareil.	Alguns aplicativos não conseguem mais parear seu dispositivo.
@@ -772,6 +784,7 @@ Cette fenêtre de choix ne s'ouvre plus.	Essa janela de escolha não abre mais.
 Cette fenêtre sert à passer des appels avec ton téléphone depuis le PC.	Essa janela serve para fazer ligações com seu celular pelo PC.
 Cette fonction disparaît. Le verrouillage à la main (Win+L) marche toujours.	Essa função desaparece. O bloqueio manual (Win+L) continua funcionando.
 Ceux dont aucun disque n'est chiffré.	Quem não tem nenhum disco criptografado.
+Ceux dont l'Explorateur fige ou plante parfois.	Quem tem o Explorador travando ou fechando de vez em quando.
 Ceux dont l'annuaire de la box est lent ou bloque certains sites. Choisis-en un seul dans cette liste.	Quem tem o DNS do roteador lento ou bloqueando alguns sites. Escolha só um desta lista.
 Ceux dont le PC met longtemps à s'éteindre.	Quem tem um PC que demora para desligar.
 Ceux dont les jeux ou programmes se figent parfois.	Quem tem jogos ou programas que às vezes travam.
@@ -792,6 +805,7 @@ Ceux qui cherchent leurs solutions sur Internet.	Quem procura soluções na Inte
 Ceux qui chronomètrent quelque chose ou veulent l'heure exacte.	Quem cronometra algo ou quer a hora exata.
 Ceux qui copient souvent beaucoup de fichiers.	Quem copia muitos arquivos com frequência.
 Ceux qui doivent supprimer ou modifier un fichier qui refuse « Accès refusé ».	Quem precisa excluir ou modificar um arquivo que dá «Acesso negado».
+Ceux qui dépannent Windows ou cherchent un fichier système précis.	Quem conserta o Windows ou procura um arquivo de sistema específico.
 Ceux qui dépannent eux-mêmes.	Quem conserta o PC por conta própria.
 Ceux qui dépannent souvent leur PC.	Quem conserta o PC com frequência.
 Ceux qui déplacent des fichiers par erreur en cliquant.	Quem move arquivos sem querer ao clicar.
@@ -943,6 +957,7 @@ Ceux qui ont Office.	Quem tem Office.
 Ceux qui ont beaucoup de fenêtres ouvertes : c'est plus rapide et plus lisible.	Quem tem muitas janelas abertas: fica mais rápido e mais legível.
 Ceux qui ont beaucoup de raccourcis sur le bureau.	Quem tem muitos atalhos na área de trabalho.
 Ceux qui ont ces problèmes d'affichage. Sans problème, tu peux le laisser.	Quem tem esses problemas de exibição. Sem problema, pode deixar.
+Ceux qui ont de gros dossiers de photos ou de vidéos sur un disque lent.	Quem tem pastas grandes de fotos ou vídeos em um disco lento.
 Ceux qui ont des connexions lentes à démarrer avec certains sites ou jeux.	Quem tem conexões lentas para iniciar com alguns sites ou jogos.
 Ceux qui ont des erreurs « nom de fichier trop long », souvent avec des projets de code ou des mods.	Quem tem erros de «nome de arquivo muito longo», geralmente com projetos de código ou mods.
 Ceux qui ont des micro-coupures de souris ou de casque USB. Applique-le après le plan d'alimentation « Performances ultimes ».	Quem tem microcortes no mouse ou no fone USB. Aplique depois do plano de energia «Desempenho máximo».
@@ -950,6 +965,7 @@ Ceux qui ont deux écrans : on voit mieux quelle fenêtre est active.	Quem tem d
 Ceux qui ont du matériel Logitech.	Quem tem equipamentos Logitech.
 Ceux qui ont du matériel Razer et n'utilisent pas Synapse.	Quem tem equipamentos Razer e não usa o Synapse.
 Ceux qui ont déjà configuré leur connexion et n'y touchent plus.	Quem já configurou a conexão e não mexe mais.
+Ceux qui ont installé WSL mais n'ouvrent pas ses fichiers depuis l'Explorateur.	Quem instalou o WSL mas não abre os arquivos dele pelo Explorador.
 Ceux qui ont installé WSL, le Linux intégré à Windows.	Quem instalou o WSL, o Linux integrado ao Windows.
 Ceux qui ont installé Windows 11 sur un PC « non compatible ».	Quem instalou o Windows 11 em um PC «não compatível».
 Ceux qui ont personnalisé ces icônes.	Quem personalizou esses ícones.
@@ -959,16 +975,21 @@ Ceux qui ont un SSD NVMe, une sauvegarde récente et l'envie d'essayer.	Quem tem
 Ceux qui ont un compte local ou un compte Microsoft personnel.	Quem tem uma conta local ou uma conta Microsoft pessoal.
 Ceux qui ont un compte local, ou qui ne veulent pas de cette sauvegarde.	Quem tem uma conta local, ou não quer esse backup.
 Ceux qui ont un deuxième écran pour un jeu, une vidéo ou un chat : plus de place.	Quem tem uma segunda tela para jogo, vídeo ou chat: mais espaço.
+Ceux qui ont un disque rempli exprès (jeux, sauvegardes).	Quem tem um disco cheio de propósito (jogos, backups).
 Ceux qui ont un grand écran ou une belle image : elle reste nette.	Quem tem uma tela grande ou uma imagem bonita: ela continua nítida.
 Ceux qui ont un programme qui réclame « .NET Framework 3.5 » au lancement.	Quem tem um programa que pede o «.NET Framework 3.5» ao abrir.
 Ceux qui ont un vieux jeu ou programme qui ne lit pas ses vidéos ou sa musique.	Quem tem um jogo ou programa antigo que não reproduz os vídeos ou a música.
+Ceux qui ont un écran tactile, ou qui choisissent souvent plusieurs fichiers.	Quem tem tela sensível ao toque ou escolhe vários arquivos com frequência.
 Ceux qui ont une connexion illimitée.	Quem tem conexão ilimitada.
 Ceux qui ont une connexion lente ou au volume limité.	Quem tem conexão lenta ou com franquia de dados.
 Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic.	Quem abre o explorador em «Este Computador» e quer as pastas a um clique.
 Ceux qui ouvrent leurs clés eux-mêmes dans l'explorateur.	Quem abre os pendrives por conta própria no explorador.
 Ceux qui ouvrent plusieurs fenêtres d'un même programme (explorateur, navigateur…) et veulent passer de l'une à l'autre en un clic.	Quem abre várias janelas do mesmo programa (explorador, navegador…) e quer passar de uma para outra com um clique.
 Ceux qui ouvrent souvent beaucoup de fichiers d'un coup.	Quem abre muitos arquivos de uma vez com frequência.
+Ceux qui ouvrent souvent leurs disques depuis le Bureau.	Quem abre seus discos com frequência pela Área de Trabalho.
 Ceux qui partagent leur PC et veulent protéger certains fichiers.	Quem compartilha o PC e quer proteger alguns arquivos.
+Ceux qui partagent leur PC ou ne se servent pas de cette liste.	Quem compartilha o PC ou não usa essa lista.
+Ceux qui préfèrent choisir eux-mêmes leurs dossiers épinglés.	Quem prefere escolher as próprias pastas fixadas.
 Ceux qui préfèrent dépanner eux-mêmes.	Quem prefere resolver por conta própria.
 Ceux qui préfèrent l'ancien menu. Ne marche plus sur les versions les plus récentes de Windows.	Quem prefere o menu antigo. Não funciona mais nas versões mais recentes do Windows.
 Ceux qui préfèrent retrouver leurs programmes par ordre alphabétique.	Quem prefere encontrar os programas em ordem alfabética.
@@ -988,12 +1009,14 @@ Ceux qui se retrouvent coincés dans la boucle de réparation.	Quem fica preso n
 Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Quem sai do jogo sem querer com a tecla Windows e não usa os atalhos dela (Win+G, Win+Shift+S, Win+V…).
 Ceux qui sortent du jeu par erreur et n'utilisent pas Win+G ni Win+V.	Quem sai do jogo sem querer e não usa Win+G nem Win+V.
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Quem monitora a placa de vídeo com outra ferramenta (MSI Afterburner, HWiNFO).
+Ceux qui suppriment parfois des fichiers par erreur (touche Suppr).	Quem às vezes exclui arquivos por engano (tecla Delete).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Quem digita o PIN ou números no teclado numérico.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Quem digita a senha na frente de outras pessoas ou em live.
 Ceux qui tapent souvent des chemins de dossiers.	Quem digita caminhos de pastas com frequência.
 Ceux qui testent des systèmes ou des logiciels risqués.	Quem testa sistemas ou programas arriscados.
 Ceux qui testent plusieurs versions de Windows ou aident d'autres personnes.	Quem testa várias versões do Windows ou ajuda outras pessoas.
 Ceux qui travaillent avec beaucoup de fenêtres côte à côte et connaissent ce fonctionnement.	Quem trabalha com muitas janelas lado a lado e conhece esse funcionamento.
+Ceux qui travaillent toujours dans les mêmes dossiers.	Quem trabalha sempre nas mesmas pastas.
 Ceux qui trouvent l'appli Photos lente. Choisis-la ensuite avec clic droit > « Ouvrir avec ».	Quem acha o aplicativo Fotos lento. Depois escolha com clique direito > «Abrir com».
 Ceux qui téléchargent souvent des fichiers sûrs (mods, outils).	Quem baixa arquivos seguros com frequência (mods, ferramentas).
 Ceux qui utilisaient les bibliothèques de Windows 7.	Quem usava as bibliotecas do Windows 7.
@@ -1009,6 +1032,7 @@ Ceux qui utilisent un autre navigateur.	Quem usa outro navegador.
 Ceux qui utilisent un autre outil de capture (ShareX, Lightshot…).	Quem usa outra ferramenta de captura (ShareX, Lightshot…).
 Ceux qui utilisent un curseur personnalisé.	Quem usa um cursor personalizado.
 Ceux qui utilisent une autre visionneuse (voir « Remettre l'ancienne visionneuse de photos »).	Quem usa outro visualizador (veja «Trazer de volta o antigo visualizador de fotos»).
+Ceux qui utilisent une souris plutôt qu'un écran tactile.	Quem usa mouse em vez de tela sensível ao toque.
 Ceux qui veulent aller droit au but.	Quem quer ir direto ao ponto.
 Ceux qui veulent comprendre un démarrage ou un arrêt lent.	Quem quer entender uma inicialização ou um desligamento lento.
 Ceux qui veulent de la vie privée et de la sécurité. Choisis-en un seul dans cette liste.	Quem quer privacidade e segurança. Escolha só um desta lista.
@@ -1033,6 +1057,7 @@ Ceux qui veulent un menu Démarrer réduit à leurs applis épinglées.	Quem que
 Ceux qui veulent un menu plus court.	Quem quer um menu mais curto.
 Ceux qui veulent un menu plus épuré ou plus discret.	Quem quer um menu mais limpo ou mais discreto.
 Ceux qui veulent un menu propre, ou ne pas montrer leurs fichiers récents.	Quem quer um menu limpo, ou não mostrar os arquivos recentes.
+Ceux qui veulent un menu « Nouveau » plus court.	Quem quer um menu «Novo» mais curto.
 Ceux qui veulent un peu plus de place à l'écran.	Quem quer um pouco mais de espaço na tela.
 Ceux qui veulent un réglage rapide. Pour choisir service par service, va dans la page Services.	Quem quer um ajuste rápido. Para escolher serviço por serviço, vá à página Serviços.
 Ceux qui veulent une alternative à leur box. Choisis-en un seul dans cette liste.	Quem quer uma alternativa ao roteador. Escolha só um desta lista.
@@ -1122,6 +1147,7 @@ Choisis le .exe à ajouter au profil « {*} »	Escolha o .exe a adicionar ao per
 Choisis le dossier de destination dans une fenêtre.	Escolha a pasta de destino numa janela.
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Escolha a pasta « Sauvegarde-PC-… » criada antes da formatação
 Choisis ou tape d'abord le programme du jeu.	Escolha ou digite primeiro o programa do jogo.
+Choisis plusieurs fichiers sans tenir Ctrl.	Escolha vários arquivos sem segurar Ctrl.
 Choisis un programme (.exe) ou un raccourci	Escolha um programa (.exe) ou um atalho
 Choix	Escolha
 Choix automatique	Escolha automática
@@ -1200,6 +1226,7 @@ Collecte de statistiques pour Microsoft	Coleta de estatísticas para a Microsoft
 Collecte des journaux d'autres PC	Coleta de logs de outros PCs
 Collecte des mesures en temps réel pour les outils de développement comme Visual Studio, quand un programmeur analyse son logiciel.	Coleta medições em tempo real para ferramentas de desenvolvimento como o Visual Studio, quando um programador analisa o software dele.
 Coller une fenêtre au bord ne propose plus rien.	Encostar uma janela na borda não sugere mais nada.
+Colonne de gauche	Coluna da esquerda
 Combien d'images inventées entre deux vraies (cartes qui le gèrent).	Quantas imagens inventadas entre duas reais (placas compatíveis).
 Combien d'images le processeur prépare d'avance. 1 = moins de retard entre ta souris et l'écran.	Quantas imagens o processador prepara antecipadamente. 1 = menos atraso entre seu mouse e a tela.
 Combien de saturation ajouter.	Quanta saturação adicionar.
@@ -1311,7 +1338,9 @@ Copie tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque : 
 Copier en tant que chemin d'accès	Copiar como caminho
 Copier le rapport	Copiar o relatório
 Copier vers {*} :\n\n{*}	Copiar para {0}:\n\n{1}
+Copier, ouvrir, supprimer	Copiar, abrir, excluir
 Copies hors connexion des dossiers réseau.	Cópias offline das pastas de rede.
+Copies, clés USB, Corbeille et fichiers inconnus.	Cópias, pen drives, Lixeira e arquivos desconhecidos.
 Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton de la barre des tâches et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	O Copilot é o assistente de IA (inteligência artificial) da Microsoft. Este ajuste tira o botão dele da barra de tarefas e ativa a regra oficial do Windows que o desliga. O aplicativo Copilot em si é removido à parte, em Aplicativos do Windows.
 Copilot est l'assistant à intelligence artificielle de Microsoft.	O Copilot é o assistente de inteligência artificial da Microsoft.
 Copilot et IA	Copilot e IA
@@ -1373,12 +1402,14 @@ Couper l'Assistant stockage	Desligar o Sensor de Armazenamento
 Couper l'accès aux dossiers partagés	Bloquear o acesso a pastas compartilhadas
 Couper l'accélération de la souris	Desligar a aceleração do mouse
 Couper l'aimantation des fenêtres	Desligar o encaixe de janelas
+Couper l'alerte « Espace disque insuffisant »	Desligar o aviso «Pouco espaço em disco»
 Couper l'anticrénelage du panneau Nvidia	Desativar o antisserrilhamento do painel Nvidia
 Couper l'antivirus de Windows (Defender)	Desligar o antivírus do Windows (Defender)
 Couper l'enregistrement automatique des parties (Game DVR)	Desligar a gravação automática de partidas (Game DVR)
 Couper l'enregistrement des parties (Game DVR)	Desativar a gravação de partidas (Game DVR)
 Couper l'envoi de données à Microsoft (télémétrie)	Desligar o envio de dados para a Microsoft (telemetria)
 Couper l'espace stylet (Windows Ink)	Desligar o espaço da caneta (Windows Ink)
+Couper l'exécution automatique (clés USB, CD)	Desligar a reprodução automática (pen drives, CDs)
 Couper l'historique d'activité	Desligar o histórico de atividades
 Couper l'indexation des fichiers	Desligar a indexação de arquivos
 Couper l'intégrité de la mémoire (HVCI)	Desligar a integridade de memória (HVCI)
@@ -1510,6 +1541,7 @@ Demande à Windows de couper Microsoft Defender, l'antivirus intégré. Il faut 
 Demande à Windows de rechercher les mises à jour des applis du Store.	Pede ao Windows para procurar atualizações dos aplicativos da Store.
 Demander Ctrl+Alt+Suppr avant la connexion	Pedir Ctrl+Alt+Del antes de entrar
 Demander aux sites de ne pas te pister (Edge)	Pedir aos sites para não te rastrear (Edge)
+Demander avant de mettre à la Corbeille	Perguntar antes de mandar para a Lixeira
 Demander l'autorisation aussi au compte Administrateur caché	Pedir permissão também à conta Administrador oculta
 Dernier test de Windows	Último teste do Windows
 Dernier test de Windows{*} : {*}	Último teste do Windows{0}: {1}
@@ -1521,6 +1553,7 @@ Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sport
 Des articles choisis par Microsoft.	Artigos escolhidos pela Microsoft.
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Bugs de exibição com alguns jogos, programas de captura ou overlays.
 Des correctifs installés sans redémarrer.	Correções instaladas sem reiniciar.
+Des fichiers « desktop.ini » apparaissent sur le Bureau et dans les dossiers. En supprimer un par erreur peut abîmer Windows.	Arquivos «desktop.ini» aparecem na Área de Trabalho e nas pastas. Excluir um por engano pode danificar o Windows.
 Des icônes plus propres sur le bureau.	Ícones mais limpos na área de trabalho.
 Des icônes plus propres.	Ícones mais limpos.
 Des jeux avec anti-triche (Valorant/Vanguard, FACEIT, ESEA…)	Jogos com anticheat (Valorant/Vanguard, FACEIT, ESEA…)
@@ -1810,6 +1843,7 @@ Exclure	Excluir
 Exclure le cœur 0	Excluir o núcleo 0
 Explorateur	Explorador
 Explorateur : {*}	Explorer: {0}
+Explorateur Windows	Explorador de Arquivos
 Explorateur de fichiers	Explorador de Arquivos
 Explorateur de fichiers alternatif, moderne.	Explorador de arquivos alternativo, moderno.
 Exporter des profils	Exportar perfis
@@ -1819,6 +1853,7 @@ Exporter…	Exportar…
 Expérience shell (UDK)	Experiência do shell (UDK)
 Expérimental. DirectStorage ne marche plus, et certains logiciels de SSD (Samsung Magician…) ou de sauvegarde ne voient plus le disque.	Experimental. O DirectStorage para de funcionar, e alguns programas de SSD (Samsung Magician…) ou de backup não veem mais o disco.
 Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.	Extensão de TheConfax. Não incluída: instalada pelas lojas oficiais do Chrome, Edge e Firefox, só se você ligar o ajuste que bloqueia as chaves de acesso.
+Extensions, fichiers cachés, icônes et cases à cocher.	Extensões, arquivos ocultos, ícones e caixas de seleção.
 Extraire ici	Extrair aqui
 Extraire les fichiers…	Extrair os arquivos…
 Exécuter en tant qu'administrateur	Executar como administrador
@@ -2133,6 +2168,7 @@ ISO prêt avec ton profil et Tweakium : {*}. L'étape 3 le reprend pour la clé.
 ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).	ISO pronta, sem seu perfil. Você pode colocá-lo depois (etapa 3, «Colocar meu perfil na ISO»).
 ISO reçu par le navigateur : {*}	ISO recebida pelo navegador: {0}
 Icône Nvidia dans la zone de notification	Ícone da Nvidia na área de notificação
+Icônes au lieu des miniatures	Ícones em vez de miniaturas
 Icônes dans le menu 7-Zip	Ícones no menu do 7-Zip
 Icônes du bureau plus rapprochées	Ícones da área de trabalho mais próximos
 Icônes officielles : terminé (celles introuvables gardent une icône générique).	Ícones oficiais: concluído (os não encontrados mantêm um ícone genérico).
@@ -2319,9 +2355,12 @@ L'Enregistreur vocal et les applis d'appel du Store n'ont plus le micro.	O Grava
 L'Enregistreur vocal, le chat de groupe Xbox et le chat vocal des jeux du Game Pass n'ont plus le micro.	O Gravador de Voz, o chat de grupo do Xbox e o chat de voz dos jogos do Game Pass ficam sem microfone.
 L'Explorateur de fichiers, plus clair et plus pratique.	O Explorador de Arquivos, mais claro e prático.
 L'Explorateur montre aussi les fichiers et dossiers que Windows cache d'habitude (par exemple le dossier AppData, où les jeux rangent leurs sauvegardes).	O Explorador mostra também os arquivos e pastas que o Windows costuma esconder (por exemplo a pasta AppData, onde os jogos guardam os saves).
+L'Explorateur montre aussi les fichiers système que Windows cache même quand les fichiers cachés sont affichés (desktop.ini, pagefile.sys…).	O Explorador mostra também os arquivos de sistema que o Windows esconde mesmo quando os arquivos ocultos estão visíveis (desktop.ini, pagefile.sys…).
 L'Explorateur montre la fin du nom des fichiers (.exe, .zip, .png…), qui dit de quel type ils sont.	O Explorador mostra o final do nome dos arquivos (.exe, .zip, .png…), que diz de que tipo eles são.
+L'Explorateur n'ajoute plus tout seul à « Accès rapide » les dossiers que tu ouvres souvent. Ceux que tu as épinglés restent.	O Explorador não adiciona mais sozinho ao «Acesso rápido» as pastas que você abre com frequência. As que você fixou continuam.
 L'Explorateur n'analyse plus chaque dossier pour deviner s'il contient des photos ou de la musique. Les gros dossiers (jeux, téléchargements) s'ouvrent plus vite.	O Explorador não analisa mais cada pasta para adivinhar se ela tem fotos ou música. Pastas grandes (jogos, downloads) abrem mais rápido.
 L'Explorateur n'analyse plus chaque dossier pour deviner son contenu.	O Explorador não analisa mais cada pasta para adivinhar o conteúdo.
+L'Explorateur resserre les lignes et les icônes : plus de fichiers tiennent à l'écran, comme sur Windows 10.	O Explorador aproxima as linhas e os ícones: cabem mais arquivos na tela, como no Windows 10.
 L'Explorateur s'ouvre sur « Ce PC »	O Explorador abre em «Este Computador»
 L'Historique des fichiers ne sauvegarde plus.	O Histórico de Arquivos não faz mais backup.
 L'Horloge de Windows propose alarmes, minuteurs, chronomètre et sessions de concentration.	O Relógio do Windows oferece alarmes, temporizadores, cronômetro e sessões de foco.
@@ -2810,6 +2849,9 @@ Les correctifs arrivent avec 4 jours de retard. Tu mets tes pilotes à jour toi-
 Les correctifs de sécurité, sans les grosses nouveautés.	As correções de segurança, sem as grandes novidades.
 Les données d'usage ne partent plus, même si on rallume.	Os dados de uso não saem mais, mesmo se reativados.
 Les dossiers d'un NAS que tu as reliés à une lettre (comme Z:) restent visibles dans les programmes lancés en administrateur.	As pastas de um NAS que você ligou a uma letra (como Z:) continuam visíveis nos programas abertos como administrador.
+Les dossiers dans un processus à part	Pastas em um processo separado
+Les dossiers encore ouverts quand tu éteins le PC se rouvrent à la prochaine ouverture de session.	As pastas ainda abertas quando você desliga o PC abrem de novo na próxima vez que você entrar.
+Les dossiers pleins de photos s'ouvrent plus vite.	Pastas cheias de fotos abrem mais rápido.
 Les dossiers « réglages et données » gardent les réglages du logiciel, et parfois des sauvegardes de jeu. Décoche-les si tu comptes le réinstaller.	As pastas «ajustes e dados» guardam as configurações do programa e às vezes saves de jogos. Desmarque se pretende reinstalá-lo.
 Les doubles flèches bleues apparaissent sur les fichiers compressés par NTFS.	As setas azuis duplas aparecem nos arquivos compactados pelo NTFS.
 Les dépanneurs de Windows ne se lancent plus.	As soluções de problemas do Windows não abrem mais.
@@ -2819,6 +2861,7 @@ Les extensions et les notifications d'Edge ne marchent plus quand Edge est ferm�
 Les extensions et les notifications de Brave ne marchent plus quand Brave est fermé.	As extensões e notificações do Brave param de funcionar quando o Brave está fechado.
 Les extensions et les notifications de Chrome ne marchent plus quand Chrome est fermé.	As extensões e notificações do Chrome param de funcionar quando o Chrome está fechado.
 Les fenêtres de connexion Xbox dans les jeux.	As janelas de login do Xbox nos jogos.
+Les fenêtres de l'Explorateur tournent à part de la barre des tâches et du Bureau. Si un dossier plante, la barre des tâches reste debout.	As janelas do Explorador rodam separadas da barra de tarefas e da Área de Trabalho. Se uma pasta travar, a barra de tarefas continua de pé.
 Les fenêtres ne se collent plus aux bords de l'écran quand tu les déplaces.	As janelas não grudam mais nas bordas da tela quando você as move.
 Les fenêtres ne se collent plus aux bords.	As janelas não se encaixam mais nas bordas.
 Les fenêtres qui ne sont pas actives gardent une barre de titre gris foncé au lieu de blanc.	As janelas inativas mantêm uma barra de título cinza-escuro em vez de branca.
@@ -2885,6 +2928,7 @@ Les petites notes jaunes sur le bureau.	As notinhas amarelas na área de trabalh
 Les petits disques qui manquent de place.	Discos pequenos com pouco espaço.
 Les photos d'iPhone (.heic) ne s'ouvriront plus.	As fotos de iPhone (.heic) não vão mais abrir.
 Les photos d'iPhone ne s'ouvrent plus.	As fotos de iPhone não abrem mais.
+Les photos et vidéos s'affichent avec une icône au lieu d'un aperçu. Les dossiers pleins d'images s'ouvrent plus vite, surtout sur un disque dur ou un dossier réseau.	Fotos e vídeos aparecem com um ícone em vez de uma prévia. Pastas cheias de imagens abrem mais rápido, principalmente em um HD ou em uma pasta de rede.
 Les pochettes d'album ne se téléchargent plus toutes seules.	As capas dos álbuns não são mais baixadas sozinhas.
 Les portables dont la batterie se vide pendant la veille.	Notebooks cuja bateria descarrega durante a suspensão.
 Les portables qui chauffent ou se vident dans le sac pendant la veille.	Notebooks que esquentam ou descarregam na mochila durante a suspensão.
@@ -3009,6 +3053,7 @@ Masquer le bouton d'arrêt à la connexion	Ocultar o botão de desligar no login
 Masquer les applis les plus utilisées du menu Démarrer	Ocultar os aplicativos mais usados do menu Iniciar
 Masquer « Accueil » dans l'Explorateur	Ocultar «Início» no Explorador
 Masquer « Galerie » dans l'Explorateur	Ocultar «Galeria» no Explorador
+Masquer « Linux » dans l'Explorateur	Ocultar «Linux» no Explorador
 Masquer « Recommandé » dans le menu Démarrer	Ocultar «Recomendados» no menu Iniciar
 Masquer « Réseau » dans l'Explorateur	Ocultar «Rede» no Explorador
 Masqué	Oculto
@@ -3027,6 +3072,7 @@ Menu clic droit complet	Menu de clique direito completo
 Menu clic droit complet (2e clé)	Menu de clique direito completo (2ª chave)
 Menu clic droit complet même avec beaucoup de fichiers	Menu de clique direito completo mesmo com muitos arquivos
 Menu des options de démarrage à chaque allumage	Menu de opções de inicialização a cada vez que liga
+Menu « Nouveau » sans Image bitmap ni Contact	Menu «Novo» sem Imagem de bitmap nem Contato
 Menus et barre deviennent opaques : un peu moins joli, un peu moins de travail pour la carte graphique.	Menus e barra ficam opacos: um pouco menos bonito, um pouco menos de trabalho para a placa de vídeo.
 Menus instantanés et applis bloquées fermées plus vite	Menus instantâneos e aplicativos travados fechados mais rápido
 Menus instantanés et applis figées fermées plus vite	Menus instantâneos e apps travados fechados mais rápido
@@ -3121,6 +3167,7 @@ Modifier	Modificar
 Modifier la résolution	Mudar a resolução
 Moins	Menos
 Moins d'animations et d'ombres, affichage plus sobre.	Menos animações e sombras, uma tela mais sóbria.
+Moins d'entrées inutiles dans clic droit > Nouveau.	Menos itens inúteis em clique direito > Novo.
 Moins de données envoyées à Microsoft.	Menos dados enviados à Microsoft.
 Moins de fichiers déplacés par erreur.	Menos arquivos movidos por engano.
 Moins de latence pour les jeux en fenêtre.	Menos latência para jogos em janela.
@@ -3213,6 +3260,7 @@ Ne pas recevoir les nouveautés de Windows en avant-première	Não receber as no
 Ne pas réinstaller l'assistant Logitech	Não reinstalar o assistente da Logitech
 Ne pas télécharger les pilotes tout seul	Não baixar os drivers sozinho
 Ne pas utiliser la mémoire du PC	Não usar a memória do PC
+Ne plus ajouter les dossiers fréquents	Parar de adicionar as pastas frequentes
 Ne plus analyser les dossiers de jeux avec l'antivirus	Parar de analisar as pastas de jogos com o antivírus
 Ne plus brider les programmes en arrière-plan	Parar de limitar os programas em segundo plano
 Ne plus enregistrer de clés d'accès dans le navigateur	Parar de salvar chaves de acesso no navegador
@@ -3221,6 +3269,7 @@ Ne plus envoyer à Microsoft les adresses mal tapées	Parar de enviar à Microso
 Ne plus lancer Edge au démarrage de Windows	Parar de abrir o Edge na inicialização do Windows
 Ne plus marquer les fichiers téléchargés	Parar de marcar os arquivos baixados
 Ne plus mettre en veille les ports USB et la carte graphique	Parar de suspender as portas USB e a placa de vídeo
+Ne plus montrer les fichiers récents	Parar de mostrar os arquivos recentes
 Ne plus proposer de fenêtre à côté	Parar de sugerir uma janela ao lado
 Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).	Não avisar mais sobre esses ajustes (talvez você mesmo os tenha mudado).
 Ne s'annule pas avec l'interrupteur	Não é desfeito pelo interruptor
@@ -3406,6 +3455,7 @@ Ouvrir sa fenêtre réduite dans la barre des tâches	Abrir a janela minimizada 
 Ouvrir un cloud ou un NAS comme un dossier.	Abrir uma nuvem ou um NAS como uma pasta.
 Ouvrir un fichier .rdp (un raccourci de connexion à un autre PC à distance) n'affiche plus d'avertissement quand son origine n'est pas vérifiée.	Abrir um arquivo .rdp (um atalho de conexão remota a outro PC) não mostra mais aviso quando a origem não é verificada.
 Où en est ton PC ?	Como está seu PC?
+Où s'ouvre l'Explorateur, et ce que montre « Ce PC ».	Onde o Explorador abre e o que «Este Computador» mostra.
 PC Manager est un « optimiseur » de Microsoft (nettoyage, accélération du démarrage) qui reste en fond et met Edge et Bing en avant. Il fait doublon avec Tweakium.	O PC Manager é um «otimizador» da Microsoft (limpeza, aceleração da inicialização) que fica em segundo plano e promove o Edge e o Bing. Ele faz o mesmo que o Tweakium.
 PC fixe	PC de mesa
 PC portable	Notebook
@@ -3485,6 +3535,7 @@ Pas de contenu suggéré dans Paramètres	Sem conteúdo sugerido nas Configuraç
 Pas de dépôt GitHub réglé (fichier github-repo.txt).	Nenhum repositório GitHub configurado (arquivo github-repo.txt).
 Pas de désinstalleur	Sem desinstalador
 Pas de désinstalleur utilisable : chercher ce qui reste et le retirer	Sem desinstalador utilizável: procurar o que sobrou e remover
+Pas de fichiers Microsoft 365 dans « Accueil »	Sem arquivos do Microsoft 365 no «Início»
 Pas de flou sur l'écran de connexion	Sem desfoque na tela de login
 Pas de lien avec un pilote Nvidia	Sem ligação com um driver Nvidia
 Pas de limite de 4 Go. Ajoute la petite partition UEFI:NTFS de Rufus.	Sem limite de 4 GB. Adiciona a pequena partição UEFI:NTFS do Rufus.
@@ -3623,6 +3674,7 @@ Plein écran seulement, ou plein écran et fenêtré.	Só tela cheia, ou tela ch
 Plus AUCUNE mise à jour, même de sécurité, ni de mise à jour de l'antivirus par Windows Update. Ton PC devient de plus en plus vulnérable.	NENHUMA atualização a mais, nem de segurança, nem do antivírus pelo Windows Update. Seu PC fica cada vez mais vulnerável.
 Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows Update. À réserver à ceux qui savent exactement pourquoi.	NENHUMA atualização mais, inclusive de segurança, nem assinaturas do Defender pelo Windows Update. Só para quem sabe exatamente por quê.
 Plus aucun site ne peut ouvrir la fenêtre « Sécurité Windows : connectez-vous avec une clé d'accès ». Windows ne sait pas la couper : Tweakium installe donc dans Edge, Chrome et Firefox la petite extension libre « Disable Passkeys », depuis leurs boutiques officielles. Elle n'envoie rien sur Internet. Redémarre le navigateur après.	Nenhum site pode mais abrir a janela «Segurança do Windows: entre com uma chave de acesso». O Windows não sabe desligá-la: por isso o Tweakium instala no Edge, Chrome e Firefox a pequena extensão livre «Disable Passkeys», pelas lojas oficiais. Ela não envia nada para a Internet. Reinicie o navegador depois.
+Plus aucune alerte, même pour le disque de Windows : surveille toi-même sa place libre, sinon Windows ralentit et les mises à jour échouent.	Nenhum aviso, nem para o disco do Windows: fique de olho no espaço livre dele, senão o Windows fica lento e as atualizações falham.
 Plus aucune appli du Microsoft Store n'est recommandée quand tu cherches quelque chose dans le menu Démarrer.	Nenhum aplicativo da Microsoft Store é mais recomendado quando você procura algo no menu Iniciar.
 Plus aucune fenêtre « Voulez-vous autoriser cette application à apporter des modifications ? » : tous les programmes ont tous les droits.	Nenhuma janela «Deseja permitir que este aplicativo faça alterações?»: todos os programas têm todos os direitos.
 Plus aucune mise à jour ne peut se télécharger.	Nenhuma atualização pode mais ser baixada.
@@ -3642,6 +3694,7 @@ Plus d'actions d'IA avec Windows + clic.	Chega de ações de IA com Windows + cl
 Plus d'actualités, de météo ni de jeux sur la page Nouvel onglet.	Sem notícias, clima nem jogos na página Nova guia.
 Plus d'alerte d'imprimante, et certains pilotes d'imprimante peuvent mal marcher.	Sem alertas de impressora, e alguns drivers de impressora podem funcionar mal.
 Plus d'alerte de baisse de prix dans Chrome.	Sem alertas de queda de preço no Chrome.
+Plus d'alerte pour un disque rempli exprès.	Sem avisos para um disco cheio de propósito.
 Plus d'antivirus du tout : un virus peut s'installer sans être vu.	Sem antivírus nenhum: um vírus pode se instalar sem ser visto.
 Plus d'antivirus du tout, sauf si tu en as un autre.	Nenhum antivírus, a não ser que você tenha outro.
 Plus d'aperçu du téléphone dans le menu Démarrer. L'appli Mobile connecté reste utilisable.	Sem prévia do celular no menu Iniciar. O aplicativo Celular conectado continua utilizável.
@@ -3718,6 +3771,7 @@ Plus de fenêtres côte à côte automatiques sur tes deux écrans.	Sem janelas 
 Plus de fenêtres côte à côte automatiques sur tes écrans.	Acabaram as janelas lado a lado automáticas nas suas telas.
 Plus de fichiers récents ni d'applis suggérées.	Sem arquivos recentes nem apps sugeridos.
 Plus de fichiers récents à gauche de l'Explorateur.	Sem arquivos recentes à esquerda do Explorador.
+Plus de fichiers à l'écran, comme sur Windows 10.	Mais arquivos na tela, como no Windows 10.
 Plus de fil d'actualités sous le nouvel onglet.	Sem feed de notícias na nova aba.
 Plus de fil d'actualités sur la page Nouvel onglet.	Sem feed de notícias na página Nova guia.
 Plus de fuseau horaire automatique par position.	Sem fuso horário automático pela localização.
@@ -3796,6 +3850,7 @@ Pour de vieux outils de mesure 32 bits.	Para ferramentas antigas de medição de
 Pour de vieux sites d'entreprise sous Internet Explorer.	Para sites antigos de empresa no Internet Explorer.
 Pour des icônes plus propres.	Para ícones mais limpos.
 Pour décorer le bureau.	Para decorar a área de trabalho.
+Pour dépanner : montre aussi les fichiers système.	Para consertar: mostra também os arquivos de sistema.
 Pour envoyer un fichier, Windows passe de gros blocs à la carte, qui les découpe elle-même (Large Send Offload). Ça part en rafales qui peuvent doubler les petits paquets du jeu, et certains pilotes le gèrent mal.	Para enviar um arquivo, o Windows passa blocos grandes à placa, que os corta sozinha (Large Send Offload). Isso sai em rajadas que podem passar na frente dos pequenos pacotes do jogo, e alguns drivers lidam mal com isso.
 Pour jouer et streamer	Para jogar e fazer stream
 Pour jouer, branche le chargeur : sur batterie, le processeur et la carte graphique sont bridés. Choisis le mode d'alimentation « Performances optimales » dans Paramètres > Système > Alimentation. Si ton portable a deux cartes graphiques, vérifie que le jeu utilise la plus puissante (Paramètres > Affichage > Graphiques).	Para jogar, ligue o carregador: na bateria, o processador e a placa de vídeo ficam limitados. Escolha o modo de energia «Melhor desempenho» em Configurações > Sistema > Energia. Se seu notebook tem duas placas de vídeo, confira se o jogo usa a mais potente (Configurações > Vídeo > Gráficos).
@@ -3839,6 +3894,7 @@ Pour les stylets : notes et captures annotées.	Para canetas: notas e capturas a
 Pour les stylets et tablettes graphiques.	Para canetas e mesas digitalizadoras.
 Pour les très vieux jeux OpenGL qui plantent avec une longue liste d'extensions.	Para jogos OpenGL muito antigos que travam com uma lista longa de extensões.
 Pour ménager le processeur, la carte attend d'avoir reçu quelques paquets avant de le prévenir. Coupée, chaque paquet est traité tout de suite.	Para poupar o processador, a placa espera receber alguns pacotes antes de avisá-lo. Desativado, cada pacote é tratado na hora.
+Pour ouvrir tes fichiers Linux, tape \\\\wsl$ dans la barre d'adresse.	Para abrir seus arquivos do Linux, digite \\\\wsl$ na barra de endereço.
 Pour ouvrir un NAS, tape \\\\nom-du-NAS dans la barre d'adresse.	Para abrir um NAS, digite \\\\nome-do-NAS na barra de endereço.
 Pour plusieurs cartes graphiques en SLI seulement.	Só para várias placas de vídeo em SLI.
 Pour quelles API (DirectX 11, DirectX 12, Vulkan) Smooth Motion peut s'activer.	Para quais APIs (DirectX 11, DirectX 12, Vulkan) o Smooth Motion pode ser ativado.
@@ -4184,6 +4240,7 @@ Remet Windows Update dans son état d'origine : services, tâches et réglages.	
 Remet et améliore la barre des tâches, le menu Démarrer et l'Explorateur à l'ancienne.	Traz de volta e melhora a barra de tarefas, o menu Iniciar e o Explorador no estilo antigo.
 Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).	Restaura exatamente os valores anteriores de tudo o que o Tweakium fez (pede confirmação).
 Remet l'horloge à l'heure grâce à Internet.	Acerta o relógio pela Internet.
+Remet l'icône « Ce PC » sur le Bureau : un double-clic et tu vois tous tes disques.	Coloca de volta o ícone «Este Computador» na Área de Trabalho: um clique duplo e você vê todos os seus discos.
 Remet la disposition précédente du menu Démarrer sur les versions qui ont reçu la nouvelle.	Volta o layout anterior do menu Iniciar nas versões que receberam o novo.
 Remet les tailles d'origine des barres de titre, menus, barres de défilement, bordures et espacement des icônes. Visible après déconnexion.	Volta os tamanhos originais das barras de título, menus, barras de rolagem, bordas e espaçamento dos ícones. Visível depois de sair da sessão.
 Remettre	Restaurar
@@ -4244,11 +4301,14 @@ Retire OneDrive de la colonne de gauche.	Remove o OneDrive da coluna da esquerda
 Retire de Paint les outils d'IA (intelligence artificielle) : Cocreator et le créateur d'images (dessins générés à partir d'un texte), le remplissage et l'effacement génératifs, et la suppression automatique de l'arrière-plan.	Tira do Paint as ferramentas de IA (inteligência artificial): Cocreator e o criador de imagens (desenhos gerados a partir de um texto), o preenchimento e o apagamento generativos, e a remoção automática do fundo.
 Retire de la barre des tâches le bouton météo et actualités. Les widgets restent installés.	Tira da barra de tarefas o botão de clima e notícias. Os widgets continuam instalados.
 Retire du menu Démarrer la liste complète de tes programmes : il ne reste que les applis épinglées. Pour ouvrir un autre programme, tape son nom, la recherche le trouve toujours.	Tira do menu Iniciar a lista completa dos seus programas: ficam só os aplicativos fixados. Para abrir outro programa, digite o nome: a pesquisa continua encontrando.
+Retire du menu « Nouveau » (clic droit > Nouveau) les entrées rarement utilisées : Image bitmap, Contact et Document RTF. Dossier, raccourci, document texte et fichiers Office restent.	Remove do menu «Novo» (clique direito > Novo) os itens pouco usados: Imagem de bitmap, Contato e Documento RTF. Pasta, atalho, documento de texto e arquivos do Office continuam.
 Retire l'assistant Copilot, Recall (qui photographie ton écran en continu pour s'en souvenir), l'IA du Bloc-notes et de Paint, et masque les pages IA des Paramètres.	Remove o assistente Copilot, o Recall (que fotografa sua tela sem parar para lembrar dela), a IA do Bloco de Notas e do Paint, e oculta as páginas de IA das Configurações.
 Retire l'assistant d'IA de Brave.	Remove o assistente de IA do Brave.
 Retire l'assistant d'IA de Microsoft.	Remove o assistente de IA da Microsoft.
+Retire l'entrée Linux (WSL) de la colonne de gauche.	Remove o item Linux (WSL) da coluna da esquerda.
 Retire l'entrée « Donner l'accès à » (partager un dossier sur le réseau) du clic droit.	Tira a entrada «Conceder acesso a» (compartilhar uma pasta na rede) do clique direito.
 Retire l'entrée « Inclure dans la bibliothèque » du clic droit des dossiers.	Tira a entrada «Incluir na biblioteca» do clique direito das pastas.
+Retire l'entrée « Linux » que WSL (Linux dans Windows) ajoute à la colonne de gauche de l'Explorateur. Sans WSL, ce réglage ne change rien.	Remove o item «Linux» que o WSL (Linux dentro do Windows) adiciona à coluna da esquerda do Explorador. Sem WSL, esta configuração não muda nada.
 Retire l'entrée « Partager » (envoyer à une appli ou à un appareil proche) du clic droit.	Tira a entrada «Compartilhar» (enviar para um aplicativo ou aparelho próximo) do clique direito.
 Retire l'entrée « Restaurer les versions précédentes » (retrouver une ancienne version d'un fichier) du clic droit.	Tira a entrada «Restaurar versões anteriores» (recuperar uma versão antiga de um arquivo) do clique direito.
 Retire l'entrée « Réseau » (les autres PC et appareils de ta maison) de la colonne de gauche.	Tira a entrada «Rede» (os outros PCs e aparelhos da sua casa) da coluna esquerda.
@@ -4313,6 +4373,7 @@ Retouche photo et dessin libre : retouche, montage, création d'images.	Edição
 Retour automatique dans 15 s.	Volta automática em 15 s.
 Retour automatique dans {*} s.	Volta automática em {0} s.
 Retour à Nvidia	Voltar à Nvidia
+Retour à l'Explorateur	Voltar ao Explorador
 Retrait de carte à puce	Remoção de cartão inteligente
 Retrouve la cible d'un raccourci quand le fichier a été déplacé, surtout entre deux disques ou sur le réseau.	Encontra o destino de um atalho quando o arquivo foi movido, principalmente entre dois discos ou na rede.
 Retrouve un fichier quand un raccourci est cassé.	Encontra um arquivo quando um atalho está quebrado.
@@ -4329,8 +4390,10 @@ Rien : l'entrée disparaît, la fonction reste dans les propriétés du fichier.
 Rien : l'entrée disparaît, le partage reste possible dans les propriétés du dossier.	Nada: a entrada some, o compartilhamento continua possível nas propriedades da pasta.
 Rien : les onglets restent dans Edge.	Nada: as guias continuam no Edge.
 Rien : tes VPN se lancent toujours à la main.	Nada: suas VPN continuam abrindo manualmente.
+Rien : tes dossiers épinglés restent.	Nada: suas pastas fixadas continuam.
 Rien : tes favoris, ton historique et les suggestions de ton moteur de recherche restent.	Nada: seus favoritos, seu histórico e as sugestões do seu buscador continuam.
 Rien : tes fichiers OneDrive restent dans ton dossier personnel.	Nada: seus arquivos do OneDrive ficam na sua pasta pessoal.
+Rien : tu crées toujours ces fichiers depuis Paint ou leur appli.	Nada: você continua criando esses arquivos pelo Paint ou pelo app deles.
 Rien : tu ouvres Firefox quand tu veux.	Nada: você abre o Firefox quando quiser.
 Rien avec un compte local.	Nada com uma conta local.
 Rien avec une carte graphique.	Nada com uma placa de vídeo.
@@ -4429,6 +4492,7 @@ Rotation de l'écran et capteur de lumière.	Rotação da tela e sensor de luz.
 Rouge	Vermelho
 Routage des messages WAP Push  (dmwappushservice)	Roteamento de mensagens WAP Push  (dmwappushservice)
 Routeur SMS	Roteador de SMS
+Rouvrir tes dossiers au démarrage	Reabrir suas pastas ao iniciar
 Ruby	Ruby
 Rufus (secours)	Rufus (alternativa)
 Rufus Imager	Rufus Imager
@@ -4491,6 +4555,7 @@ Répare Windows Update quand il est abîmé.	Repara o Windows Update quando est�
 Répare Windows Update quand il est abîmé. Windows protège lui-même ce service.	Repara o Windows Update quando ele está danificado. O próprio Windows protege este serviço.
 Réparer Windows	Reparar o Windows
 Réparer Windows Update	Reparar o Windows Update
+Réparer les icônes	Reparar os ícones
 Répondre	Responder
 Répondre sans attendre (Nagle)	Responder sem esperar (Nagle)
 Réseau	Rede
@@ -4619,6 +4684,7 @@ Seulement contre les écrans noirs, le scintillement ou les Alt+Tab qui bloquent
 Seulement dans le dossier : {*}	Só na pasta: {0}
 Seulement en anglais (en-us) sur massgrave.dev	Só em inglês (en-us) em massgrave.dev
 Seulement les PC avec 12 Go de mémoire ou moins.	Só os PCs com 12 GB de memória ou menos.
+Seulement les fichiers de ce PC dans « Accueil ».	Só os arquivos deste PC no «Início».
 Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.	Só os drivers úteis, na versão mais recente. Sem programas de marca a mais.
 Seulement pour diagnostiquer un PC qui se fige : on déclenche le raccourci pendant le gel, puis on analyse le fichier.	Só para diagnosticar um PC que congela: aciona-se o atalho durante o travamento e depois analisa-se o arquivo.
 Seulement pour jouer, au plus léger	Só para jogar, o mais leve possível
@@ -4643,6 +4709,7 @@ Seulement sur Windows Pro, Entreprise et LTSC.	Só no Windows Pro, Enterprise e 
 Seulement sur les premières versions de Windows 11.	Só nas primeiras versões do Windows 11.
 Seulement un vieux jeu en plein écran qui saccade, et si tu ne fais pas d'Alt+Tab pendant tes parties (Discord, navigateur…). Les jeux récents n'y gagnent presque rien.	Só um jogo antigo em tela cheia que engasga, e se você não usa Alt+Tab durante as partidas (Discord, navegador…). Jogos recentes quase não ganham nada.
 Seulement utile sur un appareil Surface.	Só é útil num aparelho Surface.
+Seuls les dossiers que tu épingles restent.	Só as pastas que você fixa continuam.
 Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe quel programme peut lire ce que fait la carte.	Só algumas ferramentas de desenvolvedor usam isso. Aberto a todos, qualquer programa pode ler o que a placa faz.
 ShareX (Screenshots)	ShareX (Screenshots)
 Si Windows est vraiment cassé, il faudra lancer la réparation toi-même depuis une clé d'installation.	Se o Windows estiver realmente quebrado, você terá que iniciar o reparo por conta própria a partir de um pendrive de instalação.
@@ -4947,6 +5014,7 @@ Tes 3 écrans peuvent former un seul grand écran pour les jeux.	Suas 3 telas po
 Tes SMS restent privés.	Seus SMS continuam privados.
 Tes disques ne sont plus partagés en secret.	Seus discos não são mais compartilhados em segredo.
 Tes disques s'affichent tout de suite.	Seus discos aparecem na hora.
+Tes disques à un double-clic du Bureau.	Seus discos a um clique duplo da Área de Trabalho.
 Tes dossiers perso remis au-dessus des disques.	Suas pastas pessoais de volta acima dos discos.
 Tes e-mails restent privés.	Seus e-mails continuam privados.
 Tes fichiers OneDrive sont d'abord copiés sur le PC.	Seus arquivos do OneDrive são copiados para o PC antes.
@@ -5060,8 +5128,11 @@ Tout décocher	Desmarcar tudo
 Tout déplier	Expandir tudo
 Tout est déjà comme conseillé sur « {*} ».	Tudo já está como recomendado em «{0}».
 Tout garder	Manter tudo
+Tout l'Explorateur de fichiers : ouverture, colonne de gauche, affichage, fichiers récents et clic droit.	Todo o Explorador de Arquivos: onde ele abre, a coluna da esquerda, a exibição, os arquivos recentes e o clique direito.
 Tout le groupe : {*}	O grupo inteiro: {0}
 Tout le menu 7-Zip	Todo o menu do 7-Zip
+Tout le menu clic droit	Todo o menu do clique direito
+Tout le menu clic droit, entrée par entrée	Todo o menu do clique direito, item por item
 Tout le monde : SMB1 est déjà désactivé dans Windows, car peu sûr.	Todo mundo: o SMB1 já vem desativado no Windows, por ser pouco seguro.
 Tout le monde : Windows paraît plus vif.	Todo mundo: o Windows parece mais ágil.
 Tout le monde : c'est plus pratique et plus sûr. Un « photo.jpg.exe » ne peut plus se faire passer pour une image.	Todo mundo: é mais prático e mais seguro. Um «foto.jpg.exe» não consegue mais se passar por uma imagem.
@@ -5102,6 +5173,7 @@ Tout le monde, sauf les bornes et les PC partagés verrouillés sur une appli.	T
 Tout le monde, sauf si un outil de surveillance d'entreprise est installé.	Todo mundo, menos se houver uma ferramenta de monitoramento corporativo instalada.
 Tout le monde, surtout avec de gros dossiers.	Todo mundo, principalmente com pastas grandes.
 Tout le monde, surtout les joueurs en ligne : l'envoi de données peut faire monter le ping.	Todo mundo, principalmente quem joga online: o envio de dados pode aumentar o ping.
+Tout le monde, surtout sans abonnement Microsoft 365.	Todo mundo, principalmente sem assinatura do Microsoft 365.
 Tout le monde, surtout sur LTSC qui n'a pas ces fonctions.	Todo mundo, principalmente no LTSC, que não tem essas funções.
 Tout le monde.	Todo mundo.
 Tout le sans-risque de {*} est en place.	Tudo o que é sem risco em {0} está aplicado.
@@ -5159,14 +5231,18 @@ Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Mic
 Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	Você não pode copiar nada para um pendrive enquanto estiver ativo.
 Tu ne peux plus signaler de bug à Microsoft.	Você não pode mais relatar bugs à Microsoft.
 Tu ne peux plus vérifier ce que tu as tapé.	Você não pode mais conferir o que digitou.
+Tu ne retrouves plus un fichier récent depuis « Accueil ».	Você não encontra mais um arquivo recente pelo «Início».
 Tu ne vois plus aucune alerte : ni antivirus, ni mises à jour, ni messages de Discord.	Você não vê mais nenhum alerta: nem do antivírus, nem das atualizações, nem mensagens do Discord.
 Tu ne vois plus aucune alerte, même celles de l'antivirus ou des mises à jour.	Você não vê mais nenhum alerta, nem os do antivírus ou das atualizações.
+Tu ne vois plus l'aperçu des photos et des vidéos dans la liste.	Você não vê mais a prévia das fotos e dos vídeos na lista.
 Tu ne vois plus les notifications manquées (Discord, Defender…).	Você não vê mais as notificações perdidas (Discord, Defender…).
 Tu ne vois que {*} images par seconde à l'écran, même si ton jeu en calcule plus. Choisis {*} Hz dans Paramètres > Affichage > Affichage avancé > Fréquence d'actualisation. Avec un câble HDMI ancien, passe en DisplayPort si la fréquence n'apparaît pas.	Você só vê {0} quadros por segundo na tela, mesmo que seu jogo calcule mais. Escolha {1} Hz em Configurações > Vídeo > Configurações de vídeo avançadas > Taxa de atualização. Com um cabo HDMI antigo, passe para DisplayPort se a frequência não aparecer.
+Tu ouvres la clé toi-même dans l'Explorateur.	Você abre o pen drive pelo Explorador.
 Tu perds ce raccourci pour compresser ou envoyer un fichier vers une clé.	Você perde este atalho para compactar ou enviar um arquivo para um pendrive.
 Tu perds le rangement rapide des fenêtres (glisser au bord, Win+flèches).	Você perde o encaixe rápido de janelas (arrastar para a borda, Win+setas).
 Tu perds tous les raccourcis Windows + une touche, dont Win+G (Game Bar), Win+Maj+S (capture d'écran) et Win+V.	Você perde todos os atalhos Windows + tecla, incluindo Win+G (Game Bar), Win+Shift+S (captura de tela) e Win+V.
 Tu perds tous les raccourcis Windows + une touche.	Você perde todos os atalhos Windows + uma tecla.
+Tu retrouves tes dossiers ouverts après un redémarrage.	Suas pastas abertas voltam depois de reiniciar.
 Tu streames ou tu enregistres (OBS, ShadowPlay, Discord en live)	Você faz stream ou grava (OBS, ShadowPlay, Discord ao vivo)
 Tu utilises… (coche tout ce qui te sert, même rarement)	Você usa… (marque tudo o que usa, mesmo raramente)
 Tu vois des fichiers de Windows qu'il ne faut pas supprimer.	Você vê arquivos do Windows que não devem ser apagados.
@@ -5269,6 +5345,7 @@ Un disque du réseau utilisé comme un disque local.	Um disco da rede usado como
 Un disque ne répondait plus : Windows a dû le réinitialiser (gel de quelques secondes).	Um disco parou de responder: o Windows precisou reiniciá-lo (travamento de alguns segundos).
 Un document pas enregistré (Word, Bloc-notes…) peut être fermé sans te demander : ce qui n'était pas sauvegardé est perdu.	Um documento não salvo (Word, Bloco de Notas…) pode ser fechado sem perguntar: o que não estava salvo é perdido.
 Un dossier	Uma pasta
+Un dossier qui plante n'emporte plus la barre des tâches.	Uma pasta que trava não derruba mais a barra de tarefas.
 Un fichier	Um arquivo
 Un fichier .nip, lisible par Profile Inspector et par Tweakium sur un autre PC.	Um arquivo .nip, legível pelo Profile Inspector e pelo Tweakium em outro PC.
 Un fichier .rdp piégé reçu par mail s'ouvre sans alerte.	Um arquivo .rdp malicioso recebido por e-mail abre sem alerta.
@@ -5300,6 +5377,7 @@ Un peu moins de travail pour le pilote Nvidia.	Um pouco menos de trabalho para o
 Un peu plus de FPS, une protection en moins.	Alguns FPS a mais, uma proteção a menos.
 Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.	Um pouco mais de latência em janela sem bordas. Sem efeito em algumas versões recentes do Windows 11.
 Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Possivelmente um pouco mais de latência nos jogos em janela sem bordas. Nas versões recentes do Windows 11, este ajuste pode não mudar mais nada.
+Un peu plus de mémoire utilisée (quelques dizaines de Mo).	Um pouco mais de memória usada (algumas dezenas de MB).
 Un peu plus rapide sur les vieux processeurs Intel.	Um pouco mais rápido em processadores Intel antigos.
 Un peu plus rapide, transitions de textures un peu moins douces.	Um pouco mais rápido, transições de textura um pouco menos suaves.
 Un peu plus rapide, un peu moins net.	Um pouco mais rápido, um pouco menos nítido.
@@ -5346,6 +5424,8 @@ Une barrette de mémoire défaillante ou un profil XMP / EXPO trop poussé est l
 Une barrette est défaillante, ou le profil XMP / EXPO est trop poussé. Désactive l'XMP / EXPO et refais le test ; si les erreurs restent, teste les barrettes une par une.	Um pente está com defeito, ou o perfil XMP / EXPO está forçado demais. Desative o XMP / EXPO e refaça o teste; se os erros continuarem, teste os pentes um por um.
 Une brique partagée dont dépendent d'autres applis, dont le Terminal et winget (l'outil qui installe les logiciels de la page Installer).	Uma peça compartilhada da qual dependem outros aplicativos, entre eles o Terminal e o winget (a ferramenta que instala os programas da página Instalar).
 Une brique partagée que d'autres applis utilisent pour afficher leurs fenêtres.	Uma peça compartilhada que outros aplicativos usam para exibir suas janelas.
+Une case apparaît sur chaque fichier quand tu passes la souris dessus : tu en choisis plusieurs sans tenir Ctrl.	Uma caixa aparece em cada arquivo quando você passa o mouse por cima: você escolhe vários sem segurar Ctrl.
+Une clé branchée ne lance plus rien toute seule.	Um pen drive conectado não executa mais nada sozinho.
 Une clé d'accès (en anglais « passkey ») remplace le mot de passe d'un site ; elle est rangée dans Windows Hello ou dans le navigateur. Elle est perdue à chaque réinstallation de Windows, et c'est elle qui fait ensuite apparaître la fenêtre « Sécurité Windows : insérez votre clé de sécurité ». Avec ce réglage, Edge et Chrome ne proposent plus d'en créer.	Uma chave de acesso («passkey» em inglês) substitui a senha de um site; ela fica guardada no Windows Hello ou no navegador. Ela é perdida a cada reinstalação do Windows, e é ela que depois faz aparecer a janela «Segurança do Windows: insira sua chave de segurança». Com este ajuste, o Edge e o Chrome não oferecem mais criá-las.
 Une copie complète de ton disque.	Uma cópia completa do seu disco.
 Une copie de Windows pour revenir en arrière.	Uma cópia do Windows para voltar atrás.
@@ -5363,6 +5443,8 @@ Une manette (Xbox, PlayStation, Switch…)	Um controle (Xbox, PlayStation, Switc
 Une nouvelle imprimante réseau ou TV n'apparaît plus toute seule : il faut l'ajouter dans les Paramètres.	Uma nova impressora de rede ou TV não aparece mais sozinha: é preciso adicioná-la nas Configurações.
 Une option de moins au clic droit.	Uma opção a menos no clique direito.
 Une protection en moins contre les logiciels malveillants qui se cachent au démarrage.	Uma proteção a menos contra softwares maliciosos que se escondem na inicialização.
+Une question avant chaque suppression, contre les erreurs.	Uma pergunta antes de cada exclusão, contra erros.
+Une question de plus à chaque suppression.	Uma pergunta a mais a cada exclusão.
 Une sauvegarde de Windows, au cas où.	Um backup do Windows, por precaução.
 Une seule barrette de mémoire	Um só pente de memória
 Une veille où tout s'arrête, sauf la mémoire.	Uma suspensão em que tudo para, menos a memória.
@@ -5604,6 +5686,7 @@ Windows ne recompresse plus ton fond d'écran JPEG à 85 % : image nette sur tou
 Windows ne redémarre plus tout seul pour finir une mise à jour tant que ta session est ouverte.	O Windows não reinicia mais sozinho para terminar uma atualização enquanto sua sessão estiver aberta.
 Windows ne renvoie plus les mises à jour à d'autres PC.	O Windows não repassa mais as atualizações para outros PCs.
 Windows ne réduit plus la qualité de ton fond d'écran (il le compresse d'habitude à 85 %).	O Windows não reduz mais a qualidade do seu papel de parede (normalmente ele o compacta a 85 %).
+Windows ne t'avertit plus quand un disque est presque plein. Utile pour un disque de jeux rempli exprès, qui déclenche l'alerte sans arrêt.	O Windows não avisa mais quando um disco está quase cheio. Útil para um disco de jogos cheio de propósito, que dispara o aviso o tempo todo.
 Windows ne te prévient plus quand une appli que tu viens d'installer sait ouvrir un type de fichier.	O Windows não avisa mais quando um aplicativo que você acabou de instalar sabe abrir um tipo de arquivo.
 Windows ne télécharge plus de lui-même les pilotes d'un nouveau périphérique (SearchOrderConfig 0). Évite qu'il remplace ton pilote graphique par une vieille version.	O Windows não baixa mais sozinho os drivers de um novo dispositivo (SearchOrderConfig 0). Evita que ele troque seu driver de vídeo por uma versão antiga.
 Windows ne vérifie plus tout seul si ton PC peut passer à la prochaine grande version.	O Windows não verifica mais sozinho se seu PC pode passar para a próxima grande versão.
@@ -5625,6 +5708,7 @@ Windows répond tout de suite	O Windows responde na hora
 Windows s'installera déjà réglé : au premier démarrage, ton profil s'applique et Tweakium est sur le Bureau. Tweakium ajoute à l'ISO ton profil, les options d'installation de l'étape 3 (compte local, sans TPM…) et Tweakium lui-même.	O Windows será instalado já ajustado: na primeira inicialização seu perfil é aplicado e o Tweakium fica na Área de Trabalho. O Tweakium adiciona à ISO seu perfil, as opções de instalação da etapa 3 (conta local, sem TPM…) e o próprio Tweakium.
 Windows sans Tweakium	Windows sem Tweakium
 Windows signale un avertissement	O Windows relata um aviso
+Windows te demande de confirmer avant d'envoyer un fichier à la Corbeille, comme sur les anciens Windows.	O Windows pede sua confirmação antes de mandar um arquivo para a Lixeira, como nos Windows antigos.
 Windows traite ta connexion par câble comme un forfait limité : il télécharge moins en arrière-plan (mises à jour reportées, OneDrive en pause).	O Windows trata sua conexão a cabo como um plano limitado: baixa menos em segundo plano (atualizações adiadas, OneDrive em pausa).
 Windows écrit ce qu'il fait au lieu de « Patientez ».	O Windows mostra o que faz em vez de «Aguarde».
 Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.	O Windows já estava assim: o Tweakium não mexeu, não há nada a desfazer.
@@ -6009,6 +6093,9 @@ winget trouvé : {*}	winget encontrado: {0}
 {*} à nouveau.	{0} de novo.
 {0} ({1}, {2} Go)	{0} ({1}, {2} GB)
 « (C:) Windows » au lieu de « Windows (C:) ».	«(C:) Windows» em vez de «Windows (C:)».
+« Accueil » n'affiche plus les fichiers que tu as ouverts récemment. Pratique si quelqu'un d'autre utilise ton PC.	«Início» não mostra mais os arquivos que você abriu recentemente. Útil se outra pessoa usa o seu PC.
+« Accueil » ne montre plus ce que tu as ouvert.	«Início» não mostra mais o que você abriu.
+« Accueil » ne montre plus les fichiers de ton compte Microsoft (Office.com, OneDrive) à côté de ceux du PC.	«Início» não mostra mais os arquivos da sua conta Microsoft (Office.com, OneDrive) ao lado dos arquivos do PC.
 « Afficher plus d'options »	«Mostrar mais opções»
 « Afficher plus d'options » (ou Maj + F10)	«Mostrar mais opções» (ou Shift + F10)
 « Chiffrer » au clic droit	«Criptografar» no clique direito

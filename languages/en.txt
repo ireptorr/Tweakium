@@ -117,6 +117,7 @@ Accepter les pilotes non signés par Microsoft	Accept drivers not signed by Micr
 Accessoires Xbox (manettes)	Xbox accessories (controllers)
 Accorder l'accès à	Give access to
 Accueil	Home
+Accueil et fichiers récents	Home and recent files
 Accès au mode sans échec avec F8.	Access to safe mode with F8.
 Accès aux dossiers WebDAV. Couper : rien en usage normal.\n\nAction : démarrage Désactivé.	Access to WebDAV folders. Turning it off: nothing in normal use.\n\nAction: startup Disabled.
 Accès aux dossiers partagés et au NAS (client SMB)	Access to shared folders and NAS (SMB client)
@@ -180,6 +181,8 @@ Adresse de téléchargement inattendue, refusée :\n{*}	Unexpected download addr
 Adresse refusée : {*}	Address refused: {0}
 Aero Colors, Aero Lite, Custom Accents, Sync Metro/Aero Color, Theme Behavior : thèmes de Windows 8 et 10.	Aero Colors, Aero Lite, Custom Accents, Sync Metro/Aero Color, Theme Behavior: Windows 8 and 10 themes.
 Affichage	Display
+Affichage compact	Compact view
+Affichage des fichiers	How files look
 Affichage direct des jeux en fenêtré	Direct display for games in windowed mode
 Affichage direct des jeux en fenêtré (Independent Flip)	Direct display of windowed games (Independent Flip)
 Affichage sans carte graphique (WARP)	Display without a graphics card (WARP)
@@ -216,10 +219,12 @@ Afficher les Bibliothèques dans l'Explorateur	Show Libraries in Explorer
 Afficher les extensions de fichiers	Show file extensions
 Afficher les extensions des fichiers	Show file extensions
 Afficher les fichiers cachés	Show hidden files
+Afficher les fichiers protégés de Windows	Show protected Windows files
 Afficher plus	Show more
 Afficher plus d'options	Show more options
 Afficher ta dernière connexion	Show your last sign-in
 Afficher tous les dossiers dans l'Explorateur	Show all folders in Explorer
+Afficher « Ce PC » sur le Bureau	Show “This PC” on the desktop
 Affiché	Shown
 Agent de programmation par IA, libre, dans le terminal ; marche avec des modèles locaux ou en ligne.	Open-source AI coding agent in the terminal; works with local or online models.
 Agents d'IA de Windows (MCP)	Windows AI agents (MCP)
@@ -385,6 +390,7 @@ Appareils connectés	Connected devices
 Appareils connectés (ta session)	Connected devices (your session)
 Appareils connectés (téléphone, partage de proximité)	Connected devices (phone, nearby sharing)
 Apparence	Appearance
+Apparence, barre des tâches, menu Démarrer, connexion et notifications.	Appearance, taskbar, Start menu, sign-in and notifications.
 Apparence, barre des tâches, menu Démarrer, explorateur de fichiers et clic droit.	Appearance, taskbar, Start menu, File Explorer and right-click menu.
 Appeler avec ton téléphone depuis le PC.	Calling with your phone from the PC.
 Appels téléphoniques : bloquer les applis du Store	Phone calls: block Store apps
@@ -666,6 +672,7 @@ Boîte à outils PDF gratuite et simple : fusionner, compresser, convertir…	Fr
 BranchCache garde une copie des fichiers téléchargés depuis le serveur d'une entreprise pour que les PC d'une même agence se les partagent.	BranchCache keeps a copy of files downloaded from a company server so that PCs in the same branch can share them.
 Branche le câble ou active le Wi-Fi, puis rouvre cette page.	Plug in the cable or turn on Wi-Fi, then reopen this page.
 Brancher du Razer n'installe plus Synapse.	Plugging in Razer gear no longer installs Synapse.
+Brancher une clé USB, un disque ou un CD n'ouvre plus de fenêtre « Que faire ? » et ne lance plus rien tout seul. Plus sûr contre les clés infectées.	Plugging in a USB drive, a disk or a CD no longer opens a “What to do?” window and no longer starts anything on its own. Safer against infected drives.
 Brave News affiche un fil d'actualités sous la page Nouvel onglet, téléchargé en fond. Ce réglage le retire.	Brave News shows a news feed under the New Tab page, downloaded in the background. This setting removes it.
 Brave Rewards affiche des publicités de Brave et te paie en BAT, une cryptomonnaie. Ce réglage retire Rewards, ses publicités et son icône.	Brave Rewards shows Brave ads and pays you in BAT, a cryptocurrency. This setting removes Rewards, its ads and its icon.
 Brave Talk est le service d'appels vidéo de Brave. Ce réglage retire son raccourci et ses invitations.	Brave Talk is Brave's video calling service. This setting removes its shortcut and invitations.
@@ -760,6 +767,7 @@ Cartes à puce. Couper : rien.\n\nAction : démarrage Désactivé.	Smart cards. 
 Cas très particuliers (PC hors ligne). Déconseillé.	Very special cases (offline PC). Not recommended.
 Cas très particuliers (PC hors ligne, Windows figé pour un usage précis). Déconseillé pour un PC connecté à Internet.	Very special cases (offline PC, Windows frozen for a specific use). Not recommended for a PC connected to the Internet.
 Cas très particuliers (partage de connexion avancé). Inutile pour un PC de jeu.	Very special cases (advanced connection sharing). Useless for a gaming PC.
+Cases à cocher pour choisir des fichiers	Check boxes to select files
 Casques de réalité mixte (OpenXR)	Mixed reality headsets (OpenXR)
 Casques de réalité mixte Windows. Couper : rien sans casque Windows MR.\n\nAction : démarrage Désactivé.	Windows mixed reality headsets. Turning it off: nothing without a Windows MR headset.\n\nAction: startup Disabled.
 Casse	Breaks
@@ -771,6 +779,7 @@ Caster l'écran (Miracast) ou un casque VR	Cast the screen (Miracast) or a VR he
 Caster sur un appareil	Cast to a device
 Catalogue illisible (	Unreadable catalog (
 Catalogue illisible ({*}). Relance Tweakium : il sera refait.	Unreadable catalog ({0}). Restart Tweakium: it will be rebuilt.
+Ce PC et ouverture	This PC and opening
 Ce PC n'est pas un portable (pas de batterie).	This PC isn't a laptop (no battery).
 Ce PC ne peut plus ouvrir un NAS (disque dur réseau) ni le dossier partagé d'un autre PC.	This PC can no longer open a NAS (network hard drive) or another PC's shared folder.
 Ce composant affiche les fenêtres de connexion au compte Microsoft dans les jeux.	This component shows Microsoft account sign-in windows in games.
@@ -804,6 +813,7 @@ Ce programme est déjà rangé dans un autre profil.	This program is already in 
 Ce programme n'est pas dans ce profil.	This program isn't in this profile.
 Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.	What Tweakium sees on your hardware, from most to least useful.
 Ce que Windows envoie à Microsoft sur ton usage.	What Windows sends Microsoft about how you use it.
+Ce que l'Explorateur retient et te propose.	What File Explorer remembers and suggests to you.
 Ce que le panneau Nvidia affiche pour le mode faible latence.	What the Nvidia panel shows for low latency mode.
 Ce que les applis du Store ont le droit de voir.	What Store apps are allowed to see.
 Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.	What the disks say about themselves (SMART), read by Windows without installing anything.
@@ -822,6 +832,7 @@ Ce qui freine ton PC	What slows your PC down
 Ce qui joue sur les FPS, la latence et la réactivité.	What affects FPS, latency and responsiveness.
 Ce qui n'était pas enregistré dans ces applis est perdu.	What wasn't saved in these apps is lost.
 Ce qui part avec Windows	What goes with Windows
+Ce qui s'affiche à gauche de l'Explorateur.	What shows up on the left side of File Explorer.
 Ce qui se lance avec Windows. Allumé, ça se lance ; éteint, plus rien au démarrage (rien n'est désinstallé). « Ralentit le démarrage » vient des mesures de Windows.	What starts with Windows. On, it starts; off, nothing at startup (nothing is uninstalled). "Slows startup" comes from Windows' measurements.
 Ce qui se passe quand tu allumes ou éteins le PC.	What happens when you turn the PC on or off.
 Ce réglage existe à partir de Windows 11 22H2.	This setting exists from Windows 11 22H2.
@@ -831,6 +842,7 @@ Ce service est déjà réglé ainsi : rien à faire ni à annuler.	This service 
 Ce service n'existe pas sur ton Windows : rien à faire.	This service doesn't exist on your Windows: nothing to do.
 Ce service n'existe pas sur ton Windows.	This service doesn't exist on your Windows.
 Ce service n'existe pas sur ton Windows. Rien à faire.	This service doesn't exist on your Windows. Nothing to do.
+Celles de Windows et de tes logiciels (7-Zip, WinRAR…), avec un avant / après.	Those from Windows and your programs (7-Zip, WinRAR…), with a before / after.
 Celles que tu utilises disparaissent aussi, par exemple Spotify ou Netflix installés depuis le Microsoft Store. Les versions téléchargées sur leur site ne sont pas touchées.	The ones you use disappear too, for example Spotify or Netflix installed from the Microsoft Store. Versions downloaded from their website aren't touched.
 Centre multimédia libre : lit la plupart des vidéos, musiques, podcasts et autres fichiers multimédias.	Open-source media center: plays most videos, music, podcasts and other media files.
 Certaines applis ne peuvent plus jumeler leur appareil.	Some apps can no longer pair their device.
@@ -882,6 +894,7 @@ Cette fenêtre de choix ne s'ouvre plus.	This choice window no longer opens.
 Cette fenêtre sert à passer des appels avec ton téléphone depuis le PC.	This window is used to make calls with your phone from the PC.
 Cette fonction disparaît. Le verrouillage à la main (Win+L) marche toujours.	This feature disappears. Locking by hand (Win+L) still works.
 Ceux dont aucun disque n'est chiffré.	Those with no encrypted disk.
+Ceux dont l'Explorateur fige ou plante parfois.	People whose File Explorer sometimes freezes or crashes.
 Ceux dont l'annuaire de la box est lent ou bloque certains sites. Choisis-en un seul dans cette liste.	Those whose router's directory is slow or blocks some sites. Choose only one in this list.
 Ceux dont le PC met longtemps à s'éteindre.	Those whose PC takes a long time to shut down.
 Ceux dont les jeux ou programmes se figent parfois.	Those whose games or programs sometimes freeze.
@@ -902,6 +915,7 @@ Ceux qui cherchent leurs solutions sur Internet.	Those who look up their fixes o
 Ceux qui chronomètrent quelque chose ou veulent l'heure exacte.	Those timing something or wanting the exact time.
 Ceux qui copient souvent beaucoup de fichiers.	Those who often copy many files.
 Ceux qui doivent supprimer ou modifier un fichier qui refuse « Accès refusé ».	Those who need to delete or change a file that refuses with "Access denied".
+Ceux qui dépannent Windows ou cherchent un fichier système précis.	People who troubleshoot Windows or look for a specific system file.
 Ceux qui dépannent eux-mêmes.	Those who troubleshoot themselves.
 Ceux qui dépannent souvent leur PC.	Those who often troubleshoot their PC.
 Ceux qui déplacent des fichiers par erreur en cliquant.	Those who move files by mistake when clicking.
@@ -1053,6 +1067,7 @@ Ceux qui ont Office.	Those who have Office.
 Ceux qui ont beaucoup de fenêtres ouvertes : c'est plus rapide et plus lisible.	Those with many windows open: it's faster and easier to read.
 Ceux qui ont beaucoup de raccourcis sur le bureau.	Those with many shortcuts on the desktop.
 Ceux qui ont ces problèmes d'affichage. Sans problème, tu peux le laisser.	Those who have these display problems. Without problems, you can leave it.
+Ceux qui ont de gros dossiers de photos ou de vidéos sur un disque lent.	People with big folders of photos or videos on a slow drive.
 Ceux qui ont des connexions lentes à démarrer avec certains sites ou jeux.	Those with connections slow to start with some sites or games.
 Ceux qui ont des erreurs « nom de fichier trop long », souvent avec des projets de code ou des mods.	Those who get "file name too long" errors, often with code projects or mods.
 Ceux qui ont des micro-coupures de souris ou de casque USB. Applique-le après le plan d'alimentation « Performances ultimes ».	Those with micro-dropouts of a USB mouse or headset. Apply it after the "Ultimate Performance" power plan.
@@ -1060,6 +1075,7 @@ Ceux qui ont deux écrans : on voit mieux quelle fenêtre est active.	Those with
 Ceux qui ont du matériel Logitech.	Those with Logitech hardware.
 Ceux qui ont du matériel Razer et n'utilisent pas Synapse.	Those with Razer hardware who don't use Synapse.
 Ceux qui ont déjà configuré leur connexion et n'y touchent plus.	Those who've already set up their connection and don't touch it anymore.
+Ceux qui ont installé WSL mais n'ouvrent pas ses fichiers depuis l'Explorateur.	People who installed WSL but don't open its files from File Explorer.
 Ceux qui ont installé WSL, le Linux intégré à Windows.	Those who've installed WSL, the Linux built into Windows.
 Ceux qui ont installé Windows 11 sur un PC « non compatible ».	Those who installed Windows 11 on an "unsupported" PC.
 Ceux qui ont personnalisé ces icônes.	Those who have customized these icons.
@@ -1069,16 +1085,21 @@ Ceux qui ont un SSD NVMe, une sauvegarde récente et l'envie d'essayer.	Those wi
 Ceux qui ont un compte local ou un compte Microsoft personnel.	Those with a local account or a personal Microsoft account.
 Ceux qui ont un compte local, ou qui ne veulent pas de cette sauvegarde.	Those with a local account, or who don't want this backup.
 Ceux qui ont un deuxième écran pour un jeu, une vidéo ou un chat : plus de place.	Those with a second screen for a game, a video or a chat: more space.
+Ceux qui ont un disque rempli exprès (jeux, sauvegardes).	People with a drive filled on purpose (games, backups).
 Ceux qui ont un grand écran ou une belle image : elle reste nette.	Those with a large screen or a nice picture: it stays sharp.
 Ceux qui ont un programme qui réclame « .NET Framework 3.5 » au lancement.	Those with a program that asks for ".NET Framework 3.5" at launch.
 Ceux qui ont un vieux jeu ou programme qui ne lit pas ses vidéos ou sa musique.	Those with an old game or program that doesn't play its videos or music.
+Ceux qui ont un écran tactile, ou qui choisissent souvent plusieurs fichiers.	People with a touch screen, or who often select several files.
 Ceux qui ont une connexion illimitée.	Those with an unlimited connection.
 Ceux qui ont une connexion lente ou au volume limité.	Those with a slow or data-capped connection.
 Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic.	Those who open Explorer on "This PC" and want their folders a click away.
 Ceux qui ouvrent leurs clés eux-mêmes dans l'explorateur.	Those who open their sticks themselves in Explorer.
 Ceux qui ouvrent plusieurs fenêtres d'un même programme (explorateur, navigateur…) et veulent passer de l'une à l'autre en un clic.	Those who open several windows of the same program (Explorer, browser…) and want to switch between them in one click.
 Ceux qui ouvrent souvent beaucoup de fichiers d'un coup.	Those who often open many files at once.
+Ceux qui ouvrent souvent leurs disques depuis le Bureau.	People who often open their drives from the desktop.
 Ceux qui partagent leur PC et veulent protéger certains fichiers.	Those who share their PC and want to protect some files.
+Ceux qui partagent leur PC ou ne se servent pas de cette liste.	People who share their PC or don't use this list.
+Ceux qui préfèrent choisir eux-mêmes leurs dossiers épinglés.	People who prefer to choose their pinned folders themselves.
 Ceux qui préfèrent dépanner eux-mêmes.	Those who prefer to troubleshoot themselves.
 Ceux qui préfèrent l'ancien menu. Ne marche plus sur les versions les plus récentes de Windows.	Those who prefer the old menu. No longer works on the latest Windows versions.
 Ceux qui préfèrent retrouver leurs programmes par ordre alphabétique.	Those who prefer finding their programs in alphabetical order.
@@ -1098,12 +1119,14 @@ Ceux qui se retrouvent coincés dans la boucle de réparation.	Those who get stu
 Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Those who leave the game by mistake with the Windows key and don't use its shortcuts (Win+G, Win+Shift+S, Win+V…).
 Ceux qui sortent du jeu par erreur et n'utilisent pas Win+G ni Win+V.	Those who leave the game by mistake and don't use Win+G or Win+V.
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Those who monitor their graphics card with another tool (MSI Afterburner, HWiNFO).
+Ceux qui suppriment parfois des fichiers par erreur (touche Suppr).	People who sometimes delete files by mistake (Delete key).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Those who type their PIN or numbers with the number pad.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Those who type their password in front of others or on stream.
 Ceux qui tapent souvent des chemins de dossiers.	Those who often type folder paths.
 Ceux qui testent des systèmes ou des logiciels risqués.	Those who test systems or risky software.
 Ceux qui testent plusieurs versions de Windows ou aident d'autres personnes.	Those who test several Windows versions or help other people.
 Ceux qui travaillent avec beaucoup de fenêtres côte à côte et connaissent ce fonctionnement.	Those who work with many windows side by side and know how this works.
+Ceux qui travaillent toujours dans les mêmes dossiers.	People who always work in the same folders.
 Ceux qui trouvent l'appli Photos lente. Choisis-la ensuite avec clic droit > « Ouvrir avec ».	Those who find the Photos app slow. Then choose it with right-click > "Open with".
 Ceux qui téléchargent souvent des fichiers sûrs (mods, outils).	Those who often download safe files (mods, tools).
 Ceux qui utilisaient les bibliothèques de Windows 7.	Those who used Windows 7 libraries.
@@ -1119,6 +1142,7 @@ Ceux qui utilisent un autre navigateur.	Those who use another browser.
 Ceux qui utilisent un autre outil de capture (ShareX, Lightshot…).	Those who use another screenshot tool (ShareX, Lightshot…).
 Ceux qui utilisent un curseur personnalisé.	Those who use a custom cursor.
 Ceux qui utilisent une autre visionneuse (voir « Remettre l'ancienne visionneuse de photos »).	Those who use another viewer (see "Bring back the old photo viewer").
+Ceux qui utilisent une souris plutôt qu'un écran tactile.	People who use a mouse rather than a touch screen.
 Ceux qui veulent aller droit au but.	Those who want to get straight to the point.
 Ceux qui veulent comprendre un démarrage ou un arrêt lent.	Those who want to understand a slow startup or shutdown.
 Ceux qui veulent de la vie privée et de la sécurité. Choisis-en un seul dans cette liste.	Those who want privacy and security. Choose only one in this list.
@@ -1143,6 +1167,7 @@ Ceux qui veulent un menu Démarrer réduit à leurs applis épinglées.	Those wh
 Ceux qui veulent un menu plus court.	Those who want a shorter menu.
 Ceux qui veulent un menu plus épuré ou plus discret.	Those who want a cleaner or more discreet menu.
 Ceux qui veulent un menu propre, ou ne pas montrer leurs fichiers récents.	Those who want a clean menu, or not to show their recent files.
+Ceux qui veulent un menu « Nouveau » plus court.	People who want a shorter “New” menu.
 Ceux qui veulent un peu plus de place à l'écran.	Those who want a bit more screen space.
 Ceux qui veulent un réglage rapide. Pour choisir service par service, va dans la page Services.	Those who want a quick setting. To choose service by service, go to the Services page.
 Ceux qui veulent une alternative à leur box. Choisis-en un seul dans cette liste.	Those who want an alternative to their router's. Choose only one in this list.
@@ -1234,6 +1259,7 @@ Choisis le .exe à ajouter au profil « {*} »	Choose the .exe to add to the "{0
 Choisis le dossier de destination dans une fenêtre.	Pick the destination folder in a window.
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Choose the "Sauvegarde-PC-…" folder created before formatting
 Choisis ou tape d'abord le programme du jeu.	First choose or type the game's program.
+Choisis plusieurs fichiers sans tenir Ctrl.	Pick several files without holding Ctrl.
 Choisis un programme (.exe) ou un raccourci	Choose a program (.exe) or a shortcut
 Choix	Choice
 Choix automatique	Automatic choice
@@ -1323,6 +1349,7 @@ Collecte des journaux d'autres PC (entreprise). Couper : rien.\n\nAction : déma
 Collecte des journaux de performance. Couper : l'Analyseur de performances ne collecte plus.\n\nAction : démarrage Désactivé.	Collects performance logs. Turning it off: Performance Monitor no longer collects.\n\nAction: startup Disabled.
 Collecte des mesures en temps réel pour les outils de développement comme Visual Studio, quand un programmeur analyse son logiciel.	Collects real-time measurements for development tools like Visual Studio, when a programmer analyzes their software.
 Coller une fenêtre au bord ne propose plus rien.	Snapping a window to the edge no longer suggests anything.
+Colonne de gauche	Left pane
 Combien d'images inventées entre deux vraies (cartes qui le gèrent).	How many frames are made up between two real ones (cards that support it).
 Combien d'images le processeur prépare d'avance. 1 = moins de retard entre ta souris et l'écran.	How many frames the processor prepares in advance. 1 = less delay between your mouse and the screen.
 Combien de saturation ajouter.	How much saturation to add.
@@ -1459,7 +1486,9 @@ Copie tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque : 
 Copier en tant que chemin d'accès	Copy as path
 Copier le rapport	Copy the report
 Copier vers {*} :\n\n{*}	Copy to {0}:\n\n{1}
+Copier, ouvrir, supprimer	Copy, open, delete
 Copies hors connexion des dossiers réseau.	Offline copies of network folders.
+Copies, clés USB, Corbeille et fichiers inconnus.	Copying, USB drives, Recycle Bin and unknown files.
 Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton de la barre des tâches et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	Copilot is Microsoft's AI (artificial intelligence) assistant. This setting removes its button from the taskbar and turns on the official Windows policy that turns it off. The Copilot app itself is removed separately, in Windows apps.
 Copilot est l'assistant à intelligence artificielle de Microsoft.	Copilot is Microsoft's artificial intelligence assistant.
 Copilot et IA	Copilot and AI
@@ -1532,12 +1561,14 @@ Couper l'Assistant stockage	Turn off Storage Sense
 Couper l'accès aux dossiers partagés	Turn off access to shared folders
 Couper l'accélération de la souris	Turn off mouse acceleration
 Couper l'aimantation des fenêtres	Turn off window snapping
+Couper l'alerte « Espace disque insuffisant »	Turn off the “Low disk space” warning
 Couper l'anticrénelage du panneau Nvidia	Turn off anti-aliasing in the Nvidia panel
 Couper l'antivirus de Windows (Defender)	Turn off Windows antivirus (Defender)
 Couper l'enregistrement automatique des parties (Game DVR)	Turn off automatic game recording (Game DVR)
 Couper l'enregistrement des parties (Game DVR)	Turn off game recording (Game DVR)
 Couper l'envoi de données à Microsoft (télémétrie)	Turn off sending data to Microsoft (telemetry)
 Couper l'espace stylet (Windows Ink)	Turn off the pen workspace (Windows Ink)
+Couper l'exécution automatique (clés USB, CD)	Turn off AutoPlay (USB drives, CDs)
 Couper l'historique d'activité	Turn off activity history
 Couper l'indexation des fichiers	Turn off file indexing
 Couper l'intégrité de la mémoire (HVCI)	Turn off memory integrity (HVCI)
@@ -1673,6 +1704,7 @@ Demande à Windows de couper Microsoft Defender, l'antivirus intégré. Il faut 
 Demande à Windows de rechercher les mises à jour des applis du Store.	Asks Windows to check for Store app updates.
 Demander Ctrl+Alt+Suppr avant la connexion	Require Ctrl+Alt+Del before sign-in
 Demander aux sites de ne pas te pister (Edge)	Ask sites not to track you (Edge)
+Demander avant de mettre à la Corbeille	Ask before moving to the Recycle Bin
 Demander l'autorisation aussi au compte Administrateur caché	Also ask the hidden Administrator account for permission
 Depuis Windows 11, une fenêtre en arrière-plan reçoit les mouvements de la souris à fréquence réduite (environ 125 Hz). Utile si tu joues en fenêtré sans bordure sur un écran avec autre chose au premier plan sur l'autre. Repris du script « Background Polling Rate Cap » d'Ultimate.	Since Windows 11, a background window receives mouse movement at a reduced rate (about 125 Hz). Useful if you play borderless windowed on one screen with something else in the foreground on the other. Taken from Ultimate's “Background Polling Rate Cap” script.
 Dernier test de Windows	Last Windows test
@@ -1685,6 +1717,7 @@ Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sport
 Des articles choisis par Microsoft.	Articles picked by Microsoft.
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Display bugs with some games, capture software or overlays.
 Des correctifs installés sans redémarrer.	Fixes installed without restarting.
+Des fichiers « desktop.ini » apparaissent sur le Bureau et dans les dossiers. En supprimer un par erreur peut abîmer Windows.	“desktop.ini” files show up on the desktop and in folders. Deleting one by mistake can damage Windows.
 Des icônes plus propres sur le bureau.	Cleaner icons on the desktop.
 Des icônes plus propres.	Cleaner icons.
 Des jeux avec anti-triche (Valorant/Vanguard, FACEIT, ESEA…)	Games with anti-cheat (Valorant/Vanguard, FACEIT, ESEA…)
@@ -2056,6 +2089,7 @@ Exclure	Exclude
 Exclure le cœur 0	Exclude core 0
 Explorateur	Explorer
 Explorateur : {*}	Explorer: {0}
+Explorateur Windows	File Explorer
 Explorateur de fichiers	File Explorer
 Explorateur de fichiers alternatif, moderne.	Modern alternative file explorer.
 Exporter des profils	Export profiles
@@ -2065,6 +2099,7 @@ Exporter…	Export…
 Expérience shell (UDK)	Shell experience (UDK)
 Expérimental. DirectStorage ne marche plus, et certains logiciels de SSD (Samsung Magician…) ou de sauvegarde ne voient plus le disque.	Experimental. DirectStorage no longer works, and some SSD software (Samsung Magician…) or backup software no longer sees the disk.
 Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.	Extension by TheConfax. Not included: installed from the official Chrome, Edge and Firefox stores, only if you turn on the setting that blocks passkeys.
+Extensions, fichiers cachés, icônes et cases à cocher.	Extensions, hidden files, icons and check boxes.
 Extraire ici	Extract here
 Extraire les fichiers…	Extract files…
 Exécuter en tant qu'administrateur	Run as administrator
@@ -2404,6 +2439,7 @@ ISO prêt avec ton profil et Tweakium : {*}. L'étape 3 le reprend pour la clé.
 ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).	ISO ready, without your profile. You can add it later (step 3, "Put my profile in the ISO").
 ISO reçu par le navigateur : {*}	ISO received by the browser: {0}
 Icône Nvidia dans la zone de notification	Nvidia icon in the notification area
+Icônes au lieu des miniatures	Icons instead of thumbnails
 Icônes dans le menu 7-Zip	Icons in the 7-Zip menu
 Icônes de la barre des tâches à gauche, comme Windows 10.	Taskbar icons on the left, like Windows 10.
 Icônes du bureau plus rapprochées	Desktop icons closer together
@@ -2616,9 +2652,12 @@ L'Enregistreur vocal et les applis d'appel du Store n'ont plus le micro.	Voice R
 L'Enregistreur vocal, le chat de groupe Xbox et le chat vocal des jeux du Game Pass n'ont plus le micro.	Voice Recorder, Xbox party chat and voice chat in Game Pass games lose the microphone.
 L'Explorateur de fichiers, plus clair et plus pratique.	File Explorer, clearer and handier.
 L'Explorateur montre aussi les fichiers et dossiers que Windows cache d'habitude (par exemple le dossier AppData, où les jeux rangent leurs sauvegardes).	File Explorer also shows the files and folders Windows usually hides (for example the AppData folder, where games keep their saves).
+L'Explorateur montre aussi les fichiers système que Windows cache même quand les fichiers cachés sont affichés (desktop.ini, pagefile.sys…).	File Explorer also shows the system files that Windows hides even when hidden files are shown (desktop.ini, pagefile.sys…).
 L'Explorateur montre la fin du nom des fichiers (.exe, .zip, .png…), qui dit de quel type ils sont.	File Explorer shows the end of file names (.exe, .zip, .png…), which tells you what type they are.
+L'Explorateur n'ajoute plus tout seul à « Accès rapide » les dossiers que tu ouvres souvent. Ceux que tu as épinglés restent.	File Explorer no longer adds the folders you open often to “Quick access” on its own. The ones you pinned stay.
 L'Explorateur n'analyse plus chaque dossier pour deviner s'il contient des photos ou de la musique. Les gros dossiers (jeux, téléchargements) s'ouvrent plus vite.	File Explorer no longer scans each folder to guess whether it holds photos or music. Big folders (games, downloads) open faster.
 L'Explorateur n'analyse plus chaque dossier pour deviner son contenu.	File Explorer no longer scans each folder to guess its contents.
+L'Explorateur resserre les lignes et les icônes : plus de fichiers tiennent à l'écran, comme sur Windows 10.	File Explorer tightens rows and icons: more files fit on screen, like on Windows 10.
 L'Explorateur s'ouvre sur « Ce PC »	File Explorer opens on “This PC”
 L'Historique des fichiers ne sauvegarde plus.	File History no longer backs up.
 L'Horloge de Windows propose alarmes, minuteurs, chronomètre et sessions de concentration.	Windows Clock offers alarms, timers, a stopwatch and focus sessions.
@@ -3173,7 +3212,10 @@ Les correctifs arrivent avec 4 jours de retard. Tu mets tes pilotes à jour toi-
 Les correctifs de sécurité, sans les grosses nouveautés.	Security fixes, without the big new features.
 Les données d'usage ne partent plus, même si on rallume.	Usage data no longer leaves, even if turned back on.
 Les dossiers d'un NAS que tu as reliés à une lettre (comme Z:) restent visibles dans les programmes lancés en administrateur.	NAS folders you linked to a letter (like Z:) stay visible in programs run as administrator.
+Les dossiers dans un processus à part	Folders in a separate process
+Les dossiers encore ouverts quand tu éteins le PC se rouvrent à la prochaine ouverture de session.	Folders still open when you shut down the PC open again the next time you sign in.
 Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection, mais pas les affichages effacés.	Folders no longer have grouping or special columns (photos, music). Undo brings detection back, but not the erased views.
+Les dossiers pleins de photos s'ouvrent plus vite.	Folders full of photos open faster.
 Les dossiers « réglages et données » gardent les réglages du logiciel, et parfois des sauvegardes de jeu. Décoche-les si tu comptes le réinstaller.	The "settings and data" folders keep the software's settings, and sometimes game saves. Uncheck them if you plan to reinstall it.
 Les doubles flèches bleues apparaissent sur les fichiers compressés par NTFS.	The double blue arrows appear on files compressed by NTFS.
 Les dépanneurs de Windows ne se lancent plus.	Windows troubleshooters no longer launch.
@@ -3183,6 +3225,7 @@ Les extensions et les notifications d'Edge ne marchent plus quand Edge est ferm�
 Les extensions et les notifications de Brave ne marchent plus quand Brave est fermé.	Brave extensions and notifications no longer work when Brave is closed.
 Les extensions et les notifications de Chrome ne marchent plus quand Chrome est fermé.	Chrome extensions and notifications no longer work when Chrome is closed.
 Les fenêtres de connexion Xbox dans les jeux.	The Xbox sign-in windows in games.
+Les fenêtres de l'Explorateur tournent à part de la barre des tâches et du Bureau. Si un dossier plante, la barre des tâches reste debout.	File Explorer windows run apart from the taskbar and the desktop. If a folder crashes, the taskbar stays up.
 Les fenêtres en arrière-plan gardent une barre de titre gris foncé (#2B2B2B) au lieu de blanc : on voit mieux laquelle est active sur deux écrans.	Background windows keep a dark gray title bar (#2B2B2B) instead of white: you can better see which one is active on two screens.
 Les fenêtres ne s'aimantent plus aux bords de l'écran.	Windows no longer snap to screen edges.
 Les fenêtres ne se collent plus aux bords de l'écran quand tu les déplaces.	Windows no longer snap to screen edges when you move them.
@@ -3258,6 +3301,7 @@ Les petites notes jaunes sur le bureau.	The little yellow notes on the desktop.
 Les petits disques qui manquent de place.	Small drives short on space.
 Les photos d'iPhone (.heic) ne s'ouvriront plus.	iPhone photos (.heic) will no longer open.
 Les photos d'iPhone ne s'ouvrent plus.	iPhone photos no longer open.
+Les photos et vidéos s'affichent avec une icône au lieu d'un aperçu. Les dossiers pleins d'images s'ouvrent plus vite, surtout sur un disque dur ou un dossier réseau.	Photos and videos show an icon instead of a preview. Folders full of pictures open faster, especially on a hard drive or a network folder.
 Les pochettes d'album ne se téléchargent plus toutes seules.	Album covers no longer download on their own.
 Les portables dont la batterie se vide pendant la veille.	Laptops whose battery drains during sleep.
 Les portables qui chauffent ou se vident dans le sac pendant la veille.	Laptops that heat up or drain in the bag during sleep.
@@ -3397,6 +3441,7 @@ Masquer le bouton d'arrêt à la connexion	Hide the power button at sign-in
 Masquer les applis les plus utilisées du menu Démarrer	Hide most used apps in the Start menu
 Masquer « Accueil » dans l'Explorateur	Hide “Home” in File Explorer
 Masquer « Galerie » dans l'Explorateur	Hide “Gallery” in File Explorer
+Masquer « Linux » dans l'Explorateur	Hide “Linux” in File Explorer
 Masquer « Recommandé » dans le menu Démarrer	Hide “Recommended” in the Start menu
 Masquer « Réseau » dans l'Explorateur	Hide “Network” in File Explorer
 Masqué	Hidden
@@ -3415,6 +3460,7 @@ Menu clic droit complet	Full right-click menu
 Menu clic droit complet (2e clé)	Full right-click menu (2nd key)
 Menu clic droit complet même avec beaucoup de fichiers	Full right-click menu even with many files
 Menu des options de démarrage à chaque allumage	Startup options menu at every boot
+Menu « Nouveau » sans Image bitmap ni Contact	“New” menu without Bitmap image or Contact
 Menus et barre deviennent opaques : un peu moins joli, un peu moins de travail pour la carte graphique.	Menus and taskbar become opaque: a bit less pretty, a bit less work for the graphics card.
 Menus instantanés et applis bloquées fermées plus vite	Instant menus and frozen apps closed faster
 Menus instantanés et applis figées fermées plus vite	Instant menus and frozen apps closed faster
@@ -3518,6 +3564,7 @@ Modifier	Edit
 Modifier la résolution	Change resolution
 Moins	Less
 Moins d'animations et d'ombres, affichage plus sobre.	Fewer animations and shadows, a plainer display.
+Moins d'entrées inutiles dans clic droit > Nouveau.	Fewer useless entries in right-click > New.
 Moins de données envoyées à Microsoft.	Less data sent to Microsoft.
 Moins de fichiers déplacés par erreur.	Fewer files moved by mistake.
 Moins de latence pour les jeux en fenêtre.	Less latency for games in a window.
@@ -3612,6 +3659,7 @@ Ne pas recevoir les nouveautés de Windows en avant-première	Don't get new Wind
 Ne pas réinstaller l'assistant Logitech	Don't reinstall the Logitech assistant
 Ne pas télécharger les pilotes tout seul	Don't download drivers automatically
 Ne pas utiliser la mémoire du PC	Don't use the PC's memory
+Ne plus ajouter les dossiers fréquents	Stop adding frequent folders
 Ne plus analyser les dossiers de jeux avec l'antivirus	Stop scanning game folders with the antivirus
 Ne plus brider les programmes en arrière-plan	Stop throttling background programs
 Ne plus enregistrer de clés d'accès dans le navigateur	Stop saving passkeys in the browser
@@ -3620,6 +3668,7 @@ Ne plus envoyer à Microsoft les adresses mal tapées	Stop sending mistyped addr
 Ne plus lancer Edge au démarrage de Windows	Stop launching Edge at Windows startup
 Ne plus marquer les fichiers téléchargés	Stop marking downloaded files
 Ne plus mettre en veille les ports USB et la carte graphique	Stop putting USB ports and the graphics card to sleep
+Ne plus montrer les fichiers récents	Stop showing recent files
 Ne plus proposer de fenêtre à côté	Stop suggesting a window alongside
 Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).	Stop reporting these settings (you may have changed them yourself).
 Ne s'annule pas avec l'interrupteur	Can't be undone with the switch
@@ -3809,6 +3858,7 @@ Ouvrir sa fenêtre réduite dans la barre des tâches	Open its window minimized 
 Ouvrir un cloud ou un NAS comme un dossier.	Open a cloud or NAS like a folder.
 Ouvrir un fichier .rdp (un raccourci de connexion à un autre PC à distance) n'affiche plus d'avertissement quand son origine n'est pas vérifiée.	Opening an .rdp file (a shortcut to connect to another PC remotely) no longer shows a warning when its origin isn't verified.
 Où en est ton PC ?	How is your PC doing?
+Où s'ouvre l'Explorateur, et ce que montre « Ce PC ».	Where File Explorer opens, and what “This PC” shows.
 PC Manager est un « optimiseur » de Microsoft (nettoyage, accélération du démarrage) qui reste en fond et met Edge et Bing en avant. Il fait doublon avec Tweakium.	PC Manager is a Microsoft “optimizer” (cleanup, startup boost) that stays in the background and promotes Edge and Bing. It overlaps with Tweakium.
 PC fixe	Desktop PC
 PC portable	Laptop
@@ -3903,6 +3953,7 @@ Pas de contenu suggéré dans Paramètres	No suggested content in Settings
 Pas de dépôt GitHub réglé (fichier github-repo.txt).	No GitHub repository set (github-repo.txt file).
 Pas de désinstalleur	No uninstaller
 Pas de désinstalleur utilisable : chercher ce qui reste et le retirer	No usable uninstaller: look for what's left and remove it
+Pas de fichiers Microsoft 365 dans « Accueil »	No Microsoft 365 files in “Home”
 Pas de flou sur l'écran de connexion	No blur on the sign-in screen
 Pas de lien avec un pilote Nvidia	No link with an Nvidia driver
 Pas de limite de 4 Go. Ajoute la petite partition UEFI:NTFS de Rufus.	No 4 GB limit. Adds Rufus's small UEFI:NTFS partition.
@@ -4058,6 +4109,7 @@ Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows
 Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows Update. À réserver à ceux qui savent exactement pourquoi.	NO updates at all anymore, security included, nor Defender signatures through Windows Update. Use only if you know exactly why.
 Plus aucun site ne peut ouvrir la fenêtre « Sécurité Windows : connectez-vous avec une clé d'accès / insérez votre clé de sécurité ». Windows n'a aucun réglage pour la couper : c'est le navigateur qui l'ouvre dès qu'un site le demande. On l'en empêche donc dans le navigateur, avec l'extension open source « Disable Passkeys » (TheConfax, licence MIT), installée par stratégie officielle depuis le Chrome Web Store (Chrome et Edge) et le site des modules de Mozilla (Firefox). Code relu le 02/12/2026 (version 3.0.2) : elle remplace seulement la fonction de connexion par clé d'accès des pages, n'envoie rien sur Internet, et bloque par défaut la connexion, la saisie automatique et la création de clés d'accès. Redémarre le navigateur après avoir appliqué.	No site can open the “Windows Security: sign in with a passkey / insert your security key” window anymore. Windows has no setting to turn it off: it's the browser that opens it as soon as a site asks. So it's blocked in the browser, with the open-source “Disable Passkeys” extension (TheConfax, MIT license), installed by official policy from the Chrome Web Store (Chrome and Edge) and Mozilla's add-ons site (Firefox). Code reviewed on 12/02/2026 (version 3.0.2): it only replaces the pages' passkey sign-in function, sends nothing over the internet, and by default blocks passkey sign-in, autofill and creation. Restart the browser after applying.
 Plus aucun site ne peut ouvrir la fenêtre « Sécurité Windows : connectez-vous avec une clé d'accès ». Windows ne sait pas la couper : Tweakium installe donc dans Edge, Chrome et Firefox la petite extension libre « Disable Passkeys », depuis leurs boutiques officielles. Elle n'envoie rien sur Internet. Redémarre le navigateur après.	No site can open the “Windows Security: sign in with a passkey” window anymore. Windows can't turn it off: so Tweakium installs in Edge, Chrome and Firefox the small free extension “Disable Passkeys”, from their official stores. It sends nothing over the internet. Restart the browser afterwards.
+Plus aucune alerte, même pour le disque de Windows : surveille toi-même sa place libre, sinon Windows ralentit et les mises à jour échouent.	No more warnings, even for the Windows drive: keep an eye on its free space yourself, or Windows slows down and updates fail.
 Plus aucune appli du Microsoft Store n'est recommandée quand tu cherches quelque chose dans le menu Démarrer.	No Microsoft Store app is recommended anymore when you search for something in the Start menu.
 Plus aucune fenêtre « Voulez-vous autoriser cette application à apporter des modifications ? » : tous les programmes ont tous les droits.	No more “Do you want to allow this app to make changes?” windows: every program has full rights.
 Plus aucune fenêtre « Voulez-vous autoriser cette application… ». Tout tourne avec les droits administrateur.	No more “Do you want to allow this app…” windows. Everything runs with administrator rights.
@@ -4078,6 +4130,7 @@ Plus d'actions d'IA avec Windows + clic.	No more AI actions with Windows + click
 Plus d'actualités, de météo ni de jeux sur la page Nouvel onglet.	No more news, weather or games on the New Tab page.
 Plus d'alerte d'imprimante, et certains pilotes d'imprimante peuvent mal marcher.	No more printer alerts, and some printer drivers may misbehave.
 Plus d'alerte de baisse de prix dans Chrome.	No more price drop alerts in Chrome.
+Plus d'alerte pour un disque rempli exprès.	No more warnings for a drive filled on purpose.
 Plus d'antivirus du tout : un virus peut s'installer sans être vu.	No antivirus at all anymore: a virus can install itself unseen.
 Plus d'antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.	No antivirus at all if it works. Ultimate (Ultimate page > Defender) has a more radical method.
 Plus d'antivirus du tout, sauf si tu en as un autre.	No antivirus at all, unless you have another one.
@@ -4159,6 +4212,7 @@ Plus de fenêtres côte à côte automatiques sur tes deux écrans.	No more auto
 Plus de fenêtres côte à côte automatiques sur tes écrans.	No more automatic side-by-side windows across your screens.
 Plus de fichiers récents ni d'applis suggérées.	No more recent files or suggested apps.
 Plus de fichiers récents à gauche de l'Explorateur.	No more recent files on the left of File Explorer.
+Plus de fichiers à l'écran, comme sur Windows 10.	More files on screen, like on Windows 10.
 Plus de fil d'actualités sous le nouvel onglet.	No more news feed on the new tab.
 Plus de fil d'actualités sur la page Nouvel onglet.	No more news feed on the New Tab page.
 Plus de fuseau horaire automatique par position.	No more automatic time zone based on location.
@@ -4247,6 +4301,7 @@ Pour de vieux outils de mesure 32 bits.	For old 32-bit measuring tools.
 Pour de vieux sites d'entreprise sous Internet Explorer.	For old company sites in Internet Explorer.
 Pour des icônes plus propres.	For cleaner icons.
 Pour décorer le bureau.	To decorate the desktop.
+Pour dépanner : montre aussi les fichiers système.	For troubleshooting: also shows system files.
 Pour envoyer un fichier, Windows passe de gros blocs à la carte, qui les découpe elle-même (Large Send Offload). Ça part en rafales qui peuvent doubler les petits paquets du jeu, et certains pilotes le gèrent mal.	To send a file, Windows hands large blocks to the card, which splits them itself (Large Send Offload). It goes out in bursts that can overtake the game's small packets, and some drivers handle it badly.
 Pour jouer et streamer	For gaming and streaming
 Pour jouer, branche le chargeur : sur batterie, le processeur et la carte graphique sont bridés. Choisis le mode d'alimentation « Performances optimales » dans Paramètres > Système > Alimentation. Si ton portable a deux cartes graphiques, vérifie que le jeu utilise la plus puissante (Paramètres > Affichage > Graphiques).	To play, plug in the charger: on battery, the processor and graphics card are throttled. Choose the "Best performance" power mode in Settings > System > Power. If your laptop has two graphics cards, check that the game uses the most powerful one (Settings > Display > Graphics).
@@ -4290,6 +4345,7 @@ Pour les stylets : notes et captures annotées.	For pens: notes and annotated sc
 Pour les stylets et tablettes graphiques.	For pens and graphics tablets.
 Pour les très vieux jeux OpenGL qui plantent avec une longue liste d'extensions.	For very old OpenGL games that crash with a long list of extensions.
 Pour ménager le processeur, la carte attend d'avoir reçu quelques paquets avant de le prévenir. Coupée, chaque paquet est traité tout de suite.	To spare the processor, the card waits to receive a few packets before notifying it. Off, each packet is handled right away.
+Pour ouvrir tes fichiers Linux, tape \\\\wsl$ dans la barre d'adresse.	To open your Linux files, type \\\\wsl$ in the address bar.
 Pour ouvrir un NAS, tape \\\\nom-du-NAS dans la barre d'adresse.	To open a NAS, type \\\\NAS-name in the address bar.
 Pour plusieurs cartes graphiques en SLI seulement.	For multiple graphics cards in SLI only.
 Pour quelles API (DirectX 11, DirectX 12, Vulkan) Smooth Motion peut s'activer.	For which APIs (DirectX 11, DirectX 12, Vulkan) Smooth Motion can turn on.
@@ -4652,6 +4708,7 @@ Remet et améliore la barre des tâches, le menu Démarrer et l'Explorateur à l
 Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).	Puts back exactly the previous values for everything Tweakium did (confirmation asked).
 Remet l'ancienne disposition du menu Démarrer sur les versions qui ont reçu la nouvelle. Ne marche plus sur les versions récentes.	Brings back the old Start menu layout on versions that received the new one. No longer works on recent versions.
 Remet l'horloge à l'heure grâce à Internet.	Sets the clock to the right time using the internet.
+Remet l'icône « Ce PC » sur le Bureau : un double-clic et tu vois tous tes disques.	Puts the “This PC” icon back on the desktop: one double-click and you see all your drives.
 Remet la disposition précédente du menu Démarrer sur les versions qui ont reçu la nouvelle.	Brings back the previous Start menu layout on versions that received the new one.
 Remet le menu clic droit complet de Windows 10 dans l'explorateur.	Brings back the full Windows 10 right-click menu in File Explorer.
 Remet le menu contextuel complet de Windows 10 au clic droit, sans passer par « Afficher plus d'options ». Fichier « 1- Supprimer le menu Afficher plus d options.reg ».	Brings back the full Windows 10 context menu on right-click, without going through “Show more options”. File “1- Supprimer le menu Afficher plus d options.reg”.
@@ -4721,12 +4778,15 @@ Retire Teams (ancien et nouveau) du démarrage de Windows. Teams reste installé
 Retire de Paint les outils d'IA (intelligence artificielle) : Cocreator et le créateur d'images (dessins générés à partir d'un texte), le remplissage et l'effacement génératifs, et la suppression automatique de l'arrière-plan.	Removes the AI (artificial intelligence) tools from Paint: Cocreator and Image Creator (drawings generated from text), generative fill and erase, and automatic background removal.
 Retire de la barre des tâches le bouton météo et actualités. Les widgets restent installés.	Removes the weather and news button from the taskbar. Widgets stay installed.
 Retire du menu Démarrer la liste complète de tes programmes : il ne reste que les applis épinglées. Pour ouvrir un autre programme, tape son nom, la recherche le trouve toujours.	Removes the full list of your programs from the Start menu: only pinned apps remain. To open another program, type its name, search still finds it.
+Retire du menu « Nouveau » (clic droit > Nouveau) les entrées rarement utilisées : Image bitmap, Contact et Document RTF. Dossier, raccourci, document texte et fichiers Office restent.	Removes rarely used entries from the “New” menu (right-click > New): Bitmap image, Contact and Rich Text Document. Folder, shortcut, text document and Office files stay.
 Retire l'assistant Copilot, Recall (qui photographie ton écran en continu pour s'en souvenir), l'IA du Bloc-notes et de Paint, et masque les pages IA des Paramètres.	Removes the Copilot assistant, Recall (which keeps taking pictures of your screen to remember it), the AI in Notepad and Paint, and hides the AI pages in Settings.
 Retire l'assistant d'IA de Brave.	Removes Brave's AI assistant.
 Retire l'assistant d'IA de Microsoft.	Removes Microsoft's AI assistant.
 Retire l'effet de flou de l'écran de connexion.	Removes the blur effect from the sign-in screen.
+Retire l'entrée Linux (WSL) de la colonne de gauche.	Removes the Linux (WSL) entry from the left pane.
 Retire l'entrée « Donner l'accès à » (partager un dossier sur le réseau) du clic droit.	Removes the “Give access to” entry (share a folder on the network) from the right-click menu.
 Retire l'entrée « Inclure dans la bibliothèque » du clic droit des dossiers.	Removes the “Include in library” entry from the right-click menu of folders.
+Retire l'entrée « Linux » que WSL (Linux dans Windows) ajoute à la colonne de gauche de l'Explorateur. Sans WSL, ce réglage ne change rien.	Removes the “Linux” entry that WSL (Linux inside Windows) adds to the left pane of File Explorer. Without WSL, this setting changes nothing.
 Retire l'entrée « Partager » (envoyer à une appli ou à un appareil proche) du clic droit.	Removes the “Share” entry (send to an app or nearby device) from the right-click menu.
 Retire l'entrée « Restaurer les versions précédentes » (retrouver une ancienne version d'un fichier) du clic droit.	Removes the “Restore previous versions” entry (get back an old version of a file) from the right-click menu.
 Retire l'entrée « Réseau » (les autres PC et appareils de ta maison) de la colonne de gauche.	Removes the “Network” entry (the other PCs and devices in your home) from the left pane.
@@ -4797,6 +4857,7 @@ Retouche photo et dessin libre : retouche, montage, création d'images.	Free pho
 Retour automatique dans 15 s.	Automatic revert in 15 s.
 Retour automatique dans {*} s.	Automatic revert in {0} s.
 Retour à Nvidia	Back to Nvidia
+Retour à l'Explorateur	Back to File Explorer
 Retrait de carte à puce	Smart card removal
 Retrouve la cible d'un raccourci quand le fichier a été déplacé, surtout entre deux disques ou sur le réseau.	Finds a shortcut's target when the file was moved, especially between two drives or on the network.
 Retrouve un fichier quand un raccourci est cassé.	Finds a file when a shortcut is broken.
@@ -4813,8 +4874,10 @@ Rien : l'entrée disparaît, la fonction reste dans les propriétés du fichier.
 Rien : l'entrée disparaît, le partage reste possible dans les propriétés du dossier.	Nothing: the entry disappears, sharing is still possible in the folder's properties.
 Rien : les onglets restent dans Edge.	Nothing: the tabs stay in Edge.
 Rien : tes VPN se lancent toujours à la main.	Nothing: your VPNs still start by hand.
+Rien : tes dossiers épinglés restent.	Nothing: your pinned folders stay.
 Rien : tes favoris, ton historique et les suggestions de ton moteur de recherche restent.	Nothing: your bookmarks, history and search engine suggestions stay.
 Rien : tes fichiers OneDrive restent dans ton dossier personnel.	Nothing: your OneDrive files stay in your personal folder.
+Rien : tu crées toujours ces fichiers depuis Paint ou leur appli.	Nothing: you can still create these files from Paint or their app.
 Rien : tu ouvres Firefox quand tu veux.	Nothing: you open Firefox whenever you want.
 Rien avec un compte local.	Nothing with a local account.
 Rien avec une carte graphique.	Nothing with a graphics card.
@@ -4912,6 +4975,7 @@ Rotation de l'écran et capteur de lumière.	Screen rotation and light sensor.
 Rouge	Red
 Routage des messages WAP Push  (dmwappushservice)	WAP Push message routing  (dmwappushservice)
 Routeur SMS	SMS router
+Rouvrir tes dossiers au démarrage	Reopen your folders at startup
 Rufus (secours)	Rufus (backup)
 Rufus ouvert avec l'ISO : {*}	Rufus opened with the ISO: {0}
 Rufus ouvert.	Rufus opened.
@@ -4988,6 +5052,7 @@ Répare Windows Update quand il est abîmé.	Repairs Windows Update when it's da
 Répare Windows Update quand il est abîmé. Windows protège lui-même ce service.	Repairs Windows Update when it's damaged. Windows protects this service itself.
 Réparer Windows	Repair Windows
 Réparer Windows Update	Repair Windows Update
+Réparer les icônes	Fix icons
 Répondre	Answer
 Répondre sans attendre (Nagle)	Reply without waiting (Nagle)
 Réseau	Network
@@ -5249,6 +5314,7 @@ Seulement contre les écrans noirs, le scintillement ou les Alt+Tab qui bloquent
 Seulement dans le dossier : {*}	Only in the folder: {0}
 Seulement en anglais (en-us) sur massgrave.dev	Only in English (en-us) on massgrave.dev
 Seulement les PC avec 12 Go de mémoire ou moins.	Only PCs with 12 GB of memory or less.
+Seulement les fichiers de ce PC dans « Accueil ».	Only this PC's files in “Home”.
 Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.	Only the useful drivers, in their latest version. No extra brand software.
 Seulement pour diagnostiquer un PC qui se fige : on déclenche le raccourci pendant le gel, puis on analyse le fichier.	Only to diagnose a PC that freezes: you trigger the shortcut during the freeze, then analyze the file.
 Seulement pour jouer, au plus léger	Only for gaming, as light as possible
@@ -5273,6 +5339,7 @@ Seulement sur Windows Pro, Entreprise et LTSC.	Only on Windows Pro, Enterprise a
 Seulement sur les premières versions de Windows 11.	Only on the first versions of Windows 11.
 Seulement un vieux jeu en plein écran qui saccade, et si tu ne fais pas d'Alt+Tab pendant tes parties (Discord, navigateur…). Les jeux récents n'y gagnent presque rien.	Only an old fullscreen game that stutters, and only if you don't Alt+Tab during your games (Discord, browser…). Recent games gain almost nothing.
 Seulement utile sur un appareil Surface.	Only useful on a Surface device.
+Seuls les dossiers que tu épingles restent.	Only the folders you pin stay.
 Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe quel programme peut lire ce que fait la carte.	Only a few developer tools use it. Open to everyone, any program can read what the card is doing.
 Si Windows est vraiment cassé, il faudra lancer la réparation toi-même depuis une clé d'installation.	If Windows is really broken, you'll have to start the repair yourself from an installation USB stick.
 Si Windows plante, l'écran bleu affiche les codes techniques au lieu du smiley triste. Utile pour trouver la cause d'un plantage (pilote, RAM...).	If Windows crashes, the blue screen shows the technical codes instead of the sad smiley. Useful to find the cause of a crash (driver, RAM...).
@@ -5574,6 +5641,7 @@ Tes 3 écrans peuvent former un seul grand écran pour les jeux.	Your 3 screens 
 Tes SMS restent privés.	Your text messages stay private.
 Tes disques ne sont plus partagés en secret.	Your drives are no longer secretly shared.
 Tes disques s'affichent tout de suite.	Your drives show up right away.
+Tes disques à un double-clic du Bureau.	Your drives one double-click away on the desktop.
 Tes dossiers perso remis au-dessus des disques.	Your personal folders back above the drives.
 Tes e-mails restent privés.	Your emails stay private.
 Tes fichiers OneDrive restent dans ton dossier utilisateur.	Your OneDrive files stay in your user folder.
@@ -5682,8 +5750,11 @@ Tout décocher	Uncheck all
 Tout déplier	Expand all
 Tout est déjà comme conseillé sur « {*} ».	Everything is already as recommended on "{0}".
 Tout garder	Keep all
+Tout l'Explorateur de fichiers : ouverture, colonne de gauche, affichage, fichiers récents et clic droit.	All of File Explorer: where it opens, the left pane, how files look, recent files and the right-click menu.
 Tout le groupe : {*}	The whole group: {0}
 Tout le menu 7-Zip	The whole 7-Zip menu
+Tout le menu clic droit	The whole right-click menu
+Tout le menu clic droit, entrée par entrée	The whole right-click menu, entry by entry
 Tout le monde : SMB1 est déjà désactivé dans Windows, car peu sûr.	Everyone: SMB1 is already disabled in Windows, because it's unsafe.
 Tout le monde : Windows paraît plus vif.	Everyone: Windows feels snappier.
 Tout le monde : c'est plus pratique et plus sûr. Un « photo.jpg.exe » ne peut plus se faire passer pour une image.	Everyone: it's more practical and safer. A “photo.jpg.exe” can no longer pass itself off as a picture.
@@ -5724,6 +5795,7 @@ Tout le monde, sauf les bornes et les PC partagés verrouillés sur une appli.	E
 Tout le monde, sauf si un outil de surveillance d'entreprise est installé.	Everyone, unless a company monitoring tool is installed.
 Tout le monde, surtout avec de gros dossiers.	Everyone, especially with big folders.
 Tout le monde, surtout les joueurs en ligne : l'envoi de données peut faire monter le ping.	Everyone, especially online players: sending data can raise your ping.
+Tout le monde, surtout sans abonnement Microsoft 365.	Everyone, especially without a Microsoft 365 subscription.
 Tout le monde, surtout sur LTSC qui n'a pas ces fonctions.	Everyone, especially on LTSC, which doesn't have these features.
 Tout le monde.	Everyone.
 Tout le sans-risque de {*} est en place.	All the risk-free settings of {0} are in place.
@@ -5785,11 +5857,14 @@ Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	You can no lo
 Tu ne peux plus signaler de bug à Microsoft.	You can no longer report bugs to Microsoft.
 Tu ne peux plus vérifier ce que tu as tapé.	You can no longer check what you typed.
 Tu ne peux plus vérifier ce que tu tapes.	You can no longer check what you type.
+Tu ne retrouves plus un fichier récent depuis « Accueil ».	You can no longer find a recent file from “Home”.
 Tu ne vois plus aucune alerte : ni antivirus, ni mises à jour, ni messages de Discord.	You no longer see any alert: no antivirus, no updates, no Discord messages.
 Tu ne vois plus aucune alerte, même celles de l'antivirus ou des mises à jour.	You no longer see any alerts, not even antivirus or update ones.
+Tu ne vois plus l'aperçu des photos et des vidéos dans la liste.	You no longer see previews of photos and videos in the list.
 Tu ne vois plus les alertes de Defender ni aucune notification.	You no longer see Defender alerts or any notification.
 Tu ne vois plus les notifications manquées (Discord, Defender…).	You no longer see missed notifications (Discord, Defender…).
 Tu ne vois que {*} images par seconde à l'écran, même si ton jeu en calcule plus. Choisis {*} Hz dans Paramètres > Affichage > Affichage avancé > Fréquence d'actualisation. Avec un câble HDMI ancien, passe en DisplayPort si la fréquence n'apparaît pas.	You only see {0} frames per second on screen, even if your game computes more. Choose {1} Hz in Settings > Display > Advanced display > Refresh rate. With an old HDMI cable, switch to DisplayPort if the refresh rate doesn't appear.
+Tu ouvres la clé toi-même dans l'Explorateur.	You open the drive yourself in File Explorer.
 Tu perds ce raccourci pour compresser ou envoyer un fichier vers une clé.	You lose this shortcut to compress a file or send it to a USB stick.
 Tu perds le rangement des fenêtres (Win+flèches).	You lose window snapping (Win+arrows).
 Tu perds le rangement rapide des fenêtres (glisser au bord, Win+flèches).	You lose quick window snapping (drag to the edge, Win+arrows).
@@ -5797,6 +5872,7 @@ Tu perds tous les raccourcis Windows + une touche, dont Win+G (Game Bar), Win+Ma
 Tu perds tous les raccourcis Windows + une touche.	You lose all Windows + key shortcuts.
 Tu perds une protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) exigent qu'elle soit activée. Si elle est verrouillée par l'UEFI, ce réglage n'aura pas d'effet : vérifie dans Sécurité Windows > Sécurité de l'appareil > Isolation du noyau.	You lose a protection against malicious drivers. Some anti-cheats (FACEIT, Vanguard depending on the version) require it to be on. If it's locked by UEFI, this setting will have no effect: check in Windows Security > Device security > Core isolation.
 Tu peux toujours leur ouvrir un fichier à la main.	You can still open a file in them by hand.
+Tu retrouves tes dossiers ouverts après un redémarrage.	Your open folders come back after a restart.
 Tu streames ou tu enregistres (OBS, ShadowPlay, Discord en live)	You stream or record (OBS, ShadowPlay, Discord live)
 Tu utilises… (coche tout ce qui te sert, même rarement)	You use… (check everything you use, even rarely)
 Tu vois des fichiers de Windows qu'il ne faut pas supprimer.	You see Windows files that must not be deleted.
@@ -5906,6 +5982,7 @@ Un disque ne répondait plus : Windows a dû le réinitialiser (gel de quelques 
 Un document non enregistré (Word, Bloc-notes…) peut être fermé sans te demander : tu perds ce qui n'était pas sauvegardé.	An unsaved document (Word, Notepad…) may be closed without asking you: you lose what wasn't saved.
 Un document pas enregistré (Word, Bloc-notes…) peut être fermé sans te demander : ce qui n'était pas sauvegardé est perdu.	An unsaved document (Word, Notepad…) may be closed without asking you: anything unsaved is lost.
 Un dossier	A folder
+Un dossier qui plante n'emporte plus la barre des tâches.	A crashing folder no longer takes the taskbar down.
 Un fichier	A file
 Un fichier .nip, lisible par Profile Inspector et par Tweakium sur un autre PC.	A .nip file, readable by Profile Inspector and by Tweakium on another PC.
 Un fichier .rdp piégé reçu par mail s'ouvre sans alerte.	A booby-trapped .rdp file received by e-mail opens without a warning.
@@ -5941,6 +6018,7 @@ Un peu moins de travail pour le pilote Nvidia.	A bit less work for the Nvidia dr
 Un peu plus de FPS, une protection en moins.	A few more FPS, one less protection.
 Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.	A bit more latency in borderless windowed mode. No effect on some recent Windows 11 versions.
 Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Possibly a bit more latency in borderless windowed games. On recent versions of Windows 11, this setting may no longer change anything.
+Un peu plus de mémoire utilisée (quelques dizaines de Mo).	A little more memory used (a few dozen MB).
 Un peu plus rapide sur les vieux processeurs Intel.	A bit faster on old Intel processors.
 Un peu plus rapide, transitions de textures un peu moins douces.	A bit faster, slightly less smooth texture transitions.
 Un peu plus rapide, un peu moins net.	A bit faster, slightly less sharp.
@@ -5991,6 +6069,8 @@ Une barrette de mémoire défaillante ou un profil XMP / EXPO trop poussé est l
 Une barrette est défaillante, ou le profil XMP / EXPO est trop poussé. Désactive l'XMP / EXPO et refais le test ; si les erreurs restent, teste les barrettes une par une.	A stick is faulty, or the XMP / EXPO profile is pushed too far. Turn off XMP / EXPO and redo the test; if errors remain, test the sticks one by one.
 Une brique partagée dont dépendent d'autres applis, dont le Terminal et winget (l'outil qui installe les logiciels de la page Installer).	A shared building block other apps depend on, including Terminal and winget (the tool that installs the software on the Install page).
 Une brique partagée que d'autres applis utilisent pour afficher leurs fenêtres.	A shared building block other apps use to display their windows.
+Une case apparaît sur chaque fichier quand tu passes la souris dessus : tu en choisis plusieurs sans tenir Ctrl.	A box appears on each file when you hover over it: you can pick several without holding Ctrl.
+Une clé branchée ne lance plus rien toute seule.	A plugged-in drive no longer starts anything on its own.
 Une clé d'accès (en anglais « passkey ») remplace le mot de passe d'un site ; elle est rangée dans Windows Hello ou dans le navigateur. Elle est perdue à chaque réinstallation de Windows, et c'est elle qui fait ensuite apparaître la fenêtre « Sécurité Windows : insérez votre clé de sécurité ». Avec ce réglage, Edge et Chrome ne proposent plus d'en créer.	A passkey replaces a site's password; it's stored in Windows Hello or in the browser. It's lost with every Windows reinstall, and it's what later brings up the “Windows Security: insert your security key” window. With this setting, Edge and Chrome no longer offer to create one.
 Une copie complète de ton disque.	A full copy of your drive.
 Une copie de Windows pour revenir en arrière.	A copy of Windows to go back in time.
@@ -6008,6 +6088,8 @@ Une manette (Xbox, PlayStation, Switch…)	A controller (Xbox, PlayStation, Swit
 Une nouvelle imprimante réseau ou TV n'apparaît plus toute seule : il faut l'ajouter dans les Paramètres.	A new network printer or TV no longer shows up on its own: you have to add it in Settings.
 Une option de moins au clic droit.	One less right-click option.
 Une protection en moins contre les logiciels malveillants qui se cachent au démarrage.	One less protection against malware that hides at startup.
+Une question avant chaque suppression, contre les erreurs.	A question before each delete, to avoid mistakes.
+Une question de plus à chaque suppression.	One more question every time you delete something.
 Une sauvegarde de Windows, au cas où.	A Windows backup, just in case.
 Une seule barrette de mémoire	A single memory stick
 Une veille où tout s'arrête, sauf la mémoire.	A sleep where everything stops except memory.
@@ -6244,6 +6326,7 @@ Windows ne redémarre plus tout seul pour finir une mise à jour tant que ta ses
 Windows ne redémarre plus tout seul tant que tu es connecté (pratique pendant une partie ou un téléchargement de nuit).	Windows no longer restarts on its own while you're signed in (handy during a game or an overnight download).
 Windows ne renvoie plus les mises à jour à d'autres PC.	Windows no longer passes updates on to other PCs.
 Windows ne réduit plus la qualité de ton fond d'écran (il le compresse d'habitude à 85 %).	Windows no longer lowers the quality of your wallpaper (it usually compresses it to 85%).
+Windows ne t'avertit plus quand un disque est presque plein. Utile pour un disque de jeux rempli exprès, qui déclenche l'alerte sans arrêt.	Windows no longer warns you when a drive is almost full. Useful for a games drive filled on purpose, which triggers the warning all the time.
 Windows ne te prévient plus quand une appli que tu viens d'installer sait ouvrir un type de fichier.	Windows no longer tells you when an app you just installed can open a file type.
 Windows ne télécharge plus de lui-même les pilotes d'un nouveau périphérique (SearchOrderConfig 0). Évite qu'il remplace ton pilote Nvidia par une vieille version.	Windows no longer downloads drivers for a new device on its own (SearchOrderConfig 0). Stops it from replacing your graphics driver with an old version.
 Windows ne télécharge plus de lui-même les pilotes d'un nouveau périphérique (SearchOrderConfig 0). Évite qu'il remplace ton pilote graphique par une vieille version.	Windows no longer downloads drivers for a new device on its own (SearchOrderConfig 0). Stops it from replacing your graphics driver with an old version.
@@ -6267,6 +6350,7 @@ Windows répond tout de suite	Windows replies right away
 Windows s'installera déjà réglé : au premier démarrage, ton profil s'applique et Tweakium est sur le Bureau. Tweakium ajoute à l'ISO ton profil, les options d'installation de l'étape 3 (compte local, sans TPM…) et Tweakium lui-même.	Windows will install already tuned: at first startup, your profile applies and Tweakium is on the Desktop. Tweakium adds to the ISO your profile, the installation options from step 3 (local account, no TPM…) and Tweakium itself.
 Windows sans Tweakium	Windows without Tweakium
 Windows signale un avertissement	Windows reports a warning
+Windows te demande de confirmer avant d'envoyer un fichier à la Corbeille, comme sur les anciens Windows.	Windows asks you to confirm before sending a file to the Recycle Bin, like older versions of Windows did.
 Windows traite ta connexion par câble comme un forfait limité : il télécharge moins en arrière-plan (mises à jour reportées, OneDrive en pause).	Windows treats your wired connection as a metered plan: it downloads less in the background (updates postponed, OneDrive paused).
 Windows utilise IPv4 en priorité sans couper IPv6.	Windows uses IPv4 first without turning off IPv6.
 Windows écrit ce qu'il fait au lieu de « Patientez ».	Windows shows what it's doing instead of “Please wait”.
@@ -6636,6 +6720,9 @@ winget trouvé : {*}	winget found: {0}
 {*} à nouveau.	{0} again.
 {0} ({1}, {2} Go)	{0} ({1}, {2} GB)
 « (C:) Windows » au lieu de « Windows (C:) ».	“(C:) Windows” instead of “Windows (C:)”.
+« Accueil » n'affiche plus les fichiers que tu as ouverts récemment. Pratique si quelqu'un d'autre utilise ton PC.	“Home” no longer lists the files you opened recently. Handy if someone else uses your PC.
+« Accueil » ne montre plus ce que tu as ouvert.	“Home” no longer shows what you opened.
+« Accueil » ne montre plus les fichiers de ton compte Microsoft (Office.com, OneDrive) à côté de ceux du PC.	“Home” no longer shows files from your Microsoft account (Office.com, OneDrive) next to the ones on the PC.
 « Afficher plus d'options »	"Show more options"
 « Afficher plus d'options » (ou Maj + F10)	"Show more options" (or Shift + F10)
 « Chiffrer » au clic droit	“Encrypt” in the right-click menu
