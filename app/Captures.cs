@@ -64,6 +64,17 @@ namespace Tweakium
             // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
+            // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+            {
+                plan.Add(new Etape { Theme = th[0], Page = "Diagnostic", Fichier = "page-diagnostic-" + th[1], Attente = 3000 });
+                plan.Add(new Etape { Theme = th[0], Page = "Mesures", Fichier = "page-mesures-" + th[1], Attente = 1600 });
+                plan.Add(new Etape { Theme = th[0], Page = "Pilotes", Fichier = "page-pilotes-" + th[1], Attente = 3000 });
+                plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "page-logiciels-" + th[1], Attente = 3000 });
+                plan.Add(new Etape { Theme = th[0], Page = "Menu clic droit", Fichier = "page-menu-" + th[1], Attente = 2600 });
+            }
+            foreach (var pg in new[] { new[] { "Diagnostic", "diagnostic" }, new[] { "Mesures", "mesures" }, new[] { "Pilotes", "pilotes" }, new[] { "Logiciels", "logiciels" }, new[] { "Menu clic droit", "menu" } })
+                plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
