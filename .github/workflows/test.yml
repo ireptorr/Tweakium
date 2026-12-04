@@ -24,6 +24,9 @@ on:
       vm:
         description: "With languagepack: install = then install Windows from that ISO in a virtual machine (Linux runner, KVM) and check its language. check = only show whether a Linux runner can run a virtual machine"
         default: ""
+      windows:
+        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings"
+        default: ""
 
 permissions:
   contents: read
@@ -77,6 +80,23 @@ jobs:
             Write-Host "Scan exit code: $LASTEXITCODE (0 = clean, 2 = threat found)"
           }
           Get-MpThreatDetection | Format-List InitialDetectionTime, Resources, ThreatID
+      - name: Windows settings made before Tweakium starts
+        if: inputs.windows != ''
+        shell: powershell
+        run: |
+          foreach ($w in '${{ inputs.windows }}'.Split(',')) {
+            switch ($w.Trim()) {
+              'mouse-off' {
+                # What Windows writes when "Enhance pointer precision" is unticked in Settings.
+                $m = 'HKCU:\Control Panel\Mouse'
+                Set-ItemProperty -LiteralPath $m -Name MouseSpeed -Value '0'
+                Set-ItemProperty -LiteralPath $m -Name MouseThreshold1 -Value '0'
+                Set-ItemProperty -LiteralPath $m -Name MouseThreshold2 -Value '0'
+                Get-ItemProperty -LiteralPath $m | Format-List MouseSpeed, MouseThreshold1, MouseThreshold2
+              }
+              default { Write-Host "Unknown: $w" }
+            }
+          }
       - name: Self-test in simulation mode
         shell: powershell
         run: |
