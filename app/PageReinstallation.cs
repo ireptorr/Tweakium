@@ -248,7 +248,7 @@ namespace Tweakium
         string isoChoisi;
         bool calculTaille;
         DispatcherTimer minuteurIso;
-        class CleUsb { public int Numero; public string Nom; public long Taille; }
+        class CleUsb { public int Numero; public string Nom; public long Taille; public string Lettres = ""; }
         List<CleUsb> cles = new List<CleUsb>();
 
         public PageReinstallation()
@@ -312,7 +312,7 @@ namespace Tweakium
             cartes["2"] = e2;
 
             // 3. Créer ton ISO : ce qui part avec Windows, mis d'un coup dans un nouvel ISO (IsoTweakium.cs) et sur la clé de l'étape 4.
-            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
+            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 100 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
             corps.Children.Add(Etapes.Section("ISO de départ"));
             texteIso = U.Gras("", Coul.Texte, 13.5);
             texteIso.HorizontalAlignment = HorizontalAlignment.Left;
@@ -402,13 +402,10 @@ namespace Tweakium
             IsoTweakium.Brancher(e3, OptionsXml, delegate { return nomCompte.Text; }, Choix, delegate (string f) { isoChoisi = f; MajIso(); });
 
             // 4. Clé USB : créée par l'outil lui-même, avec les options de Rufus (repliées), et l'ISO de l'étape 3.
-            var e4 = Etapes.Etape(4, C4, "Créer la clé USB", "Choisis la clé : Tweakium te demande trois fois avant de l'effacer.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.", out corps);
+            var e4 = Etapes.Etape(4, C4, "Créer la clé USB", "Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.", out corps);
             corps.Children.Add(Etapes.Sous("Clé USB", new Thickness(0, 4, 0, 0)));
             zoneClesUsb = new StackPanel();
             corps.Children.Add(zoneClesUsb);
-            var hdd = Etapes.Option("DisquesUsb", "Afficher aussi les disques durs USB", false, "Par défaut seules les clés amovibles sont listées, pour éviter d'effacer un disque externe par erreur.");
-            hdd.Click += delegate { ListerClesUsb(false); };
-            corps.Children.Add(hdd);
             texteIsoCle = Etapes.Note("");
             texteIsoCle.Margin = new Thickness(0, 6, 0, 4);
             corps.Children.Add(texteIsoCle);
@@ -721,11 +718,11 @@ namespace Tweakium
         }
 
         // ----- 3. Clé USB -----
-        // Seuls les disques USB sont proposés (les disques durs USB seulement si on le demande), jamais le disque de Windows.
+        // Tous les disques USB de 8 Go ou plus sont proposés (clés, SSD et disques durs externes), jamais un disque interne
+        // ni celui de Windows. Leurs lettres sont affichées pour reconnaître le bon ; la création demande une fois, en nommant le disque.
         string signatureCles;
         void ListerClesUsb(bool discret)
         {
-            bool avecHdd = Etapes.O("DisquesUsb");
             var trouvees = new List<CleUsb>();
             string erreur = null;
             if (!discret)
@@ -738,14 +735,23 @@ namespace Tweakium
             {
                 try
                 {
-                    var amovibles = new Dictionary<int, bool>();
+                    var portee = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
+                    var lettres = new Dictionary<int, List<string>>();
                     try
                     {
-                        using (var s = new ManagementObjectSearcher("SELECT Index, MediaType FROM Win32_DiskDrive"))
-                            foreach (ManagementObject d in s.Get()) using (d) amovibles[Convert.ToInt32(d["Index"])] = Convert.ToString(d["MediaType"]).IndexOf("Removable", StringComparison.OrdinalIgnoreCase) >= 0;
+                        using (var s = new ManagementObjectSearcher(portee, new ObjectQuery("SELECT DiskNumber, DriveLetter FROM MSFT_Partition")))
+                            foreach (ManagementObject p in s.Get())
+                                using (p)
+                                {
+                                    object l = p["DriveLetter"];
+                                    char c = l is char ? (char)l : l == null ? '\0' : (char)Convert.ToInt32(l);
+                                    if (!char.IsLetter(c)) continue;
+                                    int n = Convert.ToInt32(p["DiskNumber"]);
+                                    if (!lettres.ContainsKey(n)) lettres[n] = new List<string>();
+                                    lettres[n].Add(c + ":");
+                                }
                     }
                     catch { }
-                    var portee = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
                     using (var s = new ManagementObjectSearcher(portee, new ObjectQuery("SELECT Number, FriendlyName, Size, BusType, IsBoot, IsSystem FROM MSFT_Disk")))
                         foreach (ManagementObject d in s.Get())
                             using (d)
@@ -755,15 +761,14 @@ namespace Tweakium
                                 long taille = Convert.ToInt64(d["Size"]);
                                 if (taille <= 7L * 1073741824) continue;
                                 int n = Convert.ToInt32(d["Number"]);
-                                bool amovible;
-                                if (!avecHdd && amovibles.TryGetValue(n, out amovible) && !amovible) continue;
-                                trouvees.Add(new CleUsb { Numero = n, Nom = Convert.ToString(d["FriendlyName"]).Trim(), Taille = taille });
+                                List<string> l;
+                                trouvees.Add(new CleUsb { Numero = n, Nom = Convert.ToString(d["FriendlyName"]).Trim(), Taille = taille, Lettres = lettres.TryGetValue(n, out l) ? string.Join(" ", l.OrderBy(x => x).ToArray()) : "" });
                             }
                 }
                 catch (Exception e) { erreur = e.Message; }
             }, delegate
             {
-                string sig = (erreur ?? "") + "|" + string.Join("|", trouvees.Select(c => c.Numero + "=" + c.Nom + "=" + c.Taille).ToArray());
+                string sig = (erreur ?? "") + "|" + string.Join("|", trouvees.Select(c => c.Numero + "=" + c.Nom + "=" + c.Taille + "=" + c.Lettres).ToArray());
                 if (discret && sig == signatureCles) return;
                 signatureCles = sig;
                 // La clé choisie reste choisie seulement si c'est la même (même numéro, même nom, même taille).
@@ -776,10 +781,10 @@ namespace Tweakium
                 {
                     string garde = cles.Count == 1 ? cles[0].Numero.ToString() : null;
                     if (garde == null && ancienne != null && cles.Any(c => c.Numero == ancienne.Numero && c.Nom == ancienne.Nom && c.Taille == ancienne.Taille)) garde = avant;
-                    var opts = cles.Select(c => new[] { c.Numero.ToString(), c.Nom + " (" + Math.Round(c.Taille / 1073741824.0) + " Go) - disque n°" + c.Numero }).ToList();
+                    var opts = cles.Select(c => new[] { c.Numero.ToString(), c.Nom + " (" + Math.Round(c.Taille / 1073741824.0) + " Go) - disque n°" + c.Numero + (c.Lettres.Length > 0 ? " - " + c.Lettres : "") }).ToList();
                     zoneClesUsb.Children.Add(Etapes.Puces("Usb", opts, garde, null));
                 }
-                else zoneClesUsb.Children.Add(U.Texte(erreur != null ? "Lecture des disques impossible : " + erreur : "Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».", Coul.Orange, 12.5, new Thickness(0, 4, 0, 10)));
+                else zoneClesUsb.Children.Add(U.Texte(erreur != null ? "Lecture des disques impossible : " + erreur : "Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».", Coul.Orange, 12.5, new Thickness(0, 4, 0, 10)));
             });
         }
 
@@ -923,7 +928,7 @@ namespace Tweakium
                 texteLangue.Text = L.F("Pas possible avec cet ISO : Tweakium ajoute une langue seulement à Windows 11 24H2 ou 25H2. Windows sera en {0}.", langues);
                 return;
             }
-            texteLangue.Text = L.T("Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.");
+            texteLangue.Text = L.T("Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 100 Mo chez Microsoft.");
         }
 
         // Langue ajoutée dans l'ISO par « Créer l'ISO » : voulue, absente de l'ISO, et l'ISO peut la recevoir.
@@ -1234,7 +1239,7 @@ namespace Tweakium
             string nom = System.Text.RegularExpressions.Regex.Replace((nomVolume.Text ?? "").Trim(), @"[^\w \-]", "");
             if (nom.Length == 0) nom = "WINSTALL";
             string label = fs == "FAT32" ? nom.ToUpperInvariant().Substring(0, Math.Min(11, nom.Length)) : nom.Substring(0, Math.Min(32, nom.Length));
-            string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go (disque n°" + cle.Numero + ")";
+            string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go, disque n°" + cle.Numero + (cle.Lettres.Length > 0 ? ", " + cle.Lettres : "");
             string resume = "Schéma " + schema + ", " + fs + (cluster > 0 ? ", unités de " + cluster + " octets" : "") + ", nom « " + label + " »" +
                             (wtg ? ", Windows To Go" : ", installation standard") + (!Etapes.O("Rapide") ? ", formatage complet" : "") +
                             (passes > 0 ? ", test des blocs (" + U.Pluriel(passes, "passage", "passages") + ")" : "") + CleReglee.Resume(wtg);
@@ -1243,9 +1248,9 @@ namespace Tweakium
                 U.Question("Mode simulation : la clé " + desc + " n'est pas effacée.\n\nOptions choisies : " + resume, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            string m1 = "Créer une clé Windows sur :\n\n    " + desc + "\n\navec :\n    " + iso + "\n\n" + resume + "\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.";
+            // Une seule confirmation (choix d'Abel) : elle nomme le disque, sa taille, son numéro et ses lettres.
+            string m1 = "TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    " + desc + "\n\npour y mettre :\n    " + iso + "\n\n" + resume + "\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?";
             if (U.Question(m1, "Tweakium : effacer la clé ?", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            if (U.Question("Dernière confirmation : effacer « " + desc + " » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.", "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Stop) != MessageBoxResult.Yes) return;
             var choix = new Hashtable();
             choix["Schema"] = schema; choix["Fs"] = fs; choix["Cluster"] = cluster.ToString(); choix["Mode"] = wtg ? "WTG" : "Standard"; choix["Passes"] = passes.ToString();
             Moteur.Appeler("Start-CreationCle", Moteur.P("Numero", cle.Numero, "Iso", iso, "Choix", choix, "OptionsXml", OptionsXml(), "CompteSaisi", nomCompte.Text, "NomVolume", nomVolume.Text, "DossierTweakium", CleReglee.Preparer(wtg)));

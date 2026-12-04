@@ -185,7 +185,6 @@ Affiche « G-SYNC » à l'écran quand il est actif.	Mostra "G-SYNC" na tela qua
 Affiche à l'écran où tourne PhysX.	Mostra na tela onde o PhysX roda.
 Affiche à l'écran quand FXAA est actif.	Mostra na tela quando o FXAA está ativo.
 Affiche à l'écran si le jeu peut utiliser G-SYNC.	Mostra na tela se o jogo pode usar G-SYNC.
-Afficher aussi les disques durs USB	Mostrar também os HDs USB
 Afficher la Corbeille dans l'Explorateur	Mostrar a Lixeira no Explorer
 Afficher le pourcentage de batterie	Mostrar a porcentagem da bateria
 Afficher les Bibliothèques dans l'Explorateur	Mostrar as Bibliotecas no Explorer
@@ -441,7 +440,6 @@ Aucun. Edge affichera « géré par votre organisation », c'est normal avec des
 Aucune carte Nvidia détectée.	Nenhuma placa Nvidia detectada.
 Aucune carte graphique Nvidia en marche sur ce PC.	Nenhuma placa de vídeo Nvidia funcionando neste PC.
 Aucune carte réseau trouvée	Nenhum adaptador de rede encontrado
-Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	Nenhum pendrive de 8 GB ou mais encontrado. Conecte-o e clique em "Atualizar".
 Aucune de ces applis n'est installée.	Nenhum destes aplicativos está instalado.
 Aucune de ces applis n'est installée. Rien à faire.	Nenhum desses apps está instalado. Nada a fazer.
 Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller.	Nenhum destes aplicativos está instalado. Desligue o interruptor para reinstalá-los.
@@ -1490,7 +1488,7 @@ Créer un compte local nommé	Criar uma conta local chamada
 Créer un nom étendu et une icône (autorun.inf)	Criar um nome estendido e um ícone (autorun.inf)
 Créer un point de restauration	Criar um ponto de restauração
 Créer un point de restauration maintenant	Criar um ponto de restauração agora
-Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Criar um pendrive do Windows em:\n\n    {0}\n\ncom:\n    {1}\n\n{2}\n\nTODO O CONTEÚDO DESTE PENDRIVE SERÁ APAGADO. Desconecte seus outros pendrives e discos externos para evitar erros.
+TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    {*}\n\npour y mettre :\n    {*}\n\n{*}\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?	TUDO O QUE ESTÁ NESTE DISCO SERÁ APAGADO:\n\n    {0}\n\npara colocar:\n    {1}\n\n{2}\n\nVerifique se é o disco certo. Desconecte seus outros pendrives e discos externos para evitar erros.\n\nApagar este disco e criar o pendrive?
 Créé à {*}.	Criado às {0}.
 Câble Ethernet	Cabo Ethernet
 Câble Ethernet « {*} »	Cabo Ethernet «{0}»
@@ -1554,7 +1552,6 @@ Dernier test de Windows	Último teste do Windows
 Dernier test de Windows{*} : {*}	Último teste do Windows{0}: {1}
 Dernier test de la mémoire : aucun.	Último teste da memória: nenhum.
 Dernier test de la mémoire : {*}	Último teste de memória: {0}
-Dernière confirmation : effacer « {*} » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.	Última confirmação: apagar «{0}»?\n\nUma janela vai abrir e pedir ainda que você digite EFFACER.
 Des applis peuvent ne plus démarrer.	Alguns aplicativos podem não abrir mais.
 Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…	Aplicativos que a Microsoft não mantém mais: MSN Finanças, Culinária, Saúde, Esportes e Viagens, Tradutor, 3D Builder, Visualizador 3D, Print 3D, Paint 3D, Realidade misturada, Skype, Sway, OneNote para Windows 10, Planos móveis, Power BI, Diário, aplicativo Xbox antigo…
 Des articles choisis par Microsoft.	Artigos escolhidos pela Microsoft.
@@ -3503,7 +3500,6 @@ Panneau de configuration NVIDIA classique	Painel de controle NVIDIA clássico
 Panneau de configuration Nvidia	Painel de controle da Nvidia
 Panneaux	Painéis
 Par défaut	Padrão
-Par défaut seules les clés amovibles sont listées, pour éviter d'effacer un disque externe par erreur.	Por padrão só os pendrives removíveis são listados, para não apagar um disco externo por engano.
 Par défaut, Edge reste ouvert en cachette après la fermeture de sa dernière fenêtre, pour faire tourner ses extensions et ses notifications. Il garde alors de la mémoire et un peu de processeur. Avec ce réglage, fermer Edge l'arrête vraiment.	Por padrão, o Edge continua aberto escondido depois de fechar a última janela, para rodar extensões e notificações. Assim ele segura memória e um pouco de processador. Com este ajuste, fechar o Edge o encerra de verdade.
 Paramètres 3D	Ajustes 3D
 Paramètres > Activation (dépannage)	Configurações > Ativação (solução de problemas)
@@ -5463,7 +5459,7 @@ Langue ajoutée : {*} (édition n°{*}).	Idioma adicionado: {0} (edição nº {1
 Sauvegarde : {*}.	Backup: {0}.
 {0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…	{0}: procurando os arquivos dele no pacote de idiomas oficial da Microsoft (Windows 11 24H2 e 25H2)…
 {0} n'est pas dans le pack de langues de Microsoft.	{0} não está no pacote de idiomas da Microsoft.
-{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).	{0}: {1} arquivos a pegar na Microsoft (cerca de 150 MB, só este idioma).
+{0} : {1} fichiers à prendre chez Microsoft (environ 100 Mo, seulement cette langue).	{0}: {1} arquivos a pegar na Microsoft (cerca de 100 MB, só este idioma).
 {0} : {1} % ({2} reçus).	{0}: {1} % ({2} recebidos).
 Le serveur de Microsoft n'a pas laissé prendre seulement ta langue. Réessaie plus tard.	O servidor da Microsoft não deixou pegar só o seu idioma. Tente mais tarde.
 Fichiers de la langue {0} : {1}	Arquivos do idioma {0}: {1}
@@ -5502,7 +5498,7 @@ ISO de départ	ISO de partida
 Avec Windows	Com o Windows
 Ta sauvegarde	Seu backup
 Créer la clé USB	Criar o pendrive
-Choisis la clé : Tweakium te demande trois fois avant de l'effacer.	Escolha o pendrive: o Tweakium pergunta três vezes antes de apagá-lo.
+Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.	Escolha o pendrive: o Tweakium pergunta uma única vez antes de apagá-lo, mostrando o nome e a letra dele.
 Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.	Como o Rufus, mas dentro do Tweakium, com as mesmas opções: esquema de partição, sistema de arquivos, Windows To Go. As opções padrão servem para quase todos os PCs.
 Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…	Opções do pendrive (como o Rufus): GPT, FAT32, Windows To Go…
 La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.	A página Depois de reinstalar te guia: seu perfil, a ativação, seu backup.
@@ -6696,8 +6692,9 @@ Clic droit sur bureau	Clique direito na área de trabalho
 Clic droit sur un lecteur	Clique direito em uma unidade
 Pilotes réseau non copiés : {*}	Drivers de rede não copiados: {0}
 Nom de la clé dans l'Explorateur non changé : {*}	Nome do pendrive no Explorador não alterado: {0}
-Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	A nova ISO « …-Tweakium.iso » é gravada ao lado da original, que é mantida: é preciso tanto espaço livre quanto o tamanho dela.\nSeu idioma: o Tweakium pega só os arquivos dele no pacote de idiomas oficial da Microsoft (cerca de 150 MB, não os 5,8 GB do pacote inteiro) e os coloca na ISO. O Windows o adiciona durante a instalação (cerca de 2 minutos a mais) e o define como padrão. As telas da instalação continuam no idioma da ISO.\nSeu backup: ele fica no disco dele e o Tweakium o restaura a partir dele na sua primeira sessão. Marque « Copiá-lo também para a ISO » se esse disco for apagado ou desconectado.\nA nova ISO também serve para Rufus, Ventoy, uma máquina virtual ou um DVD.
-Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.	Adicionado ao Windows durante a instalação (cerca de 2 minutos a mais) e definido como padrão. Cerca de 150 MB da Microsoft.
-{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)	{0}, adicionado ao Windows durante a instalação e definido como padrão (cerca de 150 MB da Microsoft)
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 100 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	A nova ISO « …-Tweakium.iso » é gravada ao lado da original, que é mantida: é preciso tanto espaço livre quanto o tamanho dela.\nSeu idioma: o Tweakium pega só os arquivos dele no pacote de idiomas oficial da Microsoft (cerca de 100 MB, não os 5,8 GB do pacote inteiro) e os coloca na ISO. O Windows o adiciona durante a instalação (cerca de 2 minutos a mais) e o define como padrão. As telas da instalação continuam no idioma da ISO.\nSeu backup: ele fica no disco dele e o Tweakium o restaura a partir dele na sua primeira sessão. Marque « Copiá-lo também para a ISO » se esse disco for apagado ou desconectado.\nA nova ISO também serve para Rufus, Ventoy, uma máquina virtual ou um DVD.
+Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 100 Mo chez Microsoft.	Adicionado ao Windows durante a instalação (cerca de 2 minutos a mais) e definido como padrão. Cerca de 100 MB da Microsoft.
+{0}, ajouté à Windows pendant son installation et mis par défaut (environ 100 Mo chez Microsoft)	{0}, adicionado ao Windows durante a instalação e definido como padrão (cerca de 100 MB da Microsoft)
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} arquivos da Microsoft ({2} MB). O Windows os adiciona durante a instalação (cerca de 2 minutos a mais).
 Script d'ajout de la langue absent.	Script do idioma ausente.
+Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	Nenhum pendrive ou disco USB de 8 GB ou mais encontrado. Conecte-o e clique em « Atualizar ».

@@ -171,7 +171,7 @@ try {
         public static void NettoyerAuDemarrage()
         {
             string b = Path.Combine(Programme.Dossier, "iso-ouvert");
-            try { if (!Directory.Exists(b) || !Directory.EnumerateFileSystemEntries(b).Any()) return; } catch { return; }
+            try { if ((!Directory.Exists(b) || !Directory.EnumerateFileSystemEntries(b).Any()) && !AncienTravailLangue()) return; } catch { return; }
             DateTime avant;
             try { avant = System.Diagnostics.Process.GetCurrentProcess().StartTime; } catch { avant = DateTime.Now; }
             U.Fond(delegate
@@ -190,6 +190,20 @@ try {
                     }
                 }
             }, null);
+        }
+
+        // Dossier de travail de l'ancienne façon d'ajouter la langue (dans l'image de Windows, jusqu'au 4 décembre 2026) :
+        // s'il reste, CodeNettoyer referme l'image laissée ouverte et l'efface.
+        static bool AncienTravailLangue()
+        {
+            try
+            {
+                if (Directory.Exists(Path.Combine(Programme.Dossier, "langue-travail"))) return true;
+                foreach (var d in DriveInfo.GetDrives())
+                    if (d.DriveType == DriveType.Fixed && Directory.Exists(Path.Combine(d.RootDirectory.FullName, "Tweakium-langue"))) return true;
+            }
+            catch { }
+            return false;
         }
 
         // Auto-test : le script se lit sans erreur.
