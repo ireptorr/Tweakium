@@ -18,7 +18,7 @@ $Script:CatalogueLogiciels = @(
     @{ Nom = 'Dorion'; Categorie = 'Communication'; Winget = 'SpikeHD.Dorion'; Lien = 'https://spikehd.dev/projects/dorion/'; Description = 'Petit client Discord alternatif : plus léger, démarre plus vite, avec thèmes et extensions.' }
     @{ Nom = 'Element'; Categorie = 'Communication'; Winget = 'Element.Element'; Lien = 'https://element.io/'; Description = 'Client pour Matrix, un réseau de messagerie sécurisé et décentralisé.' }
     @{ Nom = 'Proton Mail'; Categorie = 'Communication'; Winget = 'Proton.ProtonMail'; Lien = 'https://proton.me/mail'; Description = 'Messagerie chiffrée de bout en bout de Proton : même Proton ne peut pas lire tes mails.' }
-    @{ Nom = 'QTox'; Categorie = 'Communication'; Winget = 'Tox.qTox'; Lien = 'https://qtox.github.io/'; Description = 'Messagerie libre centrée sur la confidentialité et la sécurité.' }
+    @{ Nom = 'QTox'; Categorie = 'Communication'; Winget = 'Tox.qTox'; Lien = 'https://github.com/TokTok/qTox'; Description = 'Messagerie libre centrée sur la confidentialité et la sécurité.' }
     @{ Nom = 'Signal'; Categorie = 'Communication'; Winget = 'OpenWhisperSystems.Signal'; Lien = 'https://signal.org/'; Description = 'Messagerie chiffrée de bout en bout, centrée sur la confidentialité.' }
     @{ Nom = 'Slack'; Categorie = 'Communication'; Winget = 'SlackTechnologies.Slack'; Lien = 'https://slack.com/'; Description = 'Messagerie d''équipe : canaux, messages directs et partage de fichiers.' }
     @{ Nom = 'Teams'; Categorie = 'Communication'; Winget = 'Microsoft.Teams'; Lien = 'https://www.microsoft.com/en-us/microsoft-teams/group-chat-software'; Description = 'Plateforme de travail en équipe de Microsoft : chat, visioconférence, partage de fichiers, liée à Office 365.' }

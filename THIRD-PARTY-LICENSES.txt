@@ -164,3 +164,12 @@ Intel's signature before running it.
 Disable Passkeys by TheConfax (MIT license)  -  https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml
 Not included: the extension is installed from the official Chrome, Edge and
 Firefox stores, only if you turn on the setting that blocks passkeys.
+
+------------------------------------------------------------------------
+Software icons (engine/icons)
+------------------------------------------------------------------------
+The small icons shown next to the apps on the Install and Tools pages are
+the logos of their publishers (favicons of their official websites). They
+belong to their owners, are only used to show which app is which, and are
+not covered by Tweakium's MIT license. They are stored in Tweakium.exe so
+that Tweakium does not contact these websites to display them.
