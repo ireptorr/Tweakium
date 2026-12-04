@@ -81,7 +81,7 @@ namespace Tweakium
                 return;
             }
             string quoi = "";
-            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 20 à 40 minutes de plus)", ContenuIso.NomLangue(ch.Langue)) +
+            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 10 à 20 minutes de plus)", ContenuIso.NomLangue(ch.Langue)) +
                                          (ch.NomEdition != null ? "\n        " + L.F("édition gardée : {0}", ch.NomEdition) : "");
             if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
             if (ch.Sauvegarde.Length > 0) quoi += "\n    •  " + L.F("ta sauvegarde ({0}), remise à ta première session", U.Taille(ch.TailleSauvegarde));

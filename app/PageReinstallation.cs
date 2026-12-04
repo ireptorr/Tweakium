@@ -831,7 +831,7 @@ namespace Tweakium
                 texteLangue.Text = L.F("Sans elle, Windows sera en {0}.", string.Join(", ", c.Langues.Select(ContenuIso.NomLangue).ToArray()));
                 return;
             }
-            texteLangue.Text = L.F("Tweakium prend seulement les fichiers de cette langue chez Microsoft (environ 150 Mo), les installe dans Windows et la met par défaut. Compte 20 à 40 minutes de plus. Les écrans de l'installation restent en {0}.", ContenuIso.NomLangue(c.Langues[0]));
+            texteLangue.Text = L.F("Tweakium prend seulement les fichiers de cette langue chez Microsoft (environ 150 Mo), les installe dans Windows et la met par défaut. Compte 10 à 20 minutes de plus. Les écrans de l'installation restent en {0}.", ContenuIso.NomLangue(c.Langues[0]));
             // Une seule édition reçoit la langue : celle choisie ici (IoT, sinon Pro, sinon la première).
             if (c.Editions.Length > 1)
             {

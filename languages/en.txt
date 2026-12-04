@@ -5274,17 +5274,10 @@ Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc 
 L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse.	The old version. Microsoft no longer fixes it for individuals (ended October 2025, ESU extension ended October 2026). Avoid it, except on an old PC that Windows 11 refuses.
 Pour jouer	For gaming
 Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office.	Games run the same on all of them. Without the Microsoft Store, the LTSC versions don't have Game Pass or Store games out of the box.
-Formater proprement, étape par étape : sauvegarde, Windows, ton ISO, la clé USB. La suite (profil, activation, langue) est dans Après réinstallation.	Format cleanly, step by step: backup, Windows, your ISO, the USB drive. The rest (profile, activation, language) is in After reinstalling.
-2. Télécharger Windows	2. Download Windows
 Édition (massgrave.dev)	Edition (massgrave.dev)
-En anglais sur massgrave.dev. Dans une autre langue, Tweakium prend l'Entreprise LTSC de cette langue (le même Windows) et l'installe en IoT.	In English on massgrave.dev. In another language, Tweakium takes Enterprise LTSC in that language (the same Windows) and installs it as IoT.
 L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft. Grand public seulement (Famille, Pro, Éducation… : l'édition se choisit à l'installation). Tweakium demande le lien à Microsoft avec Fido, de l'auteur de Rufus. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.	The official Windows 11 or 10 ISO, from Microsoft's servers. Consumer editions only (Home, Pro, Education…: you pick the edition during setup). Tweakium asks Microsoft for the link with Fido, by the author of Rufus. Microsoft doesn't offer the LTSC versions to the public, except the Enterprise LTSC evaluation.
 Autre source : directement chez Microsoft	Other source: straight from Microsoft
 3. Créer ton ISO	3. Create your ISO
-Coche ce que tu ajoutes à Windows : tout part d'un coup dans un nouvel ISO, puis sur la clé de l'étape 4.	Tick what you add to Windows: it all goes into a new ISO in one go, then onto the drive in step 4.
-Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille. L'image de Windows n'est pas modifiée : Tweakium ajoute des fichiers à côté (autounattend.xml, le dossier Tweakium, les pilotes, sources\\PID.txt).\nSi tu crées la clé avec Tweakium (étape 4), ce bouton est facultatif : la clé reçoit tout ça directement. Le nouvel ISO sert pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size. The Windows image isn't modified: Tweakium adds files next to it (autounattend.xml, the Tweakium folder, the drivers, sources\\PID.txt).\nIf you create the drive with Tweakium (step 4), this button is optional: the drive gets all of this directly. The new ISO is for Rufus, Ventoy, a virtual machine or a DVD.
-Installer l'édition IoT Entreprise LTSC (corrigée jusqu'en 2034)	Install the IoT Enterprise LTSC edition (fixed until 2034)
-Le même Windows qu'Entreprise LTSC, dans la langue de cet ISO, avec 5 ans de correctifs en plus et TPM facultatif. Tweakium ajoute sources\\PID.txt avec la clé générique publique de Microsoft : elle choisit l'édition, elle n'active pas Windows. Pour l'installation standard (pas Windows To Go).	The same Windows as Enterprise LTSC, in this ISO's language, with 5 more years of fixes and TPM optional. Tweakium adds sources\\PID.txt with Microsoft's public generic key: it picks the edition, it doesn't activate Windows. For the standard installation (not Windows To Go).
 Mêmes clavier, région et fuseau horaire que ce PC	Same keyboard, region and time zone as this PC
 Installation sans questions : compte local, sans TPM, sans compte Microsoft…	Installation without questions: local account, no TPM, no Microsoft account…
 Créer l'ISO	Create the ISO
@@ -5296,42 +5289,115 @@ Lecture de l'ISO…	Reading the ISO…
 L'ISO se prépare : suis-le dans le journal en bas. « Créer la clé » revient tout seul à la fin.	The ISO is being prepared: follow it in the log at the bottom. "Create the drive" comes back on its own at the end.
 Une clé est en cours de création : attends la fin pour refaire l'ISO.	A drive is being created: wait until it's done to remake the ISO.
 L'ISO de l'étape 3 se prépare : la clé le prendra une fois prêt. « Créer la clé » revient tout seul à la fin.	The ISO from step 3 is being prepared: the drive will use it once it's ready. "Create the drive" comes back on its own at the end.
-Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, l'ISO IoT n'existe qu'en anglais : dans une autre langue, Tweakium prend l'Entreprise LTSC de ta langue et l'installe en IoT. Licence : vendue avec ces appareils par leurs fabricants.	The same lighter Windows, made for specialized devices (checkouts, kiosks, machines). Fixed until October 2034. More flexible minimum requirements: TPM and Secure Boot optional. On massgrave.dev, the IoT ISO is English only: in another language, Tweakium takes Enterprise LTSC in your language and installs it as IoT. License: sold with those devices by their makers.
-IoT LTSC n'existe qu'en anglais sur massgrave.dev : Tweakium télécharge Entreprise LTSC 2024 dans ta langue (le même Windows), et l'étape 3 l'installera en IoT.	IoT LTSC only exists in English on massgrave.dev: Tweakium downloads Enterprise LTSC 2024 in your language (the same Windows), and step 3 will install it as IoT.
-ATTENTION (source orange) : {*}, langue {*}.\n\nLes liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (« Autre source », sous l'étape 2) est la plus sûre. Continuer ?	WARNING (orange source): {0}, language {1}.\n\nmassgrave.dev links don't lead to Microsoft but to third-party file hosts (buzzheavier.com, zerofs.link…), and no official hash is published with them. Nobody guarantees the file hasn't been modified.\n\nAt the end, the tool computes the SHA-256: compare it with a public hash (Microsoft, MVS, verification sites) before installing.\n\nThe Microsoft source ("Other source", under step 2) is the safest. Continue?
 Avec : {*}, Tweakium et ton profil	With: {0}, Tweakium and your profile
 Avec : {*}	With: {0}
-Pas encore d'ISO : télécharge-le à l'étape 2.	No ISO yet: download it in step 2.
 Lecture de la langue et de l'édition de l'ISO…	Reading the ISO's language and edition…
 Langue et édition : pas pu les lire ({0}).	Language and edition: couldn't read them ({0}).
 ce n'est peut-être pas un ISO de Windows	it may not be a Windows ISO
 lecture trop longue	reading took too long
 et {0} autres	and {0} more
 Dans cet ISO : {0}. Édition : {1}.	In this ISO: {0}. Edition: {1}.
-Il n'est pas dans la langue de ce PC ({0}). Pour l'avoir dans ta langue, retélécharge-le à l'étape 2 en la choisissant, même pour IoT LTSC. Sinon, elle s'ajoute après l'installation (page Après réinstallation).	It isn't in this PC's language ({0}). To get it in your language, download it again in step 2 and pick that language, even for IoT LTSC. Otherwise, it's added after installation (After reinstalling page).
-Windows s'est installé en Entreprise LTSC, pas en IoT. Pour passer en IoT : Paramètres > Système > Activation > Modifier la clé de produit, puis tape {0} (la clé générique publique de Microsoft : elle change l'édition, elle n'active pas Windows).	Windows was installed as Enterprise LTSC, not IoT. To switch to IoT: Settings > System > Activation > Change product key, then type {0} (Microsoft's public generic key: it changes the edition, it doesn't activate Windows).
 Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?	Create "{0}" next to the original ISO, which is kept?
 Avec :	With:
 Tweakium et ton profil	Tweakium and your profile
 les pilotes réseau de ce PC	this PC's network drivers
-l'édition IoT Entreprise LTSC (sources\\PID.txt)	the IoT Enterprise LTSC edition (sources\\PID.txt)
 les réponses d'installation (autounattend.xml)	the installation answers (autounattend.xml)
-Il faut autant de place libre que la taille de l'ISO. Quelques minutes : suis-le dans le journal en bas.	You need as much free space as the ISO's size. A few minutes: follow it in the log at the bottom.
 Tweakium : créer l'ISO	Tweakium: create the ISO
 Lecture de l'ISO en cours : réessaie dans quelques secondes.	The ISO is being read: try again in a few seconds.
 ISO prêt : {*}. L'étape 4 le reprend pour la clé.	ISO ready: {0}. Step 4 picks it up for the drive.
-L'ISO IoT LTSC n'existe qu'en anglais : Tweakium prend Entreprise LTSC 2024 en {*}, le même Windows. L'étape 3 l'installera en IoT.	The IoT LTSC ISO only exists in English: Tweakium takes Enterprise LTSC 2024 in {0}, the same Windows. Step 3 will install it as IoT.
-Pas d'ISO {*} pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute après l'installation (page Après réinstallation).	No {0} ISO for this product: English version (en-us) instead. Your language is added after installation (After reinstalling page).
 Rufus est déjà ouvert : il n'est pas relancé. S'il ne s'affiche pas encore, attends un peu (il lit les disques au démarrage).	Rufus is already open: it isn't started again. If it doesn't show yet, wait a bit (it reads the disks when it starts).
 (simulation) Rufus n'est pas lancé.	(simulation) Rufus isn't started.
-Édition IoT Entreprise LTSC : choisie à l'installation (sources\\PID.txt).	IoT Enterprise LTSC edition: chosen during installation (sources\\PID.txt).
 autounattend.xml : prêt.	autounattend.xml: ready.
 Dossier sources introuvable dans le nouvel ISO.	sources folder not found in the new ISO.
-sources\\PID.txt n'a pas pu être ajouté au nouvel ISO.	sources\\PID.txt couldn't be added to the new ISO.
 Ils partent avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	They go with Windows. At your first sign-in, Tweakium opens on its own and puts your profile back. The apps you removed from this PC aren't even installed. Tweakium is also placed on your Desktop.
 Ce profil part avec Tweakium, dans ton ISO et sur la clé. Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	This profile goes with Tweakium, into your ISO and onto the drive. At first startup, it is applied and Tweakium is on the Desktop.
 Si Windows n'est pas dans ta langue, ajoute-la ici et mets-la par défaut.	If Windows isn't in your language, add it here and make it the default.
-Édition IoT Entreprise LTSC (sources\\PID.txt).	IoT Enterprise LTSC edition (sources\\PID.txt).
+Formater proprement, étape par étape : Windows, ta sauvegarde, ton ISO, la clé USB. La suite (profil, activation, langue) est dans Après réinstallation.	Format cleanly, step by step: Windows, your backup, your ISO, the USB drive. The rest (profile, activation, language) is in After reinstalling.
+1. Télécharger Windows	1. Download Windows
+Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium pendant que tu fais la sauvegarde, puis passe tout seul à l'étape 3.	Choose the edition and language: the ISO downloads in Tweakium while you make the backup, then moves on to step 3 by itself.
+Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.	The ISOs listed on massgrave.dev are Microsoft files hosted by third parties (buzzheavier.com, zerofs.link…), without an official hash: a warning shows first, and the SHA-256 hash is computed at the end for you to compare.\nbuzzheavier.com blocks programs (anti-bot challenge): its page opens, you click "Download File" and Tweakium picks the file up from Downloads.\nIf a backup disk is chosen in step 2, the ISO goes into its ISO folder; otherwise into Downloads. Progress shows in the log at the bottom.
+En anglais seulement. L'étape 3 peut y ajouter ta langue.	English only. Step 3 can add your language to it.
+2. Sauvegarder avant de formater	2. Back up before formatting
+Copie tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque : le formatage efface tout le disque de Windows. À l'étape 3, tu choisis ce qui revient tout seul avec Windows.	Copies your folders, your app list and your drivers to ANOTHER disk: formatting erases the whole Windows disk. In step 3, you choose what comes back with Windows by itself.
+Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge. La liste des applis sert à les réinstaller d'un coup avec winget.	Nothing is deleted: it's a copy. You can start it while the ISO downloads. The app list is used to reinstall them all at once with winget.
+Choisis la langue de Windows, ce qui part avec lui et ta sauvegarde : tout part d'un coup dans un nouvel ISO, puis sur la clé de l'étape 4.	Choose Windows' language, what goes with it and your backup: it all goes into a new ISO in one go, then onto the drive in step 4.
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille, plus ta sauvegarde.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : les dossiers cochés partent dans l'ISO, puis Tweakium les remet à leur place à ta première session.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size, plus your backup.\nYour language: Tweakium takes only its files from Microsoft's official language pack (about 150 MB, not the whole 5.8 GB pack), installs them into the Windows image and makes it the default. The installation screens stay in the ISO's language.\nYour backup: the ticked folders go into the ISO, then Tweakium puts them back in place at your first session.\nThe new ISO also works for Rufus, Ventoy, a virtual machine or a DVD.
+Langue de Windows	Windows language
+Ajouter ta langue à Windows et la mettre par défaut	Add your language to Windows and make it the default
+Ta sauvegarde, remise toute seule à ta première session	Your backup, put back by itself at your first session
+Choisir une autre sauvegarde	Choose another backup
+Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 2).	Windows can reinstall itself, without a USB stick. Back up first (step 2).
+Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. L'ISO IoT n'existe qu'en anglais : l'étape « Créer ton ISO » y ajoute ta langue. Licence : vendue avec ces appareils par leurs fabricants.	The same lighter Windows, made for specialized devices (checkouts, kiosks, machines). Fixed until October 2034. More flexible minimum requirements: TPM and Secure Boot optional. The IoT ISO only exists in English: the "Create your ISO" step adds your language to it. License: sold with those devices by their makers.
+ATTENTION (source orange) : {*}, langue {*}.\n\nLes liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (« Autre source », sous l'étape 1) est la plus sûre. Continuer ?	WARNING (orange source): {0}, language {1}.\n\nmassgrave.dev links don't lead to Microsoft but to third-party file hosts (buzzheavier.com, zerofs.link…), and no official hash is published with them. Nobody guarantees the file hasn't been modified.\n\nAt the end, the tool computes the SHA-256: compare it with a public hash (Microsoft, MVS, verification sites) before installing.\n\nThe Microsoft source ("Other source", under step 1) is the safest. Continue?
+IoT LTSC n'existe qu'en anglais : Tweakium télécharge la version anglaise, puis l'étape 3 « Créer ton ISO » y ajoute ta langue.	IoT LTSC only exists in English: Tweakium downloads the English version, then step 3 "Create your ISO" adds your language to it.
+ISO : aucun pour l'instant (télécharge-le à l'étape 1, ou choisis un fichier).	ISO: none yet (download it in step 1, or choose a file).
+Pas encore d'ISO : télécharge-le à l'étape 1.	No ISO yet: download it in step 1.
+Windows sera en {0} : cet ISO l'a déjà.	Windows will be in {0}: this ISO already has it.
+Cet ISO n'est pas en {0}, et Tweakium ne sait ajouter une langue qu'à Windows 11 24H2 ou 25H2. Retélécharge-le en {0} à l'étape 1, sinon la langue s'ajoute après l'installation (page Après réinstallation).	This ISO isn't in {0}, and Tweakium can only add a language to Windows 11 24H2 or 25H2. Download it again in {0} in step 1; otherwise the language is added after installation (After reinstalling page).
+Ajouter {0} à Windows et la mettre par défaut	Add {0} to Windows and make it the default
+Sans elle, Windows sera en {0}.	Without it, Windows will be in {0}.
+Tweakium prend seulement les fichiers de cette langue chez Microsoft (environ 150 Mo), les installe dans Windows et la met par défaut. Compte 10 à 20 minutes de plus. Les écrans de l'installation restent en {0}.	Tweakium takes only this language's files from Microsoft (about 150 MB), installs them into Windows and makes it the default. Allow 10 to 20 more minutes. The installation screens stay in {0}.
+Édition gardée dans le nouvel ISO (elle seule reçoit la langue)	Edition kept in the new ISO (only it gets the language)
+Recherche de ta sauvegarde…	Looking for your backup…
+Pilotes sauvegardés	Backed-up drivers
+Réseaux Wi-Fi	Wi-Fi networks
+Liste de tes applis, réinstallées avec winget	List of your apps, reinstalled with winget
+Aucune sauvegarde trouvée sur tes autres disques : fais-la à l'étape 2, ou choisis son dossier.	No backup found on your other disks: make it in step 2, or choose its folder.
+Cette sauvegarde est vide pour l'instant : si elle est en cours, clique « Actualiser » quand elle est finie.	This backup is empty for now: if it's running, click "Refresh" when it's done.
+Sauvegarde : {0}. Coche ce qui revient avec Windows ; le reste reste sur ce disque.	Backup: {0}. Tick what comes back with Windows; the rest stays on that disk.
+À remettre : {0}. Le nouvel ISO fera environ {1} : il faut une clé USB d'au moins {2} Go.	To put back: {0}. The new ISO will be about {1}: you need a USB drive of at least {2} GB.
+Choisis le dossier « Sauvegarde-PC-… » fait à l'étape 2	Choose the "Sauvegarde-PC-…" folder made in step 2
+Aucun ISO : télécharge-le (étape 1) ou clique « Choisir un autre ISO ».	No ISO: download it (step 1) or click "Choose another ISO".
+Aucun ISO : télécharge-le à l'étape 1, ou clique « Choisir un autre ISO ».	No ISO: download it in step 1, or click "Choose another ISO".
+{0} s'ajoute dans l'ISO : clique d'abord « Créer l'ISO » à l'étape 3. La clé prendra ensuite ce nouvel ISO.	{0} is added inside the ISO: first click "Create the ISO" in step 3. The drive will then use that new ISO.
+Ta sauvegarde part dans l'ISO de l'étape 3, pas directement sur la clé. Clique d'abord « Créer l'ISO », puis « Créer la clé ».\n\nCréer quand même la clé sans ta sauvegarde ?	Your backup goes into the ISO from step 3, not straight onto the drive. First click "Create the ISO", then "Create the drive".\n\nCreate the drive anyway, without your backup?
+L'ISO ({0}) ne rentre pas sur cette clé ({1}). Prends une clé plus grande, ou décoche des dossiers de ta sauvegarde puis refais l'ISO.	The ISO ({0}) doesn't fit on this drive ({1}). Use a bigger drive, or untick folders of your backup and remake the ISO.
+Ta sauvegarde est remise par Tweakium à ta première session : coche aussi « Ajouter Tweakium et mon profil ».	Your backup is put back by Tweakium at your first session: also tick "Add Tweakium and my profile".
+{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 10 à 20 minutes de plus)	{0} added to Windows and made the default (about 150 MB from Microsoft, 10 to 20 more minutes)
+édition gardée : {0}	edition kept: {0}
+ta sauvegarde ({0}), remise à ta première session	your backup ({0}), put back at your first session
+Il faut autant de place libre que la taille de l'ISO, plus {0} pour ta sauvegarde.	You need as much free space as the ISO's size, plus {0} for your backup.
+Il faut autant de place libre que la taille de l'ISO.	You need as much free space as the ISO's size.
+Pour ajouter la langue, il faut aussi environ 25 Go libres pendant le travail.	To add the language, you also need about 25 GB free while it works.
+Suis l'avancement dans le journal en bas.	Follow the progress in the log at the bottom.
+Langue ajoutée : {*} (édition n°{*}).	Language added: {0} (edition no. {1}).
+Sauvegarde : {*}.	Backup: {0}.
+{0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…	{0}: looking for its files in Microsoft's official language pack (Windows 11 24H2 and 25H2)…
+{0} n'est pas dans le pack de langues de Microsoft.	{0} isn't in Microsoft's language pack.
+{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).	{0}: {1} files to get from Microsoft (about 150 MB, only this language).
+{0} : {1} % ({2} reçus).	{0}: {1} % ({2} received).
+Le serveur de Microsoft n'a pas laissé prendre seulement ta langue. Réessaie plus tard.	Microsoft's server didn't allow taking only your language. Try again later.
+Fichiers de la langue {0} : {1}	Files for the {0} language: {1}
+Ta sauvegarde est venue avec Windows : Tweakium la remet en place (une fenêtre montre l'avancement).	Your backup came with Windows: Tweakium is putting it back in place (a window shows the progress).
+Ta sauvegarde n'a pas pu être remise : {*}	Your backup couldn't be put back: {0}
+Pas d'ISO {*} pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute dans l'ISO à l'étape 3 « Créer ton ISO ».	No {0} ISO for this product: English version (en-us) instead. Your language is added inside the ISO in step 3 "Create your ISO".
+Il est repris tout seul à l'étape 3 « Créer ton ISO ».	It's picked up by itself in step 3 "Create your ISO".
+Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({*}).	Over 4 GB, too big for FAT32: stays on your backup disk ({0}).
+Ouverture de l'ISO...	Opening the ISO...
+Tweakium, ton profil et autounattend.xml : prêts.	Tweakium, your profile and autounattend.xml: ready.
+Ta sauvegarde : {*} élément(s), {*} Go.	Your backup: {0} item(s), {1} GB.
+Ajout de {*} à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO.	Adding {0} to Windows: 10 to 20 minutes depending on the PC. The installation screens stay in the ISO's language.
+Copie de l'édition choisie dans un nouvel install.wim (quelques minutes)...	Copying the chosen edition into a new install.wim (a few minutes)...
+Ouverture de l'image de Windows...	Opening the Windows image...
+Pack de langue {*} (quelques minutes)...	Language pack {0} (a few minutes)...
+{*} fonctionnalités de Windows en {*}...	{0} Windows features in {1}...
+{*} par défaut...	{0} as default...
+Enregistrement de l'image (quelques minutes)...	Saving the image (a few minutes)...
+Langues de Windows : {*} (par défaut : {*}).	Windows languages: {0} (default: {1}).
+Préparation du nouvel ISO...	Preparing the new ISO...
+Écriture de {*} ({*} Go)...	Writing {0} ({1} GB)...
+ISO prêt : {*}	ISO ready: {0}
+L'ISO d'origine est gardé à côté : tu peux le supprimer si tu n'en as plus besoin.	The original ISO is kept next to it: you can delete it if you no longer need it.
+La sauvegarde a besoin de Tweakium dans l'ISO : c'est lui qui la remet à ta première session.	The backup needs Tweakium in the ISO: it's what puts it back at your first session.
+Élément de la sauvegarde introuvable : {*}	Backup item not found: {0}
+Pas assez de place sur {*} : il faut environ {*} Go libres, il y en a {*}.	Not enough space on {0}: about {1} GB free is needed, there are {2}.
+Pas assez de place pour ajouter la langue : il faut environ {*} Go libres sur un disque NTFS pendant le travail (en plus de {*} Go pour le nouvel ISO).	Not enough space to add the language: about {0} GB free on an NTFS disk is needed while it works (plus {1} GB for the new ISO).
+Image de Windows introuvable (sources\\install.wim ou install.esd) : une image découpée (install.swm) ne peut pas recevoir de langue.	Windows image not found (sources\\install.wim or install.esd): a split image (install.swm) can't receive a language.
+L'image de Windows avec ta langue n'a pas pu être mise dans le nouvel ISO.	The Windows image with your language couldn't be put into the new ISO.
+{*} n'est pas signé par Microsoft ({*}) : rien n'est ajouté.	{0} isn't signed by Microsoft ({1}): nothing is added.
+Pack de langue {*} absent de {*}.	Language pack {0} missing from {1}.
+{*} n'apparaît pas dans la nouvelle image de Windows.	{0} doesn't appear in the new Windows image.
+sources\\lang.ini n'a pas été refait.	sources\\lang.ini wasn't rebuilt.
 Un PC qui ne sert qu'à jouer, avec un processeur Intel ancien.	A PC used only for gaming, with an older Intel processor.
 Un VPN (NordVPN, Proton, VPN du travail…)	A VPN (NordVPN, Proton, work VPN…)
 Un Windows jetable pour tester un programme douteux en sécurité. Téléchargé depuis Windows Update si besoin (source Microsoft).	A disposable Windows to safely test a dubious program. Downloaded from Windows Update if needed (Microsoft source).

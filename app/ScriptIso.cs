@@ -85,7 +85,7 @@ try {
 
     # Ta langue dans l'image de Windows (fichiers de Microsoft déjà téléchargés par Tweakium dans $paquets).
     if ($langue) {
-        Write-Host ""Ajout de $langue à Windows : 20 à 40 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
+        Write-Host ""Ajout de $langue à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
         Add-TweakiumLangue -Image $image -Index ([int]$edition) -Langue $langue -Paquets $paquets -Travail $travail
     }
 
