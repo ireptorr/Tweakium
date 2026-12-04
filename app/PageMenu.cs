@@ -688,6 +688,7 @@ namespace Tweakium
         StackPanel zoneApercu, zoneAvantApres;
         Cartes.Bandeau bandeau;
         TextBlock noteMenu;
+        ScrollChangedEventHandler suiviApercu;   // garde l'avant / après visible pendant le défilement
         List<EntreeMenu> entrees = new List<EntreeMenu>();
 
         static readonly string[] OrdreLieux = { "Fichier", "Dossier", "Fond", "Bureau", "Lecteur" };
@@ -793,10 +794,38 @@ namespace Tweakium
                 Grid.SetColumnSpan(carteApercu, etroit ? 2 : 1);
                 carteApercu.Margin = etroit ? new Thickness(0, 2, 0, 12) : new Thickness(16, 0, 0, 12);
                 carteApercu.HorizontalAlignment = etroit ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+                SuivreApercu(deux, carteApercu);
             };
+            // L'avant / après reste à l'écran quand on fait défiler la liste (comme collé en haut de la page) ;
+            // plus haut que la fenêtre, il défile d'abord jusqu'à montrer son bas, puis reste collé en bas.
+            carteApercu.RenderTransform = new TranslateTransform();
+            carteApercu.SizeChanged += delegate { SuivreApercu(deux, carteApercu); };
+            if (suiviApercu != null) Defile.ScrollChanged -= suiviApercu;
+            suiviApercu = delegate { SuivreApercu(deux, carteApercu); };
+            Defile.ScrollChanged += suiviApercu;
             Liste.Children.Add(deux);
             Redessiner();
             MajCompteur();
+        }
+
+        void SuivreApercu(Grid deux, Border carte)
+        {
+            var decale = carte.RenderTransform as TranslateTransform;
+            if (decale == null) return;
+            double y = 0;
+            try
+            {
+                // Seulement quand l'aperçu est à droite de la liste (fenêtre large), pas quand il passe dessous.
+                if (Grid.GetColumn(carte) == 1 && deux.IsLoaded && Defile.IsAncestorOf(deux))
+                {
+                    double passe = -deux.TransformToAncestor(Defile).Transform(new Point(0, 0)).Y;   // haut de la liste déjà sorti de l'écran
+                    double vue = Defile.ViewportHeight, h = carte.ActualHeight;
+                    y = h + 16 <= vue ? passe + 8 : passe - (h + 16 - vue);
+                    y = Math.Max(0, Math.Min(y, deux.ActualHeight - h - 12));
+                }
+            }
+            catch { y = 0; }
+            if (Math.Abs(decale.Y - y) > 0.5) decale.Y = y;
         }
 
         public override void MajCompteur()
