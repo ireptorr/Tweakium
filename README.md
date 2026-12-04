@@ -103,7 +103,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 Tweakium runs entirely from its .exe and only writes to:
 
 - `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme and language, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall;
-- `%TEMP%\Tweakium`: scripts run in the background, deleted as soon as they finish.
+- `%TEMP%`: temporary files (an ISO being built, the Ultimate scripts while they run), deleted afterwards.
 
 ## 🔨 Build the .exe
 
