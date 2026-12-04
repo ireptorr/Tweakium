@@ -160,7 +160,7 @@ namespace Tweakium
         // autres : des noms de secours (description du fichier, nom du fichier…). Les règles de nom passent sur tous
         // les noms avant l'éditeur. « Mises à jour » se lit seulement dans les noms sûrs : Discord, Slack ou Teams se
         // lancent par un « Update.exe » qui n'est pas une mise à jour.
-        static readonly Regex MiseAJour = new Regex(@"^mise à jour de |\b(update|updater|updates|auto-?updater?|maintenance service|update ?(service|task|scheduler|checker|helper|notifier|agent|monitor))\b|googleupdate|edgeupdate|braveupdate|jusched|\bupdatetask", O);
+        static readonly Regex ReMiseAJour = new Regex(@"^mise à jour de |\b(update|updater|updates|auto-?updater?|maintenance service|update ?(service|task|scheduler|checker|helper|notifier|agent|monitor))\b|googleupdate|edgeupdate|braveupdate|jusched|\bupdatetask", O);
         public static Rangement ClasserDemarrage(IList<string> noms, IList<string> autres, string editeur, string fichier, string commande)
         {
             Charger();
@@ -180,7 +180,7 @@ namespace Tweakium
         static string LocalDemarrage(List<string> surs, List<string> tous, string editeur, string fichier, string commande, out string pourquoi)
         {
             pourquoi = "d'après son nom";
-            foreach (string n in surs) if (MiseAJour.IsMatch(Propre(n))) return MisesAJour;
+            foreach (string n in surs) if (ReMiseAJour.IsMatch(Propre(n))) return MisesAJour;
             string principal = surs.Count > 0 ? surs[0] : "";
             string dossier = "";
             try { if (!string.IsNullOrEmpty(fichier)) dossier = Path.GetDirectoryName(fichier) + "\\"; } catch { }
