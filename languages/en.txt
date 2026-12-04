@@ -6072,7 +6072,6 @@ Ils partent avec Windows. À ta première session, Tweakium s'ouvre tout seul et
 Ce profil part avec Tweakium, dans ton ISO et sur la clé. Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	This profile goes with Tweakium, into your ISO and onto the drive. At first startup, it is applied and Tweakium is on the Desktop.
 Si Windows n'est pas dans ta langue, ajoute-la ici et mets-la par défaut.	If Windows isn't in your language, add it here and make it the default.
 Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.	The ISOs listed on massgrave.dev are Microsoft files hosted by third parties (buzzheavier.com, zerofs.link…), without an official hash: a warning shows first, and the SHA-256 hash is computed at the end for you to compare.\nbuzzheavier.com blocks programs (anti-bot challenge): its page opens, you click "Download File" and Tweakium picks the file up from Downloads.\nIf a backup disk is chosen in step 2, the ISO goes into its ISO folder; otherwise into Downloads. Progress shows in the log at the bottom.
-Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size.\nYour language: Tweakium takes only its files from Microsoft's official language pack (about 150 MB, not the whole 5.8 GB pack), installs them into the Windows image and makes it the default. The installation screens stay in the ISO's language.\nYour backup: it stays on its drive and Tweakium puts it back from there at your first session. Tick "Also copy it into the ISO" if this drive will be erased or unplugged.\nThe new ISO also works for Rufus, Ventoy, a virtual machine or a DVD.
 Langue de Windows	Windows language
 Choisir une autre sauvegarde	Choose another backup
 Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 2).	Windows can reinstall itself, without a USB stick. Back up first (step 2).
@@ -6090,12 +6089,9 @@ Aucun ISO : télécharge-le à l'étape 1, ou clique « Choisir un autre ISO ».
 Ta sauvegarde part dans l'ISO de l'étape 3, pas directement sur la clé. Clique d'abord « Créer l'ISO », puis « Créer la clé ».\n\nCréer quand même la clé sans ta sauvegarde ?	Your backup goes into the ISO from step 3, not straight onto the drive. First click "Create the ISO", then "Create the drive".\n\nCreate the drive anyway, without your backup?
 L'ISO ({0}) ne rentre pas sur cette clé ({1}). Prends une clé plus grande, ou décoche des dossiers de ta sauvegarde puis refais l'ISO.	The ISO ({0}) doesn't fit on this drive ({1}). Use a bigger drive, or untick folders of your backup and remake the ISO.
 Ta sauvegarde est remise par Tweakium à ta première session : coche aussi « Ajouter Tweakium et mon profil ».	Your backup is put back by Tweakium at your first session: also tick "Add Tweakium and my profile".
-{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 5 à 10 minutes de plus)	{0} added to Windows and made the default (about 150 MB from Microsoft, 5 to 10 more minutes)
-édition gardée : {0}	edition kept: {0}
 ta sauvegarde ({0}), remise à ta première session	your backup ({0}), put back at your first session
 Il faut autant de place libre que la taille de l'ISO, plus {0} pour ta sauvegarde.	You need as much free space as the ISO's size, plus {0} for your backup.
 Il faut autant de place libre que la taille de l'ISO.	You need as much free space as the ISO's size.
-Pour ajouter la langue, il faut aussi environ 25 Go libres pendant le travail.	To add the language, you also need about 25 GB free while it works.
 Suis l'avancement dans le journal en bas.	Follow the progress in the log at the bottom.
 Langue ajoutée : {*} (édition n°{*}).	Language added: {0} (edition no. {1}).
 Sauvegarde : {*}.	Backup: {0}.
@@ -6113,11 +6109,6 @@ Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({*}).	O
 Ouverture de l'ISO...	Opening the ISO...
 Tweakium, ton profil et autounattend.xml : prêts.	Tweakium, your profile and autounattend.xml: ready.
 Ta sauvegarde : {*} élément(s), {*} Go.	Your backup: {0} item(s), {1} GB.
-Copie de l'édition choisie dans un nouvel install.wim (quelques minutes)...	Copying the chosen edition into a new install.wim (a few minutes)...
-Ouverture de l'image de Windows...	Opening the Windows image...
-{*} par défaut...	{0} as default...
-Enregistrement de l'image (quelques minutes)...	Saving the image (a few minutes)...
-Langues de Windows : {*} (par défaut : {*}).	Windows languages: {0} (default: {1}).
 Préparation du nouvel ISO...	Preparing the new ISO...
 Écriture de {*} ({*} Go)...	Writing {0} ({1} GB)...
 ISO prêt : {*}	ISO ready: {0}
@@ -6125,13 +6116,8 @@ L'ISO d'origine est gardé à côté : tu peux le supprimer si tu n'en as plus b
 La sauvegarde a besoin de Tweakium dans l'ISO : c'est lui qui la remet à ta première session.	The backup needs Tweakium in the ISO: it's what puts it back at your first session.
 Élément de la sauvegarde introuvable : {*}	Backup item not found: {0}
 Pas assez de place sur {*} : il faut environ {*} Go libres, il y en a {*}.	Not enough space on {0}: about {1} GB free is needed, there are {2}.
-Pas assez de place pour ajouter la langue : il faut environ {*} Go libres sur un disque NTFS pendant le travail (en plus de {*} Go pour le nouvel ISO).	Not enough space to add the language: about {0} GB free on an NTFS disk is needed while it works (plus {1} GB for the new ISO).
-Image de Windows introuvable (sources\\install.wim ou install.esd) : une image découpée (install.swm) ne peut pas recevoir de langue.	Windows image not found (sources\\install.wim or install.esd): a split image (install.swm) can't receive a language.
-L'image de Windows avec ta langue n'a pas pu être mise dans le nouvel ISO.	The Windows image with your language couldn't be put into the new ISO.
 {*} n'est pas signé par Microsoft ({*}) : rien n'est ajouté.	{0} isn't signed by Microsoft ({1}): nothing is added.
 Pack de langue {*} absent de {*}.	Language pack {0} missing from {1}.
-{*} n'apparaît pas dans la nouvelle image de Windows.	{0} doesn't appear in the new Windows image.
-sources\\lang.ini n'a pas été refait.	sources\\lang.ini wasn't rebuilt.
 Réinstaller Windows proprement, étape par étape. Rien n'est effacé sans que tu le confirmes.	Reinstall Windows cleanly, step by step. Nothing is erased without your confirmation.
 Télécharger Windows	Download Windows
 Choisis l'édition et la langue. L'ISO se télécharge pendant que tu fais l'étape 2.	Choose the edition and language. The ISO downloads while you do step 2.
@@ -6161,8 +6147,6 @@ Tweakium regarde si l'ISO a déjà cette langue dès qu'un ISO est choisi.	Tweak
 Windows sera en {0}, la langue de l'ISO.	Windows will be in {0}, the ISO's language.
 Déjà dans cet ISO : rien à ajouter.	Already in this ISO: nothing to add.
 Pas possible avec cet ISO : Tweakium ajoute une langue seulement à Windows 11 24H2 ou 25H2. Windows sera en {0}.	Not possible with this ISO: Tweakium only adds a language to Windows 11 24H2 or 25H2. Windows will be in {0}.
-Ajoutée dans l'ISO et mise par défaut : environ 150 Mo chez Microsoft, 5 à 10 minutes de plus.	Added into the ISO and made the default: about 150 MB from Microsoft, 5 to 10 more minutes.
-Édition à garder (elle seule reçoit la langue)	Edition to keep (only it gets the language)
 Aucune sauvegarde trouvée : fais-la à l'étape 2, ou choisis son dossier.	No backup found: make it in step 2, or choose its folder.
 Cette sauvegarde est vide pour l'instant : clique « Actualiser » quand elle est finie.	This backup is empty for now: click "Refresh" when it's done.
 Coche ce que Tweakium remet tout seul à ta première session ({0}).	Tick what Tweakium puts back by itself at your first session ({0}).
@@ -7219,12 +7203,6 @@ Ta sauvegarde « {0} » n'est sur aucun disque branché : branche son disque, pu
 Ta sauvegarde est sur {0} : Tweakium la remet en place (une fenêtre montre l'avancement).	Your backup is on {0}: Tweakium is putting it back in place (a window shows the progress).
 « {*} » reste sur ton disque de sauvegarde : {*} fichier(s) aux chemins trop longs pour l'ISO. Remets-le avec la page Après réinstallation.	"{0}" stays on your backup drive: {1} file(s) with paths too long for the ISO. Put it back with the After reinstalling page.
 « {*} » reste sur ton disque de sauvegarde ({*}). Remets-le avec la page Après réinstallation.	"{0}" stays on your backup drive ({1}). Put it back with the After reinstalling page.
-Ajout de {*} à Windows : quelques minutes. Les écrans de l'installation restent dans la langue de l'ISO.	Adding {0} to Windows: a few minutes. The installation screens stay in the ISO's language.
-Defender ne scanne pas le dossier de travail pendant l'ajout de la langue (remis à la fin).	Defender doesn't scan the work folder while the language is added (turned back on at the end).
-Pack de langue {*}, ses options et la langue de {*} fonctionnalités de Windows (quelques minutes)...	Language pack {0}, its features and the language of {1} Windows features (a few minutes)...
-DISM /Add-Package : code {*}. {*}	DISM /Add-Package: code {0}. {1}
-DISM /Set-AllIntl : code {*}. {*}	DISM /Set-AllIntl: code {0}. {1}
-DISM /Gen-LangINI : code {*}. {*}	DISM /Gen-LangINI: code {0}. {1}
 Windows n'arrive pas à ouvrir l'ISO.	Windows can't open the ISO.
 Windows n'arrive pas à ouvrir l'ISO (mountvol : {*}).	Windows can't open the ISO (mountvol: {0}).
 Ce n'est pas un ISO d'installation de Windows (sources\\boot.wim absent).	This isn't a Windows installation ISO (sources\\boot.wim missing).
@@ -7407,3 +7385,10 @@ Clic droit sur un dossier	Right-click on a folder
 Clic droit sur fond d'un dossier	Right-click on a folder background
 Clic droit sur bureau	Right-click on the desktop
 Clic droit sur un lecteur	Right-click on a drive
+Pilotes réseau non copiés : {*}	Network drivers not copied: {0}
+Nom de la clé dans l'Explorateur non changé : {*}	Drive name in File Explorer not changed: {0}
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size.\nYour language: Tweakium takes only its files from Microsoft's official language pack (about 150 MB, not the 5.8 GB of the whole pack) and puts them in the ISO. Windows adds it during its installation (about 2 more minutes) and makes it the default. The installation screens stay in the ISO's language.\nYour backup: it stays on its drive and Tweakium puts it back from there at your first session. Tick "Also copy it into the ISO" if this drive will be erased or unplugged.\nThe new ISO also works with Rufus, Ventoy, a virtual machine or a DVD.
+Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.	Added to Windows during its installation (about 2 more minutes) and made the default. About 150 MB from Microsoft.
+{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)	{0}, added to Windows during its installation and made the default (about 150 MB from Microsoft)
+{*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} files from Microsoft ({2} MB). Windows adds them during its installation (about 2 more minutes).
+Script d'ajout de la langue absent.	Language script missing.

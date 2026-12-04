@@ -231,7 +231,7 @@ namespace Tweakium
         List<string> codesLangue = new List<string>();   // codes des langues du menu (null = garder celle de l'ISO)
         // Couleur de chaque étape (pas de vert, orange ni rouge : ils sont réservés au risque).
         internal const string C1 = "#7DD3FC", C2 = "#5EEAD4", C3 = "#9DB0FF", C4 = "#F9A8D4", C5 = "#C4B5FD", C6 = "#F0ABFC";
-        StackPanel zoneEdition, zoneSauvegarde;
+        StackPanel zoneSauvegarde;
         TextBlock texteSauvegarde, texteTotal;
         CheckBox caseDansIso;        // « La copier aussi dans l'ISO »
         bool? dansIsoChoisi;         // ce que tu as choisi pour cette case (sinon : selon le disque de la sauvegarde)
@@ -312,7 +312,7 @@ namespace Tweakium
             cartes["2"] = e2;
 
             // 3. Créer ton ISO : ce qui part avec Windows, mis d'un coup dans un nouvel ISO (IsoTweakium.cs) et sur la clé de l'étape 4.
-            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
+            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
             corps.Children.Add(Etapes.Section("ISO de départ"));
             texteIso = U.Gras("", Coul.Texte, 13.5);
             texteIso.HorizontalAlignment = HorizontalAlignment.Left;
@@ -342,9 +342,6 @@ namespace Tweakium
             corps.Children.Add(choixLangue.Bouton);
             texteLangue = Etapes.Note("");
             corps.Children.Add(texteLangue);
-            zoneEdition = new StackPanel();
-            zoneEdition.Visibility = Visibility.Collapsed;
-            corps.Children.Add(zoneEdition);
             corps.Children.Add(Etapes.Section("Avec Windows"));
             CleReglee.Options(corps);   // Tweakium et ton profil, pilotes réseau (CleReglee.cs, CleProfil.cs)
             // Ta sauvegarde (étape 2) : elle reste sur son disque, et Tweakium la remet depuis lui à ta première session (rien à
@@ -906,7 +903,6 @@ namespace Tweakium
         {
             if (choixLangue == null) return;
             var c = contenuAffiche;
-            zoneEdition.Visibility = Visibility.Collapsed;
             texteLangue.Foreground = Coul.P(Coul.Discret);
             if (c == null || c.Erreur != null || c.Langues.Length == 0)
             {
@@ -927,25 +923,7 @@ namespace Tweakium
                 texteLangue.Text = L.F("Pas possible avec cet ISO : Tweakium ajoute une langue seulement à Windows 11 24H2 ou 25H2. Windows sera en {0}.", langues);
                 return;
             }
-            texteLangue.Text = L.T("Ajoutée dans l'ISO et mise par défaut : environ 150 Mo chez Microsoft, 5 à 10 minutes de plus.");
-            // Une seule édition reçoit la langue : celle choisie ici (IoT, sinon Pro, sinon la première).
-            if (c.Editions.Length > 1)
-            {
-                var opts = new List<string[]>();
-                for (int i = 0; i < c.Editions.Length; i++) opts.Add(new[] { (i + 1).ToString(), c.Editions[i] });
-                string garde = Etapes.C("EditionLangue");
-                if (garde == null || !opts.Any(o => o[0] == garde))
-                {
-                    int iot = Array.FindIndex(c.Editions, e => e.IndexOf("IoT", StringComparison.OrdinalIgnoreCase) >= 0);
-                    int pro = Array.FindIndex(c.Editions, e => e.EndsWith(" Pro", StringComparison.OrdinalIgnoreCase));
-                    garde = ((iot >= 0 ? iot : pro >= 0 ? pro : 0) + 1).ToString();
-                }
-                Etapes.Choix.Remove("EditionLangue");
-                zoneEdition.Children.Clear();
-                zoneEdition.Children.Add(Etapes.Sous("Édition à garder (elle seule reçoit la langue)", new Thickness(0, 4, 0, 0)));
-                zoneEdition.Children.Add(Etapes.Puces("EditionLangue", opts, garde, null));
-                zoneEdition.Visibility = Visibility.Visible;
-            }
+            texteLangue.Text = L.T("Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.");
         }
 
         // Langue ajoutée dans l'ISO par « Créer l'ISO » : voulue, absente de l'ISO, et l'ISO peut la recevoir.
@@ -1108,13 +1086,6 @@ namespace Tweakium
         {
             var ch = new ChoixIso();
             ch.Langue = LangueAjoutee;
-            if (ch.Langue != null && contenuAffiche != null && contenuAffiche.Editions.Length > 0)
-            {
-                int n;
-                if (!int.TryParse(Etapes.C("EditionLangue") ?? "1", out n) || n < 1 || n > contenuAffiche.Editions.Length) n = 1;
-                ch.Edition = n;
-                ch.NomEdition = contenuAffiche.Editions[n - 1];
-            }
             // Sauvegarde restée sur son disque : Tweakium la retrouve par son nom à ta première session (CleReglee.cs).
             if (!SauvegardeDansIso && dossierSauvegarde != null && partsSauvegarde.Count > 0) ch.SauvegardeSurDisque = dossierSauvegarde;
             var cochees = partsSauvegarde.Where(x => x.Case != null && x.Case.IsChecked == true).ToList();
@@ -1230,7 +1201,7 @@ namespace Tweakium
             if (cle == null) { U.Question("Cette clé n'est plus là : clique « Actualiser ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             bool wtgDemande = Etapes.C("Mode") == "WTG";
             // Ta langue et ta sauvegarde partent dans l'ISO de l'étape 3 : la clé se fait ensuite avec lui.
-            if (!wtgDemande && LangueAjoutee != null)
+            if (!wtgDemande && LangueAjoutee != null && !IsoTweakium.LangueDansIso(iso, LangueAjoutee))
             {
                 U.Question(L.F("{0} s'ajoute dans l'ISO : clique d'abord « Créer l'ISO » à l'étape 3. La clé prendra ensuite ce nouvel ISO.", ContenuIso.NomLangue(LangueAjoutee)), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
