@@ -1,9 +1,0 @@
-Listes de réglages du pilote Nvidia utilisées par les pages « Nvidia » et « Nvidia avancé » de Tweakium.
-Elles sont rangées telles quelles dans Tweakium.exe et lues seulement quand la page s'ouvre.
-
-- CustomSettingNames.xml et Reference.xml : noms, rubriques et valeurs des réglages, repris de
-  Nvidia Profile Inspector (Orbmu2k et contributeurs, licence MIT) : https://github.com/Orbmu2k/nvidiaProfileInspector
-- NvApiDriverSettings.h : réglages publics du pilote, repris du SDK NVAPI de Nvidia (licence MIT) :
-  https://github.com/NVIDIA/nvapi
-
-Les licences complètes sont dans LICENCES-TIERS.txt.

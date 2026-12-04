@@ -1,4 +1,4 @@
-# Les scripts Windows gardent leurs fins de ligne CRLF.
+# Windows scripts keep their CRLF line endings.
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
 *.cs text eol=crlf
@@ -6,3 +6,6 @@
 *.txt text eol=crlf
 *.ico binary
 *.png binary
+# Third-party data files (Nvidia SDK header, scripts kept from Ultimate) do not count in the language stats.
+nvidia/** linguist-vendored
+Ultimate/** linguist-vendored

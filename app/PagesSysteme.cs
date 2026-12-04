@@ -1435,7 +1435,7 @@ namespace Tweakium
         }
     }
 
-    // ----- Mises à jour de l'outil (dépôt GitHub dans depot-github.txt) -----
+    // ----- Mises à jour de l'outil (dépôt GitHub dans github-repo.txt) -----
     public static class MiseAJour
     {
         public static string Version, Page, Fichier;
@@ -1445,11 +1445,11 @@ namespace Tweakium
         public static string Depot()
         {
             var motif = new Regex(@"^[\w.-]+/[\w.-]+$");
-            string d = (Programme.TexteInterne("depot-github.txt") ?? "").Trim();
+            string d = (Programme.TexteInterne("github-repo.txt") ?? "").Trim();
             if (motif.IsMatch(d)) return d;
             try
             {
-                string f = Path.Combine(Programme.Dossier, "depot-github.txt");
+                string f = Path.Combine(Programme.Dossier, "github-repo.txt");
                 if (File.Exists(f)) { d = File.ReadAllText(f).Trim(); if (motif.IsMatch(d)) return d; }
             }
             catch { }
@@ -1482,7 +1482,7 @@ namespace Tweakium
             string depot = Depot();
             if (depot == null)
             {
-                if (!silencieux) Journal.Ecrire("Mises à jour : aucun dépôt GitHub réglé (fichier depot-github.txt).", "Attention");
+                if (!silencieux) Journal.Ecrire("Mises à jour : aucun dépôt GitHub réglé (fichier github-repo.txt).", "Attention");
                 return;
             }
             string v = null, page = null, fichier = null, erreur = null;
@@ -1591,7 +1591,7 @@ namespace Tweakium
                 c.Child = g;
                 Liste.Children.Add(c);
             }
-            Liste.Children.Add(U.Texte("Les textes complets des licences sont dans LICENCES-TIERS.txt (dans le dépôt GitHub de Tweakium).", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
+            Liste.Children.Add(U.Texte("Les textes complets des licences sont dans THIRD-PARTY-LICENSES.txt (dans le dépôt GitHub de Tweakium).", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
             Section("Réglage par réglage", "E8FD");
             var tb = new TextBox();
             tb.IsReadOnly = true;
@@ -1645,7 +1645,7 @@ namespace Tweakium
             var cm = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(18, 14, 18, 14));
             var sm = new StackPanel();
             string depot = MiseAJour.Depot();
-            texteMaj = U.Texte(depot != null ? "Dépôt : github.com/" + depot + ". Version installée : " + Programme.Version + "." : "Pas de dépôt GitHub réglé (fichier depot-github.txt).", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
+            texteMaj = U.Texte(depot != null ? "Dépôt : github.com/" + depot + ". Version installée : " + Programme.Version + "." : "Pas de dépôt GitHub réglé (fichier github-repo.txt).", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
             if (MiseAJour.Etat.Length > 0) texteMaj.Text = L.T(MiseAJour.Etat);
             sm.Children.Add(texteMaj);
             Etapes.Boutons(sm, U.Bouton("Vérifier", delegate { MiseAJour.Verifier(false); }, null, "E72C"), U.Bouton("Mettre à jour", MiseAJour.Installer, "BoutonAccent", "E896"));

@@ -1,9 +1,9 @@
-﻿Licences des projets dont Tweakium s'inspire
+Licenses of the projects Tweakium builds on
 ================================================
 
-Tweakium reprend des idées et des valeurs de registre de ces projets,
-réécrites en français. Aucun fichier de ces projets n'est copié tel quel,
-sauf le petit modèle de menu Démarrer vide de Win11Debloat (voir plus bas).
+Tweakium takes ideas and registry values from these projects and rewrites
+them. No file from these projects is copied as is, except the small empty
+Start menu template from Win11Debloat (see below).
 
 ------------------------------------------------------------------------
 ChrisTitusTech/winutil  -  https://github.com/ChrisTitusTech/winutil
@@ -60,18 +60,18 @@ SOFTWARE.
 builtbybel/ThisIsWin11  -  https://github.com/builtbybel/ThisIsWin11
 crazy-max/WindowsSpyBlocker  -  https://github.com/crazy-max/WindowsSpyBlocker
 ------------------------------------------------------------------------
-Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
-Copyright (c) 2021 Builtbybel et Copyright (c) 2016-2022 CrazyMax).
-Tweakium réécrit tous les réglages de ThisIsWin11 (OpenTweaks, plugins et
-scripts) et reprend les listes de blocage de WindowsSpyBlocker (« spy »,
-« extra » et « update », pare-feu et fichier hosts, version du 16/05/2022).
-Aucun exécutable de ces projets n'est inclus.
+Both projects are released under the MIT license (same text as above,
+Copyright (c) 2021 Builtbybel and Copyright (c) 2016-2022 CrazyMax).
+Tweakium rewrites all the tweaks of ThisIsWin11 (OpenTweaks, plugins and
+scripts) and uses the block lists of WindowsSpyBlocker ("spy", "extra" and
+"update", firewall and hosts file, version of 2022-05-16).
+No executable from these projects is included.
 
 ------------------------------------------------------------------------
-Pack « OPTI W11 CAPET »  -  chaîne YouTube CAPET
+"OPTI W11 CAPET" pack  -  CAPET YouTube channel
 ------------------------------------------------------------------------
-Les réglages du pack ont été lus comme données et réécrits en PowerShell.
-Aucun fichier du pack (.reg, .bat, .exe, .pow) n'est copié ni lancé.
+The tweaks of the pack were read as data and rewritten in PowerShell.
+No file from the pack (.reg, .bat, .exe, .pow) is copied or run.
 
 ------------------------------------------------------------------------
 Raphire/Win11Debloat  -  https://github.com/Raphire/Win11Debloat
@@ -98,69 +98,69 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Tweakium réécrit les réglages de Win11Debloat (Config/Features.json et
-Regfiles), ses listes d'applis à supprimer (Apps.json) et sa liste de
-tâches planifiées de télémétrie. Seule exception à la règle du haut : le
-modèle de menu Démarrer sans applis épinglées (Assets/Start/start2.bin,
-972 octets) est repris tel quel, encodé dans catalogue/Win11Debloat.ps1.
+Tweakium rewrites the tweaks of Win11Debloat (Config/Features.json and
+Regfiles), its lists of apps to remove (Apps.json) and its list of
+telemetry scheduled tasks. The only exception to the rule at the top: the
+Start menu template with no pinned apps (Assets/Start/start2.bin,
+972 bytes) is used as is, encoded in catalogue/Win11Debloat.ps1.
 
 ------------------------------------------------------------------------
 Winaero Tweaker  -  https://winaero.com/winaero-tweaker/
 ------------------------------------------------------------------------
-Logiciel gratuit de Sergey Tkachenko, dont la licence interdit la
-redistribution. Tweakium n'en contient aucun fichier : les réglages
-équivalents sont réécrits à partir de la documentation publique de Windows.
-Pour le logiciel original, utilise uniquement le site officiel ci-dessus.
+Freeware by Sergey Tkachenko, whose license forbids redistribution.
+Tweakium contains none of its files: the equivalent settings are rewritten
+from the public Windows documentation. For the original software, only use
+the official website above.
 
 ------------------------------------------------------------------------
 Rufus (Pete Batard / Akeo Consulting) - GNU GPL v3
-https://rufus.ie  -  sources : https://github.com/pbatard/rufus
-La version portable officielle est placée dans le dossier « outils » au
-premier usage (téléchargée depuis la page des versions GitHub du projet,
-vérifiée : empreinte publiée par GitHub + signature numérique Akeo Consulting).
-Elle n'est pas modifiée. Licence complète : https://www.gnu.org/licenses/gpl-3.0.html
+https://rufus.ie  -  source: https://github.com/pbatard/rufus
+The official portable version is placed in the "outils" (tools) folder on
+first use (downloaded from the project's GitHub releases page and checked:
+digest published by GitHub + Akeo Consulting digital signature).
+It is not modified. Full license: https://www.gnu.org/licenses/gpl-3.0.html
 
 Fido (Pete Batard) - GNU GPL v3 - https://github.com/pbatard/Fido
-Script utilisé pour obtenir les liens de téléchargement officiels de Microsoft.
+Script used to get the official Microsoft download links. Not included:
+read from its official GitHub repository and run in memory.
 
 ------------------------------------------------------------------------
 UEFI:NTFS  -  https://github.com/pbatard/uefi-ntfs (Pete Batard)
 ------------------------------------------------------------------------
-Licence GPL. Pas inclus : quand tu crées une clé USB en NTFS, l'image
-uefi-ntfs.img est prise sur le dépôt officiel de Rufus
-(github.com/pbatard/rufus) et écrite telle quelle sur la clé.
+GPL license. Not included: when you create an NTFS USB stick, the
+uefi-ntfs.img image is taken from the official Rufus repository
+(github.com/pbatard/rufus) and written as is to the stick.
 
 ------------------------------------------------------------------------
-Pilotes Nvidia, AMD, Intel, Realtek et 7-Zip
+Nvidia, AMD, Intel and Realtek drivers, and 7-Zip
 ------------------------------------------------------------------------
-Aucun n'est inclus. Les pilotes viennent de Windows Update ou du site du
-fabricant (signature Nvidia vérifiée avant installation). 7-Zip (licence
-LGPL, Igor Pavlov) est installé par winget seulement si besoin, pour ouvrir
-le paquet du pilote Nvidia.
+None is included. Drivers come from Windows Update or the manufacturer's
+website (Nvidia signature checked before installing). 7-Zip (LGPL license,
+Igor Pavlov) is installed with winget only when needed, to open the Nvidia
+driver package.
 
 ------------------------------------------------------------------------
 NVIDIA/nvapi (SDK NVAPI)  -  https://github.com/NVIDIA/nvapi
 Orbmu2k/nvidiaProfileInspector  -  https://github.com/Orbmu2k/nvidiaProfileInspector
 ------------------------------------------------------------------------
-Ces deux projets sont publiés sous licence MIT (même texte que ci-dessus,
-Copyright (c) 2019-2026 NVIDIA Corporation & affiliates et
+Both projects are released under the MIT license (same text as above,
+Copyright (c) 2019-2026 NVIDIA Corporation & affiliates and
 Copyright (c) 2016 Orbmu2k).
-Le dossier « nvidia » contient NvApiDriverSettings.h (SDK NVAPI) ainsi que
-CustomSettingNames.xml et Reference.xml (Profile Inspector), lus par les
-pages « Nvidia » et « Nvidia avancé ». Tweakium parle au pilote par
-nvapi64.dll, installée avec le pilote Nvidia. Aucun exécutable de ces
-projets n'est inclus ni lancé.
+The "nvidia" folder contains NvApiDriverSettings.h (NVAPI SDK) and
+CustomSettingNames.xml and Reference.xml (Profile Inspector), read by the
+"Nvidia" and "Advanced Nvidia" pages. Tweakium talks to the driver through
+nvapi64.dll, installed with the Nvidia driver. No executable from these
+projects is included or run.
 
-marcmy/RTX-Video-Tuner (licence MIT)  -  https://github.com/marcmy/RTX-Video-Tuner
-Seuls les noms des réglages vidéo RTX du registre du pilote sont repris ;
-aucun fichier de ce projet n'est inclus.
+marcmy/RTX-Video-Tuner (MIT license)  -  https://github.com/marcmy/RTX-Video-Tuner
+Only the names of the RTX Video settings in the driver registry are used;
+no file from this project is included.
 
-GameTechDev/PresentMon (licence MIT, Copyright (c) Intel Corporation)  -  https://github.com/GameTechDev/PresentMon
-Pas inclus : la page « Mesures » le télécharge depuis son GitHub officiel
-la première fois que tu mesures les images par seconde d'un jeu, et vérifie
-la signature d'Intel avant de le lancer.
+GameTechDev/PresentMon (MIT license, Copyright (c) Intel Corporation)  -  https://github.com/GameTechDev/PresentMon
+Not included: the "Measurements" page downloads it from its official GitHub
+the first time you measure the frames per second of a game, and checks
+Intel's signature before running it.
 
-Disable Passkeys de TheConfax (licence MIT)  -  https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml
-Pas incluse : l'extension est installée depuis les boutiques officielles de
-Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les
-clés d'accès.
+Disable Passkeys by TheConfax (MIT license)  -  https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml
+Not included: the extension is installed from the official Chrome, Edge and
+Firefox stores, only if you turn on the setting that blocks passkeys.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banniere.png" alt="Tweakium" width="100%">
+  <img src="docs/banner-fr.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ C'est tout. Au premier lancement, Tweakium s'ajoute au menu Démarrer et s'ouvre
 > **« Windows a protégé votre ordinateur » ?** Le .exe n'est pas encore signé, donc SmartScreen peut afficher ce message les premiers temps. Clique sur *Informations complémentaires*, puis *Exécuter quand même*. Tout le code source est ici, et tu peux [fabriquer le .exe toi-même](#-fabriquer-le-exe).
 
 <p align="center">
-  <img src="docs/captures/fr/accueil-noir.png" alt="Accueil de Tweakium" width="100%">
+  <img src="docs/screenshots/fr/home-black.png" alt="Accueil de Tweakium" width="100%">
 </p>
 
 ## ✨ Points forts
@@ -54,24 +54,24 @@ C'est tout. Au premier lancement, Tweakium s'ajoute au menu Démarrer et s'ouvre
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/fr/jeu-noir.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : un interrupteur par réglage, et tous les réglages sans risque de la page en un clic.</sub></td>
-    <td width="50%"><img src="docs/captures/fr/boite-usage-noir.png" alt="Optimiser mon PC"><br><sub><b>Optimiser mon PC</b> : choisis à quoi sert ton PC, Tweakium fait le reste.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/gaming.png" alt="Jeu et performances"><br><sub><b>Jeu et performances</b> : un interrupteur par réglage, et tous les réglages sans risque de la page en un clic.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/optimize-my-pc.png" alt="Optimiser mon PC"><br><sub><b>Optimiser mon PC</b> : choisis à quoi sert ton PC, Tweakium fait le reste.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/fr/apercu-cote-noir.png" alt="Réglages d'interface avec aperçu avant et après"><br><sub><b>Interface</b> : un aperçu avant et après pour les réglages visuels.</sub></td>
-    <td width="50%"><img src="docs/captures/fr/accueil-blanc.png" alt="Thème Blanc"><br><sub><b>Thème Blanc</b> : ou Noir, Bleu nuit, ou comme Windows.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/interface-preview.png" alt="Réglages d'interface avec aperçu avant et après"><br><sub><b>Interface</b> : un aperçu avant et après pour les réglages visuels.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/home-white.png" alt="Thème Blanc"><br><sub><b>Thème Blanc</b> : ou Noir, Bleu nuit, ou comme Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/fr/demarrage-noir.png" alt="Programmes au démarrage"><br><sub><b>Programmes au démarrage</b> : un conseil d'une ligne sous les programmes que Tweakium connaît.</sub></td>
-    <td width="50%"><img src="docs/captures/fr/desinstaller-noir.png" alt="Désinstaller des logiciels"><br><sub><b>Désinstaller</b> : le désinstalleur officiel, puis tout ce qu'il laisse derrière lui.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/startup.png" alt="Programmes au démarrage"><br><sub><b>Programmes au démarrage</b> : un conseil d'une ligne sous les programmes que Tweakium connaît.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/uninstall.png" alt="Désinstaller des logiciels"><br><sub><b>Désinstaller</b> : le désinstalleur officiel, puis tout ce qu'il laisse derrière lui.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/fr/reseau-noir.png" alt="Carte réseau"><br><sub><b>Carte réseau</b> : les réglages cachés de ta carte, pour un ping plus stable.</sub></td>
-    <td width="50%"><img src="docs/captures/fr/mesures-noir.png" alt="Mesures"><br><sub><b>Mesures</b> : FPS dans tes jeux, démarrage, mémoire et latence, avant et après.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/network-adapter.png" alt="Carte réseau"><br><sub><b>Carte réseau</b> : les réglages cachés de ta carte, pour un ping plus stable.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/measurements.png" alt="Mesures"><br><sub><b>Mesures</b> : FPS dans tes jeux, démarrage, mémoire et latence, avant et après.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/fr/outils-noir.png" alt="Outils"><br><sub><b>Outils</b> : réparations ponctuelles et sites officiels, sans aucune fenêtre qui surgit.</sub></td>
-    <td width="50%"><img src="docs/captures/fr/menu-reduit-noir.png" alt="Services avec le menu réduit"><br><sub><b>Services</b> : rangés par niveau de risque, avec le menu réduit en icônes (Ctrl+B).</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/tools.png" alt="Outils"><br><sub><b>Outils</b> : réparations ponctuelles et sites officiels, sans aucune fenêtre qui surgit.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fr/services-collapsed-menu.png" alt="Services avec le menu réduit"><br><sub><b>Services</b> : rangés par niveau de risque, avec le menu réduit en icônes (Ctrl+B).</sub></td>
   </tr>
 </table>
 
@@ -110,9 +110,9 @@ Tweakium tourne entièrement depuis son .exe et n'écrit que dans :
 Tout se fait avec le compilateur C# déjà présent dans Windows (.NET Framework 4), sans rien télécharger :
 
 1. Clone ou télécharge ce dépôt.
-2. Double-clique sur `lanceur\Compiler-Exe.cmd`.
+2. Double-clique sur `build\Build-Exe.cmd`.
 
-`Tweakium.exe` apparaît à la racine du dépôt. L'interface vient de `app\` (C# et WPF) ; le moteur (`Tweakium.ps1`), les catalogues (`catalogue\`), les traductions (`langues\`) et les scripts Ultimate (`Ultimate\`) sont rangés dans le .exe et exécutés en mémoire avec le PowerShell de Windows.
+`Tweakium.exe` apparaît à la racine du dépôt. L'interface vient de `app\` (C# et WPF) ; le moteur (`Tweakium.ps1`), les catalogues (`catalogue\`), les traductions (`languages\`) et les scripts Ultimate (`Ultimate\`) sont rangés dans le .exe et exécutés en mémoire avec le PowerShell de Windows.
 
 ## ⚠️ Avertissement
 
@@ -137,7 +137,7 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** d'Intel, licence MIT : mesure des images par seconde, téléchargé depuis son dépôt officiel, non inclus.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licence MIT : extension installée depuis les boutiques officielles des navigateurs, seulement si tu allumes le réglage qui bloque les clés d'accès.
 
-Le détail et les textes des licences sont dans [`LICENCES-TIERS.txt`](LICENCES-TIERS.txt) et dans la page **Crédits** de l'application.
+Le détail et les textes des licences sont dans [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt) et dans la page **Crédits** de l'application.
 
 ## 📄 Licence
 

@@ -2612,7 +2612,7 @@ Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque chan
 Les réglages sans risque déjà en place, par catégorie.	Die bereits aktiven risikolosen Einstellungen, nach Kategorie.
 Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s'ouvre.	Die Microsoft-Server haben den Download abgelehnt: Die offizielle Seite öffnet sich.
 Les sources de chaque réglage et les licences sont dans la page Crédits.	Die Quellen jeder Einstellung und die Lizenzen stehen auf der Seite Credits.
-Les textes complets des licences sont dans LICENCES-TIERS.txt (dans le dépôt GitHub de Tweakium).	Die vollständigen Lizenztexte stehen in LICENCES-TIERS.txt (im GitHub-Repository von Tweakium).
+Les textes complets des licences sont dans THIRD-PARTY-LICENSES.txt (dans le dépôt GitHub de Tweakium).	Die vollständigen Lizenztexte stehen in THIRD-PARTY-LICENSES.txt (im GitHub-Repository von Tweakium).
 Les très vieux PC ou les cartes graphiques faibles. Sur un PC de jeu, ça ne donne pas d'image par seconde en plus.	Sehr alte PCs oder schwache Grafikkarten. Auf einem Gaming-PC bringt es keine zusätzlichen Bilder pro Sekunde.
 Les tutos vidéo qui accompagnent le pack.	Die Video-Tutorials, die das Paket begleiten.
 Les vidéos en basse définition (YouTube, Twitch, films en 720p ou 1080p) sont agrandies et affinées par la carte : image plus nette. Rouvre le navigateur ou le lecteur après un changement.	Videos in niedriger Auflösung (YouTube, Twitch, Filme in 720p oder 1080p) werden von der Karte vergrößert und geschärft: schärferes Bild. Browser oder Player nach einer Änderung neu öffnen.
@@ -2777,7 +2777,7 @@ Mise à l'échelle de l'image (NIS)	Bildskalierung (NIS)
 Mise à l'échelle par nombre entier	Ganzzahlige Skalierung
 Mises à jour	Updates
 Mises à jour (winget)	Updates (winget)
-Mises à jour : aucun dépôt GitHub réglé (fichier depot-github.txt).	Updates: kein GitHub-Repository eingestellt (Datei depot-github.txt).
+Mises à jour : aucun dépôt GitHub réglé (fichier github-repo.txt).	Updates: kein GitHub-Repository eingestellt (Datei github-repo.txt).
 Mises à jour : {*}	Updates: {0}
 Mises à jour de sécurité seulement	Nur Sicherheitsupdates
 Mises à jour et synchronisations retardées. Windows protège ce réglage : s'il refuse, rien n'est changé.	Verzögerte Updates und Synchronisierungen. Windows schützt diese Einstellung: Wenn es ablehnt, wird nichts geändert.
@@ -3124,7 +3124,7 @@ Pas de carte graphique AMD sur ce PC.	Keine AMD-Grafikkarte auf diesem PC.
 Pas de carte graphique Nvidia sur ce PC.	Keine Nvidia-Grafikkarte auf diesem PC.
 Pas de choix de disposition sur le bouton Agrandir	Keine Layoutauswahl am Maximieren-Button
 Pas de contenu suggéré dans Paramètres	Keine vorgeschlagenen Inhalte in den Einstellungen
-Pas de dépôt GitHub réglé (fichier depot-github.txt).	Kein GitHub-Repository eingestellt (Datei depot-github.txt).
+Pas de dépôt GitHub réglé (fichier github-repo.txt).	Kein GitHub-Repository eingestellt (Datei github-repo.txt).
 Pas de désinstalleur	Kein Deinstallationsprogramm
 Pas de désinstalleur utilisable : chercher ce qui reste et le retirer	Kein nutzbares Deinstallationsprogramm: Reste suchen und entfernen
 Pas de flou sur l'écran de connexion	Keine Unschärfe auf dem Anmeldebildschirm

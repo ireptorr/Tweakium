@@ -1,9 +1,9 @@
-# Construit Tweakium.exe sur une machine Windows de GitHub, à chaque modification.
-# - Vérifie que tout compile (C# et syntaxe des scripts PowerShell), y compris pour les pull requests.
-# - Garde l'exe construit (onglet Actions > l'exécution > Artifacts).
-# - Signature gratuite par SignPath Foundation : le job « signer » ne tourne que quand le projet est accepté
-#   et que la variable SIGNPATH_ORGANIZATION_ID existe (voir docs/SIGNATURE.md).
-name: Construire Tweakium
+# Builds Tweakium.exe on a GitHub Windows machine, on every change.
+# - Checks that everything compiles (C# and PowerShell script syntax), pull requests included.
+# - Keeps the built exe (Actions tab > the run > Artifacts).
+# - Free code signing by SignPath Foundation: the "sign" job only runs once the project is accepted
+#   and the SIGNPATH_ORGANIZATION_ID variable exists (see docs/SIGNATURE.md).
+name: Build Tweakium
 
 on:
   push:
@@ -15,16 +15,16 @@ permissions:
   contents: read
 
 jobs:
-  construire:
+  build:
     runs-on: windows-latest
     outputs:
       artifact-id: ${{ steps.exe.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
-      - name: Construire Tweakium.exe
+      - name: Build Tweakium.exe
         shell: powershell
-        run: .\lanceur\Construire-Exe.ps1 -Sortie "$env:GITHUB_WORKSPACE\Tweakium.exe"
-      - name: Garder l'exe
+        run: .\build\Build-Exe.ps1 -Sortie "$env:GITHUB_WORKSPACE\Tweakium.exe"
+      - name: Keep the exe
         id: exe
         uses: actions/upload-artifact@v4
         with:
@@ -32,24 +32,24 @@ jobs:
           path: Tweakium.exe
           if-no-files-found: error
 
-  signer:
-    needs: construire
+  sign:
+    needs: build
     if: github.event_name != 'pull_request' && vars.SIGNPATH_ORGANIZATION_ID != ''
     runs-on: ubuntu-latest
     steps:
-      - name: Signer avec SignPath
+      - name: Sign with SignPath
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: tweakium
           signing-policy-slug: release-signing
-          github-artifact-id: ${{ needs.construire.outputs.artifact-id }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
           wait-for-completion: true
-          output-artifact-directory: signe
-      - name: Garder l'exe signé
+          output-artifact-directory: signed
+      - name: Keep the signed exe
         uses: actions/upload-artifact@v4
         with:
-          name: Tweakium-signe
-          path: signe
+          name: Tweakium-signed
+          path: signed
           if-no-files-found: error

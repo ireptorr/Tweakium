@@ -203,6 +203,8 @@ namespace Tweakium
                 }
                 // -TextesManquants <fichier> : textes affichés sans traduction (langue autre que le français).
                 else if (string.Equals(a, "-TextesManquants", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) L.FichierManquants = args[++i];
+                // -Langue <fr|en|es|pt|de> : langue de cette exécution seulement (le choix enregistré ne change pas).
+                else if (string.Equals(a, "-Langue", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) { L.Forcee = args[++i].Trim().ToLowerInvariant(); L.Choisir(); }
                 // -Seulement <début du nom> : avec -Captures, seulement ces images (ex. : -Seulement reseau).
                 else if (string.Equals(a, "-Seulement", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) Captures.Seulement = args[++i];
                 // -Captures [dossier] : images de quelques pages dans chaque thème (pour le README), puis fermeture.
@@ -244,7 +246,7 @@ namespace Tweakium
                 Fichiers = LireFichiers(out empreinte);
                 Empreinte = empreinte;
                 if (Fichiers == null || !Fichiers.ContainsKey("Tweakium.ps1"))
-                    throw new Exception("Ce Tweakium.exe ne contient pas l'outil. Refais-le avec lanceur\\Compiler-Exe.cmd.");
+                    throw new Exception("Ce Tweakium.exe ne contient pas l'outil. Refais-le avec build\\Build-Exe.cmd.");
                 Trace("fichiers lus en mémoire (empreinte " + Empreinte + ")");
                 L.Charger();
                 Environment.SetEnvironmentVariable("TWEAKIUM_EXE", Exe);
