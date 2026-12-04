@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.png" alt="Tweakium" width="100%">
+  <img src="banner-de.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 > **„Der Computer wurde durch Windows geschützt“?** Die .exe ist noch nicht signiert, daher kann SmartScreen diese Warnung anfangs zeigen. Klicke auf *Weitere Informationen* und dann auf *Trotzdem ausführen*. Der komplette Quellcode liegt hier, und du kannst [die .exe selbst erstellen](#-die-exe-selbst-erstellen).
 
 <p align="center">
-  <img src="screenshots/en/home-black.png" alt="Startseite von Tweakium" width="100%">
+  <img src="screenshots/de/home-black.png" alt="Startseite von Tweakium" width="100%">
 </p>
 
 ## ✨ Highlights
@@ -54,24 +54,24 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/en/gaming.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
-    <td width="50%"><img src="screenshots/en/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
+    <td width="50%"><img src="screenshots/de/gaming.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
+    <td width="50%"><img src="screenshots/de/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/interface-preview.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
-    <td width="50%"><img src="screenshots/en/home-white.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
+    <td width="50%"><img src="screenshots/de/interface-preview.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
+    <td width="50%"><img src="screenshots/de/home-white.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/startup.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
-    <td width="50%"><img src="screenshots/en/uninstall.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
+    <td width="50%"><img src="screenshots/de/startup.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
+    <td width="50%"><img src="screenshots/de/uninstall.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/network-adapter.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
-    <td width="50%"><img src="screenshots/en/measurements.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
+    <td width="50%"><img src="screenshots/de/network-adapter.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
+    <td width="50%"><img src="screenshots/de/measurements.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/tools.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
-    <td width="50%"><img src="screenshots/en/services-collapsed-menu.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
+    <td width="50%"><img src="screenshots/de/tools.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
+    <td width="50%"><img src="screenshots/de/services-collapsed-menu.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
   </tr>
 </table>
 
