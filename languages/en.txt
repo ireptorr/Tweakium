@@ -7273,3 +7273,123 @@ Clé d'origine du PC : {*}	PC's original key: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	No key in the motherboard (self-built PC or license bought separately).
 Format de clé invalide.	Invalid key format.
 Langue d'affichage : {*}	Display language: {0}
+arrêt brutal sans écran bleu	sudden shutdown without a blue screen
+arrêts brutaux sans écran bleu	sudden shutdowns without a blue screen
+coché	checked
+cochés	checked
+disque lu	drive read
+disques lus	drives read
+entrée affichée	entry shown
+entrées affichées	entries shown
+entrée masquée	entry hidden
+entrées masquées	entries hidden
+pilote plus récent	newer driver
+pilotes plus récents	newer drivers
+éteint	off
+éteints	off
+Aucun test de la mémoire récent	No recent memory test
+Aucune entrée ajoutée par une appli ici	No entries added by an app here
+Aucune erreur	No errors
+Aucune mesure pour l'instant	No measurements yet
+Autres pilotes	Other drivers
+Avant / après	Before / after
+Avec Maj + clic droit	With Shift + right-click
+Bon état	Good
+C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».	What counts is under load: play for 10 minutes, then "Read again".
+Cacher les événements	Hide events
+Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.	What Windows logged in the last 30 days, and what it means.
+Ce que garde le pilote allégé	What the lightweight driver keeps
+Ce qui s'est passé	What happened
+Chipset, réseau, Wi-Fi, son, Bluetooth et stockage, pris chez Windows Update.	Chipset, network, Wi-Fi, sound, Bluetooth and storage, from Windows Update.
+Coche ceux à installer, puis « Installer la sélection ».	Check the ones to install, then "Install selection".
+Coupe tout le menu de 7-Zip d'un coup	Turns off the whole 7-Zip menu at once
+Dans le menu clic droit	In the right-click menu
+Dans le menu de Windows 11	In the Windows 11 menu
+Dans le sous-menu « {*} »	In the "{0}" submenu
+Dans « Afficher plus d'options »	In "Show more options"
+Dernière mesure : {*}	Last measurement: {0}
+Dernière mesure : « {*} »	Last measurement: "{0}"
+Dernier : {*}	Latest: {0}
+Installé : {*}	Installed: {0}
+Durée	Duration
+Défaillant	Failing
+Démarrage, mémoire et latence	Startup, memory and latency
+Déplier	Expand
+Replier	Collapse
+Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.	Do one now (before your tweaks), then another after a restart.
+Fait partie de Windows	Part of Windows
+Fonction de base de Windows	Core Windows feature
+Gels et plantages	Freezes and crashes
+Gels, plantages et écrans bleus	Freezes, crashes and blue screens
+Graphismes Intel	Intel graphics
+HWiNFO (site officiel)	HWiNFO (official site)
+Images par seconde dans un jeu	Frames per second in a game
+Lance le test plus bas	Run the test below
+Lance ton jeu, choisis-le ici, puis « Mesurer ».	Start your game, pick it here, then "Measure".
+Lanceurs, boutiques et émulateurs	Launchers, stores and emulators
+Latence (DPC)	Latency (DPC)
+Le PC s'est figé ou éteint d'un coup.	The PC froze or shut down suddenly.
+Le PC s'est figé ou éteint d'un coup. Si c'était toi (bouton, courant), ignore-le.	The PC froze or shut down suddenly. If it was you (button, power), ignore it.
+Le menu de cet endroit n'a que les entrées de Windows.	The menu here only has Windows' own entries.
+Le menu tel que Windows l'affichera.	The menu as Windows will show it.
+Le pilote arrive par Windows Update (plus bas).	The driver comes through Windows Update (below).
+Le processeur ou la mémoire n'est pas stable.	The processor or memory isn't stable.
+Le rapport reprend toute la page, pour demander de l'aide.	The report covers the whole page, to ask for help.
+Le service de Nvidia n'a pas répondu ({*}). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».	Nvidia's service didn't respond ({0}). Download the driver from nvidia.com, then use "I already have the file".
+Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.	Windows' test restarts the PC and takes 10 to 20 minutes; the result then shows up here.
+Le vrai panneau d'avant, sans le Microsoft Store ni la Nvidia App.	The real classic panel, without the Microsoft Store or the Nvidia App.
+Masquée par l'appli elle-même	Hidden by the app itself
+Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…	Hardware, network and VPN: CPU-Z, HWiNFO, Tailscale…
+Menu classique activé : toutes les entrées sont dans un seul menu.	Classic menu on: all entries are in a single menu.
+Mémoire	Memory
+Mémoire utilisée	Memory used
+Ni arrêt brutal, ni écran bleu, ni erreur matérielle.	No sudden shutdown, no blue screen, no hardware error.
+Nom de la mesure	Measurement name
+Nom interne	Internal name
+Outils officiels de Microsoft : PowerShell, .NET, PowerToys…	Official Microsoft tools: PowerShell, .NET, PowerToys…
+Pas encore cherché	Not checked yet
+Pas testée	Not tested
+Pilote installé : {*}	Installed driver: {0}
+Première cause des gels sans écran bleu.	The leading cause of freezes without a blue screen.
+Que faire ?	What to do?
+{*} (installé : {*})	{0} (installed: {1})
+{*} : tu es à jour	{0}: you're up to date
+{*} : une mise à jour est disponible	{0}: an update is available
+Sans gravité en général.	Usually harmless.
+Serveurs chez toi : films, fichiers, jeux à distance	Home servers: movies, files, remote gaming
+Souvent un pilote de carte mère ou un logiciel de surveillance.	Often a motherboard driver or monitoring software.
+Sur le site d'AMD, choisis « Pilote uniquement »	On AMD's site, choose "Driver Only"
+Test du {*}	Test on {0}
+Ton jeu	Your game
+Tout est lu, rien n'est modifié.	Everything is read, nothing is changed.
+Tout est à jour	All up to date
+Toutes les mesures ({*})	All measurements ({0})
+Trop chaud	Too hot
+Tu as le pilote sans le logiciel Adrenalin.	You get the driver without the Adrenalin software.
+Tweakium ne la lit pas : HWiNFO (gratuit) l'affiche.	Tweakium doesn't read it: HWiNFO (free) shows it.
+Type de pilote Nvidia	Nvidia driver type
+Un disque a mal répondu : souvent la cause de petits gels.	A drive responded badly: often the cause of short freezes.
+Une mesure avant tes réglages, une autre après un redémarrage.	One measurement before your tweaks, another after a restart.
+Une à deux minutes.	One to two minutes.
+Version classique installée (sans Store)	Classic version installed (no Store)
+Voir le détail plus bas	See the details below
+Voir les événements ({*})	Show events ({0})
+Windows 11 : les entrées des anciennes applis sont dans « Afficher plus d'options ».	Windows 11: entries from older apps are in "Show more options".
+Windows Update n'a pas répondu	Windows Update didn't respond
+ces 30 derniers jours	in the last 30 days
+comme avant	same as before
+depuis la première mesure	since the first measurement
+depuis « {*} »	since "{0}"
+incident en 30 jours	incident in 30 days
+incidents en 30 jours	incidents in 30 days
+non mesuré	not measured
+première mesure	first measurement
+première mesure de ce jeu	first measurement of this game
+sur {*}. Certaines ne partent qu'après « Redémarrer l'explorateur ».	out of {0}. Some only go away after "Restart Explorer".
+température indisponible	temperature unavailable
+À surveiller	Watch
+Éteins celles qui ne te servent pas.	Turn off the ones you don't use.
+Éteins une entrée pour la masquer : rien n'est supprimé. L'avant / après montre le menu tel que Windows l'affichera.	Turn an entry off to hide it: nothing is deleted. The before / after shows the menu as Windows will display it.
+état indisponible	status unavailable
+Rien	Nothing
+Erreurs	Errors

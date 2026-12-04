@@ -6582,3 +6582,123 @@ Clé d'origine du PC : {*}	Originalschlüssel des PCs: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	Kein Schlüssel im Mainboard (selbst gebauter PC oder separat gekaufte Lizenz).
 Format de clé invalide.	Ungültiges Schlüsselformat.
 Langue d'affichage : {*}	Anzeigesprache: {0}
+arrêt brutal sans écran bleu	plötzliches Abschalten ohne Bluescreen
+arrêts brutaux sans écran bleu	plötzliche Abschaltungen ohne Bluescreen
+coché	ausgewählt
+cochés	ausgewählt
+disque lu	Laufwerk gelesen
+disques lus	Laufwerke gelesen
+entrée affichée	Eintrag sichtbar
+entrées affichées	Einträge sichtbar
+entrée masquée	Eintrag ausgeblendet
+entrées masquées	Einträge ausgeblendet
+pilote plus récent	neuerer Treiber
+pilotes plus récents	neuere Treiber
+éteint	aus
+éteints	aus
+Aucun test de la mémoire récent	Kein aktueller Speichertest
+Aucune entrée ajoutée par une appli ici	Hier keine Einträge von Apps
+Aucune erreur	Keine Fehler
+Aucune mesure pour l'instant	Noch keine Messungen
+Autres pilotes	Andere Treiber
+Avant / après	Vorher / nachher
+Avec Maj + clic droit	Mit Umschalt + Rechtsklick
+Bon état	Gut
+C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».	Entscheidend ist sie unter Last: 10 Minuten spielen, dann „Neu lesen“.
+Cacher les événements	Ereignisse ausblenden
+Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.	Was Windows in den letzten 30 Tagen protokolliert hat und was es bedeutet.
+Ce que garde le pilote allégé	Was der schlanke Treiber behält
+Ce qui s'est passé	Was passiert ist
+Chipset, réseau, Wi-Fi, son, Bluetooth et stockage, pris chez Windows Update.	Chipsatz, Netzwerk, WLAN, Sound, Bluetooth und Speicher, über Windows Update.
+Coche ceux à installer, puis « Installer la sélection ».	Wähle die zu installierenden aus, dann „Auswahl installieren“.
+Coupe tout le menu de 7-Zip d'un coup	Schaltet das ganze 7-Zip-Menü auf einmal ab
+Dans le menu clic droit	Im Rechtsklickmenü
+Dans le menu de Windows 11	Im Menü von Windows 11
+Dans le sous-menu « {*} »	Im Untermenü „{0}“
+Dans « Afficher plus d'options »	In „Weitere Optionen anzeigen“
+Dernière mesure : {*}	Letzte Messung: {0}
+Dernière mesure : « {*} »	Letzte Messung: „{0}“
+Dernier : {*}	Neueste: {0}
+Installé : {*}	Installiert: {0}
+Durée	Dauer
+Défaillant	Defekt
+Démarrage, mémoire et latence	Start, Speicher und Latenz
+Déplier	Aufklappen
+Replier	Zuklappen
+Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.	Mach jetzt eine (vor deinen Einstellungen) und eine weitere nach einem Neustart.
+Fait partie de Windows	Teil von Windows
+Fonction de base de Windows	Grundfunktion von Windows
+Gels et plantages	Hänger und Abstürze
+Gels, plantages et écrans bleus	Hänger, Abstürze und Bluescreens
+Graphismes Intel	Intel-Grafik
+HWiNFO (site officiel)	HWiNFO (offizielle Seite)
+Images par seconde dans un jeu	Bilder pro Sekunde in einem Spiel
+Lance le test plus bas	Starte den Test weiter unten
+Lance ton jeu, choisis-le ici, puis « Mesurer ».	Starte dein Spiel, wähle es hier aus, dann „Messen“.
+Lanceurs, boutiques et émulateurs	Launcher, Stores und Emulatoren
+Latence (DPC)	Latenz (DPC)
+Le PC s'est figé ou éteint d'un coup.	Der PC ist eingefroren oder plötzlich ausgegangen.
+Le PC s'est figé ou éteint d'un coup. Si c'était toi (bouton, courant), ignore-le.	Der PC ist eingefroren oder plötzlich ausgegangen. Wenn du es warst (Knopf, Strom), ignoriere es.
+Le menu de cet endroit n'a que les entrées de Windows.	Das Menü an dieser Stelle hat nur die Einträge von Windows.
+Le menu tel que Windows l'affichera.	Das Menü so, wie Windows es anzeigen wird.
+Le pilote arrive par Windows Update (plus bas).	Der Treiber kommt über Windows Update (weiter unten).
+Le processeur ou la mémoire n'est pas stable.	Prozessor oder Arbeitsspeicher ist nicht stabil.
+Le rapport reprend toute la page, pour demander de l'aide.	Der Bericht fasst die ganze Seite zusammen, um Hilfe zu bekommen.
+Le service de Nvidia n'a pas répondu ({*}). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».	Der Nvidia-Dienst hat nicht geantwortet ({0}). Lade den Treiber von nvidia.com herunter und nutze dann „Ich habe die Datei schon“.
+Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.	Der Windows-Test startet den PC neu und dauert 10 bis 20 Minuten; das Ergebnis erscheint danach hier.
+Le vrai panneau d'avant, sans le Microsoft Store ni la Nvidia App.	Das echte klassische Panel, ohne Microsoft Store und Nvidia App.
+Masquée par l'appli elle-même	Von der App selbst ausgeblendet
+Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…	Hardware, Netzwerk und VPN: CPU-Z, HWiNFO, Tailscale…
+Menu classique activé : toutes les entrées sont dans un seul menu.	Klassisches Menü aktiv: Alle Einträge stehen in einem einzigen Menü.
+Mémoire	Arbeitsspeicher
+Mémoire utilisée	Belegter Speicher
+Ni arrêt brutal, ni écran bleu, ni erreur matérielle.	Kein plötzliches Abschalten, kein Bluescreen, kein Hardwarefehler.
+Nom de la mesure	Name der Messung
+Nom interne	Interner Name
+Outils officiels de Microsoft : PowerShell, .NET, PowerToys…	Offizielle Microsoft-Tools: PowerShell, .NET, PowerToys…
+Pas encore cherché	Noch nicht gesucht
+Pas testée	Nicht getestet
+Pilote installé : {*}	Installierter Treiber: {0}
+Première cause des gels sans écran bleu.	Häufigste Ursache für Hänger ohne Bluescreen.
+Que faire ?	Was tun?
+{*} (installé : {*})	{0} (installiert: {1})
+{*} : tu es à jour	{0}: du bist auf dem neuesten Stand
+{*} : une mise à jour est disponible	{0}: ein Update ist verfügbar
+Sans gravité en général.	Meist harmlos.
+Serveurs chez toi : films, fichiers, jeux à distance	Server zu Hause: Filme, Dateien, Spiele aus der Ferne
+Souvent un pilote de carte mère ou un logiciel de surveillance.	Oft ein Mainboard-Treiber oder eine Überwachungssoftware.
+Sur le site d'AMD, choisis « Pilote uniquement »	Wähle auf der AMD-Seite „Nur Treiber“
+Test du {*}	Test vom {0}
+Ton jeu	Dein Spiel
+Tout est lu, rien n'est modifié.	Alles wird nur gelesen, nichts geändert.
+Tout est à jour	Alles aktuell
+Toutes les mesures ({*})	Alle Messungen ({0})
+Trop chaud	Zu heiß
+Tu as le pilote sans le logiciel Adrenalin.	Du bekommst den Treiber ohne die Adrenalin-Software.
+Tweakium ne la lit pas : HWiNFO (gratuit) l'affiche.	Tweakium liest sie nicht aus: HWiNFO (kostenlos) zeigt sie an.
+Type de pilote Nvidia	Nvidia-Treibertyp
+Un disque a mal répondu : souvent la cause de petits gels.	Ein Laufwerk hat schlecht reagiert: oft die Ursache kurzer Hänger.
+Une mesure avant tes réglages, une autre après un redémarrage.	Eine Messung vor deinen Einstellungen, eine weitere nach einem Neustart.
+Une à deux minutes.	Ein bis zwei Minuten.
+Version classique installée (sans Store)	Klassische Version installiert (ohne Store)
+Voir le détail plus bas	Details weiter unten
+Voir les événements ({*})	Ereignisse anzeigen ({0})
+Windows 11 : les entrées des anciennes applis sont dans « Afficher plus d'options ».	Windows 11: Einträge älterer Apps stehen unter „Weitere Optionen anzeigen“.
+Windows Update n'a pas répondu	Windows Update hat nicht geantwortet
+ces 30 derniers jours	in den letzten 30 Tagen
+comme avant	wie vorher
+depuis la première mesure	seit der ersten Messung
+depuis « {*} »	seit „{0}“
+incident en 30 jours	Vorfall in 30 Tagen
+incidents en 30 jours	Vorfälle in 30 Tagen
+non mesuré	nicht gemessen
+première mesure	erste Messung
+première mesure de ce jeu	erste Messung dieses Spiels
+sur {*}. Certaines ne partent qu'après « Redémarrer l'explorateur ».	von {0}. Manche verschwinden erst nach „Explorer neu starten“.
+température indisponible	Temperatur nicht verfügbar
+À surveiller	Beobachten
+Éteins celles qui ne te servent pas.	Schalte die aus, die du nicht brauchst.
+Éteins une entrée pour la masquer : rien n'est supprimé. L'avant / après montre le menu tel que Windows l'affichera.	Schalte einen Eintrag aus, um ihn auszublenden: Nichts wird gelöscht. Vorher / nachher zeigt das Menü so, wie Windows es anzeigen wird.
+état indisponible	Zustand nicht verfügbar
+Rien	Nichts
+Erreurs	Fehler

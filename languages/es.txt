@@ -6582,3 +6582,123 @@ Clé d'origine du PC : {*}	Clave original del PC: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	Ninguna clave en la placa base (PC montado por uno mismo o licencia comprada aparte).
 Format de clé invalide.	Formato de clave no válido.
 Langue d'affichage : {*}	Idioma de visualización: {0}
+arrêt brutal sans écran bleu	apagado brusco sin pantallazo azul
+arrêts brutaux sans écran bleu	apagados bruscos sin pantallazo azul
+coché	marcado
+cochés	marcados
+disque lu	disco leído
+disques lus	discos leídos
+entrée affichée	entrada visible
+entrées affichées	entradas visibles
+entrée masquée	entrada oculta
+entrées masquées	entradas ocultas
+pilote plus récent	controlador más reciente
+pilotes plus récents	controladores más recientes
+éteint	desactivado
+éteints	desactivados
+Aucun test de la mémoire récent	Ninguna prueba de memoria reciente
+Aucune entrée ajoutée par une appli ici	Ninguna entrada añadida por una app aquí
+Aucune erreur	Ningún error
+Aucune mesure pour l'instant	Aún no hay mediciones
+Autres pilotes	Otros controladores
+Avant / après	Antes / después
+Avec Maj + clic droit	Con Mayús + clic derecho
+Bon état	Buen estado
+C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».	Lo que cuenta es bajo carga: juega 10 minutos y luego «Releer».
+Cacher les événements	Ocultar los eventos
+Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.	Lo que Windows registró en los últimos 30 días y lo que significa.
+Ce que garde le pilote allégé	Lo que conserva el controlador ligero
+Ce qui s'est passé	Lo que pasó
+Chipset, réseau, Wi-Fi, son, Bluetooth et stockage, pris chez Windows Update.	Chipset, red, Wi-Fi, sonido, Bluetooth y almacenamiento, desde Windows Update.
+Coche ceux à installer, puis « Installer la sélection ».	Marca los que quieras instalar y luego «Instalar la selección».
+Coupe tout le menu de 7-Zip d'un coup	Quita todo el menú de 7-Zip de una vez
+Dans le menu clic droit	En el menú del clic derecho
+Dans le menu de Windows 11	En el menú de Windows 11
+Dans le sous-menu « {*} »	En el submenú «{0}»
+Dans « Afficher plus d'options »	En «Mostrar más opciones»
+Dernière mesure : {*}	Última medición: {0}
+Dernière mesure : « {*} »	Última medición: «{0}»
+Dernier : {*}	Último: {0}
+Installé : {*}	Instalado: {0}
+Durée	Duración
+Défaillant	Defectuoso
+Démarrage, mémoire et latence	Inicio, memoria y latencia
+Déplier	Desplegar
+Replier	Plegar
+Fais-en une maintenant (avant tes réglages), puis une autre après un redémarrage.	Haz una ahora (antes de tus ajustes) y otra después de reiniciar.
+Fait partie de Windows	Forma parte de Windows
+Fonction de base de Windows	Función básica de Windows
+Gels et plantages	Bloqueos y cuelgues
+Gels, plantages et écrans bleus	Bloqueos, cuelgues y pantallazos azules
+Graphismes Intel	Gráficos Intel
+HWiNFO (site officiel)	HWiNFO (sitio oficial)
+Images par seconde dans un jeu	Fotogramas por segundo en un juego
+Lance le test plus bas	Ejecuta la prueba de abajo
+Lance ton jeu, choisis-le ici, puis « Mesurer ».	Abre tu juego, elígelo aquí y luego «Medir».
+Lanceurs, boutiques et émulateurs	Lanzadores, tiendas y emuladores
+Latence (DPC)	Latencia (DPC)
+Le PC s'est figé ou éteint d'un coup.	El PC se bloqueó o se apagó de golpe.
+Le PC s'est figé ou éteint d'un coup. Si c'était toi (bouton, courant), ignore-le.	El PC se bloqueó o se apagó de golpe. Si fuiste tú (botón, corriente), ignóralo.
+Le menu de cet endroit n'a que les entrées de Windows.	El menú de este lugar solo tiene las entradas de Windows.
+Le menu tel que Windows l'affichera.	El menú tal como lo mostrará Windows.
+Le pilote arrive par Windows Update (plus bas).	El controlador llega por Windows Update (más abajo).
+Le processeur ou la mémoire n'est pas stable.	El procesador o la memoria no es estable.
+Le rapport reprend toute la page, pour demander de l'aide.	El informe recoge toda la página, para pedir ayuda.
+Le service de Nvidia n'a pas répondu ({*}). Télécharge le pilote sur nvidia.com puis utilise « J'ai déjà le fichier ».	El servicio de Nvidia no respondió ({0}). Descarga el controlador en nvidia.com y luego usa «Ya tengo el archivo».
+Le test de Windows redémarre le PC et dure 10 à 20 minutes ; le résultat s'affiche ici ensuite.	La prueba de Windows reinicia el PC y dura de 10 a 20 minutos; luego el resultado aparece aquí.
+Le vrai panneau d'avant, sans le Microsoft Store ni la Nvidia App.	El panel clásico de verdad, sin Microsoft Store ni la Nvidia App.
+Masquée par l'appli elle-même	Ocultada por la propia app
+Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…	Hardware, red y VPN: CPU-Z, HWiNFO, Tailscale…
+Menu classique activé : toutes les entrées sont dans un seul menu.	Menú clásico activado: todas las entradas están en un solo menú.
+Mémoire	Memoria
+Mémoire utilisée	Memoria usada
+Ni arrêt brutal, ni écran bleu, ni erreur matérielle.	Ni apagados bruscos, ni pantallazos azules, ni errores de hardware.
+Nom de la mesure	Nombre de la medición
+Nom interne	Nombre interno
+Outils officiels de Microsoft : PowerShell, .NET, PowerToys…	Herramientas oficiales de Microsoft: PowerShell, .NET, PowerToys…
+Pas encore cherché	Aún no buscado
+Pas testée	Sin probar
+Pilote installé : {*}	Controlador instalado: {0}
+Première cause des gels sans écran bleu.	La primera causa de bloqueos sin pantallazo azul.
+Que faire ?	¿Qué hacer?
+{*} (installé : {*})	{0} (instalado: {1})
+{*} : tu es à jour	{0}: estás al día
+{*} : une mise à jour est disponible	{0}: hay una actualización disponible
+Sans gravité en général.	Normalmente sin importancia.
+Serveurs chez toi : films, fichiers, jeux à distance	Servidores en casa: películas, archivos, juegos a distancia
+Souvent un pilote de carte mère ou un logiciel de surveillance.	A menudo un controlador de la placa base o un programa de monitorización.
+Sur le site d'AMD, choisis « Pilote uniquement »	En la web de AMD, elige «Solo controlador»
+Test du {*}	Prueba del {0}
+Ton jeu	Tu juego
+Tout est lu, rien n'est modifié.	Todo se lee, nada se modifica.
+Tout est à jour	Todo al día
+Toutes les mesures ({*})	Todas las mediciones ({0})
+Trop chaud	Demasiado caliente
+Tu as le pilote sans le logiciel Adrenalin.	Tendrás el controlador sin el programa Adrenalin.
+Tweakium ne la lit pas : HWiNFO (gratuit) l'affiche.	Tweakium no la lee: HWiNFO (gratis) la muestra.
+Type de pilote Nvidia	Tipo de controlador Nvidia
+Un disque a mal répondu : souvent la cause de petits gels.	Un disco respondió mal: a menudo la causa de pequeños bloqueos.
+Une mesure avant tes réglages, une autre après un redémarrage.	Una medición antes de tus ajustes y otra después de reiniciar.
+Une à deux minutes.	De uno a dos minutos.
+Version classique installée (sans Store)	Versión clásica instalada (sin Store)
+Voir le détail plus bas	Ver el detalle más abajo
+Voir les événements ({*})	Ver los eventos ({0})
+Windows 11 : les entrées des anciennes applis sont dans « Afficher plus d'options ».	Windows 11: las entradas de las apps antiguas están en «Mostrar más opciones».
+Windows Update n'a pas répondu	Windows Update no respondió
+ces 30 derniers jours	en los últimos 30 días
+comme avant	igual que antes
+depuis la première mesure	desde la primera medición
+depuis « {*} »	desde «{0}»
+incident en 30 jours	incidente en 30 días
+incidents en 30 jours	incidentes en 30 días
+non mesuré	sin medir
+première mesure	primera medición
+première mesure de ce jeu	primera medición de este juego
+sur {*}. Certaines ne partent qu'après « Redémarrer l'explorateur ».	de {0}. Algunas solo desaparecen tras «Reiniciar el Explorador».
+température indisponible	temperatura no disponible
+À surveiller	Vigilar
+Éteins celles qui ne te servent pas.	Desactiva las que no uses.
+Éteins une entrée pour la masquer : rien n'est supprimé. L'avant / après montre le menu tel que Windows l'affichera.	Desactiva una entrada para ocultarla: no se borra nada. El antes / después muestra el menú tal como lo mostrará Windows.
+état indisponible	estado no disponible
+Rien	Nada
+Erreurs	Errores
