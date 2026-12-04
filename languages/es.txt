@@ -1354,7 +1354,7 @@ Créer un compte local nommé	Crear una cuenta local llamada
 Créer un nom étendu et une icône (autorun.inf)	Crear un nombre extendido y un icono (autorun.inf)
 Créer un point de restauration	Crear un punto de restauración
 Créer un point de restauration maintenant	Crear un punto de restauración ahora
-Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Crear una memoria USB de Windows en:\n\n    {0}\n\ncon:\n    {1}\n\n{2}\n\nSE BORRARÁ TODO EL CONTENIDO DE ESTA MEMORIA. Desconecta tus otras memorias y discos externos para evitar errores.
+TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    {*}\n\npour y mettre :\n    {*}\n\n{*}\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?	SE BORRARÁ TODO LO QUE HAY EN ESTE DISCO:\n\n    {0}\n\npara poner:\n    {1}\n\n{2}\n\nComprueba que es el disco correcto. Desconecta tus otras memorias y discos externos para evitar errores.\n\n¿Borrar este disco y crear la memoria?
 Créé à {*}.	Creado a las {0}.
 Câble Ethernet	Cable Ethernet
 Câble Ethernet « {*} »	Cable Ethernet «{0}»
@@ -1411,7 +1411,6 @@ Dernier test de Windows	Última prueba de Windows
 Dernier test de Windows{*} : {*}	Última prueba de Windows{0}: {1}
 Dernier test de la mémoire : aucun.	Última prueba de la memoria: ninguna.
 Dernier test de la mémoire : {*}	Última prueba de memoria: {0}
-Dernière confirmation : effacer « {*} » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.	Última confirmación: ¿borrar «{0}»?\n\nSe abrirá una ventana que te pedirá además que escribas EFFACER.
 Des applis peuvent ne plus démarrer.	Algunas aplicaciones pueden dejar de arrancar.
 Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…	Aplicaciones que Microsoft ya no mantiene: MSN Finanzas, Cocina, Salud, Deportes y Viajes, Traductor, 3D Builder, Visor 3D, Print 3D, Paint 3D, Realidad mixta, Skype, Sway, OneNote para Windows 10, Planes móviles, Power BI, Diario, aplicación Xbox antigua…
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Errores de visualización con algunos juegos, programas de captura u overlays.
@@ -4734,7 +4733,7 @@ ISO de départ	ISO de partida
 Avec Windows	Con Windows
 Ta sauvegarde	Tu copia de seguridad
 Créer la clé USB	Crear la memoria USB
-Choisis la clé : Tweakium te demande trois fois avant de l'effacer.	Elige la memoria: Tweakium te pregunta tres veces antes de borrarla.
+Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.	Elige la memoria: Tweakium te pregunta una sola vez antes de borrarla, mostrándote su nombre y su letra.
 Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.	Como Rufus, pero dentro de Tweakium, con las mismas opciones: esquema de partición, sistema de archivos, Windows To Go. Las opciones por defecto sirven para casi todos los PC.
 Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…	Opciones de la memoria (como Rufus): GPT, FAT32, Windows To Go…
 La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.	La página Después de reinstalar te guía: tu perfil, la activación, tu copia de seguridad.

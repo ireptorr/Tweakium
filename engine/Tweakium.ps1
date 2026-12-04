@@ -1758,7 +1758,6 @@ Write-Host ''
 Write-Host ("Clé : {0}, {1} Go (disque n°{2})" -f $d.FriendlyName.Trim(), [Math]::Round($d.Size / 1GB), $n) -ForegroundColor Yellow
 Write-Host "ISO : $iso" -ForegroundColor Yellow
 Write-Host ("Options : {0}, {1}, {2}" -f $schema, $fs, $(if ($wtg) { 'Windows To Go' } else { 'installation standard' })) -ForegroundColor Yellow
-if ((Read-Host 'Tape EFFACER (en majuscules) pour tout effacer sur cette clé') -cne 'EFFACER') { throw 'Annulé : rien n''a été touché.' }
 Etape 'Effacement' 2
 $efface = $true
 Set-Disk -Number $n -IsReadOnly $false -ErrorAction SilentlyContinue

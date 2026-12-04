@@ -1354,7 +1354,7 @@ Créer un compte local nommé	Lokales Konto erstellen mit dem Namen
 Créer un nom étendu et une icône (autorun.inf)	Erweiterten Namen und Symbol erstellen (autorun.inf)
 Créer un point de restauration	Wiederherstellungspunkt erstellen
 Créer un point de restauration maintenant	Jetzt einen Wiederherstellungspunkt erstellen
-Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Einen Windows-Stick erstellen auf:\n\n    {0}\n\nmit:\n    {1}\n\n{2}\n\nDER GESAMTE INHALT DIESES STICKS WIRD GELÖSCHT. Trenne deine anderen Sticks und externen Laufwerke, um Fehler zu vermeiden.
+TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    {*}\n\npour y mettre :\n    {*}\n\n{*}\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?	ALLES AUF DIESEM LAUFWERK WIRD GELÖSCHT:\n\n    {0}\n\num darauf zu legen:\n    {1}\n\n{2}\n\nPrüfe, ob es das richtige Laufwerk ist. Trenne deine anderen Sticks und externen Laufwerke, um Fehler zu vermeiden.\n\nDieses Laufwerk löschen und den Stick erstellen?
 Créé à {*}.	Erstellt um {0}.
 Câble Ethernet	Ethernet-Kabel
 Câble Ethernet « {*} »	Ethernet-Kabel „{0}“
@@ -1411,7 +1411,6 @@ Dernier test de Windows	Letzter Windows-Test
 Dernier test de Windows{*} : {*}	Letzter Windows-Test{0}: {1}
 Dernier test de la mémoire : aucun.	Letzter Speichertest: keiner.
 Dernier test de la mémoire : {*}	Letzter Speichertest: {0}
-Dernière confirmation : effacer « {*} » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.	Letzte Bestätigung: „{0}“ löschen?\n\nEin Fenster öffnet sich und fordert dich noch auf, EFFACER einzugeben.
 Des applis peuvent ne plus démarrer.	Manche Apps starten eventuell nicht mehr.
 Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…	Apps, die Microsoft nicht mehr pflegt: MSN Finanzen, Kochen, Gesundheit, Sport und Reisen, Übersetzer, 3D Builder, 3D-Viewer, Print 3D, Paint 3D, Mixed Reality, Skype, Sway, OneNote für Windows 10, Mobilfunktarife, Power BI, Journal, alte Xbox-App…
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Anzeigefehler mit manchen Spielen, Aufnahmeprogrammen oder Overlays.
@@ -4734,7 +4733,7 @@ ISO de départ	Ausgangs-ISO
 Avec Windows	Mit Windows
 Ta sauvegarde	Deine Sicherung
 Créer la clé USB	USB-Stick erstellen
-Choisis la clé : Tweakium te demande trois fois avant de l'effacer.	Wähle den Stick: Tweakium fragt dich dreimal, bevor er gelöscht wird.
+Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.	Wähle den Stick: Tweakium fragt dich nur einmal, bevor er gelöscht wird, und zeigt seinen Namen und Buchstaben.
 Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.	Wie Rufus, aber in Tweakium, mit denselben Optionen: Partitionsschema, Dateisystem, Windows To Go. Die Standardoptionen passen für fast jeden PC.
 Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…	Stick-Optionen (wie Rufus): GPT, FAT32, Windows To Go…
 La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.	Die Seite Nach der Neuinstallation führt dich: dein Profil, die Aktivierung, deine Sicherung.

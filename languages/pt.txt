@@ -1354,7 +1354,7 @@ Créer un compte local nommé	Criar uma conta local chamada
 Créer un nom étendu et une icône (autorun.inf)	Criar um nome estendido e um ícone (autorun.inf)
 Créer un point de restauration	Criar um ponto de restauração
 Créer un point de restauration maintenant	Criar um ponto de restauração agora
-Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Criar um pendrive do Windows em:\n\n    {0}\n\ncom:\n    {1}\n\n{2}\n\nTODO O CONTEÚDO DESTE PENDRIVE SERÁ APAGADO. Desconecte seus outros pendrives e discos externos para evitar erros.
+TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    {*}\n\npour y mettre :\n    {*}\n\n{*}\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?	TUDO O QUE ESTÁ NESTE DISCO SERÁ APAGADO:\n\n    {0}\n\npara colocar:\n    {1}\n\n{2}\n\nVerifique se é o disco certo. Desconecte seus outros pendrives e discos externos para evitar erros.\n\nApagar este disco e criar o pendrive?
 Créé à {*}.	Criado às {0}.
 Câble Ethernet	Cabo Ethernet
 Câble Ethernet « {*} »	Cabo Ethernet «{0}»
@@ -1411,7 +1411,6 @@ Dernier test de Windows	Último teste do Windows
 Dernier test de Windows{*} : {*}	Último teste do Windows{0}: {1}
 Dernier test de la mémoire : aucun.	Último teste da memória: nenhum.
 Dernier test de la mémoire : {*}	Último teste de memória: {0}
-Dernière confirmation : effacer « {*} » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.	Última confirmação: apagar «{0}»?\n\nUma janela vai abrir e pedir ainda que você digite EFFACER.
 Des applis peuvent ne plus démarrer.	Alguns aplicativos podem não abrir mais.
 Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…	Aplicativos que a Microsoft não mantém mais: MSN Finanças, Culinária, Saúde, Esportes e Viagens, Tradutor, 3D Builder, Visualizador 3D, Print 3D, Paint 3D, Realidade misturada, Skype, Sway, OneNote para Windows 10, Planos móveis, Power BI, Diário, aplicativo Xbox antigo…
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Bugs de exibição com alguns jogos, programas de captura ou overlays.
@@ -4734,7 +4733,7 @@ ISO de départ	ISO de partida
 Avec Windows	Com o Windows
 Ta sauvegarde	Seu backup
 Créer la clé USB	Criar o pendrive
-Choisis la clé : Tweakium te demande trois fois avant de l'effacer.	Escolha o pendrive: o Tweakium pergunta três vezes antes de apagá-lo.
+Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.	Escolha o pendrive: o Tweakium pergunta uma única vez antes de apagá-lo, mostrando o nome e a letra dele.
 Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.	Como o Rufus, mas dentro do Tweakium, com as mesmas opções: esquema de partição, sistema de arquivos, Windows To Go. As opções padrão servem para quase todos os PCs.
 Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…	Opções do pendrive (como o Rufus): GPT, FAT32, Windows To Go…
 La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.	A página Depois de reinstalar te guia: seu perfil, a ativação, seu backup.

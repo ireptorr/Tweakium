@@ -402,7 +402,7 @@ namespace Tweakium
             IsoTweakium.Brancher(e3, OptionsXml, delegate { return nomCompte.Text; }, Choix, delegate (string f) { isoChoisi = f; MajIso(); });
 
             // 4. Clé USB : créée par l'outil lui-même, avec les options de Rufus (repliées), et l'ISO de l'étape 3.
-            var e4 = Etapes.Etape(4, C4, "Créer la clé USB", "Choisis la clé : Tweakium te demande trois fois avant de l'effacer.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.", out corps);
+            var e4 = Etapes.Etape(4, C4, "Créer la clé USB", "Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.", out corps);
             corps.Children.Add(Etapes.Sous("Clé USB", new Thickness(0, 4, 0, 0)));
             zoneClesUsb = new StackPanel();
             corps.Children.Add(zoneClesUsb);
@@ -719,7 +719,7 @@ namespace Tweakium
 
         // ----- 3. Clé USB -----
         // Tous les disques USB de 8 Go ou plus sont proposés (clés, SSD et disques durs externes), jamais un disque interne
-        // ni celui de Windows. Leurs lettres sont affichées pour reconnaître le bon ; la création demande trois fois.
+        // ni celui de Windows. Leurs lettres sont affichées pour reconnaître le bon ; la création demande une fois, en nommant le disque.
         string signatureCles;
         void ListerClesUsb(bool discret)
         {
@@ -1239,7 +1239,7 @@ namespace Tweakium
             string nom = System.Text.RegularExpressions.Regex.Replace((nomVolume.Text ?? "").Trim(), @"[^\w \-]", "");
             if (nom.Length == 0) nom = "WINSTALL";
             string label = fs == "FAT32" ? nom.ToUpperInvariant().Substring(0, Math.Min(11, nom.Length)) : nom.Substring(0, Math.Min(32, nom.Length));
-            string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go (disque n°" + cle.Numero + ")";
+            string desc = cle.Nom + ", " + Math.Round(cle.Taille / 1073741824.0) + " Go, disque n°" + cle.Numero + (cle.Lettres.Length > 0 ? ", " + cle.Lettres : "");
             string resume = "Schéma " + schema + ", " + fs + (cluster > 0 ? ", unités de " + cluster + " octets" : "") + ", nom « " + label + " »" +
                             (wtg ? ", Windows To Go" : ", installation standard") + (!Etapes.O("Rapide") ? ", formatage complet" : "") +
                             (passes > 0 ? ", test des blocs (" + U.Pluriel(passes, "passage", "passages") + ")" : "") + CleReglee.Resume(wtg);
@@ -1248,9 +1248,9 @@ namespace Tweakium
                 U.Question("Mode simulation : la clé " + desc + " n'est pas effacée.\n\nOptions choisies : " + resume, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            string m1 = "Créer une clé Windows sur :\n\n    " + desc + "\n\navec :\n    " + iso + "\n\n" + resume + "\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.";
+            // Une seule confirmation (choix d'Abel) : elle nomme le disque, sa taille, son numéro et ses lettres.
+            string m1 = "TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    " + desc + "\n\npour y mettre :\n    " + iso + "\n\n" + resume + "\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?";
             if (U.Question(m1, "Tweakium : effacer la clé ?", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            if (U.Question("Dernière confirmation : effacer « " + desc + " » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.", "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Stop) != MessageBoxResult.Yes) return;
             var choix = new Hashtable();
             choix["Schema"] = schema; choix["Fs"] = fs; choix["Cluster"] = cluster.ToString(); choix["Mode"] = wtg ? "WTG" : "Standard"; choix["Passes"] = passes.ToString();
             Moteur.Appeler("Start-CreationCle", Moteur.P("Numero", cle.Numero, "Iso", iso, "Choix", choix, "OptionsXml", OptionsXml(), "CompteSaisi", nomCompte.Text, "NomVolume", nomVolume.Text, "DossierTweakium", CleReglee.Preparer(wtg)));

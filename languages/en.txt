@@ -1515,7 +1515,7 @@ Créer un compte local nommé	Create a local account named
 Créer un nom étendu et une icône (autorun.inf)	Create an extended label and icon (autorun.inf)
 Créer un point de restauration	Create a restore point
 Créer un point de restauration maintenant	Create a restore point now
-Créer une clé Windows sur :\n\n    {*}\n\navec :\n    {*}\n\n{*}\n\nTOUT LE CONTENU DE CETTE CLÉ SERA EFFACÉ. Débranche tes autres clés et disques externes pour éviter toute erreur.	Create a Windows drive on:\n\n    {0}\n\nwith:\n    {1}\n\n{2}\n\nALL THE CONTENT OF THIS DRIVE WILL BE ERASED. Unplug your other sticks and external drives to avoid any mistake.
+TOUT CE QUI EST SUR CE DISQUE SERA EFFACÉ :\n\n    {*}\n\npour y mettre :\n    {*}\n\n{*}\n\nVérifie que c'est le bon disque. Débranche tes autres clés et disques externes pour éviter toute erreur.\n\nEffacer ce disque et créer la clé ?	EVERYTHING ON THIS DISK WILL BE ERASED:\n\n    {0}\n\nto put on it:\n    {1}\n\n{2}\n\nCheck that it is the right disk. Unplug your other sticks and external drives to avoid any mistake.\n\nErase this disk and create the drive?
 Créé à {*}.	Created at {0}.
 Câble Ethernet	Ethernet cable
 Câble Ethernet « {*} »	Ethernet cable “{0}”
@@ -1575,7 +1575,6 @@ Dernier test de Windows	Last Windows test
 Dernier test de Windows{*} : {*}	Last Windows test{0}: {1}
 Dernier test de la mémoire : aucun.	Last memory test: none.
 Dernier test de la mémoire : {*}	Last memory test: {0}
-Dernière confirmation : effacer « {*} » ?\n\nUne fenêtre va s'ouvrir et te demandera encore de taper EFFACER.	Last confirmation: erase "{0}"?\n\nA window will open and ask you to type EFFACER.
 Des applis peuvent ne plus démarrer.	Some apps may no longer start.
 Des applis que Microsoft n'entretient plus : MSN Finance, Cuisine, Santé, Sports et Voyages, Traducteur, 3D Builder, Visionneuse 3D, Print 3D, Paint 3D, Réalité mixte, Skype, Sway, OneNote pour Windows 10, Forfaits mobiles, Power BI, Journal, ancienne appli Xbox…	Apps Microsoft no longer maintains: MSN Money, Food, Health, Sports and Travel, Translator, 3D Builder, 3D Viewer, Print 3D, Paint 3D, Mixed Reality, Skype, Sway, OneNote for Windows 10, Mobile Plans, Power BI, Journal, old Xbox app…
 Des bugs d'affichage avec certains jeux, logiciels de capture ou overlays.	Display bugs with some games, capture software or overlays.
@@ -5368,7 +5367,7 @@ ISO de départ	Starting ISO
 Avec Windows	With Windows
 Ta sauvegarde	Your backup
 Créer la clé USB	Create the USB drive
-Choisis la clé : Tweakium te demande trois fois avant de l'effacer.	Choose the drive: Tweakium asks you three times before erasing it.
+Choisis la clé : Tweakium te demande une seule fois avant de l'effacer, en te montrant son nom et sa lettre.	Choose the drive: Tweakium asks you only once before erasing it, showing its name and letter.
 Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.	Like Rufus, but inside Tweakium, with the same options: partition scheme, file system, Windows To Go. The default options suit almost every PC.
 Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…	Drive options (like Rufus): GPT, FAT32, Windows To Go…
 La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.	The After reinstalling page guides you: your profile, activation, your backup.
