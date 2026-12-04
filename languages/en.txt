@@ -7389,3 +7389,34 @@ Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} files from Microsoft ({2} MB). Windows adds them during its installation (about 2 more minutes).
 Script d'ajout de la langue absent.	Language script missing.
 Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	No USB stick or drive of 8 GB or more found. Plug it in, then click "Refresh".
+Une nouvelle version de Tweakium est disponible	A new version of Tweakium is available
+Tweakium {*} est sorti (tu as la {*}). Tes réglages et tout ce que tu as fait sont gardés.	Tweakium {0} is out (you have {1}). Your settings and everything you've done are kept.
+Nouveautés	What's new
+Ignorer cette version	Skip this version
+Plus tard	Later
+Téléchargement de Tweakium {*}…	Downloading Tweakium {0}…
+Depuis la page officielle de Tweakium sur GitHub. Le fichier est vérifié avant d'être installé.	From Tweakium's official GitHub page. The file is checked before it is installed.
+{0} Mo sur {1} Mo ({2} %)	{0} MB of {1} MB ({2}%)
+{0} Mo reçus	{0} MB received
+Tweakium {*} est installé	Tweakium {0} is installed
+Redémarre Tweakium pour l'utiliser. Sinon, il sera là au prochain lancement.	Restart Tweakium to use it. Otherwise, it will be there the next time you open it.
+Redémarrer maintenant	Restart now
+La mise à jour n'a pas pu se faire	The update could not be done
+Réessaie, ou télécharge-la toi-même sur la page GitHub de Tweakium.	Try again, or download it yourself from Tweakium's GitHub page.
+Page GitHub	GitHub page
+Réessayer	Try again
+Tweakium {*} est dans tes Téléchargements	Tweakium {0} is in your Downloads
+Le dossier de ton Tweakium ne peut pas être modifié : ferme Tweakium et remplace l'ancien Tweakium.exe par celui-ci.	Your Tweakium folder can't be changed: close Tweakium and replace the old Tweakium.exe with this one.
+Ouvrir le dossier	Open the folder
+Impossible d'ouvrir le dossier : {*}	Can't open the folder: {0}
+(simulation) La mise à jour n'est pas installée : relance Tweakium sans simulation pour la faire.	(simulation) The update is not installed: restart Tweakium without simulation to do it.
+Mise à jour de Tweakium impossible : {*}	Tweakium update failed: {0}
+Tweakium {*} est installé : il sera utilisé au prochain lancement.	Tweakium {0} is installed: it will be used the next time you open it.
+Tweakium {*} téléchargé : {*}	Tweakium {0} downloaded: {1}
+Version {*} ignorée. Tu seras prévenu à la suivante (À propos > Mettre à jour pour l'installer quand même).	Version {0} skipped. You'll be told about the next one (About > Update to install it anyway).
+Attends la fin du travail en cours, puis redémarre Tweakium.	Wait for the current work to finish, then restart Tweakium.
+Cette version n'a pas de Tweakium.exe sur GitHub.	This version has no Tweakium.exe on GitHub.
+Le fichier reçu est plus gros que prévu.	The downloaded file is bigger than expected.
+Le fichier reçu est incomplet.	The downloaded file is incomplete.
+Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente).	The downloaded file does not match the one published on GitHub (different SHA-256 fingerprint).
+Le fichier reçu n'est pas Tweakium.	The downloaded file is not Tweakium.

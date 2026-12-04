@@ -6698,3 +6698,34 @@ Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} Dateien von Microsoft ({2} MB). Windows fügt sie während seiner Installation hinzu (etwa 2 Minuten länger).
 Script d'ajout de la langue absent.	Sprachskript fehlt.
 Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	Kein USB-Stick oder USB-Laufwerk mit 8 GB oder mehr gefunden. Schließe es an und klicke auf „Aktualisieren“.
+Une nouvelle version de Tweakium est disponible	Eine neue Version von Tweakium ist verfügbar
+Tweakium {*} est sorti (tu as la {*}). Tes réglages et tout ce que tu as fait sont gardés.	Tweakium {0} ist erschienen (du hast {1}). Deine Einstellungen und alles, was du gemacht hast, bleiben erhalten.
+Nouveautés	Neuerungen
+Ignorer cette version	Diese Version überspringen
+Plus tard	Später
+Téléchargement de Tweakium {*}…	Tweakium {0} wird heruntergeladen…
+Depuis la page officielle de Tweakium sur GitHub. Le fichier est vérifié avant d'être installé.	Von der offiziellen GitHub-Seite von Tweakium. Die Datei wird vor der Installation geprüft.
+{0} Mo sur {1} Mo ({2} %)	{0} MB von {1} MB ({2} %)
+{0} Mo reçus	{0} MB empfangen
+Tweakium {*} est installé	Tweakium {0} ist installiert
+Redémarre Tweakium pour l'utiliser. Sinon, il sera là au prochain lancement.	Starte Tweakium neu, um die neue Version zu nutzen. Sonst ist sie beim nächsten Start da.
+Redémarrer maintenant	Jetzt neu starten
+La mise à jour n'a pas pu se faire	Die Aktualisierung hat nicht geklappt
+Réessaie, ou télécharge-la toi-même sur la page GitHub de Tweakium.	Versuche es noch einmal oder lade sie selbst von der GitHub-Seite von Tweakium herunter.
+Page GitHub	GitHub-Seite
+Réessayer	Erneut versuchen
+Tweakium {*} est dans tes Téléchargements	Tweakium {0} liegt in deinen Downloads
+Le dossier de ton Tweakium ne peut pas être modifié : ferme Tweakium et remplace l'ancien Tweakium.exe par celui-ci.	Der Ordner deines Tweakium kann nicht geändert werden: Schließe Tweakium und ersetze die alte Tweakium.exe durch diese.
+Ouvrir le dossier	Ordner öffnen
+Impossible d'ouvrir le dossier : {*}	Ordner kann nicht geöffnet werden: {0}
+(simulation) La mise à jour n'est pas installée : relance Tweakium sans simulation pour la faire.	(Simulation) Die Aktualisierung wird nicht installiert: Starte Tweakium ohne Simulation, um sie durchzuführen.
+Mise à jour de Tweakium impossible : {*}	Tweakium-Aktualisierung fehlgeschlagen: {0}
+Tweakium {*} est installé : il sera utilisé au prochain lancement.	Tweakium {0} ist installiert: Die neue Version wird beim nächsten Start verwendet.
+Tweakium {*} téléchargé : {*}	Tweakium {0} heruntergeladen: {1}
+Version {*} ignorée. Tu seras prévenu à la suivante (À propos > Mettre à jour pour l'installer quand même).	Version {0} übersprungen. Du wirst bei der nächsten benachrichtigt (Über > Aktualisieren, um sie trotzdem zu installieren).
+Attends la fin du travail en cours, puis redémarre Tweakium.	Warte, bis die laufende Arbeit fertig ist, und starte Tweakium dann neu.
+Cette version n'a pas de Tweakium.exe sur GitHub.	Diese Version hat keine Tweakium.exe auf GitHub.
+Le fichier reçu est plus gros que prévu.	Die heruntergeladene Datei ist größer als erwartet.
+Le fichier reçu est incomplet.	Die heruntergeladene Datei ist unvollständig.
+Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente).	Die heruntergeladene Datei stimmt nicht mit der auf GitHub veröffentlichten überein (anderer SHA-256-Fingerabdruck).
+Le fichier reçu n'est pas Tweakium.	Die heruntergeladene Datei ist nicht Tweakium.

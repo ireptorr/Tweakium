@@ -34,6 +34,8 @@ namespace Tweakium
             else texteOccupe.Text = L.T(n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…");
             badgeOccupe.ToolTip = texteOccupe.Text;
         }
+        // Le moteur, un script ou un téléchargement travaille encore (on ne redémarre pas Tweakium au milieu).
+        public bool Occupe { get { return occupeMoteur + occupeScripts > 0 || texteTelechargement != null; } }
         public Window Fenetre;
         public readonly List<Page> Pages = new List<Page>();
         public Page Courante;
@@ -96,6 +98,7 @@ namespace Tweakium
             ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
             PanneauProfil.Init(Fenetre);
             Toast.Init((Grid)zonePages.Parent);
+            BandeauMaj.Init((Grid)zonePages.Parent);   // « Une nouvelle version est disponible » (NouvelleVersion.cs)
 
             // Journal en bas : s'ouvre tout seul en cas d'erreur ou d'avertissement.
             Journal.Boite = (TextBox)Fenetre.FindName("Journal");

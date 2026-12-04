@@ -184,6 +184,9 @@ namespace Tweakium
                     try { CouleursEcrans.Appliquer(); } catch { }
                     return 0;
                 }
+            // -EssaiMiseAJour <fichier> : essai de la mise à jour sans fenêtre (GitHub Actions, voir NouvelleVersion.cs).
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (string.Equals(args[i], "-EssaiMiseAJour", StringComparison.OrdinalIgnoreCase)) return MajExe.Essai(args[i + 1]);
             System.Windows.Forms.Application.EnableVisualStyles();
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
             Apparence.Charger();
@@ -268,11 +271,11 @@ namespace Tweakium
                 L.EcrireManquants();
                 Moteur.Arreter();
                 Trace("Tweakium fermé normalement.");
-                // Langue changée : Tweakium se rouvre tout seul dans la nouvelle langue (mêmes droits, même mode).
-                if (L.Relancer)
+                // Langue changée, ou nouvelle version mise en place : Tweakium se rouvre tout seul (mêmes droits, même mode).
+                if (L.Relancer || BandeauMaj.Relancer)
                 {
                     try { Process.Start(new ProcessStartInfo(Exe, Simulation ? "-Simulation" : "") { UseShellExecute = true }); }
-                    catch (Exception e) { Trace("Relance après le changement de langue impossible : " + e.Message); }
+                    catch (Exception e) { Trace("Relance de Tweakium impossible : " + e.Message); }
                 }
             }
             catch (Exception e)
