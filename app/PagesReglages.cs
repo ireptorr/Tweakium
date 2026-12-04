@@ -481,7 +481,7 @@ namespace Tweakium
             if (Etat.Contient(t.Id)) return null;
             string s = Statuts.De(t.Id);
             if (!string.IsNullOrEmpty(t.Appx)) return Definitifs.Contains(t.Id) || s == "Absente" ? "Appli" : null;
-            if (Definitifs.Contains(t.Id) || s != "Déjà en place") return null;
+            if (Definitifs.Contains(t.Id) || s != "Déjà en place" || t.Irreversible || t.PasDeDefaut) return null;
             bool ecrit = t.Services.Count > 0 || t.Registre.Any(o => !string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase));
             return ecrit ? "Défaut" : null;
         }

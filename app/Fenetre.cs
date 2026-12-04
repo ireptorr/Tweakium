@@ -149,6 +149,13 @@ namespace Tweakium
             Fenetre.PreviewKeyDown += Clavier;
             Fenetre.SourceInitialized += delegate { U.BarreSombre(Fenetre); };
             Fenetre.SizeChanged += delegate { Adapter(); };
+            // Retour dans Tweakium (après un tour dans Paramètres ou un autre outil) : les états sont relus sur le PC,
+            // et les pages ne bougent que si quelque chose a changé.
+            Fenetre.Activated += delegate
+            {
+                if (catalogueCharge && !Statuts.Calcul && Direct.EnCours.Count == 0 && (DateTime.Now - Statuts.DernierCalcul).TotalSeconds > 5)
+                    Statuts.Rafraichir(true);
+            };
             Fenetre.ContentRendered += delegate { Programme.Ecran.Fermer(); Programme.Trace("fenêtre affichée"); Demarrer(); };
             Statuts.Changes += delegate
             {

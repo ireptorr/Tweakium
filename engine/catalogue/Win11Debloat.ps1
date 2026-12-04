@@ -70,6 +70,7 @@ New-ReglageW11D 'W11D_TachesTelemetrie' 'Confidentialité|Télémétrie et diagn
     "Pour tout le monde, surtout sur un PC de jeu." `
     "Rien d'utile. Windows ne vérifie plus à l'avance si tes programmes passeront à sa prochaine grande version." `
     @{
+        Verifier = @( foreach ($x in $Script:TachesTelemetrieW11D) { VerifTache ($x[0] + $x[1]) $false } )
         Appliquer = {
             param($d)
             $d.Coupees = @()
@@ -288,6 +289,7 @@ New-ReglageW11D 'W11D_ViderDemarrage' 'Interface|Barre des tâches et menu Déma
     "Après une installation neuve de Windows, pour repartir d'un menu Démarrer vide." `
     "Tes épingles actuelles disparaissent tant que l'interrupteur est allumé. Vaut pour ta session seulement." `
     @{
+        Verifier = 'Aucun'   # le menu Démarrer de chacun est différent : rien de fiable à lire
         Appliquer = {
             param($d)
             $dossier = $Script:DossierStartW11D
@@ -333,6 +335,7 @@ New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur Windows|Colonne de gauche' 
     "Pour tout le monde." `
     "Rien." `
     @{
+        Verifier = @( VerifCle 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}' $false )
         Appliquer = {
             param($d)
             $cle = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}'
@@ -377,6 +380,10 @@ New-ReglageW11D 'W11D_Objets3D' 'Explorateur Windows|Ce PC et ouverture' 'S' $tr
     "Pour tout le monde." `
     "Rien." `
     @{
+        Verifier = @(
+            VerifCle 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}' $false
+            VerifCle 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}' $false
+        )
         Appliquer = {
             param($d)
             $d.Cles = @()

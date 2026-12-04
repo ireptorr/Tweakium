@@ -40,11 +40,12 @@ namespace Tweakium
             int avant = vus.Count;
             int retires = vus.RemoveWhere(x => !liste.Any(t => string.Equals(t.Id, x, StringComparison.OrdinalIgnoreCase)));   // annulés depuis
             var l = new List<Reglage>();
+            var ctx = new Detection.Contexte { Appx = appx, Attendre = true };
             foreach (var t in liste)
             {
                 if (!string.IsNullOrEmpty(t.Appx) && appx == null) continue;   // applis pas encore lues
                 bool d;
-                try { d = Defait(t, appx, voulues); } catch { continue; }
+                try { d = Defait(t, appx, voulues, ctx); } catch { continue; }
                 if (!d) vus.Add(t.Id);
                 else if (vus.Contains(t.Id)) l.Add(t);
             }
@@ -59,11 +60,13 @@ namespace Tweakium
             v.Add(valeur);
         }
 
-        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues)
+        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx)
         {
             if (!string.IsNullOrEmpty(t.Appx))
                 return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
             if (t.Irreversible) return false;
+            // Réglage fait par une commande (plan d'alimentation, veille prolongée, tâches…) : sa lecture de l'état réel.
+            if (t.Registre.Count == 0 && t.Services.Count == 0) return t.Verifier != null && t.Verifier.Count > 0 && Detection.Evaluer(t, ctx) == false;
             HashSet<string> v;
             foreach (var o in t.Registre)
             {

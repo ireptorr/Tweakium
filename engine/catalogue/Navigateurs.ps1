@@ -650,6 +650,7 @@ function New-FlagNavigateur([string]$Id, [string]$Cle, [string[]]$Flags, [string
     $t.Avant = [scriptblock]::Create("Confirm-NavigateurFerme '$Cle'")
     $t.Appliquer = [scriptblock]::Create("param(`$d) Set-FlagsNavigateur '$Cle' $liste `$d")
     $t.Annuler = [scriptblock]::Create("param(`$d) Restore-FlagsNavigateur '$Cle' $liste `$d")
+    $t.Verifier = @( VerifFlags $Script:NavFlagsInfos[$Cle].Fichier $Flags )   # flags déjà activés dans le navigateur (//flags)
     $t
 }
 

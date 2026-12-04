@@ -96,6 +96,10 @@ namespace Tweakium
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public List<OpRegistre> Registre = new List<OpRegistre>();
         public List<OpService> Services = new List<OpService>();
+        // Ce qu'il faut lire sur le PC pour savoir s'il est déjà fait (app\Detection.cs) ; NonVerifiable : rien à lire
+        // (action ponctuelle) ; PasDeDefaut : pas de réglage de base de Windows à remettre avec l'interrupteur.
+        public IList Verifier = new object[0];
+        public bool NonVerifiable, PasDeDefaut;
         public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
         public bool Recommande { get { return Presets.Contains("Recommande"); } }
         // Lot d'applis : plusieurs motifs séparés par des virgules dans Appx.
@@ -181,6 +185,7 @@ namespace Tweakium
                     t.Registre.Add(new OpRegistre { Chemin = J.S(r, "Chemin"), Nom = J.S(r, "Nom"), Type = J.S(r, "Type"), Valeur = v });
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
+                t.Verifier = J.A(o, "Verifier"); t.NonVerifiable = J.B(o, "NonVerifiable"); t.PasDeDefaut = J.B(o, "PasDeDefaut");
                 t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Court + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
                 if (!L.Fr)
                 {
@@ -479,43 +484,58 @@ namespace Tweakium
         public static Dictionary<string, InfoService> ServicesActuels = new Dictionary<string, InfoService>(StringComparer.OrdinalIgnoreCase);
         public static HashSet<string> Appx;          // noms des applis installées (null tant que pas lu)
         public static volatile bool Calcul;
-        static volatile bool aRefaire;
+        static volatile bool aRefaire, aPrevenir;
         public static event Action Changes;
+        public static DateTime DernierCalcul = DateTime.MinValue;
+        public static List<string> Erreurs = new List<string>();   // lectures impossibles du dernier calcul (journal de trace)
 
         public static string De(string id) { string s; return ParId.TryGetValue(id, out s) ? s : null; }
 
-        // Relance le calcul (si un calcul tourne déjà, il sera refait juste après).
-        public static void Rafraichir()
+        // Relance le calcul (si un calcul tourne déjà, il sera refait juste après). Tout est relu sur le PC à chaque
+        // fois : un réglage fait ou défait hors de Tweakium (Paramètres, autre outil) est vu sans relancer l'appli.
+        // siChange : ne prévenir les pages que si un état a changé (retour de la fenêtre au premier plan).
+        public static void Rafraichir() { Rafraichir(false); }
+        public static void Rafraichir(bool siChange)
         {
+            if (!siChange) aPrevenir = true;
             if (Calcul) { aRefaire = true; return; }
             Calcul = true; aRefaire = false;
+            bool prevenir = aPrevenir; aPrevenir = false;
             var etat = new HashSet<string>(Etat.Ids, StringComparer.OrdinalIgnoreCase);
             var liste = Cat.Reglages.ToList();
             var appx = Appx;
             Dictionary<string, string> res = null;
             Dictionary<string, InfoService> svc = null;
+            Detection.Contexte ctx = null;
             U.Fond(delegate
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var services = LireServices();
                 svc = new Dictionary<string, InfoService>(StringComparer.OrdinalIgnoreCase);
                 res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                ctx = new Detection.Contexte { Appx = appx };
                 foreach (var t in liste)
                 {
                     try
                     {
-                        res[t.Id] = Calculer(t, etat, appx);
+                        res[t.Id] = Calculer(t, etat, ctx);
                         if (t.EstService && t.Services.Count > 0) svc[t.Services[0].Nom] = EtatService(services, t.Services[0].Nom);
                     }
-                    catch { res[t.Id] = ""; }
+                    catch (Exception e) { res[t.Id] = ""; if (ctx.Erreurs.Count < 200) ctx.Erreurs.Add(t.Id + " — " + e.Message); }
                 }
-                Programme.Trace("états calculés en " + sw.ElapsedMilliseconds + " ms");
+                Programme.Trace("états calculés en " + sw.ElapsedMilliseconds + " ms" + (ctx.Erreurs.Count > 0 ? " (" + ctx.Erreurs.Count + " lectures impossibles : " + string.Join(" | ", ctx.Erreurs.Take(5).ToArray()) + ")" : ""));
             }, delegate
             {
-                if (res != null) { ParId = res; ServicesActuels = svc; }
+                bool change = true;
+                if (res != null)
+                {
+                    change = res.Count != ParId.Count || res.Any(kv => De(kv.Key) != kv.Value) || svc.Any(kv => { InfoService a; return !ServicesActuels.TryGetValue(kv.Key, out a) || a.Etat != kv.Value.Etat; });
+                    ParId = res; ServicesActuels = svc; Erreurs = ctx.Erreurs;
+                }
+                DernierCalcul = DateTime.Now;
                 Calcul = false;
-                if (Changes != null) Changes();
-                if (aRefaire) Rafraichir();
+                if ((prevenir || change) && Changes != null) Changes();
+                if (aRefaire) Rafraichir(!aPrevenir);
             });
         }
 
@@ -566,35 +586,23 @@ namespace Tweakium
             return rx.IsMatch(texte);
         }
 
-        // Get-StatutTweak du moteur, sans PowerShell.
-        public static string Calculer(Reglage t, HashSet<string> etat, HashSet<string> appx)
+        // État d'un réglage, lu sur le PC (Detection) : « Déjà en place » dès que le PC est réglé ainsi, quel que soit
+        // celui qui l'a fait (Windows de base, Paramètres, un autre outil, un script, le profil de l'ISO).
+        public static string Calculer(Reglage t, HashSet<string> etat, HashSet<string> appx) { return Calculer(t, etat, new Detection.Contexte { Appx = appx }); }
+        public static string Calculer(Reglage t, HashSet<string> etat, Detection.Contexte c)
         {
             if (etat.Contains(t.Id)) return "Appliqué";
             if (!string.IsNullOrEmpty(t.Appx))
             {
-                if (appx == null) return null;   // pas encore lu
-                return appx.Any(a => Comme(a, t.Appx)) ? "Installée" : "Absente";
+                if (c.Appx == null) return null;   // pas encore lu
+                return c.Appx.Any(a => Comme(a, t.Appx)) ? "Installée" : "Absente";
             }
+            // Service(s) absent(s) de ce Windows : rien à faire.
+            if (t.Services.Count > 0 && t.Registre.Count == 0 && t.Services.All(s => !c.Registre.CleExiste(Detection.CleServices + s.Nom))) return "Absent";
+            bool? fait = Detection.Evaluer(t, c);
+            if (fait == true) return "Déjà en place";
             if (t.Irreversible) return "";
-            int ops = 0, presents = 0;
-            bool tous = true;
-            foreach (var o in t.Registre)
-            {
-                ops++;
-                if (!tous) continue;
-                bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
-                if (!ok) tous = false;
-            }
-            foreach (var s in t.Services)
-            {
-                string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
-                if (!Reg.Existe(cle)) continue;
-                presents++; ops++;
-                if (tous && !Reg.Teste(cle, "Start", s.Start.ToString(CultureInfo.InvariantCulture))) tous = false;
-            }
-            if (t.Services.Count > 0 && presents == 0 && t.Registre.Count == 0) return "Absent";
-            if (ops > 0 && !t.Script && tous) return "Déjà en place";
-            return "Non appliqué";
+            return "Non appliqué";   // pas fait, ou impossible à lire : jamais « Déjà fait » au hasard
         }
 
         // Liste des applis installées (Get-AppxPackage, dans un fil à part : quelques secondes au premier lancement).
@@ -613,14 +621,18 @@ namespace Tweakium
                         using (var ps = System.Management.Automation.PowerShell.Create())
                         {
                             ps.Runspace = rs;
-                            ps.AddScript("try { @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) } catch { @() }");
+                            // -AllUsers peut échouer (service d'applis lent au démarrage, droits) : on relit alors pour cette session.
+                            ps.AddScript("$n = @(); try { $n = @(Get-AppxPackage -AllUsers -ErrorAction Stop | ForEach-Object { $_.Name }) } catch { }; if ($n.Count -eq 0) { try { $n = @(Get-AppxPackage -ErrorAction Stop | ForEach-Object { $_.Name }) } catch { } }; $n");
                             foreach (var r in ps.Invoke()) if (r != null) noms.Add(r.ToString());
                         }
                     }
                 }
                 catch (Exception e) { Programme.Trace("Liste des applis : " + e.Message); }
                 Programme.Trace("applis lues : " + noms.Count);
-                Appx = noms;
+                // Aucune appli lue = lecture ratée (Windows en a toujours) : on garde la liste du registre plutôt que
+                // d'afficher « Déjà supprimée » partout.
+                if (noms.Count == 0) { noms = Surveillance.AppxDuRegistre(); Programme.Trace("applis lues dans le registre : " + noms.Count); }
+                if (noms.Count > 0) Appx = noms;
             }, delegate { Rafraichir(); });
         }
     }
