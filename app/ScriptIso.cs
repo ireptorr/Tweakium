@@ -25,20 +25,6 @@ try {
     $libre = (New-Object IO.DriveInfo($racine)).AvailableFreeSpace
     $besoin = $taille + [long]$tailleSauvegarde + $(if ($langue) { 2GB } else { 300MB })
     if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
-    if ($langue) {
-        # Dossier de travail de la langue : sur le disque du nouvel ISO s'il est en NTFS et assez grand (DISM ouvre
-        # l'image de Windows dans un dossier : environ 15 Go), sinon dans ProgramData. Chemin sans espace pour DISM.
-        $travail = $null
-        foreach ($d in @($racine.TrimEnd('\') + '\Tweakium-langue', (Join-Path $env:ProgramData 'Tweakium\langue-travail'))) {
-            try {
-                $r = [IO.Path]::GetPathRoot($d)
-                $di = New-Object IO.DriveInfo($r)
-                $place = $di.AvailableFreeSpace - $(if ($r -eq $racine) { $besoin } else { 0 })
-                if ($di.DriveFormat -eq 'NTFS' -and $place -gt 16GB -and $d -notmatch ' ') { $travail = $d; break }
-            } catch { }
-        }
-        if (-not $travail) { throw ('Pas assez de place pour ajouter la langue : il faut environ 16 Go libres sur un disque NTFS (en plus de {0} Go pour le nouvel ISO).' -f [Math]::Ceiling($besoin / 1GB)) }
-    }
 
     Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
     $img = Get-DiskImage -ImagePath $iso
@@ -49,6 +35,22 @@ try {
     $src = $lettre + ':\'
     if (-not (Test-Path -LiteralPath ($src + 'sources\boot.wim'))) { throw ""Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)."" }
     if (-not (Test-Path -LiteralPath ($src + 'efi\microsoft\boot\efisys.bin'))) { throw ""Fichier de démarrage UEFI absent de l'ISO (efi\microsoft\boot\efisys.bin)."" }
+    if ($langue) {
+        $image = @('install.wim', 'install.esd') | ForEach-Object { $src + 'sources\' + $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $image) { throw ""Image de Windows introuvable (sources\install.wim ou install.esd) : une image découpée (install.swm) ne peut pas recevoir de langue."" }
+        # Dossier de travail : DISM y ouvre l'édition en entier (sa taille une fois installée), plus le nouvel install.wim.
+        # Sur le disque du nouvel ISO s'il est en NTFS et assez grand, sinon dans ProgramData. Chemin sans espace pour DISM.
+        $besoinTravail = [long](Get-WindowsImage -ImagePath $image -Index ([int]$edition)).ImageSize + (Get-Item -LiteralPath $image).Length + 2GB
+        foreach ($d in @(($racine.TrimEnd('\') + '\Tweakium-langue'), (Join-Path $env:ProgramData 'Tweakium\langue-travail'))) {
+            try {
+                $r = [IO.Path]::GetPathRoot($d)
+                $di = New-Object IO.DriveInfo($r)
+                $place = $di.AvailableFreeSpace - $(if ($r -eq $racine) { $besoin } else { 0 })
+                if ($di.DriveFormat -eq 'NTFS' -and $place -gt $besoinTravail -and $d -notmatch ' ') { $travail = $d; break }
+            } catch { }
+        }
+        if (-not $travail) { throw ('Pas assez de place pour ajouter la langue : il faut environ {0} Go libres sur un disque NTFS pendant le travail (en plus de {1} Go pour le nouvel ISO).' -f [Math]::Ceiling($besoinTravail / 1GB), [Math]::Ceiling($besoin / 1GB)) }
+    }
 
     # Ce qui est ajouté à la racine de l'ISO.
     if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force }
@@ -83,8 +85,6 @@ try {
 
     # Ta langue dans l'image de Windows (fichiers de Microsoft déjà téléchargés par Tweakium dans $paquets).
     if ($langue) {
-        $image = @('install.wim', 'install.esd') | ForEach-Object { $src + 'sources\' + $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-        if (-not $image) { throw ""Image de Windows introuvable (sources\install.wim ou install.esd) : une image découpée (install.swm) ne peut pas recevoir de langue."" }
         Write-Host ""Ajout de $langue à Windows : 20 à 40 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
         Add-TweakiumLangue -Image $image -Index ([int]$edition) -Langue $langue -Paquets $paquets -Travail $travail
     }
