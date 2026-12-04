@@ -2290,6 +2290,7 @@ Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore.	It only wo
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	It will start every time you sign in to Windows. You can turn it off or remove it here whenever you want.
 Il sert juste à vérifier que ça marche.	It's only used to check that it works.
 Illimitée	Unlimited
+Ils mettent tes logiciels à jour en arrière-plan	They keep your software up to date in the background
 Ils sont tous déjà activés.	They're all already on.
 Image disque (*.iso)|*.iso	Disk image (*.iso)|*.iso
 Images	Pictures
@@ -4160,6 +4161,9 @@ Refaire {*} exactement comme Tweakium les avait faits ?{*}\n\nLes valeurs d'orig
 Refuse	Refuse
 Registre	Registry
 Registre à distance	Remote Registry
+Registre, ton compte	Registry, your account
+Registre, tous les comptes	Registry, all accounts
+Registre, tous les comptes (32 bits)	Registry, all accounts (32-bit)
 Regroupe les services dans moins de processus svchost.exe pour économiser un peu de RAM. Pensé pour 12 Go de RAM ou moins.	Groups services into fewer svchost.exe processes to save a bit of RAM. Designed for 12 GB of RAM or less.
 Regroupement de l'état impossible : {*}	Couldn't merge the state: {0}
 Regrouper dans un sous-menu « 7-Zip »	Group in a "7-Zip" submenu
@@ -5632,6 +5636,7 @@ applis à ne pas installer	apps not to install
 arrêt brutal	hard shutdown
 arrêts brutaux	hard shutdowns
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	none of your screens (or their cables) supports G-SYNC. You need a "G-SYNC" or "G-SYNC Compatible" screen, connected via DisplayPort.
+aucun ne se lance	none start
 aucune erreur	no errors
 aucune image exploitable	no usable frame
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	no frame seen: was the game open, and in the foreground?
@@ -5912,6 +5917,8 @@ script	script
 script coché	script checked
 scripts	scripts
 scripts cochés	scripts checked
+se lance	starts
+se lancent	start
 service	service
 service coupé	service turned off
 service, jamais touché	service, never touched

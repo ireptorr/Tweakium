@@ -2014,6 +2014,7 @@ Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore.	Só age co
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	Ele vai iniciar sempre que você entrar no Windows. Você pode desligá-lo ou removê-lo aqui quando quiser.
 Il sert juste à vérifier que ça marche.	Só serve para verificar que funciona.
 Illimitée	Ilimitada
+Ils mettent tes logiciels à jour en arrière-plan	Mantêm seus programas atualizados em segundo plano
 Ils sont tous déjà activés.	Todos já estão ativados.
 Image disque (*.iso)|*.iso	Imagem de disco (*.iso)|*.iso
 Images	Quadros
@@ -3695,6 +3696,9 @@ Refaire {*} exactement comme Tweakium les avait faits ?{*}\n\nLes valeurs d'orig
 Refuse	Recusa
 Registre	Registro
 Registre à distance	Registro remoto
+Registre, ton compte	Registro, sua conta
+Registre, tous les comptes	Registro, todas as contas
+Registre, tous les comptes (32 bits)	Registro, todas as contas (32 bits)
 Regroupement de l'état impossible : {*}	Não foi possível agrupar o estado: {0}
 Regrouper dans un sous-menu « 7-Zip »	Agrupar num submenu «7-Zip»
 Regrouper les services dans moins de processus	Agrupar os serviços em menos processos
@@ -5003,6 +5007,7 @@ applis à ne pas installer	aplicativos que não serão instalados
 arrêt brutal	desligamento brusco
 arrêts brutaux	desligamentos bruscos
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	nenhuma das suas telas (ou dos cabos) permite G-SYNC. É preciso uma tela «G-SYNC» ou «G-SYNC Compatible», ligada por DisplayPort.
+aucun ne se lance	nenhum inicia
 aucune erreur	nenhum erro
 aucune image exploitable	nenhum quadro aproveitável
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	nenhum quadro visto: o jogo estava aberto e em primeiro plano?
@@ -5285,6 +5290,8 @@ script	script
 script coché	script marcado
 scripts	scripts
 scripts cochés	scripts marcados
+se lance	inicia
+se lancent	iniciam
 service	serviço
 service coupé	serviço desligado
 service, jamais touché	serviço, nunca tocado

@@ -2014,6 +2014,7 @@ Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore.	Wirkt nur 
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	Es startet bei jeder Windows-Anmeldung. Du kannst es hier jederzeit ausschalten oder entfernen.
 Il sert juste à vérifier que ça marche.	Es dient nur zur Prüfung, ob es funktioniert.
 Illimitée	Unbegrenzt
+Ils mettent tes logiciels à jour en arrière-plan	Sie halten deine Programme im Hintergrund aktuell
 Ils sont tous déjà activés.	Sie sind alle schon aktiviert.
 Image disque (*.iso)|*.iso	Datenträgerabbild (*.iso)|*.iso
 Images	Bilder
@@ -3695,6 +3696,9 @@ Refaire {*} exactement comme Tweakium les avait faits ?{*}\n\nLes valeurs d'orig
 Refuse	Lehnt ab
 Registre	Registry
 Registre à distance	Remoteregistrierung
+Registre, ton compte	Registry, dein Konto
+Registre, tous les comptes	Registry, alle Konten
+Registre, tous les comptes (32 bits)	Registry, alle Konten (32 Bit)
 Regroupement de l'état impossible : {*}	Zustand konnte nicht zusammengeführt werden: {0}
 Regrouper dans un sous-menu « 7-Zip »	In einem Untermenü „7-Zip“ gruppieren
 Regrouper les services dans moins de processus	Dienste in weniger Prozessen bündeln
@@ -5003,6 +5007,7 @@ applis à ne pas installer	nicht zu installierende Apps
 arrêt brutal	harter Absturz
 arrêts brutaux	harte Abstürze
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	keiner deiner Bildschirme (oder deren Kabel) unterstützt G-SYNC. Nötig ist ein „G-SYNC“- oder „G-SYNC Compatible“-Bildschirm, per DisplayPort angeschlossen.
+aucun ne se lance	keiner startet
 aucune erreur	keine Fehler
 aucune image exploitable	kein verwertbares Bild
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	kein Bild erkannt: War das Spiel offen und im Vordergrund?
@@ -5285,6 +5290,8 @@ script	Skript
 script coché	Skript angehakt
 scripts	Skripte
 scripts cochés	Skripte angehakt
+se lance	startet
+se lancent	starten
 service	Dienst
 service coupé	Dienst abgeschaltet
 service, jamais touché	Dienst, nie angefasst

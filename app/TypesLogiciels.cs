@@ -51,10 +51,17 @@ namespace Tweakium
             new TypeLogiciel(Autres, "E712", "#8F8F8F", "Type inconnu. Clic droit sur un logiciel pour le ranger.")
         };
 
-        public static TypeLogiciel De(string nom)
+        // Page Démarrage : les mêmes types, plus « Mises à jour » (ce qui tourne au démarrage pour mettre un logiciel à jour).
+        public const string MisesAJour = "Mises à jour";
+        public static readonly List<TypeLogiciel> ListeDemarrage = Liste.Take(2)
+            .Concat(new[] { new TypeLogiciel(MisesAJour, "E895", "#F0ABFC", "Ils mettent tes logiciels à jour en arrière-plan") })
+            .Concat(Liste.Skip(2)).ToList();
+
+        public static TypeLogiciel De(string nom) { return De(nom, ListeDemarrage); }
+        public static TypeLogiciel De(string nom, IEnumerable<TypeLogiciel> liste)
         {
             if (string.IsNullOrEmpty(nom)) return null;
-            foreach (var t in Liste) if (t.Nom == nom) return t;
+            foreach (var t in liste) if (t.Nom == nom) return t;
             return null;
         }
 
@@ -72,14 +79,14 @@ namespace Tweakium
             R(Developpement, @"^(?!.*\b(nvidia|amd|intel|realtek|logitech|razer|corsair|frameview|steamvr)\b).*\b(sdk|development kit|jdk|devkit|build tools)\b"),
             R(Composants, @"visual c\+\+.*(redistributable|runtime)|\bvc\+\+ ?redist|\bvcredist|\.net (framework|runtime|desktop runtime|core runtime|host)|\bdesktop runtime\b|asp\.net core|\bwebview ?2\b|\bdirectx\b|\bxna framework\b|^java \d|^java( se)? runtime|^java\b.*\bupdate \d|^java auto updater\b|\bjre\b|\bruntime environment\b|\bvulkan run ?time|\bopenal\b|\bphysx\b|\buniversal crt\b|\bmsxml\b|\bsql server .*(native client|clr types|compact)|\bodbc driver\b|\bole db driver\b|\baccess database engine\b|\bwindows ?app ?runtime\b|^microsoft edge update\b|\bgameinput\b|\btools for office runtime\b|\bvisual basic .*runtime\b|\bgtk\+? runtime\b|\bapple (mobile device|application) support\b|^bonjour\b"),
             R(Navigateurs, @"^(google chrome|chromium|ungoogled chromium|mozilla firefox|firefox|brave|opera( gx| stable| beta| developer| crypto| air)?|vivaldi|microsoft edge|waterfox|librewolf|tor browser|zen browser|floorp|thorium|duckduckgo|mullvad browser|pale moon|seamonkey|maxthon|cent browser|comodo dragon|avast secure browser|avg secure browser|epic privacy browser|ccleaner browser|srware iron|supermium|ghostery|helium)\b|^(arc|zen|iron|orion|sidekick|min|midori|basilisk|k-meleon|mercury|yandex)( browser)?$|\bmozilla maintenance service\b|\bweb browser\b"),
-            R(Jeux, @"^steam$|^steam\b(?!.*rom manager)|\bepic games launcher\b|^gog galaxy\b|\bubisoft connect\b|^uplay\b|^ea app\b|^ea desktop\b|^origin$|^battle\.net\b|^riot (client|vanguard)\b|\bleague of legends\b|^valorant\b|\brockstar games (launcher|social club)\b|^social club\b|^amazon games\b|^itch\b|^playnite\b|\bheroic games launcher\b|^minecraft\b|^roblox\b|^fortnite\b|\bgenshin impact\b|\bhonkai\b|\bwuthering waves\b|\bzenless zone zero\b|^hoyoplay\b|\bwargaming\.net game center\b|^world of (tanks|warships|warcraft)\b|^war thunder\b|^bluestacks\b|^gameloop\b|^ldplayer\b|^noxplayer\b|^memu\b|^retroarch\b|^dolphin\b|^pcsx2\b|^rpcs3\b|^ryujinx\b|^cemu\b|^xenia\b|^ppsspp\b|^duckstation\b|^mame\b|^launchbox\b|\bgeforce now\b|^wemod\b|^cheat engine\b|^vortex\b|\bmod organizer\b|^curseforge\b|^overwolf\b|^modrinth\b|^prism launcher\b|^multimc\b|^tlauncher\b|^lunar client\b|^badlion\b|^r2modman\b|^thunderstore\b|^faceit\b|^esea\b|\beasy ?anti-?cheat\b|^battleye\b|\bpunkbuster\b|^medal\b|^porofessor\b|^mobalytics\b|^outplayed\b|\bvirtual desktop streamer\b|\bemulationstation\b|^steamvr\b"),
-            R(Communication, @"^(discord|vesktop|dorion|legcord|armcord|webcord|teamspeak|mumble|skype|microsoft teams|teams machine-wide|slack|telegram|whatsapp|signal|element|viber|threema|jami|thunderbird|mozilla thunderbird|betterbird|mailbird|mailspring|em client|postbox|webex|cisco webex|guilded|ferdium|rambox|franz|beeper|kakaotalk|wechat|qtox|chatterino|hexchat|mirc|pidgin|ventrilo|ringcentral|proton mail|tutanota)\b|^zoom\b(?! player)|^(line|wire|session|teams|tuta)$"),
+            R(Jeux, @"^steam$|^steam\b(?!.*rom manager)|\bepic games launcher\b|^gog galaxy\b|\bubisoft connect\b|^uplay\b|^ea app\b|^ea desktop\b|^origin$|^battle\.net\b|^riot (client|vanguard)\b|\bleague of legends\b|^valorant\b|\brockstar games (launcher|social club)\b|^social club\b|^amazon games\b|^itch\b|^playnite\b|\bheroic games launcher\b|^minecraft\b|^roblox\b|^fortnite\b|\bgenshin impact\b|\bhonkai\b|\bwuthering waves\b|\bzenless zone zero\b|^hoyoplay\b|\bwargaming\.net game center\b|^world of (tanks|warships|warcraft)\b|^war thunder\b|^bluestacks\b|^gameloop\b|^ldplayer\b|^noxplayer\b|^memu\b|^retroarch\b|^dolphin\b|^pcsx2\b|^rpcs3\b|^ryujinx\b|^cemu\b|^xenia\b|^ppsspp\b|^duckstation\b|^mame\b|^launchbox\b|\bgeforce now\b|^wemod\b|^cheat engine\b|^vortex\b|\bmod organizer\b|^curseforge\b|^overwolf\b|^modrinth\b|^prism launcher\b|^multimc\b|^tlauncher\b|^lunar client\b|^badlion\b|^r2modman\b|^thunderstore\b|^faceit\b|^esea\b|\beasy ?anti-?cheat\b|^battleye\b|\bpunkbuster\b|^medal\b|^porofessor\b|^mobalytics\b|^outplayed\b|\bvirtual desktop streamer\b|\bemulationstation\b|^steamvr\b|^blitz\b"),
+            R(Communication, @"^(discord|msteams|vesktop|dorion|legcord|armcord|webcord|teamspeak|mumble|skype|microsoft teams|teams machine-wide|slack|telegram|whatsapp|signal|element|viber|threema|jami|thunderbird|mozilla thunderbird|betterbird|mailbird|mailspring|em client|postbox|webex|cisco webex|guilded|ferdium|rambox|franz|beeper|kakaotalk|wechat|qtox|chatterino|hexchat|mirc|pidgin|ventrilo|ringcentral|proton mail|tutanota)\b|^zoom\b(?! player)|^(line|wire|session|teams|tuta)$"),
             R(Securite, @"^(bitdefender|avast|avg (antivirus|internet security|anti-?virus)|kaspersky|eset|norton|mcafee|malwarebytes|sophos|trend micro|f-secure|panda (dome|free antivirus|antivirus)|webroot|avira|totalav|surfshark|nordvpn|nordpass|nordlocker|expressvpn|proton ?vpn|proton pass|proton authenticator|mullvad vpn|private internet access|cyberghost|windscribe|tunnelbear|hotspot shield|hide\.me|ipvanish|purevpn|vyprvpn|cloudflare warp|wireguard|openvpn|softether|forticlient|globalprotect|cisco (anyconnect|secure client)|pulse secure|zscaler|tailscale|zerotier|netbird|bitwarden|1password|keepass|keepassxc|dashlane|lastpass|roboform|enpass|veracrypt|truecrypt|cryptomator|axcrypt|gpg4win|kleopatra|comodo (internet security|antivirus|firewall)|zonealarm|glasswire|simplewall|tinywall|windows firewall control|portmaster|emsisoft|hitmanpro|adwcleaner|malwarebytes adwcleaner|spybot|superantispyware|zemana|g data|bullguard|immunet|clamwin|360 total security|ente auth|authy|yubico|yubikey)\b"),
             R(Pilotes, @"\b(driver|drivers|pilote|pilotes|chipset|firmware)\b|^(nvidia|geforce|amd|radeon|realtek|logitech|logi (options|tune|bolt)|lghub|g hub|razer|corsair|icue|steelseries|hyperx|ngenuity|roccat|glorious|wooting|asus|armoury crate|aura|ai suite|msi|afterburner|rivatuner|gigabyte|aorus|rgb fusion|asrock|nzxt|thermaltake|cooler master|masterplus|lian li|l-connect|deepcool|signalrgb|openrgb|evga|precision x|sapphire|trixx|zotac|elgato|stream deck|wave link|camera hub|tobii|wacom|xp-pen|huion|8bitdo|ds4windows|xbox accessories|samsung (magician|nvme|portable ssd)|crucial|western digital|wd (dashboard|discovery|security|backup)|seagate|kingston|sandisk|hp (smart|support|print|scan|officejet|deskjet|envy|laserjet|omen|wolf)|omen gaming hub|canon|epson|brother|xerox|lexmark|kyocera|ricoh|synaptics|elan|dolby|dts|nahimic|sonic studio|waves maxxaudio|maxxaudio|conexant|sound blaster|creative (app|sound)|focusrite|scarlett|behringer|universal audio|motu|presonus universal control|asio4all|flexasio|fiio|goxlr|beacn|rodecaster|rode (central|connect)|shure|thrustmaster|fanatec|moza|simagic|turtle beach|jabra|plantronics|poly lens|lenovo (vantage|system update|legion)|dell (supportassist|command|update|power manager|peripheral|digital delivery|display manager)|alienware|alienfx|acer (care center|predatorsense|nitrosense|quick access)|predatorsense|nitrosense|huawei pc manager|myasus|benq|tp-link|netgear|d-link|killer|intel|qualcomm|atheros|broadcom|mediatek|marvell|aquantia|ralink|vjoy|vigem|hidhide|interception|ftdi|silicon labs|cp210x|prolific|nefarius|parsec virtual|usbpcap|bluetooth)\b|\bnvidia\b|\bgeforce\b"),
             R(Bureautique, @"^(microsoft (office|365|word|excel|powerpoint|outlook|onenote|access|publisher|project|visio)|office (16|15) click-to-run|libreoffice|openoffice|apache openoffice|onlyoffice|wps office|softmaker|freeoffice|adobe acrobat|acrobat reader|adobe reader|foxit|sumatra ?pdf|pdf24|pdfsam|pdf-xchange|pdfgear|nitro (pro|pdf)|notion|obsidian|evernote|joplin|logseq|anytype|simplenote|standard notes|qownnotes|typora|marktext|calibre|kindle|adobe digital editions|xmind|freemind|freeplane|zotero|mendeley|grammarly|deepl|antidote|languagetool|scribus|texmaker|texstudio|miktex|lyx|todoist|ticktick|trello|clickup|gnucash|homebank|ganttproject|scrivener|zim desktop wiki|cherrytree|okular|naps2|xournal|paperless)\b|\bpdf (reader|editor|creator|viewer)\b|\boffice (professional|standard|home|plus)\b"),
             R(Developpement, @"^(visual studio|microsoft visual studio|vs_\w+|vs code|vscodium|cursor|windsurf|zed|sublime (text|merge)|atom|brackets|eclipse|netbeans|intellij|pycharm|webstorm|phpstorm|rider|clion|goland|rubymine|datagrip|dataspell|rustrover|jetbrains|android studio|unity|unreal engine|godot|gamemaker|rpg maker|github (desktop|cli)|git( for windows| lfs| extensions)?$|git\b(?!hub)|gitkraken|sourcetree|tortoise(git|svn|hg)|smartgit|lazygit|python|pypy|anaconda|miniconda|node\.?js|nvm|yarn|pnpm|go programming language|golang|rustup|ruby|strawberry perl|activeperl|php|composer|xampp|wampserver|laragon|mysql|mariadb|postgresql|mongodb|redis|sqlite|dbeaver|heidisql|navicat|sql server management studio|microsoft sql server|azure data studio|docker|podman|rancher desktop|minikube|terraform|vagrant|packer|windows subsystem for linux|putty|kitty|mobaxterm|termius|tabby|windows terminal|powershell|winscp|postman|insomnia|bruno|fiddler|wireshark|npcap|winpcap|ngrok|cmake|ninja|mingw|msys2|cygwin|llvm|clang|nasm|qt creator|arduino|platformio|matlab|octave|r for windows|rstudio|jupyter|spyder|ollama|lm studio|gpt4all|beyond compare|winmerge|meld|kdiff3|hxd|imhex|010 editor|ghidra|x64dbg|dnspy|ilspy|iis express|microsoft azure|azure cli|aws (cli|command line)|google cloud sdk|flutter|gradle|maven|nuget|chocolatey|neovim|vim|emacs|hugo|oh my posh|starship)\b|^notepad\+\+|^rust (\d|\(|stable)|^julia \d|\b(ide|compiler|debugger)\b"),
             R(Multimedia, @"^(vlc|obs studio|obs|streamlabs|spotify|itunes|apple music|audacity|gimp|krita|paint\.net|blender|davinci resolve|handbrake|mpc-hc|mpc-be|mpc-qt|media player classic|potplayer|kmplayer|gom (player|mix|cam)|foobar2000|musicbee|aimp|winamp|k-lite|shotcut|kdenlive|openshot|olive|lightworks|capcut|clipchamp|adobe (photoshop|premiere|after effects|lightroom|illustrator|audition|media encoder|indesign|animate|character animator|bridge|substance|creative cloud|xd|dimension|fresco)|affinity|inkscape|darktable|rawtherapee|digikam|irfanview|xnview|faststone|imageglass|jpegview|honeyview|nomacs|voicemeeter|vb-audio|vb-cable|virtual audio cable|equalizer apo|peace|fl studio|ableton|reaper|cubase|studio one|bitwig|lmms|reason|native instruments|native access|izotope|serato|virtualdj|virtual dj|mixxx|traktor|plex|jellyfin|kodi|stremio|mpv|jriver|tidal|deezer|amazon music|youtube music|netflix|mkvtoolnix|makemkv|avidemux|ffmpeg|xmedia recode|format factory|freemake|any video converter|cyberlink|powerdvd|powerdirector|nero|camtasia|snagit|bandicam|fraps|screentogif|corel|paintshop|aseprite|clip studio|medibang|zbrush|autodesk|maya|3ds max|cinema 4d|houdini|sketchup|fusion 360|freecad|solidworks|magix|vegas|movavi|wondershare|filmora|wavepad|videopad|ocenaudio|mp3tag|musicbrainz picard|exact audio copy|dbpoweramp|steinberg|arturia|spitfire|kontakt|gopro|insta360)\b"),
-            R(Utilitaires, @"^(7-zip|winrar|peazip|bandizip|nanazip|izarc|winzip|cpu-z|gpu-z|hwinfo|hwmonitor|aida64|occt|prime95|cinebench|3dmark|furmark|crystaldisk|crystal disk|hard disk sentinel|everything|listary|flow launcher|wox|powertoys|revo uninstaller|geek uninstaller|bulk crap uninstaller|iobit|advanced systemcare|driver booster|ccleaner|bleachbit|wise (disk|registry|care|program)|glary|wiztree|windirstat|treesize|spacesniffer|rufus|ventoy|balenaetcher|etcher|win32 disk imager|imgburn|cdburnerxp|ashampoo|daemon tools|wincdemu|teamviewer|anydesk|rustdesk|parsec|chrome remote desktop|splashtop|tightvnc|ultravnc|realvnc|vnc|remote desktop|qbittorrent|utorrent|bittorrent|transmission|deluge|tixati|jdownloader|internet download manager|free download manager|xtreme download manager|ab download manager|motrix|yt-dlp|4k (video|youtube|stogram)|dropbox|google drive|megasync|pcloud|nextcloud|owncloud|syncthing|synctrayzor|resilio|box (drive|sync)|icloud|proton drive|sharex|greenshot|lightshot|flameshot|picpick|autohotkey|autoit|f\.lux|lively wallpaper|wallpaper engine|rainmeter|translucenttb|taskbarx|roundedtb|startallback|startisback|start11|stardock|fences|groupy|open-shell|classic shell|explorerpatcher|windhawk|nilesoft|winaero|o&o|shutup10|process (explorer|hacker|lasso|monitor)|system informer|sysinternals|autoruns|tcpview|speccy|recuva|testdisk|photorec|veeam|macrium|acronis|easeus|aomei|minitool|paragon|partition|virtualbox|oracle vm virtualbox|vmware|qemu|ditto|copyq|quicklook|directory opus|total commander|xyplorer|q-dir|freecommander|double commander|onecommander|qttabbar|nvcleanstall|display driver uninstaller|lockhunter|unlocker|nirsoft|snappy driver|driver store explorer|libre ?hardware monitor|open hardware monitor|core temp|realtemp|throttlestop|fan ?control|speedfan|argus monitor|latencymon|timer resolution|intelligent standby|mem reduct|park control|twinkle tray|monitorian|displayfusion|dual monitor tools|custom resolution utility|colorcontrol|caffeine|dontsleep|eartrumpet|soundswitch|teracopy|fastcopy|ultracopier|bulk rename|advanced renamer|file converter|notepads|notepad3|notepad2|mouse without borders|barrier|input director|synergy|deskflow|localsend|send anywhere|kde connect|intel unison|scrcpy|airdroid|unigetui|wingetui|patch my pc|ninite|zoomit|glazewm|policy plus|dismtools|ntlite|gsudo|advanced ip scanner|angry ip scanner|nmap|autoclicker|blurautoclicker|opautoclicker|tweakium|ultimate windows tweaker)\b|^files$"),
+            R(Utilitaires, @"^(7-zip|winrar|peazip|bandizip|nanazip|izarc|winzip|cpu-z|gpu-z|hwinfo|hwmonitor|aida64|occt|prime95|cinebench|3dmark|furmark|crystaldisk|crystal disk|hard disk sentinel|everything|listary|flow launcher|wox|powertoys|revo uninstaller|geek uninstaller|bulk crap uninstaller|iobit|advanced systemcare|driver booster|ccleaner|bleachbit|wise (disk|registry|care|program)|glary|wiztree|windirstat|treesize|spacesniffer|rufus|ventoy|balenaetcher|etcher|win32 disk imager|imgburn|cdburnerxp|ashampoo|daemon tools|wincdemu|teamviewer|anydesk|rustdesk|parsec|chrome remote desktop|splashtop|tightvnc|ultravnc|realvnc|vnc|remote desktop|qbittorrent|utorrent|bittorrent|transmission|deluge|tixati|jdownloader|internet download manager|free download manager|xtreme download manager|ab download manager|motrix|yt-dlp|4k (video|youtube|stogram)|dropbox|google drive|megasync|pcloud|nextcloud|owncloud|syncthing|synctrayzor|resilio|box (drive|sync)|icloud|proton drive|sharex|greenshot|lightshot|flameshot|picpick|autohotkey|autoit|f\.lux|lively wallpaper|wallpaper engine|rainmeter|translucenttb|taskbarx|roundedtb|startallback|startisback|start11|stardock|fences|groupy|open-shell|classic shell|explorerpatcher|windhawk|nilesoft|winaero|o&o|shutup10|process (explorer|hacker|lasso|monitor)|system informer|sysinternals|autoruns|tcpview|speccy|recuva|testdisk|photorec|veeam|macrium|acronis|easeus|aomei|minitool|paragon|partition|virtualbox|oracle vm virtualbox|vmware|qemu|ditto|copyq|quicklook|directory opus|total commander|xyplorer|q-dir|freecommander|double commander|onecommander|qttabbar|nvcleanstall|display driver uninstaller|lockhunter|unlocker|nirsoft|snappy driver|driver store explorer|libre ?hardware monitor|open hardware monitor|core temp|realtemp|throttlestop|fan ?control|speedfan|argus monitor|latencymon|timer resolution|intelligent standby|mem reduct|park control|twinkle tray|monitorian|displayfusion|dual monitor tools|custom resolution utility|colorcontrol|caffeine|dontsleep|eartrumpet|soundswitch|teracopy|fastcopy|ultracopier|bulk rename|advanced renamer|file converter|notepads|notepad3|notepad2|mouse without borders|barrier|input director|synergy|deskflow|localsend|send anywhere|kde connect|intel unison|scrcpy|airdroid|unigetui|wingetui|patch my pc|ninite|zoomit|glazewm|policy plus|dismtools|ntlite|gsudo|advanced ip scanner|angry ip scanner|nmap|autoclicker|blurautoclicker|opautoclicker|tweakium|ultimate windows tweaker|claude|chatgpt|perplexity)\b|^files$"),
             R(Windows, @"^(microsoft (update health tools|onedrive|pc manager|search|bing|gaming services|windows desktop|intune|copilot)|onedrive|windows pc health check|pc health check|windows (subsystem for android|admin center|mixed reality|11 installation assistant|10 update assistant|setup remediations|media player)|update for (windows|microsoft)|copilot|cortana)\b")
         };
 
@@ -140,13 +147,52 @@ namespace Tweakium
             Charger();
             Retenu r;
             lock (verrou) cache.TryGetValue(Cle(l.Nom), out r);
-            if (r != null && r.Source == "toi" && De(r.Type) != null) return new Rangement { Type = r.Type, Pourquoi = "rangé par toi", ParToi = true };
+            if (r != null && r.Source == "toi" && De(r.Type, Liste) != null) return new Rangement { Type = r.Type, Pourquoi = "rangé par toi", ParToi = true };
             string pourquoi;
             string t = Local(l, out pourquoi);
             if (t != null) return new Rangement { Type = t, Pourquoi = pourquoi };
-            if (r != null && r.Source == "internet" && De(r.Type) != null)
+            if (r != null && r.Source == "internet" && De(r.Type, Liste) != null)
                 return new Rangement { Type = r.Type, Pourquoi = "d'après Wikidata : « " + r.Info + " »", Internet = true };
             return new Rangement { Type = Autres, Pourquoi = "type inconnu", Inconnu = true };
+        }
+
+        // Page Démarrage. noms : les noms sûrs (le premier sert de clé à retenir et de nom demandé à internet) ;
+        // autres : des noms de secours (description du fichier, nom du fichier…). Les règles de nom passent sur tous
+        // les noms avant l'éditeur. « Mises à jour » se lit seulement dans les noms sûrs : Discord, Slack ou Teams se
+        // lancent par un « Update.exe » qui n'est pas une mise à jour.
+        static readonly Regex MiseAJour = new Regex(@"^mise à jour de |\b(update|updater|updates|auto-?updater?|maintenance service|update ?(service|task|scheduler|checker|helper|notifier|agent|monitor))\b|googleupdate|edgeupdate|braveupdate|jusched|\bupdatetask", O);
+        public static Rangement ClasserDemarrage(IList<string> noms, IList<string> autres, string editeur, string fichier, string commande)
+        {
+            Charger();
+            var surs = (noms ?? new string[0]).Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var tous = surs.Concat(autres ?? new string[0]).Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            string principal = surs.Count > 0 ? surs[0] : "";
+            Retenu r = null;
+            if (principal.Length > 0) lock (verrou) cache.TryGetValue(Cle(principal), out r);
+            if (r != null && r.Source == "toi" && De(r.Type, ListeDemarrage) != null) return new Rangement { Type = r.Type, Pourquoi = "rangé par toi", ParToi = true };
+            string pourquoi;
+            string t = LocalDemarrage(surs, tous, editeur, fichier, commande, out pourquoi);
+            if (t != null) return new Rangement { Type = t, Pourquoi = pourquoi };
+            if (r != null && r.Source == "internet" && De(r.Type, ListeDemarrage) != null)
+                return new Rangement { Type = r.Type, Pourquoi = "d'après Wikidata : « " + r.Info + " »", Internet = true };
+            return new Rangement { Type = Autres, Pourquoi = "type inconnu", Inconnu = true };
+        }
+        static string LocalDemarrage(List<string> surs, List<string> tous, string editeur, string fichier, string commande, out string pourquoi)
+        {
+            pourquoi = "d'après son nom";
+            foreach (string n in surs) if (MiseAJour.IsMatch(Propre(n))) return MisesAJour;
+            string principal = surs.Count > 0 ? surs[0] : "";
+            string dossier = "";
+            try { if (!string.IsNullOrEmpty(fichier)) dossier = Path.GetDirectoryName(fichier) + "\\"; } catch { }
+            for (int i = 0; i <= tous.Count; i++)
+            {
+                // D'abord chaque nom sans l'éditeur, puis le nom principal avec l'éditeur.
+                var l = new LogicielInstalle { Nom = i < tous.Count ? tous[i] : principal, Editeur = i < tous.Count ? "" : (editeur ?? ""), Dossier = dossier, FichierIcone = fichier, Commande = commande ?? "" };
+                string t = Local(l, out pourquoi);
+                if (t != null) return t;
+            }
+            pourquoi = null;
+            return null;
         }
 
         // ---------- Catalogue de la page « Installer » (nom ou identifiant winget) ----------
@@ -291,14 +337,15 @@ namespace Tweakium
             get { string v; return !Options().TryGetValue("internet", out v) || v != "non"; }
             set { Options()["internet"] = value ? "oui" : "non"; EcrireOptions(); }
         }
-        public static HashSet<string> Ouverts()
+        // cle : « ouverts » pour Désinstaller, « ouverts-demarrage » pour Démarrage.
+        public static HashSet<string> Ouverts(string cle)
         {
             string v;
             var r = new HashSet<string>(StringComparer.Ordinal);
-            if (Options().TryGetValue("ouverts", out v)) foreach (string s in v.Split(';')) if (s.Trim().Length > 0) r.Add(s.Trim());
+            if (Options().TryGetValue(cle, out v)) foreach (string s in v.Split(';')) if (s.Trim().Length > 0) r.Add(s.Trim());
             return r;
         }
-        public static void Ouverts(IEnumerable<string> types) { Options()["ouverts"] = string.Join(";", types.ToArray()); EcrireOptions(); }
+        public static void Ouverts(string cle, IEnumerable<string> types) { Options()[cle] = string.Join(";", types.ToArray()); EcrireOptions(); }
 
         // ---------- 4. Internet : Wikidata ----------
         public static bool HorsLigne { get { return erreurs >= 3 && (DateTime.Now - derniereErreur).TotalMinutes < 10; } }
@@ -347,7 +394,7 @@ namespace Tweakium
         static string Envoyable(string q)
         {
             if (string.IsNullOrEmpty(q) || q.Length < 3 || q.Length > 90 || !q.Any(char.IsLetter)) return null;
-            if (q.IndexOf('\\') >= 0 || q.IndexOf('/') >= 0 || q.IndexOf('@') >= 0 || Regex.IsMatch(q, @"[0-9a-f]{8}-[0-9a-f]{4}|\{|\}", O)) return null;
+            if (q.IndexOf('\\') >= 0 || q.IndexOf('/') >= 0 || q.IndexOf('@') >= 0 || Regex.IsMatch(q, @"[0-9a-f]{8}-[0-9a-f]{4}|\{|\}|\bS-1-\d+-\d|[0-9a-f]{12,}|\d{6,}", O)) return null;
             foreach (string p in new[] { Environment.UserName, Environment.MachineName })
                 if (!string.IsNullOrEmpty(p) && p.Length >= 3 && q.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0) return null;
             return q;
@@ -474,6 +521,35 @@ namespace Tweakium
             var sansTexte = Liste.Where(ty => string.IsNullOrEmpty(ty.Phrase) || string.IsNullOrEmpty(ty.Glyphe)).Select(ty => ty.Nom).ToList();
             verifier(sansTexte.Count == 0 && Liste.Count == Liste.Select(ty => ty.Nom).Distinct().Count(), "Désinstaller : chaque type a une icône et une phrase");
             verifier(Envoyable(Requete("Jeu de " + Environment.UserName)) == null || Environment.UserName.Length < 3, "Désinstaller : un nom qui contient le nom d'utilisateur ne part pas sur internet");
+            verifier(Envoyable(Requete("OneDrive Reporting Task-S-1-5-21-1004336348-1177238915-682003330-1001")) == null && Envoyable(Requete("Firefox Background Update 308046B0AF4A39CB")) == null && Envoyable(Requete("Hollow Knight")) != null,
+                     "Démarrage : un identifiant (SID, numéro d'installation) ne part pas sur internet");
+
+            // Page Démarrage : { noms sûrs (séparés par |), autres noms, éditeur, fichier, type attendu }.
+            var demarrage = new[]
+            {
+                new[] { "Mise à jour de Google|GoogleUpdaterTaskSystem", "", "Google LLC", "C:\\Program Files (x86)\\Google\\GoogleUpdater\\updater.exe", MisesAJour },
+                new[] { "Microsoft OneDrive|OneDrive Standalone Update Task-S-1-5-21-1-2-3-1001", "", "Microsoft Corporation", "C:\\Users\\x\\AppData\\Local\\Microsoft\\OneDrive\\OneDriveStandaloneUpdater.exe", MisesAJour },
+                new[] { "Discord", "Update", "GitHub", "C:\\Users\\x\\AppData\\Local\\Discord\\Update.exe", Communication },
+                new[] { "Steam", "Steam Client Bootstrapper|steam", "Valve Corporation", "C:\\Program Files (x86)\\Steam\\steam.exe", Jeux },
+                new[] { "SecurityHealth", "Windows Security notification icon|SecurityHealthSystray", "Microsoft Corporation", "C:\\Windows\\system32\\SecurityHealthSystray.exe", Windows },
+                new[] { "RtkAudUService", "Realtek HD Audio Universal Service|RtkAudUService64", "Realtek Semiconductor", "C:\\Windows\\System32\\RtkAudUService64.exe", Pilotes },
+                new[] { "ShareX", "ShareX", "ShareX Team", "C:\\Program Files\\ShareX\\ShareX.exe", Utilitaires },
+                new[] { "Claude|Claude", "Claude", "", "", Utilitaires },
+                new[] { "WhatsApp|WhatsApp", "WhatsAppDesktop|WhatsApp|Whats App Desktop", "", "", Communication },
+                new[] { "Spotify|Spotify", "SpotifyMusic|Spotify|Spotify Music", "", "", Multimedia },
+                new[] { "Microsoft Edge Auto Launch 0F3C2BC85D1A3B3B4CDA5A6C5D3E4F1A|MicrosoftEdgeAutoLaunch_0F3C2BC85D1A3B3B4CDA5A6C5D3E4F1A", "Microsoft Edge", "Microsoft Corporation", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", Navigateurs },
+                new[] { "Zxqv Truc Inconnu", "", "Zxqv", "", null }
+            };
+            var fauxD = new List<string>();
+            foreach (var e in demarrage)
+            {
+                string p;
+                var surs = e[0].Split('|').ToList();
+                var tousN = surs.Concat(e[1].Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                string t = LocalDemarrage(surs, tousN, e[2], e[3], e[3], out p);
+                if (t != e[4]) fauxD.Add(surs[0] + " -> " + (t ?? "inconnu") + " (attendu : " + (e[4] ?? "inconnu") + ")");
+            }
+            verifier(fauxD.Count == 0, "Démarrage : programmes rangés par type (" + (demarrage.Length - fauxD.Count) + " sur " + demarrage.Length + (fauxD.Count > 0 ? " ; faux : " + string.Join(" ; ", fauxD.ToArray()) : "") + ")");
             // Wikidata (internet) : seulement noté, sans compter comme un échec de Tweakium si le site ne répond pas.
             foreach (var e in new[] { new[] { "Hollow Knight", Jeux }, new[] { "VLC media player", Multimedia }, new[] { "Mozilla Firefox", Navigateurs }, new[] { "7-Zip", Utilitaires },
                                       new[] { "Visual Studio Code", Developpement }, new[] { "Bitwarden", Securite }, new[] { "LibreOffice", Bureautique }, new[] { "Discord", Communication }, new[] { "Stardew Valley", Jeux } })

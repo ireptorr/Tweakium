@@ -1512,29 +1512,15 @@ namespace Tweakium
     // Clic droit sur un logiciel : le ranger dans un autre type.
     public class PageDesinstaller : Page
     {
-        class Ligne { public LogicielInstalle L; public Rangement R; public Border Carte; public bool Visible = true; }
-        class Bloc
-        {
-            public TypeLogiciel T;
-            public StackPanel Racine, Pile;
-            public Border Tete, Corps;
-            public TextBlock Compte, Phrase;
-            public Button Chevron;
-            public readonly List<Ligne> Lignes = new List<Ligne>();
-        }
+        class Ligne { public LogicielInstalle L; public Rangement R; public Border Carte; public BlocsTypes.Element E; public bool Visible { get { return E.Visible; } } }
         readonly List<Ligne> lignes = new List<Ligne>();
-        readonly List<Bloc> blocs = new List<Bloc>();
         List<LogicielInstalle> tous = new List<LogicielInstalle>();
-        HashSet<string> ouverts = new HashSet<string>(StringComparer.Ordinal);
-        StackPanel zone;
-        Button boutonTout;
-        bool lecture, enRecherche;
-        int aChercher, cherches;
+        BlocsTypes blocs;
+        bool lecture;
         DateTime lu = DateTime.MinValue;
         string signature = "";
         string tri = "Nom";
 
-        static bool EnCaptures { get { return Captures.Dossier != null || CapturesPages.Dossier != null; } }
         bool Fige { get { return TexteRecherche.Length > 0; } }
 
         public PageDesinstaller()
@@ -1546,10 +1532,17 @@ namespace Tweakium
 
         protected override void Remplir()
         {
-            ouverts = TypesLogiciels.Ouverts();
+            blocs = new BlocsTypes("ouverts");
+            blocs.Fige = delegate { return Fige; };
+            blocs.TexteCompte = delegate (BlocsTypes.Bloc g, bool fige)
+            {
+                int n = g.Elements.Count, vis = g.Elements.Count(x => x.Visible);
+                long taille = g.Elements.Where(x => !fige || x.Visible).Sum(x => ((Ligne)x.Objet).L.Taille);
+                string compte = fige && vis < n ? vis + " sur " + U.Pluriel(n, "logiciel", "logiciels") : U.Pluriel(n, "logiciel", "logiciels");
+                return L.T(compte) + (taille > 0 ? "  ·  " + U.Taille(taille) : "");
+            };
             AjouterBouton(U.Bouton("Relire la liste", delegate { Lire(true); }, null, "E72C"));
-            boutonTout = U.Bouton("Tout déplier", ToutBasculer, null, "E70D");
-            AjouterBouton(boutonTout);
+            AjouterBouton(blocs.CreerBoutonTout());
             AjouterBouton(U.Bouton("Applis du Store", delegate { U.Lancer("explorer.exe", "ms-settings:appsfeatures"); }, null, "E719"));
             AjouterBouton(U.Bouton("Sauvegardes", delegate
             {
@@ -1560,16 +1553,8 @@ namespace Tweakium
             // Tri (dans chaque bloc) et, à droite, la recherche sur internet des logiciels inconnus.
             var rang = new DockPanel();
             rang.Margin = new Thickness(0, 0, 0, 12);
-            var net = new CheckBox();
-            var sc = U.Style("Case");
-            if (sc != null) net.Style = sc;
-            net.Content = U.Texte("Chercher les inconnus sur internet", Coul.Sous, 12.5);
-            net.IsChecked = TypesLogiciels.Internet;
-            net.ToolTip = L.T("Seul le nom du logiciel est envoyé à Wikidata, la base de données libre de Wikipédia. La réponse est gardée sur ce PC.");
-            System.Windows.Automation.AutomationProperties.SetName(net, L.T("Chercher les inconnus sur internet"));
+            var net = blocs.CaseInternet(ChercherInconnus);
             net.Margin = new Thickness(16, 0, 0, 0);
-            net.Checked += delegate { TypesLogiciels.Internet = true; ChercherInconnus(); };
-            net.Unchecked += delegate { TypesLogiciels.Internet = false; MajAutres(); };
             DockPanel.SetDock(net, Dock.Right);
             rang.Children.Add(net);
 
@@ -1594,14 +1579,13 @@ namespace Tweakium
             rang.Children.Add(puces);
             Liste.Children.Add(rang);
 
-            zone = new StackPanel();
-            Liste.Children.Add(zone);
+            Liste.Children.Add(blocs.Zone);
             Lire(false);
         }
 
         public override void Affichee()
         {
-            if (zone == null) return;
+            if (blocs == null) return;
             if (!lecture && (DateTime.Now - lu).TotalSeconds > 30) Lire(false);
         }
 
@@ -1610,7 +1594,7 @@ namespace Tweakium
             if (lecture) return;
             lecture = true;
             lu = DateTime.Now;
-            if (lignes.Count == 0) { zone.Children.Clear(); zone.Children.Add(U.Texte("Lecture des logiciels installés…", Coul.Discret, 12.5)); }
+            if (lignes.Count == 0) blocs.Vider(U.Texte("Lecture des logiciels installés…", Coul.Discret, 12.5));
             List<LogicielInstalle> res = null;
             List<Rangement> rangs = null;
             var sw = Stopwatch.StartNew();
@@ -1633,12 +1617,10 @@ namespace Tweakium
 
         void Construire_(List<Rangement> rangs)
         {
-            zone.Children.Clear();
             lignes.Clear();
-            blocs.Clear();
             if (tous.Count == 0)
             {
-                zone.Children.Add(U.Texte("Aucun logiciel trouvé dans la liste de Windows.", Coul.Discret, 12.5));
+                blocs.Vider(U.Texte("Aucun logiciel trouvé dans la liste de Windows.", Coul.Discret, 12.5));
                 MajCompteur();
                 return;
             }
@@ -1646,211 +1628,49 @@ namespace Tweakium
             {
                 var li = new Ligne { L = tous[i], R = rangs != null && i < rangs.Count && rangs[i] != null ? rangs[i] : TypesLogiciels.Classer(tous[i]) };
                 li.Carte = Carte(li);
+                li.E = new BlocsTypes.Element { Carte = li.Carte, Objet = li, Type = li.R.Type };
                 lignes.Add(li);
             }
-            foreach (var t in TypesLogiciels.Liste)
-            {
-                var g = NouveauBloc(t);
-                blocs.Add(g);
-                zone.Children.Add(g.Racine);
-            }
+            blocs.Construire(TypesLogiciels.Liste);
             Placer();
             ChercherInconnus();
-        }
-
-        // ---------- Blocs ----------
-        Bloc NouveauBloc(TypeLogiciel t)
-        {
-            var g = new Bloc { T = t };
-            g.Racine = new StackPanel();
-            g.Racine.Margin = new Thickness(0, 0, 0, 10);
-
-            var tete = new Border();
-            g.Tete = tete;
-            tete.Background = Coul.P(Coul.Carte);
-            tete.BorderBrush = Coul.P(Coul.Bord);
-            tete.Padding = new Thickness(14, 12, 12, 12);
-            tete.Cursor = Cursors.Hand;
-            tete.MouseEnter += delegate { if (!Fige) tete.Background = Coul.P(Coul.Survol); };
-            tete.MouseLeave += delegate { tete.Background = Coul.P(Coul.Carte); };
-            var grille = U.Grille("Auto", "*", "Auto", "Auto");
-            var ic = U.Icone(t.Glyphe, t.Couleur, 40, 10, 18);
-            ic.Margin = new Thickness(0, 0, 14, 0);
-            ic.VerticalAlignment = VerticalAlignment.Center;
-            var textes = new StackPanel();
-            textes.VerticalAlignment = VerticalAlignment.Center;
-            textes.Margin = new Thickness(0, 0, 16, 0);
-            var titre = U.Titre(t.Nom, 16.5);
-            titre.TextWrapping = TextWrapping.NoWrap;
-            titre.TextTrimming = TextTrimming.CharacterEllipsis;
-            textes.Children.Add(titre);
-            g.Phrase = U.Texte(t.Phrase, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
-            g.Phrase.TextWrapping = TextWrapping.NoWrap;
-            g.Phrase.TextTrimming = TextTrimming.CharacterEllipsis;
-            textes.Children.Add(g.Phrase);
-            g.Compte = U.Texte("", Coul.Sous, 13);
-            g.Compte.TextWrapping = TextWrapping.NoWrap;
-            g.Compte.VerticalAlignment = VerticalAlignment.Center;
-            var gg = g;
-            g.Chevron = U.BoutonIcone("E70D", t.Nom, delegate { Basculer(gg); });
-            g.Chevron.Margin = new Thickness(12, 0, 0, 0);
-            g.Chevron.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(grille, ic, 0); U.Cellule(grille, textes, 1); U.Cellule(grille, g.Compte, 2); U.Cellule(grille, g.Chevron, 3);
-            tete.Child = grille;
-            tete.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
-            {
-                if (Fige || Repli.Dans(e.OriginalSource as DependencyObject, gg.Chevron)) return;
-                Basculer(gg);
-            };
-
-            g.Pile = new StackPanel();
-            g.Corps = new Border();
-            g.Corps.Background = Coul.P(Coul.Carte);
-            g.Corps.BorderBrush = Coul.P(Coul.Bord);
-            g.Corps.BorderThickness = new Thickness(1, 0, 1, 1);
-            g.Corps.CornerRadius = new CornerRadius(0, 0, 12, 12);
-            g.Corps.Child = g.Pile;
-            g.Racine.Children.Add(tete);
-            g.Racine.Children.Add(g.Corps);
-            return g;
-        }
-
-        bool Ouvert(Bloc g)
-        {
-            if (Fige) return true;
-            // Captures d'écran sans blocs retenus : le premier bloc qui a des logiciels est ouvert, pour les montrer.
-            if (EnCaptures && ouverts.Count == 0) return ReferenceEquals(g, blocs.FirstOrDefault(x => x.Lignes.Count > 0));
-            return ouverts.Contains(g.T.Nom);
-        }
-
-        void Basculer(Bloc g)
-        {
-            if (Fige) return;
-            if (!ouverts.Remove(g.T.Nom)) ouverts.Add(g.T.Nom);
-            if (!EnCaptures) TypesLogiciels.Ouverts(ouverts);
-            MajBloc(g);
-            MajBoutonTout();
-        }
-
-        void ToutBasculer()
-        {
-            if (Fige) return;
-            var pleins = blocs.Where(x => x.Lignes.Count > 0).ToList();
-            bool tout = pleins.Count > 0 && pleins.All(x => Ouvert(x));
-            foreach (var g in pleins) { if (tout) ouverts.Remove(g.T.Nom); else ouverts.Add(g.T.Nom); }
-            if (!EnCaptures) TypesLogiciels.Ouverts(ouverts);
-            foreach (var g in blocs) MajBloc(g);
-            MajBoutonTout();
-        }
-
-        void MajBoutonTout()
-        {
-            if (boutonTout == null) return;
-            var pleins = blocs.Where(x => x.Lignes.Count > 0).ToList();
-            bool tout = pleins.Count > 0 && pleins.All(x => Ouvert(x));
-            Repli.Libelle(boutonTout, tout ? "Tout replier" : "Tout déplier", tout ? "E70E" : "E70D");
-            boutonTout.IsEnabled = !Fige && pleins.Count > 0;
         }
 
         // Range chaque logiciel dans le bloc de son type, dans l'ordre du tri choisi.
         void Placer()
         {
-            if (zone == null || blocs.Count == 0) return;
-            foreach (var g in blocs) { g.Lignes.Clear(); g.Pile.Children.Clear(); }
+            if (blocs == null || blocs.Blocs.Count == 0) return;
             IEnumerable<Ligne> o;
             switch (tri)
             {
                 case "Taille": o = lignes.OrderByDescending(x => x.L.Taille).ThenBy(x => x.L.Nom, StringComparer.CurrentCultureIgnoreCase); break;
                 case "Date": o = lignes.OrderByDescending(x => x.L.Date ?? DateTime.MinValue).ThenBy(x => x.L.Nom, StringComparer.CurrentCultureIgnoreCase); break;
-                case "Editeur": o = lignes.OrderBy(x => string.IsNullOrEmpty(x.L.Editeur) ? "￿" : x.L.Editeur, StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x.L.Nom, StringComparer.CurrentCultureIgnoreCase); break;
+                case "Editeur": o = lignes.OrderBy(x => string.IsNullOrEmpty(x.L.Editeur) ? "\uffff" : x.L.Editeur, StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x.L.Nom, StringComparer.CurrentCultureIgnoreCase); break;
                 default: o = lignes.OrderBy(x => x.L.Nom, StringComparer.CurrentCultureIgnoreCase); break;
             }
-            var autres = blocs[blocs.Count - 1];
-            foreach (var l in o)
-            {
-                var g = blocs.FirstOrDefault(x => x.T.Nom == l.R.Type) ?? autres;
-                g.Lignes.Add(l);
-                g.Pile.Children.Add(l.Carte);
-            }
+            foreach (var l in lignes) l.E.Type = l.R.Type;
+            blocs.Placer(o.Select(x => x.E));
             Filtrer();
         }
 
         // Recherche : le nom, l'éditeur ou le type (« jeux » montre tous les jeux).
         void Filtrer()
         {
+            if (blocs == null) return;
             string q = TexteRecherche.ToLowerInvariant();
             foreach (var l in lignes)
             {
-                l.Visible = q.Length == 0 || l.L.Cherche.Contains(q) || (l.R.Type + " " + L.T(l.R.Type)).ToLowerInvariant().Contains(q);
-                l.Carte.Visibility = l.Visible ? Visibility.Visible : Visibility.Collapsed;
+                l.E.Visible = q.Length == 0 || l.L.Cherche.Contains(q) || (l.R.Type + " " + L.T(l.R.Type)).ToLowerInvariant().Contains(q);
+                l.Carte.Visibility = l.E.Visible ? Visibility.Visible : Visibility.Collapsed;
             }
-            foreach (var g in blocs) MajBloc(g);
-            MajBoutonTout();
+            blocs.Maj();
             MajCompteur();
         }
 
-        void MajBloc(Bloc g)
-        {
-            int n = g.Lignes.Count, vis = g.Lignes.Count(x => x.Visible);
-            g.Racine.Visibility = (Fige ? vis : n) > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (g.Racine.Visibility != Visibility.Visible) return;
-            long taille = g.Lignes.Where(x => !Fige || x.Visible).Sum(x => x.L.Taille);
-            string compte = Fige && vis < n ? vis + " sur " + U.Pluriel(n, "logiciel", "logiciels") : U.Pluriel(n, "logiciel", "logiciels");
-            g.Compte.Text = L.T(compte) + (taille > 0 ? "  ·  " + U.Taille(taille) : "");
-            bool ouvert = vis > 0 && Ouvert(g);
-            g.Corps.Visibility = ouvert ? Visibility.Visible : Visibility.Collapsed;
-            // Ouvert : arrondi en haut seulement, les logiciels se collent dessous. Fermé : une carte entière.
-            g.Tete.CornerRadius = ouvert ? new CornerRadius(12, 12, 0, 0) : new CornerRadius(12);
-            g.Tete.BorderThickness = ouvert ? new Thickness(1, 1, 1, 0) : new Thickness(1);
-            g.Chevron.Content = U.Chr(ouvert ? "E70E" : "E70D");
-            string info = L.T((ouvert ? "Replier : " : "Déplier : ") + g.T.Nom);
-            g.Chevron.ToolTip = info;
-            System.Windows.Automation.AutomationProperties.SetName(g.Chevron, info);
-            g.Chevron.Visibility = Fige ? Visibility.Hidden : Visibility.Visible;
-            g.Tete.Cursor = Fige ? null : Cursors.Hand;
-            // La dernière ligne visible ferme le bloc : coins arrondis en bas, comme la carte.
-            Ligne derniere = g.Lignes.LastOrDefault(x => x.Visible);
-            foreach (var l in g.Lignes) l.Carte.CornerRadius = ReferenceEquals(l, derniere) ? new CornerRadius(0, 0, 11, 11) : new CornerRadius(0);
-            if (g.T.Nom == TypesLogiciels.Autres) MajAutres();
-        }
-
-        // Bloc « Autres » : sa phrase dit si Tweakium cherche encore sur internet.
-        void MajAutres()
-        {
-            var g = blocs.FirstOrDefault(x => x.T.Nom == TypesLogiciels.Autres);
-            if (g == null || g.Phrase == null) return;
-            g.Phrase.Text = enRecherche ? L.T("Je cherche sur internet ce qu'ils sont… " + Math.Min(cherches + 1, aChercher) + " sur " + aChercher) : L.T(g.T.Phrase);
-        }
-
-        // Logiciels inconnus : leur nom est demandé à Wikidata en arrière-plan ; chaque réponse est retenue sur le PC.
         void ChercherInconnus()
         {
-            if (enRecherche || !TypesLogiciels.Internet || TypesLogiciels.HorsLigne) { MajAutres(); return; }
-            var noms = lignes.Where(x => x.R.Inconnu).Select(x => x.L.Nom).Distinct(StringComparer.OrdinalIgnoreCase)
-                             .Where(x => TypesLogiciels.AChercher(x)).Take(40).ToList();
-            if (noms.Count == 0) { MajAutres(); return; }
-            enRecherche = true;
-            aChercher = noms.Count;
-            cherches = 0;
-            MajAutres();
-            var fil = new Thread(delegate ()
-            {
-                int faits = 0;
-                foreach (string nom in noms)
-                {
-                    if (!TypesLogiciels.Internet) break;
-                    bool ok = TypesLogiciels.ChercherEtRetenir(nom);
-                    if (ok) faits++;
-                    Interlocked.Increment(ref cherches);
-                    U.SurUI(MajAutres);
-                    if (!ok && TypesLogiciels.HorsLigne) break;
-                    Thread.Sleep(150);
-                }
-                Programme.Trace("Types de logiciels : " + faits + " sur " + noms.Count + " demandés à Wikidata");
-                U.SurUI(delegate { enRecherche = false; Reclasser(); });
-            });
-            fil.IsBackground = true;
-            fil.Start();
+            if (blocs == null) return;
+            blocs.ChercherInconnus(lignes.Where(x => x.R.Inconnu).Select(x => x.L.Nom), Reclasser);
         }
 
         void Reclasser()
@@ -1950,35 +1770,7 @@ namespace Tweakium
         // Clic droit : choisir le type d'un logiciel. Retenu sur le PC, avant tout le reste.
         void Ranger(Ligne li)
         {
-            var c = new ContenuBoite();
-            c.Titre = "Ranger « " + li.L.Nom + " »";
-            c.Glyphe = "E8EC";
-            c.Couleur = Couleur;
-            c.Intro = "Choisis son type. Tweakium s'en souviendra.";
-            string choisi = null;
-            var wp = new WrapPanel();
-            wp.Margin = new Thickness(0, 14, 0, 0);
-            foreach (var t in TypesLogiciels.Liste)
-            {
-                string nomType = t.Nom;
-                Button b = null;
-                b = U.Bouton(t.Nom, delegate
-                {
-                    choisi = nomType;
-                    var w = Window.GetWindow(b);
-                    if (w != null) w.Close();
-                }, t.Nom == li.R.Type ? "BoutonAccent" : null, t.Glyphe);
-                b.Margin = new Thickness(0, 0, 8, 8);
-                wp.Children.Add(b);
-            }
-            c.Extra = wp;
-            if (li.R.ParToi) c.Choix.Add(new Choix("Rangement automatique", MessageBoxResult.No) { Lien = true, Glyphe = "E72C" });
-            c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
-            var r = Boite.Montrer(c);
-            if (choisi != null) TypesLogiciels.Ranger(li.L.Nom, choisi);
-            else if (r == MessageBoxResult.No) TypesLogiciels.Ranger(li.L.Nom, null);
-            else return;
-            Reclasser();
+            if (BlocsTypes.Ranger(li.L.Nom, li.R.Type, li.R.ParToi, TypesLogiciels.Liste, Couleur)) Reclasser();
         }
 
         void Desinstaller(LogicielInstalle l)

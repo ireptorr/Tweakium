@@ -104,12 +104,17 @@ namespace Tweakium
         public ImageSource Icone;
     }
 
+    // Rangés par type (Jeux, Navigateurs, Mises à jour… : voir TypesLogiciels.cs), en blocs repliables comme Désinstaller.
+    // Le mode de lancement (registre, dossier Démarrage, tâche planifiée, appli du Store) est écrit en petit sur chaque ligne.
     public class PageDemarrage : Page
     {
-        class Ligne { public ElementDemarrage E; public Border Carte; public string Texte; public StackPanel Titre; }
+        class Ligne { public ElementDemarrage E; public Border Carte; public string Texte, Lisible, NomType; public Rangement R; public BlocsTypes.Element B; }
         readonly List<Ligne> lignes = new List<Ligne>();
         List<ElementDemarrage> lus = new List<ElementDemarrage>();
+        BlocsTypes blocs;
         bool lecture;
+
+        bool Fige { get { return TexteRecherche.Length > 0; } }
 
         public PageDemarrage()
         {
@@ -120,120 +125,245 @@ namespace Tweakium
 
         protected override void Remplir()
         {
+            blocs = new BlocsTypes("ouverts-demarrage");
+            blocs.Fige = delegate { return Fige; };
+            blocs.TexteCompte = delegate (BlocsTypes.Bloc g, bool fige)
+            {
+                var l = g.Elements.Where(x => !fige || x.Visible).Select(x => (Ligne)x.Objet).ToList();
+                int a = l.Count(x => x.E.Actif);
+                return L.T(U.Pluriel(l.Count, "programme", "programmes")) + "  ·  " + L.T(a == 0 ? "aucun ne se lance" : U.Pluriel(a, "se lance", "se lancent"));
+            };
             AjouterBouton(U.Bouton("Relire", Lire, null, "E721"));
+            AjouterBouton(blocs.CreerBoutonTout());
             AjouterBouton(U.Bouton("Gestionnaire des tâches", delegate { U.Lancer("taskmgr.exe", "/0 /startup"); }, null, "E8A7"));
             AjouterBouton(U.Bouton("Ajouter un programme", delegate { AjoutDemarrage.Fenetre(lus, Lire).ShowDialog(); }, "BoutonAccent", "E710"));
+            var net = blocs.CaseInternet(ChercherInconnus);
+            net.HorizontalAlignment = HorizontalAlignment.Right;
+            net.Margin = new Thickness(0, 0, 0, 12);
+            Liste.Children.Add(net);
+            Liste.Children.Add(blocs.Zone);
             Lire();
+        }
+
+        // Le nom qui sert de clé (rangement retenu, recherche sur internet). Appli du Store : « SpotifyAB.SpotifyMusic » -> « Spotify ».
+        static string NomCle(ElementDemarrage e, string lisible)
+        {
+            if (e.Type != "Appli") return lisible;
+            var v = VariantesAppli(e.Nom);
+            return v.Count > 1 ? v[1] : v[0];
+        }
+        static List<string> VariantesAppli(string paquet)
+        {
+            string n = paquet ?? "";
+            int i = n.LastIndexOf('.');
+            string fin = i >= 0 && i < n.Length - 1 ? n.Substring(i + 1) : n;
+            var r = new List<string> { fin };
+            string court = Regex.Replace(fin, "(Desktop|App|Beta|Preview|Music|Startup)$", "");
+            if (court.Length >= 3 && court != fin) r.Add(court);
+            string mots = Nettoyer(fin);
+            if (mots != fin) r.Add(mots);
+            return r;
+        }
+        static readonly Regex FichierGenerique = new Regex(@"^(update|updater|launcher|app|setup|helper|service|run|start|main|client|loader|bootstrapper|cmd|powershell|pwsh|wscript|cscript|rundll32|explorer|conhost)$", RegexOptions.IgnoreCase);
+
+        static Rangement Classer(ElementDemarrage e, string lisible)
+        {
+            var surs = new List<string> { NomCle(e, lisible), lisible };
+            var autres = new List<string>();
+            string editeur = e.Editeur;
+            if (e.Type == "Appli")
+            {
+                autres.AddRange(VariantesAppli(e.Nom));
+                if ((e.Nom ?? "").StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(editeur)) editeur = "Microsoft";
+            }
+            else
+            {
+                surs.Add(e.Nom);
+                surs.Add(Nettoyer(e.Nom));
+                if (e.Type != "Tache") autres.Add(e.Description);
+                string f = "";
+                try { f = Path.GetFileNameWithoutExtension(e.Fichier ?? ""); } catch { }
+                if (f.Length >= 3 && !FichierGenerique.IsMatch(f)) autres.Add(f);
+            }
+            return TypesLogiciels.ClasserDemarrage(surs, autres, editeur, e.Fichier, e.Commande);
         }
 
         void Lire()
         {
-            if (lecture) return;
+            if (lecture || blocs == null) return;
             lecture = true;
-            Liste.Children.Clear();
             lignes.Clear();
-            Liste.Children.Add(U.Texte("Lecture…", Coul.Discret, 12.5));
+            blocs.Vider(U.Texte("Lecture…", Coul.Discret, 12.5));
             List<ElementDemarrage> res = null;
+            List<string> noms = null;
+            List<Rangement> rangs = null;
             var sw = Stopwatch.StartNew();
-            U.FondSta(delegate { res = LectureDemarrage.Tout(); }, delegate
+            U.FondSta(delegate
+            {
+                res = LectureDemarrage.Tout();
+                noms = res.Select(x => NomLisible(x)).ToList();
+                rangs = res.Select((x, i) => Classer(x, noms[i])).ToList();
+            }, delegate
             {
                 lecture = false;
-                Programme.Trace("démarrage lu en " + sw.ElapsedMilliseconds + " ms");
-                Afficher(res ?? new List<ElementDemarrage>());
+                Programme.Trace("démarrage lu et rangé par type en " + sw.ElapsedMilliseconds + " ms");
+                Afficher(res ?? new List<ElementDemarrage>(), noms, rangs);
             });
         }
 
-        void Afficher(List<ElementDemarrage> liste)
+        void Afficher(List<ElementDemarrage> liste, List<string> noms, List<Rangement> rangs)
         {
-            Liste.Children.Clear();
             lignes.Clear();
             lus = liste;
-            foreach (var grp in liste.GroupBy(e => e.Ou).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+            if (liste.Count == 0)
             {
-                var titre = Section(grp.Key + "  ·  " + grp.Count(), "E7E8");
-                foreach (var e in grp.OrderByDescending(x => x.Impact).ThenBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase))
-                {
-                    var carte = U.Carte();
-                    var gr = U.Grille("Auto", "Auto", "*", "Auto");
-                    var cb = Interrupteur.Creer("Ne se lance pas", "Se lance");
-                    cb.Margin = new Thickness(0, 0, 12, 0);
-                    cb.VerticalAlignment = VerticalAlignment.Center;
-                    cb.IsChecked = e.Actif;
-                    var el = e;
-                    cb.Click += delegate
-                    {
-                        U.Proteger(delegate
-                        {
-                            bool v = cb.IsChecked == true;
-                            if (LectureDemarrage.Definir(el, v)) el.Actif = v; else cb.IsChecked = !v;
-                        });
-                    };
-                    var ic = IconeFichier.Element(e.Icone, "E7E8");
-                    ((FrameworkElement)ic).Margin = new Thickness(0, 0, 10, 0);
-                    ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
-                    // Un nom court sur une ligne, l'explication sur deux lignes au plus, le nom technique complet en info-bulle.
-                    var tx = new StackPanel();
-                    tx.VerticalAlignment = VerticalAlignment.Center;
-                    string lisible = NomLisible(e), expl = Explication(e, lisible);
-                    var nom = U.Gras(lisible, Coul.Texte, 13);
-                    nom.TextWrapping = TextWrapping.NoWrap;
-                    nom.TextTrimming = TextTrimming.CharacterEllipsis;
-                    tx.Children.Add(nom);
-                    if (expl.Length > 0)
-                    {
-                        var ex = U.Texte(expl, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
-                        ex.TextTrimming = TextTrimming.WordEllipsis;
-                        ex.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-                        ex.LineHeight = 17;
-                        ex.MaxHeight = 34;   // deux lignes au plus
-                        tx.Children.Add(ex);
-                    }
-                    var sous = U.Texte(!string.IsNullOrEmpty(e.Editeur) ? e.Editeur : e.Commande, Coul.Discret, 12, new Thickness(0, 2, 0, 0));
-                    sous.TextWrapping = TextWrapping.NoWrap;
-                    sous.TextTrimming = TextTrimming.CharacterEllipsis;
-                    tx.Children.Add(sous);
-                    // Programmes connus : un conseil très court (le garder, le couper sans souci, ou à toi de voir).
-                    var cs = Conseil(e, lisible);
-                    if (cs != null)
-                    {
-                        var tc = new TextBlock();
-                        tc.TextWrapping = TextWrapping.Wrap;
-                        tc.FontSize = 12.5;
-                        tc.Margin = new Thickness(0, 4, 0, 0);
-                        var r1 = new System.Windows.Documents.Run(L.T(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : ")));
-                        r1.Foreground = Coul.P(cs[1] == "V" ? Coul.Vert : (cs[1] == "G" ? Coul.Orange : Coul.Texte));
-                        r1.FontWeight = FontWeights.SemiBold;
-                        var r2 = new System.Windows.Documents.Run(L.T(cs[2]));
-                        r2.Foreground = Coul.P(Coul.Sous);
-                        tc.Inlines.Add(r1);
-                        tc.Inlines.Add(r2);
-                        tx.Children.Add(tc);
-                    }
-                    if (e.Impact > 0)
-                    {
-                        string coul = e.Impact > 3000 ? Coul.Rouge : (e.Impact > 1000 ? Coul.Orange : Coul.Vert);
-                        var pi = U.Pastille("Ralentit le démarrage : " + (e.Impact / 1000.0).ToString("N1", CultureInfo.GetCultureInfo("fr-FR")) + " s", coul);
-                        pi.Margin = new Thickness(0, 6, 0, 0);
-                        tx.Children.Add(pi);
-                    }
-                    carte.ToolTip = InfoTechnique(e);
-                    U.Cellule(gr, cb, 0); U.Cellule(gr, ic, 1); U.Cellule(gr, tx, 2);
-                    // Ce que Tweakium a ajouté peut aussi être retiré (le raccourci est supprimé, le programme reste).
-                    if (AjoutDemarrage.EstAjoute(e))
-                    {
-                        var ret = U.Bouton("Retirer", delegate { if (AjoutDemarrage.Retirer(el)) Lire(); }, null, "E74D");
-                        ret.Margin = new Thickness(12, 0, 0, 0);
-                        ret.VerticalAlignment = VerticalAlignment.Center;
-                        U.Cellule(gr, ret, 3);
-                    }
-                    carte.Child = gr;
-                    Liste.Children.Add(carte);
-                    lignes.Add(new Ligne { E = e, Carte = carte, Titre = titre, Texte = (lisible + " " + e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande).ToLowerInvariant() });
-                }
+                blocs.Vider(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, 13.5));
+                MajCompteur();
+                return;
             }
-            if (liste.Count == 0) Liste.Children.Add(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, 13.5));
+            for (int i = 0; i < liste.Count; i++)
+            {
+                var e = liste[i];
+                string lisible = noms != null && i < noms.Count ? noms[i] : NomLisible(e);
+                var li = new Ligne { E = e, Lisible = lisible, NomType = NomCle(e, lisible) };
+                li.R = rangs != null && i < rangs.Count && rangs[i] != null ? rangs[i] : Classer(e, lisible);
+                li.Carte = Carte(li);
+                li.B = new BlocsTypes.Element { Carte = li.Carte, Objet = li, Type = li.R.Type };
+                li.Texte = (lisible + " " + e.Nom + " " + e.Description + " " + e.Editeur + " " + e.Commande + " " + Mode(e) + " " + L.T(Mode(e))).ToLowerInvariant();
+                lignes.Add(li);
+            }
+            blocs.Construire(TypesLogiciels.ListeDemarrage);
+            Placer();
+            ChercherInconnus();
+        }
+
+        // Dans chaque bloc : ce qui ralentit le plus le démarrage d'abord, puis par nom.
+        void Placer()
+        {
+            if (blocs == null || blocs.Blocs.Count == 0) return;
+            foreach (var l in lignes) l.B.Type = l.R.Type;
+            blocs.Placer(lignes.OrderByDescending(x => x.E.Impact).ThenBy(x => x.Lisible, StringComparer.CurrentCultureIgnoreCase).Select(x => x.B));
             QuandFiltre();
-            MajCompteur();
+        }
+
+        void ChercherInconnus()
+        {
+            if (blocs == null) return;
+            blocs.ChercherInconnus(lignes.Where(x => x.R.Inconnu).Select(x => x.NomType), Reclasser);
+        }
+
+        void Reclasser()
+        {
+            foreach (var l in lignes) l.R = Classer(l.E, l.Lisible);
+            Placer();
+        }
+
+        // Comment Windows le lance, en peu de mots.
+        static string Mode(ElementDemarrage e)
+        {
+            switch (e.Ou ?? "")
+            {
+                case "Ton compte": return "Registre, ton compte";
+                case "Tous les comptes": return "Registre, tous les comptes";
+                case "Tous les comptes (32 bits)": return "Registre, tous les comptes (32 bits)";
+                default: return e.Ou ?? "";
+            }
+        }
+
+        Border Carte(Ligne li)
+        {
+            var e = li.E;
+            var carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            carte.BorderBrush = Coul.P(Coul.Bord);
+            carte.BorderThickness = new Thickness(0, 1, 0, 0);
+            carte.Padding = new Thickness(18, 10, 12, 10);
+            var gr = U.Grille("Auto", "Auto", "*", "Auto");
+            var cb = Interrupteur.Creer("Ne se lance pas", "Se lance");
+            cb.Margin = new Thickness(0, 0, 12, 0);
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.IsChecked = e.Actif;
+            cb.Click += delegate
+            {
+                U.Proteger(delegate
+                {
+                    bool v = cb.IsChecked == true;
+                    if (LectureDemarrage.Definir(e, v)) e.Actif = v; else cb.IsChecked = !v;
+                });
+                blocs.Maj();
+                MajCompteur();
+            };
+            var ic = IconeFichier.Element(e.Icone, "E7E8");
+            ((FrameworkElement)ic).Margin = new Thickness(0, 0, 10, 0);
+            ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
+            // Un nom court sur une ligne, l'explication sur deux lignes au plus, le nom technique complet en info-bulle.
+            var tx = new StackPanel();
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            string lisible = li.Lisible, expl = Explication(e, lisible);
+            var nom = U.Gras(lisible, Coul.Texte, 13);
+            nom.TextWrapping = TextWrapping.NoWrap;
+            nom.TextTrimming = TextTrimming.CharacterEllipsis;
+            tx.Children.Add(nom);
+            if (expl.Length > 0)
+            {
+                var ex = U.Texte(expl, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
+                ex.TextTrimming = TextTrimming.WordEllipsis;
+                ex.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+                ex.LineHeight = 17;
+                ex.MaxHeight = 34;   // deux lignes au plus
+                tx.Children.Add(ex);
+            }
+            // En petit : comment il se lance, puis l'éditeur (ou ce qu'il lance).
+            string qui = !string.IsNullOrEmpty(e.Editeur) ? e.Editeur : e.Commande;
+            var sous = U.Texte(Mode(e) + (string.IsNullOrEmpty(qui) ? "" : "  ·  " + qui), Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+            sous.TextWrapping = TextWrapping.NoWrap;
+            sous.TextTrimming = TextTrimming.CharacterEllipsis;
+            tx.Children.Add(sous);
+            // Programmes connus : un conseil très court (le garder, le couper sans souci, ou à toi de voir).
+            var cs = Conseil(e, lisible);
+            if (cs != null)
+            {
+                var tc = new TextBlock();
+                tc.TextWrapping = TextWrapping.Wrap;
+                tc.FontSize = 12.5;
+                tc.Margin = new Thickness(0, 4, 0, 0);
+                var r1 = new System.Windows.Documents.Run(L.T(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : ")));
+                r1.Foreground = Coul.P(cs[1] == "V" ? Coul.Vert : (cs[1] == "G" ? Coul.Orange : Coul.Texte));
+                r1.FontWeight = FontWeights.SemiBold;
+                var r2 = new System.Windows.Documents.Run(L.T(cs[2]));
+                r2.Foreground = Coul.P(Coul.Sous);
+                tc.Inlines.Add(r1);
+                tc.Inlines.Add(r2);
+                tx.Children.Add(tc);
+            }
+            if (e.Impact > 0)
+            {
+                string coul = e.Impact > 3000 ? Coul.Rouge : (e.Impact > 1000 ? Coul.Orange : Coul.Vert);
+                var pi = U.Pastille("Ralentit le démarrage : " + (e.Impact / 1000.0).ToString("N1", CultureInfo.GetCultureInfo("fr-FR")) + " s", coul);
+                pi.Margin = new Thickness(0, 6, 0, 0);
+                pi.HorizontalAlignment = HorizontalAlignment.Left;
+                tx.Children.Add(pi);
+            }
+            carte.ToolTip = InfoTechnique(li);
+            U.Cellule(gr, cb, 0); U.Cellule(gr, ic, 1); U.Cellule(gr, tx, 2);
+            // Ce que Tweakium a ajouté peut aussi être retiré (le raccourci est supprimé, le programme reste).
+            if (AjoutDemarrage.EstAjoute(e))
+            {
+                var ret = U.Bouton("Retirer", delegate { if (AjoutDemarrage.Retirer(e)) Lire(); }, null, "E74D");
+                ret.Margin = new Thickness(12, 0, 0, 0);
+                ret.VerticalAlignment = VerticalAlignment.Center;
+                U.Cellule(gr, ret, 3);
+            }
+            carte.Child = gr;
+            carte.MouseEnter += delegate { carte.Background = Coul.P(Coul.Survol); };
+            carte.MouseLeave += delegate { carte.Background = Coul.P(Coul.Carte); };
+            // Clic droit : le ranger dans un autre type.
+            carte.MouseRightButtonUp += delegate (object s, System.Windows.Input.MouseButtonEventArgs a)
+            {
+                a.Handled = true;
+                if (BlocsTypes.Ranger(li.NomType, li.R.Type, li.R.ParToi, TypesLogiciels.ListeDemarrage, Couleur)) Reclasser();
+            };
+            return carte;
         }
 
         // Nom à afficher : les tâches planifiées portent souvent un nom technique (BraveSoftwareUpdateTaskMachineCore{GUID}) ;
@@ -345,12 +475,15 @@ namespace Tweakium
             return d;
         }
 
-        static object InfoTechnique(ElementDemarrage e)
+        static object InfoTechnique(Ligne li)
         {
+            var e = li.E;
             var l = new List<string>();
             l.Add((e.Type == "Tache" ? "Tâche planifiée : " : "Nom : ") + (e.Type == "Tache" && !string.IsNullOrEmpty(e.Chemin) ? e.Chemin : e.Nom));
             if (!string.IsNullOrEmpty(e.Description)) l.Add(e.Description);
             if (!string.IsNullOrEmpty(e.Commande)) l.Add("Lance : " + e.Commande);
+            l.Add("Type : " + li.R.Type + " (" + li.R.Pourquoi + ")");
+            l.Add("Clic droit : le ranger dans un autre type.");
             var tb = new TextBlock();
             tb.Text = L.T(string.Join("\n", l.ToArray()));
             tb.TextWrapping = TextWrapping.Wrap;
@@ -358,12 +491,18 @@ namespace Tweakium
             return tb;
         }
 
+        // Recherche : le nom, l'éditeur, ce qu'il lance, son mode de lancement ou son type (« jeux » montre tous les jeux).
         public override void QuandFiltre()
         {
+            if (blocs == null) return;
             string q = TexteRecherche.ToLowerInvariant();
-            foreach (var l in lignes) l.Carte.Visibility = q.Length == 0 || l.Texte.Contains(q) ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var t in lignes.Select(l => l.Titre).Distinct())
-                t.Visibility = lignes.Any(l => l.Titre == t && l.Carte.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var l in lignes)
+            {
+                l.B.Visible = q.Length == 0 || l.Texte.Contains(q) || (l.R.Type + " " + L.T(l.R.Type)).ToLowerInvariant().Contains(q);
+                l.Carte.Visibility = l.B.Visible ? Visibility.Visible : Visibility.Collapsed;
+            }
+            blocs.Maj();
+            MajCompteur();
         }
 
         public override void MajCompteur()

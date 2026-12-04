@@ -2014,6 +2014,7 @@ Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore.	Solo actú
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	Se iniciará cada vez que abras tu sesión de Windows. Podrás desactivarlo o quitarlo aquí cuando quieras.
 Il sert juste à vérifier que ça marche.	Solo sirve para comprobar que funciona.
 Illimitée	Ilimitada
+Ils mettent tes logiciels à jour en arrière-plan	Mantienen tus programas actualizados en segundo plano
 Ils sont tous déjà activés.	Ya están todos activados.
 Image disque (*.iso)|*.iso	Imagen de disco (*.iso)|*.iso
 Images	Imágenes
@@ -3695,6 +3696,9 @@ Refaire {*} exactement comme Tweakium les avait faits ?{*}\n\nLes valeurs d'orig
 Refuse	Rechaza
 Registre	Registro
 Registre à distance	Registro remoto
+Registre, ton compte	Registro, tu cuenta
+Registre, tous les comptes	Registro, todas las cuentas
+Registre, tous les comptes (32 bits)	Registro, todas las cuentas (32 bits)
 Regroupement de l'état impossible : {*}	No se pudo agrupar el estado: {0}
 Regrouper dans un sous-menu « 7-Zip »	Agrupar en un submenú «7-Zip»
 Regrouper les services dans moins de processus	Agrupar los servicios en menos procesos
@@ -5003,6 +5007,7 @@ applis à ne pas installer	aplicaciones que no se instalarán
 arrêt brutal	apagado brusco
 arrêts brutaux	apagados bruscos
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	ninguna de tus pantallas (ni sus cables) admite G-SYNC. Hace falta una pantalla «G-SYNC» o «G-SYNC Compatible», conectada por DisplayPort.
+aucun ne se lance	ninguno se inicia
 aucune erreur	ningún error
 aucune image exploitable	ninguna imagen aprovechable
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	ninguna imagen vista: ¿estaba el juego abierto y en primer plano?
@@ -5285,6 +5290,8 @@ script	script
 script coché	script marcado
 scripts	scripts
 scripts cochés	scripts marcados
+se lance	se inicia
+se lancent	se inician
 service	servicio
 service coupé	servicio desactivado
 service, jamais touché	servicio, nunca tocado
