@@ -102,7 +102,7 @@ Tweakium rewrites the tweaks of Win11Debloat (Config/Features.json and
 Regfiles), its lists of apps to remove (Apps.json) and its list of
 telemetry scheduled tasks. The only exception to the rule at the top: the
 Start menu template with no pinned apps (Assets/Start/start2.bin,
-972 bytes) is used as is, encoded in catalogue/Win11Debloat.ps1.
+972 bytes) is used as is, encoded in engine/catalogue/Win11Debloat.ps1.
 
 ------------------------------------------------------------------------
 Winaero Tweaker  -  https://winaero.com/winaero-tweaker/
@@ -146,7 +146,7 @@ Orbmu2k/nvidiaProfileInspector  -  https://github.com/Orbmu2k/nvidiaProfileInspe
 Both projects are released under the MIT license (same text as above,
 Copyright (c) 2019-2026 NVIDIA Corporation & affiliates and
 Copyright (c) 2016 Orbmu2k).
-The "nvidia" folder contains NvApiDriverSettings.h (NVAPI SDK) and
+The "engine/nvidia" folder contains NvApiDriverSettings.h (NVAPI SDK) and
 CustomSettingNames.xml and Reference.xml (Profile Inspector), read by the
 "Nvidia" and "Advanced Nvidia" pages. Tweakium talks to the driver through
 nvapi64.dll, installed with the Nvidia driver. No executable from these
