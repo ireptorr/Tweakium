@@ -173,3 +173,9 @@ Add-ReglageExplorateur 'EXP_NouveauAllege' 'Menu clic droit' 'S' `
         }
         Explorateur = $true
     }
+
+# Réglages qui ne retirent quelque chose que d'« Accueil » : peu utiles quand « Accueil » est masqué.
+# (Les listes de raccourcis et le menu Démarrer dépendent d'un autre réglage, qui n'est pas ici.)
+foreach ($id in 'EXP_PasDeRecents', 'EXP_PasDeFrequents', 'EXP_PasDeCloud') {
+    $Script:Inutiles[$id] = @{ Si = @('WA_MasquerAccueil', 'WU_WPFTweaksRemoveHomeAndGallery'); Note = 'Peu utile : « Accueil » est masqué, ce qu''il montrait ne se voit déjà plus.' }
+}

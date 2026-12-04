@@ -346,6 +346,9 @@ function Test-AppxPresente([string]$Nom) {
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
 $fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur'
+# Réglages rendus inutiles par un autre : Id -> @{ Si = Ids qui le rendent inutile ; Note = la phrase affichée }.
+# Rempli par les catalogues (ex. Explorateur.ps1) ; l'interface grise la ligne et affiche la note.
+$Script:Inutiles = [ordered]@{}
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
 $fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur')
 foreach ($nomFichier in $fichiersCatalogue) {
@@ -1259,6 +1262,7 @@ if ($Moteur) {
             Actions = @(foreach ($a in $Script:ActionsToutes) { if ($a -is [hashtable] -and $a.Nom) { [ordered]@{ Nom = [string]$a.Nom; Niveau = $(if (@('S', 'A', 'C') -contains [string]$a.Niveau) { [string]$a.Niveau } else { 'A' }); Info = [string]$a.Info; Code = [string]$a.Code } } })
             Panneaux = @(foreach ($x in $Script:PanneauxTous) { [ordered]@{ Nom = [string]$x.Nom; Cmd = [string]$x.Cmd; Args = [string]$x.Args } })
             WinaeroNonApplicables = (Get-ListeTexte $Script:WinaeroNonApplicables)
+            Inutiles = @(foreach ($k in $Script:Inutiles.Keys) { [ordered]@{ Id = [string]$k; Si = (Get-ListeTexte $Script:Inutiles[$k].Si); Note = [string]$Script:Inutiles[$k].Note } })
             ElementsSauvegarde = @(foreach ($e in $Script:ElementsSauvegarde) { $c = ''; try { $c = [string](& $e.Dossier) } catch { }; [ordered]@{ Cle = [string]$e.Cle; Nom = [string]$e.Nom; Defaut = [bool]$e.Defaut; Chemin = $c } })
             Massgrave = @(foreach ($k in $Script:ProduitsMassgrave.Keys) { [ordered]@{ Cle = [string]$k; Page = [string]$Script:ProduitsMassgrave[$k].Page; Nom = [string]$Script:ProduitsMassgrave[$k].Nom } })
             AideReglages = [string]$Script:AideReglages
@@ -1291,6 +1295,72 @@ if ($Moteur) {
             return
         }
         Undo-Selection $liste
+    }
+    # « Déjà fait » sans trace de Tweakium (Windows, un autre outil, le profil de l'ISO) : rien à restaurer,
+    # alors l'interrupteur éteint remet le réglage de base de Windows. Une valeur écrite par le réglage est
+    # supprimée (Windows reprend alors sa valeur de base) ; un service repasse en Manuel (en Automatique si le
+    # réglage le voulait en Manuel). Une valeur que le réglage supprime ne peut pas être recréée : elle reste.
+    # Renvoie « FAIT:<id> » pour chaque réglage remis.
+    function Reset-MoteurDefaut([string[]]$Ids) {
+        $explorateur = $false
+        foreach ($id in $Ids) {
+            if (-not $Script:ParId.ContainsKey($id)) { continue }
+            $t = $Script:ParId[$id]
+            if ($Script:Etat.ContainsKey($t.Id)) { continue }
+            try {
+                if ($t.Avant) { & $t.Avant }
+                Write-Journal "Réglage de base de Windows : $($t.Nom)"
+                foreach ($o in @(Get-OperationsRegistre $t)) {
+                    if ($o.Service) {
+                        $v = if ([int]$o.Valeur -eq 3) { 2 } else { 3 }
+                        $n = RegVal $o.Chemin 'Start' $v; $n.Service = $o.Service; $n.Tolerant = $true
+                        Set-Operation $n
+                        if ($v -eq 2 -and -not $Script:Simulation) { Start-Service -Name $o.Service -ErrorAction SilentlyContinue }
+                    }
+                    elseif ($o.Type -eq 'Supprimer') { continue }
+                    else { Remove-ValeurRegistre $o.Chemin $o.Nom }
+                }
+                if ($t.Explorateur) { $explorateur = $true }
+                Write-Journal "Remis comme Windows de base : $($t.Nom)" 'OK'
+                'FAIT:' + $t.Id
+            } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }
+        }
+        if ($explorateur) { Restart-Explorateur }
+    }
+    # Appli « déjà supprimée » : l'interrupteur éteint la réinstalle. Windows la remet tout seul s'il en a encore
+    # les fichiers (installée pour un autre compte) ; sinon le Microsoft Store s'ouvre sur elle.
+    # Renvoie « FAIT:<id> » (réinstallée), « STORE:<id> » (Store ouvert) ou « SANSSTORE:<id> » (pas de Store sur ce PC).
+    function Install-MoteurApplis([string[]]$Ids) {
+        foreach ($id in $Ids) {
+            if (-not $Script:ParId.ContainsKey($id)) { continue }
+            $t = $Script:ParId[$id]
+            if (-not $t.Appx) { continue }
+            $motifs = @([string]$t.Appx -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            Write-Journal "Réinstallation : $($t.Nom)"
+            if ($Script:Simulation) { Write-Journal "  (simulation) réinstallation de $($motifs -join ', ')"; 'FAIT:' + $t.Id; continue }
+            $remises = 0
+            foreach ($m in $motifs) {
+                foreach ($p in @(Get-AppxPackage -AllUsers -Name $m -ErrorAction SilentlyContinue)) {
+                    if (-not $p.InstallLocation) { continue }
+                    $manifeste = Join-Path $p.InstallLocation 'AppxManifest.xml'
+                    if (-not (Test-Path -LiteralPath $manifeste)) { continue }
+                    try { Add-AppxPackage -Register $manifeste -DisableDevelopmentMode -ErrorAction Stop; $remises++; Write-Journal "  Remise : $($p.Name)" }
+                    catch { Write-Journal "  $($p.Name) : $($_.Exception.Message)" 'Attention' }
+                }
+            }
+            $Script:AppxListe = $null
+            if ($remises -gt 0) { Write-Journal "Réinstallée : $($t.Nom)" 'OK'; 'FAIT:' + $t.Id; continue }
+            if (-not (Get-AppxPackage -Name Microsoft.WindowsStore -ErrorAction SilentlyContinue)) {
+                Write-Journal "Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie." 'Attention'
+                'SANSSTORE:' + $t.Id; continue
+            }
+            # Une seule appli de Microsoft : sa page dans le Store. Sinon : une recherche dans le Store.
+            $lien = if ($motifs.Count -eq 1 -and $motifs[0] -notmatch '[\*\?]' -and ($motifs[0] -like 'Microsoft.*' -or $motifs[0] -like 'MicrosoftCorporationII.*')) { 'ms-windows-store://pdp/?PFN=' + $motifs[0] + '_8wekyb3d8bbwe' }
+                    elseif ($motifs.Count -eq 1) { 'ms-windows-store://search/?query=' + [uri]::EscapeDataString((($motifs[0] -replace '[\*\?]', '') -replace '^Microsoft(Windows|Corporation\w*)?\.', '' -replace '\.', ' ').Trim()) }
+                    else { 'ms-windows-store://home' }
+            try { Start-Process $lien; Write-Journal "  Microsoft Store ouvert : clique sur « Obtenir » pour la réinstaller." } catch { Write-Journal "  Store : $($_.Exception.Message)" 'Attention' }
+            'STORE:' + $t.Id
+        }
     }
     # Scripts Ultimate cochés : lancés après les réglages (le point de restauration est alors déjà fait).
     function Start-MoteurScripts([string[]]$Fichiers, [bool]$PointRestauration) {
