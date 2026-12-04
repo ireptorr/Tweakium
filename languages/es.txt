@@ -6698,3 +6698,19 @@ Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} archivos de Microsoft ({2} MB). Windows los añade durante su instalación (unos 2 minutos más).
 Script d'ajout de la langue absent.	Falta el script del idioma.
 Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	No se encontró ninguna memoria ni disco USB de 8 GB o más. Conéctalo y haz clic en « Actualizar ».
+Garder Nvidia App si elle est installée	Conservar Nvidia App si está instalada
+Sinon, l'installation allégée la désinstalle.	Si no, la instalación ligera la desinstala.
+Nvidia App est installée : elle est gardée, avec ce dont elle a besoin. Rien n'est retiré du paquet de Nvidia.	Nvidia App está instalada: se conserva, con lo que necesita. No se quita nada del paquete de Nvidia.
+Gardé : pilote, panneau de configuration NVIDIA.	Se conserva: controlador, panel de control de NVIDIA.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI.	Se conserva: controlador, panel de control de NVIDIA, sonido HDMI.
+Gardé : pilote, panneau de configuration NVIDIA, PhysX.	Se conserva: controlador, panel de control de NVIDIA, PhysX.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI, PhysX.	Se conserva: controlador, panel de control de NVIDIA, sonido HDMI, PhysX.
+Retiré : Nvidia App (elle sera désinstallée), GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Se quita: Nvidia App (se desinstalará), GeForce Experience, telemetría, ShadowPlay, FrameView y el resto.
+Pas installé : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	No se instala: Nvidia App, GeForce Experience, telemetría, ShadowPlay, FrameView y el resto.
+L'écran va clignoter pendant l'installation.	La pantalla parpadeará durante la instalación.
+Installation propre : les réglages du pilote reviennent à zéro.	Instalación limpia: los ajustes del driver vuelven a los valores de fábrica.
+Nvidia App est installée : rien n'est retiré du paquet, pour ne pas la désinstaller.	Nvidia App está instalada: no se quita nada del paquete, para no desinstalarla.
+Pilote installé. Pas besoin de redémarrer.	Controlador instalado. No hace falta reiniciar.
+Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Controlador instalado. Nvidia pide reiniciar el PC para terminar.
+Installation annulée par l'installeur de Nvidia (code {*}).	Instalación cancelada por el instalador de Nvidia (código {0}).
+L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	El instalador de Nvidia ha fallado (código {0}). Reinicia el PC y vuelve a intentarlo. Su registro: {1}

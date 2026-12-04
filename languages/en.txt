@@ -7389,3 +7389,19 @@ Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} files from Microsoft ({2} MB). Windows adds them during its installation (about 2 more minutes).
 Script d'ajout de la langue absent.	Language script missing.
 Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	No USB stick or drive of 8 GB or more found. Plug it in, then click "Refresh".
+Garder Nvidia App si elle est installée	Keep Nvidia App if it is installed
+Sinon, l'installation allégée la désinstalle.	Otherwise, the lightweight install uninstalls it.
+Nvidia App est installée : elle est gardée, avec ce dont elle a besoin. Rien n'est retiré du paquet de Nvidia.	Nvidia App is installed: it is kept, with what it needs. Nothing is removed from Nvidia's package.
+Gardé : pilote, panneau de configuration NVIDIA.	Kept: driver, NVIDIA Control Panel.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI.	Kept: driver, NVIDIA Control Panel, HDMI sound.
+Gardé : pilote, panneau de configuration NVIDIA, PhysX.	Kept: driver, NVIDIA Control Panel, PhysX.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI, PhysX.	Kept: driver, NVIDIA Control Panel, HDMI sound, PhysX.
+Retiré : Nvidia App (elle sera désinstallée), GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Removed: Nvidia App (it will be uninstalled), GeForce Experience, telemetry, ShadowPlay, FrameView and the rest.
+Pas installé : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Not installed: Nvidia App, GeForce Experience, telemetry, ShadowPlay, FrameView and the rest.
+L'écran va clignoter pendant l'installation.	The screen will flicker during installation.
+Installation propre : les réglages du pilote reviennent à zéro.	Clean install: the driver's settings go back to default.
+Nvidia App est installée : rien n'est retiré du paquet, pour ne pas la désinstaller.	Nvidia App is installed: nothing is removed from the package, so it is not uninstalled.
+Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restart.
+Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
+Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
+L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
