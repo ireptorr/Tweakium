@@ -1017,9 +1017,9 @@ namespace Tweakium
                 return;
             }
             string disque = Path.GetPathRoot(dossierSauvegarde).TrimEnd('\\');
-            texteSauvegarde.Text = risque == 1 ? L.F("{0} est sur le même disque que Windows : si tu effaces ce disque pendant l'installation, ta sauvegarde part avec. Copie-la dans l'ISO.", disque)
+            texteSauvegarde.Text = risque == 1 ? L.F("Ta sauvegarde ({0}) est sur le même disque que Windows : si tu effaces ce disque pendant l'installation, elle part avec. Copie-la dans l'ISO.", disque)
                                  : risque == 2 ? L.F("Elle est sur une clé USB ({0}) : n'installe pas Windows avec cette clé, ou copie-la dans l'ISO.", disque)
-                                 : L.F("Elle reste sur {0} : Tweakium la remet toute seule depuis ce disque à ta première session. Rien à recopier dans l'ISO.", disque);
+                                 : L.F("Elle reste sur le disque {0}, et Tweakium la remet toute seule à ta première session. Rien à recopier dans l'ISO.", disque);
             if (risque != 0) texteSauvegarde.Foreground = Coul.P(Coul.Orange);
             texteSauvegarde.ToolTip = dossierSauvegarde;
             caseDansIso.Visibility = Visibility.Visible;
