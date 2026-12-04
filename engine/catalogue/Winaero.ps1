@@ -223,11 +223,11 @@ Add-Winaero 'LettresAvant' 'explorateur' 'S' 'Lettre du lecteur avant son nom' '
 Add-Winaero 'Autocompletion' 'explorateur' 'S' 'Saisie semi-automatique dans Exécuter et la barre d''adresse' 'Complète le chemin directement pendant que tu tapes (Win+R, barre d''adresse de l''explorateur).' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete' 'Append Completion' 'yes' 'String' ) }
 Add-Winaero 'OuvrirCePC' 'explorateur' 'S' 'L''explorateur s''ouvre sur « Ce PC »' 'Win+E ouvre « Ce PC » (tes disques) au lieu de « Accueil ».' 'Aucun.' @{
-    Registre = @( RegVal $adv 'LaunchTo' 1 ) }
+    Registre = @( RegVal $adv 'LaunchTo' 1 ); Presets = @('Recommande', 'Agressif') }
 Add-Winaero 'MasquerGalerie' 'explorateur' 'S' 'Masquer « Galerie » du volet de navigation' 'Enlève la Galerie de photos du volet gauche de l''explorateur.' 'Aucun.' @{
-    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true }
+    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true; Presets = @('Recommande', 'Agressif') }
 Add-Winaero 'MasquerAccueil' 'explorateur' 'S' 'Masquer « Accueil » du volet de navigation' 'Enlève « Accueil » (fichiers récents) du volet gauche. Pense à « L''explorateur s''ouvre sur Ce PC » avec.' 'Aucun.' @{
-    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true }
+    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true; Presets = @('Agressif') }
 Add-Winaero 'VoletBibliotheques' 'explorateur' 'S' 'Afficher les Bibliothèques dans le volet' 'Ajoute Bibliothèques (Documents, Images, Musique, Vidéos) au volet gauche.' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{031E4825-7B94-4dc3-B131-E946B44C8DD5}' 'System.IsPinnedToNameSpaceTree' 1 ); Explorateur = $true }
 Add-Winaero 'VoletCorbeille' 'explorateur' 'S' 'Afficher la Corbeille dans le volet' 'Ajoute la Corbeille au volet gauche de l''explorateur.' 'Aucun.' @{

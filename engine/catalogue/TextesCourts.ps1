@@ -220,14 +220,15 @@ $Script:TextesCourts = @{
     'Extensions' = @{ C = 'Tu vois si c''est un .exe, un .zip ou une image.' }
     'W11D_DossiersCePC' = @{ C = 'Tes dossiers perso remis au-dessus des disques.'; N = 'Remettre tes dossiers personnels dans « Ce PC »' }
     'W11D_LecteursEnDouble' = @{ C = 'Chaque clé USB n''apparaît plus deux fois.' }
+    'W11D_Objets3D' = @{ C = 'Un reste de Windows 10 que certains scripts remettent.' }
     'WA_Autocompletion' = @{ C = 'La suite du chemin s''écrit toute seule.' }
     'WA_FaireTous' = @{ C = 'Un clic de moins quand une copie a des doublons.' }
     'WA_FlecheRaccourci' = @{ C = 'Des icônes plus propres sur le bureau.' }
     'WA_FlechesCompresses' = @{ C = 'Des icônes plus propres.' }
     'WA_GlisserDeplacer' = @{ C = 'Le fichier quitte l''ancien disque au lieu d''être copié.' }
     'WA_LettresAvant' = @{ C = '« (C:) Windows » au lieu de « Windows (C:) ».' }
-    'WA_MasquerAccueil' = @{ C = 'Une entrée de moins à gauche de l''Explorateur.' }
-    'WA_MasquerGalerie' = @{ C = 'Une entrée de moins à gauche de l''Explorateur.' }
+    'WA_MasquerAccueil' = @{ C = 'Plus de fichiers récents à gauche de l''Explorateur.' }
+    'WA_MasquerGalerie' = @{ C = 'Plus de Galerie de photos à gauche de l''Explorateur.' }
     'WA_OuvrirCePC' = @{ C = 'Tes disques s''affichent tout de suite.' }
     'WA_TexteRaccourci' = @{ C = 'Un raccourci garde juste le nom du programme.' }
     'WA_VoletBibliotheques' = @{ C = 'Documents, Images, Musique et Vidéos à gauche.' }

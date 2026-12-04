@@ -935,6 +935,7 @@ Ceux qui ne sauvegardent pas leurs fichiers sur OneDrive.	Quienes no hacen copia
 Ceux qui ne se connectent pas à un PC du travail ou dans le cloud.	Quienes no se conectan a un PC del trabajo o en la nube.
 Ceux qui ne se connectent qu'au Wi-Fi ou au câble de chez eux.	Quienes solo se conectan al Wi-Fi o al cable de casa.
 Ceux qui ne se servent pas des dépanneurs de Windows.	Quienes no usan los solucionadores de problemas de Windows.
+Ceux qui ne se servent pas des fichiers récents. Va avec « L'Explorateur s'ouvre sur Ce PC ».	Quienes no usan los archivos recientes. Va con «El Explorador se abre en Este equipo».
 Ceux qui ne touchent jamais à leurs partitions.	Quienes nunca tocan sus particiones.
 Ceux qui ne veulent pas que leurs fichiers récents s'affichent. À combiner avec « L'Explorateur s'ouvre sur Ce PC ».	Quienes no quieren que se muestren sus archivos recientes. Combínalo con «El Explorador se abre en Este equipo».
 Ceux qui ne veulent rien envoyer. L'écran bleu détaillé et l'Observateur d'événements (le journal de Windows) restent disponibles.	Quienes no quieren enviar nada. La pantalla azul detallada y el Visor de eventos (el registro de Windows) siguen disponibles.
@@ -1753,6 +1754,7 @@ En partie	En parte
 En un clic	En un clic
 En vert : mieux que la première mesure du même jeu, en orange : moins bien (seulement au-delà de 3 %, la marge normale). « Saccades » : images qui ont mis plus de 2,5 fois le temps moyen.	En verde: mejor que la primera medición del mismo juego; en naranja: peor (solo por encima del 3 %, el margen normal). « Tirones »: imágenes que tardaron más de 2,5 veces el tiempo medio.
 En « Limitée » sur un écran de PC, les noirs deviennent gris.	En « Limitado » en una pantalla de PC, los negros se vuelven grises.
+Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque.	Quita la carpeta «Objetos 3D» (3D Objects) de «Este equipo». Es un resto de Windows 10 que algunos scripts vuelven a poner. La carpeta sigue en el disco.
 Enlève les trois boutons du profil « OOBE » de ThisIsWin11. Win+S et Win+Tab marchent toujours.	Quita los tres botones del perfil «OOBE» de ThisIsWin11. Win+S y Win+Tab siguen funcionando.
 Enregistre des mesures de performance dans le temps pour l'Analyseur de performances (perfmon).	Registra medidas de rendimiento a lo largo del tiempo para el Monitor de rendimiento (perfmon).
 Enregistre et diffuse tes parties avec la Xbox Game Bar (Win+G, Win+Alt+R).	Graba y transmite tus partidas con la Xbox Game Bar (Win+G, Win+Alt+R).
@@ -2439,6 +2441,7 @@ La génération d'images DLSS 3 et 4 (cartes RTX 40 et plus) a besoin de HAGS : 
 La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.	El idioma, los drivers y algunos ajustes solo se aplican tras reiniciar.
 La liste alphabétique, comme avant.	La lista alfabética, como antes.
 La liste date de 2021 : certaines adresses ont pu être réattribuées à d'autres services Microsoft (Store, Xbox, OneDrive). Si quelque chose ne se connecte plus, annule ce réglage.	La lista es de 2021: algunas direcciones pueden haberse reasignado a otros servicios de Microsoft (Store, Xbox, OneDrive). Si algo deja de conectarse, deshaz este ajuste.
+La liste de tes fichiers récents dans l'Explorateur.	La lista de tus archivos recientes en el Explorador.
 La localisation (météo locale, cartes, « Localiser mon appareil »)	La ubicación (tiempo local, mapas, « Encontrar mi dispositivo »)
 La manette continue de marcher, mais sans mise à jour ni réglage dans l'appli Accessoires Xbox.	El mando sigue funcionando, pero sin actualizaciones ni ajustes en la aplicación Accesorios de Xbox.
 La mettre par défaut	Ponerla por defecto
@@ -3666,6 +3669,7 @@ Plus de Clipchamp.	Sin Clipchamp.
 Plus de Copilot dans Windows. Il reste utilisable sur son site.	Sin Copilot en Windows. Sigue siendo utilizable en su sitio web.
 Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site.	Sin Copilot ni barra lateral en Edge. Copilot sigue siendo utilizable en su sitio web.
 Plus de Copilot.	Sin Copilot.
+Plus de Galerie de photos à gauche de l'Explorateur.	Sin la Galería de fotos a la izquierda del Explorador.
 Plus de Game Pass ni de Microsoft 365 poussés.	Ya no te empujan Game Pass ni Microsoft 365.
 Plus de Gemini ni de mode IA dans Chrome.	Sin Gemini ni modo IA en Chrome.
 Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site.	Sin Gemini ni modo IA en Chrome. Gemini sigue siendo utilizable en su sitio web.
@@ -3713,6 +3717,7 @@ Plus de fenêtre « ms-gamebar » sans la Game Bar	Sin ventana «ms-gamebar» si
 Plus de fenêtres côte à côte automatiques sur tes deux écrans.	Sin ventanas lado a lado automáticas en tus dos pantallas.
 Plus de fenêtres côte à côte automatiques sur tes écrans.	Se acabaron las ventanas lado a lado automáticas en tus pantallas.
 Plus de fichiers récents ni d'applis suggérées.	Sin archivos recientes ni apps sugeridas.
+Plus de fichiers récents à gauche de l'Explorateur.	Sin archivos recientes a la izquierda del Explorador.
 Plus de fil d'actualités sous le nouvel onglet.	Sin noticias en la nueva pestaña.
 Plus de fil d'actualités sur la page Nouvel onglet.	Sin feed de noticias en la página Nueva pestaña.
 Plus de fuseau horaire automatique par position.	Sin zona horaria automática por ubicación.
@@ -4298,6 +4303,7 @@ Retirer {*} de ce profil	Quitar {0} de este perfil
 Retirer « Donner l'accès à » du clic droit	Quitar «Conceder acceso a» del clic derecho
 Retirer « Envoyer vers » du clic droit	Quitar «Enviar a» del clic derecho
 Retirer « Inclure dans la bibliothèque » du clic droit	Quitar «Incluir en biblioteca» del clic derecho
+Retirer « Objets 3D » de « Ce PC »	Quitar «Objetos 3D» de «Este equipo»
 Retirer « Partager » du clic droit	Quitar «Compartir» del clic derecho
 Retirer « Restaurer les versions précédentes » du clic droit	Quitar «Restaurar versiones anteriores» del clic derecho
 Retirer « Versions précédentes » du clic droit	Quitar «Versiones anteriores» del clic derecho
@@ -5316,6 +5322,7 @@ Un programme ou un site piégé peut lire la mémoire d'autres programmes (mots 
 Un raccourci garde juste le nom du programme.	Un acceso directo solo conserva el nombre del programa.
 Un raccourci que tu crées s'appelle « Jeu » et non « Jeu - Raccourci ».	Un acceso directo que creas se llama «Juego» y no «Juego - Acceso directo».
 Un raccourci vers Office en ligne, pas Office lui-même.	Un acceso a Office en línea, no Office en sí.
+Un reste de Windows 10 que certains scripts remettent.	Un resto de Windows 10 que algunos scripts vuelven a poner.
 Un seul clavier et une seule souris pour plusieurs ordinateurs, libre.	Un solo teclado y un solo ratón para varios ordenadores, libre.
 Un seul écran	Una sola pantalla
 Un site sain peut parfois être bloqué par erreur.	Un sitio sano puede a veces bloquearse por error.

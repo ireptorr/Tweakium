@@ -1045,6 +1045,7 @@ Ceux qui ne sauvegardent pas leurs fichiers sur OneDrive.	Those who don't back u
 Ceux qui ne se connectent pas à un PC du travail ou dans le cloud.	Those who don't connect to a work or cloud PC.
 Ceux qui ne se connectent qu'au Wi-Fi ou au câble de chez eux.	Those who only connect to their home Wi-Fi or cable.
 Ceux qui ne se servent pas des dépanneurs de Windows.	Those who don't use Windows troubleshooters.
+Ceux qui ne se servent pas des fichiers récents. Va avec « L'Explorateur s'ouvre sur Ce PC ».	Those who don't use recent files. Goes with “File Explorer opens on This PC”.
 Ceux qui ne touchent jamais à leurs partitions.	Those who never touch their partitions.
 Ceux qui ne veulent pas que leurs fichiers récents s'affichent. À combiner avec « L'Explorateur s'ouvre sur Ce PC ».	Those who don't want their recent files shown. Combine with "Explorer opens on This PC".
 Ceux qui ne veulent rien envoyer. L'écran bleu détaillé et l'Observateur d'événements (le journal de Windows) restent disponibles.	Those who don't want to send anything. The detailed blue screen and Event Viewer (the Windows log) stay available.
@@ -1993,6 +1994,7 @@ Enlève OneDrive du volet gauche de l'explorateur, même s'il est installé (« 
 Enlève l'entrée Réseau du volet gauche de l'explorateur (« Navigation Pane - Default Items »).	Removes the Network entry from the File Explorer left pane (“Navigation Pane - Default Items”).
 Enlève la Galerie de photos du volet gauche de l'explorateur.	Removes the photo Gallery from the File Explorer left pane.
 Enlève le bouclier de la zone de notification. Defender continue de protéger.	Removes the shield from the notification area. Defender keeps protecting.
+Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque.	Removes the “3D Objects” folder from “This PC”. It is a leftover from Windows 10 that some scripts bring back. The folder stays on the disk.
 Enlève les trois boutons du profil « OOBE » de ThisIsWin11. Win+S et Win+Tab marchent toujours.	Removes the three buttons of ThisIsWin11's "OOBE" profile. Win+S and Win+Tab still work.
 Enlève « Accueil » (fichiers récents) du volet gauche. Pense à « L'explorateur s'ouvre sur Ce PC » avec.	Removes “Home” (recent files) from the left pane. Consider “File Explorer opens on This PC” along with it.
 Enregistre de nouveaux identifiants (Windows Hello). Couper : impossible de configurer un code PIN ou Hello.\n\nAction : démarrage Désactivé.	Registers new credentials (Windows Hello). Turning it off: you can't set up a PIN or Hello.\n\nAction: startup Disabled.
@@ -2746,6 +2748,7 @@ La génération d'images DLSS 3 et 4 (cartes RTX 40 et plus) a besoin de HAGS : 
 La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.	The language, drivers and some settings only apply after a restart.
 La liste alphabétique, comme avant.	The alphabetical list, like before.
 La liste date de 2021 : certaines adresses ont pu être réattribuées à d'autres services Microsoft (Store, Xbox, OneDrive). Si quelque chose ne se connecte plus, annule ce réglage.	The list dates from 2021: some addresses may have been reassigned to other Microsoft services (Store, Xbox, OneDrive). If something no longer connects, undo this setting.
+La liste de tes fichiers récents dans l'Explorateur.	The list of your recent files in File Explorer.
 La localisation (météo locale, cartes, « Localiser mon appareil »)	Location (local weather, maps, "Find my device")
 La manette continue de marcher, mais sans mise à jour ni réglage dans l'appli Accessoires Xbox.	The controller keeps working, but without updates or settings in the Xbox Accessories app.
 La mettre par défaut	Make it the default
@@ -4104,6 +4107,7 @@ Plus de Clipchamp.	No more Clipchamp.
 Plus de Copilot dans Windows. Il reste utilisable sur son site.	No more Copilot in Windows. It's still usable on its website.
 Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site.	No more Copilot or sidebar in Edge. Copilot is still usable on its website.
 Plus de Copilot.	No more Copilot.
+Plus de Galerie de photos à gauche de l'Explorateur.	No more photo Gallery on the left of File Explorer.
 Plus de Game Pass ni de Microsoft 365 poussés.	No more Game Pass or Microsoft 365 being pushed.
 Plus de Gemini ni de mode IA dans Chrome.	No more Gemini or AI mode in Chrome.
 Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site.	No more Gemini or AI mode in Chrome. Gemini is still usable on its website.
@@ -4154,6 +4158,7 @@ Plus de fenêtre « ms-gamebar » sans la Game Bar	No more “ms-gamebar” wind
 Plus de fenêtres côte à côte automatiques sur tes deux écrans.	No more automatic side-by-side windows across your two screens.
 Plus de fenêtres côte à côte automatiques sur tes écrans.	No more automatic side-by-side windows across your screens.
 Plus de fichiers récents ni d'applis suggérées.	No more recent files or suggested apps.
+Plus de fichiers récents à gauche de l'Explorateur.	No more recent files on the left of File Explorer.
 Plus de fil d'actualités sous le nouvel onglet.	No more news feed on the new tab.
 Plus de fil d'actualités sur la page Nouvel onglet.	No more news feed on the New Tab page.
 Plus de fuseau horaire automatique par position.	No more automatic time zone based on location.
@@ -4782,6 +4787,7 @@ Retirer {*} de ce profil	Remove {0} from this profile
 Retirer « Donner l'accès à » du clic droit	Remove “Give access to” from the right-click menu
 Retirer « Envoyer vers » du clic droit	Remove “Send to” from the right-click menu
 Retirer « Inclure dans la bibliothèque » du clic droit	Remove “Include in library” from the right-click menu
+Retirer « Objets 3D » de « Ce PC »	Remove “3D Objects” from “This PC”
 Retirer « Partager » du clic droit	Remove “Share” from the right-click menu
 Retirer « Restaurer les versions précédentes » du clic droit	Remove “Restore previous versions” from the right-click menu
 Retirer « Versions précédentes » du clic droit	Remove “Previous versions” from the right-click menu
@@ -5959,6 +5965,7 @@ Un raccourci créé s'appelle « Jeu » et non « Jeu - Raccourci ».	A created 
 Un raccourci garde juste le nom du programme.	A shortcut just keeps the program's name.
 Un raccourci que tu crées s'appelle « Jeu » et non « Jeu - Raccourci ».	A shortcut you create is called “Game” and not “Game - Shortcut”.
 Un raccourci vers Office en ligne, pas Office lui-même.	A shortcut to Office online, not Office itself.
+Un reste de Windows 10 que certains scripts remettent.	A Windows 10 leftover that some scripts bring back.
 Un seul clavier et une seule souris pour plusieurs ordinateurs, libre.	One keyboard and mouse for several computers, free.
 Un seul écran	Single display
 Un site sain peut parfois être bloqué par erreur.	A safe site may sometimes be blocked by mistake.

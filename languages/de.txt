@@ -935,6 +935,7 @@ Ceux qui ne sauvegardent pas leurs fichiers sur OneDrive.	Wer seine Dateien nich
 Ceux qui ne se connectent pas à un PC du travail ou dans le cloud.	Wer sich nicht mit einem Arbeits- oder Cloud-PC verbindet.
 Ceux qui ne se connectent qu'au Wi-Fi ou au câble de chez eux.	Wer sich nur mit dem WLAN oder Kabel zu Hause verbindet.
 Ceux qui ne se servent pas des dépanneurs de Windows.	Wer die Problembehandlungen von Windows nicht nutzt.
+Ceux qui ne se servent pas des fichiers récents. Va avec « L'Explorateur s'ouvre sur Ce PC ».	Wer die zuletzt verwendeten Dateien nicht nutzt. Passt zu „Der Explorer öffnet sich in Dieser PC“.
 Ceux qui ne touchent jamais à leurs partitions.	Wer nie an seinen Partitionen etwas ändert.
 Ceux qui ne veulent pas que leurs fichiers récents s'affichent. À combiner avec « L'Explorateur s'ouvre sur Ce PC ».	Wer seine zuletzt verwendeten Dateien nicht anzeigen will. Mit „Explorer öffnet sich in Dieser PC“ kombinieren.
 Ceux qui ne veulent rien envoyer. L'écran bleu détaillé et l'Observateur d'événements (le journal de Windows) restent disponibles.	Wer nichts senden will. Der ausführliche Bluescreen und die Ereignisanzeige (das Windows-Protokoll) bleiben verfügbar.
@@ -1753,6 +1754,7 @@ En partie	Teilweise
 En un clic	Mit einem Klick
 En vert : mieux que la première mesure du même jeu, en orange : moins bien (seulement au-delà de 3 %, la marge normale). « Saccades » : images qui ont mis plus de 2,5 fois le temps moyen.	Grün: besser als die erste Messung desselben Spiels, Orange: schlechter (erst über 3 %, die normale Schwankung). „Ruckler“: Bilder, die mehr als 2,5-mal so lange wie der Durchschnitt brauchten.
 En « Limitée » sur un écran de PC, les noirs deviennent gris.	Bei „Begrenzt“ auf einem PC-Bildschirm werden Schwarztöne grau.
+Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque.	Entfernt den Ordner „3D-Objekte“ (3D Objects) aus „Dieser PC“. Ein Überbleibsel aus Windows 10, das manche Skripte zurückbringen. Der Ordner bleibt auf der Festplatte.
 Enlève les trois boutons du profil « OOBE » de ThisIsWin11. Win+S et Win+Tab marchent toujours.	Entfernt die drei Buttons des „OOBE“-Profils von ThisIsWin11. Win+S und Win+Tab funktionieren weiterhin.
 Enregistre des mesures de performance dans le temps pour l'Analyseur de performances (perfmon).	Zeichnet Leistungsmessungen über die Zeit für die Leistungsüberwachung (perfmon) auf.
 Enregistre et diffuse tes parties avec la Xbox Game Bar (Win+G, Win+Alt+R).	Nimmt deine Spiele mit der Xbox Game Bar auf und streamt sie (Win+G, Win+Alt+R).
@@ -2439,6 +2441,7 @@ La génération d'images DLSS 3 et 4 (cartes RTX 40 et plus) a besoin de HAGS : 
 La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.	Sprache, Treiber und manche Einstellungen gelten erst nach einem Neustart.
 La liste alphabétique, comme avant.	Die alphabetische Liste, wie früher.
 La liste date de 2021 : certaines adresses ont pu être réattribuées à d'autres services Microsoft (Store, Xbox, OneDrive). Si quelque chose ne se connecte plus, annule ce réglage.	Die Liste stammt von 2021: Manche Adressen wurden eventuell anderen Microsoft-Diensten zugewiesen (Store, Xbox, OneDrive). Wenn sich etwas nicht mehr verbindet, mach diese Einstellung rückgängig.
+La liste de tes fichiers récents dans l'Explorateur.	Die Liste deiner zuletzt verwendeten Dateien im Explorer.
 La localisation (météo locale, cartes, « Localiser mon appareil »)	Der Standort (lokales Wetter, Karten, „Mein Gerät suchen“)
 La manette continue de marcher, mais sans mise à jour ni réglage dans l'appli Accessoires Xbox.	Der Controller funktioniert weiter, aber ohne Updates oder Einstellungen in der App Xbox-Zubehör.
 La mettre par défaut	Als Standard festlegen
@@ -3666,6 +3669,7 @@ Plus de Clipchamp.	Kein Clipchamp mehr.
 Plus de Copilot dans Windows. Il reste utilisable sur son site.	Kein Copilot mehr in Windows. Auf seiner Website bleibt er nutzbar.
 Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site.	Kein Copilot und keine Seitenleiste mehr in Edge. Copilot bleibt auf seiner Website nutzbar.
 Plus de Copilot.	Kein Copilot mehr.
+Plus de Galerie de photos à gauche de l'Explorateur.	Kein Fotokatalog mehr links im Explorer.
 Plus de Game Pass ni de Microsoft 365 poussés.	Kein aufgedrängtes Game Pass oder Microsoft 365 mehr.
 Plus de Gemini ni de mode IA dans Chrome.	Kein Gemini und kein KI-Modus mehr in Chrome.
 Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site.	Kein Gemini und kein KI-Modus mehr in Chrome. Gemini bleibt auf seiner Website nutzbar.
@@ -3713,6 +3717,7 @@ Plus de fenêtre « ms-gamebar » sans la Game Bar	Kein „ms-gamebar“-Fenster
 Plus de fenêtres côte à côte automatiques sur tes deux écrans.	Keine automatischen Fenster nebeneinander mehr auf deinen zwei Bildschirmen.
 Plus de fenêtres côte à côte automatiques sur tes écrans.	Keine automatischen Fenster nebeneinander mehr auf deinen Bildschirmen.
 Plus de fichiers récents ni d'applis suggérées.	Keine zuletzt verwendeten Dateien oder vorgeschlagenen Apps mehr.
+Plus de fichiers récents à gauche de l'Explorateur.	Keine zuletzt verwendeten Dateien mehr links im Explorer.
 Plus de fil d'actualités sous le nouvel onglet.	Kein Nachrichten-Feed mehr im neuen Tab.
 Plus de fil d'actualités sur la page Nouvel onglet.	Kein Newsfeed mehr auf der Seite „Neuer Tab“.
 Plus de fuseau horaire automatique par position.	Keine automatische Zeitzone nach Standort mehr.
@@ -4298,6 +4303,7 @@ Retirer {*} de ce profil	{0} aus diesem Profil entfernen
 Retirer « Donner l'accès à » du clic droit	„Zugriff gewähren auf“ aus dem Rechtsklickmenü entfernen
 Retirer « Envoyer vers » du clic droit	„Senden an“ aus dem Rechtsklickmenü entfernen
 Retirer « Inclure dans la bibliothèque » du clic droit	„In Bibliothek aufnehmen“ aus dem Rechtsklickmenü entfernen
+Retirer « Objets 3D » de « Ce PC »	„3D-Objekte“ aus „Dieser PC“ entfernen
 Retirer « Partager » du clic droit	„Teilen“ aus dem Rechtsklickmenü entfernen
 Retirer « Restaurer les versions précédentes » du clic droit	„Vorgängerversionen wiederherstellen“ aus dem Rechtsklickmenü entfernen
 Retirer « Versions précédentes » du clic droit	„Vorgängerversionen“ aus dem Rechtsklickmenü entfernen
@@ -5316,6 +5322,7 @@ Un programme ou un site piégé peut lire la mémoire d'autres programmes (mots 
 Un raccourci garde juste le nom du programme.	Eine Verknüpfung behält nur den Programmnamen.
 Un raccourci que tu crées s'appelle « Jeu » et non « Jeu - Raccourci ».	Eine Verknüpfung, die du erstellst, heißt „Spiel“ statt „Spiel - Verknüpfung“.
 Un raccourci vers Office en ligne, pas Office lui-même.	Eine Verknüpfung zu Office online, nicht Office selbst.
+Un reste de Windows 10 que certains scripts remettent.	Ein Überbleibsel aus Windows 10, das manche Skripte zurückbringen.
 Un seul clavier et une seule souris pour plusieurs ordinateurs, libre.	Eine Tastatur und eine Maus für mehrere Computer, frei.
 Un seul écran	Nur ein Bildschirm
 Un site sain peut parfois être bloqué par erreur.	Eine harmlose Seite kann manchmal versehentlich blockiert werden.

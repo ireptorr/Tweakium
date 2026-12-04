@@ -935,6 +935,7 @@ Ceux qui ne sauvegardent pas leurs fichiers sur OneDrive.	Quem não faz backup d
 Ceux qui ne se connectent pas à un PC du travail ou dans le cloud.	Quem não se conecta a um PC do trabalho ou na nuvem.
 Ceux qui ne se connectent qu'au Wi-Fi ou au câble de chez eux.	Quem só se conecta ao Wi-Fi ou cabo de casa.
 Ceux qui ne se servent pas des dépanneurs de Windows.	Quem não usa as soluções de problemas do Windows.
+Ceux qui ne se servent pas des fichiers récents. Va avec « L'Explorateur s'ouvre sur Ce PC ».	Quem não usa os arquivos recentes. Combina com «O Explorador abre em Este Computador».
 Ceux qui ne touchent jamais à leurs partitions.	Quem nunca mexe nas partições.
 Ceux qui ne veulent pas que leurs fichiers récents s'affichent. À combiner avec « L'Explorateur s'ouvre sur Ce PC ».	Quem não quer que os arquivos recentes apareçam. Combine com «O Explorador abre em Este Computador».
 Ceux qui ne veulent rien envoyer. L'écran bleu détaillé et l'Observateur d'événements (le journal de Windows) restent disponibles.	Quem não quer enviar nada. A tela azul detalhada e o Visualizador de Eventos (o log do Windows) continuam disponíveis.
@@ -1753,6 +1754,7 @@ En partie	Em parte
 En un clic	Com um clique
 En vert : mieux que la première mesure du même jeu, en orange : moins bien (seulement au-delà de 3 %, la marge normale). « Saccades » : images qui ont mis plus de 2,5 fois le temps moyen.	Em verde: melhor que a primeira medição do mesmo jogo; em laranja: pior (só acima de 3 %, a margem normal). « Travadas »: quadros que levaram mais de 2,5 vezes o tempo médio.
 En « Limitée » sur un écran de PC, les noirs deviennent gris.	Em « Limitado » em uma tela de PC, os pretos ficam cinza.
+Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque.	Remove a pasta «Objetos 3D» (3D Objects) de «Este Computador». É uma sobra do Windows 10 que alguns scripts trazem de volta. A pasta continua no disco.
 Enlève les trois boutons du profil « OOBE » de ThisIsWin11. Win+S et Win+Tab marchent toujours.	Remove os três botões do perfil «OOBE» do ThisIsWin11. Win+S e Win+Tab continuam funcionando.
 Enregistre des mesures de performance dans le temps pour l'Analyseur de performances (perfmon).	Registra medições de desempenho ao longo do tempo para o Monitor de Desempenho (perfmon).
 Enregistre et diffuse tes parties avec la Xbox Game Bar (Win+G, Win+Alt+R).	Grava e transmite suas partidas com a Xbox Game Bar (Win+G, Win+Alt+R).
@@ -2439,6 +2441,7 @@ La génération d'images DLSS 3 et 4 (cartes RTX 40 et plus) a besoin de HAGS : 
 La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.	O idioma, os drivers e alguns ajustes só se aplicam depois de reiniciar.
 La liste alphabétique, comme avant.	A lista em ordem alfabética, como antes.
 La liste date de 2021 : certaines adresses ont pu être réattribuées à d'autres services Microsoft (Store, Xbox, OneDrive). Si quelque chose ne se connecte plus, annule ce réglage.	A lista é de 2021: alguns endereços podem ter sido reatribuídos a outros serviços da Microsoft (Store, Xbox, OneDrive). Se algo não se conectar mais, desfaça este ajuste.
+La liste de tes fichiers récents dans l'Explorateur.	A lista dos seus arquivos recentes no Explorador.
 La localisation (météo locale, cartes, « Localiser mon appareil »)	A localização (clima local, mapas, « Localizar meu dispositivo »)
 La manette continue de marcher, mais sans mise à jour ni réglage dans l'appli Accessoires Xbox.	O controle continua funcionando, mas sem atualização nem ajuste no aplicativo Acessórios Xbox.
 La mettre par défaut	Tornar padrão
@@ -3666,6 +3669,7 @@ Plus de Clipchamp.	Sem Clipchamp.
 Plus de Copilot dans Windows. Il reste utilisable sur son site.	Sem Copilot no Windows. Ele continua utilizável no site.
 Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site.	Sem Copilot nem barra lateral no Edge. O Copilot continua utilizável no site.
 Plus de Copilot.	Sem Copilot.
+Plus de Galerie de photos à gauche de l'Explorateur.	Sem a Galeria de fotos à esquerda do Explorador.
 Plus de Game Pass ni de Microsoft 365 poussés.	Sem Game Pass nem Microsoft 365 empurrados.
 Plus de Gemini ni de mode IA dans Chrome.	Sem Gemini nem modo IA no Chrome.
 Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site.	Sem Gemini nem modo IA no Chrome. O Gemini continua utilizável no site.
@@ -3713,6 +3717,7 @@ Plus de fenêtre « ms-gamebar » sans la Game Bar	Sem janela «ms-gamebar» sem
 Plus de fenêtres côte à côte automatiques sur tes deux écrans.	Sem janelas lado a lado automáticas nas suas duas telas.
 Plus de fenêtres côte à côte automatiques sur tes écrans.	Acabaram as janelas lado a lado automáticas nas suas telas.
 Plus de fichiers récents ni d'applis suggérées.	Sem arquivos recentes nem apps sugeridos.
+Plus de fichiers récents à gauche de l'Explorateur.	Sem arquivos recentes à esquerda do Explorador.
 Plus de fil d'actualités sous le nouvel onglet.	Sem feed de notícias na nova aba.
 Plus de fil d'actualités sur la page Nouvel onglet.	Sem feed de notícias na página Nova guia.
 Plus de fuseau horaire automatique par position.	Sem fuso horário automático pela localização.
@@ -4298,6 +4303,7 @@ Retirer {*} de ce profil	Remover {0} deste perfil
 Retirer « Donner l'accès à » du clic droit	Remover «Conceder acesso a» do clique direito
 Retirer « Envoyer vers » du clic droit	Remover «Enviar para» do clique direito
 Retirer « Inclure dans la bibliothèque » du clic droit	Remover «Incluir na biblioteca» do clique direito
+Retirer « Objets 3D » de « Ce PC »	Remover «Objetos 3D» de «Este Computador»
 Retirer « Partager » du clic droit	Remover «Compartilhar» do clique direito
 Retirer « Restaurer les versions précédentes » du clic droit	Remover «Restaurar versões anteriores» do clique direito
 Retirer « Versions précédentes » du clic droit	Remover «Versões anteriores» do clique direito
@@ -5316,6 +5322,7 @@ Un programme ou un site piégé peut lire la mémoire d'autres programmes (mots 
 Un raccourci garde juste le nom du programme.	Um atalho mantém só o nome do programa.
 Un raccourci que tu crées s'appelle « Jeu » et non « Jeu - Raccourci ».	Um atalho que você cria se chama «Jogo» e não «Jogo - Atalho».
 Un raccourci vers Office en ligne, pas Office lui-même.	Um atalho para o Office online, não o Office em si.
+Un reste de Windows 10 que certains scripts remettent.	Uma sobra do Windows 10 que alguns scripts trazem de volta.
 Un seul clavier et une seule souris pour plusieurs ordinateurs, libre.	Um só teclado e um só mouse para vários computadores, livre.
 Un seul écran	Uma tela só
 Un site sain peut parfois être bloqué par erreur.	Um site legítimo pode às vezes ser bloqueado por engano.

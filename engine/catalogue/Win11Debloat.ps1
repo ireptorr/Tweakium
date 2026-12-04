@@ -369,6 +369,43 @@ New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $fals
         Explorateur = $true
     }
 
+# Windows 10 affichait « Objets 3D » dans « Ce PC ». Windows 11 l'a retiré, mais d'anciens scripts (Ultimate, .reg
+# « valeurs par défaut ») recréent la clé. On la supprime, en gardant ses valeurs pour « Annuler ».
+New-ReglageW11D 'W11D_Objets3D' 'Explorateur|Fichiers et dossiers' 'S' $true `
+    "Retirer « Objets 3D » de « Ce PC »" `
+    "Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque." `
+    "Pour tout le monde." `
+    "Rien." `
+    @{
+        Appliquer = {
+            param($d)
+            $d.Cles = @()
+            foreach ($cle in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}',
+                             'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}') {
+                if (-not (Test-Path -LiteralPath $cle)) { continue }
+                $k = Get-Item -LiteralPath $cle
+                $valeurs = @(foreach ($n in $k.GetValueNames()) {
+                    @{ Nom = $n; Type = $k.GetValueKind($n).ToString(); Valeur = $k.GetValue($n, $null, 'DoNotExpandEnvironmentNames') }
+                })
+                $d.Cles += @{ Chemin = $cle; Valeurs = $valeurs }
+                Remove-Item -LiteralPath $cle -Recurse -Force
+            }
+        }
+        Annuler = {
+            param($d)
+            foreach ($c in @($d.Cles)) {
+                if (-not $c) { continue }
+                if (-not (Test-Path -LiteralPath $c.Chemin)) { New-Item -Path $c.Chemin -Force | Out-Null }
+                foreach ($v in @($c.Valeurs)) {
+                    if (-not $v) { continue }
+                    if ($v.Nom -eq '') { Set-Item -LiteralPath $c.Chemin -Value ([string]$v.Valeur) }
+                    else { New-ItemProperty -LiteralPath $c.Chemin -Name $v.Nom -PropertyType $v.Type -Value $v.Valeur -Force | Out-Null }
+                }
+            }
+        }
+        Explorateur = $true
+    }
+
 # =====================================================================================================
 # Sécurité et mises à jour
 # =====================================================================================================
