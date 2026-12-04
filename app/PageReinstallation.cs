@@ -312,7 +312,7 @@ namespace Tweakium
             cartes["2"] = e2;
 
             // 3. Créer ton ISO : ce qui part avec Windows, mis d'un coup dans un nouvel ISO (IsoTweakium.cs) et sur la clé de l'étape 4.
-            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue, Tweakium et ta sauvegarde, ajoutés dans un nouvel ISO.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille, plus ta sauvegarde.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : les dossiers cochés partent dans l'ISO, puis Tweakium les remet à leur place à ta première session.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
+            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
             corps.Children.Add(Etapes.Section("ISO de départ"));
             texteIso = U.Gras("", Coul.Texte, 13.5);
             texteIso.HorizontalAlignment = HorizontalAlignment.Left;
@@ -927,7 +927,7 @@ namespace Tweakium
                 texteLangue.Text = L.F("Pas possible avec cet ISO : Tweakium ajoute une langue seulement à Windows 11 24H2 ou 25H2. Windows sera en {0}.", langues);
                 return;
             }
-            texteLangue.Text = L.T("Ajoutée dans l'ISO et mise par défaut : environ 150 Mo chez Microsoft, 10 à 20 minutes de plus.");
+            texteLangue.Text = L.T("Ajoutée dans l'ISO et mise par défaut : environ 150 Mo chez Microsoft, 5 à 10 minutes de plus.");
             // Une seule édition reçoit la langue : celle choisie ici (IoT, sinon Pro, sinon la première).
             if (c.Editions.Length > 1)
             {
