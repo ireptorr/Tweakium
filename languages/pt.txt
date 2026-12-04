@@ -5477,3 +5477,34 @@ winget trouvé : {*}	winget encontrado: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ em verde: melhor que a primeira medição. ▲ em laranja: pior. A inicialização é a do último ligamento do PC: reinicie entre duas medições.
 ✓ {*} : terminé (code {*}).	✓ {0}: concluído (código {1}).
 ✓ {*} : terminé.	✓ {0}: concluído.
+Une nouvelle version de Tweakium est disponible	Uma nova versão do Tweakium está disponível
+Tweakium {*} est sorti (tu as la {*}). Tes réglages et tout ce que tu as fait sont gardés.	O Tweakium {0} saiu (você tem a {1}). Suas configurações e tudo o que você fez são mantidos.
+Nouveautés	Novidades
+Ignorer cette version	Ignorar esta versão
+Plus tard	Mais tarde
+Téléchargement de Tweakium {*}…	Baixando o Tweakium {0}…
+Depuis la page officielle de Tweakium sur GitHub. Le fichier est vérifié avant d'être installé.	Da página oficial do Tweakium no GitHub. O arquivo é verificado antes de ser instalado.
+{0} Mo sur {1} Mo ({2} %)	{0} MB de {1} MB ({2}%)
+{0} Mo reçus	{0} MB recebidos
+Tweakium {*} est installé	O Tweakium {0} está instalado
+Redémarre Tweakium pour l'utiliser. Sinon, il sera là au prochain lancement.	Reinicie o Tweakium para usá-lo. Senão, ele estará lá na próxima vez que você abrir.
+Redémarrer maintenant	Reiniciar agora
+La mise à jour n'a pas pu se faire	Não foi possível fazer a atualização
+Réessaie, ou télécharge-la toi-même sur la page GitHub de Tweakium.	Tente de novo, ou baixe você mesmo na página do Tweakium no GitHub.
+Page GitHub	Página no GitHub
+Réessayer	Tentar de novo
+Tweakium {*} est dans tes Téléchargements	O Tweakium {0} está nos seus Downloads
+Le dossier de ton Tweakium ne peut pas être modifié : ferme Tweakium et remplace l'ancien Tweakium.exe par celui-ci.	A pasta do seu Tweakium não pode ser alterada: feche o Tweakium e substitua o Tweakium.exe antigo por este.
+Ouvrir le dossier	Abrir a pasta
+Impossible d'ouvrir le dossier : {*}	Não foi possível abrir a pasta: {0}
+(simulation) La mise à jour n'est pas installée : relance Tweakium sans simulation pour la faire.	(simulação) A atualização não é instalada: abra o Tweakium de novo sem simulação para fazê-la.
+Mise à jour de Tweakium impossible : {*}	Não foi possível atualizar o Tweakium: {0}
+Tweakium {*} est installé : il sera utilisé au prochain lancement.	O Tweakium {0} está instalado: ele será usado na próxima vez que você abrir.
+Tweakium {*} téléchargé : {*}	Tweakium {0} baixado: {1}
+Version {*} ignorée. Tu seras prévenu à la suivante (À propos > Mettre à jour pour l'installer quand même).	Versão {0} ignorada. Você será avisado na próxima (Sobre > Atualizar para instalá-la mesmo assim).
+Attends la fin du travail en cours, puis redémarre Tweakium.	Espere o trabalho em andamento terminar e depois reinicie o Tweakium.
+Cette version n'a pas de Tweakium.exe sur GitHub.	Esta versão não tem Tweakium.exe no GitHub.
+Le fichier reçu est plus gros que prévu.	O arquivo baixado é maior do que o previsto.
+Le fichier reçu est incomplet.	O arquivo baixado está incompleto.
+Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente).	O arquivo baixado não corresponde ao publicado no GitHub (impressão digital SHA-256 diferente).
+Le fichier reçu n'est pas Tweakium.	O arquivo baixado não é o Tweakium.
