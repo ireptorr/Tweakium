@@ -6729,3 +6729,77 @@ Le fichier reçu est plus gros que prévu.	El archivo descargado es más grande 
 Le fichier reçu est incomplet.	El archivo descargado está incompleto.
 Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente).	El archivo descargado no coincide con el publicado en GitHub (huella SHA-256 distinta).
 Le fichier reçu n'est pas Tweakium.	El archivo descargado no es Tweakium.
+{0} %	{0} %
+{0} sur {1}	{0} de {1}
+{0} reçus	{0} recibidos
+encore environ {0}	quedan unos {0}
+encore {0}	quedan {0}
+{0} en {1}	{0} en {1}
+{0} s	{0} s
+{0} min	{0} min
+{0} h {1}	{0} h {1}
+Arrêter « {0} » ?	¿Detener «{0}»?
+Pas terminé (code {0})	No terminado (código {0})
+Pas terminé	No terminado
+Terminé	Terminado
+Échec	Error
+Arrêté	Detenido
+Terminé, avec des erreurs	Terminado, con errores
+ISO prêt	ISO lista
+Téléchargement de Windows	Descarga de Windows
+Téléchargement de PresentMon	Descarga de PresentMon
+Sauvegarde avant formatage	Copia de seguridad antes de formatear
+Création de la clé USB Windows	Creación de la memoria USB de Windows
+Installation (winget)	Instalación (winget)
+Désinstallation (winget)	Desinstalación (winget)
+Mise à jour de Tweakium	Actualización de Tweakium
+Pilote Nvidia allégé	Driver Nvidia ligero
+Pilotes Windows Update	Drivers de Windows Update
+Rufus	Rufus
+Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.	¿Detener la descarga de Windows? Lo ya recibido se conserva: continuará donde se quedó.
+Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.	Descarga de la ISO detenida. Vuelve a lanzarla: continuará donde se quedó.
+En attente du clic sur « Download File » dans ton navigateur	Esperando el clic en «Download File» en tu navegador
+Reçu par ton navigateur	Recibido por tu navegador
+Calcul de l'empreinte SHA-256	Calculando la huella SHA-256
+Recherche de ta langue chez Microsoft	Buscando tu idioma en Microsoft
+Ouverture de l'ISO	Abriendo la ISO
+Lecture de ta sauvegarde	Leyendo tu copia de seguridad
+Pilotes réseau de ce PC	Drivers de red de este PC
+Préparation du nouvel ISO	Preparando la nueva ISO
+Écriture de {*}	Escribiendo {0}
+Vérification et rangement du nouvel ISO	Comprobando y guardando la nueva ISO
+Calcul de la taille : {*}	Calculando el tamaño: {0}
+Copie terminée	Copia terminada
+À copier : {*} Go.	Por copiar: {0} GB.
+Des fichiers n'ont pas été copiés (robocopy, code {*}) : voir les lignes au-dessus.	Algunos archivos no se copiaron (robocopy, código {0}): mira las líneas de arriba.
+Liste des applis	Lista de aplicaciones
+Pilotes (peut prendre quelques minutes)	Drivers (puede tardar unos minutos)
+Applis (winget)	Aplicaciones (winget)
+Remise de ta sauvegarde	Restaurando tu copia de seguridad
+{*} ({*} sur {*})	{0} ({1} de {2})
+Téléchargement chez Nvidia	Descargando desde Nvidia
+Vérification de la signature	Comprobando la firma
+Téléchargement coupé ({*} Mo sur {*}).	Descarga interrumpida ({0} MB de {1}).
+Copie : {*}	Copiando: {0}
+Clé USB Windows	Memoria USB de Windows
+Effacement	Borrando
+Vérification	Comprobación
+Test des blocs défectueux	Prueba de bloques defectuosos
+Passage {*}/{*} : écriture	Pasada {0}/{1}: escritura
+Passage {*}/{*} : relecture	Pasada {0}/{1}: relectura
+Installation de Windows sur la clé (DISM, 10 à 30 minutes)	Instalando Windows en la memoria (DISM, 10 a 30 minutos)
+install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)	install.wim pesa más de 4 GB: dividiéndolo con DISM (unos minutos)
+Copie des fichiers de Windows sur la clé	Copiando los archivos de Windows a la memoria
+Copie de l'image de Windows	Copiando la imagen de Windows
+Nettoyage de disque de Windows (plusieurs minutes parfois)…	Liberador de espacio de Windows (a veces varios minutos)…
+Vérification du disque (chkdsk)	Comprobando el disco (chkdsk)
+Vérification des fichiers de Windows (SFC)	Comprobando los archivos de Windows (SFC)
+Réparation de l'image de Windows (DISM)	Reparando la imagen de Windows (DISM)
+Nouvelle vérification des fichiers (SFC)	Nueva comprobación de los archivos (SFC)
+Formatage NTFS	Formateando en NTFS
+Fichiers de démarrage	Archivos de arranque
+Code de démarrage BIOS (bootsect)	Código de arranque BIOS (bootsect)
+Copie de Tweakium et de tes réglages	Copiando Tweakium y tus ajustes
+Copie des pilotes réseau de ce PC	Copiando los drivers de red de este PC
+Windows 11 IoT Enterprise LTSC 2024 (en-us)	Windows 11 IoT Enterprise LTSC 2024 (en-us)
+L'ISO n'est pas modifié.	La ISO no se modifica.

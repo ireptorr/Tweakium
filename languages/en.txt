@@ -7420,3 +7420,77 @@ Le fichier reçu est plus gros que prévu.	The downloaded file is bigger than ex
 Le fichier reçu est incomplet.	The downloaded file is incomplete.
 Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente).	The downloaded file does not match the one published on GitHub (different SHA-256 fingerprint).
 Le fichier reçu n'est pas Tweakium.	The downloaded file is not Tweakium.
+{0} %	{0}%
+{0} sur {1}	{0} of {1}
+{0} reçus	{0} received
+encore environ {0}	about {0} left
+encore {0}	{0} left
+{0} en {1}	{0} in {1}
+{0} s	{0} s
+{0} min	{0} min
+{0} h {1}	{0} h {1}
+Arrêter « {0} » ?	Stop "{0}"?
+Pas terminé (code {0})	Not finished (code {0})
+Pas terminé	Not finished
+Terminé	Done
+Échec	Failed
+Arrêté	Stopped
+Terminé, avec des erreurs	Done, with errors
+ISO prêt	ISO ready
+Téléchargement de Windows	Windows download
+Téléchargement de PresentMon	PresentMon download
+Sauvegarde avant formatage	Backup before formatting
+Création de la clé USB Windows	Creating the Windows USB drive
+Installation (winget)	Install (winget)
+Désinstallation (winget)	Uninstall (winget)
+Mise à jour de Tweakium	Tweakium update
+Pilote Nvidia allégé	Lightweight Nvidia driver
+Pilotes Windows Update	Windows Update drivers
+Rufus	Rufus
+Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.	Stop the Windows download? What's already received is kept: it will resume where it stopped.
+Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.	ISO download stopped. Start it again: it will resume where it stopped.
+En attente du clic sur « Download File » dans ton navigateur	Waiting for the click on "Download File" in your browser
+Reçu par ton navigateur	Received by your browser
+Calcul de l'empreinte SHA-256	Computing the SHA-256 hash
+Recherche de ta langue chez Microsoft	Looking for your language at Microsoft
+Ouverture de l'ISO	Opening the ISO
+Lecture de ta sauvegarde	Reading your backup
+Pilotes réseau de ce PC	This PC's network drivers
+Préparation du nouvel ISO	Preparing the new ISO
+Écriture de {*}	Writing {0}
+Vérification et rangement du nouvel ISO	Checking and storing the new ISO
+Calcul de la taille : {*}	Measuring the size: {0}
+Copie terminée	Copy finished
+À copier : {*} Go.	To copy: {0} GB.
+Des fichiers n'ont pas été copiés (robocopy, code {*}) : voir les lignes au-dessus.	Some files were not copied (robocopy, code {0}): see the lines above.
+Liste des applis	App list
+Pilotes (peut prendre quelques minutes)	Drivers (may take a few minutes)
+Applis (winget)	Apps (winget)
+Remise de ta sauvegarde	Restoring your backup
+{*} ({*} sur {*})	{0} ({1} of {2})
+Téléchargement chez Nvidia	Downloading from Nvidia
+Vérification de la signature	Checking the signature
+Téléchargement coupé ({*} Mo sur {*}).	Download cut off ({0} MB of {1}).
+Copie : {*}	Copying: {0}
+Clé USB Windows	Windows USB drive
+Effacement	Erasing
+Vérification	Checking
+Test des blocs défectueux	Bad block test
+Passage {*}/{*} : écriture	Pass {0}/{1}: writing
+Passage {*}/{*} : relecture	Pass {0}/{1}: reading back
+Installation de Windows sur la clé (DISM, 10 à 30 minutes)	Installing Windows on the drive (DISM, 10 to 30 minutes)
+install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)	install.wim is over 4 GB: splitting it with DISM (a few minutes)
+Copie des fichiers de Windows sur la clé	Copying Windows files to the drive
+Copie de l'image de Windows	Copying the Windows image
+Nettoyage de disque de Windows (plusieurs minutes parfois)…	Windows Disk Cleanup (sometimes several minutes)…
+Vérification du disque (chkdsk)	Checking the disk (chkdsk)
+Vérification des fichiers de Windows (SFC)	Checking Windows files (SFC)
+Réparation de l'image de Windows (DISM)	Repairing the Windows image (DISM)
+Nouvelle vérification des fichiers (SFC)	Checking the files again (SFC)
+Formatage NTFS	Formatting as NTFS
+Fichiers de démarrage	Boot files
+Code de démarrage BIOS (bootsect)	BIOS boot code (bootsect)
+Copie de Tweakium et de tes réglages	Copying Tweakium and your settings
+Copie des pilotes réseau de ce PC	Copying this PC's network drivers
+Windows 11 IoT Enterprise LTSC 2024 (en-us)	Windows 11 IoT Enterprise LTSC 2024 (en-us)
+L'ISO n'est pas modifié.	The ISO is not modified.
