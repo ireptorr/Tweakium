@@ -639,7 +639,7 @@ namespace Tweakium
                 U.Cellule(bas, detail, 1);
                 sp.Children.Add(bas);
                 U.Cellule(g, sp, 1);
-                arreter = U.BoutonIcone("E71A", "Arrêter", Arreter);
+                arreter = U.BoutonIcone("E711", "Arrêter", Arreter);
                 arreter.Width = 34; arreter.Height = 34; arreter.Padding = new Thickness(0);
                 arreter.Margin = new Thickness(10, 0, 0, 0);
                 arreter.VerticalAlignment = VerticalAlignment.Center;
