@@ -268,6 +268,8 @@ exit 3
                 if (longues.Count > 0) L("INFO    phrases courtes de plus de 70 caractères : " + string.Join(", ", longues.Take(20).ToArray()));
                 var gardesSans = Cat.AGarder.Where(x => string.IsNullOrEmpty(x.Court)).Select(x => x.Nom).ToList();
                 Verifier(gardesSans.Count == 0, "phrase courte sous chaque service à garder" + (gardesSans.Count > 0 ? " (sans : " + string.Join(", ", gardesSans.ToArray()) + ")" : ""));
+                var reseauSans = Reseau.Lignes.Where(x => string.IsNullOrEmpty(x.Court) || x.Court.Length > 70).Select(x => x.Nom).ToList();
+                Verifier(reseauSans.Count == 0, "phrase courte sous chaque réglage de la carte réseau" + (reseauSans.Count > 0 ? " (sans ou trop longue : " + string.Join(", ", reseauSans.ToArray()) + ")" : ""));
                 var sectionsSans = Cat.Themes.Where(th => !th.Repliable).SelectMany(th => th.Sections.Where(x => string.IsNullOrEmpty(x.Phrase) && Cat.DePage(th.Nom).Any(t => t.Section == x.Nom)).Select(x => th.Nom + "|" + x.Nom)).ToList();
                 Verifier(sectionsSans.Count == 0, "phrase sous chaque catégorie" + (sectionsSans.Count > 0 ? " (sans : " + string.Join(", ", sectionsSans.ToArray()) + ")" : ""));
             }

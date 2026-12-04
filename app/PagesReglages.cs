@@ -152,9 +152,9 @@ namespace Tweakium
             if (!t.EstService && t.Services.Count > 0)
                 retour += "\nEn ce moment : " + string.Join(", ", t.Services.Select(sv => sv.Nom + " " + Demarrage(Reg.Entier(@"HKLM:\SYSTEM\CurrentControlSet\Services\" + sv.Nom, "Start"))).ToArray()) + ".";
             rien = rien && (t.Usages == null || t.Usages.Count == 0) && inc == null;
-            string coulPerds = rien ? Coul.Vert : (t.Niveau == "C" || t.Niveau == "A" ? Coul.Niveau(t.Niveau) : Coul.Accent);
-            string coulRetour = t.Irreversible ? Coul.Rouge : (Statuts.De(t.Id) == "Déjà en place" ? Coul.Sous : Coul.Accent);
-            U.Cellule(g, Tuile("E716", acc, "Pour qui", pour, 0), 0);
+            string coulPerds = rien ? Coul.Vert : (t.Niveau == "C" ? Coul.Rouge : Coul.Orange);
+            string coulRetour = t.Irreversible ? Coul.Rouge : CoulRetour;
+            U.Cellule(g, Tuile("E716", CoulPour, "Pour qui", pour, 0), 0);
             U.Cellule(g, Tuile(rien ? "E73E" : "E7BA", coulPerds, t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds, 1), 1);
             U.Cellule(g, Tuile(t.Irreversible ? "E72E" : "E7A7", coulRetour, "Revenir en arrière", retour, 2), 2);
             sp.Children.Add(g);
@@ -227,15 +227,24 @@ namespace Tweakium
                           : "Aucun connu. Un point de restauration est créé d'abord.";
             if (!string.IsNullOrEmpty(u.Bloques)) risque += "\nTéléchargements bloqués (ils venaient du GitHub de l'auteur) : " + u.Bloques + ". Le script ouvre le site officiel à la place.";
             string retour = !string.IsNullOrEmpty(u.Annulation) ? u.Annulation : "Le script ne propose pas de retour : le point de restauration créé avant le permet.";
-            U.Cellule(g, Tuile(simple ? "E716" : "E9F5", Coul.Accent, simple ? "Pour qui" : "Ce que ça fait", fait, 0), 0);
+            U.Cellule(g, Tuile(simple ? "E716" : "E9F5", CoulPour, simple ? "Pour qui" : "Ce que ça fait", fait, 0), 0);
             U.Cellule(g, Tuile("E7BA", Coul.Niveau(u.Niveau), "Le risque", risque, 1), 1);
-            U.Cellule(g, Tuile("E7A7", Coul.Accent, "Revenir en arrière", retour, 2), 2);
+            U.Cellule(g, Tuile("E7A7", CoulRetour, "Revenir en arrière", retour, 2), 2);
             return g;
         }
 
         // Une case de « Détails » : une petite icône de couleur et un titre, puis le texte.
         // place : 0, 1 ou 2 (colonne), pour des espaces égaux entre les cases ; -1 = case seule.
+        public const string CoulPour = "#46C2FF", CoulRetour = "#B69CFF", CoulConseil = "#3DDC97";
+
         public static Border Tuile(string glyphe, string couleur, string titre, string texte, int place)
+        {
+            var x = U.Texte(texte, Coul.Neutre, 13.5);
+            x.LineHeight = 19.5;
+            return Tuile(glyphe, couleur, titre, x, place);
+        }
+
+        public static Border Tuile(string glyphe, string couleur, string titre, UIElement contenu, int place)
         {
             var b = new Border();
             b.Background = Coul.P(Coul.Carte);
@@ -247,15 +256,14 @@ namespace Tweakium
             var sp = new StackPanel();
             var tete = U.Grille("Auto", "*");
             tete.Margin = new Thickness(0, 0, 0, 8);
-            var ic = U.Icone(glyphe, couleur, 24, 6, 12);
-            ic.Margin = new Thickness(0, 0, 9, 0);
-            var ti = U.Gras(titre, Coul.Texte, 13);
+            var ic = U.Icone(glyphe, couleur, 26, 6, 13);
+            ic.Background = Coul.PA(couleur, 0x30);   // icône bien en couleur
+            ic.Margin = new Thickness(0, 0, 10, 0);
+            var ti = U.Gras(titre, couleur, 13.5);
             ti.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(tete, ic, 0); U.Cellule(tete, ti, 1);
             sp.Children.Add(tete);
-            var x = U.Texte(texte, Coul.Neutre, 13.5);
-            x.LineHeight = 19.5;
-            sp.Children.Add(x);
+            sp.Children.Add(contenu);
             b.Child = sp;
             return b;
         }

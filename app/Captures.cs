@@ -118,6 +118,7 @@ namespace Tweakium
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-details-noir", Details = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-bas-noir", Bas = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Carte réseau", Fichier = "reseau-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Bleu nuit", Page = "Carte réseau", Fichier = "reseau-bleu-nuit", Attente = 1500 });
@@ -203,6 +204,7 @@ namespace Tweakium
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                     var prx = p as PageReseau;
+                    if (prx != null && e.Details) { prx.OuvrirPremierDetails(); p.Defile.UpdateLayout(); }
                     if (prx != null && e.Section != null)
                     {
                         p.Defile.UpdateLayout();
