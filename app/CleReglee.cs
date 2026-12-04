@@ -122,17 +122,36 @@ namespace Tweakium
 
         // Sauvegarde mise dans l'ISO par « Créer ton ISO » : recopiée avec Tweakium sur le nouveau Windows.
         public static string SauvegardeVenue { get { return Path.Combine(SurLeNouveauPc, "Sauvegarde"); } }
+        // Sauvegarde restée sur son disque : cette note (dans \Tweakium de l'ISO) donne le nom de son dossier, puis son chemin d'avant.
+        public const string NoteSauvegarde = "sauvegarde-sur-disque.txt";
 
-        // Première session : cette sauvegarde est remise toute seule, une fois (tes dossiers, tes réseaux Wi-Fi, tes pilotes,
-        // tes applis avec winget). Chaque dossier remis est retiré de la copie pour libérer la place.
+        // Première session : ta sauvegarde est remise toute seule, une fois (tes dossiers, tes réseaux Wi-Fi, tes pilotes,
+        // tes applis avec winget). Venue dans l'ISO : chaque dossier remis est retiré de la copie pour libérer la place.
+        // Restée sur son disque : retrouvée par le nom de son dossier (la lettre du disque peut changer), et rien n'y est effacé.
         public static void RemettreSauvegarde()
         {
             try
             {
                 string ici = Path.GetDirectoryName(Programme.Exe ?? "");
-                if (!string.Equals(ici, SurLeNouveauPc, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(SauvegardeVenue)) return;
+                if (!string.Equals(ici, SurLeNouveauPc, StringComparison.OrdinalIgnoreCase)) return;
                 string marque = Path.Combine(SurLeNouveauPc, "sauvegarde-remise.txt");
                 if (File.Exists(marque)) return;
+                string source = null;
+                bool effacer = false;
+                if (Directory.Exists(SauvegardeVenue)) { source = SauvegardeVenue; effacer = true; }
+                else
+                {
+                    string note = Path.Combine(SurLeNouveauPc, NoteSauvegarde);
+                    if (!File.Exists(note)) return;
+                    string nom = (File.ReadAllLines(note).FirstOrDefault() ?? "").Trim();
+                    if (nom.Length == 0) return;
+                    source = PageApres.TrouverSurDisques(nom);
+                    if (source == null)
+                    {
+                        Journal.Ecrire(L.F("Ta sauvegarde « {0} » n'est sur aucun disque branché : branche son disque, puis page Après réinstallation, « Tout remettre ».", nom), "Attention");
+                        return;
+                    }
+                }
                 // Le moteur PowerShell démarre en même temps que la fenêtre : on l'attend (une minute au plus).
                 var debut = DateTime.Now;
                 var m = new System.Windows.Threading.DispatcherTimer();
@@ -144,8 +163,9 @@ namespace Tweakium
                     try
                     {
                         File.WriteAllText(marque, DateTime.Now.ToString("yyyy-MM-dd HH:mm"), new UTF8Encoding(true));
-                        Journal.Ecrire("Ta sauvegarde est venue avec Windows : Tweakium la remet en place (une fenêtre montre l'avancement).", "Info");
-                        Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", SauvegardeVenue, "Etapes", new[] { "Fichiers", "Wifi", "Pilotes", "Applis" }, "Effacer", true));
+                        Journal.Ecrire(effacer ? L.T("Ta sauvegarde est venue avec Windows : Tweakium la remet en place (une fenêtre montre l'avancement).")
+                                               : L.F("Ta sauvegarde est sur {0} : Tweakium la remet en place (une fenêtre montre l'avancement).", source), "Info");
+                        Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", source, "Etapes", new[] { "Fichiers", "Wifi", "Pilotes", "Applis" }, "Effacer", effacer));
                     }
                     catch (Exception e) { Journal.Ecrire("Ta sauvegarde n'a pas pu être remise : " + e.Message, "Attention"); }
                 };

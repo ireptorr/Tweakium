@@ -5348,11 +5348,8 @@ Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({*}).	O
 Ouverture de l'ISO...	Opening the ISO...
 Tweakium, ton profil et autounattend.xml : prêts.	Tweakium, your profile and autounattend.xml: ready.
 Ta sauvegarde : {*} élément(s), {*} Go.	Your backup: {0} item(s), {1} GB.
-Ajout de {*} à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO.	Adding {0} to Windows: 10 to 20 minutes depending on the PC. The installation screens stay in the ISO's language.
 Copie de l'édition choisie dans un nouvel install.wim (quelques minutes)...	Copying the chosen edition into a new install.wim (a few minutes)...
 Ouverture de l'image de Windows...	Opening the Windows image...
-Pack de langue {*} (quelques minutes)...	Language pack {0} (a few minutes)...
-{*} fonctionnalités de Windows en {*}...	{0} Windows features in {1}...
 {*} par défaut...	{0} as default...
 Enregistrement de l'image (quelques minutes)...	Saving the image (a few minutes)...
 Langues de Windows : {*} (par défaut : {*}).	Windows languages: {0} (default: {1}).
@@ -5379,7 +5376,6 @@ Page massgrave.dev	massgrave.dev page
 L'ISO officiel, depuis les serveurs de Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : Famille, Pro, Éducation…	The official ISO, from Microsoft's servers (Fido method, by the author of Rufus). Consumer editions only: Home, Pro, Education…
 Sauvegarder tes fichiers	Back up your files
 Une copie sur un autre disque : le formatage efface tout le disque de Windows.	A copy on another disk: formatting erases the whole Windows disk.
-Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nÀ l'étape 3, tu choisis ce qui revient tout seul avec Windows.\nLa liste des applis sert à les réinstaller d'un coup avec winget.	Nothing is deleted: it's a copy. You can start it while the ISO downloads.\nIn step 3, you choose what comes back with Windows by itself.\nThe app list is used to reinstall them all at once with winget.
 Sur quel disque	On which disk
 Liste de tes applis (pour les réinstaller avec winget)	List of your apps (to reinstall them with winget)
 Réseaux Wi-Fi (mots de passe en clair)	Wi-Fi networks (passwords in plain text)
@@ -5491,7 +5487,6 @@ Une seule barrette de mémoire	A single memory stick
 Une webcam ou un micro pour les appels	A webcam or mic for calls
 Une étape de plus au démarrage.	One more step at startup.
 Une étape de plus à chaque connexion.	One more step at every sign-in.
-Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.	Official means only: license tied to your Microsoft account or your motherboard. No pirate activation tool is included.\nAfter a hardware change, the troubleshooter (Settings > Activation > Troubleshoot) reactivates a digital license tied to your Microsoft account.
 Unity : moteur de création de jeux 2D, 3D, réalité augmentée et réalité virtuelle.	Unity: engine for creating 2D, 3D, augmented reality and virtual reality games.
 Usure	Wear
 Utile seulement avec 12 Go de mémoire ou moins.	Only useful with 12 GB of memory or less.
@@ -6302,3 +6297,69 @@ winget trouvé : {*}	winget found: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ in green: better than the first measurement. ▲ in orange: worse. Startup is from the last time the PC was turned on: restart between two measurements.
 ✓ {*} : terminé (code {*}).	✓ {0}: finished (code {1}).
 ✓ {*} : terminé.	✓ {0}: finished.
+Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules (projets JavaScript, refaits par npm install) ne sont pas copiés.	Nothing is deleted: it's a copy. You can start it while the ISO downloads.\nIt stays on this drive: Tweakium puts it back from there after the installation (step 3).\nThe app list is used to reinstall them all at once with winget.\nCaches and node_modules folders (JavaScript projects, rebuilt by npm install) are not copied.
+La copier aussi dans l'ISO (plus long : seulement si ce disque sera effacé ou débranché)	Also copy it into the ISO (slower: only if this drive will be erased or unplugged)
+{0} est sur le même disque que Windows : si tu effaces ce disque pendant l'installation, ta sauvegarde part avec. Copie-la dans l'ISO.	{0} is on the same disk as Windows: if you erase this disk during the installation, your backup goes with it. Copy it into the ISO.
+Elle est sur une clé USB ({0}) : n'installe pas Windows avec cette clé, ou copie-la dans l'ISO.	It's on a USB drive ({0}): don't install Windows with this drive, or copy it into the ISO.
+Elle reste sur {0} : Tweakium la remet toute seule depuis ce disque à ta première session. Rien à recopier dans l'ISO.	It stays on {0}: Tweakium puts it back from this drive by itself at your first session. Nothing to copy into the ISO.
+Ta sauvegarde est sur cette clé ({0}) : la créer l'effacerait. Prends une autre clé, ou coche « La copier aussi dans l'ISO » à l'étape 3 et refais l'ISO.	Your backup is on this drive ({0}): creating it would erase it. Use another drive, or tick "Also copy it into the ISO" in step 3 and make the ISO again.
+ta sauvegarde, remise depuis {0} à ta première session (elle reste sur ce disque)	your backup, put back from {0} at your first session (it stays on this drive)
+Ta sauvegarde ne sera pas remise toute seule : {*}	Your backup won't be put back by itself: {0}
+Ta sauvegarde « {0} » n'est sur aucun disque branché : branche son disque, puis page Après réinstallation, « Tout remettre ».	Your backup "{0}" isn't on any connected drive: plug in its drive, then After reinstalling page, "Put all back".
+Ta sauvegarde est sur {0} : Tweakium la remet en place (une fenêtre montre l'avancement).	Your backup is on {0}: Tweakium is putting it back in place (a window shows the progress).
+« {*} » reste sur ton disque de sauvegarde : {*} fichier(s) aux chemins trop longs pour l'ISO. Remets-le avec la page Après réinstallation.	"{0}" stays on your backup drive: {1} file(s) with paths too long for the ISO. Put it back with the After reinstalling page.
+« {*} » reste sur ton disque de sauvegarde ({*}). Remets-le avec la page Après réinstallation.	"{0}" stays on your backup drive ({1}). Put it back with the After reinstalling page.
+Ajout de {*} à Windows : quelques minutes. Les écrans de l'installation restent dans la langue de l'ISO.	Adding {0} to Windows: a few minutes. The installation screens stay in the ISO's language.
+Defender ne scanne pas le dossier de travail pendant l'ajout de la langue (remis à la fin).	Defender doesn't scan the work folder while the language is added (turned back on at the end).
+Pack de langue {*}, ses options et la langue de {*} fonctionnalités de Windows (quelques minutes)...	Language pack {0}, its features and the language of {1} Windows features (a few minutes)...
+DISM /Add-Package : code {*}. {*}	DISM /Add-Package: code {0}. {1}
+DISM /Set-AllIntl : code {*}. {*}	DISM /Set-AllIntl: code {0}. {1}
+DISM /Gen-LangINI : code {*}. {*}	DISM /Gen-LangINI: code {0}. {1}
+Windows n'arrive pas à ouvrir l'ISO.	Windows can't open the ISO.
+Windows n'arrive pas à ouvrir l'ISO (mountvol : {*}).	Windows can't open the ISO (mountvol: {0}).
+Ce n'est pas un ISO d'installation de Windows (sources\\boot.wim absent).	This isn't a Windows installation ISO (sources\\boot.wim missing).
+Fichier de démarrage UEFI absent de l'ISO (efi\\microsoft\\boot\\efisys.bin).	UEFI boot file missing from the ISO (efi\\microsoft\\boot\\efisys.bin).
+1 pilote réseau de ce PC ajouté.	1 network driver from this PC added.
+Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.	No network driver to add: this PC's are already in Windows.
+Pilotes réseau non ajoutés : {*}	Network drivers not added: {0}
+{*} absent : l'ISO ne démarrera pas en mode BIOS (ancien PC).	{0} missing: the ISO won't boot in BIOS mode (old PC).
+Le nouvel ISO n'a pas la bonne taille.	The new ISO doesn't have the right size.
+Fichiers (Bureau, Documents, Images, sauvegardes de jeux…)	Files (Desktop, Documents, Pictures, game saves…)
+Applis (réinstallées avec winget)	Apps (reinstalled with winget)
+Tout remettre en place après la réinstallation, dans l'ordre.	Put everything back after reinstalling, in order.
+Recharger ton profil	Reload your profile
+Tes réglages d'avant : Tweakium les coche, tu vérifies, puis tu appliques.	Your previous settings: Tweakium ticks them, you check, then you apply.
+Le profil est dans ta sauvegarde (dossier « Sauvegarde-PC-… » de la page Réinstallation, sur un autre disque) : tes réglages, tes scripts, tes logiciels, les entrées masquées du clic droit et tes réponses aux questions.\nPas de sauvegarde ? Choisis un profil selon l'usage de ton PC.	The profile is in your backup ("Sauvegarde-PC-…" folder from the Reinstall page, on another drive): your settings, your scripts, your software, the hidden right-click entries and your answers to the questions.\nNo backup? Choose a profile based on how you use your PC.
+Profil selon l'usage	Profile by use
+Choisir la sauvegarde	Choose the backup
+Autre fichier	Other file
+Activer Windows	Activate Windows
+Ta licence revient seule si tu as remis la même édition. Sinon, entre ta clé.	Your license comes back by itself if you reinstalled the same edition. Otherwise, enter your key.
+Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.	Official means only: license linked to your Microsoft account or to your motherboard. No pirate activation tool is included.\nAfter a hardware change, the troubleshooter (Settings > Activation > Troubleshoot) reactivates a digital license linked to your Microsoft account.
+Clé de la carte mère	Motherboard key
+Paramètres > Activation	Settings > Activation
+Windows dans ta langue	Windows in your language
+Seulement si Windows n'est pas déjà dans ta langue.	Only if Windows isn't already in your language.
+Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé. Déconnecte-toi ensuite (ou redémarre) pour voir Windows dans cette langue.\nSi tu as ajouté ta langue dans l'ISO (page Réinstallation, étape 3), Windows y est déjà : rien à faire ici.	It comes from Windows Update: you need Internet, and Windows Update must not be turned off. Then sign out (or restart) to see Windows in this language.\nIf you added your language into the ISO (Reinstall page, step 3), Windows is already in it: nothing to do here.
+Remettre ta sauvegarde	Put your backup back
+Coche ce qui revient, puis clique « Tout remettre ».	Tick what comes back, then click "Put all back".
+Le dossier de sauvegarde est celui de l'étape 1. Les fichiers déjà là ne sont pas écrasés s'ils sont plus récents ; une fenêtre montre l'avancement.\nSi tu as installé Windows avec l'ISO de Tweakium (page Réinstallation, étape 3), ta sauvegarde a déjà été remise à ta première session.	The backup folder is the one from step 1. Files already there aren't overwritten if they're newer; a window shows the progress.\nIf you installed Windows with Tweakium's ISO (Reinstall page, step 3), your backup was already put back at your first session.
+Mettre tes pilotes à jour	Update your drivers
+Carte graphique, carte mère, réseau : les dernières versions, sans les surcouches des marques.	Graphics card, motherboard, network: the latest versions, without the brands' extra software.
+Redémarrer	Restart
+La langue, les pilotes et certains réglages s'appliquent après un redémarrage.	The language, drivers and some settings take effect after a restart.
+Windows est déjà dans cette langue : rien à faire.	Windows is already in this language: nothing to do.
+Windows Update la télécharge : il faut Internet, quelques minutes.	Windows Update downloads it: you need Internet, a few minutes.
+Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir la sauvegarde ».	No backup found on your other drives: plug in the drive, then click "Choose the backup".
+Choisis d'abord ta sauvegarde (étape 1).	Choose your backup first (step 1).
+Ta sauvegarde est venue avec Windows.	Your backup came with Windows.
+Ta sauvegarde : {0}, sur {1}	Your backup: {0}, on {1}
+Depuis : {0}	From: {0}
+Téléchargement et installation de {*} (plusieurs minutes)...	Downloading and installing {0} (several minutes)...
+Installée.	Installed.
+Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.	Done. Sign out (or restart) to see Windows in this language.
+Clé d'origine du PC : {*}	PC's original key: {0}
+Édition prévue : {*}	Intended edition: {0}
+Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	No key in the motherboard (self-built PC or license bought separately).
+Format de clé invalide.	Invalid key format.
+Langue d'affichage : {*}	Display language: {0}

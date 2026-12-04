@@ -21,8 +21,9 @@ namespace Tweakium
         public string Langue;          // « fr-FR » à ajouter dans l'image de Windows, ou null
         public int Edition = 1;        // numéro de l'édition gardée (avec une langue ajoutée)
         public string NomEdition;
-        public string[] Sauvegarde = new string[0];   // dossiers et fichiers de ta sauvegarde à remettre
+        public string[] Sauvegarde = new string[0];   // dossiers et fichiers de ta sauvegarde copiés dans l'ISO
         public long TailleSauvegarde;
+        public string SauvegardeSurDisque;            // ou : ta sauvegarde, restée sur son disque (remise depuis lui)
     }
 
     public static class IsoTweakium
@@ -100,6 +101,7 @@ namespace Tweakium
                                          (ch.NomEdition != null ? "\n        " + L.F("édition gardée : {0}", ch.NomEdition) : "");
             if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
             if (ch.Sauvegarde.Length > 0) quoi += "\n    •  " + L.F("ta sauvegarde ({0}), remise à ta première session", U.Taille(ch.TailleSauvegarde));
+            else if (ch.SauvegardeSurDisque != null && Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.F("ta sauvegarde, remise depuis {0} à ta première session (elle reste sur ce disque)", Path.GetPathRoot(ch.SauvegardeSurDisque).TrimEnd('\\'));
             if (Etapes.O("PiloteReseau")) quoi += "\n    •  " + L.T("les pilotes réseau de ce PC");
             quoi += "\n    •  " + L.T("les réponses d'installation (autounattend.xml)");
             string msg = L.F("Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?", Path.GetFileName(Sortie(iso))) + "\n\n" + L.T("Avec :") + quoi +
@@ -125,6 +127,12 @@ namespace Tweakium
             }
             string dossier = CleReglee.Preparer(false);
             if (tweakium && string.IsNullOrEmpty(dossier)) { Journal.Ecrire("Tweakium n'a pas pu être préparé : l'ISO n'est pas modifié.", "Erreur"); return; }
+            // Sauvegarde restée sur son disque : son nom part dans l'ISO, Tweakium la retrouve à ta première session.
+            if (tweakium && ch.Sauvegarde.Length == 0 && ch.SauvegardeSurDisque != null)
+            {
+                try { File.WriteAllText(Path.Combine(dossier, CleReglee.NoteSauvegarde), Path.GetFileName(ch.SauvegardeSurDisque.TrimEnd('\\')) + "\r\n" + ch.SauvegardeSurDisque + "\r\n", new System.Text.UTF8Encoding(true)); }
+                catch (Exception e) { Journal.Ecrire("Ta sauvegarde ne sera pas remise toute seule : " + e.Message, "Attention"); }
+            }
             EnCours = true;
             if (ch.Langue == null) { Ecrire(iso, sortie, h, dossier, pilotes, ch, null); return; }
             // Les fichiers de la langue d'abord (en arrière-plan), puis le script.

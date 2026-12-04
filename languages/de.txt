@@ -4714,11 +4714,8 @@ Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({*}).	�
 Ouverture de l'ISO...	ISO wird geöffnet...
 Tweakium, ton profil et autounattend.xml : prêts.	Tweakium, dein Profil und autounattend.xml: bereit.
 Ta sauvegarde : {*} élément(s), {*} Go.	Deine Sicherung: {0} Element(e), {1} GB.
-Ajout de {*} à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO.	{0} wird zu Windows hinzugefügt: 10 bis 20 Minuten je nach PC. Die Installationsbildschirme bleiben in der Sprache der ISO.
 Copie de l'édition choisie dans un nouvel install.wim (quelques minutes)...	Gewählte Edition wird in eine neue install.wim kopiert (ein paar Minuten)...
 Ouverture de l'image de Windows...	Windows-Abbild wird geöffnet...
-Pack de langue {*} (quelques minutes)...	Sprachpaket {0} (ein paar Minuten)...
-{*} fonctionnalités de Windows en {*}...	{0} Windows-Funktionen auf {1}...
 {*} par défaut...	{0} als Standard...
 Enregistrement de l'image (quelques minutes)...	Abbild wird gespeichert (ein paar Minuten)...
 Langues de Windows : {*} (par défaut : {*}).	Windows-Sprachen: {0} (Standard: {1}).
@@ -4745,7 +4742,6 @@ Page massgrave.dev	Seite massgrave.dev
 L'ISO officiel, depuis les serveurs de Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : Famille, Pro, Éducation…	Die offizielle ISO von den Servern von Microsoft (Fido-Methode, vom Autor von Rufus). Nur Endkunden-Editionen: Home, Pro, Education…
 Sauvegarder tes fichiers	Deine Dateien sichern
 Une copie sur un autre disque : le formatage efface tout le disque de Windows.	Eine Kopie auf einem anderen Laufwerk: Das Formatieren löscht das ganze Windows-Laufwerk.
-Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nÀ l'étape 3, tu choisis ce qui revient tout seul avec Windows.\nLa liste des applis sert à les réinstaller d'un coup avec winget.	Nichts wird gelöscht: Es ist eine Kopie. Du kannst sie starten, während die ISO heruntergeladen wird.\nIn Schritt 3 wählst du, was automatisch mit Windows zurückkommt.\nDie App-Liste dient dazu, sie mit winget auf einmal neu zu installieren.
 Sur quel disque	Auf welchem Laufwerk
 Liste de tes applis (pour les réinstaller avec winget)	Liste deiner Apps (zum Neuinstallieren mit winget)
 Réseaux Wi-Fi (mots de passe en clair)	WLAN-Netzwerke (Passwörter im Klartext)
@@ -4847,7 +4843,6 @@ Une webcam ou un micro pour les appels	Eine Webcam oder ein Mikrofon für Anrufe
 Une étape de plus à chaque connexion.	Ein Schritt mehr bei jeder Anmeldung.
 Ungoogled Chromium	Ungoogled Chromium
 UniGetUI	UniGetUI
-Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.	Nur offizielle Wege: Lizenz an dein Microsoft-Konto oder dein Mainboard gebunden. Kein Raubkopie-Aktivierungstool enthalten.\nNach einem Hardwaretausch reaktiviert die Problembehandlung (Einstellungen > Aktivierung > Problembehandlung) eine an dein Microsoft-Konto gebundene digitale Lizenz.
 Unity : moteur de création de jeux 2D, 3D, réalité augmentée et réalité virtuelle.	Unity: Engine für 2D-, 3D-, AR- und VR-Spiele.
 Unity Game Engine	Unity Game Engine
 UsoSvc	UsoSvc
@@ -5611,3 +5606,69 @@ winget trouvé : {*}	winget gefunden: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ in Grün: besser als die erste Messung. ▲ in Orange: schlechter. Der Start ist der des letzten Einschaltens: Starte zwischen zwei Messungen neu.
 ✓ {*} : terminé (code {*}).	✓ {0}: beendet (Code {1}).
 ✓ {*} : terminé.	✓ {0}: beendet.
+Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules (projets JavaScript, refaits par npm install) ne sont pas copiés.	Nichts wird gelöscht: Es ist eine Kopie. Du kannst sie starten, während die ISO heruntergeladen wird.\nSie bleibt auf diesem Laufwerk: Tweakium spielt sie nach der Installation von dort zurück (Schritt 3).\nDie App-Liste dient dazu, sie mit winget auf einmal neu zu installieren.\nCaches und node_modules-Ordner (JavaScript-Projekte, per npm install neu erstellt) werden nicht kopiert.
+La copier aussi dans l'ISO (plus long : seulement si ce disque sera effacé ou débranché)	Auch in die ISO kopieren (langsamer: nur wenn dieses Laufwerk gelöscht oder abgesteckt wird)
+{0} est sur le même disque que Windows : si tu effaces ce disque pendant l'installation, ta sauvegarde part avec. Copie-la dans l'ISO.	{0} liegt auf demselben Datenträger wie Windows: Wenn du ihn während der Installation löschst, ist deine Sicherung mit weg. Kopiere sie in die ISO.
+Elle est sur une clé USB ({0}) : n'installe pas Windows avec cette clé, ou copie-la dans l'ISO.	Sie liegt auf einem USB-Stick ({0}): Installiere Windows nicht mit diesem Stick, oder kopiere sie in die ISO.
+Elle reste sur {0} : Tweakium la remet toute seule depuis ce disque à ta première session. Rien à recopier dans l'ISO.	Sie bleibt auf {0}: Tweakium spielt sie bei deiner ersten Sitzung automatisch von diesem Laufwerk zurück. Nichts in die ISO zu kopieren.
+Ta sauvegarde est sur cette clé ({0}) : la créer l'effacerait. Prends une autre clé, ou coche « La copier aussi dans l'ISO » à l'étape 3 et refais l'ISO.	Deine Sicherung liegt auf diesem Stick ({0}): Ihn zu erstellen würde sie löschen. Nimm einen anderen Stick, oder hake in Schritt 3 „Auch in die ISO kopieren“ an und erstelle die ISO neu.
+ta sauvegarde, remise depuis {0} à ta première session (elle reste sur ce disque)	deine Sicherung, bei deiner ersten Sitzung von {0} zurückgespielt (sie bleibt auf diesem Laufwerk)
+Ta sauvegarde ne sera pas remise toute seule : {*}	Deine Sicherung wird nicht automatisch zurückgespielt: {0}
+Ta sauvegarde « {0} » n'est sur aucun disque branché : branche son disque, puis page Après réinstallation, « Tout remettre ».	Deine Sicherung „{0}“ ist auf keinem angeschlossenen Laufwerk: Schließe ihr Laufwerk an, dann Seite Nach der Neuinstallation, „Alles wiederherstellen“.
+Ta sauvegarde est sur {0} : Tweakium la remet en place (une fenêtre montre l'avancement).	Deine Sicherung liegt auf {0}: Tweakium spielt sie zurück (ein Fenster zeigt den Fortschritt).
+« {*} » reste sur ton disque de sauvegarde : {*} fichier(s) aux chemins trop longs pour l'ISO. Remets-le avec la page Après réinstallation.	„{0}“ bleibt auf deinem Sicherungslaufwerk: {1} Datei(en) mit zu langen Pfaden für die ISO. Spiele es über die Seite Nach der Neuinstallation zurück.
+« {*} » reste sur ton disque de sauvegarde ({*}). Remets-le avec la page Après réinstallation.	„{0}“ bleibt auf deinem Sicherungslaufwerk ({1}). Spiele es über die Seite Nach der Neuinstallation zurück.
+Ajout de {*} à Windows : quelques minutes. Les écrans de l'installation restent dans la langue de l'ISO.	{0} wird zu Windows hinzugefügt: ein paar Minuten. Die Installationsbildschirme bleiben in der Sprache der ISO.
+Defender ne scanne pas le dossier de travail pendant l'ajout de la langue (remis à la fin).	Defender prüft den Arbeitsordner nicht, während die Sprache hinzugefügt wird (am Ende wiederhergestellt).
+Pack de langue {*}, ses options et la langue de {*} fonctionnalités de Windows (quelques minutes)...	Sprachpaket {0}, seine Funktionen und die Sprache von {1} Windows-Funktionen (ein paar Minuten)...
+DISM /Add-Package : code {*}. {*}	DISM /Add-Package: Code {0}. {1}
+DISM /Set-AllIntl : code {*}. {*}	DISM /Set-AllIntl: Code {0}. {1}
+DISM /Gen-LangINI : code {*}. {*}	DISM /Gen-LangINI: Code {0}. {1}
+Windows n'arrive pas à ouvrir l'ISO.	Windows kann die ISO nicht öffnen.
+Windows n'arrive pas à ouvrir l'ISO (mountvol : {*}).	Windows kann die ISO nicht öffnen (mountvol: {0}).
+Ce n'est pas un ISO d'installation de Windows (sources\\boot.wim absent).	Das ist keine Windows-Installations-ISO (sources\\boot.wim fehlt).
+Fichier de démarrage UEFI absent de l'ISO (efi\\microsoft\\boot\\efisys.bin).	UEFI-Startdatei fehlt in der ISO (efi\\microsoft\\boot\\efisys.bin).
+1 pilote réseau de ce PC ajouté.	1 Netzwerktreiber dieses PCs hinzugefügt.
+Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.	Kein Netzwerktreiber hinzuzufügen: Die dieses PCs sind schon in Windows.
+Pilotes réseau non ajoutés : {*}	Netzwerktreiber nicht hinzugefügt: {0}
+{*} absent : l'ISO ne démarrera pas en mode BIOS (ancien PC).	{0} fehlt: Die ISO startet nicht im BIOS-Modus (alter PC).
+Le nouvel ISO n'a pas la bonne taille.	Die neue ISO hat nicht die richtige Größe.
+Fichiers (Bureau, Documents, Images, sauvegardes de jeux…)	Dateien (Desktop, Dokumente, Bilder, Spielstände…)
+Applis (réinstallées avec winget)	Apps (mit winget neu installiert)
+Tout remettre en place après la réinstallation, dans l'ordre.	Nach der Neuinstallation alles der Reihe nach zurückholen.
+Recharger ton profil	Dein Profil neu laden
+Tes réglages d'avant : Tweakium les coche, tu vérifies, puis tu appliques.	Deine bisherigen Einstellungen: Tweakium hakt sie an, du prüfst, dann wendest du sie an.
+Le profil est dans ta sauvegarde (dossier « Sauvegarde-PC-… » de la page Réinstallation, sur un autre disque) : tes réglages, tes scripts, tes logiciels, les entrées masquées du clic droit et tes réponses aux questions.\nPas de sauvegarde ? Choisis un profil selon l'usage de ton PC.	Das Profil ist in deiner Sicherung (Ordner „Sauvegarde-PC-…“ der Seite Neuinstallation, auf einem anderen Laufwerk): deine Einstellungen, Skripte, Programme, die ausgeblendeten Rechtsklick-Einträge und deine Antworten auf die Fragen.\nKeine Sicherung? Wähle ein Profil nach der Nutzung deines PCs.
+Profil selon l'usage	Profil nach Nutzung
+Choisir la sauvegarde	Sicherung wählen
+Autre fichier	Andere Datei
+Activer Windows	Windows aktivieren
+Ta licence revient seule si tu as remis la même édition. Sinon, entre ta clé.	Deine Lizenz kommt von selbst zurück, wenn du dieselbe Edition installiert hast. Sonst gib deinen Schlüssel ein.
+Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.	Nur offizielle Wege: Lizenz, die an dein Microsoft-Konto oder dein Mainboard gebunden ist. Kein Piraten-Aktivierungstool enthalten.\nNach einem Hardwarewechsel reaktiviert die Problembehandlung (Einstellungen > Aktivierung > Problembehandlung) eine an dein Microsoft-Konto gebundene digitale Lizenz.
+Clé de la carte mère	Mainboard-Schlüssel
+Paramètres > Activation	Einstellungen > Aktivierung
+Windows dans ta langue	Windows in deiner Sprache
+Seulement si Windows n'est pas déjà dans ta langue.	Nur wenn Windows noch nicht in deiner Sprache ist.
+Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé. Déconnecte-toi ensuite (ou redémarre) pour voir Windows dans cette langue.\nSi tu as ajouté ta langue dans l'ISO (page Réinstallation, étape 3), Windows y est déjà : rien à faire ici.	Sie kommt über Windows Update: Du brauchst Internet, und Windows Update darf nicht abgeschaltet sein. Melde dich danach ab (oder starte neu), um Windows in dieser Sprache zu sehen.\nWenn du deine Sprache in die ISO eingefügt hast (Seite Neuinstallation, Schritt 3), ist Windows schon darin: hier nichts zu tun.
+Remettre ta sauvegarde	Deine Sicherung zurückspielen
+Coche ce qui revient, puis clique « Tout remettre ».	Hake an, was zurückkommt, dann klicke auf „Alles wiederherstellen“.
+Le dossier de sauvegarde est celui de l'étape 1. Les fichiers déjà là ne sont pas écrasés s'ils sont plus récents ; une fenêtre montre l'avancement.\nSi tu as installé Windows avec l'ISO de Tweakium (page Réinstallation, étape 3), ta sauvegarde a déjà été remise à ta première session.	Der Sicherungsordner ist der aus Schritt 1. Bereits vorhandene Dateien werden nicht überschrieben, wenn sie neuer sind; ein Fenster zeigt den Fortschritt.\nWenn du Windows mit der ISO von Tweakium installiert hast (Seite Neuinstallation, Schritt 3), wurde deine Sicherung schon bei deiner ersten Sitzung zurückgespielt.
+Mettre tes pilotes à jour	Deine Treiber aktualisieren
+Carte graphique, carte mère, réseau : les dernières versions, sans les surcouches des marques.	Grafikkarte, Mainboard, Netzwerk: die neuesten Versionen, ohne die Zusatzsoftware der Hersteller.
+Redémarrer	Neu starten
+La langue, les pilotes et certains réglages s'appliquent après un redémarrage.	Sprache, Treiber und manche Einstellungen werden nach einem Neustart wirksam.
+Windows est déjà dans cette langue : rien à faire.	Windows ist schon in dieser Sprache: nichts zu tun.
+Windows Update la télécharge : il faut Internet, quelques minutes.	Windows Update lädt sie herunter: Du brauchst Internet, ein paar Minuten.
+Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir la sauvegarde ».	Keine Sicherung auf deinen anderen Laufwerken gefunden: Schließe das Laufwerk an und klicke auf „Sicherung wählen“.
+Choisis d'abord ta sauvegarde (étape 1).	Wähle zuerst deine Sicherung (Schritt 1).
+Ta sauvegarde est venue avec Windows.	Deine Sicherung kam mit Windows.
+Ta sauvegarde : {0}, sur {1}	Deine Sicherung: {0}, auf {1}
+Depuis : {0}	Von: {0}
+Téléchargement et installation de {*} (plusieurs minutes)...	{0} wird heruntergeladen und installiert (mehrere Minuten)...
+Installée.	Installiert.
+Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.	Fertig. Melde dich ab (oder starte neu), um Windows in dieser Sprache zu sehen.
+Clé d'origine du PC : {*}	Originalschlüssel des PCs: {0}
+Édition prévue : {*}	Vorgesehene Edition: {0}
+Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	Kein Schlüssel im Mainboard (selbst gebauter PC oder separat gekaufte Lizenz).
+Format de clé invalide.	Ungültiges Schlüsselformat.
+Langue d'affichage : {*}	Anzeigesprache: {0}

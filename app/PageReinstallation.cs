@@ -230,9 +230,11 @@ namespace Tweakium
         Deroulant choixLangue;
         List<string> codesLangue = new List<string>();   // codes des langues du menu (null = garder celle de l'ISO)
         // Couleur de chaque étape (pas de vert, orange ni rouge : ils sont réservés au risque).
-        const string C1 = "#7DD3FC", C2 = "#5EEAD4", C3 = "#9DB0FF", C4 = "#F9A8D4", C5 = "#C4B5FD";
+        internal const string C1 = "#7DD3FC", C2 = "#5EEAD4", C3 = "#9DB0FF", C4 = "#F9A8D4", C5 = "#C4B5FD", C6 = "#F0ABFC";
         StackPanel zoneEdition, zoneSauvegarde;
         TextBlock texteSauvegarde, texteTotal;
+        CheckBox caseDansIso;        // « La copier aussi dans l'ISO »
+        bool? dansIsoChoisi;         // ce que tu as choisi pour cette case (sinon : selon le disque de la sauvegarde)
         string isoLu;                // ISO dont le contenu est affiché
         ContenuIso contenuAffiche;
         string dossierSauvegarde;    // dossier « Sauvegarde-PC-… » proposé à l'étape 3
@@ -284,7 +286,7 @@ namespace Tweakium
             cartes["1"] = e1;
 
             // 2. Sauvegarde (pendant que l'ISO se télécharge)
-            var e2 = Etapes.Etape(2, C2, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nÀ l'étape 3, tu choisis ce qui revient tout seul avec Windows.\nLa liste des applis sert à les réinstaller d'un coup avec winget.", out corps);
+            var e2 = Etapes.Etape(2, C2, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules (projets JavaScript, refaits par npm install) ne sont pas copiés.", out corps);
             corps.Children.Add(Etapes.Sous("Sur quel disque", new Thickness(0, 4, 0, 0)));
             zoneDisques = new StackPanel();
             zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
@@ -345,11 +347,17 @@ namespace Tweakium
             corps.Children.Add(zoneEdition);
             corps.Children.Add(Etapes.Section("Avec Windows"));
             CleReglee.Options(corps);   // Tweakium et ton profil, pilotes réseau (CleReglee.cs, CleProfil.cs)
-            // Ta sauvegarde (étape 2) : les dossiers cochés partent dans l'ISO, et Tweakium les remet à ta première session.
+            // Ta sauvegarde (étape 2) : elle reste sur son disque, et Tweakium la remet depuis lui à ta première session (rien à
+            // recopier : c'est le plus rapide). Copiée dans l'ISO seulement si ce disque risque d'être effacé, ou si tu le demandes.
             corps.Children.Add(Etapes.Section("Ta sauvegarde"));
             texteSauvegarde = Etapes.Note("");
             corps.Children.Add(texteSauvegarde);
+            caseDansIso = Etapes.Option(null, "La copier aussi dans l'ISO (plus long : seulement si ce disque sera effacé ou débranché)", false, null);
+            caseDansIso.Visibility = Visibility.Collapsed;
+            caseDansIso.Click += delegate { dansIsoChoisi = caseDansIso.IsChecked == true; MajDansIso(); };
+            corps.Children.Add(caseDansIso);
             zoneSauvegarde = new StackPanel();
+            zoneSauvegarde.Margin = new Thickness(28, 0, 0, 0);
             corps.Children.Add(zoneSauvegarde);
             texteTotal = Etapes.Note("");
             texteTotal.Margin = new Thickness(0, 4, 0, 6);
@@ -960,16 +968,17 @@ namespace Tweakium
             int n = ++lectureSauvegarde;
             var parts = new List<PartSauvegarde>();
             string trouve = dossier;
+            int risque = 0;
             texteSauvegarde.Text = L.T("Recherche de ta sauvegarde…");
             U.Fond(delegate
             {
                 if (trouve == null || !Directory.Exists(trouve)) trouve = PageApres.TrouverSurDisques();
-                if (trouve != null) parts = PartsDe(trouve);
+                if (trouve != null) { parts = PartsDe(trouve); risque = RisqueDisque(trouve); }
             }, delegate
             {
                 if (n != lectureSauvegarde || exemple) return;
                 dossierSauvegarde = trouve;
-                MontrerSauvegarde(parts);
+                MontrerSauvegarde(parts, risque);
             });
         }
 
@@ -992,18 +1001,29 @@ namespace Tweakium
             return parts;
         }
 
-        void MontrerSauvegarde(List<PartSauvegarde> parts)
+        // risque : 0 sur un autre disque que Windows, 1 sur le même disque physique (une partition comme D: peut être effacée avec
+        // lui pendant l'installation), 2 sur une clé USB (qui pourrait servir à installer Windows).
+        void MontrerSauvegarde(List<PartSauvegarde> parts, int risque)
         {
             partsSauvegarde = parts;
             zoneSauvegarde.Children.Clear();
+            texteSauvegarde.Foreground = Coul.P(Coul.Discret);
             if (dossierSauvegarde == null || parts.Count == 0)
             {
                 texteSauvegarde.Text = L.T(dossierSauvegarde == null ? "Aucune sauvegarde trouvée : fais-la à l'étape 2, ou choisis son dossier." : "Cette sauvegarde est vide pour l'instant : clique « Actualiser » quand elle est finie.");
-                texteTotal.Visibility = Visibility.Collapsed;
+                texteSauvegarde.ToolTip = null;
+                caseDansIso.Visibility = Visibility.Collapsed;
+                MajDansIso();
                 return;
             }
-            texteSauvegarde.Text = L.F("Coche ce que Tweakium remet tout seul à ta première session ({0}).", Path.GetFileName(dossierSauvegarde.TrimEnd('\\')));
+            string disque = Path.GetPathRoot(dossierSauvegarde).TrimEnd('\\');
+            texteSauvegarde.Text = risque == 1 ? L.F("{0} est sur le même disque que Windows : si tu effaces ce disque pendant l'installation, ta sauvegarde part avec. Copie-la dans l'ISO.", disque)
+                                 : risque == 2 ? L.F("Elle est sur une clé USB ({0}) : n'installe pas Windows avec cette clé, ou copie-la dans l'ISO.", disque)
+                                 : L.F("Elle reste sur {0} : Tweakium la remet toute seule depuis ce disque à ta première session. Rien à recopier dans l'ISO.", disque);
+            if (risque != 0) texteSauvegarde.Foreground = Coul.P(Coul.Orange);
             texteSauvegarde.ToolTip = dossierSauvegarde;
+            caseDansIso.Visibility = Visibility.Visible;
+            caseDansIso.IsChecked = dansIsoChoisi ?? risque != 0;
             foreach (var x in parts)
             {
                 // Les gros dossiers grossissent l'ISO et la clé d'autant : décochés d'office au-delà de 4 Go.
@@ -1012,14 +1032,58 @@ namespace Tweakium
                 x.Case = cb;
                 zoneSauvegarde.Children.Add(cb);
             }
+            MajDansIso();
+        }
+
+        bool SauvegardeDansIso { get { return caseDansIso != null && caseDansIso.IsChecked == true && caseDansIso.Visibility == Visibility.Visible; } }
+
+        void MajDansIso()
+        {
+            zoneSauvegarde.Visibility = SauvegardeDansIso ? Visibility.Visible : Visibility.Collapsed;
             MajTotal();
+        }
+
+        // Numéro du disque physique d'une lettre de lecteur (« D »), ou -1.
+        static int DisqueDe(string lettre)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(lettre)) return -1;
+                char l = char.ToUpperInvariant(lettre[0]);
+                var portee = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
+                using (var s = new ManagementObjectSearcher(portee, new ObjectQuery("SELECT DriveLetter, DiskNumber FROM MSFT_Partition")))
+                    foreach (ManagementObject p in s.Get())
+                        using (p)
+                        {
+                            object o = p["DriveLetter"];
+                            if (o == null) continue;
+                            char d = o is char ? (char)o : (char)Convert.ToInt32(o);
+                            if (char.ToUpperInvariant(d) == l) return Convert.ToInt32(p["DiskNumber"]);
+                        }
+            }
+            catch { }
+            return -1;
+        }
+
+        // Hors du fil de la fenêtre. Voir MontrerSauvegarde pour les valeurs.
+        static int RisqueDisque(string dossier)
+        {
+            try
+            {
+                string racine = Path.GetPathRoot(dossier);
+                if (new DriveInfo(racine).DriveType == DriveType.Removable) return 2;
+                int d = DisqueDe(racine);
+                if (d >= 0 && d == DisqueDe(Environment.GetEnvironmentVariable("SystemDrive") ?? "C:")) return 1;
+            }
+            catch { }
+            return 0;
         }
 
         // Taille ajoutée à l'ISO, et la clé qu'il faudra.
         void MajTotal()
         {
             var ch = partsSauvegarde.Where(x => x.Case != null && x.Case.IsChecked == true).ToList();
-            if (ch.Count == 0) { texteTotal.Visibility = Visibility.Collapsed; return; }
+            if (ch.Count == 0 || !SauvegardeDansIso) { texteTotal.Visibility = Visibility.Collapsed; return; }
             long total = ch.Sum(x => x.Taille), iso = 0;
             try { string i = contenuAffiche != null ? contenuAffiche.Iso : null; if (i != null && File.Exists(i)) iso = new FileInfo(i).Length; } catch { }
             if (iso == 0) iso = 6L << 30;
@@ -1051,8 +1115,10 @@ namespace Tweakium
                 ch.Edition = n;
                 ch.NomEdition = contenuAffiche.Editions[n - 1];
             }
+            // Sauvegarde restée sur son disque : Tweakium la retrouve par son nom à ta première session (CleReglee.cs).
+            if (!SauvegardeDansIso && dossierSauvegarde != null && partsSauvegarde.Count > 0) ch.SauvegardeSurDisque = dossierSauvegarde;
             var cochees = partsSauvegarde.Where(x => x.Case != null && x.Case.IsChecked == true).ToList();
-            if (cochees.Count > 0 && dossierSauvegarde != null)
+            if (SauvegardeDansIso && cochees.Count > 0 && dossierSauvegarde != null)
             {
                 var chemins = cochees.SelectMany(x => x.Chemins).ToList();
                 // Le profil et le mode d'emploi de la sauvegarde partent avec (quelques Ko).
@@ -1119,7 +1185,7 @@ namespace Tweakium
                 new PartSauvegarde { Nom = nomDe("JeuxSauv"), Chemins = new string[0], Taille = 912680550L },
                 new PartSauvegarde { Nom = "Réseaux Wi-Fi", Chemins = new string[0], Taille = 24576L },
                 new PartSauvegarde { Nom = "Liste de tes applis, réinstallées avec winget", Chemins = new string[0], Taille = 18432L }
-            });
+            }, 0);
         }
 
         void MajCible()
@@ -1169,7 +1235,13 @@ namespace Tweakium
                 U.Question(L.F("{0} s'ajoute dans l'ISO : clique d'abord « Créer l'ISO » à l'étape 3. La clé prendra ensuite ce nouvel ISO.", ContenuIso.NomLangue(LangueAjoutee)), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (!wtgDemande && partsSauvegarde.Any(x => x.Case != null && x.Case.IsChecked == true) && !string.Equals(iso, IsoTweakium.IsoAvecSauvegarde, StringComparison.OrdinalIgnoreCase))
+            // Ta sauvegarde sur cette clé : la créer l'effacerait (sauf si elle est déjà copiée dans l'ISO).
+            if (dossierSauvegarde != null && !(SauvegardeDansIso && string.Equals(iso, IsoTweakium.IsoAvecSauvegarde, StringComparison.OrdinalIgnoreCase)) && DisqueDe(Path.GetPathRoot(dossierSauvegarde)) == cle.Numero)
+            {
+                U.Question(L.F("Ta sauvegarde est sur cette clé ({0}) : la créer l'effacerait. Prends une autre clé, ou coche « La copier aussi dans l'ISO » à l'étape 3 et refais l'ISO.", dossierSauvegarde), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (!wtgDemande && SauvegardeDansIso && partsSauvegarde.Any(x => x.Case != null && x.Case.IsChecked == true) && !string.Equals(iso, IsoTweakium.IsoAvecSauvegarde, StringComparison.OrdinalIgnoreCase))
             {
                 if (U.Question("Ta sauvegarde part dans l'ISO de l'étape 3, pas directement sur la clé. Clique d'abord « Créer l'ISO », puis « Créer la clé ».\n\nCréer quand même la clé sans ta sauvegarde ?", "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             }
@@ -1214,83 +1286,126 @@ namespace Tweakium
     {
         static readonly string[][] EtapesApres =
         {
-            new[] { "Fichiers", "Remettre tes fichiers (Bureau, Documents, Images, sauvegardes de jeux…)" },
-            new[] { "Applis", "Réinstaller tes applis avec winget (applis-winget.json)" },
-            new[] { "Pilotes", "Remettre tes pilotes sauvegardés" },
-            new[] { "Wifi", "Remettre tes réseaux Wi-Fi" }
+            new[] { "Fichiers", "Fichiers (Bureau, Documents, Images, sauvegardes de jeux…)" },
+            new[] { "Applis", "Applis (réinstallées avec winget)" },
+            new[] { "Pilotes", "Pilotes sauvegardés" },
+            new[] { "Wifi", "Réseaux Wi-Fi" }
         };
+        // Langues proposées à l'étape 3 (Windows Update les fournit à toutes les éditions de Windows 11).
+        static readonly string[] LanguesWindows = { "fr-FR", "fr-CA", "en-US", "en-GB", "de-DE", "es-ES", "it-IT", "pt-PT", "pt-BR", "nl-NL", "ar-SA", "ja-JP" };
         readonly Dictionary<string, CheckBox> cases = new Dictionary<string, CheckBox>();
         string dossier;
-        TextBlock texte;
+        TextBlock texte, texteSauvegarde, texteLangue;
+        string langue;
 
         public PageApres()
         {
             Cle = "Après réinstallation"; Titre = "Après réinstallation"; Glyphe = "E895";
-            SousTitre = "Tout remettre en place après un formatage, étape par étape et dans l'ordre.";
+            SousTitre = "Tout remettre en place après la réinstallation, dans l'ordre.";
         }
 
-        // Dans l'ordre : ton profil (réglages), l'activation, la langue, ta sauvegarde, les pilotes, puis un redémarrage.
+        // Même présentation que la page Réinstallation : étapes numérotées de couleur, une phrase chacune, le détail derrière
+        // « Détails », un bouton principal de la couleur de l'étape. Dans l'ordre : ton profil, l'activation, la langue, ta
+        // sauvegarde, les pilotes, puis un redémarrage.
         protected override void Remplir()
         {
             StackPanel corps;
             // 1. Profil : celui de la sauvegarde, sinon un profil selon l'usage
-            var e1 = Etapes.Carte("E74E", Coul.Vert, "1. Choisir ton profil", "Recharge le profil de ta sauvegarde : tes réglages sont cochés, tu vérifies, puis tu appliques. Pas de sauvegarde ? Choisis un profil selon l'usage de ton PC.", "La sauvegarde est le dossier « Sauvegarde-PC-… » fait avec la page Réinstallation, sur un autre disque. Le profil contient tes réglages, tes scripts, tes logiciels, les entrées masquées du clic droit et tes réponses aux questions.", out corps);
-            texte = U.Texte("Recherche de ta sauvegarde sur tes autres disques…", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
+            Liste.Children.Add(Etapes.Etape(1, PageReinstallation.C1, "Recharger ton profil", "Tes réglages d'avant : Tweakium les coche, tu vérifies, puis tu appliques.",
+                "Le profil est dans ta sauvegarde (dossier « Sauvegarde-PC-… » de la page Réinstallation, sur un autre disque) : tes réglages, tes scripts, tes logiciels, les entrées masquées du clic droit et tes réponses aux questions.\nPas de sauvegarde ? Choisis un profil selon l'usage de ton PC.", out corps));
+            texte = Etapes.Note(L.T("Recherche de ta sauvegarde sur tes autres disques…"));
             corps.Children.Add(texte);
             Etapes.Boutons(corps,
-                U.Bouton("Recharger mon profil", RechargerProfil, "BoutonAccent", "E8E5"),
-                U.Bouton("Choisir un profil selon l'usage", PageAccueil.OptimiserPC, null, "E945"),
-                U.Bouton("Choisir le dossier de sauvegarde", Choisir, null, "E8DA"),
-                U.Bouton("Charger un autre fichier", delegate { Profils.Importer(null); }, null, "E8B7"));
-            Liste.Children.Add(e1);
+                Etapes.Principal("Recharger mon profil", RechargerProfil, "E8E5", PageReinstallation.C1),
+                U.Bouton("Profil selon l'usage", PageAccueil.OptimiserPC, null, "E945"),
+                U.Bouton("Choisir la sauvegarde", Choisir, null, "E8DA"),
+                U.Bouton("Autre fichier", delegate { Profils.Importer(null); }, null, "E8B7"));
 
             // 2. Activation (uniquement les moyens officiels)
-            var e2 = Etapes.Carte("E8D7", Coul.Accent, "2. Activer Windows", "Ta licence numérique se réactive seule si tu réinstalles la même édition. Sinon, entre ta clé produit.", "Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", out corps);
+            Liste.Children.Add(Etapes.Etape(2, PageReinstallation.C2, "Activer Windows", "Ta licence revient seule si tu as remis la même édition. Sinon, entre ta clé.",
+                "Uniquement les moyens officiels : licence liée à ton compte Microsoft ou à ta carte mère. Aucun outil d'activation pirate n'est inclus.\nAprès un changement de matériel, l'utilitaire de résolution des problèmes (Paramètres > Activation > Résoudre les problèmes) réactive une licence numérique liée à ton compte Microsoft.", out corps));
             Etapes.Boutons(corps,
-                U.Bouton("État de la licence", delegate { U.FenetrePS("État de la licence", "cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /dli; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /xpr", true); }, null, "E9D9"),
-                U.Bouton("Clé enregistrée dans la carte mère", delegate { U.FenetrePS("Clé du BIOS / UEFI", "$k = (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey; if ($k) { Write-Host \"Clé d'origine du PC : $k\" -ForegroundColor Green; Write-Host (\"Édition prévue : \" + (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKeyDescription) } else { Write-Host \"Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).\" -ForegroundColor Yellow }", true); }, null, "E8D7"),
-                U.Bouton("Entrer une clé produit", delegate { U.FenetrePS("Entrer une clé produit", "$k = Read-Host \"Clé produit (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)\"; if ($k -match \"^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$\") { cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ipk $k; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ato } else { Write-Host \"Format de clé invalide.\" -ForegroundColor Red }", false); }, "BoutonAccent", "E8D7"),
-                U.Bouton("Paramètres > Activation (dépannage)", delegate { U.Lancer("ms-settings:activation", null); }, null, "E713"));
-            Liste.Children.Add(e2);
+                Etapes.Principal("État de la licence", delegate { U.FenetrePS("État de la licence", "cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /dli; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /xpr", true); }, "E9D9", PageReinstallation.C2),
+                U.Bouton("Clé de la carte mère", delegate { U.FenetrePS("Clé du BIOS / UEFI", "$k = (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey; if ($k) { Write-Host \"Clé d'origine du PC : $k\" -ForegroundColor Green; Write-Host (\"Édition prévue : \" + (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKeyDescription) } else { Write-Host \"Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).\" -ForegroundColor Yellow }", true); }, null, "E8D7"),
+                U.Bouton("Entrer une clé produit", delegate { U.FenetrePS("Entrer une clé produit", "$k = Read-Host \"Clé produit (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)\"; if ($k -match \"^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$\") { cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ipk $k; cscript.exe //nologo \"$env:SystemRoot\\System32\\slmgr.vbs\" /ato } else { Write-Host \"Format de clé invalide.\" -ForegroundColor Red }", false); }, null, "E8D7"),
+                U.Bouton("Paramètres > Activation", delegate { U.Lancer("ms-settings:activation", null); }, null, "E713"));
 
-            // 3. Langue
-            var e3 = Etapes.Carte("E775", Coul.Violet, "3. Mettre Windows dans ta langue", "Si Windows n'est pas dans ta langue, ajoute-la ici et mets-la par défaut.", "Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé.", out corps);
-            corps.Children.Add(Etapes.Puces("Pack", new[] { new[] { "fr-FR", "Français" }, new[] { "fr-CA", "Français (Canada)" }, new[] { "en-US", "English (US)" }, new[] { "en-GB", "English (UK)" }, new[] { "de-DE", "Deutsch" }, new[] { "es-ES", "Español" }, new[] { "it-IT", "Italiano" }, new[] { "pt-PT", "Português" }, new[] { "pt-BR", "Português (Brasil)" }, new[] { "nl-NL", "Nederlands" }, new[] { "ar-SA", "العربية" }, new[] { "ja-JP", "日本語" } }, "fr-FR", null));
+            // 3. Langue : celle de Tweakium proposée quand Windows n'y est pas (une ISO anglaise, par exemple).
+            Liste.Children.Add(Etapes.Etape(3, PageReinstallation.C3, "Windows dans ta langue", "Seulement si Windows n'est pas déjà dans ta langue.",
+                "Elle vient de Windows Update : il faut Internet, et que Windows Update ne soit pas coupé. Déconnecte-toi ensuite (ou redémarre) pour voir Windows dans cette langue.\nSi tu as ajouté ta langue dans l'ISO (page Réinstallation, étape 3), Windows y est déjà : rien à faire ici.", out corps));
+            var pc = ContenuIso.LangueDuPc;
+            string codePc = pc != null ? pc.Name : null;
+            string voulue = codePc, deTweakium;
+            if ((pc == null || !string.Equals(pc.TwoLetterISOLanguageName, L.Code, StringComparison.OrdinalIgnoreCase)) &&
+                new Dictionary<string, string> { { "fr", "fr-FR" }, { "en", "en-US" }, { "es", "es-ES" }, { "pt", "pt-BR" }, { "de", "de-DE" } }.TryGetValue(L.Code ?? "", out deTweakium))
+                voulue = deTweakium;
+            var codes = new List<string>();
+            var noms = new List<string>();
+            foreach (string c in new[] { voulue, codePc }.Concat(LanguesWindows))
+            {
+                if (string.IsNullOrEmpty(c) || codes.Contains(c, StringComparer.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    string nom = new CultureInfo(c).NativeName;
+                    codes.Add(c);
+                    noms.Add(nom.Length > 0 ? char.ToUpper(nom[0], CultureInfo.CurrentCulture) + nom.Substring(1) : nom);
+                }
+                catch { }
+            }
+            var menu = new Deroulant(300);
+            menu.Bouton.HorizontalAlignment = HorizontalAlignment.Left;
+            menu.Bouton.Margin = new Thickness(0, 0, 0, 6);
+            menu.Options(noms, -1);
+            menu.Choisi = delegate (int k) { if (k >= 0 && k < codes.Count) { langue = codes[k]; menu.Poser(k, null); MajLangue(); } };
+            langue = codes.Count > 0 ? codes[0] : "en-US";
+            menu.Poser(0, null);
+            corps.Children.Add(menu.Bouton);
+            texteLangue = Etapes.Note("");
+            corps.Children.Add(texteLangue);
+            MajLangue();
             Etapes.Boutons(corps,
-                U.Bouton("Installer cette langue", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue " + lg, "Write-Host 'Téléchargement et installation de " + lg + " (plusieurs minutes)...' -ForegroundColor Cyan; Install-Language -Language '" + lg + "' -CopyToSettings; Write-Host 'Installée.' -ForegroundColor Green; Get-InstalledLanguage | Format-Table -AutoSize", false); }, "BoutonAccent", "E896"),
-                U.Bouton("La mettre par défaut", delegate { string lg = Etapes.C("Pack"); U.FenetrePS("Langue par défaut " + lg, "Set-SystemPreferredUILanguage -Language '" + lg + "'; Set-WinUILanguageOverride -Language '" + lg + "'; Set-WinUserLanguageList -LanguageList '" + lg + "' -Force; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true; Write-Host 'Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.' -ForegroundColor Green", false); }, null, "E8AB"),
+                Etapes.Principal("Installer cette langue", delegate { string lg = langue; U.FenetrePS("Langue " + lg, "Write-Host 'Téléchargement et installation de " + lg + " (plusieurs minutes)...' -ForegroundColor Cyan; Install-Language -Language '" + lg + "' -CopyToSettings; Write-Host 'Installée.' -ForegroundColor Green; Get-InstalledLanguage | Format-Table -AutoSize", false); }, "E896", PageReinstallation.C3),
+                U.Bouton("La mettre par défaut", delegate { string lg = langue; U.FenetrePS("Langue par défaut " + lg, "Set-SystemPreferredUILanguage -Language '" + lg + "'; Set-WinUILanguageOverride -Language '" + lg + "'; Set-WinUserLanguageList -LanguageList '" + lg + "' -Force; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true; Write-Host 'Fait. Déconnecte-toi (ou redémarre) pour voir Windows dans cette langue.' -ForegroundColor Green", false); }, null, "E8AB"),
                 U.Bouton("Langues installées", delegate { U.FenetrePS("Langues installées", "Get-InstalledLanguage | Format-Table -AutoSize; Write-Host \"Langue d'affichage : $(Get-SystemPreferredUILanguage)\"", true); }, null, "E8FD"),
                 U.Bouton("Paramètres > Langue", delegate { U.Lancer("ms-settings:regionlanguage", null); }, null, "E713"));
-            Liste.Children.Add(e3);
 
             // 4. Ta sauvegarde : fichiers, applis, pilotes sauvegardés, Wi-Fi
-            var e4 = Etapes.Carte("E8F7", Coul.Bleu, "4. Remettre ta sauvegarde", "Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.", out corps);
+            Liste.Children.Add(Etapes.Etape(4, PageReinstallation.C4, "Remettre ta sauvegarde", "Coche ce qui revient, puis clique « Tout remettre ».",
+                "Le dossier de sauvegarde est celui de l'étape 1. Les fichiers déjà là ne sont pas écrasés s'ils sont plus récents ; une fenêtre montre l'avancement.\nSi tu as installé Windows avec l'ISO de Tweakium (page Réinstallation, étape 3), ta sauvegarde a déjà été remise à ta première session.", out corps));
             foreach (var x in EtapesApres)
             {
                 var cb = Etapes.Option(null, x[1], true, null);
                 cases[x[0]] = cb;
                 corps.Children.Add(cb);
             }
-            Etapes.Boutons(corps, U.Bouton("Tout remettre", ToutRemettre, "BoutonAccent", "E768"));
-            Liste.Children.Add(e4);
+            texteSauvegarde = Etapes.Note("");
+            texteSauvegarde.Margin = new Thickness(0, 4, 0, 6);
+            corps.Children.Add(texteSauvegarde);
+            Etapes.Boutons(corps, Etapes.Principal("Tout remettre", ToutRemettre, "E768", PageReinstallation.C4));
 
             // 5. Pilotes à jour
-            var e5 = Etapes.Carte("E950", Coul.Orange, "5. Mettre tes pilotes à jour", "Carte graphique, puce de la carte mère, réseau : la page Pilotes trouve les dernières versions, sans les surcouches des marques.", out corps);
-            Etapes.Boutons(corps, U.Bouton("Ouvrir la page Pilotes", delegate { FenetrePrincipale.Instance.Montrer("Pilotes"); }, "BoutonAccent", "E72A"));
-            Liste.Children.Add(e5);
+            Liste.Children.Add(Etapes.Etape(5, PageReinstallation.C5, "Mettre tes pilotes à jour", "Carte graphique, carte mère, réseau : les dernières versions, sans les surcouches des marques.", null, out corps));
+            Etapes.Boutons(corps, Etapes.Principal("Ouvrir la page Pilotes", delegate { FenetrePrincipale.Instance.Montrer("Pilotes"); }, "E72A", PageReinstallation.C5));
 
             // 6. Redémarrer : la langue, les pilotes et certains réglages ne sont pris en compte qu'après.
-            var e6 = Etapes.Carte("E777", Coul.Rouge, "6. Redémarrer", "La langue, les pilotes et certains réglages ne s'appliquent qu'après un redémarrage.", out corps);
-            Etapes.Boutons(corps, U.Bouton("Redémarrer le PC", delegate
+            Liste.Children.Add(Etapes.Etape(6, PageReinstallation.C6, "Redémarrer", "La langue, les pilotes et certains réglages s'appliquent après un redémarrage.", null, out corps));
+            Etapes.Boutons(corps, Etapes.Principal("Redémarrer le PC", delegate
             {
                 if (!U.Oui("Redémarrer maintenant ?")) return;
                 if (Programme.Simulation) { Journal.Ecrire("(simulation) Le PC n'est pas redémarré.", "Attention"); return; }
                 U.Lancer(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /t 0");
-            }, null, "E777"));
-            Liste.Children.Add(e6);
+            }, "E777", PageReinstallation.C6));
 
             string trouve = null;
             U.Fond(delegate { trouve = Trouver(); }, delegate { if (dossier == null) dossier = trouve; MajTexte(); });
+        }
+
+        // Ligne sous le menu des langues : Windows y est-il déjà ?
+        void MajLangue()
+        {
+            var pc = ContenuIso.LangueDuPc;
+            bool deja = pc != null && string.Equals(pc.Name, langue, StringComparison.OrdinalIgnoreCase);
+            texteLangue.Text = L.T(deja ? "Windows est déjà dans cette langue : rien à faire." : "Windows Update la télécharge : il faut Internet, quelques minutes.");
         }
 
         // Profil de la sauvegarde (étape 1) : coche tes réglages ; tu vérifies puis tu appliques.
@@ -1303,14 +1418,24 @@ namespace Tweakium
             else U.Question("Pas de profil dans cette sauvegarde. Choisis un profil selon l'usage, ou « Charger un autre fichier ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        // La sauvegarde venue avec Windows (dans l'ISO) d'abord, sinon le dossier « Sauvegarde-PC-… » le plus récent des autres disques.
+        // La sauvegarde venue avec Windows (dans l'ISO) d'abord, puis celle que l'ISO a notée (restée sur son disque), sinon le
+        // dossier « Sauvegarde-PC-… » le plus récent des autres disques.
         public static string Trouver()
         {
             if (Directory.Exists(CleReglee.SauvegardeVenue)) return CleReglee.SauvegardeVenue;
+            try
+            {
+                string note = Path.Combine(CleReglee.SurLeNouveauPc, CleReglee.NoteSauvegarde);
+                string nom = File.Exists(note) ? (File.ReadAllLines(note).FirstOrDefault() ?? "").Trim() : "";
+                string x = nom.Length > 0 ? TrouverSurDisques(nom) : null;
+                if (x != null) return x;
+            }
+            catch { }
             return TrouverSurDisques();
         }
 
-        public static string TrouverSurDisques()
+        // nom : le dossier précis d'une sauvegarde (« Sauvegarde-PC-2026-12-04_18-10 »), sinon le plus récent.
+        public static string TrouverSurDisques(string nom = null)
         {
             string sys = (Environment.GetEnvironmentVariable("SystemDrive") ?? "C:").TrimEnd('\\') + "\\";
             foreach (var d in DriveInfo.GetDrives())
@@ -1318,7 +1443,7 @@ namespace Tweakium
                 try
                 {
                     if (string.Equals(d.Name, sys, StringComparison.OrdinalIgnoreCase) || (d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) || !d.IsReady) continue;
-                    var x = Directory.GetDirectories(d.RootDirectory.FullName, "Sauvegarde-PC-*").OrderByDescending(s => s, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+                    var x = Directory.GetDirectories(d.RootDirectory.FullName, nom ?? "Sauvegarde-PC-*").OrderByDescending(s => s, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
                     if (x != null) return x;
                 }
                 catch { }
@@ -1326,16 +1451,29 @@ namespace Tweakium
             return null;
         }
 
+        // Étapes 1 et 4 : la sauvegarde trouvée (son nom et son disque, le chemin complet en info-bulle).
         void MajTexte()
         {
-            texte.Text = L.T(dossier != null ? "Sauvegarde : " + dossier : "Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir le dossier de sauvegarde ».");
+            if (dossier == null)
+            {
+                texte.Text = L.T("Aucune sauvegarde trouvée sur tes autres disques : branche le disque puis clique « Choisir la sauvegarde ».");
+                texteSauvegarde.Text = L.T("Choisis d'abord ta sauvegarde (étape 1).");
+                texte.ToolTip = texteSauvegarde.ToolTip = null;
+                return;
+            }
+            string nom = Path.GetFileName(dossier.TrimEnd('\\'));
+            texte.Text = string.Equals(dossier, CleReglee.SauvegardeVenue, StringComparison.OrdinalIgnoreCase)
+                ? L.T("Ta sauvegarde est venue avec Windows.")
+                : L.F("Ta sauvegarde : {0}, sur {1}", nom, Path.GetPathRoot(dossier).TrimEnd('\\'));
+            texteSauvegarde.Text = L.F("Depuis : {0}", dossier);
+            texte.ToolTip = texteSauvegarde.ToolTip = dossier;
         }
 
         void Choisir()
         {
             using (var d = new System.Windows.Forms.FolderBrowserDialog())
             {
-                d.Description = "Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage";
+                d.Description = L.T("Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage");
                 if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK) { dossier = d.SelectedPath; MajTexte(); }
             }
         }

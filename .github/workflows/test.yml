@@ -220,10 +220,15 @@ jobs:
           $base = Join-Path (Split-Path $iso) 'ajouts'
           New-Item -ItemType Directory -Force "$base\Tweakium", "$base\Sauvegarde\Documents\Documents" | Out-Null
           Set-Content "$base\Tweakium\Tweakium.exe" 'test' ; Set-Content "$base\Sauvegarde\Documents\Documents\note.txt" 'test'; Set-Content "$base\Sauvegarde\applis-winget.json" '{}'
+          # A backup folder with a path longer than 260 characters (like node_modules): it must stay out of the ISO, not fail it.
+          $long = "$base\Sauvegarde\Bureau\Desktop\projet\node_modules\" + ((1..12 | ForEach-Object { 'dossier-assez-long-' + $_ }) -join '\')
+          pwsh -NoProfile -Command "[void][IO.Directory]::CreateDirectory('\\?\$long'); [IO.File]::WriteAllText('\\?\$long\fichier.yml', 'test')"
+          Set-Content "$base\Sauvegarde\Bureau\Desktop\court.txt" 'test'
+          Write-Host "Longest backup path: $(($long + '\fichier.yml').Length) characters"
           $xml = "$base\autounattend.xml"; Set-Content $xml '<?xml version="1.0" encoding="utf-8"?><unattend xmlns="urn:schemas-microsoft-com:unattend"></unattend>'
           $tweakium = "$base\Tweakium"; $pilotes = $false
           $langue = '${{ inputs.languagepack }}'; $paquets = $env:LANGUE_PAQUETS
-          $sauvegarde = @("$base\Sauvegarde\Documents", "$base\Sauvegarde\applis-winget.json"); $tailleSauvegarde = 1000
+          $sauvegarde = @("$base\Sauvegarde\Documents", "$base\Sauvegarde\Bureau", "$base\Sauvegarde\applis-winget.json"); $tailleSauvegarde = 1000
           $dernier = "$base\dernier-iso.txt"
           $m = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter
           $img = @('install.wim', 'install.esd') | ForEach-Object { "${l}:\sources\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -255,6 +260,8 @@ jobs:
           Write-Host "===== NEW ISO ====="
           Get-ChildItem "${l}:\" | ForEach-Object { Write-Host "  $($_.Name)" }
           Get-ChildItem "${l}:\Tweakium" -Recurse | ForEach-Object { Write-Host "  $($_.FullName)" }
+          if (Test-Path "${l}:\Tweakium\Sauvegarde\Bureau") { throw 'The backup folder with a too-long path went into the ISO.' }
+          if (-not (Test-Path "${l}:\Tweakium\Sauvegarde\Documents\Documents\note.txt")) { throw 'The backup folder is missing from the ISO.' }
           Get-ChildItem "${l}:\sources" -Filter 'install.*' | ForEach-Object { Write-Host ("  {0} {1:N0}" -f $_.Name, $_.Length) }
           Write-Host "lang.ini:"; Get-Content "${l}:\sources\lang.ini" | Write-Host
           $i = Get-WindowsImage -ImagePath "${l}:\sources\install.wim" -Index 1

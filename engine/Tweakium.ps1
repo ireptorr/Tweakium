@@ -1351,7 +1351,7 @@ if ($Moteur) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
                 [void]$l.AppendLine("Write-Host ''; Write-Host '== $($e.Nom -replace "'", "''") : $($src -replace "'", "''")' -ForegroundColor Yellow")
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' | Out-Host }")
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' 'node_modules' | Out-Host }")
             }
         }
         if ($options.Applis) {
@@ -1847,8 +1847,8 @@ try {
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
             # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon l'ancien profil gagnerait), sauf la
-            # sauvegarde que « Créer l'ISO » a mise dedans.
-            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Remove-Item -Recurse -Force }
+            # sauvegarde que « Créer l'ISO » a mise dedans, ou la note qui dit où elle est restée.
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { $_.Name -ne 'Sauvegarde' -and $_.Name -ne 'sauvegarde-sur-disque.txt' } | Remove-Item -Recurse -Force }
             else { New-Item -ItemType Directory -Path "$usb\Tweakium" -Force | Out-Null }
             Get-ChildItem -LiteralPath $tweakiumCle -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Copy-Item -Destination "$usb\Tweakium" -Recurse -Force
         }

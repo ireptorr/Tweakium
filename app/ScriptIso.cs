@@ -19,6 +19,7 @@ $part = $sortie + '.part'
 $ajouts = Join-Path $env:TEMP 'Tweakium\iso-ajouts'
 $travail = $null
 $sauvegarde = @($sauvegarde | Where-Object { $_ })
+$dossiers = @()
 try {
     if (-not (Test-Path -LiteralPath $iso)) { throw ""ISO introuvable : $iso"" }
     $taille = (Get-Item -LiteralPath $iso).Length
@@ -59,8 +60,9 @@ try {
         Copy-Item -LiteralPath $tweakium -Destination (Join-Path $ajouts 'Tweakium') -Recurse
         Write-Host 'Tweakium, ton profil et autounattend.xml : prêts.'
     } else { Write-Host 'autounattend.xml : prêt.' }
-    # Ta sauvegarde : ses petits fichiers (liste des applis, profil…) sont copiés ici, ses dossiers sont ajoutés
-    # tels quels dans \Tweakium\Sauvegarde du nouvel ISO (sans copie sur le disque). Remise à ta première session.
+    # Ta sauvegarde (seulement si tu as demandé de la copier dans l'ISO ; sinon elle reste sur son disque) : ses petits
+    # fichiers (liste des applis, profil…) sont copiés ici, ses dossiers sont ajoutés tels quels dans \Tweakium\Sauvegarde
+    # du nouvel ISO (sans copie sur le disque). Remise à ta première session.
     if ($sauvegarde.Count) {
         if (-not $tweakium) { throw 'La sauvegarde a besoin de Tweakium dans l''ISO : c''est lui qui la remet à ta première session.' }
         New-Item -ItemType Directory -Path (Join-Path $ajouts 'Tweakium\Sauvegarde') -Force | Out-Null
@@ -69,6 +71,23 @@ try {
             if (-not (Test-Path -LiteralPath $x -PathType Container)) { Copy-Item -LiteralPath $x -Destination (Join-Path $ajouts 'Tweakium\Sauvegarde') }
         }
         Write-Host ('Ta sauvegarde : {0} élément(s), {1:N1} Go.' -f $sauvegarde.Count, ([long]$tailleSauvegarde / 1GB))
+        # Chemins trop longs (souvent dans un projet avec node_modules) : l'ISO et la copie pendant l'installation de Windows
+        # s'arrêtent au-delà de 260 caractères. Un dossier qui en a reste sur ton disque de sauvegarde au lieu de faire
+        # échouer l'ISO. Liste faite par robocopy, qui lit les chemins longs (une ligne par fichier).
+        $liste = Join-Path $env:ProgramData 'Tweakium\liste-sauvegarde.txt'
+        foreach ($x in @($sauvegarde | Where-Object { Test-Path -LiteralPath $_ -PathType Container })) {
+            $nom = Split-Path $x -Leaf
+            Remove-Item -LiteralPath $liste -Force -ErrorAction SilentlyContinue
+            & robocopy.exe $x (Join-Path $env:ProgramData 'Tweakium\nulle-part') /L /E /XJ /FP /NC /NS /NDL /NJH /NJS /R:0 /W:0 ""/UNILOG:$liste"" | Out-Null
+            $plus = ('C:\ProgramData\Tweakium\Cle\Sauvegarde\' + $nom).Length - $x.TrimEnd('\').Length
+            $longs = 0
+            if (Test-Path -LiteralPath $liste) {
+                foreach ($l in [IO.File]::ReadLines($liste)) { $f = $l.Trim(); if ($f.Length -ge 250 -or $f.Length + $plus -ge 250) { $longs++ } }
+                Remove-Item -LiteralPath $liste -Force -ErrorAction SilentlyContinue
+            }
+            if ($longs) { Write-Host (""« {0} » reste sur ton disque de sauvegarde : {1} fichier(s) aux chemins trop longs pour l'ISO. Remets-le avec la page Après réinstallation."" -f $nom, $longs) -ForegroundColor Yellow }
+            else { $dossiers += $x }
+        }
     }
     if ($pilotes) {
         try {
@@ -84,7 +103,7 @@ try {
 
     # Ta langue dans l'image de Windows (fichiers de Microsoft déjà téléchargés par Tweakium dans $paquets).
     if ($langue) {
-        Write-Host ""Ajout de $langue à Windows : 10 à 20 minutes selon le PC. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
+        Write-Host ""Ajout de $langue à Windows : quelques minutes. Les écrans de l'installation restent dans la langue de l'ISO."" -ForegroundColor Cyan
         # Defender analyse chaque fichier que DISM lit et écrit dans l'image ouverte (des dizaines de milliers), ce qui
         # ralentit beaucoup le travail ; Microsoft conseille d'exclure ces dossiers. Le dossier de travail (créé par
         # Tweakium, effacé à la fin) est exclu jusqu'à la fin du nouvel ISO, puis remis. Une note permet de retirer
@@ -133,7 +152,15 @@ try {
     $fsi.Root.AddTree($ajouts, $false)
     if ($sauvegarde.Count) {
         $dossierSauvegarde = $fsi.Root.Item('Tweakium').Item('Sauvegarde')
-        foreach ($x in $sauvegarde) { if (Test-Path -LiteralPath $x -PathType Container) { $dossierSauvegarde.AddTree($x, $true) } }
+        # Un dossier qui ne passe pas (fichier disparu, nom refusé…) reste sur ton disque de sauvegarde : l'ISO se fait quand même.
+        foreach ($x in $dossiers) {
+            try { $dossierSauvegarde.AddTree($x, $true) }
+            catch {
+                $nom = Split-Path $x -Leaf
+                try { if ($fsi.Exists('\Tweakium\Sauvegarde\' + $nom) -eq 1) { $dossierSauvegarde.RemoveTree($nom) } } catch { }
+                Write-Host (""« {0} » reste sur ton disque de sauvegarde ({1}). Remets-le avec la page Après réinstallation."" -f $nom, $_.Exception.Message.Trim()) -ForegroundColor Yellow
+            }
+        }
     }
     if ($langue) {
         # L'image de Windows avec ta langue, et le lang.ini qui va avec, remplacent ceux de l'ISO d'origine.
@@ -288,8 +315,8 @@ if (Test-Path -LiteralPath $base) {
 # Ajoute une langue à une édition de Windows : l'édition est copiée seule dans un nouvel install.wim, qui reçoit le pack
 # de langue, ses fonctionnalités et la langue des fonctionnalités déjà présentes ; la langue devient celle par défaut et
 # lang.ini est refait. Résultat : $Travail\sources\install.wim et $Travail\sources\lang.ini.
-# Pour aller vite : l'image est ouverte en mode rapide (/Optimize) et tous les paquets sont ajoutés en un seul passage de
-# DISM (comme dans la documentation de Microsoft), au lieu d'un passage par paquet.
+# Pour aller vite : tous les paquets sont ajoutés en un seul passage de DISM (comme dans la documentation de Microsoft),
+# au lieu d'un passage par paquet. (Le mode rapide /Optimize de l'ouverture a été essayé : plus lent au total.)
 function Add-TweakiumLangue([string]$Image, [int]$Index, [string]$Langue, [string]$Paquets, [string]$Travail) {
     $ProgressPreference = 'SilentlyContinue'
     $montage = Join-Path $Travail 'montage'
@@ -319,7 +346,7 @@ function Add-TweakiumLangue([string]$Image, [int]$Index, [string]$Langue, [strin
     $monte = $false
     try {
         Write-Host ""Ouverture de l'image de Windows..."" -ForegroundColor Cyan
-        Mount-WindowsImage -ImagePath $wim -Index 1 -Path $montage -Optimize | Out-Null
+        Mount-WindowsImage -ImagePath $wim -Index 1 -Path $montage | Out-Null
         $monte = $true
         # Satellites : la langue des fonctionnalités déjà dans cette édition (Bloc-notes, Paint, Lecteur Windows Media…),
         # d'après les paquets de l'image (noms des fichiers .mum, bien plus rapide que Get-WindowsPackage).
