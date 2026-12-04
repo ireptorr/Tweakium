@@ -618,7 +618,7 @@ namespace Tweakium
                 pourcent = new TextBlock();
                 pourcent.FontFamily = U.Titres;
                 pourcent.FontSize = 22;
-                pourcent.FontWeight = FontWeights.SemiLight;
+                pourcent.FontWeight = FontWeight.FromOpenTypeWeight(350);
                 pourcent.Foreground = Coul.P(Coul.Texte);
                 pourcent.Margin = new Thickness(12, -6, 0, 0);
                 pourcent.VerticalAlignment = VerticalAlignment.Bottom;
