@@ -31,6 +31,7 @@ Write-Host ('reponse=' + $r)
 cmd /c pause
 Pause
 Clear-Host
+Write-Progress -Activity 'Auto-test' -Status 'etape-test' -PercentComplete 42 -CurrentOperation '1048576/2097152'
 Write-Output 'objet-de-sortie'
 exit 3
 ";
@@ -218,6 +219,9 @@ exit 3
                 Verifier(s.Contains("reponse=2"), "Read-Host répondu par Tweakium");
                 Verifier(s.Contains("objet-de-sortie"), "Write-Output passe par le journal");
                 lock (questions) Verifier(questions.Count == 1, "une question posée : " + string.Join(" ; ", questions.ToArray()));
+                var op = Progression.De("Auto-test");
+                Verifier(op != null && op.Etape == "etape-test" && op.Total == 2097152 && op.Etat == 2,
+                         "Write-Progress d'un script donne sa barre de progression (" + (op == null ? "aucune" : op.Etape + ", " + op.Fait + "/" + op.Total + ", état " + op.Etat) + ")");
                 Interlocked.Increment(ref fini);
             });
             // 2. Même chose en passant par le moteur PowerShell (comme les actions de la page Outils).
@@ -293,6 +297,7 @@ exit 3
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in ContenuIso.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in PackLangue.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in Progression.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)

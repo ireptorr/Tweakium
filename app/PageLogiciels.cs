@@ -326,6 +326,10 @@ namespace Tweakium
                 ordre.Add(l);
             }
             blocs.Placer(elements);
+            // Installations, désinstallations et mises à jour winget en cours : leur barre en haut de la page.
+            var barres = Progression.Zone("Installation (winget)", "Désinstallation (winget)", "Mises à jour (winget)");
+            barres.Margin = new Thickness(0, 0, 0, 2);
+            Liste.Children.Add(barres);
             Liste.Children.Add(blocs.Zone);
             FabriquerPaquet();
 

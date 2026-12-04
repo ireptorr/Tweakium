@@ -38,6 +38,7 @@ namespace Tweakium
             public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
+            public string Barres;           // barres de progression d'exemple (Progression.Exemples) : « Réinstallation », « Accueil », « Logiciels »
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -168,6 +169,15 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "nouvelle-version-" + th[1], Boite = "nouvelle-version", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nouvelle-version-telechargement-noir", Boite = "nouvelle-version:telechargement", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nouvelle-version-prete-noir", Boite = "nouvelle-version:prete", Attente = 1400 });
+            // Barres de progression (exemples figés : rien n'est téléchargé ni copié) : pages, menu de gauche, tuiles de l'Accueil.
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "progression-etape1-noir", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "progression-etape1-blanc", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Bleu nuit", Page = "Réinstallation", Fichier = "progression-etape1-bleu-nuit", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "progression-etape2-noir", Section = "2", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "progression-etape3-noir", Section = "3", Barres = "Réinstallation", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "progression-accueil-noir", Barres = "Accueil", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "progression-menu-reduit-noir", Barres = "Accueil", MenuReduit = true, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "progression-logiciels-noir", Barres = "Logiciels", Attente = 1600 });
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
@@ -246,6 +256,7 @@ namespace Tweakium
                 if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 BandeauMaj.FinExemple();
+                if (e.Barres != null) Progression.Exemples(e.Barres); else Progression.FinExemples();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);

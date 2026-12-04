@@ -130,12 +130,14 @@ namespace Tweakium
                 catch (Exception e) { Journal.Ecrire("Ta sauvegarde ne sera pas remise toute seule : " + e.Message, "Attention"); }
             }
             EnCours = true;
+            // Une seule barre du début à la fin : les fichiers de la langue, puis le script (même clé : Silencieux la reprend).
+            var op = Progression.Commencer(Titre, "Créer ton ISO", PageReinstallation.C3, "E7B8");
             if (ch.Langue == null) { Ecrire(iso, sortie, h, dossier, pilotes, ch, null); return; }
             // Les fichiers de la langue d'abord (en arrière-plan), puis le script.
             string paquets = null;
-            U.Fond(delegate { paquets = TelechargerLangue(ch.Langue); }, delegate
+            U.Fond(delegate { paquets = TelechargerLangue(ch.Langue, op); }, delegate
             {
-                if (paquets == null) { EnCours = false; Journal.Ecrire("L'ISO n'est pas modifié.", "Erreur"); return; }
+                if (paquets == null) { EnCours = false; Progression.Finir(op, 2, "Pas terminé"); Journal.Ecrire("L'ISO n'est pas modifié.", "Erreur"); return; }
                 Ecrire(iso, sortie, h, dossier, pilotes, ch, paquets);
             });
         }
@@ -145,11 +147,11 @@ namespace Tweakium
             Moteur.Appeler("Save-XmlInstallation", Moteur.P("OptionsXml", h, "CompteSaisi", compte != null ? compte() : ""), delegate (List<object> r)
             {
                 string xml = r.Count > 0 && r[r.Count - 1] != null ? r[r.Count - 1].ToString() : null;
-                if (xml == null || !File.Exists(xml)) { EnCours = false; Journal.Ecrire("autounattend.xml n'a pas pu être écrit : l'ISO n'est pas modifié.", "Erreur"); return; }
+                if (xml == null || !File.Exists(xml)) { EnCours = false; Progression.Finir(Progression.De(Titre), 2, "Pas terminé"); Journal.Ecrire("autounattend.xml n'a pas pu être écrit : l'ISO n'est pas modifié.", "Erreur"); return; }
                 // Copie à part : créer une clé entre-temps réécrit autounattend.xml.
                 string xmlIso = Path.Combine(Programme.Dossier, "autounattend-iso.xml");
                 try { File.Copy(xml, xmlIso, true); }
-                catch (Exception e) { EnCours = false; Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
+                catch (Exception e) { EnCours = false; Progression.Finir(Progression.De(Titre), 2, "Pas terminé"); Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
                 string entete = "$iso = " + U.PSChaine(iso) + "\r\n$sortie = " + U.PSChaine(sortie) + "\r\n$xml = " + U.PSChaine(xmlIso) +
                                 "\r\n$tweakium = " + U.PSChaine(dossier ?? "") + "\r\n$pilotes = $" + pilotes +
                                 "\r\n$langue = " + U.PSChaine(paquets != null ? ch.Langue : "") + "\r\n$paquets = " + U.PSChaine(paquets ?? "") + "\r\n$codeLangue = " + U.PSChaine(ScriptIso.CodeLangue) +
@@ -174,21 +176,30 @@ namespace Tweakium
 
         // Fichiers de la langue, pris chez Microsoft dans son ISO officiel de langues sans le télécharger en entier (PackLangue.cs).
         // Gardés dans ProgramData\Tweakium\langues\<langue> pour la fois suivante. Hors du fil de la fenêtre ; null = échec (déjà dit).
-        static string TelechargerLangue(string langue)
+        static string TelechargerLangue(string langue, Operation op)
         {
             string dossier = Path.Combine(Path.Combine(Programme.Dossier, "langues"), langue);
             try
             {
                 Journal.Ecrire(L.F("{0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…", langue));
+                Progression.Etape(op, "Recherche de ta langue chez Microsoft");
                 var p = new PackLangue();
                 p.Ouvrir();
                 var fichiers = p.FichiersDe(langue);
                 if (!fichiers.Any(f => PackLangue.EstPackPrincipal(f.Nom))) { Journal.Ecrire(L.F("{0} n'est pas dans le pack de langues de Microsoft.", langue), "Erreur"); return null; }
                 Journal.Ecrire(L.F("{0} : {1} fichiers à prendre chez Microsoft (environ 100 Mo, seulement cette langue).", langue, fichiers.Count));
+                // Taille de chaque fichier d'abord : la barre montre « 54 Mo sur 154 Mo », la vitesse et le temps restant.
+                long total = 0, avant = 0;
+                foreach (var f in fichiers) total += p.Taille(f);
+                Progression.Etape(op, "Fichiers de ta langue : " + langue);
+                Progression.Octets(op, 0, total);
                 int fait = 0, palier = 0;
                 foreach (var f in fichiers)
                 {
-                    p.Telecharger(f, Path.Combine(dossier, f.Nom), null);
+                    long debut = avant;
+                    p.Telecharger(f, Path.Combine(dossier, f.Nom), delegate (long recu) { Progression.Octets(op, debut + recu, total); });
+                    avant += f.Taille;
+                    Progression.Octets(op, avant, total);
                     fait++;
                     int pc = fait * 100 / fichiers.Count;
                     if (pc >= palier + 25) { palier = pc - pc % 25; Journal.Ecrire(L.F("{0} : {1} % ({2} reçus).", langue, palier, U.Taille(p.Recus))); }

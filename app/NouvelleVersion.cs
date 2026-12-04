@@ -29,8 +29,9 @@ namespace Tweakium
     {
         const string Couleur = "#46C2FF";     // bleu de « Installer » : un téléchargement
         public static bool Relancer;           // nouvelle version en place : Tweakium se rouvre en se fermant (Programme.cs)
-        static Border cadre, piste, remplissage;
-        static ScaleTransform echelleBarre;
+        static Border cadre;
+        static BarreProgression piste;   // la même barre que partout (Progression.cs)
+        static Operation op;
         static TranslateTransform glissement;
         static Grid grille;
         static TextBlock titre, texte;
@@ -67,19 +68,9 @@ namespace Tweakium
             sp.VerticalAlignment = VerticalAlignment.Center;
             titre = U.Gras("", Coul.Texte, 14.5);
             texte = U.Texte("", Coul.Sous, 13, new Thickness(0, 2, 0, 0));
-            piste = new Border();
-            piste.Height = 6;
-            piste.CornerRadius = new CornerRadius(3);
+            piste = new BarreProgression(8, 3);
             piste.Margin = new Thickness(0, 9, 12, 2);
-            piste.Background = Coul.PA(Couleur, 0x33);
             piste.Visibility = Visibility.Collapsed;
-            remplissage = new Border();
-            remplissage.CornerRadius = new CornerRadius(3);
-            remplissage.Background = Coul.Fixe(Couleur);
-            echelleBarre = new ScaleTransform(0, 1);
-            remplissage.RenderTransformOrigin = new Point(0, 0.5);
-            remplissage.RenderTransform = echelleBarre;
-            piste.Child = remplissage;
             sp.Children.Add(titre); sp.Children.Add(texte); sp.Children.Add(piste);
             U.Cellule(grille, sp, 1);
 
@@ -171,6 +162,12 @@ namespace Tweakium
             texte.Text = total > 0
                 ? L.F("{0} Mo sur {1} Mo ({2} %)", Mo(recu), Mo(total), ((int)Math.Round(p * 100)).ToString(CultureInfo.InvariantCulture))
                 : L.F("{0} Mo reçus", Mo(recu));
+            // Vitesse et temps restant, comme les autres barres de Tweakium.
+            if (op != null && !op.Finie && op.Vitesse > 0)
+            {
+                string d = Progression.Detail(op);
+                if (!string.IsNullOrEmpty(d)) texte.Text = d + (total > 0 ? "  ·  " + L.F("{0} %", (int)Math.Round(p * 100)) : "");
+            }
         }
 
         static void Prete(string v)
@@ -225,15 +222,18 @@ namespace Tweakium
             if (string.IsNullOrEmpty(infos.Url)) { U.Lien(infos.Page); return; }
             enCours = true;
             Telechargement(infos.Version);
+            op = Progression.Commencer("maj", "Mise à jour de Tweakium", Couleur, "E896");
+            Progression.Etape(op, "Tweakium " + infos.Version);
             MajExe.Resultat r = null;
             string erreur = null;
             U.Fond(delegate
             {
-                try { r = MajExe.Telecharger(infos, delegate (long recu, long total) { U.SurUI(delegate { Avance(recu, total); }); }); }
+                try { r = MajExe.Telecharger(infos, delegate (long recu, long total) { Progression.Octets(op, recu, total); U.SurUI(delegate { Avance(recu, total); }); }); }
                 catch (Exception e) { erreur = e.Message; Programme.Trace("Mise à jour de Tweakium : " + e); }
             }, delegate
             {
                 enCours = false;
+                Progression.Finir(op, erreur != null || r == null ? 2 : 1, erreur != null || r == null ? "Pas terminé" : "Installée");
                 if (erreur != null || r == null)
                 {
                     Journal.Ecrire("Mise à jour de Tweakium impossible : " + (erreur ?? "?"), "Info");
@@ -307,7 +307,7 @@ namespace Tweakium
         static void Barre(double p)
         {
             piste.Visibility = p < 0 ? Visibility.Collapsed : Visibility.Visible;
-            if (p >= 0) echelleBarre.ScaleX = p;
+            if (p >= 0) piste.Poser(p, Couleur, null);
         }
 
         static void Afficher()

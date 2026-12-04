@@ -978,7 +978,11 @@ function Get-CommandeWinget([string[]]$Ids, [string]$Verbe) {
 if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
     Write-Host "winget est introuvable. Onglet Outils : « Installer ou réparer winget »." -ForegroundColor Red
 } else {
-    foreach ($i in @(__IDS__)) {
+    $ids = @(__IDS__); $k = 0
+    foreach ($i in $ids) {
+        $k++
+        # Barre de Tweakium : le logiciel en cours ; winget affiche ensuite son téléchargement (« 45 MB / 100 MB »).
+        Write-Progress -Activity 'winget' -Status ('{0} ({1} sur {2})' -f $i, $k, $ids.Count)
         Write-Host "`n=== $i ===" -ForegroundColor Cyan
         # Les applis du Microsoft Store ont un identifiant « msstore:XXXX » dans le catalogue.
         if ($i -like 'msstore:*') { winget __VERBE__ --id $i.Substring(8) -e --source msstore --accept-source-agreements __EXTRA__ }
@@ -1422,6 +1426,45 @@ if ($Moteur) {
     }
 
     # ----- Réinstallation : sauvegarde, ISO, clé USB, Rufus -----
+    # Copie robocopy avec une vraie barre de progression (sauvegarde, et sa remise après la réinstallation) : la taille de
+    # ce qui sera copié est d'abord comptée (robocopy /L, la même liste), puis chaque fichier copié fait avancer la barre
+    # (une ligne par fichier avec /BYTES, lue ici et pas écrite dans le journal). $Copies : @{ Source; Cible; Nom; Chemin; Options }.
+    $Script:CodeCopie = @'
+function Copy-AvecProgression([object[]]$Copies, [string]$Activite) {
+    $commun = @('/E', '/XJ', '/XX', '/BYTES', '/NJH', '/NJS', '/NDL', '/NC', '/NP', '/R:1', '/W:1')
+    $total = 0L
+    foreach ($c in $Copies) {
+        Write-Progress -Activity $Activite -Status ('Calcul de la taille : ' + $c.Nom)
+        $c.Octets = 0L
+        & robocopy.exe $c.Source $c.Cible /L @commun @($c.Options) | ForEach-Object { if ([string]$_ -match '^\s*(\d+)\s+\S') { $c.Octets += [long]$matches[1] } }
+        $total += $c.Octets
+    }
+    Write-Host ('À copier : {0:N1} Go.' -f ($total / 1GB))
+    $fait = 0L
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
+    foreach ($c in $Copies) {
+        Write-Host ''; Write-Host ('== ' + $c.Nom + $(if ($c.Chemin) { ' : ' + $c.Chemin })) -ForegroundColor Yellow
+        $statut = $c.Nom
+        $avant = $fait
+        Write-Progress -Activity $Activite -Status $statut -PercentComplete ([Math]::Min(100, [int](100 * $fait / [Math]::Max(1, $total)))) -CurrentOperation ('{0}/{1}' -f $fait, [Math]::Max(1, $total))
+        & robocopy.exe $c.Source $c.Cible /MT:8 @commun @($c.Options) | ForEach-Object {
+            $l = [string]$_
+            if ($l -match '^\s*(\d+)\s+\S') {
+                $fait += [long]$matches[1]
+                if ($chrono.ElapsedMilliseconds -ge 250) {
+                    $chrono.Restart()
+                    $f = [Math]::Min($fait, $total)
+                    Write-Progress -Activity $Activite -Status $statut -PercentComplete ([Math]::Min(100, [int](100 * $f / [Math]::Max(1, $total)))) -CurrentOperation ('{0}/{1}' -f $f, [Math]::Max(1, $total))
+                }
+            } elseif ($l.Trim()) { $l }
+        } | Out-Host
+        $c.Code = $LASTEXITCODE
+        if ($c.Code -ge 8) { Write-Host ('Des fichiers n''ont pas été copiés (robocopy, code {0}) : voir les lignes au-dessus.' -f $c.Code) -ForegroundColor Red }
+        $fait = $avant + $c.Octets
+    }
+    Write-Progress -Activity $Activite -Status 'Copie terminée' -PercentComplete 100 -CurrentOperation ('{0}/{1}' -f $total, [Math]::Max(1, $total))
+}
+'@
     function Start-Sauvegarde([string]$Destination, [string[]]$Elements, [bool]$Applis, [bool]$Pilotes, [bool]$Wifi) {
         $dest = $Destination
         $liste = @($Script:ElementsSauvegarde | Where-Object { @($Elements) -contains $_.Cle })
@@ -1445,26 +1488,29 @@ function Get-NodeModules([string]$d, [int]$p = 0) {
     }
 }
 '@)
+        [void]$l.AppendLine($Script:CodeCopie)
+        [void]$l.AppendLine('$copies = @()')
         foreach ($e in $liste) {
             foreach ($src in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
-                [void]$l.AppendLine("Write-Host ''; Write-Host '== $($e.Nom -replace "'", "''") : $($src -replace "'", "''")' -ForegroundColor Yellow")
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' @(Get-NodeModules '$($src -replace "'", "''")') | Out-Host }")
+                $s = $src -replace "'", "''"
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$s') { `$copies += @{ Source = '$s'; Cible = (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")'); Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$s'; Options = @(@('/XD', 'Cache', 'Code Cache', 'GPUCache', 'CachedData', 'Temp') + @(Get-NodeModules '$s')) } }")
             }
         }
+        [void]$l.AppendLine("if (`$copies.Count) { Copy-AvecProgression `$copies 'Sauvegarde' }")
         if ($options.Applis) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Liste des applis" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Liste des applis"; Write-Host ""; Write-Host "== Liste des applis" -ForegroundColor Yellow')
             [void]$l.AppendLine('$cles = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"')
             [void]$l.AppendLine('Get-ItemProperty $cles -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | Sort-Object DisplayName -Unique | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize | Out-String -Width 300 | Set-Content (Join-Path $dest "applis-installees.txt") -Encoding UTF8')
             [void]$l.AppendLine('if (Get-Command winget -ErrorAction SilentlyContinue) { winget export -o (Join-Path $dest "applis-winget.json") --accept-source-agreements | Out-Host } else { Write-Host "winget absent : seule la liste texte est faite." -ForegroundColor DarkYellow }')
         }
         if ($options.Pilotes) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Pilotes (peut prendre quelques minutes)" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Pilotes (peut prendre quelques minutes)"; Write-Host ""; Write-Host "== Pilotes (peut prendre quelques minutes)" -ForegroundColor Yellow')
             [void]$l.AppendLine('New-Item -ItemType Directory -Path (Join-Path $dest "Pilotes") -Force | Out-Null; try { Export-WindowsDriver -Online -Destination (Join-Path $dest "Pilotes") | Out-Null; Write-Host "Pilotes exportés." -ForegroundColor Green } catch { Write-Host $_.Exception.Message -ForegroundColor Red }')
         }
         if ($options.Wifi) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Réseaux Wi-Fi" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Réseaux Wi-Fi"; Write-Host ""; Write-Host "== Réseaux Wi-Fi" -ForegroundColor Yellow')
             [void]$l.AppendLine('New-Item -ItemType Directory -Path (Join-Path $dest "Wi-Fi") -Force | Out-Null; netsh wlan export profile key=clear folder="$(Join-Path $dest "Wi-Fi")" | Out-Host')
         }
         [void]$l.AppendLine(@'
@@ -1705,6 +1751,15 @@ if (`$navigateur) {
     }
     $Script:CodeCle = @'
 function Etape([string]$t, [int]$p) { Write-Progress -Activity 'Clé USB Windows' -Status $t -PercentComplete $p; Write-Host ("  " + $t) -ForegroundColor Cyan }
+# Ligne de DISM : son pourcentage fait avancer la barre de Tweakium entre $De et $A (le reste va dans le journal).
+function Get-LigneDism([string]$Ligne, [int]$De, [int]$A, [string]$Texte) {
+    if ($Ligne -match '(\d{1,3}(?:[.,]\d+)?)\s?%') {
+        $v = [Math]::Min(100, [double]($matches[1] -replace ',', '.'))
+        Write-Progress -Activity 'Clé USB Windows' -Status $Texte -PercentComplete ($De + [int](($A - $De) * $v / 100))
+        return
+    }
+    $Ligne
+}
 function Write-Brut([int]$Disque, [long]$Position, [byte[]]$Donnees) {
     $flux = New-Object IO.FileStream("\\.\PhysicalDrive$Disque", [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite, 4096, [IO.FileOptions]::WriteThrough)
     try { [void]$flux.Seek($Position, 'Begin'); $flux.Write($Donnees, 0, $Donnees.Length); $flux.Flush() } finally { $flux.Dispose() }
@@ -1819,17 +1874,40 @@ function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
     if (-not $fichiers.Count) { throw 'L''ISO ouvert est vide.' }
     $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
     $fait = 0L; $palier = 0
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
+    $tampon = New-Object byte[] (4MB)
     foreach ($f in $fichiers) {
         $rel = $f.FullName.Substring($Source.Length)
         $dest = $Cible + $rel
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
-        Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+        if ($f.Length -gt 64MB) {
+            # Gros fichier (install.wim : plusieurs Go) : copié par morceaux, la barre de Tweakium avance pendant sa copie.
+            $de = New-Object IO.FileStream($f.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 4MB)
+            try {
+                $vers = New-Object IO.FileStream($dest, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None, 4MB)
+                try {
+                    $copie = 0L
+                    while (($lu = $de.Read($tampon, 0, $tampon.Length)) -gt 0) {
+                        $vers.Write($tampon, 0, $lu)
+                        $copie += $lu
+                        if ($chrono.ElapsedMilliseconds -ge 250) {
+                            $chrono.Restart()
+                            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * ($fait + $copie) / $total)) -CurrentOperation ('{0}/{1}' -f ($fait + $copie), $total)
+                        }
+                    }
+                } finally { $vers.Dispose() }
+            } finally { $de.Dispose() }
+        }
+        else { Copy-Item -LiteralPath $f.FullName -Destination $dest -Force }
         # Les fichiers d'un ISO sont en lecture seule et la copie garde cet attribut : enlevé, sinon autorun.inf (réécrit
         # plus bas) et les autres fichiers de la clé refusent d'être modifiés (« L'accès au chemin d'accès est refusé »).
         $a = [int][IO.File]::GetAttributes($dest)
         if ($a -band 1) { $a = $a -band -bnot 1; [IO.File]::SetAttributes($dest, [IO.FileAttributes]$(if ($a) { $a } else { 128 })) }
         $fait += $f.Length
-        Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
+        if ($chrono.ElapsedMilliseconds -ge 250 -or $fait -ge $total) {
+            $chrono.Restart()
+            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total)) -CurrentOperation ('{0}/{1}' -f $fait, $total)
+        }
         $p = [int][Math]::Floor(100 * $fait / $total)
         if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host "    $palier %" }
     }
@@ -1911,7 +1989,7 @@ try {
         $choix = 0
         if ($editions.Count -eq 1) { $choix = $editions[0].ImageIndex } else { while (-not ($editions.ImageIndex -contains $choix)) { $choix = [int](Read-Host 'Numéro de l''édition à installer sur la clé') } }
         Etape 'Installation de Windows sur la clé (DISM, 10 à 30 minutes)' 15
-        dism.exe /Apply-Image /ImageFile:"$image" /Index:$choix /ApplyDir:"$win\" | Out-Host
+        dism.exe /Apply-Image /ImageFile:"$image" /Index:$choix /ApplyDir:"$win\" | ForEach-Object { Get-LigneDism $_ 15 85 'Installation de Windows sur la clé (DISM, 10 à 30 minutes)' } | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "DISM a échoué (code $LASTEXITCODE)." }
         Etape 'Fichiers de démarrage' 85
         $firm = if ($schema -eq 'GPT') { 'UEFI' } else { 'ALL' }
@@ -1942,7 +2020,7 @@ try {
             if ((Get-Item -LiteralPath $image).Length -gt 4GB - 1) {
                 if ($image -like '*.esd') { throw 'install.esd fait plus de 4 Go : choisis NTFS comme système de fichiers.' }
                 Etape 'install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)' 85
-                dism.exe /Split-Image /ImageFile:"$image" /SWMFile:"$usb\sources\install.swm" /FileSize:3800 | Out-Host
+                dism.exe /Split-Image /ImageFile:"$image" /SWMFile:"$usb\sources\install.swm" /FileSize:3800 | ForEach-Object { Get-LigneDism $_ 85 92 'install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)' } | Out-Host
                 if ($LASTEXITCODE -ne 0) { throw "DISM a échoué (code $LASTEXITCODE)." }
             } else {
                 Etape 'Copie de l''image de Windows' 85
@@ -2063,17 +2141,22 @@ if (`$iso) { Start-Process -FilePath (Join-Path `$dossier 'rufus.exe') -Argument
         # de la copie pour libérer la place. Les petits fichiers (applis, Wi-Fi, pilotes) restent pour la page Après réinstallation.
         [void]$l.AppendLine("`$effacer = `$$([bool]$Effacer)")
         if ($choix -contains 'Fichiers') {
+            [void]$l.AppendLine($Script:CodeCopie)
+            [void]$l.AppendLine('$copies = @()')
             foreach ($e in $Script:ElementsSauvegarde) {
                 foreach ($cible in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                     if (-not $cible) { continue }
                     $leaf = Split-Path $cible -Leaf
-                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host; if (`$effacer -and `$LASTEXITCODE -lt 8) { Remove-Item -LiteralPath `$d -Recurse -Force -ErrorAction SilentlyContinue } }")
+                    $c = $cible -replace "'", "''"
+                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { `$copies += @{ Source = `$d; Cible = '$c'; Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$c'; Options = @('/XO') } }")
                 }
             }
+            # Effacer : chaque dossier bien remis est retiré de la copie venue avec Windows (place libérée).
+            [void]$l.AppendLine('if ($copies.Count) { Copy-AvecProgression $copies ''Remise de ta sauvegarde''; if ($effacer) { foreach ($c in $copies) { if ($c.Code -lt 8) { Remove-Item -LiteralPath $c.Source -Recurse -Force -ErrorAction SilentlyContinue } } } }')
         }
-        if ($choix -contains 'Pilotes') { [void]$l.AppendLine('if (Test-Path -LiteralPath (Join-Path $src "Pilotes")) { Write-Host "== Pilotes" -ForegroundColor Yellow; pnputil /add-driver (Join-Path $src "Pilotes\*.inf") /subdirs /install | Out-Host }') }
-        if ($choix -contains 'Wifi') { [void]$l.AppendLine('foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $src "Wi-Fi") -Filter *.xml -ErrorAction SilentlyContinue)) { netsh wlan add profile filename="$($f.FullName)" user=all | Out-Host }') }
-        if ($choix -contains 'Applis') { [void]$l.AppendLine('$j = Join-Path $src "applis-winget.json"; if ((Test-Path -LiteralPath $j) -and (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Host "== Applis (winget te demandera d''accepter les conditions de chaque éditeur)" -ForegroundColor Yellow; winget import -i $j --accept-source-agreements --ignore-unavailable | Out-Host } else { Write-Host "applis-winget.json ou winget absent." -ForegroundColor DarkYellow }') }
+        if ($choix -contains 'Pilotes') { [void]$l.AppendLine('if (Test-Path -LiteralPath (Join-Path $src "Pilotes")) { Write-Progress -Activity "Après réinstallation" -Status "Pilotes"; Write-Host "== Pilotes" -ForegroundColor Yellow; pnputil /add-driver (Join-Path $src "Pilotes\*.inf") /subdirs /install | Out-Host }') }
+        if ($choix -contains 'Wifi') { [void]$l.AppendLine('Write-Progress -Activity "Après réinstallation" -Status "Réseaux Wi-Fi"; foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $src "Wi-Fi") -Filter *.xml -ErrorAction SilentlyContinue)) { netsh wlan add profile filename="$($f.FullName)" user=all | Out-Host }') }
+        if ($choix -contains 'Applis') { [void]$l.AppendLine('$j = Join-Path $src "applis-winget.json"; if ((Test-Path -LiteralPath $j) -and (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Progress -Activity "Après réinstallation" -Status "Applis (winget)"; Write-Host "== Applis (winget te demandera d''accepter les conditions de chaque éditeur)" -ForegroundColor Yellow; winget import -i $j --accept-source-agreements --ignore-unavailable | Out-Host } else { Write-Host "applis-winget.json ou winget absent." -ForegroundColor DarkYellow }') }
         [void]$l.AppendLine('Write-Host ""; Write-Host "Terminé. Retourne dans Tweakium et clique « Appliquer », puis redémarre le PC." -ForegroundColor Green')
         if (@($choix | Where-Object { $_ -ne 'Profil' }).Count) { Start-FenetrePowerShell 'Après réinstallation' $l.ToString() }
     }
@@ -2129,7 +2212,27 @@ try {
     if (-not $fichier) {
         $fichier = Join-Path $dossier 'pilote.exe'
         Write-Host "Téléchargement chez Nvidia : $url" -ForegroundColor Cyan
-        $wc = New-Object Net.WebClient; $wc.DownloadFile($url, $fichier)
+        # Lu par morceaux : la barre de Tweakium montre les Mo reçus, la vitesse et le temps restant (le pilote fait plusieurs centaines de Mo).
+        $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = 'Tweakium'; $req.Timeout = 60000; $req.ReadWriteTimeout = 120000
+        $rep = $req.GetResponse()
+        try {
+            $total = $rep.ContentLength; $recu = 0L
+            $flux = $rep.GetResponseStream()
+            $sortie = New-Object IO.FileStream($fichier, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None, 1MB)
+            try {
+                $tampon = New-Object byte[] (1MB)
+                $chrono = [Diagnostics.Stopwatch]::StartNew()
+                while (($n = $flux.Read($tampon, 0, $tampon.Length)) -gt 0) {
+                    $sortie.Write($tampon, 0, $n); $recu += $n
+                    if ($chrono.ElapsedMilliseconds -ge 250) {
+                        $chrono.Restart()
+                        if ($total -gt 0) { Write-Progress -Activity 'Pilote Nvidia' -Status 'Téléchargement chez Nvidia' -PercentComplete ([int](100 * $recu / $total)) -CurrentOperation ('{0}/{1}' -f $recu, $total) }
+                    }
+                }
+            } finally { $sortie.Dispose(); $flux.Dispose() }
+            if ($total -gt 0 -and $recu -lt $total) { throw ('Téléchargement coupé ({0:N0} Mo sur {1:N0}).' -f ($recu / 1MB), ($total / 1MB)) }
+        } finally { $rep.Close() }
+        Write-Progress -Activity 'Pilote Nvidia' -Status 'Vérification de la signature'
     }
     $sig = Get-AuthenticodeSignature -LiteralPath $fichier
     if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'NVIDIA') { throw "Signature du fichier invalide ($($sig.Status)) : ce n'est pas un pilote Nvidia officiel. Arrêt." }

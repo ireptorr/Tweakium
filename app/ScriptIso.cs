@@ -29,6 +29,8 @@ try {
     if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
 
     # Sans lettre de lecteur : l'ISO n'apparaît pas dans « Ce PC » pendant le travail (Open-TweakiumIso, CodeOuvrir).
+    # Write-Progress : la barre de progression de Tweakium (étape, puis pourcentage et octets pendant l'écriture).
+    Write-Progress -Activity 'Créer ton ISO' -Status 'Ouverture de l''ISO'
     Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
     $ouvert = Open-TweakiumIso $iso 'source'
     $vol = $ouvert.Volume
@@ -65,6 +67,7 @@ try {
         # s'arrêtent au-delà de 260 caractères. Un dossier qui en a reste sur ton disque de sauvegarde au lieu de faire
         # échouer l'ISO. Liste faite par robocopy, qui lit les chemins longs (une ligne par fichier).
         $liste = Join-Path $env:ProgramData 'Tweakium\liste-sauvegarde.txt'
+        Write-Progress -Activity 'Créer ton ISO' -Status 'Lecture de ta sauvegarde'
         foreach ($x in @($sauvegarde | Where-Object { Test-Path -LiteralPath $_ -PathType Container })) {
             $nom = Split-Path $x -Leaf
             Remove-Item -LiteralPath $liste -Force -ErrorAction SilentlyContinue
@@ -80,6 +83,7 @@ try {
         }
     }
     if ($pilotes) {
+        Write-Progress -Activity 'Créer ton ISO' -Status 'Pilotes réseau de ce PC'
         try {
             $infs = @(Get-CimInstance Win32_PnPSignedDriver -Filter ""DeviceClass='NET'"" | Where-Object { $_.InfName -like 'oem*.inf' } | ForEach-Object { $_.InfName } | Sort-Object -Unique)
             foreach ($inf in $infs) {
@@ -95,6 +99,7 @@ try {
     # installation (autounattend.xml le lance, CodeLangue). L'image de Windows n'est ni ouverte ni réenregistrée ici :
     # c'est ce qui rendait « Créer l'ISO » long (plusieurs minutes de DISM).
     if ($langue) {
+        Write-Progress -Activity 'Créer ton ISO' -Status 'Fichiers de ta langue'
         $dl = Join-Path $ajouts 'Tweakium\langue'
         New-Item -ItemType Directory -Path $dl -Force | Out-Null
         $octets = 0L
@@ -110,6 +115,7 @@ try {
     }
 
     # Nouvel ISO : UDF seul (comme ceux de Microsoft, sans limite de 4 Go par fichier), démarrage BIOS puis UEFI.
+    Write-Progress -Activity 'Créer ton ISO' -Status 'Préparation du nouvel ISO'
     Write-Host ""Préparation du nouvel ISO..."" -ForegroundColor Cyan
     $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
     $fsi.FileSystemsToCreate = 4
@@ -178,15 +184,19 @@ public static class TweakiumFluxIso
     if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
     $dest = [TweakiumFluxIso]::Creer($part)
     $fait = 0L; $palier = 0
+    $etape = 'Écriture de ' + (Split-Path $sortie -Leaf)
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
     try {
         while ($fait -lt $total) {
-            $n = [Math]::Min([long]64MB, $total - $fait)
+            $n = [Math]::Min([long]16MB, $total - $fait)
             [TweakiumFluxIso]::Copier($flux, $dest, $n)
             $fait += $n
             $p = [int][Math]::Floor(100 * $fait / $total)
+            if ($chrono.ElapsedMilliseconds -ge 200 -or $fait -ge $total) { $chrono.Restart(); Write-Progress -Activity 'Créer ton ISO' -Status $etape -PercentComplete $p -CurrentOperation ('{0}/{1}' -f $fait, $total) }
             if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host ""  $palier %"" }
         }
     } finally { [TweakiumFluxIso]::Fermer($dest) }
+    Write-Progress -Activity 'Créer ton ISO' -Status 'Vérification et rangement du nouvel ISO'
     if ((Get-Item -LiteralPath $part).Length -ne $total) { throw ""Le nouvel ISO n'a pas la bonne taille."" }
     Close-TweakiumIso $ouvert; $ouvert = $null
     # L'ISO à remplacer ne doit plus être ouvert (même par un double-clic dans l'Explorateur, ou si c'est l'ISO de départ).

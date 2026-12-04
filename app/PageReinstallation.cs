@@ -216,6 +216,7 @@ namespace Tweakium
     {
         public static string FichierDernierIso { get { return Path.Combine(Programme.Dossier, "dernier-iso.txt"); } }
         public const string TitreCle = "Création de la clé USB Windows";   // titre du script de Start-CreationCle (Tweakium.ps1)
+        public const string TitreSauvegarde = "Sauvegarde avant formatage";   // titre du script de Start-Sauvegarde (Tweakium.ps1)
         static readonly string[][] Langues =
         {
             new[] { "French", "Français" }, new[] { "French Canadian", "Français (Canada)" }, new[] { "English", "English (US)" }, new[] { "English International", "English (UK)" },
@@ -271,6 +272,8 @@ namespace Tweakium
                 Etapes.Principal("Télécharger l'ISO", TelechargerMassgrave, "E896", C1),
                 U.Bouton("Quelle version choisir ?", MontrerEditions, null, "E897"),
                 U.Bouton("Page massgrave.dev", delegate { var p = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG")); if (p != null) U.Lien(p.Page); }, null, "E8A7"));
+            // Barre du téléchargement (pourcentage, Mo, vitesse, temps restant, « Arrêter »), ici et dans le menu de gauche.
+            corps.Children.Add(Progression.Zone(Tweakium.Telechargements.CleOperation));
             // Replié : l'ISO officiel, directement chez Microsoft.
             var ms = new StackPanel();
             ms.Margin = new Thickness(30, 0, 0, 0);
@@ -308,6 +311,7 @@ namespace Tweakium
             texteTaille.Margin = new Thickness(0, 8, 0, 8);
             corps.Children.Add(texteTaille);
             Etapes.Boutons(corps, Etapes.Principal("Lancer la sauvegarde", Sauvegarder, "E8F7", C2), U.Bouton("Estimer la taille", EstimerTaille, null, "E9D9"), U.Bouton("Actualiser les disques", delegate { ListerDisques(false); }, null, "E72C"));
+            corps.Children.Add(Progression.Zone(TitreSauvegarde));
             Liste.Children.Add(e2);
             cartes["2"] = e2;
 
@@ -397,6 +401,7 @@ namespace Tweakium
             etatIso.Foreground = Coul.P(Coul.Orange);
             etatIso.Visibility = Visibility.Collapsed;
             corps.Children.Add(etatIso);
+            corps.Children.Add(Progression.Zone(IsoTweakium.Titre));
             Liste.Children.Add(e3);
             cartes["3"] = e3;
             IsoTweakium.Brancher(e3, OptionsXml, delegate { return nomCompte.Text; }, Choix, delegate (string f) { isoChoisi = f; MajIso(); });
@@ -458,6 +463,7 @@ namespace Tweakium
             etatCle.Foreground = Coul.P(Coul.Orange);
             etatCle.Visibility = Visibility.Collapsed;
             corps.Children.Add(etatCle);
+            corps.Children.Add(Progression.Zone(TitreCle));
             // Pendant que l'ISO se prépare, qu'une clé se crée ou que l'ISO est lu, les boutons qui les croiseraient sont grisés.
             Silencieux.Occupation += delegate { MajBoutons(); };
             IsoTweakium.EtatChange += MajBoutons;
@@ -1358,6 +1364,7 @@ namespace Tweakium
             texteSauvegarde.Margin = new Thickness(0, 4, 0, 6);
             corps.Children.Add(texteSauvegarde);
             Etapes.Boutons(corps, Etapes.Principal("Tout remettre", ToutRemettre, "E768", PageReinstallation.C4));
+            corps.Children.Add(Progression.Zone("Après réinstallation"));
 
             // 5. Pilotes à jour
             Liste.Children.Add(Etapes.Etape(5, PageReinstallation.C5, "Mettre tes pilotes à jour", "Carte graphique, carte mère, réseau : les dernières versions, sans les surcouches des marques.", null, out corps));

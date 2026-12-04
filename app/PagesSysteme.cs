@@ -1203,6 +1203,7 @@ namespace Tweakium
             zoneGpu = new StackPanel();
             zoneGpu.Children.Add(Etapes.Note("Lecture de la carte graphique…"));
             corps.Children.Add(zoneGpu);
+            corps.Children.Add(Progression.Zone("Pilote Nvidia allégé", "Panneau de configuration NVIDIA classique"));
             Liste.Children.Add(e1);
 
             zoneNvcp = new StackPanel();
@@ -1216,6 +1217,7 @@ namespace Tweakium
             boutonInstallerWU = U.Bouton("Installer la sélection", InstallerWU, null, "E896");
             boutonInstallerWU.IsEnabled = false;
             Etapes.Boutons(corps, Etapes.Principal("Chercher", ChercherWU, "E721", CWU), boutonInstallerWU);
+            corps.Children.Add(Progression.Zone("Pilotes Windows Update"));
             Liste.Children.Add(e3);
 
             var e4 = Cartes.Carte("E950", CInventaire, "Pilotes installés", "Version et date des pilotes de tes composants (sans les pilotes génériques de Windows).", null, out corps);

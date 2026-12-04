@@ -128,11 +128,10 @@ namespace Tweakium
             if (string.IsNullOrEmpty(lien) || !lien.StartsWith("https://github.com/GameTechDev/PresentMon/", StringComparison.OrdinalIgnoreCase)) lien = LienSecours;
             avance("Téléchargement de PresentMon (Intel, environ 1 Mo)…");
             string temp = Exe + ".tmp";
-            using (var wc = new WebClient())
-            {
-                wc.Headers[HttpRequestHeader.UserAgent] = "Tweakium";
-                wc.DownloadFile(lien, temp);
-            }
+            // Avec sa barre de progression (visible si la connexion est lente).
+            var op = Progression.Commencer("presentmon", "Téléchargement de PresentMon", Coul.Rubrique("Mesures"), "E896");
+            try { Progression.Telecharger(lien, temp, op); Progression.Finir(op, 1, "Terminé"); }
+            catch { Progression.Finir(op, 2, "Pas terminé"); throw; }
             if (empreinte != null)
             {
                 string calc;

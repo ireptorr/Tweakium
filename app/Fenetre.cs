@@ -29,7 +29,9 @@ namespace Tweakium
         void MajOccupation()
         {
             int n = occupeMoteur + occupeScripts + (texteTelechargement != null ? 1 : 0);
-            badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // Ce qui a une barre de progression (menu de gauche, Progression.cs) n'a plus besoin du badge.
+            bool barres = listeProgression != null && listeProgression.Occupee;
+            badgeOccupe.Visibility = n > 0 && !barres ? Visibility.Visible : Visibility.Collapsed;
             if (texteTelechargement != null) texteOccupe.Text = L.T(texteTelechargement);
             else texteOccupe.Text = L.T(n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…");
             badgeOccupe.ToolTip = texteOccupe.Text;
@@ -44,6 +46,7 @@ namespace Tweakium
         TextBlock chargement;
         Border badgeOccupe;
         TextBlock texteOccupe;
+        ListeMenu listeProgression;
         double echelle = 1.0;
         bool catalogueCharge;
 
@@ -137,6 +140,10 @@ namespace Tweakium
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
             if (pied != null) pied.Children.Insert(0, badgeOccupe);
+            // Barres de progression de tout ce qui est en cours (téléchargements, ISO, clé USB, sauvegarde, winget…).
+            listeProgression = new ListeMenu();
+            listeProgression.Changee += MajOccupation;
+            if (pied != null) pied.Children.Insert(0, listeProgression);
             Moteur.Occupation += delegate (int n) { occupeMoteur = n; MajOccupation(); };
             Silencieux.Occupation += delegate (int n) { occupeScripts = n; MajOccupation(); };
             Telechargements.Avancement += delegate (string texte) { texteTelechargement = texte; MajOccupation(); };
@@ -495,6 +502,7 @@ namespace Tweakium
             var gr = Fenetre.FindName("GlypheReduire") as TextBlock;
             if (gr != null) gr.Text = U.Chr(reduire ? "E76C" : "E76B");
             foreach (var e in libellesMenu) e.Visibility = vis;
+            if (listeProgression != null) listeProgression.Reduire(reduire);
             foreach (var gm in groupesMenu) gm.Enfants.Margin = new Thickness(reduire ? 0 : 14, 0, 0, 2);
             foreach (var p in Pages)
             {

@@ -354,7 +354,7 @@ namespace Tweakium
         readonly Dictionary<string, string> tuileDuScript = new Dictionary<string, string>();   // titre du script -> tuile
         readonly HashSet<string> tuilesOccupees = new HashSet<string>();
 
-        const string ActionReparer = "Vérifier et réparer Windows (SFC + DISM)";
+        internal const string ActionReparer = "Vérifier et réparer Windows (SFC + DISM)";
 
         public PageAccueil() { Cle = "Accueil"; Titre = "Accueil"; Glyphe = "E80F"; SansDetail = true; SansEntete = true; }
 
@@ -568,6 +568,14 @@ namespace Tweakium
             etat.TextWrapping = TextWrapping.Wrap;
             etat.Visibility = Visibility.Collapsed;
             bas.Children.Add(etat);
+            // Le script lancé par cette tuile : sa barre (pourcentage, temps restant) à la place de « En cours… ».
+            string script = cle == "Nettoyer" ? "Nettoyage du PC" : (cle == "MAJ" ? "Mises à jour (winget)" : (cle == "Reparer" ? ActionReparer : null));
+            if (script != null)
+            {
+                var barre = new ZoneProgression(VueOperation.Taille.Mini, script);
+                barre.Visible += delegate { etat.Visibility = barre.Occupee || string.IsNullOrEmpty(etat.Text) ? Visibility.Collapsed : Visibility.Visible; };
+                bas.Children.Add(barre);
+            }
             U.Rang(g, bas, 1);
             b.Content = g;
             etatTuiles[cle] = etat;

@@ -23,6 +23,10 @@ namespace Tweakium
         public static event Action<string> IsoPret;       // chemin de l'ISO prêt (sur le fil de la fenêtre)
         static int enCours;
         public static bool EnCours { get { return enCours != 0; } }
+        // Sa barre de progression (Progression.cs, clé « iso ») : pourcentage, vitesse, temps restant, bouton « Arrêter ».
+        public const string CleOperation = "iso";
+        static Operation op;
+        static volatile bool arret;
 
         class ProduitMG { public string Page, Motif; }
         static readonly Dictionary<string, ProduitMG> Produits = new Dictionary<string, ProduitMG>
@@ -70,9 +74,23 @@ namespace Tweakium
                 return false;
             }
             Badge(quoi);
+            arret = false;
+            op = Progression.Commencer(CleOperation, "Téléchargement de Windows", PageReinstallation.C1, "E896");
+            op.Arreter = delegate { arret = true; };
+            op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
             return true;
         }
-        static void Liberer() { Interlocked.Exchange(ref enCours, 0); Badge(null); }
+        static void Liberer()
+        {
+            if (op != null && !op.Finie) Progression.Finir(op, 2, "Pas terminé");
+            Interlocked.Exchange(ref enCours, 0);
+            Badge(null);
+        }
+        // « Arrêter » sur la barre : le téléchargement s'arrête, le fichier .part reste pour la reprise.
+        static void SiArrete()
+        {
+            if (arret) throw new OperationCanceledException();
+        }
         static void Badge(string texte) { U.SurUI(delegate { if (Avancement != null) Avancement(texte); }); }
 
         static void Fil(Action travail)
@@ -80,6 +98,12 @@ namespace Tweakium
             var t = new Thread(delegate ()
             {
                 try { travail(); }
+                catch (OperationCanceledException)
+                {
+                    Journal.Ecrire("Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.", "Attention");
+                    Progression.Finir(op, 3, "Arrêté");
+                    Liberer();
+                }
                 catch (Exception e) { Journal.Ecrire("Téléchargement de l'ISO : " + e.Message, "Erreur"); Programme.Trace("ISO : " + e); Liberer(); }
             });
             t.IsBackground = true;
@@ -93,6 +117,7 @@ namespace Tweakium
             ProduitMG p; string code;
             if (!Produits.TryGetValue(cle ?? "", out p) || !CodesLangue.TryGetValue(langue ?? "", out code)) { Journal.Ecrire("ISO : produit ou langue inconnu (" + cle + ", " + langue + ").", "Erreur"); return; }
             if (!Prendre("ISO : recherche du lien…")) return;
+            Progression.Etape(op, nomProduit + " (" + code + ")");
             Fil(delegate
             {
                 Journal.Ecrire("ISO massgrave.dev : " + nomProduit + " " + code + " (source tierce, choisie par toi).", "Attention");
@@ -105,6 +130,7 @@ namespace Tweakium
                     Journal.Ecrire("   Pas d'ISO " + code + " pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute dans l'ISO à l'étape 3 « Créer ton ISO ».", "Attention");
                     code = "en-us";
                     lien = LienMassgrave(cle, code, out nom);
+                    Progression.Etape(op, nomProduit + " (" + code + ")");
                 }
                 if (nom == null) { Journal.Ecrire("Pas d'ISO " + code + p.Motif + " sur massgrave.dev (cette langue n'existe peut-être pas pour ce produit).", "Erreur"); Liberer(); return; }
                 if (lien == null) { Journal.Ecrire("Lien introuvable pour " + nom + " : la page de massgrave.dev a peut-être changé.", "Erreur"); U.SurUI(delegate { U.Lien(p.Page); }); Liberer(); return; }
@@ -176,6 +202,7 @@ namespace Tweakium
         public static void DepuisMicrosoft(string win, string langue, string dossier)
         {
             if (!Prendre("ISO : lien Microsoft…")) return;
+            Progression.Etape(op, "Windows " + win + " (" + langue + ")");
             Fil(delegate
             {
                 Journal.Ecrire("ISO Microsoft : Windows " + win + " (" + langue + ", 64 bits).");
@@ -288,10 +315,13 @@ namespace Tweakium
                 {
                     var tampon = new byte[1 << 20];
                     int n;
+                    Progression.Octets(op, recu, total);
                     while ((n = s.Read(tampon, 0, tampon.Length)) > 0)
                     {
+                        SiArrete();
                         f.Write(tampon, 0, n);
                         recu += n; depuisDebut += n;
+                        Progression.Octets(op, recu, total);
                         if ((DateTime.Now - dernierBadge).TotalSeconds >= 1)
                         {
                             dernierBadge = DateTime.Now;
@@ -340,9 +370,12 @@ namespace Tweakium
             long tailleAvant = -1, dernierPalier = 0;
             int stable = 0;
             Badge("ISO : en attente du clic sur « Download File »");
+            Progression.Indetermine(op);
+            Progression.Etape(op, "En attente du clic sur « Download File » dans ton navigateur");
             while (DateTime.Now < limite)
             {
                 Thread.Sleep(2000);
+                SiArrete();
                 FileInfo[] fichiers;
                 try { fichiers = new DirectoryInfo(dossier).GetFiles(); } catch { continue; }
                 // En cours : .crdownload (Chrome, Edge), .part (Firefox), .download / .partial (autres).
@@ -354,6 +387,8 @@ namespace Tweakium
                 {
                     stable = 0;
                     Badge("ISO (navigateur) : " + U.Taille(encours.Length));
+                    Progression.Etape(op, "Reçu par ton navigateur");
+                    Progression.Octets(op, encours.Length, -1);
                     long palier = encours.Length / (500L << 20);
                     if (palier > dernierPalier) { dernierPalier = palier; Journal.Ecrire("   ISO (navigateur) : " + U.Taille(encours.Length) + " reçus."); }
                     continue;
@@ -377,15 +412,33 @@ namespace Tweakium
         {
             Badge("ISO : calcul de l'empreinte…");
             Journal.Ecrire("   Calcul de l'empreinte SHA-256…");
+            Progression.Indetermine(op);
+            Progression.Etape(op, "Calcul de l'empreinte SHA-256");
+            op.Arreter = null;
             string h;
             using (var sha = SHA256.Create())
             using (var f = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
-                h = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "");
+            {
+                // Lu par morceaux : la barre avance pendant le calcul (un ISO fait plusieurs Go).
+                var tampon = new byte[1 << 20];
+                long lu = 0, taille = f.Length;
+                int n;
+                while ((n = f.Read(tampon, 0, tampon.Length)) > 0)
+                {
+                    sha.TransformBlock(tampon, 0, n, null, 0);
+                    lu += n;
+                    Progression.Octets(op, lu, taille);
+                }
+                sha.TransformFinalBlock(tampon, 0, 0);
+                h = BitConverter.ToString(sha.Hash).Replace("-", "");
+            }
             try { File.WriteAllText(fichier + ".sha256.txt", h + "  " + Path.GetFileName(fichier) + Environment.NewLine); } catch { }
             try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(PageReinstallation.FichierDernierIso, fichier); } catch { }
             Journal.Ecrire("ISO prêt : " + fichier + " (" + U.Taille(new FileInfo(fichier).Length) + ").", "OK");
             Journal.Ecrire("   SHA-256 : " + h + ". Compare-la avec une empreinte publique (cherche « " + Path.GetFileName(fichier) + " sha256 ») avant d'installer.");
             Journal.Ecrire("   Il est repris tout seul à l'étape 3 « Créer ton ISO ».", "OK");
+            Progression.Etape(op, Path.GetFileName(fichier));
+            Progression.Finir(op, 1, "ISO prêt");
             Liberer();
             U.SurUI(delegate { if (IsoPret != null) IsoPret(fichier); });
         }
