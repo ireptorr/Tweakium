@@ -105,7 +105,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 Tweakium läuft komplett aus seiner .exe und schreibt nur nach:
 
 - `C:\ProgramData\Tweakium`: den Zustand vor deinen Einstellungen (zum Rückgängigmachen), deine Profile, Design und Sprache, das Protokoll `dernier-lancement.txt`, die auf deinen Wunsch geladenen offiziellen Tools und die Sicherungen vor einer Deinstallation;
-- `%TEMP%\Tweakium`: im Hintergrund gestartete Skripte, gelöscht, sobald sie fertig sind.
+- `%TEMP%`: temporäre Dateien (eine ISO, die gerade erstellt wird, die Ultimate-Skripte, während sie laufen), danach gelöscht.
 
 ## 🔨 Die .exe selbst erstellen
 

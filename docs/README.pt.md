@@ -105,7 +105,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 O Tweakium roda inteiramente a partir do .exe e só grava em:
 
 - `C:\ProgramData\Tweakium`: o estado antes dos seus ajustes (para poder desfazer), seus perfis, tema e idioma, o log `dernier-lancement.txt`, as ferramentas oficiais baixadas a seu pedido e os backups feitos antes de uma desinstalação;
-- `%TEMP%\Tweakium`: os scripts executados em segundo plano, apagados assim que terminam.
+- `%TEMP%`: arquivos temporários (uma ISO sendo criada, os scripts do Ultimate enquanto rodam), apagados depois.
 
 ## 🔨 Compilar o .exe
 

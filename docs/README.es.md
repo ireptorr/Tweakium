@@ -105,7 +105,7 @@ Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre e
 Tweakium funciona por completo desde su .exe y solo escribe en:
 
 - `C:\ProgramData\Tweakium`: el estado anterior a tus ajustes (para poder deshacerlos), tus perfiles, tu tema y tu idioma, el registro `dernier-lancement.txt`, las herramientas oficiales descargadas a petición tuya y las copias de seguridad hechas antes de una desinstalación;
-- `%TEMP%\Tweakium`: los scripts ejecutados en segundo plano, borrados en cuanto terminan.
+- `%TEMP%`: archivos temporales (una ISO en preparación, los scripts de Ultimate mientras se ejecutan), borrados después.
 
 ## 🔨 Compilar el .exe
 
