@@ -35,6 +35,7 @@ namespace Tweakium
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
             public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
+            public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
         }
@@ -75,9 +76,11 @@ namespace Tweakium
             }
             foreach (var pg in new[] { new[] { "Diagnostic", "diagnostic" }, new[] { "Mesures", "mesures" }, new[] { "Pilotes", "pilotes" }, new[] { "Logiciels", "logiciels" }, new[] { "Menu clic droit", "menu" } })
                 plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
-            // Menu clic droit, menu de gauche réduit (l'avant / après passe à droite) : en haut, puis en bas (l'aperçu reste à l'écran).
-            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", MenuReduit = true, Attente = 2600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-bas-noir", MenuReduit = true, Bas = true, Attente = 2600 });
+            // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
+            // (l'aperçu doit rester à l'écran pendant le défilement).
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-milieu-noir", Echelle = 0.7, Defiler = 700, Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-bas-noir", Echelle = 0.7, Bas = true, Attente = 2600 });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
@@ -195,6 +198,8 @@ namespace Tweakium
             double gauche = w.Left, haut = w.Top, largeur = w.Width, hauteur = w.Height;
             w.WindowState = WindowState.Normal;
             w.Left = 20; w.Top = 10; w.Width = 1720; w.Height = 1000;
+            var racineFenetre = w.Content as FrameworkElement;
+            var transfoAvant = racineFenetre != null ? racineFenetre.LayoutTransform : null;
             Programme.Trace("Captures : " + plan.Count + " image(s) vers " + Dossier);
 
             int i = -1;
@@ -216,6 +221,7 @@ namespace Tweakium
                     f.ChoisirTheme(themeAvant);
                     if (f.MenuReduit != menuAvant) f.ReduireMenu(menuAvant);
                     f.Montrer(pageAvant);
+                    if (racineFenetre != null) racineFenetre.LayoutTransform = transfoAvant ?? Transform.Identity;
                     w.Left = gauche; w.Top = haut; w.Width = largeur; w.Height = hauteur;
                     w.WindowState = etatAvant;
                     try { File.WriteAllText(Path.Combine(Dossier, "fini.txt"), DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")); } catch { }
@@ -238,6 +244,7 @@ namespace Tweakium
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);
                 if (w.Height != (e.Hauteur > 0 ? e.Hauteur : 1000)) w.Height = e.Hauteur > 0 ? e.Hauteur : 1000;
+                if (racineFenetre != null) racineFenetre.LayoutTransform = e.Echelle > 0 ? new ScaleTransform(e.Echelle, e.Echelle) : (transfoAvant ?? Transform.Identity);
                 f.MontrerAscenseurMenu(e.Ascenseur);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
