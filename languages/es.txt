@@ -851,6 +851,7 @@ Ceux qui n'ont pas le Game Pass et ne jouent pas aux jeux Xbox sur PC.	Quienes n
 Ceux qui n'ont pas monté de disque iSCSI. Ouvrir les dossiers partagés d'un NAS n'est pas concerné.	Quienes no han montado un disco iSCSI. Abrir las carpetas compartidas de un NAS no se ve afectado.
 Ceux qui n'ouvrent jamais la section Réseau de l'explorateur.	Quienes nunca abren la sección Red del explorador.
 Ceux qui n'ouvrent jamais les widgets.	Quienes nunca abren los widgets.
+Ceux qui n'utilisent le micro ni avec les applis du Store, ni dans les jeux du Game Pass.	Quienes no usan el micrófono ni con las apps de la Store ni en los juegos de Game Pass.
 Ceux qui n'utilisent ni VPN ni connexion PPPoE directe.	Quienes no usan VPN ni conexión PPPoE directa.
 Ceux qui n'utilisent ni la page Stockage ni le Store.	Quienes no usan ni la página Almacenamiento ni la Store.
 Ceux qui n'utilisent ni le Store ni l'appli Xbox.	Quienes no usan ni la Store ni la aplicación Xbox.
@@ -896,6 +897,7 @@ Ceux qui ne copient jamais de photos depuis un téléphone ou un appareil photo 
 Ceux qui ne diffusent pas leur écran sans fil.	Quienes no transmiten su pantalla de forma inalámbrica.
 Ceux qui ne diffusent rien vers une TV et n'ont pas de souci de connexion en multijoueur.	Quienes no envían nada a una TV y no tienen problemas de conexión en multijugador.
 Ceux qui ne diffusent rien vers une TV.	Quienes no envían nada a una TV.
+Ceux qui ne diffusent rien vers une TV. Si un jeu en ligne signale un NAT strict ou modéré, rallume-le.	Quienes no envían nada a una TV. Si un juego en línea indica un NAT estricto o moderado, vuelve a activarlo.
 Ceux qui ne font ni captures ni partage d'écran, ou qui passent par OBS ou ShadowPlay.	Quienes no hacen capturas ni comparten pantalla, o usan OBS o ShadowPlay.
 Ceux qui ne font pas d'image système avec Windows.	Quienes no hacen imágenes del sistema con Windows.
 Ceux qui ne font pas de relevés avec l'Analyseur de performances.	Quienes no hacen registros con el Monitor de rendimiento.
@@ -978,6 +980,7 @@ Ceux qui réduisent tout par erreur en bougeant la souris vite.	Quienes minimiza
 Ceux qui se connectent avec un mot de passe ou un code PIN.	Quienes inician sesión con contraseña o PIN.
 Ceux qui se connectent souvent à leurs propres PC à distance.	Quienes se conectan a menudo a sus propios PC a distancia.
 Ceux qui se retrouvent coincés dans la boucle de réparation.	Quienes se quedan atascados en el bucle de reparación.
+Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Quienes salen del juego por error con la tecla Windows y no usan sus atajos (Win+G, Win+Mayús+S, Win+V…).
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Quienes vigilan su tarjeta gráfica con otra herramienta (MSI Afterburner, HWiNFO).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Quienes escriben su PIN o cifras con el teclado numérico.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Quienes escriben su contraseña delante de otras personas o en directo.
@@ -1017,6 +1020,7 @@ Ceux qui veulent trouver la cause d'un plantage (pilote, mémoire…).	Quienes q
 Ceux qui veulent un Windows propre après une réinstallation. Les pilotes ne sont pas concernés.	Quienes quieren un Windows limpio tras una reinstalación. Los controladores no se ven afectados.
 Ceux qui veulent un Windows stable et installent leurs pilotes eux-mêmes.	Quienes quieren un Windows estable e instalan sus controladores ellos mismos.
 Ceux qui veulent un calme total, par exemple sur un PC dédié au jeu.	Quienes quieren calma total, por ejemplo en un PC dedicado al juego.
+Ceux qui veulent un calme total. Les messages de Discord et des autres applis ne s'affichent plus non plus.	Quienes quieren calma total. Los mensajes de Discord y de las demás apps tampoco se muestran.
 Ceux qui veulent un démarrage plus rapide dans ce cas.	Quienes quieren un arranque más rápido en este caso.
 Ceux qui veulent un menu Démarrer réduit à leurs applis épinglées.	Quienes quieren un menú Inicio reducido a sus aplicaciones ancladas.
 Ceux qui veulent un menu plus court.	Quienes quieren un menú más corto.
@@ -1530,6 +1534,7 @@ Diagnostics de Windows (système)	Diagnósticos de Windows (sistema)
 Diffuse ton bureau et tes jeux PC vers un casque de réalité virtuelle.	Transmite tu escritorio y tus juegos de PC a un visor de realidad virtual.
 Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.	Dime para qué sirve: marco lo que corresponde y ves la lista antes.
 Discord, OBS et les navigateurs la gardent.	Discord, OBS y los navegadores la conservan.
+Discord, OBS, Steam et les navigateurs le gardent.	Discord, OBS, Steam y los navegadores lo conservan.
 Discord, OBS, les jeux et les navigateurs le gardent.	Discord, OBS, los juegos y los navegadores lo conservan.
 Disque	Disco
 Disque de destination	Disco de destino
@@ -2303,6 +2308,7 @@ L'Assistant stockage efface tout seul des fichiers temporaires et le contenu de 
 L'Assistant stockage ne supprime plus de fichiers tout seul.	El Sensor de almacenamiento ya no borra archivos por su cuenta.
 L'Enregistreur vocal enregistre le son de ton micro.	La Grabadora de voz graba el sonido de tu micrófono.
 L'Enregistreur vocal et les applis d'appel du Store n'ont plus le micro.	La Grabadora de voz y las aplicaciones de llamadas de la Store ya no tienen micrófono.
+L'Enregistreur vocal, le chat de groupe Xbox et le chat vocal des jeux du Game Pass n'ont plus le micro.	La Grabadora de voz, el chat de grupo de Xbox y el chat de voz de los juegos de Game Pass pierden el micrófono.
 L'Explorateur de fichiers, plus clair et plus pratique.	El Explorador de archivos, más claro y práctico.
 L'Explorateur montre aussi les fichiers et dossiers que Windows cache d'habitude (par exemple le dossier AppData, où les jeux rangent leurs sauvegardes).	El Explorador muestra también los archivos y carpetas que Windows suele ocultar (por ejemplo la carpeta AppData, donde los juegos guardan sus partidas).
 L'Explorateur montre la fin du nom des fichiers (.exe, .zip, .png…), qui dit de quel type ils sont.	El Explorador muestra el final del nombre de los archivos (.exe, .zip, .png…), que indica de qué tipo son.
@@ -2386,7 +2392,9 @@ La Calculatrice de Windows.	La Calculadora de Windows.
 La Corbeille dans la colonne de gauche.	La Papelera en la columna de la izquierda.
 La Game Bar (Win+G) affiche des outils par-dessus les jeux : volume par appli, performances, enregistrement des parties.	La Game Bar (Win+G) muestra herramientas sobre los juegos: volumen por aplicación, rendimiento, grabación de partidas.
 La Game Bar actuelle n'est pas touchée.	La Game Bar actual no se toca.
+La Game Bar n'enregistre plus ; OBS et ShadowPlay, si.	La Game Bar deja de grabar; OBS y ShadowPlay siguen.
 La Game Bar ne peut plus enregistrer ni diffuser.	La Game Bar ya no puede grabar ni transmitir.
+La Game Bar ne peut plus enregistrer tes parties (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS et Discord marchent toujours.	La Game Bar ya no puede grabar tus partidas (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS y Discord siguen funcionando.
 La barre de titre prend la couleur d'accent de Windows.	La barra de título toma el color de énfasis de Windows.
 La barre des tâches affiche le pourcentage exact de batterie à côté de l'icône.	La barra de tareas muestra el porcentaje exacto de batería junto al icono.
 La barre des tâches, le menu Démarrer et les fenêtres deviennent opaques, sans l'effet de verre flouté.	La barra de tareas, el menú Inicio y las ventanas se vuelven opacos, sin el efecto de cristal desenfocado.
@@ -2746,6 +2754,7 @@ Les applis de partenaires installées d'office.	Las apps de socios instaladas de
 Les applis du Microsoft Store ne se mettent plus à jour toutes seules.	Las aplicaciones de Microsoft Store ya no se actualizan solas.
 Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utiliser ta webcam. Discord, OBS et les navigateurs ont leur propre réglage et la gardent.	Las aplicaciones de la Store (Cámara, nuevo Teams, WhatsApp…) ya no pueden usar tu webcam. Discord, OBS y los navegadores tienen su propio ajuste y la conservan.
 Les applis du Store (Courrier, Météo, Xbox, Phone Link…) ne tournent plus en tâche de fond. Les programmes classiques (Discord, Steam) ne sont pas concernés.	Las aplicaciones de la Store (Correo, El Tiempo, Xbox, Phone Link…) ya no funcionan en segundo plano. Los programas clásicos (Discord, Steam) no se ven afectados.
+Les applis du Store (Enregistreur vocal, appli Xbox, jeux du Game Pass…) ne peuvent plus utiliser ton micro. Discord, OBS, Steam et les navigateurs ont leur propre réglage et le gardent.	Las apps de la Store (Grabadora de voz, app Xbox, juegos de Game Pass…) ya no pueden usar tu micrófono. Discord, OBS, Steam y los navegadores tienen su propio ajuste y lo conservan.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro. Discord, OBS, les jeux et les navigateurs ont leur propre réglage et le gardent.	Las aplicaciones de la Store (Grabadora de voz, nuevo Teams…) ya no pueden usar tu micrófono. Discord, OBS, los juegos y los navegadores tienen su propio ajuste y lo conservan.
 Les applis du Store ne peuvent plus allumer ou éteindre le Wi-Fi et le Bluetooth.	Las aplicaciones de la Store ya no pueden encender ni apagar el Wi-Fi y el Bluetooth.
 Les applis du Store ne peuvent plus fouiller seules dans ton dossier Documents.	Las aplicaciones de la Store ya no pueden rebuscar solas en tu carpeta Documentos.
@@ -2829,11 +2838,13 @@ Les jeux récents ont déjà leurs propres ombres de ce type : ici, ça ne fait 
 Les jeux récents s'en occupent eux-mêmes ; ici ça ne fait que coûter.	Los juegos recientes se encargan solos; aquí solo cuesta rendimiento.
 Les joueurs de FPS : on vise de façon plus régulière. La plupart des jeux ignorent déjà ce réglage, mais pas le bureau ni les menus.	Los jugadores de FPS: se apunta de forma más regular. La mayoría de los juegos ya ignoran este ajuste, pero no el escritorio ni los menús.
 Les joueurs de jeux anciens en plein écran, s'ils ont de la latence ou des saccades.	Los jugadores de juegos antiguos en pantalla completa, si tienen latencia o tirones.
+Les joueurs en fenêtré sans bordure qui n'utilisent ni OBS ni overlay (Discord, Steam).	Quienes juegan en ventana sin bordes y no usan ni OBS ni overlay (Discord, Steam).
 Les joueurs en fenêtré sans bordure.	Los jugadores en ventana sin bordes.
 Les joueurs en ligne, surtout avec un câble réseau.	Los jugadores en línea, sobre todo con cable de red.
 Les joueurs exigeants qui veulent exactement le même mouvement dans tous les jeux, même les vieux qui utilisent la souris de Windows.	Los jugadores exigentes que quieren exactamente el mismo movimiento en todos los juegos, incluso los viejos que usan el ratón de Windows.
 Les joueurs qui appuient sur la touche Windows par erreur en pleine partie.	Los jugadores que pulsan la tecla Windows por error en plena partida.
 Les joueurs qui cherchent rarement des fichiers par leur contenu : un programme de moins qui lit les disques pendant les parties.	Los jugadores que rara vez buscan archivos por su contenido: un programa menos leyendo los discos durante las partidas.
+Les joueurs qui n'enregistrent pas avec la Game Bar : cet enregistrement permanent prend un peu de carte graphique. ShadowPlay (Nvidia), OBS et Discord ne sont pas concernés.	Quienes no graban con la Game Bar: esta grabación permanente usa un poco de tarjeta gráfica. ShadowPlay (Nvidia), OBS y Discord no se ven afectados.
 Les joueurs qui n'installent que des jeux de sources sûres et utilisent Defender. Après avoir ajouté une bibliothèque de jeux, annule puis réapplique.	Los jugadores que solo instalan juegos de fuentes seguras y usan Defender. Tras añadir una biblioteca de juegos, deshaz y vuelve a aplicar.
 Les joueurs qui ne regardent pas de films ou de séries en streaming sur ce PC.	Los jugadores que no ven películas ni series en streaming en este PC.
 Les joueurs qui ont de petites saccades au début des parties ou dans les menus.	Los jugadores que tienen pequeños tirones al principio de las partidas o en los menús.
@@ -3500,6 +3511,7 @@ Passe sur « Limiter » seulement si des textures scintillent quand le filtrage 
 Passer 5 services en démarrage manuel	Pasar 5 servicios a inicio manual
 Passer celui-ci	Saltar este
 Passer d'une fenêtre à l'autre (Alt+Tab) devient plus lent, et la Game Bar ne s'affiche plus par-dessus ces jeux.	Pasar de una ventana a otra (Alt+Tab) se vuelve más lento, y la Game Bar ya no aparece encima de estos juegos.
+Passer d'une fenêtre à l'autre (Alt+Tab, pour Discord ou le navigateur) devient lent, souvent avec un écran noir, et la Game Bar ne s'affiche plus par-dessus ces jeux.	Cambiar de ventana (Alt+Tab, para Discord o el navegador) se vuelve lento, a menudo con pantalla negra, y la Game Bar ya no aparece encima de estos juegos.
 Passer la souris sur le bouton Agrandir d'une fenêtre n'affiche plus le petit menu des dispositions possibles.	Pasar el ratón por el botón Maximizar de una ventana ya no muestra el pequeño menú de diseños posibles.
 Passer par DXGI permet G-SYNC, la limite d'images et Alt+Tab rapides en fenêtré sans bordure.	Pasar por DXGI permite G-SYNC, el límite de imágenes y Alt+Tab rápido en ventana sin bordes.
 Passes	Pasadas
@@ -3603,6 +3615,7 @@ Plus aucune fenêtre « Voulez-vous autoriser cette application à apporter des 
 Plus aucune mise à jour ne peut se télécharger.	Ya no se puede descargar ninguna actualización.
 Plus aucune mise à jour, même de sécurité.	Ninguna actualización, ni siquiera de seguridad.
 Plus aucune notification ne s'affiche, et le centre de notifications et le calendrier de la barre des tâches disparaissent.	Ya no se muestra ninguna notificación, y el centro de notificaciones y el calendario de la barra de tareas desaparecen.
+Plus aucune notification, même celles de Discord.	Ninguna notificación, ni siquiera las de Discord.
 Plus aucune notification, ni le calendrier de la barre.	Ninguna notificación, ni el calendario de la barra.
 Plus besoin d'appuyer sur Verr. Num.	Ya no hace falta pulsar Bloq Num.
 Plus besoin de cliquer ou d'appuyer sur une touche : on arrive directement au mot de passe.	Ya no hace falta hacer clic ni pulsar una tecla: se llega directamente a la contraseña.
@@ -3725,6 +3738,7 @@ Plus de redémarrage surprise pendant que tu joues.	Se acabaron los reinicios so
 Plus de réactivité sans perdre d'images par seconde. « Ultra » gagne encore un peu mais peut faire de petites saccades quand le processeur est à fond. Si un jeu propose NVIDIA Reflex, active Reflex dans le jeu : il fait mieux et remplace ce réglage.	Más reactividad sin perder imágenes por segundo. «Ultra» gana un poco más pero puede dar pequeños tirones cuando el procesador va al máximo. Si un juego ofrece NVIDIA Reflex, actívalo en el juego: funciona mejor y sustituye este ajuste.
 Plus de réparation qui tourne en boucle.	Se acabó la reparación que se repite sin fin.
 Plus de résultats web Bing dans le menu Démarrer.	Sin resultados web de Bing en el menú Inicio.
+Plus de sortie du jeu par erreur, mais plus de Win+G ni Win+V.	Ya no sales del juego por error, pero adiós a Win+G y Win+V.
 Plus de suggestions sponsorisées dans Firefox	Sin sugerencias patrocinadas en Firefox
 Plus de suggestions sponsorisées dans la barre d'adresse de Firefox	Sin sugerencias patrocinadas en la barra de direcciones de Firefox
 Plus de suggestions sur la page d'erreur, et une correction un peu moins fine.	Sin sugerencias en la página de error, y una corrección algo menos fina.
@@ -3867,6 +3881,7 @@ Pour un PC que Microsoft juge trop ancien.	Para un PC que Microsoft considera de
 Pour un bureau plus propre.	Para un escritorio más limpio.
 Pour un jeu dans une définition plus petite que l'écran.	Para un juego con una resolución menor que la pantalla.
 Pour un jeu précis	Para un juego concreto
+Pour un vieux jeu qui saccade, si tu ne fais pas d'Alt+Tab.	Para un juego antiguo con tirones, si no haces Alt+Tab.
 Pour vérifier qu'un fichier n'a pas été modifié.	Para comprobar que un archivo no se ha modificado.
 Pour {*}. Rien qui abîme l'image : seulement moins d'attente et une carte qui reste à pleine vitesse.	Para {0}. Nada que estropee la imagen: solo menos espera y una tarjeta que se mantiene a plena velocidad.
 Pour économiser la batterie, la carte peut retenir certains paquets et les livrer par lots.	Para ahorrar batería, la tarjeta puede retener algunos paquetes y entregarlos por lotes.
@@ -4598,6 +4613,8 @@ Seulement si la transparence est allumée.	Solo si la transparencia está activa
 Seulement si le programme le demande. Sinon, laisse vide.	Solo si el programa lo pide. Si no, déjalo vacío.
 Seulement si tu as Linux installé sur le même PC : sinon, l'heure se décale à chaque changement de système.	Solo si tienes Linux instalado en el mismo PC: si no, la hora se desfasa en cada cambio de sistema.
 Seulement si tu as aussi Linux sur ce PC.	Solo si también tienes Linux en este PC.
+Seulement si tu as des écrans noirs ou du scintillement.	Solo si tienes pantallas negras o parpadeo.
+Seulement si tu as des écrans noirs, du scintillement ou des Alt+Tab qui bloquent. Sinon, garde le MPO : il donne un peu moins de latence en jeu.	Solo si tienes pantallas negras, parpadeo o Alt+Tab que se bloquea. Si no, conserva el MPO: da un poco menos de latencia en los juegos.
 Seulement si tu as installé Linux (WSL).	Solo si instalaste Linux (WSL).
 Seulement si tu as supprimé la Game Bar.	Solo si quitaste la Game Bar.
 Seulement si tu as supprimé la Xbox Game Bar.	Solo si has eliminado la Xbox Game Bar.
@@ -4607,6 +4624,7 @@ Seulement si tu ne partages rien	Solo si no compartes nada
 Seulement si un outil comme hidusbf te le demande.	Solo si una herramienta como hidusbf te lo pide.
 Seulement sur Windows Pro, Entreprise et LTSC.	Solo en Windows Pro, Enterprise y LTSC.
 Seulement sur les premières versions de Windows 11.	Solo en las primeras versiones de Windows 11.
+Seulement un vieux jeu en plein écran qui saccade, et si tu ne fais pas d'Alt+Tab pendant tes parties (Discord, navigateur…). Les jeux récents n'y gagnent presque rien.	Solo un juego antiguo a pantalla completa que da tirones, y si no haces Alt+Tab durante tus partidas (Discord, navegador…). Los juegos recientes casi no ganan nada.
 Seulement utile sur un appareil Surface.	Solo útil en un dispositivo Surface.
 Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe quel programme peut lire ce que fait la carte.	Solo lo usan algunas herramientas de desarrollo. Abierto a todos, cualquier programa puede leer lo que hace la tarjeta.
 ShareX (Screenshots)	ShareX (Screenshots)
@@ -5122,11 +5140,13 @@ Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Mic
 Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	Ya no puedes copiar nada a una memoria USB mientras esté activo.
 Tu ne peux plus signaler de bug à Microsoft.	Ya no puedes informar de errores a Microsoft.
 Tu ne peux plus vérifier ce que tu as tapé.	Ya no puedes comprobar lo que has escrito.
+Tu ne vois plus aucune alerte : ni antivirus, ni mises à jour, ni messages de Discord.	Ya no ves ninguna alerta: ni del antivirus, ni de las actualizaciones, ni mensajes de Discord.
 Tu ne vois plus aucune alerte, même celles de l'antivirus ou des mises à jour.	Ya no ves ninguna alerta, ni siquiera las del antivirus o las actualizaciones.
 Tu ne vois plus les notifications manquées (Discord, Defender…).	Ya no ves las notificaciones perdidas (Discord, Defender…).
 Tu ne vois que {*} images par seconde à l'écran, même si ton jeu en calcule plus. Choisis {*} Hz dans Paramètres > Affichage > Affichage avancé > Fréquence d'actualisation. Avec un câble HDMI ancien, passe en DisplayPort si la fréquence n'apparaît pas.	Solo ves {0} imágenes por segundo en pantalla, aunque tu juego calcule más. Elige {1} Hz en Configuración > Pantalla > Pantalla avanzada > Frecuencia de actualización. Con un cable HDMI antiguo, pasa a DisplayPort si la frecuencia no aparece.
 Tu perds ce raccourci pour compresser ou envoyer un fichier vers une clé.	Pierdes este atajo para comprimir o enviar un archivo a una memoria.
 Tu perds le rangement rapide des fenêtres (glisser au bord, Win+flèches).	Pierdes la colocación rápida de ventanas (arrastrar al borde, Win+flechas).
+Tu perds tous les raccourcis Windows + une touche, dont Win+G (Game Bar), Win+Maj+S (capture d'écran) et Win+V.	Pierdes todos los atajos Windows + tecla, incluidos Win+G (Game Bar), Win+Mayús+S (captura de pantalla) y Win+V.
 Tu perds tous les raccourcis Windows + une touche.	Pierdes todos los atajos Windows + una tecla.
 Tu streames ou tu enregistres (OBS, ShadowPlay, Discord en live)	Haces streaming o grabas (OBS, ShadowPlay, Discord en directo)
 Tu utilises… (coche tout ce qui te sert, même rarement)	Usas… (marca todo lo que te sirva, aunque sea poco)
@@ -5255,9 +5275,11 @@ Un paquet reçu par la carte peut sortir le PC de la veille, ou l'allumer quand 
 Un petit effet caché, pour s'amuser.	Un pequeño efecto oculto, para divertirse.
 Un peu de tout	Un poco de todo
 Un peu moins de latence en fenêtré sans bordure.	Un poco menos de latencia en ventana sin bordes.
+Un peu moins de latence en fenêtré, sans OBS ni overlay.	Un poco menos de latencia en ventana, sin OBS ni overlay.
 Un peu moins de mémoire, pour les PC qui en manquent.	Un poco menos de memoria, para PC que van justos.
 Un peu moins de travail pour le pilote Nvidia.	Un poco menos de trabajo para el driver de Nvidia.
 Un peu plus de FPS, une protection en moins.	Algunos FPS más, una protección menos.
+Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Posiblemente algo más de latencia en los juegos en ventana sin bordes. En las versiones recientes de Windows 11, este ajuste puede no cambiar nada.
 Un peu plus rapide sur les vieux processeurs Intel.	Un poco más rápido en procesadores Intel antiguos.
 Un peu plus rapide, transitions de textures un peu moins douces.	Algo más rápido, transiciones de texturas algo menos suaves.
 Un peu plus rapide, un peu moins net.	Algo más rápido, algo menos nítido.
@@ -5651,6 +5673,7 @@ complète (0-255)	completo (0-255)
 connectée à {*} Gbit/s	conectada a {0} Gbit/s
 connectée à {*} Mbit/s	conectada a {0} Mbit/s
 connexion coupée à {*} sur {*}. Relance le téléchargement : il reprendra où il s'est arrêté.	conexión cortada en {0} de {1}. Vuelve a lanzar la descarga: se reanudará donde se detuvo.
+corrige un problème précis ; sans ce problème, rien à gagner.	corrige un problema concreto; sin ese problema, no hay nada que ganar.
 coupé, il n'enregistre plus tes clips tant que tu ne l'ouvres pas.	desactivado, ya no graba tus clips hasta que lo abras.
 coupé, l'overlay AMD et ses réglages rapides attendent que tu ouvres le logiciel AMD.	desactivado, la superposición de AMD y sus ajustes rápidos esperan a que abras el software de AMD.
 coupé, l'overlay Nvidia (Alt+Z) et l'enregistrement des parties attendent que tu ouvres l'appli Nvidia.	desactivado, la superposición de Nvidia (Alt+Z) y la grabación de partidas esperan a que abras la aplicación de Nvidia.

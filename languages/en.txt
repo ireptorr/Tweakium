@@ -961,6 +961,7 @@ Ceux qui n'ont pas le Game Pass et ne jouent pas aux jeux Xbox sur PC.	Those wit
 Ceux qui n'ont pas monté de disque iSCSI. Ouvrir les dossiers partagés d'un NAS n'est pas concerné.	Those who haven't mounted an iSCSI disk. Opening a NAS's shared folders isn't affected.
 Ceux qui n'ouvrent jamais la section Réseau de l'explorateur.	Those who never open Explorer's Network section.
 Ceux qui n'ouvrent jamais les widgets.	Those who never open the widgets.
+Ceux qui n'utilisent le micro ni avec les applis du Store, ni dans les jeux du Game Pass.	Those who use the microphone neither with Store apps nor in Game Pass games.
 Ceux qui n'utilisent ni VPN ni connexion PPPoE directe.	Those who use neither a VPN nor a direct PPPoE connection.
 Ceux qui n'utilisent ni la page Stockage ni le Store.	Those who use neither the Storage page nor the Store.
 Ceux qui n'utilisent ni le Store ni l'appli Xbox.	Those who use neither the Store nor the Xbox app.
@@ -1006,6 +1007,7 @@ Ceux qui ne copient jamais de photos depuis un téléphone ou un appareil photo 
 Ceux qui ne diffusent pas leur écran sans fil.	Those who don't cast their screen wirelessly.
 Ceux qui ne diffusent rien vers une TV et n'ont pas de souci de connexion en multijoueur.	Those who don't cast anything to a TV and have no connection issues in multiplayer.
 Ceux qui ne diffusent rien vers une TV.	Those who don't cast anything to a TV.
+Ceux qui ne diffusent rien vers une TV. Si un jeu en ligne signale un NAT strict ou modéré, rallume-le.	Those who don't cast anything to a TV. If an online game reports a strict or moderate NAT, turn it back on.
 Ceux qui ne font ni captures ni partage d'écran, ou qui passent par OBS ou ShadowPlay.	Those who don't take screenshots or share their screen, or who use OBS or ShadowPlay.
 Ceux qui ne font pas d'image système avec Windows.	Those who don't make system images with Windows.
 Ceux qui ne font pas de relevés avec l'Analyseur de performances.	Those who don't take readings with Performance Monitor.
@@ -1088,6 +1090,7 @@ Ceux qui réduisent tout par erreur en bougeant la souris vite.	Those who minimi
 Ceux qui se connectent avec un mot de passe ou un code PIN.	Those who sign in with a password or PIN.
 Ceux qui se connectent souvent à leurs propres PC à distance.	Those who often connect to their own PCs remotely.
 Ceux qui se retrouvent coincés dans la boucle de réparation.	Those who get stuck in the repair loop.
+Ceux qui sortent du jeu par erreur avec la touche Windows et n'utilisent pas ses raccourcis (Win+G, Win+Maj+S, Win+V…).	Those who leave the game by mistake with the Windows key and don't use its shortcuts (Win+G, Win+Shift+S, Win+V…).
 Ceux qui suivent leur carte graphique avec un autre outil (MSI Afterburner, HWiNFO).	Those who monitor their graphics card with another tool (MSI Afterburner, HWiNFO).
 Ceux qui tapent leur code PIN ou des chiffres avec le pavé numérique.	Those who type their PIN or numbers with the number pad.
 Ceux qui tapent leur mot de passe devant d'autres personnes ou en stream.	Those who type their password in front of others or on stream.
@@ -1127,6 +1130,7 @@ Ceux qui veulent trouver la cause d'un plantage (pilote, mémoire…).	Those who
 Ceux qui veulent un Windows propre après une réinstallation. Les pilotes ne sont pas concernés.	Those who want a clean Windows after a reinstall. Drivers aren't affected.
 Ceux qui veulent un Windows stable et installent leurs pilotes eux-mêmes.	Those who want a stable Windows and install their drivers themselves.
 Ceux qui veulent un calme total, par exemple sur un PC dédié au jeu.	Those who want total peace, for example on a PC dedicated to gaming.
+Ceux qui veulent un calme total. Les messages de Discord et des autres applis ne s'affichent plus non plus.	Those who want total calm. Messages from Discord and other apps no longer show either.
 Ceux qui veulent un démarrage plus rapide dans ce cas.	Those who want a faster startup in this case.
 Ceux qui veulent un menu Démarrer réduit à leurs applis épinglées.	Those who want a Start menu reduced to their pinned apps.
 Ceux qui veulent un menu plus court.	Those who want a shorter menu.
@@ -1700,6 +1704,7 @@ DirectAccess d'entreprise. Couper : rien chez toi.\n\nAction : démarrage Désac
 Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.	Tell me what it's for: I check what goes with it, and you see the list first.
 Discord, OBS et les navigateurs gardent la caméra. Les applis du Store la perdent.	Discord, OBS and browsers keep the camera. Store apps lose it.
 Discord, OBS et les navigateurs la gardent.	Discord, OBS and browsers keep it.
+Discord, OBS, Steam et les navigateurs le gardent.	Discord, OBS, Steam and browsers keep it.
 Discord, OBS, les jeux et les navigateurs gardent le micro. Les applis du Store le perdent.	Discord, OBS, games and browsers keep the mic. Store apps lose it.
 Discord, OBS, les jeux et les navigateurs le gardent.	Discord, OBS, games and browsers keep it.
 Disque	Disk
@@ -2600,6 +2605,7 @@ L'Assistant stockage ne supprime plus de fichiers tout seul.	Storage Sense no lo
 L'Assistant stockage supprime tout seul des fichiers temporaires ou de la corbeille. Le couper évite qu'il se lance en tâche de fond ; tu gardes la main sur ce qui est supprimé.	Storage Sense deletes temporary files or Recycle Bin contents on its own. Turning it off stops it from running in the background; you stay in control of what gets deleted.
 L'Enregistreur vocal enregistre le son de ton micro.	Voice Recorder records sound from your mic.
 L'Enregistreur vocal et les applis d'appel du Store n'ont plus le micro.	Voice Recorder and Store calling apps no longer get the mic.
+L'Enregistreur vocal, le chat de groupe Xbox et le chat vocal des jeux du Game Pass n'ont plus le micro.	Voice Recorder, Xbox party chat and voice chat in Game Pass games lose the microphone.
 L'Explorateur de fichiers, plus clair et plus pratique.	File Explorer, clearer and handier.
 L'Explorateur montre aussi les fichiers et dossiers que Windows cache d'habitude (par exemple le dossier AppData, où les jeux rangent leurs sauvegardes).	File Explorer also shows the files and folders Windows usually hides (for example the AppData folder, where games keep their saves).
 L'Explorateur montre la fin du nom des fichiers (.exe, .zip, .png…), qui dit de quel type ils sont.	File Explorer shows the end of file names (.exe, .zip, .png…), which tells you what type they are.
@@ -2692,7 +2698,9 @@ La Calculatrice de Windows.	The Windows Calculator.
 La Corbeille dans la colonne de gauche.	The Recycle Bin in the left column.
 La Game Bar (Win+G) affiche des outils par-dessus les jeux : volume par appli, performances, enregistrement des parties.	Game Bar (Win+G) shows tools over your games: per-app volume, performance, game recording.
 La Game Bar actuelle n'est pas touchée.	The current Game Bar isn't touched.
+La Game Bar n'enregistre plus ; OBS et ShadowPlay, si.	The Game Bar stops recording; OBS and ShadowPlay still do.
 La Game Bar ne peut plus enregistrer ni diffuser.	Game Bar can no longer record or stream.
+La Game Bar ne peut plus enregistrer tes parties (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS et Discord marchent toujours.	The Game Bar can no longer record your games (Win+Alt+G, Win+Alt+R). ShadowPlay, OBS and Discord still work.
 La barre de titre prend la couleur d'accent de Windows.	The title bar takes the Windows accent color.
 La barre des tâches affiche le pourcentage exact de batterie à côté de l'icône.	The taskbar shows the exact battery percentage next to the icon.
 La barre des tâches, le menu Démarrer et les fenêtres deviennent opaques, sans l'effet de verre flouté.	The taskbar, Start menu and windows become opaque, without the blurred glass effect.
@@ -3083,6 +3091,7 @@ Les applis du Microsoft Store ne se mettent plus à jour toutes seules.	Microsof
 Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utiliser ta webcam.	Store apps (Camera, new Teams, WhatsApp…) can no longer use your webcam.
 Les applis du Store (Caméra, nouveau Teams, WhatsApp…) ne peuvent plus utiliser ta webcam. Discord, OBS et les navigateurs ont leur propre réglage et la gardent.	Store apps (Camera, new Teams, WhatsApp…) can no longer use your webcam. Discord, OBS and browsers have their own setting and keep it.
 Les applis du Store (Courrier, Météo, Xbox, Phone Link…) ne tournent plus en tâche de fond. Les programmes classiques (Discord, Steam) ne sont pas concernés.	Store apps (Mail, Weather, Xbox, Phone Link…) no longer run in the background. Classic programs (Discord, Steam) are not affected.
+Les applis du Store (Enregistreur vocal, appli Xbox, jeux du Game Pass…) ne peuvent plus utiliser ton micro. Discord, OBS, Steam et les navigateurs ont leur propre réglage et le gardent.	Store apps (Voice Recorder, Xbox app, Game Pass games…) can no longer use your microphone. Discord, OBS, Steam and browsers have their own setting and keep it.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro.	Store apps (Voice Recorder, new Teams…) can no longer use your mic.
 Les applis du Store (Enregistreur vocal, nouveau Teams…) ne peuvent plus utiliser ton micro. Discord, OBS, les jeux et les navigateurs ont leur propre réglage et le gardent.	Store apps (Voice Recorder, new Teams…) can no longer use your mic. Discord, OBS, games and browsers have their own setting and keep it.
 Les applis du Store n'ouvrent plus ton dossier Documents toutes seules.	Store apps no longer open your Documents folder on their own.
@@ -3199,11 +3208,13 @@ Les jeux récents ont déjà leurs propres ombres de ce type : ici, ça ne fait 
 Les jeux récents s'en occupent eux-mêmes ; ici ça ne fait que coûter.	Recent games handle it themselves; here it only costs.
 Les joueurs de FPS : on vise de façon plus régulière. La plupart des jeux ignorent déjà ce réglage, mais pas le bureau ni les menus.	FPS players: aiming gets more consistent. Most games already ignore this setting, but the desktop and menus don't.
 Les joueurs de jeux anciens en plein écran, s'ils ont de la latence ou des saccades.	Players of older games in full screen, if they have latency or stutters.
+Les joueurs en fenêtré sans bordure qui n'utilisent ni OBS ni overlay (Discord, Steam).	Borderless windowed players who use neither OBS nor an overlay (Discord, Steam).
 Les joueurs en fenêtré sans bordure.	Players in borderless windowed mode.
 Les joueurs en ligne, surtout avec un câble réseau.	Online players, especially with a network cable.
 Les joueurs exigeants qui veulent exactement le même mouvement dans tous les jeux, même les vieux qui utilisent la souris de Windows.	Demanding players who want exactly the same movement in every game, even old ones that use the Windows mouse.
 Les joueurs qui appuient sur la touche Windows par erreur en pleine partie.	Players who press the Windows key by mistake in the middle of a game.
 Les joueurs qui cherchent rarement des fichiers par leur contenu : un programme de moins qui lit les disques pendant les parties.	Players who rarely search files by their contents: one less program reading the disks during games.
+Les joueurs qui n'enregistrent pas avec la Game Bar : cet enregistrement permanent prend un peu de carte graphique. ShadowPlay (Nvidia), OBS et Discord ne sont pas concernés.	Players who don't record with the Game Bar: this permanent recording uses a bit of graphics card. ShadowPlay (Nvidia), OBS and Discord are not affected.
 Les joueurs qui n'installent que des jeux de sources sûres et utilisent Defender. Après avoir ajouté une bibliothèque de jeux, annule puis réapplique.	Players who only install games from trusted sources and use Defender. After adding a game library, undo then apply again.
 Les joueurs qui ne regardent pas de films ou de séries en streaming sur ce PC.	Players who don't watch streamed movies or shows on this PC.
 Les joueurs qui ont de petites saccades au début des parties ou dans les menus.	Players who get small stutters at the start of games or in menus.
@@ -3923,6 +3934,7 @@ Passe sur « Limiter » seulement si des textures scintillent quand le filtrage 
 Passer 5 services en démarrage manuel	Set 5 services to manual startup
 Passer celui-ci	Skip this one
 Passer d'une fenêtre à l'autre (Alt+Tab) devient plus lent, et la Game Bar ne s'affiche plus par-dessus ces jeux.	Switching between windows (Alt+Tab) gets slower, and Game Bar no longer shows over these games.
+Passer d'une fenêtre à l'autre (Alt+Tab, pour Discord ou le navigateur) devient lent, souvent avec un écran noir, et la Game Bar ne s'affiche plus par-dessus ces jeux.	Switching between windows (Alt+Tab, for Discord or the browser) gets slow, often with a black screen, and the Game Bar no longer shows over these games.
 Passer la souris sur le bouton Agrandir d'une fenêtre n'affiche plus le petit menu des dispositions possibles.	Hovering over a window's Maximize button no longer shows the small menu of possible layouts.
 Passer par DXGI permet G-SYNC, la limite d'images et Alt+Tab rapides en fenêtré sans bordure.	Going through DXGI enables G-SYNC, the frame limit and fast Alt+Tab in borderless window.
 Passes	Passes
@@ -4039,6 +4051,7 @@ Plus aucune fenêtre « Voulez-vous autoriser cette application… ». Tout tour
 Plus aucune mise à jour ne peut se télécharger.	No update can be downloaded anymore.
 Plus aucune mise à jour, même de sécurité.	No updates at all, not even security ones.
 Plus aucune notification ne s'affiche, et le centre de notifications et le calendrier de la barre des tâches disparaissent.	No notifications show anymore, and the notification center and taskbar calendar disappear.
+Plus aucune notification, même celles de Discord.	No notifications at all, not even Discord's.
 Plus aucune notification, ni le calendrier de la barre.	No notifications at all, nor the taskbar calendar.
 Plus besoin d'appuyer sur Verr. Num.	No need to press Num Lock anymore.
 Plus besoin de cliquer ou d'appuyer sur une touche : on arrive directement au mot de passe.	No need to click or press a key anymore: you go straight to the password.
@@ -4168,6 +4181,7 @@ Plus de regroupement ni de colonnes spéciales (photos, musique).	No more groupi
 Plus de réactivité sans perdre d'images par seconde. « Ultra » gagne encore un peu mais peut faire de petites saccades quand le processeur est à fond. Si un jeu propose NVIDIA Reflex, active Reflex dans le jeu : il fait mieux et remplace ce réglage.	More responsiveness without losing frames per second. "Ultra" gains a bit more but can cause small stutters when the processor is maxed out. If a game offers NVIDIA Reflex, turn Reflex on in the game: it does better and replaces this setting.
 Plus de réparation qui tourne en boucle.	No more repair stuck in a loop.
 Plus de résultats web Bing dans le menu Démarrer.	No more Bing web results in the Start menu.
+Plus de sortie du jeu par erreur, mais plus de Win+G ni Win+V.	No more leaving the game by mistake, but no more Win+G or Win+V.
 Plus de suggestions sponsorisées dans Firefox	No more sponsored suggestions in Firefox
 Plus de suggestions sponsorisées dans la barre d'adresse de Firefox	No more sponsored suggestions in the Firefox address bar
 Plus de suggestions sur la page d'erreur, et une correction un peu moins fine.	No more suggestions on the error page, and slightly less accurate correction.
@@ -4318,6 +4332,7 @@ Pour un PC que Microsoft juge trop ancien.	For a PC that Microsoft considers too
 Pour un bureau plus propre.	For a cleaner desktop.
 Pour un jeu dans une définition plus petite que l'écran.	For a game in a smaller resolution than the screen.
 Pour un jeu précis	For a specific game
+Pour un vieux jeu qui saccade, si tu ne fais pas d'Alt+Tab.	For an old game that stutters, if you don't Alt+Tab.
 Pour vérifier qu'un fichier n'a pas été modifié.	To check that a file hasn't been changed.
 Pour {*}. Rien qui abîme l'image : seulement moins d'attente et une carte qui reste à pleine vitesse.	For {0}. Nothing that damages the image: only less waiting and a card that stays at full speed.
 Pour économiser la batterie, la carte peut retenir certains paquets et les livrer par lots.	To save battery, the card can hold some packets and deliver them in batches.
@@ -5228,6 +5243,8 @@ Seulement si la transparence est allumée.	Only if transparency is turned on.
 Seulement si le programme le demande. Sinon, laisse vide.	Only if the program asks for it. Otherwise, leave empty.
 Seulement si tu as Linux installé sur le même PC : sinon, l'heure se décale à chaque changement de système.	Only if you have Linux installed on the same PC: otherwise, the time shifts every time you switch systems.
 Seulement si tu as aussi Linux sur ce PC.	Only if you also have Linux on this PC.
+Seulement si tu as des écrans noirs ou du scintillement.	Only if you get black screens or flickering.
+Seulement si tu as des écrans noirs, du scintillement ou des Alt+Tab qui bloquent. Sinon, garde le MPO : il donne un peu moins de latence en jeu.	Only if you get black screens, flickering or Alt+Tab freezes. Otherwise keep MPO: it gives slightly less latency in games.
 Seulement si tu as installé Linux (WSL).	Only if you installed Linux (WSL).
 Seulement si tu as supprimé la Game Bar.	Only if you removed the Game Bar.
 Seulement si tu as supprimé la Xbox Game Bar.	Only if you removed Xbox Game Bar.
@@ -5237,6 +5254,7 @@ Seulement si tu ne partages rien	Only if you don't share anything
 Seulement si un outil comme hidusbf te le demande.	Only if a tool like hidusbf asks you to.
 Seulement sur Windows Pro, Entreprise et LTSC.	Only on Windows Pro, Enterprise and LTSC.
 Seulement sur les premières versions de Windows 11.	Only on the first versions of Windows 11.
+Seulement un vieux jeu en plein écran qui saccade, et si tu ne fais pas d'Alt+Tab pendant tes parties (Discord, navigateur…). Les jeux récents n'y gagnent presque rien.	Only an old fullscreen game that stutters, and only if you don't Alt+Tab during your games (Discord, browser…). Recent games gain almost nothing.
 Seulement utile sur un appareil Surface.	Only useful on a Surface device.
 Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe quel programme peut lire ce que fait la carte.	Only a few developer tools use it. Open to everyone, any program can read what the card is doing.
 Si Windows est vraiment cassé, il faudra lancer la réparation toi-même depuis une clé d'installation.	If Windows is really broken, you'll have to start the repair yourself from an installation USB stick.
@@ -5748,6 +5766,7 @@ Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	You can no lo
 Tu ne peux plus signaler de bug à Microsoft.	You can no longer report bugs to Microsoft.
 Tu ne peux plus vérifier ce que tu as tapé.	You can no longer check what you typed.
 Tu ne peux plus vérifier ce que tu tapes.	You can no longer check what you type.
+Tu ne vois plus aucune alerte : ni antivirus, ni mises à jour, ni messages de Discord.	You no longer see any alert: no antivirus, no updates, no Discord messages.
 Tu ne vois plus aucune alerte, même celles de l'antivirus ou des mises à jour.	You no longer see any alerts, not even antivirus or update ones.
 Tu ne vois plus les alertes de Defender ni aucune notification.	You no longer see Defender alerts or any notification.
 Tu ne vois plus les notifications manquées (Discord, Defender…).	You no longer see missed notifications (Discord, Defender…).
@@ -5755,6 +5774,7 @@ Tu ne vois que {*} images par seconde à l'écran, même si ton jeu en calcule p
 Tu perds ce raccourci pour compresser ou envoyer un fichier vers une clé.	You lose this shortcut to compress a file or send it to a USB stick.
 Tu perds le rangement des fenêtres (Win+flèches).	You lose window snapping (Win+arrows).
 Tu perds le rangement rapide des fenêtres (glisser au bord, Win+flèches).	You lose quick window snapping (drag to the edge, Win+arrows).
+Tu perds tous les raccourcis Windows + une touche, dont Win+G (Game Bar), Win+Maj+S (capture d'écran) et Win+V.	You lose every Windows + key shortcut, including Win+G (Game Bar), Win+Shift+S (screenshot) and Win+V.
 Tu perds tous les raccourcis Windows + une touche.	You lose all Windows + key shortcuts.
 Tu perds une protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) exigent qu'elle soit activée. Si elle est verrouillée par l'UEFI, ce réglage n'aura pas d'effet : vérifie dans Sécurité Windows > Sécurité de l'appareil > Isolation du noyau.	You lose a protection against malicious drivers. Some anti-cheats (FACEIT, Vanguard depending on the version) require it to be on. If it's locked by UEFI, this setting will have no effect: check in Windows Security > Device security > Core isolation.
 Tu peux toujours leur ouvrir un fichier à la main.	You can still open a file in them by hand.
@@ -5896,9 +5916,11 @@ Un petit effet caché, pour s'amuser.	A little hidden effect, just for fun.
 Un peu de place disque. Redémarrage nécessaire.	A bit of disk space. Restart required.
 Un peu de tout	A bit of everything
 Un peu moins de latence en fenêtré sans bordure.	A little less latency in borderless windowed mode.
+Un peu moins de latence en fenêtré, sans OBS ni overlay.	A bit less latency in windowed mode, without OBS or overlays.
 Un peu moins de mémoire, pour les PC qui en manquent.	A bit less memory, for PCs that are short on it.
 Un peu moins de travail pour le pilote Nvidia.	A bit less work for the Nvidia driver.
 Un peu plus de FPS, une protection en moins.	A few more FPS, one less protection.
+Un peu plus de latence possible dans les jeux en fenêtré sans bordure. Sur les versions récentes de Windows 11, ce réglage peut ne plus rien changer.	Possibly a bit more latency in borderless windowed games. On recent versions of Windows 11, this setting may no longer change anything.
 Un peu plus rapide sur les vieux processeurs Intel.	A bit faster on old Intel processors.
 Un peu plus rapide, transitions de textures un peu moins douces.	A bit faster, slightly less smooth texture transitions.
 Un peu plus rapide, un peu moins net.	A bit faster, slightly less sharp.
@@ -6280,6 +6302,7 @@ complète (0-255)	full (0-255)
 connectée à {*} Gbit/s	connected at {0} Gbit/s
 connectée à {*} Mbit/s	connected at {0} Mbit/s
 connexion coupée à {*} sur {*}. Relance le téléchargement : il reprendra où il s'est arrêté.	connection lost at {0} of {1}. Restart the download: it will resume where it stopped.
+corrige un problème précis ; sans ce problème, rien à gagner.	fixes a specific problem; without that problem, nothing to gain.
 coupé, il n'enregistre plus tes clips tant que tu ne l'ouvres pas.	off, it no longer records your clips until you open it.
 coupé, l'overlay AMD et ses réglages rapides attendent que tu ouvres le logiciel AMD.	off, the AMD overlay and its quick settings wait until you open the AMD software.
 coupé, l'overlay Nvidia (Alt+Z) et l'enregistrement des parties attendent que tu ouvres l'appli Nvidia.	off, the Nvidia overlay (Alt+Z) and game recording wait until you open the Nvidia app.

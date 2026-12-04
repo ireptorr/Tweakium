@@ -272,7 +272,7 @@ namespace Tweakium
             double go = PC.MemoireGo;
             if (go > 0)
             {
-                if (id == "CompressionMemoire" && go < 12)
+                if (id == "CompressionMemoire" && go < 15)   // 16 Go affichent ~15,9 Go
                     return "Avec " + Math.Round(go) + " Go de mémoire, la compression aide Windows quand la mémoire se remplit : garde-la.";
                 if (id == "WU_WPFTweaksSvcHostSplitting" && go >= 15)
                     return "Utile seulement avec 12 Go de mémoire ou moins.";

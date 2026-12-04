@@ -3,17 +3,17 @@
 # Les services « À garder » ont aussi leur phrase (SVC_…).
 $Script:TextesCourts = @{
     'ModeJeu' = @{ C = 'Le jeu passe en priorité, sans mise à jour pendant la partie.' }
-    'GameDVR' = @{ C = 'Windows ne filme plus tes parties en fond.'; N = 'Couper l''enregistrement des parties (Game DVR)' }
+    'GameDVR' = @{ C = 'La Game Bar n''enregistre plus ; OBS et ShadowPlay, si.'; N = 'Couper l''enregistrement des parties (Game DVR)' }
     'ProfilMultimedia' = @{ C = 'Moins de processeur réservé aux tâches de fond.' }
-    'ULT_HCIF' = @{ C = 'Un peu moins de latence en fenêtré sans bordure.'; N = 'Affichage direct des jeux en fenêtré' }
-    'ULT_FSE' = @{ C = 'Vrai plein écran, utile pour les vieux jeux.' }
+    'ULT_HCIF' = @{ C = 'Un peu moins de latence en fenêtré, sans OBS ni overlay.'; N = 'Affichage direct des jeux en fenêtré' }
+    'ULT_FSE' = @{ C = 'Pour un vieux jeu qui saccade, si tu ne fais pas d''Alt+Tab.' }
     'ExclusionsJeux' = @{ C = 'Chargements plus rapides, un peu moins de protection.'; N = 'Dossiers de jeux ignorés par l''antivirus' }
     'W11D_GameBarLiens' = @{ C = 'Seulement si tu as supprimé la Game Bar.'; N = 'Plus de fenêtre « ms-gamebar » sans la Game Bar' }
     'AccelSouris' = @{ C = 'Même geste, même distance : visée plus régulière.' }
     'CAP_SourisMarkC' = @{ C = 'Le même mouvement partout, même dans les vieux jeux.'; N = 'Souris sans accélération, partout (correctif MarkC)' }
     'PollingArrierePlan' = @{ C = 'Utile en fenêtré avec un deuxième écran.'; N = 'Souris à pleine vitesse en arrière-plan' }
     'TouchesRemanentes' = @{ C = 'Appuyer 5 fois sur Maj ne te sort plus du jeu.'; N = 'Plus de « Touches rémanentes » en jeu' }
-    'ULT_ToucheWindows' = @{ C = 'Windows + D, E, Tab… ne te sortent plus du jeu.' }
+    'ULT_ToucheWindows' = @{ C = 'Plus de sortie du jeu par erreur, mais plus de Win+G ni Win+V.' }
     'VerrNum' = @{ C = 'Plus besoin d''appuyer sur Verr. Num.' }
     'WA_Glisser' = @{ C = 'Moins de fichiers déplacés par erreur.' }
     'WA_XMouse' = @{ C = 'Plus besoin de cliquer pour taper dans une fenêtre.'; N = 'La fenêtre sous la souris devient active' }
@@ -36,7 +36,7 @@ $Script:TextesCourts = @{
     'ULT_PiloteNvme' = @{ C = 'SSD plus rapide sur les petits fichiers, encore en test.' }
     'HAGS' = @{ C = 'Selon le jeu, ça enlève ou ça crée des saccades.' }
     'JeuxFenetre' = @{ C = 'Moins de latence pour les jeux en fenêtre.' }
-    'MPO' = @{ C = 'Contre les écrans noirs et le scintillement.' }
+    'MPO' = @{ C = 'Seulement si tu as des écrans noirs ou du scintillement.' }
     'ULT_MsiGpu' = @{ C = 'La carte graphique répond un peu plus vite.' }
     'ULT_NvidiaHdcp' = @{ C = 'Un peu moins de travail pour le pilote Nvidia.' }
     'ULT_NvidiaP0' = @{ C = 'Moins de petites saccades, plus de consommation.' }
@@ -108,7 +108,7 @@ $Script:TextesCourts = @{
     'TIW_PermHistoriqueAppels' = @{ C = 'Ton historique d''appels reste privé.' }
     'TIW_PermImages' = @{ C = 'Elles ne parcourent plus tes photos.' }
     'TIW_PermMessages' = @{ C = 'Tes SMS restent privés.' }
-    'TIW_PermMicro' = @{ C = 'Discord, OBS, les jeux et les navigateurs le gardent.' }
+    'TIW_PermMicro' = @{ C = 'Discord, OBS, Steam et les navigateurs le gardent.' }
     'TIW_PermMouvement' = @{ C = 'Utile seulement sur tablette ou portable.' }
     'TIW_PermNotifications' = @{ C = 'Elles ne lisent plus les notifications des autres.' }
     'TIW_PermRadios' = @{ C = 'Elles ne touchent plus au Wi-Fi ni au Bluetooth.' }
@@ -215,7 +215,7 @@ $Script:TextesCourts = @{
     'WA_AeroShake' = @{ C = 'Les autres fenêtres restent à leur place.' }
     'WA_AltTabClassique' = @{ C = 'De petites icônes, comme sur Windows 7.' }
     'WU_WPFToggleWindowSnapping' = @{ C = 'Les fenêtres ne se collent plus aux bords.' }
-    'WU_WPFTweaksDisableNotifications' = @{ C = 'Plus aucune notification, ni le calendrier de la barre.' }
+    'WU_WPFTweaksDisableNotifications' = @{ C = 'Plus aucune notification, même celles de Discord.' }
     'DossiersAuto' = @{ C = 'Les gros dossiers s''ouvrent plus vite.' }
     'Extensions' = @{ C = 'Tu vois si c''est un .exe, un .zip ou une image.' }
     'W11D_DossiersCePC' = @{ C = 'Tes dossiers perso remis au-dessus des disques.'; N = 'Remettre tes dossiers personnels dans « Ce PC »' }
