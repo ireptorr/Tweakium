@@ -21,13 +21,16 @@ on:
       languagepack:
         description: "Language to take from Microsoft's language pack ISO and add into a real Windows ISO, e.g. fr-FR (runs only that test)"
         default: ""
+      vm:
+        description: "check = only show whether a Linux runner can run a virtual machine (KVM); runs only that test"
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   test:
-    if: inputs.languagepack == ''
+    if: inputs.languagepack == '' && inputs.vm == ''
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -133,7 +136,7 @@ jobs:
           }
 
   language-pack:
-    if: inputs.languagepack != ''
+    if: inputs.languagepack != '' && inputs.vm == ''
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -267,3 +270,16 @@ jobs:
           $i = Get-WindowsImage -ImagePath "${l}:\sources\install.wim" -Index 1
           Write-Host "Edition: $($i.ImageName) / $($i.EditionId) / $($i.Version) / languages: $(@($i.Languages) -join ', ') / default: $(@($i.Languages)[$i.DefaultLanguageIndex])"
           foreach ($f in 'boot\etfsboot.com', 'efi\microsoft\boot\efisys.bin', 'sources\boot.wim', 'autounattend.xml') { Write-Host "  $f : $(Test-Path "${l}:\$f")" }
+
+  vm-check:
+    if: inputs.vm == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Virtualization on this runner
+        run: |
+          ls -l /dev/kvm || true
+          grep -cE 'vmx|svm' /proc/cpuinfo || true
+          nproc; free -g; df -h / /mnt
+          lscpu | head -20
+          apt-cache policy qemu-system-x86 ovmf swtpm genisoimage xorriso | grep -E '^[a-z]|Candidate'
