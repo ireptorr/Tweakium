@@ -77,6 +77,7 @@ namespace Tweakium
             Apparence.Change += QuandTheme;
             QuandTheme();
             zonePages = (Grid)Fenetre.FindName("ZonePages");
+            DefilementMarges.Brancher(zonePages, delegate { return Courante; });   // molette dans les marges autour de la page
             navigation = (StackPanel)Fenetre.FindName("Navigation");
             ((TextBlock)Fenetre.FindName("TexteVersion")).Text = Programme.Version;
             if (Programme.Simulation) ((Border)Fenetre.FindName("BadgeSimulation")).Visibility = Visibility.Visible;
