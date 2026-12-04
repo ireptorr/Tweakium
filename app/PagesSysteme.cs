@@ -1438,7 +1438,8 @@ namespace Tweakium
     // ----- Mises à jour de l'outil (dépôt GitHub dans github-repo.txt) -----
     public static class MiseAJour
     {
-        public static string Version, Page, Fichier;
+        public static string Version, Page, Fichier, Empreinte;   // Empreinte : SHA-256 du .exe donnée par GitHub
+        public static long Taille;
         public static event Action Change;
         public static string Etat = "";
 
@@ -1485,16 +1486,14 @@ namespace Tweakium
                 if (!silencieux) Journal.Ecrire("Mises à jour : aucun dépôt GitHub réglé (fichier github-repo.txt).", "Attention");
                 return;
             }
-            string v = null, page = null, fichier = null, erreur = null;
+            string v = null, page = null, fichier = null, empreinte = null, erreur = null;
+            long taille = 0;
             U.Fond(delegate
             {
                 try
                 {
-                    object r = J.Lire(Web.Texte("https://api.github.com/repos/" + depot + "/releases/latest", 15000, "Tweakium"));
-                    v = J.S(r, "tag_name").TrimStart('v', 'V');
-                    page = J.S(r, "html_url");
-                    foreach (object a in J.A(r, "assets"))
-                        if (J.S(a, "name").EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { fichier = J.S(a, "browser_download_url"); break; }
+                    var i = MajExe.Lire(depot);   // NouvelleVersion.cs
+                    v = i.Version; page = i.Page; fichier = i.Url; empreinte = i.Sha256; taille = i.Taille;
                 }
                 catch (Exception e) { erreur = e.Message; }
             }, delegate
@@ -1508,11 +1507,16 @@ namespace Tweakium
                 if (Regex.IsMatch(v, @"^3(\.|$)")) v = Programme.Version;
                 if (PlusRecente(v, Programme.Version))
                 {
-                    Version = v; Page = page; Fichier = fichier;
+                    Version = v; Page = page; Fichier = fichier; Empreinte = empreinte; Taille = taille;
                     Etat = "Version " + v + " disponible (tu as la " + Programme.Version + ").";
-                    // Vérification discrète : pastille « Nouveau » sur À propos, sans ouvrir le journal.
+                    // Vérification discrète : bandeau en haut des pages et pastille « Nouveau » sur À propos, sans ouvrir le journal
+                    // (rien du tout pour une version que tu as choisi d'ignorer, sauf si tu as cliqué « Vérifier »).
                     Journal.Ecrire("Nouvelle version de Tweakium disponible : " + v + " (tu as la " + Programme.Version + "). À propos > Mettre à jour.", silencieux ? "Info" : "Attention");
-                    if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", "Nouveau");
+                    if (!silencieux || !BandeauMaj.Ignoree(v))
+                    {
+                        if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", "Nouveau");
+                        BandeauMaj.Montrer(!silencieux);
+                    }
                 }
                 else
                 {
@@ -1523,13 +1527,8 @@ namespace Tweakium
             });
         }
 
-        // Télécharge le .exe de la nouvelle version dans Téléchargements et ouvre le dossier : tu remplaces toi-même le fichier.
-        public static void Installer()
-        {
-            if (Version == null) { Verifier(false); return; }
-            if (string.IsNullOrEmpty(Fichier)) { U.Lien(Page); return; }
-            Moteur.Appeler("Start-MiseAJour", Moteur.P("Url", Fichier, "NouvelleVersion", Version));
-        }
+        // Télécharge la nouvelle version dans l'appli, la vérifie et la met à la place de l'ancienne (bandeau, NouvelleVersion.cs).
+        public static void Installer() { BandeauMaj.Installer(); }
     }
 
     // ----- Page Crédits -----

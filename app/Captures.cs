@@ -109,6 +109,11 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
+            // Bandeau « Une nouvelle version est disponible » (exemple avec la version suivante), pendant le téléchargement, puis installée.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "nouvelle-version-" + th[1], Boite = "nouvelle-version", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nouvelle-version-telechargement-noir", Boite = "nouvelle-version:telechargement", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nouvelle-version-prete-noir", Boite = "nouvelle-version:prete", Attente = 1400 });
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
@@ -169,6 +174,7 @@ namespace Tweakium
                 }
                 var e = plan[i];
                 Toast.Cacher();
+                BandeauMaj.FinExemple();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);
@@ -283,6 +289,10 @@ namespace Tweakium
                 var reste = Direct.ACouper(g.Visibles());
                 if (reste.Count == 0) reste = g.Visibles();
                 QuestionsServices.Demander(g, reste, true);
+            }
+            else if (e.Boite.StartsWith("nouvelle-version", StringComparison.Ordinal))
+            {
+                BandeauMaj.Exemple(e.Boite.Length > 17 ? e.Boite.Substring(17) : "");
             }
             else if (e.Boite == "demarrage-ajouter")
             {
