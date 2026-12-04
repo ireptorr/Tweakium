@@ -345,9 +345,9 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts'
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -440,6 +440,20 @@ if ($Script:TextesClairs) {
         if ($x.N) { $u.Nom = $x.N }
         if ($x.L) { $u.Ligne = $x.L }
         if ($x.P) { $u.Pour = $x.P }
+    }
+}
+# Textes courts (catalogue\TextesCourts.ps1) : une phrase d'une ligne (C) et, parfois, un nom plus court (N).
+# Le nom d'avant reste dans NomOrigine (recherche et captures « avant »).
+if ($Script:TextesCourts) {
+    foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+        $x = $Script:TextesCourts[[string]$t.Id]
+        if (-not $x) { continue }
+        if ($x.C) { $t.Court = $x.C }
+        if ($x.N) { if (-not $t.NomOrigine) { $t.NomOrigine = $t.Nom }; $t.Nom = $x.N }
+    }
+    foreach ($s in $Script:ServicesAGarder) {
+        $x = $Script:TextesCourts['SVC_' + $s.Nom]
+        if ($x -and $x.C) { $s.Court = $x.C }
     }
 }
 # Garde-fou : un réglage sans niveau valide passe en orange (confirmation demandée).
@@ -1201,7 +1215,7 @@ if ($Moteur) {
 
     # Tout ce que l'interface affiche, en JSON : écrit une fois par version, relu instantanément ensuite.
     function Export-CatalogueMoteur([string]$Chemin) {
-        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds'
+        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds', 'Court'
         $reglages = foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
             if (-not $t -or -not $t.Id) { continue }
             $o = [ordered]@{}
@@ -1222,7 +1236,7 @@ if ($Moteur) {
         }
         $themes = foreach ($k in $Script:Themes.Keys) {
             $th = $Script:Themes[$k]
-            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
+            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s]; Phrase = $(if ($Script:PhrasesSections) { [string]$Script:PhrasesSections["$k|$s"] } else { '' }) } }) }
         }
         $ultimate = foreach ($u in $Script:CatalogueUltimate) {
             [ordered]@{ Fichier = [string]$u.Fichier; Nom = [string]$u.Nom; Description = [string]$u.Description; Niveau = [string]$u.Niveau; Theme = [string]$u.Theme
@@ -1235,7 +1249,7 @@ if ($Moteur) {
             Themes = @($themes)
             SectionsOutils = @(foreach ($s in $Script:SectionsOutils.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$Script:SectionsOutils[$s] } })
             Ultimate = @($ultimate)
-            ServicesAGarder = @(foreach ($s in $Script:ServicesAGarder) { [ordered]@{ Nom = [string]$s.Nom; Affiche = [string]$s.Affiche; Description = [string]$s.Description; Casse = [string]$s.Casse } })
+            ServicesAGarder = @(foreach ($s in $Script:ServicesAGarder) { [ordered]@{ Nom = [string]$s.Nom; Affiche = [string]$s.Affiche; Description = [string]$s.Description; Casse = [string]$s.Casse; Court = [string]$s.Court } })
             Profils = @(foreach ($n in $Script:Profils.Keys) { $p = $Script:Profils[$n]; [ordered]@{ Nom = [string]$n; Glyphe = [string]$p.Glyphe; Description = [string]$p.Description; Preset = [string]$p.Preset; Reglages = (Get-ListeTexte $p.Reglages); CouperUsages = (Get-ListeTexte $p.CouperUsages) } })
             QuestionsProfil = @(foreach ($q in $Script:QuestionsProfil) { [ordered]@{ Cle = [string]$q.Cle; Texte = [string]$q.Texte; Aide = [string]$q.Aide; Usages = (Get-ListeTexte $q.Usages); Exclure = (Get-ListeTexte $q.Exclure) } })
             Doublons = (ConvertTo-Simple $Script:Doublons)

@@ -24,7 +24,7 @@ namespace Tweakium
             public string Recherche;        // non nul : la page est filtrée sur ce texte (un identifiant de réglage, par exemple)
             public bool Bas, Details, Fait;
             public bool Anciens;            // textes d'origine des sources (capture « avant »)
-            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G ») ; thème repliable : section à déplier
+            public string Deplier;          // page Services : groupe à déplier (« S », « A », « G ») ; page de réglages : catégorie à ouvrir
             public string Boite;            // fenêtre de dialogue à montrer : « groupe:A », « reglage:<id> », « question »
             public int Attente = 1600;
             public bool MenuReduit;         // menu de gauche réduit à une barre d'icônes
@@ -43,8 +43,9 @@ namespace Tweakium
             {
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-" + th[1] });
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "accueil-bas-" + th[1], Bas = true });   // profils et « Où en est ton PC ? »
-                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-" + th[1] });
-                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Details = true });
+                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-" + th[1] });   // catégories fermées d'office
+                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-ouvert-" + th[1], Deplier = "Jeu" });
+                plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Deplier = "Jeu", Details = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "logiciels-" + th[1], Attente = 3000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Menu clic droit", Fichier = "menu-" + th[1], Attente = 2200 });
@@ -131,8 +132,8 @@ namespace Tweakium
             if (!string.IsNullOrEmpty(Seulement)) plan = plan.Where(e => e.Fichier.StartsWith(Seulement, StringComparison.OrdinalIgnoreCase)).ToList();
             string themeAvant = Apparence.Choisi;
             bool menuAvant = f.MenuReduit;
-            var replisAvant = Repli.Copie();   // captures avec toutes les sections dépliées, puis l'état d'avant
-            Repli.ToutDeplier();
+            var replisAvant = Repli.Copie();   // captures avec chaque page dans son état d'office, puis l'état d'avant
+            Repli.ParDefaut();
             string pageAvant = f.Courante != null ? f.Courante.Cle : "Accueil";
             var w = f.Fenetre;
             var etatAvant = w.WindowState;
@@ -208,7 +209,8 @@ namespace Tweakium
                 var pna2 = p as PageNvidiaAvance;
                 if (pna2 != null) pna2.ToutReplier(e.Replie);
                 var pr2 = p as PageReglages;
-                if (pr2 != null && !(p is PageServices)) pr2.ToutReplier(e.Replie, true);
+                // Grandes pages : catégories fermées d'office, sauf celle demandée (Deplier) ; Replie : tout fermé sauf la première.
+                if (pr2 != null && !(p is PageServices)) { if (e.Replie) pr2.ToutReplier(true, true); else pr2.EtatDOffice(e.Deplier); }
                 var pth = p as PageTheme;
                 if (pth != null) pth.DeplierSeul(e.Deplier);   // thème repliable (Navigateurs) : tout replié, sauf la section demandée
                 var psv = p as PageServices;

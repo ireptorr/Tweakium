@@ -90,6 +90,7 @@ namespace Tweakium
     {
         public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
         public string NomOrigine, Ligne, Pour, Perds;     // textes simples (catalogue\Textes.ps1)
+        public string Court;                              // phrase d'une ligne sous le nom (catalogue\TextesCourts.ps1)
         public string NomFr;                              // nom en français (le verbe du bouton de confirmation en dépend)
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
@@ -110,9 +111,9 @@ namespace Tweakium
         public string Fichier, Nom, Description, Niveau, Theme, Section, Options, Annulation, Bloques, SiteUrl, SiteNom, Ligne, Pour;
         public bool SiteSeul;
     }
-    public class SectionT { public string Nom, Glyphe; }
+    public class SectionT { public string Nom, Glyphe, Phrase; }   // Phrase : une ligne sous le titre de la catégorie
     public class ThemeT { public string Nom, Glyphe, Intro; public bool Repliable; public List<SectionT> Sections = new List<SectionT>(); }   // Repliable : un menu repliable par section
-    public class ServiceGarde { public string Nom, Affiche, Description, Casse; }
+    public class ServiceGarde { public string Nom, Affiche, Description, Casse, Court; }
     public class Profil { public string Nom, Glyphe, Description, Preset; public List<string> Reglages, CouperUsages; }
     public class Question { public string Cle, Texte, Aide; public List<string> Usages, Exclure; }
     public class Logiciel { public string Nom, Categorie, Winget, Lien, Description; }
@@ -168,7 +169,7 @@ namespace Tweakium
                 t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
                 t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
                 t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
-                t.NomOrigine = J.S(o, "NomOrigine"); t.Ligne = J.S(o, "Ligne"); t.Pour = J.S(o, "Pour"); t.Perds = J.S(o, "Perds");
+                t.NomOrigine = J.S(o, "NomOrigine"); t.Ligne = J.S(o, "Ligne"); t.Pour = J.S(o, "Pour"); t.Perds = J.S(o, "Perds"); t.Court = J.S(o, "Court");
                 t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
                 t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
                 t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
@@ -178,12 +179,12 @@ namespace Tweakium
                     t.Registre.Add(new OpRegistre { Chemin = J.S(r, "Chemin"), Nom = J.S(r, "Nom"), Type = J.S(r, "Type"), Valeur = v });
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
-                t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
+                t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Court + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
                 if (!L.Fr)
                 {
                     t.Nom = D(t.Nom); t.Description = D(t.Description); t.Risque = D(t.Risque); t.Ligne = D(t.Ligne);
-                    t.Pour = D(t.Pour); t.Perds = D(t.Perds); t.Casse = D(t.Casse);
-                    t.TexteRecherche = t.Nom + " " + t.Ligne + " " + t.Description + " " + t.TexteRecherche;   // dans les deux langues
+                    t.Pour = D(t.Pour); t.Perds = D(t.Perds); t.Casse = D(t.Casse); t.Court = D(t.Court);
+                    t.TexteRecherche = t.Nom + " " + t.Court + " " + t.Ligne + " " + t.Description + " " + t.TexteRecherche;   // dans les deux langues
                 }
                 Reglages.Add(t);
                 ParId[t.Id] = t;
@@ -191,7 +192,7 @@ namespace Tweakium
             foreach (object o in J.A(racine, "Themes"))
             {
                 var th = new ThemeT { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Intro = D(J.S(o, "Intro")), Repliable = J.B(o, "Repliable") };
-                foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
+                foreach (object s in J.A(o, "Sections")) th.Sections.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe"), Phrase = D(J.S(s, "Phrase")) });
                 Themes.Add(th);
             }
             foreach (object s in J.A(racine, "SectionsOutils")) SectionsOutils.Add(new SectionT { Nom = J.S(s, "Nom"), Glyphe = J.S(s, "Glyphe") });
@@ -210,7 +211,7 @@ namespace Tweakium
                 ParFichier[u.Fichier] = u;
             }
             foreach (object o in J.A(racine, "ServicesAGarder"))
-                AGarder.Add(new ServiceGarde { Nom = J.S(o, "Nom"), Affiche = D(J.S(o, "Affiche")), Description = D(J.S(o, "Description")), Casse = D(J.S(o, "Casse")) });
+                AGarder.Add(new ServiceGarde { Nom = J.S(o, "Nom"), Affiche = D(J.S(o, "Affiche")), Description = D(J.S(o, "Description")), Casse = D(J.S(o, "Casse")), Court = D(J.S(o, "Court")) });
             foreach (object o in J.A(racine, "Profils"))
                 Profils.Add(new Profil { Nom = J.S(o, "Nom"), Glyphe = J.S(o, "Glyphe"), Description = D(J.S(o, "Description")), Preset = J.S(o, "Preset"), Reglages = J.L(o, "Reglages"), CouperUsages = J.L(o, "CouperUsages") });
             foreach (object o in J.A(racine, "QuestionsProfil"))

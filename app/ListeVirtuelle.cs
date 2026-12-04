@@ -135,24 +135,45 @@ namespace Tweakium
     }
 
     // ----- Sections repliables -----
-    // Sections repliées, par page : « Page|Section ». Retenues d'un lancement à l'autre (fenetre.txt).
+    // Sections repliées ou ouvertes exprès, par page : « Page|Section ». Retenues d'un lancement à l'autre (fenetre.txt).
+    // Les grandes pages de réglages ont leurs catégories fermées d'office : celles qu'on ouvre sont retenues (« +Page|Section »).
     public static class Repli
     {
         static readonly HashSet<string> repliees = new HashSet<string>(StringComparer.Ordinal);
+        static readonly HashSet<string> ouvertes = new HashSet<string>(StringComparer.Ordinal);
         public static string Cle(string page, string section) { return ((page ?? "") + "|" + (section ?? "")).Replace(";", ",").Trim(); }
-        public static bool Est(string cle) { return cle != null && repliees.Contains(cle); }
-        public static void Mettre(string cle, bool replie) { if (cle == null) return; if (replie) repliees.Add(cle); else repliees.Remove(cle); }
-        public static string Texte() { return string.Join(";", repliees.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
-        public static void Lire(string texte)
+        public static bool Est(string cle) { return Est(cle, false); }
+        // fermeeDOffice : section fermée tant qu'on ne l'a pas ouverte.
+        public static bool Est(string cle, bool fermeeDOffice)
         {
-            repliees.Clear();
-            if (string.IsNullOrEmpty(texte)) return;
-            foreach (string n in texte.Split(';')) if (n.Trim().Length > 0) repliees.Add(n.Trim());
+            if (cle == null) return false;
+            if (repliees.Contains(cle)) return true;
+            if (ouvertes.Contains(cle)) return false;
+            return fermeeDOffice;
         }
-        // Captures d'écran : toutes les sections dépliées pendant les captures, puis l'état d'avant.
-        public static List<string> Copie() { return repliees.ToList(); }
-        public static void Remettre(IEnumerable<string> l) { repliees.Clear(); foreach (string n in l) repliees.Add(n); }
-        public static void ToutDeplier() { repliees.Clear(); }
+        public static void Mettre(string cle, bool replie)
+        {
+            if (cle == null) return;
+            repliees.Remove(cle); ouvertes.Remove(cle);
+            if (replie) repliees.Add(cle); else ouvertes.Add(cle);
+        }
+        // Revient à l'état d'office (fermée sur les grandes pages, ouverte ailleurs).
+        public static void Oublier(string cle) { if (cle == null) return; repliees.Remove(cle); ouvertes.Remove(cle); }
+        public static string Texte() { return string.Join(";", Copie().OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
+        public static void Lire(string texte) { Remettre(string.IsNullOrEmpty(texte) ? new string[0] : texte.Split(';')); }
+        // Captures d'écran : chaque page dans son état d'office pendant les captures, puis l'état d'avant.
+        public static List<string> Copie() { return repliees.Concat(ouvertes.Select(x => "+" + x)).ToList(); }
+        public static void Remettre(IEnumerable<string> l)
+        {
+            repliees.Clear(); ouvertes.Clear();
+            foreach (string brut in l)
+            {
+                string n = (brut ?? "").Trim();
+                if (n.StartsWith("+")) { n = n.Substring(1).Trim(); if (n.Length > 0) ouvertes.Add(n); }
+                else if (n.Length > 0) repliees.Add(n);
+            }
+        }
+        public static void ParDefaut() { repliees.Clear(); ouvertes.Clear(); }
 
         // Un bouton « texte + icône » (U.Bouton) dont on change le texte et l'icône.
         public static void Libelle(Button b, string texte, string glyphe)
@@ -236,6 +257,19 @@ namespace Tweakium
             chevron.Visibility = fige ? Visibility.Hidden : Visibility.Visible;
             Cursor = fige ? null : Cursors.Hand;
         }
+    }
+
+    // ----- Blocs : les lignes d'une catégorie collées sous son titre (une seule carte) -----
+    // Le titre s'arrondit en haut seulement quand il est ouvert ; la dernière ligne ferme le bloc.
+    public interface ITeteBloc
+    {
+        bool Joignable { get; }
+        Brush Bord { get; }               // couleur du contour, reprise par les lignes du bloc
+        void Joindre(bool joint);
+    }
+    public interface ILigneBloc
+    {
+        void Placer(bool joint, bool derniere, Brush bord);
     }
 
     // ----- Éléments simples -----

@@ -41,14 +41,17 @@ exit 3
             try
             {
                 string a = Repli.Cle("Nvidia avancé", "Synchro et fréquence"), b = Repli.Cle("Jeu et performances", "Jeu; souris");
-                Repli.ToutDeplier();
-                Repli.Mettre(a, true); Repli.Mettre(b, true);
+                string c = Repli.Cle("Interface", "Apparence");
+                Repli.ParDefaut();
+                Repli.Mettre(a, true); Repli.Mettre(b, true); Repli.Mettre(c, false);
                 string texte = Repli.Texte();
-                Repli.ToutDeplier();
+                Repli.ParDefaut();
                 Repli.Lire(texte);
                 Verifier(Repli.Est(a) && Repli.Est(b) && !Repli.Est(Repli.Cle("Nvidia", "Écrans")), "Sections repliables : état retenu puis relu (" + texte + ")");
                 Repli.Mettre(a, false);
                 Verifier(!Repli.Est(a) && Repli.Est(b), "Sections repliables : une section se déplie seule");
+                // Grandes pages : catégories fermées d'office ; celle qu'on a ouverte le reste d'un lancement à l'autre.
+                Verifier(Repli.Est(Repli.Cle("Interface", "Menu clic droit"), true) && !Repli.Est(c, true), "Catégories fermées d'office, celle ouverte exprès retenue");
             }
             catch (Exception x) { Verifier(false, "Sections repliables : " + x.Message); }
             finally { Repli.Remettre(avant); }
@@ -258,6 +261,15 @@ exit 3
                 Verifier(deux.Count == 0, "une seule ligne par service" + (deux.Count > 0 ? " (en double : " + string.Join(" ; ", deux.Take(8).ToArray()) + ")" : ""));
                 var simples = visibles.Count(t => !string.IsNullOrEmpty(t.Ligne));
                 L("Textes simples : " + simples + " réglage(s) sur " + visibles.Count + " ; sans : " + string.Join(", ", visibles.Where(t => string.IsNullOrEmpty(t.Ligne)).Select(t => t.Id).Take(40).ToArray()));
+                // Une phrase courte (une ligne) sous chaque nom : le texte complet est dans « Détails ».
+                var sansCourt = visibles.Where(t => string.IsNullOrEmpty(t.Court)).Select(t => t.Id).ToList();
+                Verifier(sansCourt.Count == 0, "phrase courte sous chaque réglage (" + (visibles.Count - sansCourt.Count) + " sur " + visibles.Count + (sansCourt.Count > 0 ? " ; sans : " + string.Join(", ", sansCourt.Take(12).ToArray()) : "") + ")");
+                var longues = visibles.Where(t => (t.Court ?? "").Length > 70).Select(t => t.Id + " (" + t.Court.Length + ")").ToList();
+                if (longues.Count > 0) L("INFO    phrases courtes de plus de 70 caractères : " + string.Join(", ", longues.Take(20).ToArray()));
+                var gardesSans = Cat.AGarder.Where(x => string.IsNullOrEmpty(x.Court)).Select(x => x.Nom).ToList();
+                Verifier(gardesSans.Count == 0, "phrase courte sous chaque service à garder" + (gardesSans.Count > 0 ? " (sans : " + string.Join(", ", gardesSans.ToArray()) + ")" : ""));
+                var sectionsSans = Cat.Themes.Where(th => !th.Repliable).SelectMany(th => th.Sections.Where(x => string.IsNullOrEmpty(x.Phrase) && Cat.DePage(th.Nom).Any(t => t.Section == x.Nom)).Select(x => th.Nom + "|" + x.Nom)).ToList();
+                Verifier(sectionsSans.Count == 0, "phrase sous chaque catégorie" + (sectionsSans.Count > 0 ? " (sans : " + string.Join(", ", sectionsSans.ToArray()) + ")" : ""));
             }
             // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);

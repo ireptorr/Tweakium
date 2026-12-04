@@ -966,10 +966,13 @@ namespace Tweakium
                 var leg = new WrapPanel();
                 leg.Margin = new Thickness(18, 0, 0, 0);
                 leg.VerticalAlignment = VerticalAlignment.Center;
-                foreach (var f in new[] { new[] { "S", "Sans risque" }, new[] { "A", "Prudence : je te demande avant" }, new[] { "C", "Risqué : je te demande avant, jamais activé d'office" } })
+                // Trois mots courts ; ce qu'ils veulent dire est dans l'infobulle.
+                foreach (var f in new[] { new[] { "S", "Sans risque", "Sans risque : c'est fait tout de suite." }, new[] { "A", "Prudence", "Prudence : je te demande avant" }, new[] { "C", "Risqué", "Risqué : je te demande avant, jamais activé d'office" } })
                 {
                     var sp = U.Pile(Orientation.Horizontal);
                     sp.Margin = new Thickness(0, 4, 18, 4);
+                    sp.Background = Brushes.Transparent;
+                    sp.ToolTip = L.T(f[2]);
                     var carre = new Border();
                     carre.Width = 9; carre.Height = 9; carre.CornerRadius = new CornerRadius(2);
                     carre.Background = Coul.P(Coul.Niveau(f[0]));
