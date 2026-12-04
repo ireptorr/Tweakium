@@ -115,7 +115,8 @@ namespace Tweakium
             }, false);
         }
 
-        // Vérifications de l'auto-test : le script se lit sans erreur (rien n'est lancé).
+        // Vérifications de l'auto-test : le script se lit sans erreur, et IMAPI sait remplacer sources\PID.txt
+        // (essai sur un mini dossier dans TEMP, effacé ensuite ; aucun ISO n'est écrit).
         public static IEnumerable<KeyValuePair<bool, string>> Verifications()
         {
             System.Management.Automation.Language.Token[] jetons;
@@ -123,7 +124,74 @@ namespace Tweakium
             System.Management.Automation.Language.Parser.ParseInput("$iso = 'a'\r\n" + Code, out jetons, out erreurs);
             yield return new KeyValuePair<bool, string>(erreurs.Length == 0, "ISO avec ton profil : script lisible" + (erreurs.Length > 0 ? " (" + erreurs[0].Message + ", ligne " + erreurs[0].Extent.StartLineNumber + ")" : ""));
             yield return new KeyValuePair<bool, string>(Sortie(@"C:\x\Win11_24H2.iso") == @"C:\x\Win11_24H2-Tweakium.iso" && Sortie(@"C:\x\Win11_24H2-Tweakium.iso") == @"C:\x\Win11_24H2-Tweakium.iso", "ISO avec ton profil : nom du nouvel ISO");
+            string r = EssaiPid();
+            yield return new KeyValuePair<bool, string>(r.StartsWith("OK", StringComparison.Ordinal), "ISO avec ton profil : sources\\PID.txt remplacé par IMAPI (" + r + ")");
         }
+
+        // Mêmes appels IMAPI que Code (dossier sources, Remove, AddTree), dans un PowerShell sur un fil STA comme Silencieux.
+        static string EssaiPid()
+        {
+            string r = "pas de réponse";
+            var fil = new System.Threading.Thread(delegate ()
+            {
+                try
+                {
+                    var iss = System.Management.Automation.Runspaces.InitialSessionState.CreateDefault2();
+                    iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+                    iss.ApartmentState = System.Threading.ApartmentState.STA;
+                    iss.ThreadOptions = System.Management.Automation.Runspaces.PSThreadOptions.UseCurrentThread;
+                    using (var rs = System.Management.Automation.Runspaces.RunspaceFactory.CreateRunspace(iss))
+                    {
+                        rs.Open();
+                        using (var ps = System.Management.Automation.PowerShell.Create())
+                        {
+                            ps.Runspace = rs;
+                            ps.AddScript(CodeEssaiPid);
+                            foreach (var o in ps.Invoke()) if (o != null) r = o.ToString();
+                        }
+                    }
+                }
+                catch (Exception e) { r = "ERREUR " + e.Message; }
+            });
+            fil.SetApartmentState(System.Threading.ApartmentState.STA);
+            fil.IsBackground = true;
+            fil.Start();
+            if (!fil.Join(TimeSpan.FromSeconds(60))) r = "ERREUR trop long";
+            return r;
+        }
+
+        const string CodeEssaiPid = @"
+$ErrorActionPreference = 'Stop'
+$base = Join-Path $env:TEMP ('Tweakium\essai-pid-' + [guid]::NewGuid().ToString('N'))
+$fsi = $null; $sources = $null; $res = $null
+try {
+    New-Item -ItemType Directory -Path (Join-Path $base 'iso\sources') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $base 'pid') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $base 'iso\sources\setup.txt'), 'x')
+    [IO.File]::WriteAllText((Join-Path $base 'iso\sources\PID.txt'), ""[PID]`r`nValue=ANCIENNE`r`n"")
+    [IO.File]::WriteAllText((Join-Path $base 'pid\PID.txt'), ""[PID]`r`nValue=NOUVELLE`r`n"", [Text.Encoding]::ASCII)
+    $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+    $fsi.FileSystemsToCreate = 4
+    $fsi.Root.AddTree((Join-Path $base 'iso'), $false)
+    $par = 'Item'
+    try { $sources = $fsi.Root.Item('sources') } catch { }
+    if (-not $sources) { $par = 'liste'; foreach ($x in $fsi.Root) { if ($x.Name -eq 'sources') { $sources = $x; break } } }
+    if (-not $sources) { throw 'dossier sources introuvable' }
+    if ($fsi.Exists('\sources\PID.txt') -eq 2) { $sources.Remove('PID.txt') }
+    if ($fsi.Exists('\sources\PID.txt') -ne 0) { throw 'ancien PID.txt pas retiré' }
+    $sources.AddTree((Join-Path $base 'pid'), $false)
+    if ($fsi.Exists('\sources\PID.txt') -ne 2 -or $fsi.Exists('\sources\setup.txt') -ne 2) { throw 'PID.txt pas ajouté' }
+    $res = $fsi.CreateResultImage()
+    'OK, dossier par ' + $par + ', ' + $res.TotalBlocks + ' blocs'
+} catch {
+    'ERREUR ' + $_.Exception.Message
+} finally {
+    foreach ($x in @($res, $sources, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
+    $res = $null; $sources = $null; $fsi = $null
+    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
+}
+";
 
         // Lancé sans fenêtre (Silencieux) ; chaque Write-Host va dans le journal du bas.
         const string Code = @"
