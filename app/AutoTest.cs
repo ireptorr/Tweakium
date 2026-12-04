@@ -352,6 +352,7 @@ exit 3
                 TesterNvidia();
                 TesterRepli();
                 TesterReseau();
+                TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

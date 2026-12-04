@@ -379,6 +379,7 @@ Anticrénelage – correction gamma	Anti-aliasing – gamma correction
 Anticrénelage – mode	Anti-aliasing – mode
 Anticrénelage – paramètre	Anti-aliasing – setting
 Anticrénelage – transparence	Anti-aliasing – transparency
+Antivirus, VPN et mots de passe	Antivirus, VPN and passwords
 Aperçu et ouverture des images .webp. Liste « my-bloatware-list » de ThisIsWin11 (Microsoft.WebpImageExtension).	Preview and opening of .webp pictures. ThisIsWin11 “my-bloatware-list” list (Microsoft.WebpImageExtension).
 AppLocker est un système d'entreprise qui décide quelles applis ont le droit de se lancer. Ce service vérifie l'identité des applis pour lui.	AppLocker is a company system that decides which apps are allowed to start. This service checks apps' identity for it.
 Appairage	Pairing
@@ -558,6 +559,7 @@ Autoriser, couper, ou fréquence fixe pour ce jeu.	Allow, turn off, or fixed ref
 Autorisé	Allowed
 Autre solution : réinitialiser ce PC	Another option: reset this PC
 Autre valeur…	Other value…
+Autres	Others
 Autres pilotes (chipset, réseau, Wi-Fi, son, Bluetooth, stockage)	Other drivers (chipset, network, Wi-Fi, sound, Bluetooth, storage)
 Autres réglages	Other settings
 Avant	Before
@@ -1223,6 +1225,7 @@ Cherche un jeu par son nom ou celui de son .exe.	Search for a game by name or by
 Chercher	Search
 Chercher la dernière version	Look for the latest version
 Chercher la mise à jour du BIOS	Look for the BIOS update
+Chercher les inconnus sur internet	Look up unknown ones online
 Chercher les restes	Look for leftovers
 Chercher quand même	Search anyway
 Chercher un réglage	Search for a setting
@@ -1261,6 +1264,7 @@ Choisis le dossier de destination dans une fenêtre.	Pick the destination folder
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Choose the "Sauvegarde-PC-…" folder created before formatting
 Choisis ou tape d'abord le programme du jeu.	First choose or type the game's program.
 Choisis plusieurs fichiers sans tenir Ctrl.	Pick several files without holding Ctrl.
+Choisis son type. Tweakium s'en souviendra.	Choose its type. Tweakium will remember it.
 Choisis un programme (.exe) ou un raccourci	Choose a program (.exe) or a shortcut
 Choix	Choice
 Choix automatique	Automatic choice
@@ -1288,6 +1292,7 @@ Clavier tactile, emojis et saisie	Touch keyboard, emojis and input
 Claviers de musique et contrôleurs DJ.	Music keyboards and DJ controllers.
 Clic automatique avec quelques fonctions avancées et de bonnes performances.	Auto clicker with a few advanced features and good performance.
 Clic automatique complet : à la position de la souris ou à un endroit fixe.	Full auto clicker: at the mouse position or at a fixed spot.
+Clic droit : le ranger dans un autre type.	Right-click: file it under another type.
 Clic droit : « {*} » {*}.	Right-click: "{0}" {1}.
 Clic droit du Bureau : entrée Nvidia retirée.	Desktop right-click: Nvidia entry removed.
 Clic droit du Bureau : « Panneau de configuration NVIDIA » ajouté.	Desktop right-click: "NVIDIA Control Panel" added.
@@ -1381,6 +1386,7 @@ Composants .NET 8 nécessaires aux applications créées avec .NET 8.	.NET 8 com
 Composants .NET 9 nécessaires aux applications créées avec .NET 9.	.NET 9 components needed by applications built with .NET 9.
 Composants COM+ des vieux logiciels	COM+ components of old software
 Composants de la carte	Card components
+Composants partagés	Shared components
 Composants pour les vieux jeux (.NET 3.5 et DirectPlay)	Components for old games (.NET 3.5 and DirectPlay)
 Compresser en fichier ZIP	Compress to ZIP file
 Compresser en « nom.7z » et envoyer par e-mail	Compress to "name.7z" and email
@@ -1762,6 +1768,7 @@ Divers	Miscellaneous
 Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.	Microsoft documentation (standard network driver keywords, TcpAckFrequency) and Intel's (low latency settings). Network adapter page: settings rewritten here.
 Documents (dont les sauvegardes de beaucoup de jeux, dans « My Games »)	Documents (including many games' saves, in "My Games")
 Documents, Images, Musique et Vidéos à gauche.	Documents, Pictures, Music and Videos on the left.
+Documents, PDF et notes	Documents, PDFs and notes
 Donne la priorité CPU 6, GPU 8 et la catégorie « High » aux jeux dans le planificateur multimédia de Windows. CAPET le dit lui-même : probablement un placebo, mais sans danger.	Gives games CPU priority 6, GPU priority 8 and the "High" category in Windows' multimedia scheduler. CAPET says it himself: probably a placebo, but harmless.
 Données VAB par défaut	Default VAB data
 Données de Courrier, Calendrier et Contacts.	Mail, Calendar and Contacts data.
@@ -2476,6 +2483,7 @@ Il ne reste que tes applis épinglées.	Only your pinned apps remain.
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	It will start every time you sign in to Windows. You can turn it off or remove it here whenever you want.
 Il sert juste à vérifier que ça marche.	It's only used to check that it works.
 Illimitée	Unlimited
+Ils mettent tes logiciels à jour en arrière-plan	They keep your software up to date in the background
 Ils sont tous déjà activés.	They're all already on.
 Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.	They were already turned off before Tweakium (by Windows or another tool): they'll be able to start again when Windows needs them. Then restart the PC to finish.
 Image disque (*.iso)|*.iso	Disk image (*.iso)|*.iso
@@ -2617,6 +2625,7 @@ J'ai déjà le fichier	I already have the file
 Java 21 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Free Java 21 (OpenJDK) from Amazon, production-ready.
 Java 25 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Free Java 25 (OpenJDK) from Amazon, production-ready.
 Java 8 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Free Java 8 (OpenJDK) from Amazon, production-ready.
+Je cherche sur internet ce qu'ils sont… {*} sur {*}	Looking them up online… {0} of {1}
 Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.	I check the settings that go with it. Then a few questions about what you use (printer, Bluetooth, Xbox…), then you see the list before anything changes.
 Je coupe {*} sur {*}	I turn off {0} out of {1}
 Je crée d'abord un point de restauration (une seule fois par session), puis j'applique…	I first create a restore point (only once per session), then I apply…
@@ -2625,6 +2634,7 @@ Jeu dans le cloud de Nvidia : joue aux jeux PC en haute qualité sur n'importe q
 Jeu et performances	Gaming and performance
 Jeu, bureautique, streaming… Quelques questions sur ce que tu utilises, puis le profil est préparé (rien n'est coché ni changé sur ce PC).	Gaming, office, streaming… A few questions about what you use, then the profile is prepared (nothing is checked or changed on this PC).
 Jeux	Games
+Jeux et lanceurs : Steam, Epic, GOG, EA, Ubisoft…	Games and launchers: Steam, Epic, GOG, EA, Ubisoft…
 Jeux installés d'office par Windows ou par le fabricant : Candy Crush (Saga et Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino et les mots croisés du New York Times.	Games installed by default by Windows or the manufacturer: Candy Crush (Saga and Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino and the New York Times crosswords.
 Jeux installés sur ton PC	Games installed on your PC
 Jeux installés sur ton PC{*}	Games installed on your PC{0}
@@ -3388,6 +3398,7 @@ Listes de tâches et rappels.	Task lists and reminders.
 Lit la musique et les vidéos.	Plays music and videos.
 Lit les capteurs biométriques : lecteur d'empreinte et caméra de reconnaissance du visage de Windows Hello.	Reads biometric sensors: the Windows Hello fingerprint reader and face recognition camera.
 Lit les cartes à puce. Couper : rien sans lecteur de carte à puce.\n\nAction : démarrage Désactivé.	Reads smart cards. Turning it off: nothing without a smart card reader.\n\nAction: startup Disabled.
+Livrés avec Windows ou par Microsoft	Shipped with Windows or by Microsoft
 Lié à coup sûr (coché)	Surely related (checked)
 Localisateur RPC (ancien)	RPC Locator (old)
 Localisation	Location
@@ -3484,6 +3495,7 @@ Messagerie dans le cloud, rapide et simple, avec des fonctions de sécurité.	Fa
 Messagerie et appels gratuits : discussions de groupe, appels vidéo et plus.	Free messaging and calls: group chats, video calls and more.
 Messagerie et visio de Microsoft.	Microsoft's chat and video calls.
 Messagerie libre centrée sur la confidentialité et la sécurité.	Free messaging focused on privacy and security.
+Messagerie, appels, visio et mails	Messaging, calls, video calls and email
 Mesure	Measurement
 Mesure des images par seconde impossible : {*}	Couldn't measure frames per second: {0}
 Mesure en cours (10 s)…	Measuring (10 s)…
@@ -3618,6 +3630,7 @@ Multijoueur	Multiplayer
 Multijoueur et chat des jeux Xbox.	Multiplayer and chat in Xbox games.
 Multimédia	Multimedia
 Musique	Music
+Musique, vidéo, photo, dessin et 3D	Music, video, photo, drawing and 3D
 Mélange plus simple des textures filtrées : un tout petit peu plus rapide, un peu moins fin.	Simpler blending of filtered textures: a tiny bit faster, slightly less fine.
 Mémoire utilisée (Go)	Memory used (GB)
 Mémoire à la vitesse de base (	Memory at base speed (
@@ -3834,6 +3847,7 @@ Outils Microsoft	Microsoft tools
 Outils de test	Test tools
 Outils en ligne de commande pour gérer des PC Windows locaux ou à distance, dont PsExec (Sysinternals).	Command-line tools to manage local or remote Windows PCs, including PsExec (Sysinternals).
 Outils libres pour compiler, tester et empaqueter des logiciels.	Free tools to compile, test and package software.
+Outils pour programmer	Tools for programming
 Outils pro	Pro tools
 Ouvre dans ton navigateur par défaut ce que Windows force dans Edge (recherche, actualités, météo…).	Opens in your default browser what Windows forces into Edge (search, news, weather…).
 Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.	Opens Windows System Restore: also undoes scripts and what was done outside Tweakium.
@@ -4077,6 +4091,7 @@ Peu utile : les widgets sont désinstallés.	Not very useful: widgets are uninst
 Peu utile : toutes les notifications sont déjà coupées.	Not very useful: all notifications are already off.
 Peu utile : « Accueil » est masqué, ce qu'il montrait ne se voit déjà plus.	Not very useful: “Home” is hidden, so what it showed is already out of sight.
 Peut casser certains jeux et services en ligne.	Can break some online games and services.
+Petits outils du quotidien : archives, nettoyage, partage…	Everyday tools: archives, cleanup, sharing…
 Peut casser des logiciels Adobe légitimes.	May break legitimate Adobe software.
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	May cost a bit of performance in games, and some anti-cheats refuse to start. A bit of disk space, and a restart.
 Peut empêcher des logiciels Adobe achetés normalement de marcher.	May stop legitimately bought Adobe software from working.
@@ -4099,6 +4114,8 @@ Piloter ce PC à distance, surtout en entreprise.	Remote control of this PC, mos
 Pilotes	Drivers
 Pilotes Nvidia	Nvidia drivers
 Pilotes chipset d'AMD	AMD chipset drivers
+Pilotes et logiciels de ton matériel : carte graphique, son, souris, PC…	Drivers and software for your hardware: graphics card, sound, mouse, PC…
+Pilotes et matériel	Drivers and hardware
 Pilotes installés	Installed drivers
 Pilotes installés (pratique si un pilote n'est plus téléchargeable)	Installed drivers (handy if a driver can no longer be downloaded)
 Place libre sur {*} : {*} Go.{*}	Free space on {0}: {1} GB.{2}
@@ -4321,6 +4338,7 @@ Posés dans ce profil	Set in this profile
 Pour	Gives
 Pour Windows en machine virtuelle. Couper : rien sur un PC physique.\n\nAction : démarrage Désactivé.	For Windows in a virtual machine. Turning it off: nothing on a physical PC.\n\nAction: startup Disabled.
 Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.	To go further: each button opens the tool's official website.
+Pour aller sur internet	To browse the internet
 Pour annuler, Edge est réinstallé avec winget (si winget est présent).	To undo, Edge is reinstalled with winget (if winget is present).
 Pour de vieux outils de mesure 32 bits.	For old 32-bit measuring tools.
 Pour de vieux sites d'entreprise sous Internet Explorer.	For old company sites in Internet Explorer.
@@ -4640,6 +4658,8 @@ Ralentit le démarrage : {*} s	Slows startup: {0} s
 Range tes contacts pour que la recherche de Windows et les applis Courrier et Contacts les trouvent vite.	Organizes your contacts so Windows search and the Mail and Contacts apps find them quickly.
 Range tes mots de passe enregistrés dans Windows et les identifiants des logiciels (Discord, launchers, dossiers réseau).	Stores the passwords saved in Windows and software credentials (Discord, launchers, network folders).
 Range tes mots de passe et identifiants enregistrés.	Stores your saved passwords and credentials.
+Rangement automatique	Automatic filing
+Ranger « {*} »	File "{0}"
 Rangés par risque. Déplie un groupe pour choisir service par service, ou coupe tout le groupe d'un coup : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…). Éteint, un service revient comme avant.	Sorted by risk. Expand a group to choose service by service, or turn off the whole group at once: I first ask you what you use (NAS, printer, Bluetooth…). Off, a service goes back to how it was.
 Rangés par risque. Ouvre un groupe pour choisir un par un, ou coupe tout le groupe : je te demande d'abord ce que tu utilises.	Sorted by risk. Open a group to choose one by one, or turn off the whole group: I'll first ask what you use.
 Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.	Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Settings, lists of apps to remove, telemetry tasks and empty Start menu template, rewritten here.
@@ -4706,6 +4726,9 @@ Refuse	Refuse
 Refuse en plus les sites de virus et d'arnaques.	Also refuses virus and scam sites.
 Registre	Registry
 Registre à distance	Remote Registry
+Registre, ton compte	Registry, your account
+Registre, tous les comptes	Registry, all accounts
+Registre, tous les comptes (32 bits)	Registry, all accounts (32-bit)
 Regroupe les services dans moins de processus svchost.exe pour économiser un peu de RAM. Pensé pour 12 Go de RAM ou moins.	Groups services into fewer svchost.exe processes to save a bit of RAM. Designed for 12 GB of RAM or less.
 Regroupement de l'état impossible : {*}	Couldn't merge the state: {0}
 Regrouper dans un sous-menu « 7-Zip »	Group in a "7-Zip" submenu
@@ -5338,6 +5361,7 @@ Services	Services
 Services actifs	Active services
 Services coupés par Tweakium	Services turned off by Tweakium
 Services de localisation	Location services
+Seul le nom du logiciel est envoyé à Wikidata, la base de données libre de Wikipédia. La réponse est gardée sur ce PC.	Only the program's name is sent to Wikidata, Wikipedia's free database. The answer is kept on this PC.
 Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. Installe le pilote chipset d'AMD (il contient « 3D V-Cache Performance Optimizer »), garde le plan d'alimentation Équilibré, et laisse la Game Bar et le Mode Jeu activés : c'est ainsi que Windows reconnaît un jeu. Tweakium cache les réglages qui l'en empêcheraient.	Only one of your two core blocks has the large cache that speeds up games. Install AMD's chipset driver (it contains "3D V-Cache Performance Optimizer"), keep the Balanced power plan, and leave Game Bar and Game Mode on: that's how Windows recognizes a game. Tweakium hides the settings that would prevent it.
 Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Only those who never have iPhone photos on their PC.
 Seulement ceux qui n'utilisent aucun service Microsoft.	Only those who use no Microsoft services.
@@ -5640,6 +5664,7 @@ Système de fichiers	File system
 Système, mémoire et calcul	System, memory and compute
 Sécurité	Security
 Sécurité classique de Windows : il faut appuyer sur Ctrl+Alt+Suppr pour afficher l'écran de connexion.	Classic Windows security: you have to press Ctrl+Alt+Del to show the sign-in screen.
+Sécurité et VPN	Security and VPN
 Sécurité et maintenance	Security and Maintenance
 Sûr	Safe
 TAPI relie les programmes aux modems et à la téléphonie classique. Certaines connexions VPN ou à distance de Windows s'en servent encore.	TAPI links programs to modems and classic telephony. Some Windows VPN or remote connections still use it.
@@ -5950,8 +5975,10 @@ Tweakium te montre d'abord ce qui va changer.	Tweakium first shows you what will
 Tweakium utilise PresentMon d'Intel (libre, licence MIT), téléchargé une fois depuis sa page GitHub officielle et vérifié (signature d'Intel). Il compte chaque image que le jeu envoie à l'écran, quelle que soit ta carte graphique. « 1 % bas » : la vitesse pendant les 1 % de moments les plus lents ; c'est ce qui se ressent comme des saccades, plus que la moyenne. Un écart de moins de 3 % entre deux mesures est dans la marge normale.	Tweakium uses Intel's PresentMon (open source, MIT license), downloaded once from its official GitHub page and verified (Intel signature). It counts every frame the game sends to the screen, whatever your graphics card. "1% low": the speed during the slowest 1% of moments; that's what feels like stutter, more than the average. A difference of less than 3% between two measurements is within the normal margin.
 Tweakium {*} : démarrage ({*}){*}	Tweakium {0}: startup ({1}){2}
 Type	Type
+Type : {*} ({*})	Type: {0} ({1})
 Type d'image	Image type
 Type de VPN Windows. Couper : les VPN SSTP ne marchent plus, et parfois les connexions VPN en général.\n\nAction : démarrage Désactivé.	A Windows VPN type. Turning it off: SSTP VPNs no longer work, and sometimes VPN connections in general.\n\nAction: startup Disabled.
+Type inconnu. Clic droit sur un logiciel pour le ranger.	Unknown type. Right-click a program to file it.
 Tâche	Task
 Tâche coupée : {*}	Task turned off: {0}
 Tâche planifiée	Scheduled task
@@ -6367,6 +6394,7 @@ Visionneuse d'images libre, pour tous les formats courants, y compris RAW et .ps
 Visionneuse d'images simple et rapide, pour de nombreux formats.	Simple and fast image viewer, for many formats.
 Visionneuse et petit éditeur d'images, léger et rapide (JPEG, PNG, WEBP, HEIC, AVIF…).	Light and fast image viewer and small editor (JPEG, PNG, WEBP, HEIC, AVIF…).
 Visionneuse et éditeur d'images léger, rapide et gratuit, avec traitement par lots et extensions.	Light, fast and free image viewer and editor, with batch processing and plugins.
+Visual C++, .NET, Java… D'autres logiciels en ont besoin : garde-les.	Visual C++, .NET, Java… Other programs need them: keep them.
 Visual Studio 2022 : environnement complet pour créer, déboguer et publier des applications.	Visual Studio 2022: complete environment to create, debug and publish applications.
 Visual Studio 2026 : environnement complet pour créer, déboguer et publier des applications.	Visual Studio 2026: complete environment to create, debug and publish applications.
 Visée régulière, et plus de touches qui te sortent du jeu.	Steady aim, and no more keys that throw you out of the game.
@@ -6469,6 +6497,7 @@ Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à re
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows is already set like this (by default, or by another tool). Nothing to do.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows is already set this way (by default, or by another tool). Turn the switch off to restore the Windows default.
 Windows est sur un disque dur	Windows is on a hard drive
+Windows et Microsoft	Windows and Microsoft
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows and apps can no longer guess where you are, and offline maps no longer update.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows and the apps that support it switch to dark colors (black or dark gray background instead of white).
 Windows garde 7 à 10 Go de côté pour être sûr de pouvoir installer ses mises à jour. Ce réglage rend cette place.	Windows keeps 7 to 10 GB aside to be sure it can install its updates. This setting gives that space back.
@@ -6560,6 +6589,7 @@ applis à ne pas installer	apps not to install
 arrêt brutal	hard shutdown
 arrêts brutaux	hard shutdowns
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	none of your screens (or their cables) supports G-SYNC. You need a "G-SYNC" or "G-SYNC Compatible" screen, connected via DisplayPort.
+aucun ne se lance	none start
 aucune erreur	no errors
 aucune image exploitable	no usable frame
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	no frame seen: was the game open, and in the foreground?
@@ -6610,6 +6640,12 @@ coupé, ton bureau perd ses retouches tant que tu ne l'ouvres pas.	off, your des
 crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).	crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. "spy", "extra" and "update" block lists (firewall and hosts file).
 créée	created
 créée.	created.
+d'après Wikidata : « {*} »	from Wikidata: "{0}"
+d'après le catalogue de la page Installer	from the catalog on the Install page
+d'après son dossier	from its folder
+d'après son désinstalleur	from its uninstaller
+d'après son nom	from its name
+d'après son éditeur	from its publisher
 des images par seconde ou de la latence en plus, mesurables. Vérifie-le sur ton PC avec la page Mesures (avant et après).	extra frames per second or less latency, measurable. Check it on your PC with the Measurements page (before and after).
 disque ou câble de disque	disk or disk cable
 disque ou système de fichiers	disk or file system
@@ -6773,6 +6809,7 @@ rBAR : exclusion des processeurs Intel	rBAR: Intel processor exclusion
 rBAR : options	rBAR: options
 rBAR : taille maximale	rBAR: maximum size
 raison inconnue	unknown reason
+rangé par toi	filed by you
 remis comme à l'origine	reset to the original
 reste supprimé	leftover deleted
 restes supprimés	leftovers deleted
@@ -6844,6 +6881,8 @@ script	script
 script coché	script checked
 scripts	scripts
 scripts cochés	scripts checked
+se lance	starts
+se lancent	start
 service	service
 service coupé	service turned off
 service peut de nouveau démarrer.	service can start again.
@@ -6913,6 +6952,7 @@ winget trouvé : {*}	winget found: {0}
 {*} sur {*} coupé	{0} of {1} off
 {*} sur {*} coupés	{0} of {1} off
 {*} sur {*} déjà en place. Le reste se fait d'un clic, page par page.	{0} of {1} already in place. The rest is one click away, page by page.
+{*} sur {*} logiciels	{0} of {1} programs
 {*} sur {*} se lancent avec Windows	{0} of {1} start with Windows
 {*} à nouveau.	{0} again.
 {0} ({1}, {2} Go)	{0} ({1}, {2} GB)

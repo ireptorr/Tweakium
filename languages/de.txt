@@ -333,6 +333,7 @@ Anticrénelage – correction gamma	Kantenglättung – Gammakorrektur
 Anticrénelage – mode	Kantenglättung – Modus
 Anticrénelage – paramètre	Kantenglättung – Einstellung
 Anticrénelage – transparence	Kantenglättung – Transparenz
+Antivirus, VPN et mots de passe	Virenschutz, VPN und Passwörter
 AppLocker est un système d'entreprise qui décide quelles applis ont le droit de se lancer. Ce service vérifie l'identité des applis pour lui.	AppLocker ist ein Firmensystem, das entscheidet, welche Apps starten dürfen. Dieser Dienst prüft dafür die Identität der Apps.
 Appairage	Kopplung
 Appareils Bluetooth : bloquer les applis du Store	Bluetooth-Geräte: Store-Apps blockieren
@@ -471,6 +472,7 @@ Autoriser, couper, ou fréquence fixe pour ce jeu.	Erlauben, abschalten oder fes
 Autorisé	Erlaubt
 Autre solution : réinitialiser ce PC	Andere Lösung: diesen PC zurücksetzen
 Autre valeur…	Anderer Wert…
+Autres	Sonstige
 Autres pilotes (chipset, réseau, Wi-Fi, son, Bluetooth, stockage)	Weitere Treiber (Chipsatz, Netzwerk, WLAN, Sound, Bluetooth, Speicher)
 Autres réglages	Weitere Einstellungen
 Avant	Vorher
@@ -1113,6 +1115,7 @@ Cherche un jeu par son nom ou celui de son .exe.	Suche ein Spiel nach seinem Nam
 Chercher	Suchen
 Chercher la dernière version	Nach der neuesten Version suchen
 Chercher la mise à jour du BIOS	Nach BIOS-Update suchen
+Chercher les inconnus sur internet	Unbekannte im Internet nachschlagen
 Chercher les restes	Nach Resten suchen
 Chercher quand même	Trotzdem suchen
 Chercher un réglage	Eine Einstellung suchen
@@ -1149,6 +1152,7 @@ Choisis le dossier de destination dans une fenêtre.	Zielordner in einem Fenster
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Wähle den Ordner „Sauvegarde-PC-…“, der vor dem Formatieren erstellt wurde
 Choisis ou tape d'abord le programme du jeu.	Wähle oder tippe zuerst das Programm des Spiels.
 Choisis plusieurs fichiers sans tenir Ctrl.	Mehrere Dateien auswählen, ohne Strg zu halten.
+Choisis son type. Tweakium s'en souviendra.	Wähle seinen Typ. Tweakium merkt es sich.
 Choisis un programme (.exe) ou un raccourci	Wähle ein Programm (.exe) oder eine Verknüpfung
 Choix	Auswahl
 Choix automatique	Automatische Auswahl
@@ -1173,6 +1177,7 @@ Clavier tactile, emojis et saisie	Bildschirmtastatur, Emojis und Eingabe
 Claviers de musique et contrôleurs DJ.	Musik-Keyboards und DJ-Controller.
 Clic automatique avec quelques fonctions avancées et de bonnes performances.	Autoklicker mit einigen erweiterten Funktionen und guter Leistung.
 Clic automatique complet : à la position de la souris ou à un endroit fixe.	Vollständiger Autoklicker: an der Mausposition oder an einer festen Stelle.
+Clic droit : le ranger dans un autre type.	Rechtsklick: unter einem anderen Typ einordnen.
 Clic droit : « {*} » {*}.	Rechtsklick: „{0}“ {1}.
 Clic droit du Bureau : entrée Nvidia retirée.	Desktop-Rechtsklick: Nvidia-Eintrag entfernt.
 Clic droit du Bureau : « Panneau de configuration NVIDIA » ajouté.	Desktop-Rechtsklick: „NVIDIA-Systemsteuerung“ hinzugefügt.
@@ -1253,6 +1258,7 @@ Composants .NET 8 nécessaires aux applications créées avec .NET 8.	.NET-8-Kom
 Composants .NET 9 nécessaires aux applications créées avec .NET 9.	.NET-9-Komponenten, die mit .NET 9 erstellte Anwendungen brauchen.
 Composants COM+ des vieux logiciels	COM+-Komponenten alter Programme
 Composants de la carte	Komponenten der Karte
+Composants partagés	Gemeinsame Komponenten
 Composants pour les vieux jeux (.NET 3.5 et DirectPlay)	Komponenten für alte Spiele (.NET 3.5 und DirectPlay)
 Compresser en fichier ZIP	Als ZIP-Datei komprimieren
 Compresser en « nom.7z » et envoyer par e-mail	Als „Name.7z“ komprimieren und per E-Mail senden
@@ -1590,6 +1596,7 @@ Divers	Verschiedenes
 Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.	Dokumentation von Microsoft (Standard-Schlüsselwörter der Netzwerktreiber, TcpAckFrequency) und Intel (Einstellungen für niedrige Latenz). Seite Netzwerkkarte: Einstellungen hier neu geschrieben.
 Documents (dont les sauvegardes de beaucoup de jeux, dans « My Games »)	Dokumente (darunter Spielstände vieler Spiele, in „My Games“)
 Documents, Images, Musique et Vidéos à gauche.	Dokumente, Bilder, Musik und Videos links.
+Documents, PDF et notes	Dokumente, PDFs und Notizen
 Donne la priorité CPU 6, GPU 8 et la catégorie « High » aux jeux dans le planificateur multimédia de Windows. CAPET le dit lui-même : probablement un placebo, mais sans danger.	Gibt Spielen im Multimedia-Planer von Windows CPU-Priorität 6, GPU 8 und die Kategorie „High“. CAPET sagt es selbst: wahrscheinlich ein Placebo, aber ungefährlich.
 Données VAB par défaut	Standard-VAB-Daten
 Données de Courrier, Calendrier et Contacts.	Daten von Mail, Kalender und Kontakten.
@@ -2200,6 +2207,7 @@ Il ne reste que tes applis épinglées.	Nur deine angehefteten Apps bleiben.
 Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre ou le retirer ici quand tu veux.	Es startet bei jeder Windows-Anmeldung. Du kannst es hier jederzeit ausschalten oder entfernen.
 Il sert juste à vérifier que ça marche.	Es dient nur zur Prüfung, ob es funktioniert.
 Illimitée	Unbegrenzt
+Ils mettent tes logiciels à jour en arrière-plan	Sie halten deine Programme im Hintergrund aktuell
 Ils sont tous déjà activés.	Sie sind alle schon aktiviert.
 Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.	Sie waren schon vor Tweakium ausgeschaltet (von Windows oder einem anderen Tool): Sie können wieder starten, wenn Windows sie braucht. Starte danach den PC neu, um abzuschließen.
 Image disque (*.iso)|*.iso	Datenträgerabbild (*.iso)|*.iso
@@ -2324,6 +2332,7 @@ J'ai déjà le fichier	Ich habe die Datei schon
 Java 21 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Kostenloses Java 21 (OpenJDK) von Amazon, produktionsreif.
 Java 25 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Kostenloses Java 25 (OpenJDK) von Amazon, produktionsreif.
 Java 8 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Kostenloses Java 8 (OpenJDK) von Amazon, produktionsreif.
+Je cherche sur internet ce qu'ils sont… {*} sur {*}	Ich schlage sie im Internet nach… {0} von {1}
 Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.	Ich markiere die passenden Einstellungen. Danach ein paar Fragen dazu, was du nutzt (Drucker, Bluetooth, Xbox…), und du siehst die Liste, bevor sich etwas ändert.
 Je coupe {*} sur {*}	Ich schalte {0} von {1} ab
 Je crée d'abord un point de restauration (une seule fois par session), puis j'applique…	Ich erstelle zuerst einen Wiederherstellungspunkt (einmal pro Sitzung) und wende dann an…
@@ -2332,6 +2341,7 @@ Jeu dans le cloud de Nvidia : joue aux jeux PC en haute qualité sur n'importe q
 Jeu et performances	Spiel und Leistung
 Jeu, bureautique, streaming… Quelques questions sur ce que tu utilises, puis le profil est préparé (rien n'est coché ni changé sur ce PC).	Spiele, Büro, Streaming… Ein paar Fragen zu deiner Nutzung, dann wird das Profil vorbereitet (auf diesem PC wird nichts angehakt oder geändert).
 Jeux	Spiele
+Jeux et lanceurs : Steam, Epic, GOG, EA, Ubisoft…	Spiele und Launcher: Steam, Epic, GOG, EA, Ubisoft…
 Jeux installés d'office par Windows ou par le fabricant : Candy Crush (Saga et Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino et les mots croisés du New York Times.	Spiele, die Windows oder der Hersteller vorinstalliert: Candy Crush (Saga und Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino und die Kreuzworträtsel der New York Times.
 Jeux installés sur ton PC	Auf deinem PC installierte Spiele
 Jeux installés sur ton PC{*}	Auf deinem PC installierte Spiele{0}
@@ -3006,6 +3016,7 @@ Liste tes logiciels et l'envoie à Microsoft.	Listet deine Software auf und send
 Listes de tâches et rappels.	Aufgabenlisten und Erinnerungen.
 Lit la musique et les vidéos.	Spielt Musik und Videos ab.
 Lit les capteurs biométriques : lecteur d'empreinte et caméra de reconnaissance du visage de Windows Hello.	Liest die biometrischen Sensoren: Fingerabdruckleser und Gesichtserkennungskamera von Windows Hello.
+Livrés avec Windows ou par Microsoft	Mit Windows geliefert oder von Microsoft
 Lié à coup sûr (coché)	Sicher zugehörig (angehakt)
 Localisateur RPC (ancien)	RPC-Locator (alt)
 Localisation	Standort
@@ -3095,6 +3106,7 @@ Messagerie dans le cloud, rapide et simple, avec des fonctions de sécurité.	Sc
 Messagerie et appels gratuits : discussions de groupe, appels vidéo et plus.	Kostenlose Nachrichten und Anrufe: Gruppenchats, Videoanrufe und mehr.
 Messagerie et visio de Microsoft.	Chat und Videoanrufe von Microsoft.
 Messagerie libre centrée sur la confidentialité et la sécurité.	Freier Messenger mit Fokus auf Privatsphäre und Sicherheit.
+Messagerie, appels, visio et mails	Nachrichten, Anrufe, Videoanrufe und E-Mail
 Mesure	Messung
 Mesure des images par seconde impossible : {*}	Bildrate kann nicht gemessen werden: {0}
 Mesure en cours (10 s)…	Messung läuft (10 s)…
@@ -3221,6 +3233,7 @@ Multijoueur	Mehrspieler
 Multijoueur et chat des jeux Xbox.	Mehrspieler und Chat in Xbox-Spielen.
 Multimédia	Multimedia
 Musique	Musik
+Musique, vidéo, photo, dessin et 3D	Musik, Video, Foto, Zeichnen und 3D
 Mélange plus simple des textures filtrées : un tout petit peu plus rapide, un peu moins fin.	Einfachere Mischung gefilterter Texturen: minimal schneller, etwas weniger fein.
 Mémoire utilisée (Go)	Belegter Speicher (GB)
 Mémoire à la vitesse de base (	Speicher mit Basistakt (
@@ -3432,6 +3445,7 @@ Outils Microsoft	Microsoft-Tools
 Outils de test	Testtools
 Outils en ligne de commande pour gérer des PC Windows locaux ou à distance, dont PsExec (Sysinternals).	Kommandozeilen-Tools zur Verwaltung lokaler oder entfernter Windows-PCs, darunter PsExec (Sysinternals).
 Outils libres pour compiler, tester et empaqueter des logiciels.	Freie Werkzeuge zum Kompilieren, Testen und Paketieren von Software.
+Outils pour programmer	Werkzeuge zum Programmieren
 Outils pro	Profi-Tools
 Ouvre dans ton navigateur par défaut ce que Windows force dans Edge (recherche, actualités, météo…).	Öffnet in deinem Standardbrowser, was Windows in Edge erzwingt (Suche, Nachrichten, Wetter…).
 Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.	Öffnet die Windows-Systemwiederherstellung: macht auch Skripte und außerhalb von Tweakium Geändertes rückgängig.
@@ -3648,6 +3662,7 @@ Peu utile : les widgets sont désinstallés.	Wenig sinnvoll: Die Widgets sind de
 Peu utile : toutes les notifications sont déjà coupées.	Wenig sinnvoll: Alle Benachrichtigungen sind schon aus.
 Peu utile : « Accueil » est masqué, ce qu'il montrait ne se voit déjà plus.	Wenig sinnvoll: „Start“ ist ausgeblendet, was dort stand, ist schon nicht mehr zu sehen.
 Peut casser certains jeux et services en ligne.	Kann manche Online-Spiele und -Dienste stören.
+Petits outils du quotidien : archives, nettoyage, partage…	Alltagswerkzeuge: Archive, Aufräumen, Teilen…
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	Kann etwas Spielleistung kosten, und manche Anti-Cheats starten nicht. Etwas Speicherplatz und ein Neustart.
 Peut empêcher des logiciels Adobe achetés normalement de marcher.	Kann regulär gekaufte Adobe-Programme am Funktionieren hindern.
 Peut ne rien faire.	Kann wirkungslos sein.
@@ -3668,6 +3683,8 @@ Piloter ce PC à distance, surtout en entreprise.	Diesen PC fernsteuern, vor all
 Pilotes	Treiber
 Pilotes Nvidia	Nvidia-Treiber
 Pilotes chipset d'AMD	AMD-Chipsatztreiber
+Pilotes et logiciels de ton matériel : carte graphique, son, souris, PC…	Treiber und Software für deine Hardware: Grafikkarte, Sound, Maus, PC…
+Pilotes et matériel	Treiber und Hardware
 Pilotes installés	Installierte Treiber
 Pilotes installés (pratique si un pilote n'est plus téléchargeable)	Installierte Treiber (praktisch, wenn ein Treiber nicht mehr herunterladbar ist)
 Place libre sur {*} : {*} Go.{*}	Freier Platz auf {0}: {1} GB.{2}
@@ -3873,6 +3890,7 @@ Pour	Bringt
 Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.	Für Fortgeschrittene: Jede Schaltfläche öffnet die offizielle Seite des Tools.
 Pour de vieux outils de mesure 32 bits.	Für alte 32-Bit-Messwerkzeuge.
 Pour de vieux sites d'entreprise sous Internet Explorer.	Für alte Firmenseiten unter Internet Explorer.
+Pour aller sur internet	Zum Surfen im Internet
 Pour des icônes plus propres.	Für sauberere Symbole.
 Pour décorer le bureau.	Zum Verschönern des Desktops.
 Pour dépanner : montre aussi les fichiers système.	Zur Fehlersuche: zeigt auch Systemdateien.
@@ -4176,6 +4194,8 @@ Ralentit le démarrage : {*} s	Verlangsamt den Start: {0} s
 Range tes contacts pour que la recherche de Windows et les applis Courrier et Contacts les trouvent vite.	Ordnet deine Kontakte, damit die Windows-Suche und die Apps Mail und Kontakte sie schnell finden.
 Range tes mots de passe enregistrés dans Windows et les identifiants des logiciels (Discord, launchers, dossiers réseau).	Verwahrt deine in Windows gespeicherten Passwörter und die Anmeldedaten von Programmen (Discord, Launcher, Netzwerkordner).
 Range tes mots de passe et identifiants enregistrés.	Verwahrt deine gespeicherten Passwörter und Anmeldedaten.
+Rangement automatique	Automatisch einordnen
+Ranger « {*} »	„{0}“ einordnen
 Rangés par risque. Déplie un groupe pour choisir service par service, ou coupe tout le groupe d'un coup : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…). Éteint, un service revient comme avant.	Nach Risiko sortiert. Klappe eine Gruppe auf, um Dienst für Dienst zu wählen, oder schalte die ganze Gruppe auf einmal ab: Vorher frage ich, was du nutzt (NAS, Drucker, Bluetooth…). Ausgeschaltet kehrt ein Dienst in den alten Zustand zurück.
 Rangés par risque. Ouvre un groupe pour choisir un par un, ou coupe tout le groupe : je te demande d'abord ce que tu utilises.	Nach Risiko sortiert. Öffne eine Gruppe, um einzeln zu wählen, oder schalte die ganze Gruppe ab: Ich frage dich vorher, was du nutzt.
 Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.	Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Einstellungen, Listen zu entfernender Apps, Telemetrie-Aufgaben und leere Startmenü-Vorlage, hier neu geschrieben.
@@ -4241,6 +4261,9 @@ Refuse	Lehnt ab
 Refuse en plus les sites de virus et d'arnaques.	Lehnt zusätzlich Virus- und Betrugsseiten ab.
 Registre	Registry
 Registre à distance	Remoteregistrierung
+Registre, ton compte	Registry, dein Konto
+Registre, tous les comptes	Registry, alle Konten
+Registre, tous les comptes (32 bits)	Registry, alle Konten (32 Bit)
 Regroupement de l'état impossible : {*}	Zustand konnte nicht zusammengeführt werden: {0}
 Regrouper dans un sous-menu « 7-Zip »	In einem Untermenü „7-Zip“ gruppieren
 Regrouper les services dans moins de processus	Dienste in weniger Prozessen bündeln
@@ -4708,6 +4731,7 @@ Services	Dienste
 Services actifs	Aktive Dienste
 Services coupés par Tweakium	Von Tweakium abgeschaltete Dienste
 Services de localisation	Standortdienste
+Seul le nom du logiciel est envoyé à Wikidata, la base de données libre de Wikipédia. La réponse est gardée sur ce PC.	Nur der Name des Programms wird an Wikidata gesendet, die freie Datenbank von Wikipedia. Die Antwort wird auf diesem PC gespeichert.
 Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. Installe le pilote chipset d'AMD (il contient « 3D V-Cache Performance Optimizer »), garde le plan d'alimentation Équilibré, et laisse la Game Bar et le Mode Jeu activés : c'est ainsi que Windows reconnaît un jeu. Tweakium cache les réglages qui l'en empêcheraient.	Nur einer deiner beiden Kernblöcke hat den großen Cache, der Spiele beschleunigt. Installiere den AMD-Chipsatztreiber (er enthält „3D V-Cache Performance Optimizer“), behalte den Energiesparplan Ausbalanciert und lass Game Bar und Spielmodus an: So erkennt Windows ein Spiel. Tweakium blendet die Einstellungen aus, die das verhindern würden.
 Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Nur wer nie iPhone-Fotos auf dem PC hat.
 Seulement ceux qui n'utilisent aucun service Microsoft.	Nur wer keinen Microsoft-Dienst nutzt.
@@ -5007,6 +5031,7 @@ Système d'événements COM+	COM+-Ereignissystem
 Système de fichiers	Dateisystem
 Système, mémoire et calcul	System, Speicher und Berechnung
 Sécurité	Sicherheit
+Sécurité et VPN	Sicherheit und VPN
 Sécurité et maintenance	Sicherheit und Wartung
 Sûr	Sicher
 TAPI relie les programmes aux modems et à la téléphonie classique. Certaines connexions VPN ou à distance de Windows s'en servent encore.	TAPI verbindet Programme mit Modems und klassischer Telefonie. Manche VPN- oder Remoteverbindungen von Windows nutzen es noch.
@@ -5318,7 +5343,9 @@ Tweakium te montre d'abord ce qui va changer.	Tweakium zeigt dir zuerst, was sic
 Tweakium utilise PresentMon d'Intel (libre, licence MIT), téléchargé une fois depuis sa page GitHub officielle et vérifié (signature d'Intel). Il compte chaque image que le jeu envoie à l'écran, quelle que soit ta carte graphique. « 1 % bas » : la vitesse pendant les 1 % de moments les plus lents ; c'est ce qui se ressent comme des saccades, plus que la moyenne. Un écart de moins de 3 % entre deux mesures est dans la marge normale.	Tweakium nutzt PresentMon von Intel (frei, MIT-Lizenz), einmalig von der offiziellen GitHub-Seite geladen und geprüft (Intel-Signatur). Es zählt jedes Bild, das das Spiel an den Bildschirm schickt, egal welche Grafikkarte. „1 % Tief“: die Geschwindigkeit in den 1 % langsamsten Momenten; das spürt man als Ruckler, mehr als den Durchschnitt. Weniger als 3 % Unterschied zwischen zwei Messungen liegt im normalen Rahmen.
 Tweakium {*} : démarrage ({*}){*}	Tweakium {0}: Start ({1}){2}
 Type	Typ
+Type : {*} ({*})	Typ: {0} ({1})
 Type d'image	Bildtyp
+Type inconnu. Clic droit sur un logiciel pour le ranger.	Unbekannter Typ. Rechtsklick auf ein Programm, um es einzuordnen.
 Tâche	Aufgabe
 Tâche planifiée	Geplante Aufgabe
 Tâches : bloquer les applis du Store	Aufgaben: Store-Apps blockieren
@@ -5728,6 +5755,7 @@ Visionneuse et éditeur d'images léger, rapide et gratuit, avec traitement par 
 Visual C++	Visual C++
 Visual C++ 2015-2022 32-bit	Visual C++ 2015-2022 32-bit
 Visual C++ 2015-2022 64-bit	Visual C++ 2015-2022 64-bit
+Visual C++, .NET, Java… D'autres logiciels en ont besoin : garde-les.	Visual C++, .NET, Java… Andere Programme brauchen sie: behalte sie.
 Visual Studio 2022	Visual Studio 2022
 Visual Studio 2022 : environnement complet pour créer, déboguer et publier des applications.	Visual Studio 2022: komplette Umgebung zum Erstellen, Debuggen und Veröffentlichen von Anwendungen.
 Visual Studio 2026	Visual Studio 2026
@@ -5837,6 +5865,7 @@ Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à re
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows ist bereits so eingestellt (ab Werk oder durch ein anderes Tool). Nichts zu tun.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows ist bereits so eingestellt (standardmäßig oder durch ein anderes Tool). Schalte den Schalter aus, um die Windows-Standardeinstellung wiederherzustellen.
 Windows est sur un disque dur	Windows liegt auf einer Festplatte (HDD)
+Windows et Microsoft	Windows und Microsoft
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows und Apps können nicht mehr erraten, wo du bist, und Offlinekarten werden nicht mehr aktualisiert.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows und unterstützte Apps wechseln zu dunklen Farben (schwarzer oder dunkelgrauer statt weißer Hintergrund).
 Windows garde 7 à 10 Go de côté pour être sûr de pouvoir installer ses mises à jour. Ce réglage rend cette place.	Windows hält 7 bis 10 GB zurück, um Updates sicher installieren zu können. Diese Einstellung gibt den Platz frei.
@@ -5931,6 +5960,7 @@ applis à ne pas installer	nicht zu installierende Apps
 arrêt brutal	harter Absturz
 arrêts brutaux	harte Abstürze
 aucun de tes écrans (ou de leurs câbles) ne permet G-SYNC. Il faut un écran « G-SYNC » ou « G-SYNC Compatible », branché en DisplayPort.	keiner deiner Bildschirme (oder deren Kabel) unterstützt G-SYNC. Nötig ist ein „G-SYNC“- oder „G-SYNC Compatible“-Bildschirm, per DisplayPort angeschlossen.
+aucun ne se lance	keiner startet
 aucune erreur	keine Fehler
 aucune image exploitable	kein verwertbares Bild
 aucune image vue : le jeu était-il ouvert, et au premier plan ?	kein Bild erkannt: War das Spiel offen und im Vordergrund?
@@ -5981,6 +6011,12 @@ coupé, ton bureau perd ses retouches tant que tu ne l'ouvres pas.	abgeschaltet 
 crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).	crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Sperrlisten „spy“, „extra“ und „update“ (Firewall und hosts-Datei).
 créée	erstellt
 créée.	erstellt.
+d'après Wikidata : « {*} »	laut Wikidata: „{0}“
+d'après le catalogue de la page Installer	anhand des Katalogs der Seite Installieren
+d'après son dossier	anhand seines Ordners
+d'après son désinstalleur	anhand seines Deinstallationsprogramms
+d'après son nom	anhand seines Namens
+d'après son éditeur	anhand seines Herausgebers
 des images par seconde ou de la latence en plus, mesurables. Vérifie-le sur ton PC avec la page Mesures (avant et après).	messbar mehr Bilder pro Sekunde oder weniger Latenz. Prüfe es auf deinem PC mit der Seite Messungen (vorher und nachher).
 disque ou câble de disque	Laufwerk oder Laufwerkskabel
 disque ou système de fichiers	Laufwerk oder Dateisystem
@@ -6146,6 +6182,7 @@ rBAR : exclusion des processeurs Intel	rBAR: Ausschluss von Intel-Prozessoren
 rBAR : options	rBAR: Optionen
 rBAR : taille maximale	rBAR: maximale Größe
 raison inconnue	unbekannter Grund
+rangé par toi	von dir eingeordnet
 remis comme à l'origine	auf Ursprungszustand zurückgesetzt
 reste supprimé	Rest entfernt
 restes supprimés	Reste entfernt
@@ -6217,6 +6254,8 @@ script	Skript
 script coché	Skript angehakt
 scripts	Skripte
 scripts cochés	Skripte angehakt
+se lance	startet
+se lancent	starten
 service	Dienst
 service coupé	Dienst abgeschaltet
 service peut de nouveau démarrer.	Dienst kann wieder starten.
@@ -6286,6 +6325,7 @@ winget trouvé : {*}	winget gefunden: {0}
 {*} sur {*} coupé	{0} von {1} abgeschaltet
 {*} sur {*} coupés	{0} von {1} abgeschaltet
 {*} sur {*} déjà en place. Le reste se fait d'un clic, page par page.	{0} von {1} bereits aktiv. Der Rest ist ein Klick pro Seite.
+{*} sur {*} logiciels	{0} von {1} Programmen
 {*} sur {*} se lancent avec Windows	{0} von {1} starten mit Windows
 {*} à nouveau.	{0} erneut.
 {0} ({1}, {2} Go)	{0} ({1}, {2} GB)
