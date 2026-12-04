@@ -1732,6 +1732,10 @@ function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
         $dest = $Cible + $rel
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
         Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+        # Les fichiers d'un ISO sont en lecture seule et la copie garde cet attribut : enlevé, sinon autorun.inf (réécrit
+        # plus bas) et les autres fichiers de la clé refusent d'être modifiés (« L'accès au chemin d'accès est refusé »).
+        $a = [int][IO.File]::GetAttributes($dest)
+        if ($a -band 1) { $a = $a -band -bnot 1; [IO.File]::SetAttributes($dest, [IO.FileAttributes]$(if ($a) { $a } else { 128 })) }
         $fait += $f.Length
         Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
         $p = [int][Math]::Floor(100 * $fait / $total)
@@ -1886,8 +1890,14 @@ try {
     Close-TweakiumIso $ouvert; $ouvert = $null
 }
 if ($labelEtendu -and -not $wtg) {
-    Set-Content -LiteralPath "$usb\autorun.inf" -Encoding Unicode -Value "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label"
-    attrib.exe +h +s "$usb\autorun.inf" | Out-Null
+    # Le nom et l'icône de la clé dans l'Explorateur : ne fait jamais échouer la clé. L'autorun.inf copié de l'ISO peut
+    # être en lecture seule ou caché : attributs remis à zéro avant de le réécrire.
+    $ar = "$usb\autorun.inf"
+    try {
+        if ([IO.File]::Exists($ar)) { [IO.File]::SetAttributes($ar, [IO.FileAttributes]::Normal) }
+        [IO.File]::WriteAllText($ar, "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label", [Text.Encoding]::Unicode)
+        attrib.exe +h +s $ar | Out-Null
+    } catch { Write-Host ('  Nom de la clé dans l''Explorateur non changé : ' + $_.Exception.Message) -ForegroundColor Yellow }
 }
 Etape 'Vérification' 98
 if (-not $wtg -and -not (Test-Path -LiteralPath "$usb\efi\boot\bootx64.efi") -and $schema -eq 'GPT') { Write-Host 'Attention : efi\boot\bootx64.efi absent, la clé risque de ne pas démarrer en UEFI.' -ForegroundColor Yellow }

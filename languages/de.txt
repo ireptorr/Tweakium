@@ -5672,3 +5672,5 @@ Clé d'origine du PC : {*}	Originalschlüssel des PCs: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	Kein Schlüssel im Mainboard (selbst gebauter PC oder separat gekaufte Lizenz).
 Format de clé invalide.	Ungültiges Schlüsselformat.
 Langue d'affichage : {*}	Anzeigesprache: {0}
+Pilotes réseau non copiés : {*}	Netzwerktreiber nicht kopiert: {0}
+Nom de la clé dans l'Explorateur non changé : {*}	Name des Sticks im Explorer nicht geändert: {0}

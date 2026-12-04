@@ -5672,3 +5672,5 @@ Clé d'origine du PC : {*}	Chave original do PC: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	Nenhuma chave na placa-mãe (PC montado por conta própria ou licença comprada à parte).
 Format de clé invalide.	Formato de chave inválido.
 Langue d'affichage : {*}	Idioma de exibição: {0}
+Pilotes réseau non copiés : {*}	Drivers de rede não copiados: {0}
+Nom de la clé dans l'Explorateur non changé : {*}	Nome do pendrive no Explorador não alterado: {0}

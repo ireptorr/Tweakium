@@ -6363,3 +6363,5 @@ Clé d'origine du PC : {*}	PC's original key: {0}
 Aucune clé dans la carte mère (PC monté soi-même ou licence achetée à part).	No key in the motherboard (self-built PC or license bought separately).
 Format de clé invalide.	Invalid key format.
 Langue d'affichage : {*}	Display language: {0}
+Pilotes réseau non copiés : {*}	Network drivers not copied: {0}
+Nom de la clé dans l'Explorateur non changé : {*}	Drive name in File Explorer not changed: {0}
