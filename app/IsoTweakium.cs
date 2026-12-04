@@ -3,8 +3,8 @@
 //   autounattend.xml : les réponses de l'étape « Créer ton ISO » (compte local, sans TPM…) et les commandes qui recopient Tweakium ;
 //   \Tweakium : Tweakium.exe, ton profil, le petit script des applis retirées (préparés par CleReglee.cs) et ta sauvegarde ;
 //   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation).
-// Avec une langue ajoutée, l'image de Windows (sources\install.wim) est refaite avec elle (PackLangue.cs pour les fichiers
-// de Microsoft, ScriptIso.cs pour le travail). Sinon l'image n'est pas modifiée.
+//   \Tweakium\langue : ta langue, si elle manque à l'ISO (fichiers de Microsoft pris par PackLangue.cs). Windows l'ajoute
+//   pendant son installation (ScriptIso.CodeLangue, lancé par autounattend.xml) : l'image de Windows n'est jamais modifiée.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,9 +18,7 @@ namespace Tweakium
     // Ce que la page Réinstallation demande en plus des réponses d'installation.
     public class ChoixIso
     {
-        public string Langue;          // « fr-FR » à ajouter dans l'image de Windows, ou null
-        public int Edition = 1;        // numéro de l'édition gardée (avec une langue ajoutée)
-        public string NomEdition;
+        public string Langue;          // « fr-FR » à ajouter à Windows pendant son installation, ou null
         public string[] Sauvegarde = new string[0];   // dossiers et fichiers de ta sauvegarde copiés dans l'ISO
         public long TailleSauvegarde;
         public string SauvegardeSurDisque;            // ou : ta sauvegarde, restée sur son disque (remise depuis lui)
@@ -97,8 +95,7 @@ namespace Tweakium
                 return;
             }
             string quoi = "";
-            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 5 à 10 minutes de plus)", ContenuIso.NomLangue(ch.Langue)) +
-                                         (ch.NomEdition != null ? "\n        " + L.F("édition gardée : {0}", ch.NomEdition) : "");
+            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)", ContenuIso.NomLangue(ch.Langue));
             if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
             if (ch.Sauvegarde.Length > 0) quoi += "\n    •  " + L.F("ta sauvegarde ({0}), remise à ta première session", U.Taille(ch.TailleSauvegarde));
             else if (ch.SauvegardeSurDisque != null && Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.F("ta sauvegarde, remise depuis {0} à ta première session (elle reste sur ce disque)", Path.GetPathRoot(ch.SauvegardeSurDisque).TrimEnd('\\'));
@@ -106,7 +103,6 @@ namespace Tweakium
             quoi += "\n    •  " + L.T("les réponses d'installation (autounattend.xml)");
             string msg = L.F("Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?", Path.GetFileName(Sortie(iso))) + "\n\n" + L.T("Avec :") + quoi +
                          "\n\n" + (ch.TailleSauvegarde > 0 ? L.F("Il faut autant de place libre que la taille de l'ISO, plus {0} pour ta sauvegarde.", U.Taille(ch.TailleSauvegarde)) : L.T("Il faut autant de place libre que la taille de l'ISO.")) +
-                         (ch.Langue != null ? " " + L.T("Pour ajouter la langue, il faut aussi environ 25 Go libres pendant le travail.") : "") +
                          " " + L.T("Suis l'avancement dans le journal en bas.");
             if (U.Question(msg, "Tweakium : créer l'ISO", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             Lancer(iso, ch);
@@ -121,7 +117,7 @@ namespace Tweakium
             if (Programme.Simulation)
             {
                 U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + (tweakium ? "\n" + CleProfil.Resume() : "") + (pilotes ? "\nAvec les pilotes réseau de ce PC." : "") +
-                           (ch.Langue != null ? "\nLangue ajoutée : " + ch.Langue + " (édition n°" + ch.Edition + ")." : "") +
+                           (ch.Langue != null ? "\nLangue ajoutée pendant l'installation : " + ch.Langue + "." : "") +
                            (ch.Sauvegarde.Length > 0 ? "\nSauvegarde : " + string.Join(", ", ch.Sauvegarde.Select(Path.GetFileName).ToArray()) + "." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -156,16 +152,18 @@ namespace Tweakium
                 catch (Exception e) { EnCours = false; Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
                 string entete = "$iso = " + U.PSChaine(iso) + "\r\n$sortie = " + U.PSChaine(sortie) + "\r\n$xml = " + U.PSChaine(xmlIso) +
                                 "\r\n$tweakium = " + U.PSChaine(dossier ?? "") + "\r\n$pilotes = $" + pilotes +
-                                "\r\n$langue = " + U.PSChaine(paquets != null ? ch.Langue : "") + "\r\n$paquets = " + U.PSChaine(paquets ?? "") + "\r\n$edition = " + ch.Edition +
+                                "\r\n$langue = " + U.PSChaine(paquets != null ? ch.Langue : "") + "\r\n$paquets = " + U.PSChaine(paquets ?? "") + "\r\n$codeLangue = " + U.PSChaine(ScriptIso.CodeLangue) +
                                 "\r\n$sauvegarde = @(" + string.Join(", ", ch.Sauvegarde.Select(U.PSChaine).ToArray()) + ")\r\n$tailleSauvegarde = " + ch.TailleSauvegarde +
                                 "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
                 bool avecSauvegarde = ch.Sauvegarde.Length > 0;
-                Silencieux.Lancer(Titre, entete + ScriptIso.CodeOuvrir + ScriptIso.CodeLangue + ScriptIso.Code, null, null, delegate (int code)
+                string langue = paquets != null ? ch.Langue : null;
+                Silencieux.Lancer(Titre, entete + ScriptIso.CodeOuvrir + ScriptIso.Code, null, null, delegate (int code)
                 {
                     EnCours = false;
                     if (code == 0 && File.Exists(sortie))
                     {
                         IsoAvecSauvegarde = avecSauvegarde ? sortie : null;
+                        NoterLangue(sortie, langue);
                         Journal.Ecrire("ISO prêt : " + sortie + ". L'étape 4 le reprend pour la clé.", "OK");
                         if (isoFait != null) isoFait(sortie);
                     }
@@ -207,6 +205,30 @@ namespace Tweakium
                 Journal.Ecrire(L.F("Fichiers de la langue {0} : {1}", langue, e.Message), "Erreur");
                 return null;
             }
+        }
+
+        // Ta langue mise dans cet ISO par « Créer l'ISO » (\Tweakium\langue) : notée avec la date de l'ISO, pour que la clé
+        // sache qu'elle n'a plus à attendre un nouvel ISO.
+        public static string FichierLangueIso { get { return Path.Combine(Programme.Dossier, "langue-iso.txt"); } }
+        static void NoterLangue(string iso, string langue)
+        {
+            try
+            {
+                if (langue == null) { if (File.Exists(FichierLangueIso)) File.Delete(FichierLangueIso); return; }
+                File.WriteAllLines(FichierLangueIso, new[] { iso, File.GetLastWriteTimeUtc(iso).Ticks.ToString(), langue });
+            }
+            catch { }
+        }
+        public static bool LangueDansIso(string iso, string langue)
+        {
+            try
+            {
+                if (iso == null || langue == null || !File.Exists(FichierLangueIso)) return false;
+                string[] l = File.ReadAllLines(FichierLangueIso);
+                return l.Length >= 3 && string.Equals(l[0], iso, StringComparison.OrdinalIgnoreCase) && l[1] == File.GetLastWriteTimeUtc(iso).Ticks.ToString() &&
+                       string.Equals(l[2], langue, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
         }
 
         // Vérifications de l'auto-test : les scripts se lisent sans erreur, et IMAPI sait remplacer l'image de Windows

@@ -19,15 +19,16 @@ namespace Tweakium
         public string[] Editions = new string[0];    // noms affichés par Windows (« Windows 11 Enterprise LTSC »)
         public string Version;                       // « 10.0.26100.1742 » (première édition)
         public bool Esd;                             // image install.esd (pas install.wim)
-        public bool Decoupee;                        // image découpée (install.swm) : pas de langue ajoutée
+        public bool Decoupee;                        // image découpée (install.swm)
         public string Erreur;
 
-        // Windows 11 24H2 (26100) ou 25H2 (26200) : le pack de langues de Microsoft leur convient.
+        // Windows 11 24H2 (26100) ou 25H2 (26200) : le pack de langues de Microsoft leur convient. L'image n'est pas
+        // modifiée (la langue est ajoutée pendant l'installation), donc une image découpée convient aussi.
         public bool LangueAjoutable
         {
             get
             {
-                if (Decoupee || string.IsNullOrEmpty(Version)) return false;
+                if (string.IsNullOrEmpty(Version)) return false;
                 string[] v = Version.Split('.');
                 return v.Length >= 3 && (v[2] == "26100" || v[2] == "26200");
             }
@@ -201,7 +202,7 @@ try {
             var c = new ContenuIso { Version = "10.0.26100.1742" };
             var d = new ContenuIso { Version = "10.0.19045.2965" };
             var e = new ContenuIso { Version = "10.0.26200.6584", Decoupee = true };
-            yield return new KeyValuePair<bool, string>(c.LangueAjoutable && !d.LangueAjoutable && !e.LangueAjoutable, "Contenu d'un ISO : langue ajoutable seulement à Windows 11 24H2 et 25H2");
+            yield return new KeyValuePair<bool, string>(c.LangueAjoutable && !d.LangueAjoutable && e.LangueAjoutable, "Contenu d'un ISO : langue ajoutable seulement à Windows 11 24H2 et 25H2 (image découpée comprise)");
         }
     }
 }

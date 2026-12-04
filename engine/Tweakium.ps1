@@ -1507,6 +1507,12 @@ if (`$navigateur) {
             $L.Add('      </RunSynchronous>'); $L.Add('    </component>'); $L.Add('  </settings>')
         }
         $cmds = @()
+        # Langue de Windows choisie à la page Réinstallation : seulement si l'ISO l'a déjà, ou si « Créer l'ISO » l'ajoute.
+        $langueWin = [string]$OptionsXml['LangueWindows']
+        if ($langueWin -notmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)+$') { $langueWin = '' }
+        # Langue ajoutée par « Créer ton ISO » : ses fichiers sont dans \Tweakium\langue de l'ISO ou de la clé, avec le
+        # script qui les ajoute au Windows installé (ScriptIso.CodeLangue). Rien à faire si l'ISO a déjà la langue.
+        if ($langueWin -and -not $PourWtg) { $cmds += 'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do @if exist %d:\Tweakium\langue\ajouter-langue.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\Tweakium\langue\ajouter-langue.ps1' }
         if ([bool]$OptionsXml['SansCompteMS']) { $cmds += 'reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansCollecte']) { $cmds += 'reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansBitLocker']) { $cmds += 'reg add HKLM\SYSTEM\CurrentControlSet\Control\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f' }
@@ -1524,9 +1530,6 @@ if (`$navigateur) {
         }
         $L.Add('  <settings pass="oobeSystem">')
         $region = [bool]$OptionsXml['Region']
-        # Langue de Windows choisie à la page Réinstallation : seulement si l'ISO l'a déjà, ou si « Créer l'ISO » l'ajoute.
-        $langueWin = [string]$OptionsXml['LangueWindows']
-        if ($langueWin -notmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)+$') { $langueWin = '' }
         if ($region -or $langueWin) {
             $L.Add((& $comp 'Microsoft-Windows-International-Core'))
             if ($region) {
@@ -1535,8 +1538,10 @@ if (`$navigateur) {
                 if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
                 if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
             }
+            # Sans « région de ce PC » : clavier, formats et langue des programmes suivent la langue de Windows.
+            if (-not $region) { $L.Add("      <InputLocale>$langueWin</InputLocale>"); $L.Add("      <SystemLocale>$langueWin</SystemLocale>") }
             if ($langueWin) { $L.Add("      <UILanguage>$langueWin</UILanguage>") }
-            if ($region) { $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>") }
+            $L.Add("      <UserLocale>$(if ($region) { & $esc (Get-Culture).Name } else { $langueWin })</UserLocale>")
             $L.Add('    </component>')
         }
         $L.Add((& $comp 'Microsoft-Windows-Shell-Setup'))
@@ -1866,8 +1871,8 @@ try {
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
             # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon l'ancien profil gagnerait), sauf la
-            # sauvegarde que « Créer l'ISO » a mise dedans, ou la note qui dit où elle est restée.
-            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { $_.Name -ne 'Sauvegarde' -and $_.Name -ne 'sauvegarde-sur-disque.txt' } | Remove-Item -Recurse -Force }
+            # sauvegarde que « Créer l'ISO » a mise dedans, la note qui dit où elle est restée, et ta langue (\Tweakium\langue).
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { 'Sauvegarde', 'sauvegarde-sur-disque.txt', 'langue' -notcontains $_.Name } | Remove-Item -Recurse -Force }
             else { New-Item -ItemType Directory -Path "$usb\Tweakium" -Force | Out-Null }
             Get-ChildItem -LiteralPath $tweakiumCle -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Copy-Item -Destination "$usb\Tweakium" -Recurse -Force
         }
