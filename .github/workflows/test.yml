@@ -15,6 +15,9 @@ on:
       defender:
         description: "yes = turn on Microsoft Defender real-time protection during the self-test and show what it detects"
         default: "no"
+      compare:
+        description: "With defender = yes: another commit to build and scan too, for comparison (empty = none)"
+        default: ""
 
 permissions:
   contents: read
@@ -40,6 +43,25 @@ jobs:
           Start-Sleep 5
           Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AntivirusSignatureVersion
           Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring, MAPSReporting
+      - name: Scan the exe file with Defender (before running it)
+        if: inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          $scan = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          $exes = @("$env:RUNNER_TEMP\Tweakium.exe")
+          if ('${{ inputs.compare }}' -match '^[0-9a-f]{7,40}$') {
+            git fetch --quiet --depth 1 origin '${{ inputs.compare }}'
+            git worktree add --quiet "$env:RUNNER_TEMP\other" FETCH_HEAD
+            $b = Get-ChildItem "$env:RUNNER_TEMP\other" -Recurse -Filter '*-Exe.ps1' | Where-Object { $_.Name -in 'Build-Exe.ps1', 'Construire-Exe.ps1' } | Select-Object -First 1
+            & $b.FullName -Sortie "$env:RUNNER_TEMP\Other.exe"
+            $exes += "$env:RUNNER_TEMP\Other.exe"
+          }
+          foreach ($e in $exes) {
+            Write-Host "===== SCAN $e ($((Get-Item $e).Length) bytes) ====="
+            & $scan -Scan -ScanType 3 -File $e -DisableRemediation | Out-Host
+            Write-Host "Scan exit code: $LASTEXITCODE (0 = clean, 2 = threat found)"
+          }
+          Get-MpThreatDetection | Format-List InitialDetectionTime, Resources, ThreatID
       - name: Self-test in simulation mode
         shell: powershell
         run: |
