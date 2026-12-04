@@ -1,4 +1,4 @@
-# Files created while using Tweakium (never in the repository)
+# Files Tweakium creates while it runs or builds (never committed)
 *.exe
 outils/
 dernier-lancement.txt

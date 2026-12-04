@@ -25,16 +25,18 @@ $temp = Join-Path $env:TEMP ('Tweakium-construction-' + [guid]::NewGuid().ToStri
 $contenu = Join-Path $temp 'contenu'
 New-Item -ItemType Directory -Path $contenu -Force | Out-Null
 try {
-    foreach ($f in 'Tweakium.ps1', 'THIRD-PARTY-LICENSES.txt', 'github-repo.txt') {
-        $p = Join-Path $racine $f
-        if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $contenu }
-        elseif ($f -eq 'Tweakium.ps1') { throw "Missing file: $p" }
+    # engine\ (PowerShell engine, catalogue, scripts) and languages\ go to the root of the archive.
+    $moteur = Join-Path $racine 'engine'
+    foreach ($p in (Join-Path $moteur 'Tweakium.ps1'), (Join-Path $moteur 'github-repo.txt'), (Join-Path $racine 'THIRD-PARTY-LICENSES.txt')) {
+        if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" }
+        Copy-Item -LiteralPath $p -Destination $contenu
     }
-    foreach ($d in 'catalogue', 'Ultimate', 'nvidia', 'languages') {
-        $p = Join-Path $racine $d
+    foreach ($p in (Join-Path $moteur 'catalogue'), (Join-Path $moteur 'Ultimate'), (Join-Path $moteur 'nvidia'), (Join-Path $racine 'languages')) {
         if (-not (Test-Path -LiteralPath $p)) { throw "Missing folder: $p" }
         Copy-Item -LiteralPath $p -Destination $contenu -Recurse
     }
+    # The folders' README files are for GitHub only.
+    Get-ChildItem -LiteralPath $contenu -Recurse -File -Filter '*.md' | Remove-Item -Force
     $nb = @(Get-ChildItem -LiteralPath $contenu -Recurse -File).Count
     Write-Host "$nb files packed into the archive." -ForegroundColor Cyan
 

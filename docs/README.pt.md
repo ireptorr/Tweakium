@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Tweakium" width="100%">
+  <img src="banner.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <b>Português</b> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <b>Português</b> · <a href="README.de.md">Deutsch</a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   <a href="https://github.com/ireptorr/Tweakium/releases"><img src="https://img.shields.io/github/downloads/ireptorr/Tweakium/total?label=downloads&color=2ea44f" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11">
   <img src="https://img.shields.io/badge/idiomas-PT%20%7C%20EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-6a4fd8" alt="5 idiomas">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-f0883e" alt="Licença MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-f0883e" alt="Licença MIT"></a>
 </p>
 
 <h3 align="center">Os melhores ajustes do Windows em um só aplicativo. Cada interruptor mostra seu PC como ele realmente está, e cada mudança se desfaz com um clique.</h3>
@@ -32,7 +32,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 > **«O Windows protegeu o computador»?** O .exe ainda não é assinado, então o SmartScreen pode mostrar esse aviso no começo. Clique em *Mais informações* e depois em *Executar assim mesmo*. Todo o código-fonte está aqui, e você pode [compilar o .exe por conta própria](#-compilar-o-exe).
 
 <p align="center">
-  <img src="docs/screenshots/en/home-black.png" alt="Tela inicial do Tweakium" width="100%">
+  <img src="screenshots/en/home-black.png" alt="Tela inicial do Tweakium" width="100%">
 </p>
 
 ## ✨ Destaques
@@ -54,24 +54,24 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/gaming.png" alt="Jogo e desempenho"><br><sub><b>Jogo e desempenho</b>: um interruptor por ajuste, e todos os ajustes sem risco da página com um clique.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub><b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
+    <td width="50%"><img src="screenshots/en/gaming.png" alt="Jogo e desempenho"><br><sub><b>Jogo e desempenho</b>: um interruptor por ajuste, e todos os ajustes sem risco da página com um clique.</sub></td>
+    <td width="50%"><img src="screenshots/en/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub><b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/interface-preview.png" alt="Ajustes de interface com prévia antes e depois"><br><sub><b>Interface</b>: uma prévia antes e depois para os ajustes visuais.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="Tema Branco"><br><sub><b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
+    <td width="50%"><img src="screenshots/en/interface-preview.png" alt="Ajustes de interface com prévia antes e depois"><br><sub><b>Interface</b>: uma prévia antes e depois para os ajustes visuais.</sub></td>
+    <td width="50%"><img src="screenshots/en/home-white.png" alt="Tema Branco"><br><sub><b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/startup.png" alt="Programas na inicialização"><br><sub><b>Programas na inicialização</b>: uma dica de uma linha sob os programas que o Tweakium conhece.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/uninstall.png" alt="Desinstalar programas"><br><sub><b>Desinstalar</b>: o desinstalador oficial, depois tudo o que ele deixa para trás.</sub></td>
+    <td width="50%"><img src="screenshots/en/startup.png" alt="Programas na inicialização"><br><sub><b>Programas na inicialização</b>: uma dica de uma linha sob os programas que o Tweakium conhece.</sub></td>
+    <td width="50%"><img src="screenshots/en/uninstall.png" alt="Desinstalar programas"><br><sub><b>Desinstalar</b>: o desinstalador oficial, depois tudo o que ele deixa para trás.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/network-adapter.png" alt="Adaptador de rede"><br><sub><b>Adaptador de rede</b>: os ajustes escondidos da sua placa, para um ping mais estável.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/measurements.png" alt="Medições"><br><sub><b>Medições</b>: FPS nos seus jogos, inicialização, memória e latência, antes e depois.</sub></td>
+    <td width="50%"><img src="screenshots/en/network-adapter.png" alt="Adaptador de rede"><br><sub><b>Adaptador de rede</b>: os ajustes escondidos da sua placa, para um ping mais estável.</sub></td>
+    <td width="50%"><img src="screenshots/en/measurements.png" alt="Medições"><br><sub><b>Medições</b>: FPS nos seus jogos, inicialização, memória e latência, antes e depois.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/tools.png" alt="Ferramentas"><br><sub><b>Ferramentas</b>: reparos pontuais e sites oficiais, sem nenhuma janela pulando.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/services-collapsed-menu.png" alt="Serviços com o menu recolhido"><br><sub><b>Serviços</b>: agrupados por risco, com o menu recolhido em ícones (Ctrl+B).</sub></td>
+    <td width="50%"><img src="screenshots/en/tools.png" alt="Ferramentas"><br><sub><b>Ferramentas</b>: reparos pontuais e sites oficiais, sem nenhuma janela pulando.</sub></td>
+    <td width="50%"><img src="screenshots/en/services-collapsed-menu.png" alt="Serviços com o menu recolhido"><br><sub><b>Serviços</b>: agrupados por risco, com o menu recolhido em ícones (Ctrl+B).</sub></td>
   </tr>
 </table>
 
@@ -105,7 +105,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 O Tweakium roda inteiramente a partir do .exe e só grava em:
 
 - `C:\ProgramData\Tweakium`: o estado antes dos seus ajustes (para poder desfazer), seus perfis, tema e idioma, o log `dernier-lancement.txt`, as ferramentas oficiais baixadas a seu pedido e os backups feitos antes de uma desinstalação;
-- `%TEMP%\Tweakium`: os scripts executados em segundo plano, apagados assim que terminam.
+- `%TEMP%`: arquivos temporários (uma ISO sendo criada, os scripts do Ultimate enquanto rodam), apagados depois.
 
 ## 🔨 Compilar o .exe
 
@@ -114,11 +114,11 @@ Tudo usa o compilador C# que já vem no Windows (.NET Framework 4), sem baixar n
 1. Clone ou baixe este repositório.
 2. Clique duas vezes em `build\Build-Exe.cmd`.
 
-O `Tweakium.exe` aparece na raiz do repositório. A interface fica em `app\` (C# e WPF); o motor (`Tweakium.ps1`), os catálogos (`catalogue\`), as traduções (`languages\`) e os scripts do Ultimate (`Ultimate\`) vão dentro do .exe e rodam na memória com o PowerShell do Windows.
+O `Tweakium.exe` aparece na raiz do repositório. A interface fica em `app\` (C# e WPF); o motor (`engine\Tweakium.ps1`), os catálogos (`engine\catalogue\`), as traduções (`languages\`) e os scripts do Ultimate (`engine\Ultimate\`) vão dentro do .exe e rodam na memória com o PowerShell do Windows.
 
 ## ⚠️ Aviso
 
-O Tweakium altera ajustes profundos do Windows. Leia a descrição dos ajustes laranja e vermelhos antes de ligá-los. O software é fornecido como está, sem garantia (veja a [licença](LICENSE)).
+O Tweakium altera ajustes profundos do Windows. Leia a descrição dos ajustes laranja e vermelhos antes de ligá-los. O software é fornecido como está, sem garantia (veja a [licença](../LICENSE)).
 
 ## 🙏 Créditos
 
@@ -139,8 +139,8 @@ O Tweakium não existiria sem estes projetos. Obrigado aos seus autores!
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** da Intel, licença MIT: medição de quadros por segundo, baixado do repositório oficial, não incluído.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licença MIT: extensão instalada pelas lojas oficiais dos navegadores, só se você ligar o ajuste que bloqueia as chaves de acesso.
 
-Os detalhes e os textos das licenças estão em [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt) e na página **Créditos** do aplicativo.
+Os detalhes e os textos das licenças estão em [`THIRD-PARTY-LICENSES.txt`](../THIRD-PARTY-LICENSES.txt) e na página **Créditos** do aplicativo.
 
 ## 📄 Licença
 
-[MIT](LICENSE) © 2026 ireptorr
+[MIT](../LICENSE) © 2026 ireptorr

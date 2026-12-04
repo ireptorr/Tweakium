@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a> · <a href="README.de.md">Deutsch</a>
+  <b>English</b> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.pt.md">Português</a> · <a href="docs/README.de.md">Deutsch</a>
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 Tweakium runs entirely from its .exe and only writes to:
 
 - `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme and language, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall;
-- `%TEMP%\Tweakium`: scripts run in the background, deleted as soon as they finish.
+- `%TEMP%`: temporary files (an ISO being built, the Ultimate scripts while they run), deleted afterwards.
 
 ## 🔨 Build the .exe
 
@@ -112,7 +112,7 @@ Everything uses the C# compiler already included in Windows (.NET Framework 4), 
 1. Clone or download this repository.
 2. Double-click `build\Build-Exe.cmd`.
 
-`Tweakium.exe` appears at the root of the repository. The interface lives in `app\` (C# and WPF); the engine (`Tweakium.ps1`), the catalogs (`catalogue\`), the translations (`languages\`) and the Ultimate scripts (`Ultimate\`) are packed into the .exe and run in memory with Windows PowerShell.
+`Tweakium.exe` appears at the root of the repository. The interface lives in `app\` (C# and WPF); the engine (`engine\Tweakium.ps1`), the catalogs (`engine\catalogue\`), the Ultimate scripts (`engine\Ultimate\`) and the translations (`languages\`) are packed into the .exe and run in memory with Windows PowerShell.
 
 ## ⚠️ Disclaimer
 

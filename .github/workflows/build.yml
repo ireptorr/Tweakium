@@ -2,7 +2,7 @@
 # - Checks that everything compiles (C# and PowerShell script syntax), pull requests included.
 # - Keeps the built exe (Actions tab > the run > Artifacts).
 # - Free code signing by SignPath Foundation: the "sign" job only runs once the project is accepted
-#   and the SIGNPATH_ORGANIZATION_ID variable exists (see docs/SIGNATURE.md).
+#   and the SIGNPATH_ORGANIZATION_ID variable exists (see docs/CODE-SIGNING.md).
 name: Build Tweakium
 
 on:

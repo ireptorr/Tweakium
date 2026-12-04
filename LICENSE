@@ -20,5 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Third-party code included in this repository (WinUtil, Ultimate, ThisIsWin11,
-WindowsSpyBlocker) keeps its own license: see THIRD-PARTY-LICENSES.txt.
+Third-party code and data included in this repository (in engine/: WinUtil,
+Ultimate, ThisIsWin11, WindowsSpyBlocker, Win11Debloat, NVAPI and Nvidia Profile
+Inspector) keep their own licenses: see THIRD-PARTY-LICENSES.txt.

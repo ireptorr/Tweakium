@@ -12,4 +12,4 @@ The data behind every page of Tweakium, read by the engine (`Tweakium.ps1`) and 
 | `Navigateurs.ps1` | Chrome, Brave, Firefox and Edge settings through their official policies. |
 | `Logiciels.ps1`, `DNS.ps1` | Apps installable with winget, and DNS providers. |
 
-The source texts are written in French and translated at display time from the files in [`languages/`](../languages). Credits and licenses: [`THIRD-PARTY-LICENSES.txt`](../THIRD-PARTY-LICENSES.txt).
+The source texts are written in French and translated at display time from the files in [`languages/`](../../languages). Credits and licenses: [`THIRD-PARTY-LICENSES.txt`](../../THIRD-PARTY-LICENSES.txt).

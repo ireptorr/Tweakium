@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Tweakium" width="100%">
+  <img src="banner.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a> · <b>Deutsch</b>
+  <a href="../README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a> · <b>Deutsch</b>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   <a href="https://github.com/ireptorr/Tweakium/releases"><img src="https://img.shields.io/github/downloads/ireptorr/Tweakium/total?label=downloads&color=2ea44f" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 und 11">
   <img src="https://img.shields.io/badge/sprachen-DE%20%7C%20EN%20%7C%20FR%20%7C%20ES%20%7C%20PT-6a4fd8" alt="5 Sprachen">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/lizenz-MIT-f0883e" alt="MIT-Lizenz"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/lizenz-MIT-f0883e" alt="MIT-Lizenz"></a>
 </p>
 
 <h3 align="center">Die besten Windows-Einstellungen in einer App. Jeder Schalter zeigt deinen PC, wie er wirklich ist, und jede Änderung lässt sich mit einem Klick rückgängig machen.</h3>
@@ -32,7 +32,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 > **„Der Computer wurde durch Windows geschützt“?** Die .exe ist noch nicht signiert, daher kann SmartScreen diese Warnung anfangs zeigen. Klicke auf *Weitere Informationen* und dann auf *Trotzdem ausführen*. Der komplette Quellcode liegt hier, und du kannst [die .exe selbst erstellen](#-die-exe-selbst-erstellen).
 
 <p align="center">
-  <img src="docs/screenshots/en/home-black.png" alt="Startseite von Tweakium" width="100%">
+  <img src="screenshots/en/home-black.png" alt="Startseite von Tweakium" width="100%">
 </p>
 
 ## ✨ Highlights
@@ -54,24 +54,24 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/gaming.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
+    <td width="50%"><img src="screenshots/en/gaming.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
+    <td width="50%"><img src="screenshots/en/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/interface-preview.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
+    <td width="50%"><img src="screenshots/en/interface-preview.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
+    <td width="50%"><img src="screenshots/en/home-white.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/startup.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/uninstall.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
+    <td width="50%"><img src="screenshots/en/startup.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
+    <td width="50%"><img src="screenshots/en/uninstall.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/network-adapter.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/measurements.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
+    <td width="50%"><img src="screenshots/en/network-adapter.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
+    <td width="50%"><img src="screenshots/en/measurements.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/tools.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/services-collapsed-menu.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
+    <td width="50%"><img src="screenshots/en/tools.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
+    <td width="50%"><img src="screenshots/en/services-collapsed-menu.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
   </tr>
 </table>
 
@@ -105,7 +105,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 Tweakium läuft komplett aus seiner .exe und schreibt nur nach:
 
 - `C:\ProgramData\Tweakium`: den Zustand vor deinen Einstellungen (zum Rückgängigmachen), deine Profile, Design und Sprache, das Protokoll `dernier-lancement.txt`, die auf deinen Wunsch geladenen offiziellen Tools und die Sicherungen vor einer Deinstallation;
-- `%TEMP%\Tweakium`: im Hintergrund gestartete Skripte, gelöscht, sobald sie fertig sind.
+- `%TEMP%`: temporäre Dateien (eine ISO, die gerade erstellt wird, die Ultimate-Skripte, während sie laufen), danach gelöscht.
 
 ## 🔨 Die .exe selbst erstellen
 
@@ -114,11 +114,11 @@ Alles nutzt den C#-Compiler, der schon in Windows steckt (.NET Framework 4), ohn
 1. Klone oder lade dieses Repository herunter.
 2. Doppelklicke auf `build\Build-Exe.cmd`.
 
-`Tweakium.exe` erscheint im Hauptordner des Repositorys. Die Oberfläche liegt in `app\` (C# und WPF); die Engine (`Tweakium.ps1`), die Kataloge (`catalogue\`), die Übersetzungen (`languages\`) und die Ultimate-Skripte (`Ultimate\`) stecken in der .exe und laufen im Arbeitsspeicher mit der PowerShell von Windows.
+`Tweakium.exe` erscheint im Hauptordner des Repositorys. Die Oberfläche liegt in `app\` (C# und WPF); die Engine (`engine\Tweakium.ps1`), die Kataloge (`engine\catalogue\`), die Übersetzungen (`languages\`) und die Ultimate-Skripte (`engine\Ultimate\`) stecken in der .exe und laufen im Arbeitsspeicher mit der PowerShell von Windows.
 
 ## ⚠️ Hinweis
 
-Tweakium ändert tiefe Windows-Einstellungen. Lies die Beschreibung orangefarbener und roter Einstellungen, bevor du sie einschaltest. Die Software wird ohne Gewähr bereitgestellt (siehe [Lizenz](LICENSE)).
+Tweakium ändert tiefe Windows-Einstellungen. Lies die Beschreibung orangefarbener und roter Einstellungen, bevor du sie einschaltest. Die Software wird ohne Gewähr bereitgestellt (siehe [Lizenz](../LICENSE)).
 
 ## 🙏 Mitwirkende
 
@@ -139,8 +139,8 @@ Ohne diese Projekte gäbe es Tweakium nicht. Danke an ihre Autoren!
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** von Intel, MIT-Lizenz: Messung der Bilder pro Sekunde, aus dem offiziellen Repository geladen, nicht enthalten.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** von TheConfax, MIT-Lizenz: Erweiterung aus den offiziellen Browser-Stores, nur wenn du die Einstellung einschaltest, die Passkeys blockiert.
 
-Details und Lizenztexte stehen in [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt) und auf der Seite **Mitwirkende** der App.
+Details und Lizenztexte stehen in [`THIRD-PARTY-LICENSES.txt`](../THIRD-PARTY-LICENSES.txt) und auf der Seite **Mitwirkende** der App.
 
 ## 📄 Lizenz
 
-[MIT](LICENSE) © 2026 ireptorr
+[MIT](../LICENSE) © 2026 ireptorr
