@@ -800,6 +800,7 @@ namespace Tweakium
             // plus haut que la fenêtre, il défile d'abord jusqu'à montrer son bas, puis reste collé en bas.
             carteApercu.RenderTransform = new TranslateTransform();
             carteApercu.SizeChanged += delegate { SuivreApercu(deux, carteApercu); };
+            deux.Loaded += delegate { SuivreApercu(deux, carteApercu); };
             if (suiviApercu != null) Defile.ScrollChanged -= suiviApercu;
             suiviApercu = delegate { SuivreApercu(deux, carteApercu); };
             Defile.ScrollChanged += suiviApercu;
@@ -816,7 +817,8 @@ namespace Tweakium
             try
             {
                 // Seulement quand l'aperçu est à droite de la liste (fenêtre large), pas quand il passe dessous.
-                if (Grid.GetColumn(carte) == 1 && deux.IsLoaded && Defile.IsAncestorOf(deux))
+                // Pas de test IsLoaded : le défilement d'une page à peine remplie arrive avant l'événement Loaded.
+                if (Grid.GetColumn(carte) == 1 && Defile.IsAncestorOf(deux))
                 {
                     double passe = -deux.TransformToAncestor(Defile).Transform(new Point(0, 0)).Y;   // haut de la liste déjà sorti de l'écran
                     double vue = Defile.ViewportHeight, h = carte.ActualHeight;
@@ -824,7 +826,10 @@ namespace Tweakium
                     y = Math.Max(0, Math.Min(y, deux.ActualHeight - h - 12));
                 }
             }
-            catch { y = 0; }
+            catch (Exception ex) { y = 0; if (BlocsTypes.EnCaptures) Programme.Trace("Menu clic droit : aperçu non suivi : " + ex.Message); }
+            if (BlocsTypes.EnCaptures && Math.Abs(decale.Y - y) > 0.5)
+                Programme.Trace(string.Format("Menu clic droit : aperçu décalé de {0:0} (colonne {1}, liste {2:0}, carte {3:0}, vue {4:0}, défilement {5:0})",
+                    y, Grid.GetColumn(carte), deux.ActualHeight, carte.ActualHeight, Defile.ViewportHeight, Defile.VerticalOffset));
             if (Math.Abs(decale.Y - y) > 0.5) decale.Y = y;
         }
 

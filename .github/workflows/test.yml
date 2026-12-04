@@ -111,6 +111,8 @@ jobs:
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList $a -PassThru
           if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
           Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+          # Screenshot notes written by the app (page by page), to see what happened behind an image.
+          Select-String -LiteralPath 'C:\ProgramData\Tweakium\dernier-lancement.txt' -Pattern 'Captures|Menu clic droit' -Encoding UTF8 -ErrorAction SilentlyContinue | Select-Object -Last 80 | ForEach-Object { Write-Host $_.Line }
       - name: Untranslated texts
         shell: powershell
         run: |
