@@ -34,6 +34,8 @@ namespace Tweakium
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
+            public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
+            public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -130,6 +132,11 @@ namespace Tweakium
             // Menu de gauche réduit à une barre d'icônes (Services : catégorie « Système » ouverte, puis Jeu en Blanc).
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-reduit-noir", MenuReduit = true });
             plan.Add(new Etape { Theme = "Blanc", Page = "Jeu et performances", Fichier = "menu-reduit-blanc", MenuReduit = true });
+            // Fenêtre basse : le menu défile. Ascenseur fin dans la marge (caché tant que la souris n'est pas sur le menu).
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-ascenseur-reduit-noir", MenuReduit = true, Hauteur = 620, Ascenseur = true });
+            plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "menu-ascenseur-repos-noir", MenuReduit = true, Hauteur = 620 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Services", Fichier = "menu-ascenseur-ouvert-blanc", Hauteur = 620, Ascenseur = true });
+            plan.Add(new Etape { Theme = "Bleu nuit", Page = "Services", Fichier = "menu-ascenseur-reduit-nuit", MenuReduit = true, Hauteur = 620, Ascenseur = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
@@ -208,6 +215,8 @@ namespace Tweakium
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);
+                if (w.Height != (e.Hauteur > 0 ? e.Hauteur : 1000)) w.Height = e.Hauteur > 0 ? e.Hauteur : 1000;
+                f.MontrerAscenseurMenu(e.Ascenseur);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
                 if (p != null && p.Recherche != null)
