@@ -13,7 +13,7 @@ on:
         description: "Screenshots to print in the log (start of the name, comma-separated; empty = none; 'skip' = do not take screenshots)"
         default: ""
       defender:
-        description: "yes = turn on Microsoft Defender real-time protection during the self-test and show what it detects"
+        description: "yes = turn on Microsoft Defender real-time protection during the self-test (or the language pack test) and show what it detects"
         default: "no"
       compare:
         description: "With defender = yes: another commit to build and scan too, for comparison (empty = none)"
@@ -185,6 +185,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "curl: $LASTEXITCODE" }
           Write-Host ("ISO: $iso, {0:N0} bytes in {1}" -f (Get-Item $iso).Length, $t.Elapsed)
           "ESSAI_ISO=$iso" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+      - name: Turn on Microsoft Defender (like on a home PC)
+        if: inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          $p = Get-MpPreference
+          foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
+          foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
+          Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, BehaviorMonitorEnabled, OnAccessProtectionEnabled
+          Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring
       - name: Create the ISO with the language added (Tweakium's own script)
         shell: powershell
         run: |
@@ -223,3 +234,5 @@ jobs:
           $i = Get-WindowsImage -ImagePath "${l}:\sources\install.wim" -Index 1
           Write-Host "Edition: $($i.ImageName) / $($i.EditionId) / $($i.Version) / languages: $(@($i.Languages) -join ', ') / default: $(@($i.Languages)[$i.DefaultLanguageIndex])"
           foreach ($f in 'boot\etfsboot.com', 'efi\microsoft\boot\efisys.bin', 'sources\boot.wim', 'autounattend.xml') { Write-Host "  $f : $(Test-Path "${l}:\$f")" }
+          Write-Host "Defender exclusions left after the script: $(@((Get-MpPreference).ExclusionPath | Where-Object { $_ }) -join ', ')"
+          Write-Host "Work folder left after the script: $(Test-Path (Join-Path (Split-Path $iso -Qualifier) 'Tweakium-langue'))"
