@@ -103,7 +103,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-clic-droit-noir", Deplier = "Menu clic droit", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
             // « Accueil » masqué : les réglages qui ne touchent qu'« Accueil » sont grisés, avec une note.
-            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-inutile-noir", Deplier = "Accueil et fichiers récents", Faits = new[] { "WA_MasquerAccueil" }, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-inutile-noir", Deplier = "Accueil et fichiers récents", Faits = new[] { "WA_MasquerAccueil" }, Attente = 4000 });
             // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
@@ -194,10 +194,13 @@ namespace Tweakium
                 var e = plan[i];
                 Toast.Cacher();
                 // Réglages « faits » pour cette capture seulement : ceux de la capture d'avant sont retirés.
+                // Le moteur les fait aussi (simulation) : sinon, quand il relit son état, l'interface les oublierait.
                 bool avait = faitsCapture.Count > 0;
+                if (avait) Moteur.Appeler("Undo-MoteurIds", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 foreach (string id in faitsCapture) Etat.Ids.Remove(id);
                 faitsCapture.Clear();
-                foreach (string id in e.Faits ?? new string[0]) if (Etat.Ids.Add(id)) faitsCapture.Add(id);
+                if (Programme.Simulation) foreach (string id in e.Faits ?? new string[0]) if (Etat.Ids.Add(id)) faitsCapture.Add(id);
+                if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
