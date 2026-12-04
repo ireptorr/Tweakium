@@ -7,5 +7,5 @@
 *.ico binary
 *.png binary
 # Third-party data files (Nvidia SDK header, scripts kept from Ultimate) do not count in the language stats.
-nvidia/** linguist-vendored
-Ultimate/** linguist-vendored
+engine/nvidia/** linguist-vendored
+engine/Ultimate/** linguist-vendored
