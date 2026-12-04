@@ -5477,3 +5477,9 @@ winget trouvé : {*}	winget encontrado: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ en verde: mejor que la primera medición. ▲ en naranja: peor. El arranque es el del último encendido del PC: reinicia entre dos mediciones.
 ✓ {*} : terminé (code {*}).	✓ {0}: terminado (código {1}).
 ✓ {*} : terminé.	✓ {0}: terminado.
+✗ {*} : pas terminé (code {*}).	✗ {0}: no terminado (código {1}).
+⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: terminado, con errores (ver arriba).
+Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Tu ISO con tu perfil todavía se está preparando (síguela en el registro de abajo).\n\nEspera la línea «ISO lista» y vuelve a hacer clic en «Crear la memoria»: usará esta nueva ISO.
+Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ya se está creando una memoria: síguela en el registro de abajo.
+ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).	ISO lista. Se está creando una memoria USB: podrás poner tu perfil en ella después (paso 3, «Poner mi perfil en la ISO»).
+Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Se está creando una memoria USB: espera a que termine antes de rehacer la ISO.

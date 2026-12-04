@@ -1654,6 +1654,36 @@ function Add-UefiNtfs([int]$Disque) {
     [Array]::Copy($octets, $complet, $octets.Length)
     Write-Brut $Disque $p.Offset $complet
 }
+# Lettre de l'ISO ouvert (« E: »). Windows peut mettre quelques secondes à la donner, surtout juste après une fermeture.
+function Get-LettreIso([string]$Chemin) {
+    for ($i = 0; $i -lt 20; $i++) {
+        Start-Sleep -Seconds 1
+        $l = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue | ForEach-Object { [string]$_.DriveLetter } | Where-Object { $_ -match '^[A-Za-z]$' })
+        if ($l.Count) { return ($l[0] + ':') }
+    }
+    throw 'L''ISO n''a pas reçu de lettre de lecteur.'
+}
+# Copie tout le contenu de l'ISO sur la clé, sauf $Exclus. Les dossiers sont créés par .NET : New-Item -Force sur la
+# racine de la clé (« F:\ ») échoue dans Windows PowerShell 5.1 avec « Le chemin d'accès n'a pas une forme conforme ».
+function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
+    $fichiers = @(Get-ChildItem -LiteralPath ($Source + '\') -Recurse -File -Force | Where-Object { $Exclus -notcontains $_.FullName })
+    if (-not $fichiers.Count) { throw 'L''ISO ouvert est vide.' }
+    $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
+    $fait = 0L; $palier = 0
+    foreach ($f in $fichiers) {
+        $rel = $f.FullName.Substring($Source.Length)
+        $dest = $Cible + $rel
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+        Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+        $fait += $f.Length
+        Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
+        $p = [int][Math]::Floor(100 * $fait / $total)
+        if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host "    $palier %" }
+    }
+    Write-Host ('    {0} fichiers copiés ({1} Go).' -f $fichiers.Count, [Math]::Round($total / 1GB, 1))
+}
+$efface = $false
+$monte = $false
 try {
 $ErrorActionPreference = 'Stop'
 $d = Get-Disk -Number $n
@@ -1664,6 +1694,7 @@ Write-Host "ISO : $iso" -ForegroundColor Yellow
 Write-Host ("Options : {0}, {1}, {2}" -f $schema, $fs, $(if ($wtg) { 'Windows To Go' } else { 'installation standard' })) -ForegroundColor Yellow
 if ((Read-Host 'Tape EFFACER (en majuscules) pour tout effacer sur cette clé') -cne 'EFFACER') { throw 'Annulé : rien n''a été touché.' }
 Etape 'Effacement' 2
+$efface = $true
 Set-Disk -Number $n -IsReadOnly $false -ErrorAction SilentlyContinue
 Set-Disk -Number $n -IsOffline $false -ErrorAction SilentlyContinue
 if ((Get-Disk -Number $n).PartitionStyle -ne 'RAW') { Clear-Disk -Number $n -RemoveData -RemoveOEM -Confirm:$false }
@@ -1712,11 +1743,11 @@ if ($wtg) {
 }
 Start-Sleep -Seconds 2
 Etape 'Ouverture de l''ISO' 10
-$img = Mount-DiskImage -ImagePath $iso -PassThru
-Start-Sleep -Seconds 2
-$src = [string]($img | Get-Volume).DriveLetter + ':'
-if ($src -eq ':') { throw 'L''ISO n''a pas reçu de lettre de lecteur.' }
+# ISO déjà ouvert (par l'Explorateur ou par toi) : il est repris tel quel et laissé ouvert à la fin.
+if (-not (Get-DiskImage -ImagePath $iso).Attached) { [void](Mount-DiskImage -ImagePath $iso -Access ReadOnly); $monte = $true }
 try {
+    $src = Get-LettreIso $iso
+    if (-not (Test-Path -LiteralPath "$src\sources\boot.wim")) { throw "Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)." }
     $image = @("$src\sources\install.wim", "$src\sources\install.esd") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if ($wtg) {
         if (-not $image) { throw 'install.wim / install.esd introuvable dans l''ISO.' }
@@ -1746,17 +1777,8 @@ try {
     } else {
         $usb = Get-Lettre $n $part.PartitionNumber
         $exclus = if ($fs -eq 'FAT32') { @("$src\sources\install.wim", "$src\sources\install.esd") } else { @() }
-        $fichiers = @(Get-ChildItem -LiteralPath "$src\" -Recurse -File | Where-Object { $exclus -notcontains $_.FullName })
-        $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
-        $fait = 0L
-        foreach ($f in $fichiers) {
-            $rel = $f.FullName.Substring($src.Length)
-            $dest = "$usb$rel"
-            New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-            Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
-            $fait += $f.Length
-            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
-        }
+        Etape 'Copie des fichiers de Windows sur la clé' 12
+        Copy-Iso $src $usb $exclus
         if ($fs -eq 'FAT32' -and $image) {
             if ((Get-Item -LiteralPath $image).Length -gt 4GB - 1) {
                 if ($image -like '*.esd') { throw 'install.esd fait plus de 4 Go : choisis NTFS comme système de fichiers.' }
@@ -1793,7 +1815,7 @@ try {
         }
     }
 } finally {
-    Dismount-DiskImage -ImagePath $iso | Out-Null
+    if ($monte) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
 }
 if ($labelEtendu -and -not $wtg) {
     Set-Content -LiteralPath "$usb\autorun.inf" -Encoding Unicode -Value "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label"
@@ -1806,8 +1828,11 @@ Write-Host ''; Write-Host "Clé prête ($usb). Démarre le PC dessus avec le men
 if (-not $wtg -and $tweakiumCle) { Write-Host 'Tweakium est sur la clé : il s''ouvrira tout seul à ta première session et te montrera ce que ton profil va remettre.' -ForegroundColor Green }
 if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont dans autounattend.xml à la racine de la clé.' -ForegroundColor Green }
 } catch {
+    if (-not $efface -and $_.Exception.Message -like 'Annulé*') { Write-Host $_.Exception.Message -ForegroundColor Yellow; exit 2 }
     Write-Host ("Erreur : " + $_.Exception.Message) -ForegroundColor Red
-    try { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null } catch { }
+    if ($monte) { try { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null } catch { } }
+    if ($efface) { Write-Host 'La clé n''est PAS prête : elle a été effacée, mais Windows n''y a pas été copié en entier. Ne démarre pas dessus : recrée-la.' -ForegroundColor Red }
+    exit 1
 }
 '@
     $Script:DossierOutils = if ($Script:ModeExe) { Join-Path (Join-Path $env:ProgramData 'Tweakium') 'outils' } else { Join-Path $Script:Racine 'outils' }

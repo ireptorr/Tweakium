@@ -140,6 +140,7 @@ namespace Tweakium
     public class PageReinstallation : Page
     {
         public static string FichierDernierIso { get { return Path.Combine(Programme.Dossier, "dernier-iso.txt"); } }
+        public const string TitreCle = "Création de la clé USB Windows";   // titre du script de Start-CreationCle (Tweakium.ps1)
         static readonly Dictionary<string, string[]> LanguesParProduit = new Dictionary<string, string[]> { { "IOTLTSC", new[] { "English" } } };
         static readonly string[][] Langues =
         {
@@ -600,6 +601,13 @@ namespace Tweakium
             string iso = IsoPourCle();
             if (num == null) { U.Question("Choisis d'abord la clé USB.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             if (iso == null) { U.Question("Aucun ISO : télécharge-le (étape 2) ou clique « Choisir un autre ISO ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+            // L'ISO avec ton profil s'écrit encore : la clé le reprendra une fois prêt (et les deux ouvriraient le même ISO).
+            if (IsoTweakium.EnCours || Silencieux.EnCours(IsoTweakium.Titre))
+            {
+                U.Question("Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (Silencieux.EnCours(TitreCle)) { U.Question("Une clé est déjà en cours de création : suis-la dans le journal en bas.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information); return; }
             var cle = cles.FirstOrDefault(c => c.Numero.ToString() == num);
             if (cle == null) { U.Question("Cette clé n'est plus là : clique « Actualiser ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             string schema = Etapes.C("Schema") == "MBR" ? "MBR" : "GPT";

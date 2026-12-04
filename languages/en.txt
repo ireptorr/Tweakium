@@ -6168,3 +6168,9 @@ winget trouvé : {*}	winget found: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ in green: better than the first measurement. ▲ in orange: worse. Startup is from the last time the PC was turned on: restart between two measurements.
 ✓ {*} : terminé (code {*}).	✓ {0}: finished (code {1}).
 ✓ {*} : terminé.	✓ {0}: finished.
+✗ {*} : pas terminé (code {*}).	✗ {0}: not finished (code {1}).
+⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: finished, with errors (see above).
+Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Your ISO with your profile is still being prepared (follow it in the log at the bottom).\n\nWait for the "ISO ready" line, then click "Create the drive" again: it will use this new ISO.
+Une clé est déjà en cours de création : suis-la dans le journal en bas.	A drive is already being created: follow it in the log at the bottom.
+ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).	ISO ready. A USB drive is being created: you can put your profile in it afterwards (step 3, "Put my profile in the ISO").
+Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	A USB drive is being created: wait until it's finished before remaking the ISO.

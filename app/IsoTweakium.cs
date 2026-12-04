@@ -47,6 +47,13 @@ namespace Tweakium
                 return;
             }
             if (EnCours) { Journal.Ecrire("Un ISO est déjà en préparation : suis-le dans le journal en bas.", "Attention"); return; }
+            // Une clé en cours lit peut-être cet ISO : le refaire maintenant la casserait.
+            if (Silencieux.EnCours(PageReinstallation.TitreCle))
+            {
+                if (apresTelechargement) Journal.Ecrire("ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).", "OK");
+                else U.Question("Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             if (!CleProfil.Choisir(iso, apresTelechargement))
             {
                 if (apresTelechargement) Journal.Ecrire("ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).", "OK");
