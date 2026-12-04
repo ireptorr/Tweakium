@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.png" alt="Tweakium" width="100%">
+  <img src="banner-pt.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 > **«O Windows protegeu o computador»?** O .exe ainda não é assinado, então o SmartScreen pode mostrar esse aviso no começo. Clique em *Mais informações* e depois em *Executar assim mesmo*. Todo o código-fonte está aqui, e você pode [compilar o .exe por conta própria](#-compilar-o-exe).
 
 <p align="center">
-  <img src="screenshots/en/home-black.png" alt="Tela inicial do Tweakium" width="100%">
+  <img src="screenshots/pt/home-black.png" alt="Tela inicial do Tweakium" width="100%">
 </p>
 
 ## ✨ Destaques
@@ -54,24 +54,24 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/en/gaming.png" alt="Jogo e desempenho"><br><sub><b>Jogo e desempenho</b>: um interruptor por ajuste, e todos os ajustes sem risco da página com um clique.</sub></td>
-    <td width="50%"><img src="screenshots/en/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub><b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
+    <td width="50%"><img src="screenshots/pt/gaming.png" alt="Jogo e desempenho"><br><sub><b>Jogo e desempenho</b>: um interruptor por ajuste, e todos os ajustes sem risco da página com um clique.</sub></td>
+    <td width="50%"><img src="screenshots/pt/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub><b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/interface-preview.png" alt="Ajustes de interface com prévia antes e depois"><br><sub><b>Interface</b>: uma prévia antes e depois para os ajustes visuais.</sub></td>
-    <td width="50%"><img src="screenshots/en/home-white.png" alt="Tema Branco"><br><sub><b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
+    <td width="50%"><img src="screenshots/pt/interface-preview.png" alt="Ajustes de interface com prévia antes e depois"><br><sub><b>Interface</b>: uma prévia antes e depois para os ajustes visuais.</sub></td>
+    <td width="50%"><img src="screenshots/pt/home-white.png" alt="Tema Branco"><br><sub><b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/startup.png" alt="Programas na inicialização"><br><sub><b>Programas na inicialização</b>: uma dica de uma linha sob os programas que o Tweakium conhece.</sub></td>
-    <td width="50%"><img src="screenshots/en/uninstall.png" alt="Desinstalar programas"><br><sub><b>Desinstalar</b>: o desinstalador oficial, depois tudo o que ele deixa para trás.</sub></td>
+    <td width="50%"><img src="screenshots/pt/startup.png" alt="Programas na inicialização"><br><sub><b>Programas na inicialização</b>: uma dica de uma linha sob os programas que o Tweakium conhece.</sub></td>
+    <td width="50%"><img src="screenshots/pt/uninstall.png" alt="Desinstalar programas"><br><sub><b>Desinstalar</b>: o desinstalador oficial, depois tudo o que ele deixa para trás.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/network-adapter.png" alt="Adaptador de rede"><br><sub><b>Adaptador de rede</b>: os ajustes escondidos da sua placa, para um ping mais estável.</sub></td>
-    <td width="50%"><img src="screenshots/en/measurements.png" alt="Medições"><br><sub><b>Medições</b>: FPS nos seus jogos, inicialização, memória e latência, antes e depois.</sub></td>
+    <td width="50%"><img src="screenshots/pt/network-adapter.png" alt="Adaptador de rede"><br><sub><b>Adaptador de rede</b>: os ajustes escondidos da sua placa, para um ping mais estável.</sub></td>
+    <td width="50%"><img src="screenshots/pt/measurements.png" alt="Medições"><br><sub><b>Medições</b>: FPS nos seus jogos, inicialização, memória e latência, antes e depois.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/en/tools.png" alt="Ferramentas"><br><sub><b>Ferramentas</b>: reparos pontuais e sites oficiais, sem nenhuma janela pulando.</sub></td>
-    <td width="50%"><img src="screenshots/en/services-collapsed-menu.png" alt="Serviços com o menu recolhido"><br><sub><b>Serviços</b>: agrupados por risco, com o menu recolhido em ícones (Ctrl+B).</sub></td>
+    <td width="50%"><img src="screenshots/pt/tools.png" alt="Ferramentas"><br><sub><b>Ferramentas</b>: reparos pontuais e sites oficiais, sem nenhuma janela pulando.</sub></td>
+    <td width="50%"><img src="screenshots/pt/services-collapsed-menu.png" alt="Serviços com o menu recolhido"><br><sub><b>Serviços</b>: agrupados por risco, com o menu recolhido em ícones (Ctrl+B).</sub></td>
   </tr>
 </table>
 
