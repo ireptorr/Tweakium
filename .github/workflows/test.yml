@@ -75,6 +75,7 @@ jobs:
           if ($copie -ne $total) { throw 'Not everything was copied.' }
           if ($copies[0].Octets -ne $total) { throw "The size counted first ($($copies[0].Octets)) is not the real size ($total)." }
           if (($avecOctets | Select-Object -Last 1) -notlike "100|$total/$total|*") { throw 'The progress bar did not end at 100 % of the bytes.' }
+          exit 0   # robocopy leaves 1 (files copied) in LASTEXITCODE
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
