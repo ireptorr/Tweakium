@@ -26,7 +26,7 @@ namespace Tweakium
             {
                 case "Confidentialité": return "moins de données envoyées et moins de pubs, rien sur les images par seconde.";
                 case "Interface":
-                case "Explorateur": return "du confort au quotidien, rien sur les images par seconde.";
+                case "Explorateur Windows": return "du confort au quotidien, rien sur les images par seconde.";
                 case "Applis Windows": return "une appli ou une fonction en moins, rien sur les images par seconde.";
                 case "Mises à jour": return "tu décides quand Windows se met à jour, rien sur les images par seconde.";
                 case "Réseau": return "dépend de ta connexion et de ta box ; rarement mesurable.";

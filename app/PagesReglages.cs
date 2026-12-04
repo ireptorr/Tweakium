@@ -1296,6 +1296,8 @@ namespace Tweakium
                     if (gd != null) { if (gd.Correspond(q)) items.Add(gd); continue; }
                     var ca = e as ElemCartes;
                     if (ca != null) { if (ca.Correspond(q, Filtre)) items.Add(ca); continue; }
+                    var lp = e as ElemLienPage;
+                    if (lp != null) { if (lp.Correspond(q)) items.Add(lp); continue; }
                     items.Add(e);
                 }
                 if (items.Count == 0) continue;
@@ -1441,6 +1443,108 @@ namespace Tweakium
                 var ts = b.Titre as ElemTitreSection;
                 if (ts != null && ts.Repliable && ts.Replie == (ts.Texte == section)) ts.Basculer();
             }
+        }
+    }
+
+    // ----- Page Explorateur Windows : tout ce qui touche à l'Explorateur de fichiers, au même endroit (04/12) -----
+    // Les réglages viennent du thème « Explorateur Windows ». En plus : le menu clic droit complet (page à part, ouverte d'ici),
+    // et les outils de l'Explorateur dans la barre du bas.
+    public class PageExplorateur : PageTheme
+    {
+        public const string Nom = "Explorateur Windows";
+        public const string ActionIcones = "Reconstruire le cache des icônes";   // action de Winaero, lancée d'ici (plus dans Outils)
+
+        public PageExplorateur(ThemeT th) : base(th) { }
+
+        protected override void Remplir()
+        {
+            AjouterBouton(U.Bouton("Tout le menu clic droit", OuvrirMenu, null, "E8C1"));
+            var icones = Cat.Actions.FirstOrDefault(a => a.Nom.StartsWith(ActionIcones, StringComparison.OrdinalIgnoreCase));
+            if (icones != null) AjouterBouton(U.Bouton("Réparer les icônes", delegate { PageOutils.LancerAction(icones); }, null, "E8B9"));
+            AjouterBouton(U.Bouton("Redémarrer l'explorateur", MenuCD.RedemarrerExplorateur, null, "E72C"));
+            base.Remplir();
+        }
+
+        protected override void Assembler()
+        {
+            base.Assembler();
+            // En tête de la catégorie « Menu clic droit » : le menu complet, entrée par entrée (Windows et tes logiciels).
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts == null || ts.Texte != "Menu clic droit") continue;
+                b.Entrees.Insert(0, new ElemLienPage
+                {
+                    Glyphe = "E8C1", Couleur = Couleur,
+                    Texte = "Tout le menu clic droit, entrée par entrée",
+                    Phrase = "Celles de Windows et de tes logiciels (7-Zip, WinRAR…), avec un avant / après.",
+                    Bouton = "Ouvrir", Clic = OuvrirMenu
+                });
+            }
+        }
+
+        public static void OuvrirMenu()
+        {
+            // Après le clic (comme le bouton Nvidia Profile Inspector) : la page change une fois le clic fini.
+            U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer("Menu clic droit"); }));
+        }
+    }
+
+    // ----- Ligne d'un bloc qui mène à une autre page (icône, texte, phrase et bouton) -----
+    public class ElemLienPage : Element, ILigneBloc
+    {
+        public string Glyphe, Couleur, Texte, Phrase, Bouton;
+        public Action Clic;
+        Border carte;
+        bool joint, derniere;
+        Brush bord;
+
+        public bool Correspond(string q)
+        {
+            return q.Length == 0 || (L.T(Texte) + " " + L.T(Phrase ?? "") + " " + Texte + " " + Phrase).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        protected override UIElement Construire()
+        {
+            carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            PoserForme();
+            var g = U.Grille("Auto", "*", "Auto");
+            var ic = U.Icone(Glyphe ?? "E8A7", Couleur ?? Coul.Sous, 32, 8, 15);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var t = U.Gras(Texte, Coul.Texte, 15);
+            t.TextWrapping = TextWrapping.NoWrap;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(t);
+            if (!string.IsNullOrEmpty(Phrase))
+            {
+                var d = U.Texte(Phrase, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+                d.TextWrapping = TextWrapping.NoWrap;
+                d.TextTrimming = TextTrimming.CharacterEllipsis;
+                textes.Children.Add(d);
+            }
+            var b = U.Bouton(Bouton ?? "Ouvrir", Clic, "BoutonAccent", "E8A7");
+            b.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T(Texte));
+            U.Cellule(g, ic, 0); U.Cellule(g, textes, 1); U.Cellule(g, b, 2);
+            carte.Child = g;
+            return carte;
+        }
+
+        public void Placer(bool j, bool d, Brush b) { joint = j; derniere = d; bord = b; PoserForme(); }
+
+        void PoserForme()
+        {
+            if (carte == null) return;
+            carte.BorderBrush = bord ?? Coul.P(Coul.Bord);
+            carte.CornerRadius = joint ? (derniere ? new CornerRadius(0, 0, 12, 12) : new CornerRadius(0)) : new CornerRadius(12);
+            carte.BorderThickness = joint ? new Thickness(1, 1, 1, derniere ? 1 : 0) : new Thickness(1);
+            carte.Margin = new Thickness(0, 0, 0, joint ? (derniere ? 10 : 0) : 8);
+            carte.Padding = joint ? new Thickness(16, 10, 14, 10) : new Thickness(16, 12, 14, 12);
         }
     }
 

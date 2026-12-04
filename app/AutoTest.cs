@@ -51,7 +51,7 @@ exit 3
                 Repli.Mettre(a, false);
                 Verifier(!Repli.Est(a) && Repli.Est(b), "Sections repliables : une section se déplie seule");
                 // Grandes pages : catégories fermées d'office ; celle qu'on a ouverte le reste d'un lancement à l'autre.
-                Verifier(Repli.Est(Repli.Cle("Interface", "Menu clic droit"), true) && !Repli.Est(c, true), "Catégories fermées d'office, celle ouverte exprès retenue");
+                Verifier(Repli.Est(Repli.Cle(PageExplorateur.Nom, "Menu clic droit"), true) && !Repli.Est(c, true), "Catégories fermées d'office, celle ouverte exprès retenue");
             }
             catch (Exception x) { Verifier(false, "Sections repliables : " + x.Message); }
             finally { Repli.Remettre(avant); }
@@ -270,6 +270,13 @@ exit 3
                 Verifier(gardesSans.Count == 0, "phrase courte sous chaque service à garder" + (gardesSans.Count > 0 ? " (sans : " + string.Join(", ", gardesSans.ToArray()) + ")" : ""));
                 var sectionsSans = Cat.Themes.Where(th => !th.Repliable).SelectMany(th => th.Sections.Where(x => string.IsNullOrEmpty(x.Phrase) && Cat.DePage(th.Nom).Any(t => t.Section == x.Nom)).Select(x => th.Nom + "|" + x.Nom)).ToList();
                 Verifier(sectionsSans.Count == 0, "phrase sous chaque catégorie" + (sectionsSans.Count > 0 ? " (sans : " + string.Join(", ", sectionsSans.ToArray()) + ")" : ""));
+                // Page Explorateur Windows : tout ce qui touche à l'Explorateur y est regroupé, et nulle part ailleurs.
+                var explo = Cat.DePage(PageExplorateur.Nom).ToList();
+                var attendus = new[] { "WA_OuvrirCePC", "WA_MasquerAccueil", "WA_MasquerGalerie", "W11D_Objets3D", "WA_PubsExplorateur", "Extensions", "CAP_MenuClassique", "WA_MenuAlimentation", "EXP_Compact", "EXP_NouveauAllege" };
+                var manquent = attendus.Where(id => !explo.Any(t => t.Id == id)).ToList();
+                var ailleurs = visibles.Where(t => t.Theme != PageExplorateur.Nom && (t.Id.StartsWith("EXP_") || t.Id.StartsWith("WA_Volet") || t.Id.StartsWith("WA_Menu") || t.Id.StartsWith("WA_Retirer") || t.Id.StartsWith("WA_Masquer"))).Select(t => t.Id).ToList();
+                Verifier(explo.Count >= 50 && manquent.Count == 0 && ailleurs.Count == 0, "page Explorateur Windows : " + explo.Count + " réglages en " + explo.Select(t => t.Section).Distinct().Count() + " catégories"
+                    + (manquent.Count > 0 ? " ; manquent : " + string.Join(", ", manquent.ToArray()) : "") + (ailleurs.Count > 0 ? " ; ailleurs : " + string.Join(", ", ailleurs.ToArray()) : ""));
             }
             // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);

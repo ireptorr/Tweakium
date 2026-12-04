@@ -714,11 +714,13 @@ namespace Tweakium
         public PageMenu()
         {
             Cle = "Menu clic droit"; Titre = "Menu clic droit"; Glyphe = "E8C1";
+            HorsMenu = true;   // ouverte depuis la page Explorateur Windows (tout ce qui touche à l'Explorateur y est regroupé)
             SousTitre = "Ton vrai menu clic droit : éteins une entrée pour la masquer (rien n'est supprimé). L'avant / après à droite montre le menu tel que Windows l'affichera.";
         }
 
         protected override void Remplir()
         {
+            AjouterBouton(U.Bouton("Retour à l'Explorateur", delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer(PageExplorateur.Nom); }, "BoutonLien", "E72B"));
             AjouterBouton(U.Bouton("Relire", delegate { Charger(true); }, null, "E721"));
             AjouterBouton(U.Bouton("Tout réafficher", MenuCD.ToutReafficher, null, "E7A7"));
             AjouterBouton(U.Bouton("Redémarrer l'explorateur", MenuCD.RedemarrerExplorateur, "BoutonAccent", "E72C"));

@@ -122,7 +122,7 @@ namespace Tweakium
         {
             { "Accueil", "#F4F5F7" }, { "Diagnostic", "#FF8A8A" },
             { "Jeu et performances", "#B8F33A" }, { "Graphismes", "#46C2FF" }, { "Alimentation et démarrage", "#FFD43B" },
-            { "Confidentialité et réseau", "#B69CFF" }, { "Confidentialité", "#B69CFF" }, { "Interface", "#FF8FCF" },
+            { "Confidentialité et réseau", "#B69CFF" }, { "Confidentialité", "#B69CFF" }, { "Interface", "#FF8FCF" }, { "Explorateur Windows", "#FFC83D" },
             { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
             { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
             { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },

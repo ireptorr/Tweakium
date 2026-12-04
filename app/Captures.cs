@@ -89,7 +89,13 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "w11d-confidentialite-noir", Recherche = "W11D_", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "w11d-details-noir", Recherche = "W11D_TachesTelemetrie", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "w11d-interface-noir", Recherche = "W11D_", Attente = 2000 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
+            // Page Explorateur Windows : catégories fermées, puis la colonne de gauche et le clic droit ouverts, et la recherche « Ce PC ».
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-noir", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Explorateur Windows", Fichier = "explorateur-blanc", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-gauche-noir", Deplier = "Colonne de gauche", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-affichage-noir", Deplier = "Affichage des fichiers", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-clic-droit-noir", Deplier = "Menu clic droit", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-boite-lot-noir", Boite = "reglage:W11D_AppxSponsorisees", Attente = 1600 });
             // Avant/après des textes : même réglage, « Détails » ouvert, textes d'origine puis textes simples.
