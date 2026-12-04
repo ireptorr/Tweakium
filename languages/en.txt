@@ -21,6 +21,7 @@
 (simulation) désactivation de {*}	(simulation) turning off {0}
 (simulation) désinstallation de {*}	(simulation) uninstalling {0}
 (simulation) désinstalleur de « {*} » non lancé.	(simulation) uninstaller of "{0}" not started.
+(simulation) réinstallation de {*}	(simulation) reinstalling {0}
 (simulation) script : {*}	(simulation) script: {0}
 (simulation) script d'annulation : {*}	(simulation) undo script: {0}
 (simulation) serait supprimé ({*}) : {*}	(simulation) would be deleted ({0}): {1}
@@ -525,6 +526,7 @@ Aucune carte réseau trouvée	No network adapter found
 Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	No USB stick of 8 GB or more found. Plug it in then click "Refresh".
 Aucune de ces applis n'est installée.	None of these apps is installed.
 Aucune de ces applis n'est installée. Rien à faire.	None of these apps is installed. Nothing to do.
+Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller.	None of these apps is installed. Turn the switch off to reinstall them.
 Aucune de ces applis n'est sur ton PC : rien à faire.	None of these apps is on your PC: nothing to do.
 Aucune entrée ajoutée par une appli.	No entry added by an app.
 Aucune mesure pour l'instant.	No measurement yet.
@@ -889,6 +891,7 @@ Cet écran n'est pas branché sur la carte Nvidia.	This screen isn't plugged int
 Cette appli ajoute des « compagnons » : de petites fenêtres qui s'ouvrent depuis la barre des tâches pour chercher un collègue, un fichier ou un rendez-vous dans ton compte Microsoft 365 du travail ou de l'école.	This app adds "companions": small windows that open from the taskbar to find a colleague, a file or a meeting in your work or school Microsoft 365 account.
 Cette appli est installée sur ton PC.	This app is installed on your PC.
 Cette appli n'est pas (ou plus) installée. Rien à faire.	This app isn't installed (anymore). Nothing to do.
+Cette appli n'est pas (ou plus) installée. Éteins l'interrupteur pour la réinstaller.	This app isn't (or is no longer) installed. Turn the switch off to reinstall it.
 Cette appli n'est pas (ou plus) sur ton PC : rien à faire.	This app isn't on your PC (anymore): nothing to do.
 Cette clé n'est plus là : clique « Actualiser ».	This stick is no longer there: click "Refresh".
 Cette fenêtre de choix ne s'ouvre plus.	This choice window no longer opens.
@@ -2482,6 +2485,7 @@ Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre 
 Il sert juste à vérifier que ça marche.	It's only used to check that it works.
 Illimitée	Unlimited
 Ils sont tous déjà activés.	They're all already on.
+Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.	They were already turned off before Tweakium (by Windows or another tool): they'll be able to start again when Windows needs them. Then restart the PC to finish.
 Image disque (*.iso)|*.iso	Disk image (*.iso)|*.iso
 Images	Pictures
 Images par seconde dans un jeu (avant / après)	Frames per second in a game (before / after)
@@ -2843,6 +2847,9 @@ Laisse les outils de mesure (profileurs) lire les compteurs de la carte sans êt
 Laisse une appli jumeler ton casque ou ta manette.	Lets an app pair your headset or controller.
 Laisse-le	Leave it
 Laisser Nvidia choisir	Let Nvidia choose
+Laisser de nouveau démarrer le service du groupe « {*} » ?	Let the service of the “{0}” group start again?
+Laisser de nouveau démarrer les {*} services du groupe « {*} » ?	Let the {0} services of the “{1}” group start again?
+Laisser démarrer	Let them start
 Laisser le jeu décider	Let the game decide
 Laisser le jeu décider, ou forcer un niveau.	Let the game decide, or force a level.
 Laisser le jeu décider, remplacer ou améliorer son anticrénelage.	Let the game decide, override or enhance its anti-aliasing.
@@ -2903,6 +2910,7 @@ Le Lecteur Windows Media ne note plus ce que tu écoutes et ne va plus chercher 
 Le Lecteur multimédia de Windows ne montre plus tes vidéos dans sa bibliothèque.	The Windows Media Player no longer shows your videos in its library.
 Le Lecteur multimédia est l'appli de Windows qui lit la musique et les vidéos.	Media Player is the Windows app that plays music and videos.
 Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif le plus connu de ces soucis. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO.	MPO is a display feature that causes, for many Nvidia users with 2 screens, black screens, flickering and slow Alt+Tab. It's the best-known fix for these issues. “Compatibility” version (OverlayTestMode = 5), the same as WinUtil's box, which only touches MPO.
+Le Microsoft Store s'ouvre : clique sur « Obtenir » pour réinstaller.	The Microsoft Store is opening: click “Get” to reinstall.
 Le Mode Jeu donne la priorité au jeu au premier plan et empêche Windows Update d'installer des pilotes ou de redémarrer pendant que tu joues. Il est normalement activé par défaut : ceci s'assure qu'il l'est bien.	Game Mode gives priority to the game in the foreground and stops Windows Update from installing drivers or restarting while you play. It's normally on by default: this makes sure it is.
 Le PC attend que tu appuies sur Entrée à chaque démarrage.	The PC waits for you to press Enter at every startup.
 Le PC consomme un peu plus quand il ne fait rien. À ne pas faire sur un portable.	The PC uses a bit more power when idle. Don't do it on a laptop.
@@ -2953,6 +2961,7 @@ Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et cla
 Le deuxième écran n'a plus de barre des tâches.	The second screen no longer has a taskbar.
 Le disque n'est plus lu en fond pour la recherche.	The disk is no longer read in the background for search.
 Le démarrage de ce service est déjà réglé comme l'outil le ferait. Rien à faire.	This service's startup is already set as the tool would do. Nothing to do.
+Le démarrage de ce service est déjà réglé comme l'outil le ferait. Éteins l'interrupteur pour qu'il puisse de nouveau démarrer.	This service's startup is already set the way the tool would set it. Turn the switch off to let it start again.
 Le démarrage prend quelques secondes de plus.	Startup takes a few more seconds.
 Le démarrage prend quelques secondes de plus. Sur un portable, plus de veille prolongée quand la batterie est presque vide.	Startup takes a few more seconds. On a laptop, no more hibernation when the battery is almost empty.
 Le désinstalleur de ce logiciel n'existe plus sur le disque : il a sans doute déjà été supprimé à la main. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et retirer le logiciel de la liste.	This software's uninstaller no longer exists on the disk: it was probably already deleted by hand. Tweakium can look for what's left (folders, registry, shortcuts, tasks, services, firewall) and remove the software from the list.
@@ -3521,6 +3530,7 @@ Micro et son des casques Bluetooth en mode « mains libres ». Couper : micro de
 Microsoft Edge n'est pas installé.	Microsoft Edge isn't installed.
 Microsoft Family sert au contrôle parental : temps d'écran, filtres web et position des enfants reliés à ton compte Microsoft.	Microsoft Family is for parental controls: screen time, web filters and location of children linked to your Microsoft account.
 Microsoft Office n'est pas installé.	Microsoft Office isn't installed.
+Microsoft Store ouvert : clique sur « Obtenir » pour la réinstaller.	Microsoft Store opened: click “Get” to reinstall it.
 Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes). La page officielle s'ouvre ; sinon, réessaie plus tard.	Microsoft didn't give a direct link (it sometimes blocks these requests). The official page opens; otherwise, try again later.
 Mise à jour de pilotes libre et gratuite, avec une très grande base de pilotes.	Free and open-source driver updater, with a very large driver database.
 Mise à jour de {*}	Updating {0}
@@ -3960,6 +3970,7 @@ Pas d'applis promues	No promoted apps
 Pas d'astuces ni de pubs sur l'écran de verrouillage	No tips or ads on the lock screen
 Pas d'image système avec l'outil de Windows. Les logiciels comme Macrium Reflect ont leur propre moteur.	No system image with the Windows tool. Software like Macrium Reflect has its own engine.
 Pas de Bluetooth sur ce PC.	No Bluetooth on this PC.
+Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie.	No Microsoft Store on this PC: install it first (Tools page), then try again.
 Pas de Wi-Fi sur ce PC.	No Wi-Fi on this PC.
 Pas de barre de dispositions en haut de l'écran	No layout bar at the top of the screen
 Pas de carte graphique AMD sur ce PC.	No AMD graphics card on this PC.
@@ -4072,6 +4083,11 @@ Petit gain	Small gain
 Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.	Small text at the top left of the video that says whether super resolution or HDR is running.
 Petite barre des tâches	Small taskbar
 Peu de sites la respectent, mais ça ne coûte rien.	Few sites respect it, but it costs nothing.
+Peu utile : Cortana n'est pas sur ce PC.	Not very useful: Cortana isn't on this PC.
+Peu utile : OneDrive est désinstallé.	Not very useful: OneDrive is uninstalled.
+Peu utile : les widgets sont désinstallés.	Not very useful: widgets are uninstalled.
+Peu utile : toutes les notifications sont déjà coupées.	Not very useful: all notifications are already off.
+Peu utile : « Accueil » est masqué, ce qu'il montrait ne se voit déjà plus.	Not very useful: “Home” is hidden, so what it showed is already out of sight.
 Peut casser certains jeux et services en ligne.	Can break some online games and services.
 Peut casser des logiciels Adobe légitimes.	May break legitimate Adobe software.
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	May cost a bit of performance in games, and some anti-cheats refuse to start. A bit of disk space, and a restart.
@@ -4751,6 +4767,8 @@ Remettre tes réseaux Wi-Fi	Restore your Wi-Fi networks
 Remettre tous les jeux comme Nvidia	Reset all games to Nvidia's
 Remettre {*} comme Nvidia ?	Reset {0} to Nvidia's?
 Remis : {*}	Put back: {0}
+Remis comme Windows de base : {*}	Back to the Windows default: {0}
+Remise : {*}	Restored: {0}
 Remplace Haute qualité par Qualité si demandé.	Replaces High quality with Quality if asked.
 Remplace aussi le DLSS des jeux qui passent par Streamline.	Also replaces DLSS in games that go through Streamline.
 Remplace la veille moderne (le PC reste à moitié allumé, comme un téléphone) par la veille classique, où tout s'arrête sauf la mémoire.	Replaces modern standby (the PC stays half on, like a phone) with classic sleep, where everything stops except memory.
@@ -5038,6 +5056,7 @@ Réenregistre toutes les applis modernes encore présentes sur le disque. Utile 
 Référentiel d'état	State repository
 Région	Region
 Réglage caché : Nvidia ne le montre nulle part. À ne changer qu'en sachant ce qu'il fait.	Hidden setting: Nvidia doesn't show it anywhere. Only change it if you know what it does.
+Réglage de base de Windows : {*}	Windows default: {0}
 Réglage de test du cadencement des images.	Frame pacing test setting.
 Réglage par réglage	Setting by setting
 Réglage {*}	Setting {0}
@@ -5062,10 +5081,12 @@ Réinitialiser l'apparence avancée	Reset advanced appearance
 Réinitialiser le réseau	Reset the network
 Réinitialiser toutes les stratégies de groupe	Reset all group policies
 Réinstallation	Reinstall
+Réinstallation : {*}	Reinstalling: {0}
 Réinstalle le pilote proprement (DDU en mode sans échec, puis le dernier pilote du fabricant), retire un overclock de la carte, vérifie sa température et ses câbles d'alimentation. Le réglage « Désactiver le MPO » corrige aussi des écrans noirs avec plusieurs écrans.	Reinstall the driver cleanly (DDU in safe mode, then the manufacturer's latest driver), remove any overclock from the card, check its temperature and power cables. The "Turn off MPO" setting also fixes black screens with several displays.
 Réinstaller Windows	Reinstall Windows
 Réinstaller tes applis avec winget (applis-winget.json)	Reinstall your apps with winget (applis-winget.json)
 Réinstaller toutes les applis intégrées	Reinstall all built-in apps
+Réinstallée : {*}	Reinstalled: {0}
 Répare Windows Update quand il est abîmé.	Repairs Windows Update when it's damaged.
 Répare Windows Update quand il est abîmé. Windows protège lui-même ce service.	Repairs Windows Update when it's damaged. Windows protects this service itself.
 Réparer Windows	Repair Windows
@@ -5432,6 +5453,7 @@ Stockage en ligne de Microsoft : enregistre et partage tes fichiers entre appare
 Stockage et nettoyage	Storage and cleanup
 Stockait les cartes de paiement et de fidélité pour les applis de Microsoft. Presque plus utilisé.	Used to store payment and loyalty cards for Microsoft apps. Hardly used anymore.
 Stocke les contacts, mails et rendez-vous utilisés par les applis Courrier, Calendrier et Contacts.	Stores the contacts, e-mails and appointments used by the Mail, Calendar and Contacts apps.
+Store : {*}	Store: {0}
 Store et applis	Store and apps
 Stratégie de diagnostic	Diagnostic policy
 Stratégie qui coupe Cortana dans la recherche.	Policy that turns off Cortana in search.
@@ -6303,7 +6325,9 @@ Windows devient nettement moins joli : fenêtres qui apparaissent d'un coup, pol
 Windows envoie en permanence à Microsoft des informations sur ton utilisation (la « télémétrie »). Ce réglage la réduit au minimum, coupe l'identifiant publicitaire et les demandes d'avis.	Windows constantly sends Microsoft information about your usage (“telemetry”). This setting reduces it to the minimum, turns off the advertising ID and feedback requests.
 Windows essaie IPv4 d'abord, sans couper IPv6.	Windows tries IPv4 first, without turning off IPv6.
 Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.	Windows is already set this way (by default or by another tool): nothing to do or undo.
+Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à remettre.	Windows is already set this way, and this setting has no default value to restore.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows is already set like this (by default, or by another tool). Nothing to do.
+Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows is already set this way (by default, or by another tool). Turn the switch off to restore the Windows default.
 Windows est sur un disque dur	Windows is on a hard drive
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows and apps can no longer guess where you are, and offline maps no longer update.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows and the apps that support it switch to dark colors (black or dark gray background instead of white).
@@ -6376,6 +6400,7 @@ Windows traite ta connexion par câble comme un forfait limité : il télécharg
 Windows utilise IPv4 en priorité sans couper IPv6.	Windows uses IPv4 first without turning off IPv6.
 Windows écrit ce qu'il fait au lieu de « Patientez ».	Windows shows what it's doing instead of “Please wait”.
 Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.	Windows was already set this way: Tweakium didn't touch it, there's nothing to undo.
+Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows was already set this way: turn the switch off to restore the Windows default.
 Word, Excel et les autres logiciels Office (2013 à 365) n'envoient plus de statistiques d'utilisation à Microsoft.	Word, Excel and the other Office programs (2013 to 365) no longer send usage statistics to Microsoft.
 Word, Excel… n'envoient plus de statistiques.	Word, Excel… no longer send statistics.
 Xbox, Game Pass ou Microsoft Store	Xbox, Game Pass or Microsoft Store
@@ -6633,10 +6658,12 @@ réglage orange ou rouge reste coché	orange or red setting stays checked
 réglage posé	setting set
 réglage qui ne sert pas sur ce PC est affiché.	setting that isn't useful on this PC is shown.
 réglage remis	setting put back
+réglage remis comme Windows de base.	setting back to the Windows default.
 réglage remis comme à l'origine	setting reset to the original
 réglage sans risque	risk-free setting
 réglage sans risque pas encore activé.	risk-free setting not yet turned on.
 réglage sans risque reste	risk-free setting remains
+réglage simulé, rien n'a été écrit.	setting simulated, nothing was written.
 réglage était	setting was
 réglages	settings
 réglages cochés	settings checked
@@ -6656,10 +6683,12 @@ réglages orange ou rouges restent cochés	orange or red settings stay checked
 réglages posés	settings set
 réglages qui ne servent pas sur ce PC sont affichés.	settings that aren't useful on this PC are shown.
 réglages remis	settings put back
+réglages remis comme Windows de base.	settings back to the Windows default.
 réglages remis comme à l'origine	settings reset to the original
 réglages sans risque	risk-free settings
 réglages sans risque pas encore activés.	risk-free settings not yet turned on.
 réglages sans risque restent	risk-free settings remain
+réglages simulés, rien n'a été écrit.	settings simulated, nothing was written.
 réglages sont	settings are
 réglages sont appliqués	settings are applied
 réglages étaient	settings were
@@ -6677,9 +6706,11 @@ scripts	scripts
 scripts cochés	scripts checked
 service	service
 service coupé	service turned off
+service peut de nouveau démarrer.	service can start again.
 service, jamais touché	service, never touched
 services	services
 services coupés	services turned off
+services peuvent de nouveau démarrer.	services can start again.
 services, jamais touchés	services, never touched
 seulement pour les jeux de course ou de simulation	only for racing or simulation games
 sont orange ou rouges	are orange or red
@@ -6717,6 +6748,11 @@ winget et la page Installer de Tweakium peuvent ne plus marcher.	winget and Twea
 winget introuvable. Outils : « Installer ou réparer winget ».	winget not found. Tools: "Install or repair winget".
 winget trouvé : {*}	winget found: {0}
 {*} ({*}, {*} Go)	{0} ({1}, {2} GB)
+{*} : appli réinstallée.	{0}: app reinstalled.
+{*} : applis réinstallées.	{0}: apps reinstalled.
+{*} : le service peut de nouveau démarrer.	{0}: the service can start again.
+{*} : remis comme Windows de base.	{0}: back to the Windows default.
+{*} : simulé, rien n'a été écrit.	{0}: simulated, nothing was written.
 {*} : voir le journal.	{0}: see the log.
 {*} a renvoyé une page web au lieu de l'ISO.	{0} returned a web page instead of the ISO.
 {*} est déjà active.	{0} is already on.
@@ -6942,6 +6978,10 @@ winget trouvé : {*}	winget found: {0}
 État et capteurs de la carte graphique.	Graphics card status and sensors.
 État inconnu.	Unknown status.
 Éteindre le PC sans attendre les applis	Shut down the PC without waiting for apps
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle.	Turn the switch off: Tweakium reinstalls it if Windows still has it, otherwise it opens the Microsoft Store on it.
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle. Le point de restauration créé juste avant marche aussi.	Turn the switch off: Tweakium reinstalls it if Windows still has it, otherwise it opens the Microsoft Store on it. The restore point created just before also works.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store.	Turn the switch off: Tweakium reinstalls them if Windows still has them, otherwise it opens the Microsoft Store.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store. Le point de restauration créé juste avant marche aussi.	Turn the switch off: Tweakium reinstalls them if Windows still has them, otherwise it opens the Microsoft Store. The restore point created just before also works.
 Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.	Turn the switch off: Tweakium puts back exactly the previous values.
 Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.	Turn the switch off: Windows goes back to its original values at the next restart.
 Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.	Turn the switch off: the card goes back to its original values. The Internet drops for a few seconds.
@@ -6949,9 +6989,13 @@ winget trouvé : {*}	winget found: {0}
 Éteins l'interrupteur : le service redémarre comme avant.	Turn the switch off: the service restarts as before.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Turn the switch off: the service gets its previous startup type back.
 Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Turn the switch off: applied at your next sign-in.
+Éteins pour que le service puisse de nouveau démarrer.	Turn off so the service can start again.
 Éteins pour remettre comme avant.	Turn off to put it back as before.
+Éteins pour remettre le réglage de base de Windows.	Turn off to restore the Windows default.
 Éteins pour remettre le service comme avant.	Turn off to put the service back as before.
 Éteins pour remettre tout le groupe comme avant.	Turn off to put the whole group back as before.
+Éteins pour réinstaller ces applis.	Turn off to reinstall these apps.
+Éteins pour réinstaller l'appli.	Turn off to reinstall the app.
 Éteint = formatage complet (plus lent, réécrit toute la clé).	Off = full format (slower, rewrites the whole stick).
 Évaluation Entreprise LTSC	Enterprise LTSC evaluation
 Évite d'accentuer le grain de film.	Avoids sharpening film grain.

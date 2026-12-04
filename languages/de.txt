@@ -20,6 +20,7 @@
 (simulation) désactivation de {*}	(Simulation) Deaktivierung von {0}
 (simulation) désinstallation de {*}	(Simulation) Deinstallation von {0}
 (simulation) désinstalleur de « {*} » non lancé.	(Simulation) Deinstallationsprogramm von „{0}“ nicht gestartet.
+(simulation) réinstallation de {*}	(Simulation) Neuinstallation von {0}
 (simulation) script : {*}	(Simulation) Skript: {0}
 (simulation) script d'annulation : {*}	(Simulation) Rückgängig-Skript: {0}
 (simulation) serait supprimé ({*}) : {*}	(Simulation) würde entfernt ({0}): {1}
@@ -446,6 +447,7 @@ Aucune carte réseau trouvée	Kein Netzwerkadapter gefunden
 Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	Kein USB-Stick mit 8 GB oder mehr gefunden. Schließe ihn an und klicke auf „Aktualisieren“.
 Aucune de ces applis n'est installée.	Keine dieser Apps ist installiert.
 Aucune de ces applis n'est installée. Rien à faire.	Keine dieser Apps ist installiert. Nichts zu tun.
+Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller.	Keine dieser Apps ist installiert. Schalte den Schalter aus, um sie neu zu installieren.
 Aucune de ces applis n'est sur ton PC : rien à faire.	Keine dieser Apps ist auf deinem PC: nichts zu tun.
 Aucune entrée ajoutée par une appli.	Kein von einer App hinzugefügter Eintrag.
 Aucune mesure pour l'instant.	Noch keine Messung.
@@ -779,6 +781,7 @@ Cet écran n'est pas branché sur la carte Nvidia.	Dieser Bildschirm ist nicht a
 Cette appli ajoute des « compagnons » : de petites fenêtres qui s'ouvrent depuis la barre des tâches pour chercher un collègue, un fichier ou un rendez-vous dans ton compte Microsoft 365 du travail ou de l'école.	Diese App fügt „Begleiter“ hinzu: kleine Fenster, die sich über die Taskleiste öffnen, um in deinem Microsoft-365-Konto von Arbeit oder Schule einen Kollegen, eine Datei oder einen Termin zu suchen.
 Cette appli est installée sur ton PC.	Diese App ist auf deinem PC installiert.
 Cette appli n'est pas (ou plus) installée. Rien à faire.	Diese App ist nicht (mehr) installiert. Nichts zu tun.
+Cette appli n'est pas (ou plus) installée. Éteins l'interrupteur pour la réinstaller.	Diese App ist nicht (oder nicht mehr) installiert. Schalte den Schalter aus, um sie neu zu installieren.
 Cette appli n'est pas (ou plus) sur ton PC : rien à faire.	Diese App ist nicht (mehr) auf deinem PC: nichts zu tun.
 Cette clé n'est plus là : clique « Actualiser ».	Dieser Stick ist nicht mehr da: Klicke auf „Aktualisieren“.
 Cette fenêtre de choix ne s'ouvre plus.	Dieses Auswahlfenster öffnet sich nicht mehr.
@@ -2206,6 +2209,7 @@ Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre 
 Il sert juste à vérifier que ça marche.	Es dient nur zur Prüfung, ob es funktioniert.
 Illimitée	Unbegrenzt
 Ils sont tous déjà activés.	Sie sind alle schon aktiviert.
+Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.	Sie waren schon vor Tweakium ausgeschaltet (von Windows oder einem anderen Tool): Sie können wieder starten, wenn Windows sie braucht. Starte danach den PC neu, um abzuschließen.
 Image disque (*.iso)|*.iso	Datenträgerabbild (*.iso)|*.iso
 Images	Bilder
 Images par seconde dans un jeu (avant / après)	Bilder pro Sekunde in einem Spiel (vorher / nachher)
@@ -2533,6 +2537,9 @@ Laisse les outils de mesure (profileurs) lire les compteurs de la carte sans êt
 Laisse une appli jumeler ton casque ou ta manette.	Lässt eine App dein Headset oder deinen Controller koppeln.
 Laisse-le	Lass es
 Laisser Nvidia choisir	Nvidia entscheiden lassen
+Laisser de nouveau démarrer le service du groupe « {*} » ?	Den Dienst der Gruppe „{0}“ wieder starten lassen?
+Laisser de nouveau démarrer les {*} services du groupe « {*} » ?	Die {0} Dienste der Gruppe „{1}“ wieder starten lassen?
+Laisser démarrer	Starten lassen
 Laisser le jeu décider	Das Spiel entscheiden lassen
 Laisser le jeu décider, ou forcer un niveau.	Das Spiel entscheiden lassen oder eine Stufe erzwingen.
 Laisser le jeu décider, remplacer ou améliorer son anticrénelage.	Das Spiel entscheiden lassen, seine Kantenglättung ersetzen oder verbessern.
@@ -2588,6 +2595,7 @@ Le Hub de commentaires sert à envoyer des bugs et des idées à Microsoft.	Der 
 Le Lecteur Windows Media ne note plus ce que tu écoutes et ne va plus chercher les infos des albums sur Internet.	Der Windows Media Player merkt sich nicht mehr, was du hörst, und sucht keine Albuminfos mehr im Internet.
 Le Lecteur multimédia de Windows ne montre plus tes vidéos dans sa bibliothèque.	Der Medienplayer von Windows zeigt deine Videos nicht mehr in seiner Bibliothek.
 Le Lecteur multimédia est l'appli de Windows qui lit la musique et les vidéos.	Der Medienplayer ist die Windows-App, die Musik und Videos abspielt.
+Le Microsoft Store s'ouvre : clique sur « Obtenir » pour réinstaller.	Der Microsoft Store öffnet sich: Klicke auf „Herunterladen“, um neu zu installieren.
 Le PC attend que tu appuies sur Entrée à chaque démarrage.	Der PC wartet bei jedem Start, bis du Enter drückst.
 Le PC consomme un peu plus quand il ne fait rien. À ne pas faire sur un portable.	Der PC verbraucht im Leerlauf etwas mehr. Nicht auf einem Laptop machen.
 Le PC consomme un peu plus quand il ne fait rien. À éviter sur un portable.	Der PC verbraucht im Leerlauf etwas mehr. Auf einem Laptop vermeiden.
@@ -2631,6 +2639,7 @@ Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et cla
 Le deuxième écran n'a plus de barre des tâches.	Der zweite Bildschirm hat keine Taskleiste mehr.
 Le disque n'est plus lu en fond pour la recherche.	Die Festplatte wird nicht mehr im Hintergrund für die Suche gelesen.
 Le démarrage de ce service est déjà réglé comme l'outil le ferait. Rien à faire.	Der Start dieses Dienstes ist schon so eingestellt, wie das Tool es tun würde. Nichts zu tun.
+Le démarrage de ce service est déjà réglé comme l'outil le ferait. Éteins l'interrupteur pour qu'il puisse de nouveau démarrer.	Der Start dieses Dienstes ist bereits so eingestellt, wie das Tool es tun würde. Schalte den Schalter aus, damit er wieder starten kann.
 Le démarrage prend quelques secondes de plus. Sur un portable, plus de veille prolongée quand la batterie est presque vide.	Der Start dauert ein paar Sekunden länger. Auf einem Laptop kein Ruhezustand mehr bei fast leerem Akku.
 Le désinstalleur de ce logiciel n'existe plus sur le disque : il a sans doute déjà été supprimé à la main. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et retirer le logiciel de la liste.	Das Deinstallationsprogramm dieser Software ist nicht mehr auf der Festplatte: Es wurde wohl von Hand gelöscht. Tweakium kann nach Resten suchen (Ordner, Registry, Verknüpfungen, Aufgaben, Dienste, Firewall) und die Software aus der Liste entfernen.
 Le désinstalleur de « {*} » est ouvert. Suis ses étapes ; Tweakium attend qu'il se ferme puis cherche les restes tout seul.	Das Deinstallationsprogramm von „{0}“ ist offen. Folge seinen Schritten; Tweakium wartet, bis es sich schließt, und sucht dann von selbst nach Resten.
@@ -3130,6 +3139,7 @@ Micro des casques Bluetooth	Mikrofon von Bluetooth-Headsets
 Microsoft Edge n'est pas installé.	Microsoft Edge ist nicht installiert.
 Microsoft Family sert au contrôle parental : temps d'écran, filtres web et position des enfants reliés à ton compte Microsoft.	Microsoft Family dient dem Jugendschutz: Bildschirmzeit, Webfilter und Standort der mit deinem Microsoft-Konto verbundenen Kinder.
 Microsoft Office n'est pas installé.	Microsoft Office ist nicht installiert.
+Microsoft Store ouvert : clique sur « Obtenir » pour la réinstaller.	Microsoft Store geöffnet: Klicke auf „Herunterladen“, um sie neu zu installieren.
 Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes). La page officielle s'ouvre ; sinon, réessaie plus tard.	Microsoft hat keinen direkten Link geliefert (blockiert solche Anfragen manchmal). Die offizielle Seite öffnet sich; sonst später erneut versuchen.
 Mise à jour de pilotes libre et gratuite, avec une très grande base de pilotes.	Freie und kostenlose Treiberaktualisierung mit sehr großer Treiberdatenbank.
 Mise à jour de {*}	Update von {0}
@@ -3542,6 +3552,7 @@ Pas d'applis promues	Keine beworbenen Apps
 Pas d'astuces ni de pubs sur l'écran de verrouillage	Keine Tipps und Werbung auf dem Sperrbildschirm
 Pas d'image système avec l'outil de Windows. Les logiciels comme Macrium Reflect ont leur propre moteur.	Kein Systemabbild mit dem Windows-Tool. Programme wie Macrium Reflect haben ihre eigene Engine.
 Pas de Bluetooth sur ce PC.	Kein Bluetooth auf diesem PC.
+Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie.	Kein Microsoft Store auf diesem PC: Installiere ihn zuerst (Seite Werkzeuge) und versuche es erneut.
 Pas de Wi-Fi sur ce PC.	Kein WLAN auf diesem PC.
 Pas de barre de dispositions en haut de l'écran	Keine Layoutleiste oben am Bildschirm
 Pas de carte graphique AMD sur ce PC.	Keine AMD-Grafikkarte auf diesem PC.
@@ -3643,6 +3654,11 @@ Petit gain	Kleiner Gewinn
 Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.	Kleiner Text oben links im Video, der anzeigt, ob Superauflösung oder HDR aktiv sind.
 Petite barre des tâches	Kleine Taskleiste
 Peu de sites la respectent, mais ça ne coûte rien.	Wenige Seiten beachten es, aber es kostet nichts.
+Peu utile : Cortana n'est pas sur ce PC.	Wenig sinnvoll: Cortana ist nicht auf diesem PC.
+Peu utile : OneDrive est désinstallé.	Wenig sinnvoll: OneDrive ist deinstalliert.
+Peu utile : les widgets sont désinstallés.	Wenig sinnvoll: Die Widgets sind deinstalliert.
+Peu utile : toutes les notifications sont déjà coupées.	Wenig sinnvoll: Alle Benachrichtigungen sind schon aus.
+Peu utile : « Accueil » est masqué, ce qu'il montrait ne se voit déjà plus.	Wenig sinnvoll: „Start“ ist ausgeblendet, was dort stand, ist schon nicht mehr zu sehen.
 Peut casser certains jeux et services en ligne.	Kann manche Online-Spiele und -Dienste stören.
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	Kann etwas Spielleistung kosten, und manche Anti-Cheats starten nicht. Etwas Speicherplatz und ein Neustart.
 Peut empêcher des logiciels Adobe achetés normalement de marcher.	Kann regulär gekaufte Adobe-Programme am Funktionieren hindern.
@@ -4281,6 +4297,8 @@ Remettre tes réseaux Wi-Fi	Deine WLAN-Netzwerke zurückspielen
 Remettre tous les jeux comme Nvidia	Alle Spiele auf Nvidia-Standard zurücksetzen
 Remettre {*} comme Nvidia ?	{0} auf Nvidia-Standard zurücksetzen?
 Remis : {*}	Wiederhergestellt: {0}
+Remis comme Windows de base : {*}	Auf Windows-Standard zurückgesetzt: {0}
+Remise : {*}	Wiederhergestellt: {0}
 Remplace Haute qualité par Qualité si demandé.	Ersetzt Hohe Qualität durch Qualität, wenn angefordert.
 Remplace aussi le DLSS des jeux qui passent par Streamline.	Ersetzt auch das DLSS von Spielen, die Streamline nutzen.
 Remplace la veille moderne (le PC reste à moitié allumé, comme un téléphone) par la veille classique, où tout s'arrête sauf la mémoire.	Ersetzt den modernen Standby (der PC bleibt halb an, wie ein Handy) durch den klassischen Energiesparmodus, bei dem alles außer dem Speicher stoppt.
@@ -4541,6 +4559,7 @@ Réenregistre toutes les applis modernes encore présentes sur le disque. Utile 
 Référentiel d'état	Statusrepository
 Région	Region
 Réglage caché : Nvidia ne le montre nulle part. À ne changer qu'en sachant ce qu'il fait.	Versteckte Einstellung: Nvidia zeigt sie nirgends. Nur ändern, wenn du weißt, was sie tut.
+Réglage de base de Windows : {*}	Windows-Standard: {0}
 Réglage de test du cadencement des images.	Testeinstellung für die Bildtaktung.
 Réglage par réglage	Einstellung für Einstellung
 Réglage {*}	Einstellung {0}
@@ -4565,10 +4584,12 @@ Réinitialiser l'apparence avancée	Erweiterte Darstellung zurücksetzen
 Réinitialiser le réseau	Netzwerk zurücksetzen
 Réinitialiser toutes les stratégies de groupe	Alle Gruppenrichtlinien zurücksetzen
 Réinstallation	Neuinstallation
+Réinstallation : {*}	Neuinstallation: {0}
 Réinstalle le pilote proprement (DDU en mode sans échec, puis le dernier pilote du fabricant), retire un overclock de la carte, vérifie sa température et ses câbles d'alimentation. Le réglage « Désactiver le MPO » corrige aussi des écrans noirs avec plusieurs écrans.	Installiere den Treiber sauber neu (DDU im abgesicherten Modus, dann den neuesten Herstellertreiber), entferne eine Übertaktung der Karte, prüfe ihre Temperatur und Stromkabel. Die Einstellung „MPO deaktivieren“ behebt auch schwarze Bildschirme bei mehreren Monitoren.
 Réinstaller Windows	Windows neu installieren
 Réinstaller tes applis avec winget (applis-winget.json)	Deine Apps mit winget neu installieren (applis-winget.json)
 Réinstaller toutes les applis intégrées	Alle eingebauten Apps neu installieren
+Réinstallée : {*}	Neu installiert: {0}
 Répare Windows Update quand il est abîmé.	Repariert Windows Update, wenn es beschädigt ist.
 Répare Windows Update quand il est abîmé. Windows protège lui-même ce service.	Repariert Windows Update, wenn es beschädigt ist. Windows schützt diesen Dienst selbst.
 Réparer Windows	Windows reparieren
@@ -4809,6 +4830,7 @@ Stockage et nettoyage	Speicher und Bereinigung
 Stockait les cartes de paiement et de fidélité pour les applis de Microsoft. Presque plus utilisé.	Speicherte Zahlungs- und Kundenkarten für Microsoft-Apps. Wird kaum noch genutzt.
 Stocke les contacts, mails et rendez-vous utilisés par les applis Courrier, Calendrier et Contacts.	Speichert Kontakte, Mails und Termine für die Apps Mail, Kalender und Kontakte.
 Store	Store
+Store : {*}	Store: {0}
 Store et applis	Store und Apps
 Stratégie de diagnostic	Diagnoserichtlinie
 Stratégie « AllowTelemetry = 0 » : Windows envoie le minimum possible à Microsoft (niveau Sécurité sur Enterprise/LTSC).	Richtlinie „AllowTelemetry = 0“: Windows sendet so wenig wie möglich an Microsoft (Stufe Sicherheit unter Enterprise/LTSC).
@@ -5671,7 +5693,9 @@ Windows devient nettement moins joli : fenêtres qui apparaissent d'un coup, pol
 Windows envoie en permanence à Microsoft des informations sur ton utilisation (la « télémétrie »). Ce réglage la réduit au minimum, coupe l'identifiant publicitaire et les demandes d'avis.	Windows sendet ständig Informationen über deine Nutzung an Microsoft (die „Telemetrie“). Diese Einstellung senkt sie aufs Minimum und schaltet die Werbe-ID und Feedback-Anfragen ab.
 Windows essaie IPv4 d'abord, sans couper IPv6.	Windows versucht zuerst IPv4, ohne IPv6 abzuschalten.
 Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.	Windows ist bereits so eingestellt (ab Werk oder durch ein anderes Tool): nichts zu tun oder rückgängig zu machen.
+Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à remettre.	Windows ist bereits so eingestellt, und diese Einstellung hat keinen Standardwert zum Wiederherstellen.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows ist bereits so eingestellt (ab Werk oder durch ein anderes Tool). Nichts zu tun.
+Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows ist bereits so eingestellt (standardmäßig oder durch ein anderes Tool). Schalte den Schalter aus, um die Windows-Standardeinstellung wiederherzustellen.
 Windows est sur un disque dur	Windows liegt auf einer Festplatte (HDD)
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows und Apps können nicht mehr erraten, wo du bist, und Offlinekarten werden nicht mehr aktualisiert.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows und unterstützte Apps wechseln zu dunklen Farben (schwarzer oder dunkelgrauer statt weißer Hintergrund).
@@ -5733,6 +5757,7 @@ Windows te demande de confirmer avant d'envoyer un fichier à la Corbeille, comm
 Windows traite ta connexion par câble comme un forfait limité : il télécharge moins en arrière-plan (mises à jour reportées, OneDrive en pause).	Windows behandelt deine Kabelverbindung wie einen getakteten Tarif: Es lädt weniger im Hintergrund (Updates verschoben, OneDrive pausiert).
 Windows écrit ce qu'il fait au lieu de « Patientez ».	Windows zeigt, was es tut, statt „Bitte warten“.
 Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.	Windows war bereits so eingestellt: Tweakium hat nichts angefasst, es gibt nichts rückgängig zu machen.
+Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows war bereits so eingestellt: Schalte den Schalter aus, um die Windows-Standardeinstellung wiederherzustellen.
 WireGuard	WireGuard
 Wireshark	Wireshark
 Wise Program Uninstaller (WiseCleaner)	Wise Program Uninstaller (WiseCleaner)
@@ -6006,10 +6031,12 @@ réglage orange ou rouge reste coché	orange oder rote Einstellung bleibt angeha
 réglage posé	Einstellung gesetzt
 réglage qui ne sert pas sur ce PC est affiché.	auf diesem PC nutzlose Einstellung wird angezeigt.
 réglage remis	Einstellung wiederhergestellt
+réglage remis comme Windows de base.	Einstellung auf den Windows-Standard zurückgesetzt.
 réglage remis comme à l'origine	Einstellung auf Ursprungszustand zurückgesetzt
 réglage sans risque	risikolose Einstellung
 réglage sans risque pas encore activé.	risikolose Einstellung noch nicht aktiviert.
 réglage sans risque reste	risikolose Einstellung bleibt
+réglage simulé, rien n'a été écrit.	Einstellung simuliert, nichts wurde geschrieben.
 réglage était	Einstellung war
 réglages	Einstellungen
 réglages cochés	Einstellungen angehakt
@@ -6029,10 +6056,12 @@ réglages orange ou rouges restent cochés	orange oder rote Einstellungen bleibe
 réglages posés	Einstellungen gesetzt
 réglages qui ne servent pas sur ce PC sont affichés.	auf diesem PC nutzlose Einstellungen werden angezeigt.
 réglages remis	Einstellungen wiederhergestellt
+réglages remis comme Windows de base.	Einstellungen auf den Windows-Standard zurückgesetzt.
 réglages remis comme à l'origine	Einstellungen auf Ursprungszustand zurückgesetzt
 réglages sans risque	risikolose Einstellungen
 réglages sans risque pas encore activés.	risikolose Einstellungen noch nicht aktiviert.
 réglages sans risque restent	risikolose Einstellungen bleiben
+réglages simulés, rien n'a été écrit.	Einstellungen simuliert, nichts wurde geschrieben.
 réglages sont	Einstellungen sind
 réglages sont appliqués	Einstellungen sind angewendet
 réglages étaient	Einstellungen waren
@@ -6050,9 +6079,11 @@ scripts	Skripte
 scripts cochés	Skripte angehakt
 service	Dienst
 service coupé	Dienst abgeschaltet
+service peut de nouveau démarrer.	Dienst kann wieder starten.
 service, jamais touché	Dienst, nie angefasst
 services	Dienste
 services coupés	Dienste abgeschaltet
+services peuvent de nouveau démarrer.	Dienste können wieder starten.
 services, jamais touchés	Dienste, nie angefasst
 seulement pour les jeux de course ou de simulation	nur für Renn- oder Simulationsspiele
 sont orange ou rouges	sind orange oder rot
@@ -6090,6 +6121,11 @@ winget et la page Installer de Tweakium peuvent ne plus marcher.	winget und die 
 winget introuvable. Outils : « Installer ou réparer winget ».	winget nicht gefunden. Tools: „winget installieren oder reparieren“.
 winget trouvé : {*}	winget gefunden: {0}
 {*} ({*}, {*} Go)	{0} ({1}, {2} GB)
+{*} : appli réinstallée.	{0}: App neu installiert.
+{*} : applis réinstallées.	{0}: Apps neu installiert.
+{*} : le service peut de nouveau démarrer.	{0}: Der Dienst kann wieder starten.
+{*} : remis comme Windows de base.	{0}: auf die Windows-Standardeinstellung zurückgesetzt.
+{*} : simulé, rien n'a été écrit.	{0}: simuliert, nichts wurde geschrieben.
 {*} : voir le journal.	{0}: siehe Protokoll.
 {*} a renvoyé une page web au lieu de l'ISO.	{0} hat eine Webseite statt der ISO geliefert.
 {*} est déjà active.	{0} ist bereits aktiv.
@@ -6251,6 +6287,10 @@ winget trouvé : {*}	winget gefunden: {0}
 État et capteurs de la carte graphique.	Zustand und Sensoren der Grafikkarte.
 État inconnu.	Unbekannter Zustand.
 Éteindre le PC sans attendre les applis	PC herunterfahren, ohne auf Apps zu warten
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle.	Schalte den Schalter aus: Tweakium installiert sie neu, wenn Windows sie noch hat, sonst öffnet es sie im Microsoft Store.
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle. Le point de restauration créé juste avant marche aussi.	Schalte den Schalter aus: Tweakium installiert sie neu, wenn Windows sie noch hat, sonst öffnet es sie im Microsoft Store. Der direkt davor erstellte Wiederherstellungspunkt hilft auch.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store.	Schalte den Schalter aus: Tweakium installiert sie neu, wenn Windows sie noch hat, sonst öffnet es den Microsoft Store.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store. Le point de restauration créé juste avant marche aussi.	Schalte den Schalter aus: Tweakium installiert sie neu, wenn Windows sie noch hat, sonst öffnet es den Microsoft Store. Der direkt davor erstellte Wiederherstellungspunkt hilft auch.
 Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.	Schalter ausschalten: Tweakium stellt exakt die vorherigen Werte wieder her.
 Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.	Schalter ausschalten: Windows kehrt beim nächsten Neustart zu seinen ursprünglichen Werten zurück.
 Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.	Schalter ausschalten: die Karte kehrt zu ihren ursprünglichen Werten zurück. Das Internet fällt ein paar Sekunden aus.
@@ -6258,9 +6298,13 @@ winget trouvé : {*}	winget gefunden: {0}
 Éteins l'interrupteur : le service redémarre comme avant.	Schalter ausschalten: Der Dienst startet wieder wie vorher.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Schalter ausschalten: Der Dienst erhält seinen vorherigen Starttyp zurück.
 Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Schalter ausschalten: wirkt ab der nächsten Anmeldung.
+Éteins pour que le service puisse de nouveau démarrer.	Ausschalten, damit der Dienst wieder starten kann.
 Éteins pour remettre comme avant.	Ausschalten, um den alten Zustand herzustellen.
+Éteins pour remettre le réglage de base de Windows.	Ausschalten, um die Windows-Standardeinstellung wiederherzustellen.
 Éteins pour remettre le service comme avant.	Ausschalten, um den Dienst wie vorher herzustellen.
 Éteins pour remettre tout le groupe comme avant.	Ausschalten, um die ganze Gruppe wie vorher herzustellen.
+Éteins pour réinstaller ces applis.	Ausschalten, um diese Apps neu zu installieren.
+Éteins pour réinstaller l'appli.	Ausschalten, um die App neu zu installieren.
 Éteint = formatage complet (plus lent, réécrit toute la clé).	Aus = vollständige Formatierung (langsamer, beschreibt den ganzen Stick neu).
 Évaluation Entreprise LTSC	Enterprise-LTSC-Testversion
 Évite d'accentuer le grain de film.	Vermeidet das Verstärken von Filmkorn.
