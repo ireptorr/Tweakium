@@ -1,0 +1,72 @@
+# Tests Tweakium's in-app update on a GitHub Windows machine, started by hand (Actions tab > Test the update).
+# Builds Tweakium.exe from the chosen branch, then runs it with -EssaiMiseAJour: with no window, it downloads the
+# Tweakium.exe of the latest release, checks its size, SHA-256 and product name, and swaps it in place of itself
+# (the running exe is renamed ".ancien"). The job fails if the exe on disk is not the release's file afterwards.
+name: Test the update
+
+on:
+  workflow_dispatch:
+    inputs:
+      defender:
+        description: "yes = turn on Microsoft Defender real-time protection during the update and show what it detects"
+        default: "yes"
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Tweakium.exe
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\app" | Out-Null
+          .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\app\Tweakium.exe"
+      - name: Turn on Microsoft Defender
+        if: inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          $p = Get-MpPreference
+          foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
+          foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
+          Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, AntivirusSignatureVersion
+      - name: Update in place
+        shell: powershell
+        run: |
+          $exe = "$env:RUNNER_TEMP\app\Tweakium.exe"
+          $built = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Built exe: $built ($((Get-Item $exe).Length) bytes)"
+          $p = Start-Process -FilePath $exe -ArgumentList '-EssaiMiseAJour', "$env:RUNNER_TEMP\update.txt" -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); Write-Host 'Timed out.' }
+          Write-Host "Exit code: $($p.ExitCode)"
+          Write-Host '===== REPORT ====='
+          Get-Content "$env:RUNNER_TEMP\update.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+          Write-Host '===== FOLDER ====='
+          Get-ChildItem "$env:RUNNER_TEMP\app" | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+          $release = Invoke-RestMethod -Headers @{ Authorization = 'Bearer ${{ github.token }}'; 'User-Agent' = 'Tweakium-CI' } "https://api.github.com/repos/${{ github.repository }}/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -like '*.exe' } | Select-Object -First 1
+          $now = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          $old = if (Test-Path "$exe.ancien") { (Get-FileHash "$exe.ancien" -Algorithm SHA256).Hash.ToLower() } else { '(missing)' }
+          Write-Host "Latest release $($release.tag_name): $($asset.digest)"
+          Write-Host "Exe now:            sha256:$now"
+          Write-Host "Old exe (.ancien):  sha256:$old"
+          if ($p.ExitCode -ne 0) { throw 'The app reported a failure.' }
+          if ("sha256:$now" -ne $asset.digest) { throw 'The exe on disk is not the release file.' }
+          if ($old -ne $built) { throw 'The old exe was not kept as .ancien.' }
+          Write-Host 'The update worked: the release file replaced the running exe, and the old one was kept.'
+      - name: What Defender saw
+        if: always() && inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          Start-Sleep 10
+          Write-Host '===== DETECTIONS ====='
+          Get-MpThreatDetection | Format-List *
+          Get-MpThreat | Format-List *
+          Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117, 1015 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
+          Write-Host "Exe still there? $(Test-Path "$env:RUNNER_TEMP\app\Tweakium.exe")"
