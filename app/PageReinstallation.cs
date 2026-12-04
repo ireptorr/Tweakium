@@ -23,13 +23,13 @@ namespace Tweakium
 
         public static Border Carte(string glyphe, string couleur, string titre, string texte, out StackPanel corps) { return Carte(glyphe, couleur, titre, texte, null, out corps); }
 
-        // Une phrase sous le titre ; le texte technique (details) reste derrière « Détails ».
-        // L'icône est neutre, sans carré : le vert, l'orange et le rouge sont réservés au risque.
+        // Une phrase sous le titre ; le texte technique (details) reste derrière « Détails », un bouton à droite du titre
+        // (comme sur les lignes des réglages). L'icône est neutre, sans carré : le vert, l'orange et le rouge sont réservés au risque.
         public static Border Carte(string glyphe, string couleur, string titre, string texte, string details, out StackPanel corps)
         {
             var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 16, 20, 16));
             var sp = new StackPanel();
-            var haut = U.Grille("Auto", "*");
+            var haut = U.Grille("Auto", "*", "Auto");
             var gl = U.Glyphe(glyphe, 20, Coul.Sous);
             gl.Margin = new Thickness(0, 0, 14, 0);
             var tt = U.Titre(titre, 18);
@@ -39,33 +39,32 @@ namespace Tweakium
             sp.Children.Add(haut);
             if (!string.IsNullOrEmpty(texte))
             {
-                var ligne = new WrapPanel();
-                ligne.Margin = new Thickness(0, 8, 0, 8);
-                var t = U.Texte(texte, Coul.Sous, 14);
+                var t = U.Texte(texte, Coul.Sous, 14, new Thickness(0, 8, 0, 8));
                 t.LineHeight = 20;
                 t.MaxWidth = 860;
-                t.VerticalAlignment = VerticalAlignment.Center;
-                ligne.Children.Add(t);
-                if (!string.IsNullOrEmpty(details))
+                t.HorizontalAlignment = HorizontalAlignment.Left;
+                sp.Children.Add(t);
+            }
+            if (!string.IsNullOrEmpty(details))
+            {
+                var plus = U.Texte(details, Coul.Sous, 13, new Thickness(0, 0, 0, 10));
+                plus.LineHeight = 19;
+                plus.MaxWidth = 860;
+                plus.HorizontalAlignment = HorizontalAlignment.Left;
+                plus.Visibility = Visibility.Collapsed;
+                Button b = null;
+                b = U.Bouton("Détails", delegate
                 {
-                    var plus = U.Texte(details, Coul.Sous, 13, new Thickness(0, 0, 0, 10));
-                    plus.LineHeight = 19;
-                    plus.MaxWidth = 860;
-                    plus.Visibility = Visibility.Collapsed;
-                    Button b = null;
-                    b = U.Bouton("Détails", delegate
-                    {
-                        bool voir = plus.Visibility != Visibility.Visible;
-                        plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
-                        b.Content = L.T(voir ? "Moins" : "Détails");
-                    }, "BoutonLien", null);
-                    b.VerticalAlignment = VerticalAlignment.Center;
-                    System.Windows.Automation.AutomationProperties.SetName(b, "Détails : " + titre);
-                    ligne.Children.Add(b);
-                    sp.Children.Add(ligne);
-                    sp.Children.Add(plus);
-                }
-                else sp.Children.Add(ligne);
+                    bool voir = plus.Visibility != Visibility.Visible;
+                    plus.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
+                    b.Content = L.T(voir ? "Moins" : "Détails");
+                }, null, null);
+                b.Padding = new Thickness(12, 6, 12, 6);
+                b.Margin = new Thickness(12, 0, 0, 0);
+                b.VerticalAlignment = VerticalAlignment.Center;
+                System.Windows.Automation.AutomationProperties.SetName(b, "Détails : " + titre);
+                U.Cellule(haut, b, 2);
+                sp.Children.Add(plus);
             }
             c.Child = sp;
             corps = sp;
