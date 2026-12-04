@@ -1,10 +1,15 @@
-﻿// Tweakium : tout le PowerShell lancé par l'outil tourne caché, sans aucune fenêtre.
+﻿// Tweakium : tout le PowerShell lancé par l'outil tourne dans Tweakium lui-même, sans aucune fenêtre et sans
+// powershell.exe caché (un programme inconnu qui lance PowerShell en cachette inquiète les antivirus).
 // Son texte arrive dans le journal du bas ; ses questions (Read-Host) s'affichent dans une petite fenêtre de Tweakium.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Management.Automation;
+using System.Management.Automation.Runspaces;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -16,38 +21,27 @@ namespace Tweakium
 {
     public static class Silencieux
     {
-        const string M = "§§";   // marque des lignes spéciales : §§H| (Write-Host), §§Q| (question), §§E| (erreur), §§N| (sortie d'erreur d'un programme)
-        static int compteur, enCours;
+        const string M = "§§";   // marque des lignes spéciales : §§H| (Write-Host), §§E| (erreur), §§N| (sortie d'erreur d'un programme)
+        static int enCours;
         public static event Action<int> Occupation;                       // nombre de scripts en cours (sur le fil de la fenêtre)
         public static event Action<string, int> Fini;                     // titre et code de sortie d'un script terminé (fil de la fenêtre)
         public static Func<string, string, List<string>, string> RepondreAuto;  // mode test : réponse automatique aux questions
-
-        public static string PowerShellExe { get { return Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"); } }
-        public static string Dossier { get { return Path.Combine(Path.GetTempPath(), "Tweakium"); } }
 
         // Placé en tête de chaque script : Write-Host, Read-Host, Clear-Host et Pause passent par Tweakium.
         const string Entete =
 @"$ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $ErrorView = 'CategoryView'
-try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { }
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function global:Write-Host {
     param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
     $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
-    [Console]::Out.WriteLine('§§H|' + [string]$ForegroundColor + '|' + $t)
+    $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
 }
 function global:Read-Host {
     param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Prompt, [switch]$AsSecureString, [switch]$MaskInput)
-    $id = [guid]::NewGuid().ToString('N')
-    [Console]::Out.WriteLine('§§Q|' + $id + '|' + ((@($Prompt) | ForEach-Object { [string]$_ }) -join ' '))
-    [Console]::Out.Flush()
-    $f = Join-Path $env:TWEAKIUM_REPONSES ($id + '.txt')
-    while (-not (Test-Path -LiteralPath $f)) { Start-Sleep -Milliseconds 150 }
-    Start-Sleep -Milliseconds 50
-    $r = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)
-    Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
-    if ($AsSecureString) { return (ConvertTo-SecureString -String $r -AsPlainText -Force) }
+    $r = [string]$Global:TweakiumQuestion.Invoke(((@($Prompt) | ForEach-Object { [string]$_ }) -join ' '))
+    if ($AsSecureString) { $s = New-Object System.Security.SecureString; foreach ($c in $r.ToCharArray()) { $s.AppendChar($c) }; return $s }
     return $r
 }
 function global:Clear-Host { }
@@ -58,16 +52,16 @@ function global:Pause { }
 @"
 } 2>&1 | ForEach-Object {
     if ($_ -is [System.Management.Automation.ErrorRecord]) {
-        if ([string]$_.FullyQualifiedErrorId -like 'NativeCommandError*') { [Console]::Out.WriteLine('§§N|' + $_.ToString()) }
-        else { [Console]::Out.WriteLine('§§E|' + $_.ToString()) }
+        if ([string]$_.FullyQualifiedErrorId -like 'NativeCommandError*') { $Global:TweakiumLigne.Invoke('§§N|' + $_.ToString()) }
+        else { $Global:TweakiumLigne.Invoke('§§E|' + $_.ToString()) }
     } else { $_ }
-} | Out-String -Stream -Width 220 | ForEach-Object { [Console]::Out.WriteLine($_) }
+} | Out-String -Stream -Width 220 | ForEach-Object { $Global:TweakiumLigne.Invoke([string]$_) }
 ";
 
         class Tache
         {
-            public string Titre, Reponses;
-            public Process P;
+            public string Titre;
+            public volatile PowerShell Ps;
             public readonly List<string> Contexte = new List<string>();
             public DateTime DerniereProgression = DateTime.MinValue;
             public Action<string> Sortie;
@@ -81,56 +75,16 @@ function global:Pause { }
         public static void Lancer(string titre, string code, string dossierTravail, Action<string> sortie, Action<int> fin)
         {
             var t = new Tache { Titre = titre, Sortie = sortie };
-            string id = DateTime.Now.ToString("HHmmss") + "-" + Interlocked.Increment(ref compteur);
-            string fichier;
-            try
-            {
-                Directory.CreateDirectory(Dossier);
-                fichier = Path.Combine(Dossier, "script-" + id + ".ps1");
-                t.Reponses = Path.Combine(Dossier, "reponses-" + id);
-                Directory.CreateDirectory(t.Reponses);
-                File.WriteAllText(fichier, Entete + (code ?? "") + Pied, new UTF8Encoding(true));
-            }
-            catch (Exception e)
-            {
-                Journal.Ecrire("« " + titre + " » n'a pas pu démarrer : " + e.Message, "Erreur");
-                if (fin != null) U.SurUI(delegate { fin(-1); });
-                return;
-            }
+            string script = Entete + (code ?? "") + Pied;
             Changer(1);
             Journal.Ecrire("▶ " + titre);
             var fil = new Thread(delegate ()
             {
                 int codeSortie = -1;
-                try
-                {
-                    var psi = new ProcessStartInfo(PowerShellExe, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + fichier + "\"");
-                    psi.UseShellExecute = false;
-                    psi.CreateNoWindow = true;
-                    psi.WindowStyle = ProcessWindowStyle.Hidden;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-                    psi.RedirectStandardInput = true;
-                    psi.StandardOutputEncoding = Encoding.UTF8;
-                    psi.StandardErrorEncoding = Encoding.UTF8;
-                    psi.WorkingDirectory = !string.IsNullOrEmpty(dossierTravail) && Directory.Exists(dossierTravail) ? dossierTravail : Programme.Dossier;
-                    psi.EnvironmentVariables["TWEAKIUM_REPONSES"] = t.Reponses;
-                    t.P = new Process { StartInfo = psi };
-                    t.P.OutputDataReceived += delegate (object s, DataReceivedEventArgs e) { Ligne(t, e.Data, false); };
-                    t.P.ErrorDataReceived += delegate (object s, DataReceivedEventArgs e) { Ligne(t, e.Data, true); };
-                    t.P.Start();
-                    // Entrée fermée tout de suite : un programme qui attend une touche (pause…) continue au lieu de bloquer.
-                    try { t.P.StandardInput.Close(); } catch { }
-                    t.P.BeginOutputReadLine();
-                    t.P.BeginErrorReadLine();
-                    t.P.WaitForExit();
-                    codeSortie = t.P.ExitCode;
-                }
+                try { codeSortie = ExecuterScript(t, script, dossierTravail); }
                 catch (Exception e) { Journal.Ecrire("« " + titre + " » : " + e.Message, "Erreur"); }
                 finally
                 {
-                    try { File.Delete(fichier); } catch { }
-                    try { Directory.Delete(t.Reponses, true); } catch { }
                     if (t.Arrete) Journal.Ecrire("■ " + titre + " : arrêté.", "Attention");
                     else if (codeSortie == 0) Journal.Ecrire("✓ " + titre + " : terminé.", "OK");
                     else if (codeSortie > 0) Journal.Ecrire("✓ " + titre + " : terminé (code " + codeSortie + ").", "Attention");
@@ -140,8 +94,100 @@ function global:Pause { }
                 }
             });
             fil.IsBackground = true;
+            fil.SetApartmentState(ApartmentState.STA);   // boîtes Windows Forms et objets COM de certains scripts
             fil.Name = "Script " + titre;
             fil.Start();
+        }
+
+        // Le script tourne dans ce fil, dans un PowerShell à lui (variables et dossier courant séparés de ceux du moteur).
+        static int ExecuterScript(Tache t, string script, string dossierTravail)
+        {
+            PreparerConsole();
+            var hote = new HotePS(delegate (string l) { Recevoir(t, l); }, delegate (string invite) { return Question(t, invite); });
+            InitialSessionState iss = InitialSessionState.CreateDefault2();
+            iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+            iss.ApartmentState = ApartmentState.STA;
+            iss.ThreadOptions = PSThreadOptions.UseCurrentThread;
+            using (Runspace rs = RunspaceFactory.CreateRunspace(hote, iss))
+            {
+                rs.Open();
+                rs.SessionStateProxy.SetVariable("TweakiumLigne", new Action<string>(delegate (string l) { Recevoir(t, l); }));
+                rs.SessionStateProxy.SetVariable("TweakiumQuestion", new Func<string, string>(delegate (string invite) { return Question(t, invite); }));
+                string dossier = !string.IsNullOrEmpty(dossierTravail) && Directory.Exists(dossierTravail) ? dossierTravail : Programme.Dossier;
+                try { rs.SessionStateProxy.Path.SetLocation(WildcardPattern.Escape(dossier)); }
+                catch (Exception e) { Programme.Trace("script, dossier courant : " + e.Message); }
+                bool echec = false;
+                using (PowerShell ps = PowerShell.Create())
+                {
+                    ps.Runspace = rs;
+                    ps.AddScript(script, false);
+                    t.Ps = ps;
+                    try { ps.Invoke(); }
+                    catch (PipelineStoppedException) { }
+                    catch (RuntimeException e)
+                    {
+                        // Erreur qui arrête le script (throw…) : comme PowerShell, code 1.
+                        echec = true;
+                        Recevoir(t, M + "E|" + (e.ErrorRecord != null ? e.ErrorRecord.ToString() : e.Message));
+                    }
+                    finally { t.Ps = null; }
+                    foreach (ErrorRecord r in ps.Streams.Error) Recevoir(t, M + "E|" + r);
+                }
+                if (t.Arrete) return -2;
+                if (hote.Code.HasValue) return hote.Code.Value;
+                return echec ? 1 : 0;
+            }
+        }
+
+        // ----- Console cachée -----
+        // Les programmes en ligne de commande lancés par un script (cmd, sfc, DISM…) ont besoin d'une console :
+        // PowerShell en crée une cachée, la même que pour le moteur. Son entrée est remplacée par « NUL » : un
+        // programme qui attend une touche (pause…) continue au lieu d'attendre pour toujours dans une console invisible.
+        [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool AllocConsole();
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetStdHandle(int nStdHandle, IntPtr hHandle);
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern IntPtr CreateFile(string nom, uint acces, uint partage, IntPtr securite, uint creation, uint attributs, IntPtr modele);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        static readonly object verrouConsole = new object();
+        static IntPtr nul = IntPtr.Zero;
+        static bool encodage;
+
+        static void PreparerConsole()
+        {
+            lock (verrouConsole)
+            {
+                try
+                {
+                    if (GetConsoleWindow() == IntPtr.Zero)
+                    {
+                        // Celle de PowerShell, s'il la donne (elle lui dit aussi de toujours lire la sortie des programmes).
+                        Type cv = typeof(PSObject).Assembly.GetType("System.Management.Automation.ConsoleVisibility");
+                        MethodInfo m = cv != null ? cv.GetMethod("AllocateHiddenConsole", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
+                        if (m != null) m.Invoke(null, null);
+                        if (GetConsoleWindow() == IntPtr.Zero && AllocConsole())
+                        {
+                            ShowWindow(GetConsoleWindow(), 0);
+                            PropertyInfo p = cv != null ? cv.GetProperty("AlwaysCaptureApplicationIO", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
+                            if (p != null) p.SetValue(null, true, null);
+                        }
+                    }
+                    if (GetConsoleWindow() == IntPtr.Zero) return;
+                    if (nul == IntPtr.Zero)
+                    {
+                        IntPtr h = CreateFile("NUL", 0x80000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);   // lecture, partage, fichier existant
+                        if (h != new IntPtr(-1)) nul = h;
+                    }
+                    if (nul != IntPtr.Zero) SetStdHandle(-10, nul);   // STD_INPUT_HANDLE
+                    if (!encodage)
+                    {
+                        // Sortie des programmes en UTF-8 : les accents arrivent intacts dans le journal.
+                        Console.OutputEncoding = new UTF8Encoding(false);
+                        encodage = true;
+                    }
+                }
+                catch (Exception e) { Programme.Trace("console cachée : " + e.Message); }
+            }
         }
 
         // Script .ps1 existant (Ultimate…), lancé depuis son dossier.
@@ -160,7 +206,19 @@ function global:Pause { }
         static readonly Regex Toupie = new Regex(@"^[\s\-\\|/]+$", RegexOptions.Compiled);
         static readonly Regex Avancement = new Regex(@"\d+([.,]\d+)?\s?%|[█▒■▓░]", RegexOptions.Compiled);
 
-        static void Ligne(Tache t, string brut, bool erreur)
+        // Texte reçu du script : une ligne par entrée du journal (la marque de couleur vaut pour chaque ligne).
+        static void Recevoir(Tache t, string s)
+        {
+            if (s == null) return;
+            if (s.IndexOf('\n') < 0) { Ligne(t, s); return; }
+            string marque = "";
+            if (s.StartsWith(M + "H|")) { int i = s.IndexOf('|', 4); if (i > 0) marque = s.Substring(0, i + 1); }
+            else if (s.StartsWith(M + "E|") || s.StartsWith(M + "N|")) marque = s.Substring(0, 4);
+            string[] morceaux = s.Split('\n');
+            for (int k = 0; k < morceaux.Length; k++) Ligne(t, k == 0 ? morceaux[k] : marque + morceaux[k]);
+        }
+
+        static void Ligne(Tache t, string brut)
         {
             if (brut == null) return;
             // sfc et quelques outils de Windows écrivent en UTF-16 : leurs caractères arrivent séparés par des zéros.
@@ -173,13 +231,7 @@ function global:Pause { }
                 for (int i = morceaux.Length - 1; i >= 0; i--) if (morceaux[i].Trim().Length > 0) { l = morceaux[i]; break; }
             }
             l = Ansi.Replace(l, "");
-            string niveau = erreur ? "Erreur" : "Info";
-            if (l.StartsWith(M + "Q|"))
-            {
-                string[] q = l.Substring(4).Split(new[] { '|' }, 2);
-                Question(t, q[0], q.Length > 1 ? q[1] : "");
-                return;
-            }
+            string niveau = "Info";
             if (l.StartsWith(M + "H|"))
             {
                 string[] h = l.Substring(4).Split(new[] { '|' }, 2);
@@ -215,9 +267,10 @@ function global:Pause { }
             }
         }
 
-        // Question posée par le script : fenêtre de Tweakium (le script attend la réponse dans un petit fichier).
-        static void Question(Tache t, string id, string invite)
+        // Question posée par le script (dans son fil) : fenêtre de Tweakium. « Arrêter le script » l'arrête et renvoie "".
+        static string Question(Tache t, string invite)
         {
+            if (t.Arrete) return "";
             List<string> contexte;
             lock (t.Contexte) contexte = new List<string>(t.Contexte);
             string reponse = null;
@@ -227,16 +280,15 @@ function global:Pause { }
                 try { Application.Current.Dispatcher.Invoke(new Action(delegate { reponse = Fenetre(t.Titre, invite, contexte); })); }
                 catch (Exception e) { Programme.Trace("Question : " + e.Message); }
             }
-            if (reponse == null)
-            {
-                t.Arrete = true;
-                Arreter(t.P);
-                reponse = "";
-            }
-            try { File.WriteAllText(Path.Combine(t.Reponses, id + ".txt"), reponse, new UTF8Encoding(false)); } catch { }
+            if (reponse != null) return reponse;
+            t.Arrete = true;
+            PowerShell ps = t.Ps;
+            // Arrêt demandé sans attendre : le script s'arrête dès qu'il reprend la main.
+            if (ps != null) { try { ps.BeginStop(null, null); } catch (Exception e) { Programme.Trace("Arrêt du script : " + e.Message); } }
+            return "";
         }
 
-        static void Arreter(Process p)
+        static void Tuer(Process p)
         {
             if (p == null) return;
             try
@@ -314,7 +366,7 @@ function global:Pause { }
             return w.ShowDialog() == true ? (resultat ?? saisie.Text) : null;
         }
 
-        // Programme lancé caché dont on garde la sortie (lien Fido…). À appeler hors du fil de la fenêtre.
+        // Programme lancé caché dont on garde la sortie (nvidia-smi, PresentMon…). À appeler hors du fil de la fenêtre.
         public static List<string> Executer(string fichier, string arguments, int delaiMs)
         {
             var lignes = new List<string>();
@@ -333,10 +385,36 @@ function global:Pause { }
                 try { p.StandardInput.Close(); } catch { }
                 p.BeginOutputReadLine();
                 p.BeginErrorReadLine();
-                if (!p.WaitForExit(delaiMs)) { Arreter(p); throw new TimeoutException("pas de réponse après " + (delaiMs / 1000) + " s"); }
+                if (!p.WaitForExit(delaiMs)) { Tuer(p); throw new TimeoutException("pas de réponse après " + (delaiMs / 1000) + " s"); }
                 p.WaitForExit();
             }
             lock (lignes) return new List<string>(lignes);
+        }
+
+        // Petite commande PowerShell dont on garde la sortie (une ligne par objet), lancée dans Tweakium. À appeler hors du fil de la fenêtre.
+        public static List<string> PowerShellInterne(string code, int delaiMs)
+        {
+            var lignes = new List<string>();
+            InitialSessionState iss = InitialSessionState.CreateDefault2();
+            iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+            Runspace rs = RunspaceFactory.CreateRunspace(iss);
+            rs.Open();
+            PowerShell ps = PowerShell.Create();
+            ps.Runspace = rs;
+            ps.AddScript(code, false);
+            IAsyncResult a = ps.BeginInvoke();
+            if (!a.AsyncWaitHandle.WaitOne(delaiMs))
+            {
+                // Pas d'attente de l'arrêt : une commande bloquée (WMI…) ne doit pas bloquer Tweakium.
+                try { ps.BeginStop(delegate { try { ps.Dispose(); rs.Dispose(); } catch { } }, null); } catch { }
+                throw new TimeoutException("pas de réponse après " + (delaiMs / 1000) + " s");
+            }
+            try
+            {
+                foreach (PSObject o in ps.EndInvoke(a)) if (o != null && o.BaseObject != null) lignes.Add(o.BaseObject.ToString());
+            }
+            finally { ps.Dispose(); rs.Dispose(); }
+            return lignes;
         }
     }
 }

@@ -1384,42 +1384,6 @@ Start-Process explorer.exe $dest
 '@)
         Start-FenetrePowerShell 'Sauvegarde avant formatage' $l.ToString() -Toujours
     }
-    function Start-TelechargementIso([string]$Win, [string]$Langue, [string]$Dossier) {
-        $code = @"
-try {
-`$ErrorActionPreference = 'Stop'
-`$dossier = '$($dossier -replace "'", "''")'
-New-Item -ItemType Directory -Path `$dossier -Force | Out-Null
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-`$fido = Join-Path `$env:TEMP 'Fido.ps1'
-Write-Host 'Récupération de Fido (github.com/pbatard/Fido)...' -ForegroundColor Cyan
-Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1' -OutFile `$fido
-Write-Host 'Demande du lien à Microsoft (Windows $win, $langue, x64)...' -ForegroundColor Cyan
-`$url = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File `$fido -Win '$win' -Rel Latest -Ed Pro -Lang '$langue' -Arch x64 -GetUrl | Select-Object -Last 1)
-if (-not `$url -or `$url -notmatch '^https://[^/]*\.microsoft\.com/') {
-    Write-Host "Microsoft n'a pas donné de lien direct (réponse : `$url)." -ForegroundColor Red
-    Write-Host 'Microsoft bloque parfois ces demandes. Solution : Rufus > bouton flèche à côté de SÉLECTION > TÉLÉCHARGER, ou la page officielle qui s''ouvre.' -ForegroundColor Yellow
-    Start-Process 'https://www.microsoft.com/fr-fr/software-download/windows$win'
-    throw 'Pas de lien direct : la page officielle de Microsoft vient de s''ouvrir.'
-}
-`$nom = ([uri]`$url).Segments[-1]
-if (`$nom -notlike '*.iso') { `$nom = 'Windows$win-$langue-x64.iso' }
-`$fichier = Join-Path `$dossier `$nom
-Write-Host "Téléchargement depuis `$(([uri]`$url).Host) vers `$fichier" -ForegroundColor Cyan
-try { Start-BitsTransfer -Source `$url -Destination `$fichier -DisplayName 'ISO Windows' -Description `$nom }
-catch { Write-Host 'BITS indisponible, téléchargement classique...' -ForegroundColor DarkYellow; `$ProgressPreference = 'Continue'; Invoke-WebRequest -UseBasicParsing -Uri `$url -OutFile `$fichier }
-Write-Host 'Calcul de l''empreinte SHA-256...' -ForegroundColor Cyan
-`$h = (Get-FileHash -LiteralPath `$fichier -Algorithm SHA256).Hash
-Set-Content -LiteralPath (`$fichier + '.sha256.txt') -Value "`$h  `$nom"
-Set-Content -LiteralPath '$($Script:FichierDernierIso -replace "'", "''")' -Value `$fichier
-Write-Host ''; Write-Host "Terminé : `$fichier" -ForegroundColor Green
-Write-Host "SHA-256 : `$h" -ForegroundColor Green
-Write-Host 'Compare avec la liste officielle de Microsoft (page de téléchargement, section « Vérifier votre téléchargement »).'
-Start-Process explorer.exe -ArgumentList ('/select,"' + `$fichier + '"')
-} catch { Write-Host ("Erreur : " + `$_.Exception.Message) -ForegroundColor Red }
-"@
-        Start-FenetrePowerShell "Téléchargement de Windows $win" $code -Toujours
-    }
     function Start-TelechargementMassgrave([string]$Produit, [string]$Langue, [string]$Dossier) {
         $prod = $Script:ProduitsMassgrave[$Produit]
         $code = $Script:CodesLangue[$Langue]
