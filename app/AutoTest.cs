@@ -23,6 +23,7 @@ namespace Tweakium
 @"Write-Host 'vert' -ForegroundColor Green
 Write-Host 'jaune' -ForegroundColor Yellow
 Write-Host 'accents : éèàçù « » ✓'
+'tube-1', 'tube-2' | Write-Host -ForegroundColor Cyan
 cmd /c echo sortie-de-cmd
 Write-Error 'erreur-de-test'
 $r = Read-Host 'Choisis 1 ou 2'
@@ -30,6 +31,7 @@ Write-Host ('reponse=' + $r)
 cmd /c pause
 Pause
 Clear-Host
+Write-Progress -Activity 'Auto-test' -Status 'etape-test' -PercentComplete 42 -CurrentOperation '1048576/2097152'
 Write-Output 'objet-de-sortie'
 exit 3
 ";
@@ -41,18 +43,169 @@ exit 3
             try
             {
                 string a = Repli.Cle("Nvidia avancé", "Synchro et fréquence"), b = Repli.Cle("Jeu et performances", "Jeu; souris");
-                Repli.ToutDeplier();
-                Repli.Mettre(a, true); Repli.Mettre(b, true);
+                string c = Repli.Cle("Interface", "Apparence");
+                Repli.ParDefaut();
+                Repli.Mettre(a, true); Repli.Mettre(b, true); Repli.Mettre(c, false);
                 string texte = Repli.Texte();
-                Repli.ToutDeplier();
+                Repli.ParDefaut();
                 Repli.Lire(texte);
                 Verifier(Repli.Est(a) && Repli.Est(b) && !Repli.Est(Repli.Cle("Nvidia", "Écrans")), "Sections repliables : état retenu puis relu (" + texte + ")");
                 Repli.Mettre(a, false);
                 Verifier(!Repli.Est(a) && Repli.Est(b), "Sections repliables : une section se déplie seule");
+                // Grandes pages : catégories fermées d'office ; celle qu'on a ouverte le reste d'un lancement à l'autre.
+                Verifier(Repli.Est(Repli.Cle(PageExplorateur.Nom, "Menu clic droit"), true) && !Repli.Est(c, true), "Catégories fermées d'office, celle ouverte exprès retenue");
             }
             catch (Exception x) { Verifier(false, "Sections repliables : " + x.Message); }
             finally { Repli.Remettre(avant); }
         }
+
+        // Détection de l'état réel (app\Detection.cs) : chaque réglage doit être lu sur le PC, et « Déjà fait » dès que
+        // Windows est réglé ainsi, même sans Tweakium. Tout se joue dans un registre en mémoire : rien n'est écrit.
+        static readonly string[] SortesHorsRegistre = { "Alim", "Fonction", "Tache", "Fichier", "Hosts", "Wmi", "Acl", "Processus", "Dns", "Flags", "Souris", "Appx" };
+        static Detection.Contexte Simule(RegistreSimule r) { return new Detection.Contexte { Registre = r, Appx = new HashSet<string>(), RamKo = 32L * 1024 * 1024 }; }
+        static string Liste(List<string> l) { return l.Count == 0 ? "" : " : " + string.Join(", ", l.Take(25).ToArray()) + (l.Count > 25 ? "…" : ""); }
+
+        static void TesterDetection()
+        {
+            try
+            {
+                var tous = Cat.Reglages.Where(t => !t.Masque).ToList();
+                var verifiables = tous.Where(t => t.Verifier != null && t.Verifier.Count > 0).ToList();
+                var vide = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                // 1. Chaque réglage visible (hors applis et actions définitives) sait comment se lire sur le PC.
+                var sansLecture = tous.Where(t => string.IsNullOrEmpty(t.Appx) && !t.Irreversible && !t.NonVerifiable && (t.Verifier == null || t.Verifier.Count == 0)).Select(t => t.Id).ToList();
+                Verifier(sansLecture.Count == 0, "Détection : chaque réglage a une lecture de l'état réel (" + verifiables.Count + " lisibles, " + tous.Count(t => t.NonVerifiable) + " actions sans état)" + (sansLecture.Count > 0 ? ", sans lecture" + Liste(sansLecture) : ""));
+
+                // 2. Réglé ainsi (chaque façon possible) -> « Déjà fait » ; réglé autrement -> pas fait.
+                var ratesFait = new List<string>(); var ratesAutre = new List<string>();
+                foreach (var t in verifiables)
+                {
+                    foreach (int branche in new[] { 0, 99 })
+                    {
+                        var r = new RegistreSimule();
+                        Detection.Ecrire(t.Verifier, r, true, branche);
+                        var c = Simule(r);
+                        bool? ok = Detection.Evaluer(t, c);
+                        if (ok != true) { ratesFait.Add(t.Id + (branche == 0 ? "" : "(2e façon)") + "=" + (ok == null ? "?" : "non") + (c.Erreurs.Count > 0 ? " [" + c.Erreurs[0] + "]" : "")); break; }
+                    }
+                    var r2 = new RegistreSimule();
+                    Detection.Ecrire(t.Verifier, r2, false, -1);
+                    bool? non = Detection.Evaluer(t, Simule(r2));
+                    if (non != false) ratesAutre.Add(t.Id + "=" + (non == null ? "?" : "oui"));
+                }
+                Verifier(ratesFait.Count == 0, "Détection : réglé comme l'outil (ou d'une autre façon reconnue) -> « Déjà fait » pour " + (verifiables.Count - ratesFait.Count) + "/" + verifiables.Count + Liste(ratesFait));
+                Verifier(ratesAutre.Count == 0, "Détection : réglé autrement -> pas « Déjà fait » pour " + (verifiables.Count - ratesAutre.Count) + "/" + verifiables.Count + Liste(ratesAutre));
+
+                // 3. Les valeurs et services que l'outil écrit lui-même suffisent à le voir « Déjà fait » (scripts compris),
+                //    et un registre vide ne montre « Déjà fait » que pour ce qui consiste à supprimer quelque chose.
+                var ratesOutil = new List<string>(); int nOutil = 0;
+                foreach (var t in verifiables.Where(x => string.IsNullOrEmpty(x.Appx) && (x.Registre.Count > 0 || x.Services.Count > 0)))
+                {
+                    var r = new RegistreSimule();
+                    foreach (string k in SortesHorsRegistre) r.Sortes[k] = true;
+                    foreach (var o in t.Registre)
+                    {
+                        if (string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase)) r.Supprimer(o.Chemin, o.Nom);
+                        else EcrireOp(r, o);
+                    }
+                    foreach (var sv in t.Services) r.Ecrire(Detection.CleServices + sv.Nom, "Start", sv.Start, Microsoft.Win32.RegistryValueKind.DWord);
+                    nOutil++;
+                    string st = Statuts.Calculer(t, vide, Simule(r));
+                    if (st != "Déjà en place") ratesOutil.Add(t.Id + "=" + (st ?? "?"));
+                }
+                Verifier(ratesOutil.Count == 0, "Détection : valeurs écrites par l'outil -> « Déjà fait » pour " + (nOutil - ratesOutil.Count) + "/" + nOutil + Liste(ratesOutil));
+
+                // 4. Cas précis.
+                Reglage a;
+                if (Cat.ParId.TryGetValue("AccelSouris", out a))
+                {
+                    const string m = @"HKCU:\Control Panel\Mouse";
+                    Func<string, string, string, int, bool?> souris = delegate (string v, string s1, string s2, int direct)
+                    {
+                        var r = new RegistreSimule { Souris = direct };
+                        r.Ecrire(m, "MouseSpeed", v, Microsoft.Win32.RegistryValueKind.String);
+                        r.Ecrire(m, "MouseThreshold1", s1, Microsoft.Win32.RegistryValueKind.String);
+                        r.Ecrire(m, "MouseThreshold2", s2, Microsoft.Win32.RegistryValueKind.String);
+                        return Detection.Evaluer(a, Simule(r));
+                    };
+                    Verifier(souris("0", "0", "0", 1) == true, "Souris : case « Améliorer la précision du pointeur » décochée dans Windows (0, 0, 0) -> « Déjà fait »");
+                    Verifier(souris("0", "6", "10", 1) == true, "Souris : MouseSpeed = 0 seul (autres outils) -> « Déjà fait »");
+                    Verifier(souris("1", "6", "10", 1) == false, "Souris : réglage de base de Windows (1, 6, 10) -> pas fait");
+                    Verifier(souris("1", "6", "10", 0) == true, "Souris : accélération coupée en direct (logiciel de souris) -> « Déjà fait »");
+                    var rd = new RegistreSimule { Souris = 1 };
+                    rd.Ecrire(m, "MouseSpeed", 0, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(rd)) == true, "Souris : MouseSpeed écrit en DWORD par un autre outil -> « Déjà fait »");
+                    Verifier(Statuts.Calculer(a, vide, Simule(new RegistreSimule { Souris = 0 })) == "Déjà en place", "Souris : la ligne affiche « Déjà actif » dès le premier lancement");
+                }
+                else Verifier(false, "Détection : réglage AccelSouris introuvable");
+
+                var rs = new RegistreSimule();
+                var cs = Simule(rs);
+                rs.Ecrire(Detection.CleServices + "TestSvc", "Start", 4, Microsoft.Win32.RegistryValueKind.DWord);
+                Verifier(Detection.Service("TestSvc", 3, true, cs) == true, "Service : voulu Manuel, trouvé Désactivé -> « Déjà fait »");
+                Verifier(Detection.Service("TestSvc", 4, true, cs) == true, "Service : voulu Désactivé, trouvé Désactivé -> « Déjà fait »");
+                rs.Ecrire(Detection.CleServices + "TestSvc", "Start", 3, Microsoft.Win32.RegistryValueKind.DWord);
+                Verifier(Detection.Service("TestSvc", 4, true, cs) == false, "Service : voulu Désactivé, trouvé Manuel -> pas fait");
+                Verifier(Detection.Service("Absent", 4, true, cs) == true && Detection.Service("Absent", 2, false, cs) == false, "Service : absent de ce Windows -> rien à couper, mais pas « installé »");
+
+                Verifier(Detection.Egale(0, Microsoft.Win32.RegistryValueKind.DWord, "0") && Detection.Egale("0", Microsoft.Win32.RegistryValueKind.String, "0")
+                         && Detection.Egale(-1, Microsoft.Win32.RegistryValueKind.DWord, "0xFFFFFFFF") && !Detection.Egale(1, Microsoft.Win32.RegistryValueKind.DWord, "0"),
+                         "Registre : même valeur en DWORD ou en texte, nombres sans signe");
+
+                if (Cat.ParId.TryGetValue("WU_WPFTweaksDisplay", out a))
+                {
+                    var r = new RegistreSimule();
+                    r.Ecrire(@"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(r)) == true, "Effets visuels : « Ajuster afin d'obtenir les meilleures performances » choisi dans Windows -> « Déjà fait »");
+                }
+                if (Cat.ParId.TryGetValue("WU_WPFTweaksTeredo", out a))
+                {
+                    var r = new RegistreSimule();
+                    r.Ecrire(@"HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents", 255, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(r)) == true, "Teredo : coupé avec tout IPv6 (DisabledComponents = 255) -> « Déjà fait »");
+                    r.Ecrire(@"HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents", 32, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(r)) == false, "Teredo : IPv4 préféré seulement (32) -> pas fait");
+                }
+                if (Cat.ParId.TryGetValue("Hibernation", out a))
+                {
+                    var r = new RegistreSimule();
+                    r.Sortes["Fichier"] = false;   // hiberfil.sys présent
+                    r.Ecrire(@"HKLM:\SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", 0, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(r)) == true, "Veille prolongée coupée par powercfg (HibernateEnabled = 0) -> « Déjà fait »");
+                    r.Ecrire(@"HKLM:\SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", 1, Microsoft.Win32.RegistryValueKind.DWord);
+                    Verifier(Detection.Evaluer(a, Simule(r)) == false, "Veille prolongée active -> pas fait");
+                }
+                var rv = new RegistreSimule();
+                Verifier(Statuts.Calculer(verifiables[0], new HashSet<string>(new[] { verifiables[0].Id }, StringComparer.OrdinalIgnoreCase), Simule(rv)) == "Appliqué", "Fait par Tweakium : reste « Fait par l'outil »");
+
+                // 5. Sur ce PC, pour de vrai : aucune lecture ne doit échouer, et le tout reste rapide.
+                var reel = new Detection.Contexte { Appx = Statuts.Appx, Attendre = true };
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                int oui = 0, non2 = 0, inconnu = 0;
+                var dejaFaits = new List<string>();
+                foreach (var t in verifiables)
+                {
+                    bool? x = Detection.Evaluer(t, reel);
+                    if (x == true) { oui++; dejaFaits.Add(t.Id); } else if (x == false) non2++; else inconnu++;
+                }
+                long ms = sw.ElapsedMilliseconds;
+                L("INFO    Détection sur ce PC : " + oui + " déjà faits, " + non2 + " pas faits, " + inconnu + " inconnus, en " + ms + " ms ; lectures : " + string.Join(", ", reel.Comptes.OrderByDescending(kv => kv.Value).Select(kv => kv.Key + " " + kv.Value).ToArray()));
+                L("INFO    Déjà faits sur ce PC" + Liste(dejaFaits));
+                Verifier(reel.Erreurs.Count == 0, "Détection sur ce PC : aucune lecture en erreur" + (reel.Erreurs.Count > 0 ? " (" + reel.Erreurs.Count + ") : " + string.Join(" | ", reel.Erreurs.Take(15).ToArray()) : ""));
+                Verifier(ms < 5000, "Détection sur ce PC : " + ms + " ms pour " + verifiables.Count + " réglages");
+            }
+            catch (Exception x) { Verifier(false, "Détection : " + x); }
+        }
+
+        static void EcrirePourTest(RegistreSimule r, string chemin, string nom, object valeur, string type)
+        {
+            var l = new List<object>();
+            var v = new Dictionary<string, object> { { "Chemin", chemin }, { "Nom", nom }, { "Valeur", valeur }, { "Type", type } };
+            l.Add(v);
+            Detection.Ecrire(l, r, true, -1);
+        }
+        static void EcrireOp(RegistreSimule r, OpRegistre o) { EcrirePourTest(r, o.Chemin, o.Nom, o.Valeur, o.Type); }
 
         // Page Carte réseau : cartes trouvées, réglages du pilote lus, chaque ligne lue. En simulation, chaque ligne
         // possible est aussi « écrite » dans les deux sens (rien n'est écrit pour de vrai, la carte n'est pas relancée).
@@ -207,12 +360,16 @@ exit 3
                 L("Sortie du script (" + s.Count + " ligne(s)) : " + string.Join(" ‖ ", s.ToArray()));
                 Verifier(code == 3, "code de sortie 3 (reçu " + code + ")");
                 Verifier(s.Contains("vert") && s.Contains("jaune"), "Write-Host passe par le journal");
+                Verifier(s.Contains("tube-1") && s.Contains("tube-2"), "Write-Host reçoit aussi ce qu'on lui passe par | (une ligne par objet)");
                 Verifier(s.Any(x => x.Contains("éèàçù")), "accents conservés");
                 Verifier(s.Any(x => x.Contains("sortie-de-cmd")), "sortie d'un programme externe (cmd)");
                 Verifier(s.Any(x => x.Contains("erreur-de-test")), "Write-Error passe par le journal");
                 Verifier(s.Contains("reponse=2"), "Read-Host répondu par Tweakium");
                 Verifier(s.Contains("objet-de-sortie"), "Write-Output passe par le journal");
                 lock (questions) Verifier(questions.Count == 1, "une question posée : " + string.Join(" ; ", questions.ToArray()));
+                var op = Progression.De("Auto-test");
+                Verifier(op != null && op.Etape == "etape-test" && op.Total == 2097152 && op.Etat == 2,
+                         "Write-Progress d'un script donne sa barre de progression (" + (op == null ? "aucune" : op.Etape + ", " + op.Fait + "/" + op.Total + ", état " + op.Etat) + ")");
                 Interlocked.Increment(ref fini);
             });
             // 2. Même chose en passant par le moteur PowerShell (comme les actions de la page Outils).
@@ -258,9 +415,37 @@ exit 3
                 Verifier(deux.Count == 0, "une seule ligne par service" + (deux.Count > 0 ? " (en double : " + string.Join(" ; ", deux.Take(8).ToArray()) + ")" : ""));
                 var simples = visibles.Count(t => !string.IsNullOrEmpty(t.Ligne));
                 L("Textes simples : " + simples + " réglage(s) sur " + visibles.Count + " ; sans : " + string.Join(", ", visibles.Where(t => string.IsNullOrEmpty(t.Ligne)).Select(t => t.Id).Take(40).ToArray()));
+                // Une phrase courte (une ligne) sous chaque nom : le texte complet est dans « Détails ».
+                var sansCourt = visibles.Where(t => string.IsNullOrEmpty(t.Court)).Select(t => t.Id).ToList();
+                Verifier(sansCourt.Count == 0, "phrase courte sous chaque réglage (" + (visibles.Count - sansCourt.Count) + " sur " + visibles.Count + (sansCourt.Count > 0 ? " ; sans : " + string.Join(", ", sansCourt.Take(12).ToArray()) : "") + ")");
+                var longues = visibles.Where(t => (t.Court ?? "").Length > 70).Select(t => t.Id + " (" + t.Court.Length + ")").ToList();
+                if (longues.Count > 0) L("INFO    phrases courtes de plus de 70 caractères : " + string.Join(", ", longues.Take(20).ToArray()));
+                var gardesSans = Cat.AGarder.Where(x => string.IsNullOrEmpty(x.Court)).Select(x => x.Nom).ToList();
+                Verifier(gardesSans.Count == 0, "phrase courte sous chaque service à garder" + (gardesSans.Count > 0 ? " (sans : " + string.Join(", ", gardesSans.ToArray()) + ")" : ""));
+                var reseauSans = Reseau.Lignes.Where(x => string.IsNullOrEmpty(x.Court) || x.Court.Length > 70).Select(x => x.Nom).ToList();
+                Verifier(reseauSans.Count == 0, "phrase courte sous chaque réglage de la carte réseau" + (reseauSans.Count > 0 ? " (sans ou trop longue : " + string.Join(", ", reseauSans.ToArray()) + ")" : ""));
+                var sectionsSans = Cat.Themes.Where(th => !th.Repliable).SelectMany(th => th.Sections.Where(x => string.IsNullOrEmpty(x.Phrase) && Cat.DePage(th.Nom).Any(t => t.Section == x.Nom)).Select(x => th.Nom + "|" + x.Nom)).ToList();
+                Verifier(sectionsSans.Count == 0, "phrase sous chaque catégorie" + (sectionsSans.Count > 0 ? " (sans : " + string.Join(", ", sectionsSans.ToArray()) + ")" : ""));
+                // Page Explorateur Windows : tout ce qui touche à l'Explorateur y est regroupé, et nulle part ailleurs.
+                var explo = Cat.DePage(PageExplorateur.Nom).ToList();
+                var attendus = new[] { "WA_OuvrirCePC", "WA_MasquerAccueil", "WA_MasquerGalerie", "W11D_Objets3D", "WA_PubsExplorateur", "Extensions", "CAP_MenuClassique", "WA_MenuAlimentation", "EXP_Compact", "EXP_NouveauAllege" };
+                var manquent = attendus.Where(id => !explo.Any(t => t.Id == id)).ToList();
+                var ailleurs = visibles.Where(t => t.Theme != PageExplorateur.Nom && (t.Id.StartsWith("EXP_") || t.Id.StartsWith("WA_Volet") || t.Id.StartsWith("WA_Menu") || t.Id.StartsWith("WA_Retirer") || t.Id.StartsWith("WA_Masquer"))).Select(t => t.Id).ToList();
+                Verifier(explo.Count >= 50 && manquent.Count == 0 && ailleurs.Count == 0, "page Explorateur Windows : " + explo.Count + " réglages en " + explo.Select(t => t.Section).Distinct().Count() + " catégories"
+                    + (manquent.Count > 0 ? " ; manquent : " + string.Join(", ", manquent.ToArray()) : "") + (ailleurs.Count > 0 ? " ; ailleurs : " + string.Join(", ", ailleurs.ToArray()) : ""));
+            }
+            // 1 ter bis. Réglages rendus inutiles par un autre : chaque identifiant existe.
+            {
+                var inconnus = Cat.Inutiles.SelectMany(kv => new[] { kv.Key }.Concat(kv.Value.Si))
+                                  .Where(id => !Cat.ParId.ContainsKey(id) && !Cat.Doublons.ContainsKey(id)).Distinct().ToList();
+                Verifier(Cat.Inutiles.Count >= 7 && inconnus.Count == 0 && Cat.Inutiles.Values.All(i => i.Si.Count > 0 && !string.IsNullOrEmpty(i.Note)),
+                         "réglages rendus inutiles par un autre : " + Cat.Inutiles.Count + (inconnus.Count > 0 ? " ; inconnus : " + string.Join(", ", inconnus.ToArray()) : ""));
             }
             // 1 ter. ISO avec ton profil (IsoTweakium.cs) : le script se lit sans erreur, le nouvel ISO est bien nommé.
             foreach (var v in IsoTweakium.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in ContenuIso.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in PackLangue.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in Progression.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
@@ -278,7 +463,18 @@ exit 3
                         Moteur.Appeler("Undo-MoteurIds", Moteur.P("Ids", new[] { id }), delegate
                         {
                             Verifier(!Etat.Contient(id), "interrupteur direct éteint : « " + t.Nom + " » remis comme avant");
-                            Interlocked.Increment(ref fini);
+                            // « Déjà fait » sans trace : éteindre remet le réglage de base de Windows ; appli absente : réinstallation.
+                            var appli = Cat.Reglages.FirstOrDefault(x => !string.IsNullOrEmpty(x.Appx) && !x.LotApplis);
+                            Moteur.Appeler("Reset-MoteurDefaut", Moteur.P("Ids", new[] { id }), delegate (List<object> r2)
+                            {
+                                Verifier(r2.Any(o => (o as string) == "FAIT:" + id) && !Etat.Contient(id), "réglage de base de Windows remis (simulation) : « " + t.Nom + " »");
+                                if (appli == null) { L("INFO    réinstallation d'appli : aucune appli dans le catalogue"); Interlocked.Increment(ref fini); return; }
+                                Moteur.Appeler("Install-MoteurApplis", Moteur.P("Ids", new[] { appli.Id }), delegate (List<object> r3)
+                                {
+                                    Verifier(r3.Any(o => (o as string) == "FAIT:" + appli.Id), "appli réinstallée (simulation) : « " + appli.Nom + " »");
+                                    Interlocked.Increment(ref fini);
+                                }, true);
+                            }, true);
                         }, true);
                     }, true);
                 }
@@ -294,7 +490,7 @@ exit 3
                     {
                         string nom, lien = null;
                         lien = Telechargements.LienMassgrave(e[0], Telechargements.CodeLangue(e[1]), out nom);
-                        if (nom == null && e[0] == "IOTLTSC" && e[1] != "English") L("INFO    massgrave IOTLTSC " + e[1] + " : n'existe qu'en anglais (Tweakium prend alors en-us)");
+                        if (nom == null && e[0] == "IOTLTSC" && e[1] != "English") L("INFO    massgrave IOTLTSC " + e[1] + " : n'existe qu'en anglais (Tweakium prend l'anglais et « Créer ton ISO » y ajoute la langue)");
                         else Verifier(nom != null && lien != null, "massgrave " + e[0] + " " + e[1] + " : " + (nom ?? "(pas de nom)") + " -> " + (lien ?? "(pas de lien)"));
                     }
                     catch (Exception x) { Verifier(false, "massgrave " + e[0] + " " + e[1] + " : " + x.Message); }
@@ -307,8 +503,10 @@ exit 3
                 }
                 catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
                 TesterNvidia();
+                TesterDetection();
                 TesterRepli();
                 TesterReseau();
+                TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

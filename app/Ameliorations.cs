@@ -144,6 +144,7 @@ namespace Tweakium
         public static void Lancer(FenetrePrincipale f)
         {
             CleReglee.CopierSurBureau();   // lancé depuis la clé « déjà réglée » : une copie sur le Bureau
+            CleReglee.RemettreSauvegarde();   // et la sauvegarde venue dans l'ISO, remise une fois
             if (!File.Exists(Fichier))
             {
                 // Clé « déjà réglée » sans profil (rien n'était coché) : Tweakium s'ouvre simplement.

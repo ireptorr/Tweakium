@@ -35,6 +35,7 @@ powercfg.exe /hibernate on
     }
     @{
         Id = 'WU_WPFTweaksWidget'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = @( VerifAppx 'MicrosoftWindows.Client.WebExperience' $false )
         Nom = 'Supprimer les widgets'
         Description = 'Désinstalle les widgets de la barre des tâches. Sur LTSC, déjà absents.'
         Risque = 'Pas d''annulation automatique (réinstallation via le Store).'
@@ -67,6 +68,7 @@ powercfg.exe /hibernate on
     }
     @{
         Id = 'WU_WPFTweaksDisableStoreSearch'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db' )
         Nom = 'Pas d''applis du Store dans la recherche'
         Description = 'Bloque l''accès au fichier de suggestions du Store pour qu''aucune appli recommandée n''apparaisse dans la recherche.'
         Risque = 'Aucune (sans Store sur LTSC, sans effet).'
@@ -103,6 +105,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
     }
     @{
         Id = 'WU_WPFTweaksSvcHostSplitting'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( ((RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control' 'SvcHostSplitThresholdInKB' 0) + @{ Min = 'RAMKO' }) )   # seuil au-dessus de la mémoire du PC
         Nom = 'Regrouper les svchost'
         Description = 'Regroupe les services dans moins de processus svchost.exe pour économiser un peu de RAM. Pensé pour 12 Go de RAM ou moins.'
         Risque = 'Inutile avec 16 Go ou plus ; un service qui plante peut entraîner les autres ; peut gêner les services Xbox.'
@@ -265,6 +268,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
     }
     @{
         Id = 'WU_WPFTweaksRemoveEdge'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'C'; Impact = 'WinUtil'
+        Verifier = @( VerifFichier '%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe' $false )
         Nom = 'Désinstaller Edge'
         Description = 'Désinstalle Microsoft Edge au niveau système. WinUtil garde WebView2, mais certaines applis qui ouvrent des liens ou des pages web via Edge peuvent mal marcher.'
         Risque = 'Pour annuler, Edge est réinstallé avec winget (si winget est présent).'
@@ -300,6 +304,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
     }
     @{
         Id = 'WU_WPFTweaksDisableBitLocker'; Categorie = 'WinUtil : essentiels'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( VerifWmi 'root\CIMV2\Security\MicrosoftVolumeEncryption' "SELECT ConversionStatus FROM Win32_EncryptableVolume WHERE DriveLetter='%SystemDrive%'" 'ConversionStatus' 0 $true )
         Nom = 'Désactiver BitLocker'
         Description = 'Déchiffre le disque système s''il est chiffré par BitLocker.'
         Risque = 'Ton disque n''est plus chiffré (quiconque prend le disque peut le lire). Le déchiffrement prend du temps.'
@@ -334,6 +339,11 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
     }
     @{
         Id = 'WU_WPFTweaksRemoveOneDrive'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @(
+            VerifFichier '%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe' $false
+            VerifFichier '%ProgramFiles%\Microsoft OneDrive\OneDrive.exe' $false
+            VerifFichier '%ProgramFiles(x86)%\Microsoft OneDrive\OneDrive.exe' $false
+        )
         Nom = 'Désinstaller OneDrive'
         Description = 'Désinstalle OneDrive en protégeant d''abord tes fichiers OneDrive locaux.'
         Risque = 'Plus de synchronisation OneDrive. Annulation : réinstaller OneDrive.'
@@ -419,6 +429,8 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
     }
     @{
         Id = 'WU_WPFTweaksDisplay'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'S'; Impact = 'WinUtil'
+        # « Ajuster afin d'obtenir les meilleures performances » de Windows compte aussi.
+        VerifierAussi = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' 'VisualFXSetting' 2 )
         Nom = 'Effets visuels : performances'
         Description = 'Coupe animations, ombres et transparences de Windows.'
         Risque = 'Windows devient moche, aucun FPS gagné en jeu.'
@@ -446,6 +458,7 @@ Remove-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "UserPreferencesMa
     }
     @{
         Id = 'WU_WPFTweaksReservedStorage'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( VerifOu (RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager' 'ShippedWithReserves' 0) (RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager' 'ActiveScenario' 0) )
         Nom = 'Désactiver le stockage réservé'
         Description = 'Libère les 7 à 10 Go réservés par Windows pour les mises à jour.'
         Risque = 'Les grosses mises à jour peuvent échouer par manque de place. Réactive-le avant une mise à jour majeure.'
@@ -461,6 +474,7 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
     }
     @{
         Id = 'WU_WPFTweaksRestorePoint'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = 'Aucun'   # action ponctuelle
         Nom = 'Créer un point de restauration maintenant'
         Description = 'Crée un point de restauration (l''outil le fait déjà avant chaque application).'
         Risque = 'Aucune.'
@@ -502,6 +516,10 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
     }
     @{
         Id = 'WU_WPFTweaksWindowsAI'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @(
+            ((RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'SettingsPageVisibility' 'hide:aicomponents' 'String') + @{ Contient = 'aicomponents' })
+            RegVal 'HKLM:\SOFTWARE\Policies\WindowsNotepad' 'DisableAIFeatures' 1
+        )
         Nom = 'Supprimer l''IA de Windows'
         Description = 'Retire Copilot, Recall, l''IA du Bloc-notes et de Paint, et masque les pages IA. Sur LTSC, presque tout est déjà absent.'
         Risque = 'Pas d''annulation complète (les applis supprimées ne reviennent pas toutes).'
@@ -596,6 +614,7 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
     }
     @{
         Id = 'WU_WPFTweaksLogiBlock'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = @( VerifAcl '%ProgramFiles%\LogiDownloadAssistant' )
         Nom = 'Bloquer l''assistant Logitech'
         Description = 'Empêche Windows Update de réinstaller le Logi Download Assistant.'
         Risque = 'Aucune.'
@@ -644,6 +663,7 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
     }
     @{
         Id = 'WU_WPFTweaksBlockAdobeNet'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( VerifHosts @('cc-api-data.adobe.io', 'activate.adobe.com', 'ic.adobe.io', 'ereg.adobe.com', 'genuine.adobe.com', 'lm.licenses.adobe.com') 0.5 )
         Nom = 'Bloquer les serveurs Adobe'
         Description = 'Ajoute au fichier hosts une liste de serveurs d''activation et de télémétrie d''Adobe.'
         Risque = 'Peut casser des logiciels Adobe légitimes.'
@@ -731,6 +751,8 @@ Set-WinUtilClassicContextMenu -Undo
     }
     @{
         Id = 'WU_WPFTweaksTeredo'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        # Teredo est aussi coupé quand IPv6 l'est (DisabledComponents = 255) ou par la stratégie de Windows.
+        Verifier = @( VerifOu (VerifBits 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters' 'DisabledComponents' 1 1) (RegVal 'HKLM:\SYSTEM\CurrentControlSet\Services\iphlpsvc\Teredo' 'Type' 4) (RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition' 'Teredo_State' 'Disabled' 'String') )
         Nom = 'Désactiver Teredo'
         Description = 'Coupe le tunnel IPv6 Teredo.'
         Risque = 'Le multi et le chat de certains jeux (Xbox, Forza, Halo...) peuvent ne plus marcher.'
@@ -772,6 +794,7 @@ $search = Get-Service -Name WSearch -ErrorAction SilentlyContinue
     }
     @{
         Id = 'WU_WPFTweaksDisableIPv6'; Categorie = 'WinUtil : avancés (prudence)'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( VerifBits 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters' 'DisabledComponents' 255 255 )
         Nom = 'Désactiver IPv6'
         Description = 'Coupe complètement IPv6 sur toutes les cartes réseau.'
         Risque = 'Certains jeux, le chat vocal et des fonctions Windows peuvent casser. Aucun gain réel.'
@@ -1177,6 +1200,7 @@ nfsadmin client localhost config fileaccess=755 SecFlavors=+sys -krb5 -krb5i
     }
     @{
         Id = 'WU_WPFFeatureRegBackup'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager' 'EnablePeriodicBackup' 1 )
         Nom = 'Activer : Sauvegarde quotidienne du registre'
         Description = 'Réactive la sauvegarde automatique du registre (désactivée par Microsoft depuis 2018) et crée une tâche quotidienne à 0 h 30.'
         Risque = 'Aucune.'

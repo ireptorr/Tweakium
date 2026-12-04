@@ -129,6 +129,13 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavChrome 'SpellCheckServiceEnabled' 0
         )
 
+    New-ReglageNavigateur 'NAV_Chrome_InstallApplis' 'Google Chrome' 'S' $false `
+        "Plus de fenêtre « Installer l'appli » dans Chrome" `
+        "Sur certains sites, comme GitHub ou YouTube, Chrome propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre : une fenêtre « Installer l'appli » s'affiche, ou une icône apparaît dans la barre d'adresse. Ce réglage interdit ces installations, donc Chrome ne les propose plus. Il prend effet au prochain lancement de Chrome." `
+        "Pour toi si tu n'installes jamais de site comme une appli." `
+        "Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent." `
+        @( RegVal $NavChrome 'WebAppInstallByUserEnabled' 0 )
+
     # ----- Brave ---------------------------------------------------------------------------------
     New-ReglageNavigateur 'NAV_Brave_ArrierePlan' 'Brave' 'S' $true `
         "Fermer Brave pour de bon quand tu fermes sa fenêtre" `
@@ -219,6 +226,13 @@ $Script:CatalogueNavigateurs = @(
         "Pour toi si ce bandeau ne te sert pas." `
         "Plus de bandeau d'archive. Tu peux toujours aller sur archive.org toi-même." `
         @( RegVal $NavBrave 'BraveWaybackMachineEnabled' 0 )
+
+    New-ReglageNavigateur 'NAV_Brave_InstallApplis' 'Brave' 'S' $false `
+        "Plus de fenêtre « Installer l'appli » dans Brave" `
+        "Sur certains sites, Brave propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'appli » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Brave ne les propose plus. Il prend effet au prochain lancement de Brave." `
+        "Pour toi si tu n'installes jamais de site comme une appli." `
+        "Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent." `
+        @( RegVal $NavBrave 'WebAppInstallByUserEnabled' 0 )
 
     # ----- Firefox -------------------------------------------------------------------------------
     New-ReglageNavigateur 'NAV_Firefox_Telemetrie' 'Firefox' 'S' $true `
@@ -474,6 +488,13 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavEdge 'QuickSearchShowMiniMenu' 0
             RegVal $NavEdge 'VisualSearchEnabled' 0
         )
+
+    New-ReglageNavigateur 'NAV_Edge_InstallApplis' 'Microsoft Edge' 'S' $false `
+        "Plus de proposition « Installer l'application » dans Edge" `
+        "Sur certains sites, Edge propose de les installer comme une application qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'application » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Edge ne les propose plus. Il prend effet au prochain lancement d'Edge." `
+        "Pour toi si tu n'installes jamais de site comme une appli." `
+        "Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent." `
+        @( RegVal $NavEdge 'WebAppInstallByUserEnabled' 0 )
 )
 
 # ----- Flags (chrome://flags, brave://flags, edge://flags) ---------------------------------------------
@@ -629,6 +650,7 @@ function New-FlagNavigateur([string]$Id, [string]$Cle, [string[]]$Flags, [string
     $t.Avant = [scriptblock]::Create("Confirm-NavigateurFerme '$Cle'")
     $t.Appliquer = [scriptblock]::Create("param(`$d) Set-FlagsNavigateur '$Cle' $liste `$d")
     $t.Annuler = [scriptblock]::Create("param(`$d) Restore-FlagsNavigateur '$Cle' $liste `$d")
+    $t.Verifier = @( VerifFlags $Script:NavFlagsInfos[$Cle].Fichier $Flags )   # flags déjà activés dans le navigateur (//flags)
     $t
 }
 

@@ -51,6 +51,7 @@ Add-Winaero 'BorduresFines' 'apparence avancée' 'S' 'Bordures de fenêtre fines
 
 # ----- Comportement --------------------------------------------------------------
 Add-Winaero 'Chkdsk' 'comportement' 'S' 'Délai de Chkdsk au démarrage : 3 secondes' 'Quand Windows veut vérifier un disque au démarrage, il attend 3 s au lieu de 10 avant de lancer la vérification.' 'Aucun.' @{
+    Verifier = @( ((RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' 'AutoChkTimeout' 3) + @{ Max = 3 }) )
     Appliquer = { param($d) Invoke-Externe 'chkntfs.exe' @('/t:3') }
     Annuler = { param($d) Invoke-Externe 'chkntfs.exe' @('/t:10') } }
 Add-Winaero 'AeroShake' 'comportement' 'S' 'Désactiver Aero Shake' 'Secouer une fenêtre ne réduit plus toutes les autres (pratique en jeu fenêtré quand on bouge la souris vite).' 'Aucun.' @{
@@ -73,6 +74,7 @@ Add-Winaero 'CrashClavier' 'comportement' 'A' 'Écran bleu volontaire avec Ctrl 
 Add-Winaero 'NouvellesApplis' 'comportement' 'S' 'Pas de notification « Nouvelle appli peut ouvrir ce fichier »' 'Plus de message quand une appli installée peut ouvrir un type de fichier.' 'Aucun.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'NoNewAppAlert' 1 ) }
 Add-Winaero 'MotDePasseVeille' 'comportement' 'A' 'Pas de mot de passe à la sortie de veille' 'Le PC revient directement sur ton bureau après une mise en veille (plan d''alimentation actif).' 'Quelqu''un qui réveille le PC accède à ta session.' @{
+    Verifier = @( VerifAlim 'fea3413e-7e05-4911-9a71-700331f1c294' '0e796bdb-100d-47d6-a2d5-f7d2daa51f51' 0 )
     Appliquer = {
         param($d)
         $d.Plan = Get-PlanActif
@@ -93,6 +95,7 @@ Add-Winaero 'DemarrageApplis' 'comportement' 'S' 'Lancer les applis de démarrag
 Add-Winaero 'USBLectureSeule' 'comportement' 'C' 'Clés USB en lecture seule' 'Interdit d''écrire sur toutes les clés USB et disques externes (protection contre les fuites de données).' 'Tu ne peux plus rien copier sur une clé USB tant que c''est actif.' @{
     Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\StorageDevicePolicies' 'WriteProtect' 1 ) }
 Add-Winaero 'XMouse' 'comportement' 'A' 'Le focus suit la souris (XMouse)' 'La fenêtre sous la souris devient active sans cliquer, comme sous Linux.' 'Déroutant au début, et en jeu fenêtré le focus peut partir si la souris sort de la fenêtre. Prend effet à la prochaine ouverture de session.' @{
+    Verifier = @( VerifOctet 'HKCU:\Control Panel\Desktop' 'UserPreferencesMask' 0 1 1 )
     Appliquer = {
         param($d)
         $m = (Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop').UserPreferencesMask
@@ -143,17 +146,28 @@ Add-Winaero 'Transparence' 'bureau et barre des tâches' 'S' 'Barre des tâches 
 
 # ----- Menu contextuel ---------------------------------------------------------------
 Add-Winaero 'MenuCab' 'menu contextuel' 'S' '« Installer » sur les fichiers .cab' 'Ajoute « Installer » au clic droit des fichiers .cab (mises à jour Windows et pilotes en .cab), via DISM.' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\CABFolder\Shell\RunAs\Command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\CABFolder\Shell\RunAs" @{ '' = 'Installer'; HasLUAShield = '' }
         Add-CleMenu $d "$classes\CABFolder\Shell\RunAs\Command" @{ '' = 'cmd /k dism /online /add-package /packagepath:"%1"' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuCmd' 'menu contextuel' 'S' '« Invite de commandes ici » au clic droit' 'Ajoute une entrée pour ouvrir une invite de commandes dans le dossier où tu fais clic droit (dossier ou fond de dossier).' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\Directory\shell\TweakiumCmd\command"
+        VerifCle "$classes\Directory\Background\shell\TweakiumCmd\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         foreach ($base in "$classes\Directory\shell\TweakiumCmd", "$classes\Directory\Background\shell\TweakiumCmd") {
             Add-CleMenu $d $base @{ '' = 'Invite de commandes ici'; Icon = 'cmd.exe' }
             Add-CleMenu $d "$base\command" @{ '' = 'cmd.exe /s /k pushd "%V"' } } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuBash' 'menu contextuel' 'S' '« Ouvrir Linux (WSL) ici » au clic droit' 'Ajoute une entrée pour ouvrir le shell Linux dans ce dossier. Nécessite WSL (onglet WinUtil > fonctions Windows).' 'Aucun. Sans WSL, l''entrée ne fait rien.' @{
+    Verifier = @(
+        VerifCle "$classes\Directory\shell\TweakiumWsl\command"
+        VerifCle "$classes\Directory\Background\shell\TweakiumWsl\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         foreach ($base in "$classes\Directory\shell\TweakiumWsl", "$classes\Directory\Background\shell\TweakiumWsl") {
             Add-CleMenu $d $base @{ '' = 'Ouvrir Linux (WSL) ici'; Icon = 'wsl.exe' }
@@ -164,6 +178,10 @@ Add-Winaero 'Menu15' 'menu contextuel' 'S' 'Menu contextuel complet au-delà de 
 Add-Winaero 'MenuChiffrer' 'menu contextuel' 'S' '« Chiffrer / Déchiffrer » au clic droit' 'Ajoute le chiffrement EFS des fichiers au clic droit (Enterprise/LTSC uniquement).' 'Aucun. Ne chiffre que si tu cliques dessus.' @{
     Registre = @( RegVal $adv 'EncryptionContextMenu' 1 ) }
 Add-Winaero 'MenuMsi' 'menu contextuel' 'S' '« Extraire » et « Exécuter en admin » sur les .msi' 'Ajoute deux entrées aux installateurs .msi : extraire leur contenu sans installer, et lancer l''installation en administrateur.' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\Msi.Package\shell\TweakiumExtraire\command"
+        VerifCle "$classes\Msi.Package\shell\runas\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\Msi.Package\shell\TweakiumExtraire" @{ '' = 'Extraire le contenu' }
         Add-CleMenu $d "$classes\Msi.Package\shell\TweakiumExtraire\command" @{ '' = 'msiexec.exe /a "%1" /qb TARGETDIR="%1 (contenu)"' }
@@ -171,11 +189,17 @@ Add-Winaero 'MenuMsi' 'menu contextuel' 'S' '« Extraire » et « Exécuter en a
         Add-CleMenu $d "$classes\Msi.Package\shell\runas\command" @{ '' = 'msiexec.exe /i "%1"' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuVbs' 'menu contextuel' 'S' '« Exécuter en tant qu''administrateur » sur les .vbs' 'Ajoute l''exécution en administrateur aux scripts VBScript (les .bat et .cmd l''ont déjà).' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\VBSFile\Shell\runas\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\VBSFile\Shell\runas" @{ HasLUAShield = '' }
         Add-CleMenu $d "$classes\VBSFile\Shell\runas\command" @{ '' = '"%SystemRoot%\System32\WScript.exe" "%1" %*' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuAlimentation' 'menu contextuel' 'S' 'Menu « Plan d''alimentation » sur le bureau' 'Clic droit sur le bureau > Plan d''alimentation > Équilibré / Performances élevées / Options : change de plan en un clic avant de jouer.' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\DesktopBackground\Shell\TweakiumAlim\shell\01Equilibre\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         $b = "$classes\DesktopBackground\Shell\TweakiumAlim"
         Add-CleMenu $d $b @{ MUIVerb = 'Plan d''alimentation'; Icon = 'powercpl.dll'; SubCommands = ''; Position = 'Bottom' }
@@ -188,6 +212,10 @@ Add-Winaero 'MenuAlimentation' 'menu contextuel' 'S' 'Menu « Plan d''alimentati
         Add-CleMenu $d "$b\shell\03Options\command" @{ '' = 'control.exe powercfg.cpl' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuPossession' 'menu contextuel' 'A' '« Prendre possession » au clic droit' 'Ajoute une entrée qui te donne la propriété et le contrôle total d''un fichier ou dossier protégé (takeown + icacls).' 'Utilisé sur un dossier système, ça peut casser des mises à jour ou la sécurité de Windows. Ne t''en sers que sur tes propres fichiers.' @{
+    Verifier = @(
+        VerifCle "$classes\*\shell\TweakiumTakeown\command"
+        VerifCle "$classes\Directory\shell\TweakiumTakeown\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumTakeown" @{ '' = 'Prendre possession'; HasLUAShield = ''; NoWorkingDirectory = '' }
         Add-CleMenu $d "$classes\*\shell\TweakiumTakeown\command" @{ '' = 'cmd.exe /c takeown /f "%1" && icacls "%1" /grant *S-1-5-32-544:F'; IsolatedCommand = 'cmd.exe /c takeown /f "%1" && icacls "%1" /grant *S-1-5-32-544:F' }
@@ -202,7 +230,8 @@ foreach ($e in @(
     @('EnvoyerVers', 'Envoyer vers', '{7BA4C740-9E81-11CF-99D3-00AA004AE837}', 'Le sous-menu Envoyer vers (bureau, dossier compressé, clé USB…).')
 )) {
     Add-Winaero ('Retirer' + $e[0]) 'menu contextuel' 'S' "Retirer « $($e[1]) » du clic droit" "Allège le menu contextuel en masquant $($e[3].Substring(0,1).ToLower() + $e[3].Substring(1))" 'L''entrée disparaît, la fonction reste accessible ailleurs.' @{
-        Registre = @( RegVal $bloques $e[2] '' 'String' ); Explorateur = $true }
+        Registre = @( RegVal $bloques $e[2] '' 'String' ); Explorateur = $true
+        Verifier = @( VerifOu (VerifValeur $bloques $e[2]) (VerifValeur 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked' $e[2]) ) }
 }
 
 # ----- Paramètres et explorateur ----------------------------------------------------
@@ -223,11 +252,11 @@ Add-Winaero 'LettresAvant' 'explorateur' 'S' 'Lettre du lecteur avant son nom' '
 Add-Winaero 'Autocompletion' 'explorateur' 'S' 'Saisie semi-automatique dans Exécuter et la barre d''adresse' 'Complète le chemin directement pendant que tu tapes (Win+R, barre d''adresse de l''explorateur).' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete' 'Append Completion' 'yes' 'String' ) }
 Add-Winaero 'OuvrirCePC' 'explorateur' 'S' 'L''explorateur s''ouvre sur « Ce PC »' 'Win+E ouvre « Ce PC » (tes disques) au lieu de « Accueil ».' 'Aucun.' @{
-    Registre = @( RegVal $adv 'LaunchTo' 1 ) }
+    Registre = @( RegVal $adv 'LaunchTo' 1 ); Presets = @('Recommande', 'Agressif') }
 Add-Winaero 'MasquerGalerie' 'explorateur' 'S' 'Masquer « Galerie » du volet de navigation' 'Enlève la Galerie de photos du volet gauche de l''explorateur.' 'Aucun.' @{
-    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true }
+    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true; Presets = @('Recommande', 'Agressif') }
 Add-Winaero 'MasquerAccueil' 'explorateur' 'S' 'Masquer « Accueil » du volet de navigation' 'Enlève « Accueil » (fichiers récents) du volet gauche. Pense à « L''explorateur s''ouvre sur Ce PC » avec.' 'Aucun.' @{
-    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true }
+    Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' 'System.IsPinnedToNameSpaceTree' 0 ); Explorateur = $true; Presets = @('Agressif') }
 Add-Winaero 'VoletBibliotheques' 'explorateur' 'S' 'Afficher les Bibliothèques dans le volet' 'Ajoute Bibliothèques (Documents, Images, Musique, Vidéos) au volet gauche.' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Classes\CLSID\{031E4825-7B94-4dc3-B131-E946B44C8DD5}' 'System.IsPinnedToNameSpaceTree' 1 ); Explorateur = $true }
 Add-Winaero 'VoletCorbeille' 'explorateur' 'S' 'Afficher la Corbeille dans le volet' 'Ajoute la Corbeille au volet gauche de l''explorateur.' 'Aucun.' @{
@@ -245,6 +274,7 @@ Add-Winaero 'Routeur' 'réseau' 'A' 'Activer le routage IP' 'Le PC peut faire pa
 
 # ----- Comptes utilisateurs -------------------------------------------------------------
 Add-Winaero 'AdminIntegre' 'comptes' 'C' 'Activer le compte Administrateur intégré' 'Active le compte « Administrateur » caché de Windows, qui a tous les droits sans contrôle de compte.' 'Ce compte n''a pas de mot de passe par défaut : n''importe qui peut l''utiliser à l''écran de connexion. Donne-lui un mot de passe tout de suite.' @{
+    Verifier = @( VerifWmi 'root\cimv2' "SELECT Disabled FROM Win32_UserAccount WHERE LocalAccount=TRUE AND SID LIKE '%-500'" 'Disabled' 'False' )
     Appliquer = { param($d) $c = Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' }; $d.Etait = [bool]$c.Enabled; Enable-LocalUser -SID $c.SID }
     Annuler = { param($d) if (-not $d.Etait) { $c = Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' }; Disable-LocalUser -SID $c.SID } } }
 Add-Winaero 'UACOff' 'comptes' 'C' 'Désactiver le contrôle de compte (UAC)' 'Plus aucune fenêtre « Voulez-vous autoriser cette application… ». Tout tourne avec les droits administrateur.' 'Un programme malveillant obtient tous les droits sans rien demander. Les applis du Store et certains jeux refusent de démarrer. Redémarrage nécessaire.' @{
@@ -289,9 +319,11 @@ Add-Winaero 'ThemeCurseurs' 'apparence' 'S' 'Les thèmes ne changent plus le cur
 Add-Winaero 'IconesSerrees' 'apparence avancée' 'S' 'Icônes du bureau plus rapprochées' 'Réduit l''espace entre les icônes du bureau (environ 60 pixels au lieu de 75), pour en mettre plus à l''écran (« Icons » dans l''apparence avancée de Winaero). Visible après déconnexion.' 'Aucun. Les noms longs sont coupés plus tôt.' @{
     Registre = @( RegVal $wm 'IconSpacing' '-900' 'String'; RegVal $wm 'IconVerticalSpacing' '-900' 'String' ) }
 Add-Winaero 'ReparationAuto' 'démarrage et connexion' 'A' 'Pas de réparation automatique au démarrage' 'Après un démarrage raté, Windows ne lance plus « Réparation automatique » (qui tourne parfois en boucle) : il redémarre normalement (« Boot Options » dans Winaero).' 'Si Windows est vraiment cassé, il faudra lancer la réparation toi-même depuis une clé d''installation.' @{
+    Verifier = @( VerifBcd 'current' '16000009' 0 )   # recoveryenabled : 0 = No
     Appliquer = { param($d) bcdedit.exe /set '{current}' recoveryenabled No | Out-Null }
     Annuler = { param($d) bcdedit.exe /set '{current}' recoveryenabled Yes | Out-Null } }
 Add-Winaero 'OptionsAvancees' 'démarrage et connexion' 'A' 'Toujours afficher les options de démarrage avancées' 'Affiche le menu des options avancées (mode sans échec, etc.) à chaque démarrage (« Boot Options » dans Winaero).' 'Le PC attend que tu appuies sur Entrée à chaque démarrage.' @{
+    Verifier = @( VerifBcd 'globalsettings' '16000040' 1 )   # advancedoptions : 1 = true
     Appliquer = { param($d) bcdedit.exe /set '{globalsettings}' advancedoptions true | Out-Null }
     Annuler = { param($d) bcdedit.exe /deletevalue '{globalsettings}' advancedoptions | Out-Null } }
 Add-Winaero 'PubsExplorateur' 'explorateur' 'S' 'Pas de pubs OneDrive / Microsoft 365 dans l''explorateur' 'Supprime les bandeaux « fournisseur de synchronisation » qui font la promo de OneDrive et Microsoft 365 en haut de l''explorateur (« Ads and Unwanted Apps » dans Winaero).' 'Aucun.' @{
@@ -305,11 +337,19 @@ Add-Winaero 'VoletTousDossiers' 'explorateur' 'S' 'Volet de navigation : affiche
 Add-Winaero 'VoletDevelopper' 'explorateur' 'S' 'Volet de navigation : suivre le dossier ouvert' 'Le volet gauche se déplie tout seul jusqu''au dossier que tu as ouvert.' 'Aucun.' @{
     Registre = @( RegVal $adv 'NavPaneExpandToCurrentFolder' 1 ); Explorateur = $true }
 Add-Winaero 'MenuCopierVers' 'menu contextuel' 'S' '« Copier vers… » et « Déplacer vers… » au clic droit' 'Ajoute deux entrées qui ouvrent un choix de dossier pour copier ou déplacer des fichiers sans couper-coller (menu « Afficher plus d''options »).' 'Aucun.' @{
+    # « Copier vers » posé par un autre outil (même extension de Windows, sous un autre nom) compte aussi.
+    Verifier = @(
+        VerifOu (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\TweakiumCopierVers") (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\Copy To") (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\{C2FBB630-2971-11D1-A18C-00C04FD75D13}")
+        VerifOu (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\TweakiumDeplacerVers") (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\Move To") (VerifCle "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\{C2FBB631-2971-11D1-A18C-00C04FD75D13}")
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\TweakiumCopierVers" @{ '' = '{C2FBB630-2971-11D1-A18C-00C04FD75D13}' }
         Add-CleMenu $d "$classes\AllFilesystemObjects\shellex\ContextMenuHandlers\TweakiumDeplacerVers" @{ '' = '{C2FBB631-2971-11D1-A18C-00C04FD75D13}' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuDebloquer' 'menu contextuel' 'S' '« Débloquer » les fichiers téléchargés au clic droit' 'Ajoute une entrée qui retire le marquage « fichier venant d''Internet » d''un fichier (ou de tout un dossier), pour éviter les avertissements à l''ouverture.' 'Ne débloque que ce qui vient d''une source de confiance.' @{
+    Verifier = @(
+        VerifCle "$classes\*\shell\TweakiumDebloquer\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumDebloquer" @{ MUIVerb = 'Débloquer (fichier téléchargé)'; Icon = 'imageres.dll,-102' }
         Add-CleMenu $d "$classes\*\shell\TweakiumDebloquer\command" @{ '' = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Unblock-File -LiteralPath ''%1''"' }
@@ -317,16 +357,25 @@ Add-Winaero 'MenuDebloquer' 'menu contextuel' 'S' '« Débloquer » les fichiers
         Add-CleMenu $d "$classes\Directory\shell\TweakiumDebloquer\command" @{ '' = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Get-ChildItem -LiteralPath ''%1'' -Recurse -File | Unblock-File"' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuEmpreinte' 'menu contextuel' 'S' '« Empreinte SHA-256 » au clic droit' 'Affiche l''empreinte SHA-256 d''un fichier, pour vérifier qu''un téléchargement n''a pas été modifié (comparer avec celle du site officiel).' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\*\shell\TweakiumEmpreinte\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumEmpreinte" @{ MUIVerb = 'Empreinte SHA-256'; Icon = 'imageres.dll,-5302' }
         Add-CleMenu $d "$classes\*\shell\TweakiumEmpreinte\command" @{ '' = 'powershell.exe -NoProfile -NoExit -Command "Get-FileHash -LiteralPath ''%1'' -Algorithm SHA256 | Format-List"' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuFigees' 'menu contextuel' 'S' '« Fermer les applis figées » sur le bureau' 'Clic droit sur le bureau > ferme d''un coup toutes les applis qui ne répondent plus.' 'Ce qui n''était pas enregistré dans ces applis est perdu.' @{
+    Verifier = @(
+        VerifCle "$classes\DesktopBackground\Shell\TweakiumFigees\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\DesktopBackground\Shell\TweakiumFigees" @{ MUIVerb = 'Fermer les applis figées'; Icon = 'taskmgr.exe'; Position = 'Bottom' }
         Add-CleMenu $d "$classes\DesktopBackground\Shell\TweakiumFigees\command" @{ '' = 'taskkill.exe /F /FI "STATUS eq NOT RESPONDING"' } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuExplorateur' 'menu contextuel' 'S' '« Redémarrer l''explorateur » sur le bureau' 'Clic droit sur le bureau > relance la barre des tâches et l''explorateur quand ils bloquent.' 'Aucun.' @{
+    Verifier = @(
+        VerifCle "$classes\DesktopBackground\Shell\TweakiumExplorateur\command"
+    )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\DesktopBackground\Shell\TweakiumExplorateur" @{ MUIVerb = 'Redémarrer l''explorateur'; Icon = 'explorer.exe'; Position = 'Bottom' }
         Add-CleMenu $d "$classes\DesktopBackground\Shell\TweakiumExplorateur\command" @{ '' = 'cmd.exe /c taskkill /f /im explorer.exe & start explorer.exe' } }

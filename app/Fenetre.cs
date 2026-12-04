@@ -29,11 +29,15 @@ namespace Tweakium
         void MajOccupation()
         {
             int n = occupeMoteur + occupeScripts + (texteTelechargement != null ? 1 : 0);
-            badgeOccupe.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // Ce qui a une barre de progression (menu de gauche, Progression.cs) n'a plus besoin du badge.
+            bool barres = listeProgression != null && listeProgression.Occupee;
+            badgeOccupe.Visibility = n > 0 && !barres ? Visibility.Visible : Visibility.Collapsed;
             if (texteTelechargement != null) texteOccupe.Text = L.T(texteTelechargement);
             else texteOccupe.Text = L.T(n > 1 ? "Travail en cours (" + n + ")…" : "Travail en cours…");
             badgeOccupe.ToolTip = texteOccupe.Text;
         }
+        // Le moteur, un script ou un téléchargement travaille encore (on ne redémarre pas Tweakium au milieu).
+        public bool Occupe { get { return occupeMoteur + occupeScripts > 0 || texteTelechargement != null; } }
         public Window Fenetre;
         public readonly List<Page> Pages = new List<Page>();
         public Page Courante;
@@ -42,6 +46,7 @@ namespace Tweakium
         TextBlock chargement;
         Border badgeOccupe;
         TextBlock texteOccupe;
+        ListeMenu listeProgression;
         double echelle = 1.0;
         bool catalogueCharge;
 
@@ -77,6 +82,7 @@ namespace Tweakium
             Apparence.Change += QuandTheme;
             QuandTheme();
             zonePages = (Grid)Fenetre.FindName("ZonePages");
+            DefilementMarges.Brancher(zonePages, delegate { return Courante; });   // molette dans les marges autour de la page
             navigation = (StackPanel)Fenetre.FindName("Navigation");
             ((TextBlock)Fenetre.FindName("TexteVersion")).Text = Programme.Version;
             if (Programme.Simulation) ((Border)Fenetre.FindName("BadgeSimulation")).Visibility = Visibility.Visible;
@@ -96,6 +102,7 @@ namespace Tweakium
             ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
             PanneauProfil.Init(Fenetre);
             Toast.Init((Grid)zonePages.Parent);
+            BandeauMaj.Init((Grid)zonePages.Parent);   // « Une nouvelle version est disponible » (NouvelleVersion.cs)
 
             // Journal en bas : s'ouvre tout seul en cas d'erreur ou d'avertissement.
             Journal.Boite = (TextBox)Fenetre.FindName("Journal");
@@ -134,6 +141,10 @@ namespace Tweakium
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
             if (pied != null) pied.Children.Insert(0, badgeOccupe);
+            // Barres de progression de tout ce qui est en cours (téléchargements, ISO, clé USB, sauvegarde, winget…).
+            listeProgression = new ListeMenu();
+            listeProgression.Changee += MajOccupation;
+            if (pied != null) pied.Children.Insert(0, listeProgression);
             Moteur.Occupation += delegate (int n) { occupeMoteur = n; MajOccupation(); };
             Silencieux.Occupation += delegate (int n) { occupeScripts = n; MajOccupation(); };
             Telechargements.Avancement += delegate (string texte) { texteTelechargement = texte; MajOccupation(); };
@@ -149,6 +160,13 @@ namespace Tweakium
             Fenetre.PreviewKeyDown += Clavier;
             Fenetre.SourceInitialized += delegate { U.BarreSombre(Fenetre); };
             Fenetre.SizeChanged += delegate { Adapter(); };
+            // Retour dans Tweakium (après un tour dans Paramètres ou un autre outil) : les états sont relus sur le PC,
+            // et les pages ne bougent que si quelque chose a changé.
+            Fenetre.Activated += delegate
+            {
+                if (catalogueCharge && !Statuts.Calcul && Direct.EnCours.Count == 0 && (DateTime.Now - Statuts.DernierCalcul).TotalSeconds > 5)
+                    Statuts.Rafraichir(true);
+            };
             Fenetre.ContentRendered += delegate { Programme.Ecran.Fermer(); Programme.Trace("fenêtre affichée"); Demarrer(); };
             Statuts.Changes += delegate
             {
@@ -173,6 +191,7 @@ namespace Tweakium
         void Demarrer()
         {
             Etat.LireFichier();
+            ContenuIso.NettoyerAuDemarrage();
             U.Fond(Materiel.Detecter, delegate
             {
                 Programme.Trace("matériel détecté");
@@ -241,7 +260,7 @@ namespace Tweakium
             // Menu rangé en catégories qui se déplient (voir OrdreMenu) ; l'Accueil reste seul en haut.
             Ajouter(new PageAccueil(), null);
             foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
-            foreach (var th in Cat.Themes) Ajouter(new PageTheme(th), "Réglages");
+            foreach (var th in Cat.Themes) Ajouter(th.Nom == PageExplorateur.Nom ? new PageExplorateur(th) : new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
             Ajouter(new PageNvidia(), "Réglages");
             Ajouter(new PageNvidiaAvance(), "Réglages");
@@ -307,7 +326,7 @@ namespace Tweakium
         {
             new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
-            new[] { "Interface", "Apparence" }, new[] { "Explorateur", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
+            new[] { "Interface", "Apparence" }, new[] { "Explorateur Windows", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
             new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
             new[] { "Diagnostic", "Diagnostic" }, new[] { "Mesures", "Diagnostic" },
             new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
@@ -474,7 +493,7 @@ namespace Tweakium
             var col = Fenetre.FindName("ColonneMenu") as ColumnDefinition;
             if (col != null) col.Width = new GridLength(reduire ? 70 : 280);
             var cadre = Fenetre.FindName("CadreMenu") as DockPanel;
-            // Réduit : icônes centrées dans une barre de 70 px (la marge droite laisse la place à l'ascenseur).
+            // Réduit : icônes dans une barre de 70 px ; l'ascenseur fin passe dans la marge de droite, sans toucher aux icônes.
             if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 26, 6, 14) : new Thickness(16, 26, 16, 14);
             var marque = Fenetre.FindName("MarqueMenu") as FrameworkElement;
             if (marque != null) marque.Visibility = vis;
@@ -491,6 +510,7 @@ namespace Tweakium
             var gr = Fenetre.FindName("GlypheReduire") as TextBlock;
             if (gr != null) gr.Text = U.Chr(reduire ? "E76C" : "E76B");
             foreach (var e in libellesMenu) e.Visibility = vis;
+            if (listeProgression != null) listeProgression.Reduire(reduire);
             foreach (var gm in groupesMenu) gm.Enfants.Margin = new Thickness(reduire ? 0 : 14, 0, 0, 2);
             foreach (var p in Pages)
             {
@@ -499,6 +519,17 @@ namespace Tweakium
                 foreach (var b in g.Children.OfType<Border>().Where(y => Equals(y.Tag, "pastille"))) b.Visibility = vis;
             }
             Adapter();
+        }
+
+        // Captures : l'ascenseur du menu montré comme quand la souris est dessus (il est caché sinon).
+        public void MontrerAscenseurMenu(bool oui)
+        {
+            var sv = Fenetre.FindName("DefileMenu") as ScrollViewer;
+            if (sv == null) return;
+            sv.ApplyTemplate();
+            var barre = sv.Template == null ? null : sv.Template.FindName("PART_VerticalScrollBar", sv) as ScrollBar;
+            if (barre == null) return;
+            if (oui) barre.Opacity = 1; else barre.ClearValue(UIElement.OpacityProperty);
         }
 
         // Nombres à droite du menu : réglages appliqués par thème, nombre de logiciels…
@@ -966,10 +997,13 @@ namespace Tweakium
                 var leg = new WrapPanel();
                 leg.Margin = new Thickness(18, 0, 0, 0);
                 leg.VerticalAlignment = VerticalAlignment.Center;
-                foreach (var f in new[] { new[] { "S", "Sans risque" }, new[] { "A", "Prudence : je te demande avant" }, new[] { "C", "Risqué : je te demande avant, jamais activé d'office" } })
+                // Trois mots courts ; ce qu'ils veulent dire est dans l'infobulle.
+                foreach (var f in new[] { new[] { "S", "Sans risque", "Sans risque : c'est fait tout de suite." }, new[] { "A", "Prudence", "Prudence : je te demande avant" }, new[] { "C", "Risqué", "Risqué : je te demande avant, jamais activé d'office" } })
                 {
                     var sp = U.Pile(Orientation.Horizontal);
                     sp.Margin = new Thickness(0, 4, 18, 4);
+                    sp.Background = Brushes.Transparent;
+                    sp.ToolTip = L.T(f[2]);
                     var carre = new Border();
                     carre.Width = 9; carre.Height = 9; carre.CornerRadius = new CornerRadius(2);
                     carre.Background = Coul.P(Coul.Niveau(f[0]));

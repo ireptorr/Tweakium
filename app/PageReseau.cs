@@ -63,6 +63,7 @@ namespace Tweakium
     public class LigneReseau
     {
         public string Nom, Desc, Niveau = "S", Section, Conseil, Pourquoi;
+        public string Court;                    // une phrase courte sous le nom ; le texte complet est dans « Détails »
         public GenreReseau Genre;
         public string[] Mots = new string[0];   // mots-clés du pilote ; composants de la carte pour « Liaisons »
         public string Valeur = "0";             // valeur posée quand l'interrupteur est allumé (« min » : le plus petit choix)
@@ -73,6 +74,7 @@ namespace Tweakium
         public LigneReseau(string section, GenreReseau genre, string nom, string desc) { Section = section; Genre = genre; Nom = nom; Desc = desc; }
         public LigneReseau M(params string[] mots) { Mots = mots; return this; }
         public LigneReseau C(string conseil, string pourquoi) { Conseil = conseil; Pourquoi = pourquoi; return this; }
+        public LigneReseau K(string court) { Court = court; return this; }
     }
 
     // État lu d'une ligne sur une carte.
@@ -102,11 +104,13 @@ namespace Tweakium
             l.Add(new LigneReseau(SecEnergie, GenreReseau.Pilote, "Couper les économies d'énergie de la carte",
                 "Quand le réseau est calme, la carte baisse sa consommation et Windows peut même l'éteindre. Au paquet suivant, elle doit se réveiller : de petits retards, et chez certaines box ou certains switchs, des micro-coupures.")
                 .M("*EEE", "EEELinkAdvertisement", "AdvancedEEE", "EnableGreenEthernet", "PowerSavingMode", "GigaLite", "ULPMode", "SipsEnabled", "AutoPowerSaveModeEnabled", "*SelectiveSuspend")
+                .K("Moins de micro-coupures et de pics de ping.")
                 .C("Activé sur un PC fixe", "Ça n'économise presque rien, et « Ethernet économe en énergie » (EEE) est connu pour faire sauter le ping avec certaines box. Sur un portable qui joue souvent sur batterie, laisse-le éteint.")
                 .Avec(x => { x.Veille = true; x.Recommande = true; }));
             l.Add(new LigneReseau(SecEnergie, GenreReseau.Pilote, "Empêcher le réseau d'allumer le PC",
                 "Un paquet reçu par la carte peut sortir le PC de la veille, ou l'allumer quand il est éteint (Wake-on-LAN). C'est souvent pour ça qu'un PC se réveille tout seul la nuit.")
                 .M("*WakeOnMagicPacket", "*WakeOnPattern", "WakeOnLink", "S5WakeOnLan", "*ModernStandbyWoLMagicPacket", "EnablePME")
+                .K("Le PC ne se réveille plus tout seul la nuit.")
                 .C("Activé, sauf si tu allumes ton PC à distance", "Le PC ne se réveille plus pour rien. Si tu utilises le démarrage à distance, laisse-le éteint.")
                 .Avec(x => x.Recommande = true));
 
@@ -114,36 +118,43 @@ namespace Tweakium
             l.Add(new LigneReseau(SecLatence, GenreReseau.Pilote, "Couper le contrôle de flux",
                 "Quand elle est débordée, la box (ou la carte) peut demander à l'autre de faire une pause dans ses envois. Ces pauses retardent aussi les paquets du jeu.")
                 .M("*FlowControl")
+                .K("Les pauses de la box ne retardent plus le jeu.")
                 .C("Activé", "Chez soi, ces pauses font plus de mal que de bien. Le gain est petit mais sans risque.")
                 .Avec(x => x.Recommande = true));
             l.Add(new LigneReseau(SecLatence, GenreReseau.Tampons, "Agrandir les mémoires de réception et d'envoi",
                 "La carte range les paquets dans de petites cases en attendant que Windows les lise. Quand il n'y en a pas assez (pendant un téléchargement, par exemple), des paquets sont perdus et doivent être renvoyés.")
                 .M("*ReceiveBuffers", "*TransmitBuffers")
+                .K("Moins de paquets perdus quand la connexion est chargée.")
                 .C("Activé", "Moins de paquets perdus quand la connexion est chargée. Ça ne coûte que quelques mégaoctets de mémoire.")
                 .Avec(x => x.Recommande = true));
             l.Add(new LigneReseau(SecLatence, GenreReseau.Pilote, "Couper le découpage des gros envois par la carte",
                 "Pour envoyer un fichier, Windows passe de gros blocs à la carte, qui les découpe elle-même (Large Send Offload). Ça part en rafales qui peuvent doubler les petits paquets du jeu, et certains pilotes le gèrent mal.")
                 .M("*LsoV2IPv4", "*LsoV2IPv6", "*LsoV1IPv4")
+                .K("Les gros envois ne bousculent plus les paquets du jeu.")
                 .C("Activé", "Utile surtout si tu envoies des fichiers ou si tu streames en jouant. Le processeur fait le découpage à la place de la carte : rien de visible sur un PC récent.")
                 .Avec(x => x.Recommande = true));
             l.Add(new LigneReseau(SecLatence, GenreReseau.Pilote, "Couper la modération des interruptions",
                 "Pour ménager le processeur, la carte attend d'avoir reçu quelques paquets avant de le prévenir. Coupée, chaque paquet est traité tout de suite.")
                 .M("*InterruptModeration")
+                .K("Chaque paquet traité tout de suite, au prix d'un peu de processeur.")
                 .C("À essayer si ton processeur a de la marge", "Le gain est réel mais minuscule (moins d'un millième de seconde par paquet). Pendant un gros téléchargement, le processeur est beaucoup plus sollicité.")
                 .Avec(x => x.Niveau = "A"));
             l.Add(new LigneReseau(SecLatence, GenreReseau.Nagle, "Répondre sans attendre (Nagle)",
                 "Windows regroupe les petits envois et attend un peu avant de confirmer ce qu'il reçoit, pour économiser des paquets. Ici, il envoie et répond tout de suite. Pris en compte au prochain démarrage du PC.")
+                .K("N'aide que les vieux jeux en ligne (TCP).")
                 .C("Facultatif", "Ça n'aide que les jeux qui passent par TCP (de vieux jeux en ligne, certains MMO). Les jeux récents utilisent UDP et le règlent déjà eux-mêmes."));
 
             // Wi-Fi : seulement pour une carte Wi-Fi, et seulement si son pilote propose le réglage.
             l.Add(new LigneReseau(SecWifi, GenreReseau.Pilote, "Wi-Fi : chercher moins souvent une autre borne",
                 "La carte cherche régulièrement une borne Wi-Fi plus forte. Pendant chaque recherche, le ping fait un pic.")
                 .M("RoamAggressiveness", "RoamingAggressiveness")
+                .K("Moins de pics de ping sur un PC qui ne bouge pas.")
                 .C("Activé sur un PC qui ne bouge pas", "Le PC ne change jamais de pièce : il n'a pas besoin de chercher une autre borne.")
                 .Avec(x => { x.Valeur = "min"; x.WifiSeul = true; x.Recommande = true; }));
             l.Add(new LigneReseau(SecWifi, GenreReseau.Pilote, "Wi-Fi : livrer les paquets sans les regrouper",
                 "Pour économiser la batterie, la carte peut retenir certains paquets et les livrer par lots.")
                 .M("*PacketCoalescing")
+                .K("Les paquets arrivent tout de suite, pour un peu de batterie.")
                 .C("Activé", "Les paquets arrivent dès qu'ils sont là. Ça ne coûte qu'un peu de batterie sur un portable.")
                 .Avec(x => { x.WifiSeul = true; x.Recommande = true; }));
 
@@ -151,20 +162,24 @@ namespace Tweakium
             l.Add(new LigneReseau(SecComposants, GenreReseau.Liaisons, "Couper la découverte d'appareils (LLDP, LLTD)",
                 "Ces protocoles servent à dessiner le plan du réseau et à repérer les appareils voisins. Le partage de fichiers et Internet marchent sans eux.")
                 .M("ms_lldp", "ms_lltdio", "ms_rspndr")
+                .K("Ménage seulement : aucun effet sur les jeux.")
                 .C("Facultatif", "Ménage seulement : aucun effet sur les jeux."));
             l.Add(new LigneReseau(SecComposants, GenreReseau.Liaisons, "Couper le planificateur de paquets QoS",
                 "Il applique les règles de priorité réseau de Windows, presque jamais utilisées chez soi.")
                 .M("ms_pacer")
+                .K("Aucun gain mesuré : mieux vaut le laisser.")
                 .C("Laisse-le", "Aucun gain mesuré, et certains logiciels qui donnent la priorité au jeu ont besoin de lui.")
                 .Avec(x => x.Niveau = "A"));
             l.Add(new LigneReseau(SecComposants, GenreReseau.Liaisons, "Couper le partage des dossiers de ce PC",
                 "Les autres appareils de la maison ne peuvent plus ouvrir les dossiers ni l'imprimante partagés par ce PC.")
                 .M("ms_server")
+                .K("Seulement si ce PC ne partage rien.")
                 .C("Seulement si tu ne partages rien", "Aucun gain en jeu.")
                 .Avec(x => x.Niveau = "A"));
             l.Add(new LigneReseau(SecComposants, GenreReseau.Liaisons, "Couper l'accès aux dossiers partagés",
                 "Ce PC ne peut plus ouvrir un NAS (disque dur réseau) ni le dossier partagé d'un autre PC.")
                 .M("ms_msclient")
+                .K("Seulement sans NAS ni dossier partagé.")
                 .C("Seulement sans NAS ni dossier partagé", "Aucun gain en jeu.")
                 .Avec(x => x.Niveau = "A"));
             return l;
@@ -507,7 +522,7 @@ namespace Tweakium
         public PageReseau()
         {
             Cle = "Carte réseau"; Titre = "Carte réseau"; Glyphe = "E839";
-            SousTitre = L.T("Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes.") + " " + L.T(PageReglages.PhraseInterrupteurs);
+            SousTitre = L.T("Les réglages cachés de ta carte, pour un ping plus stable. Chaque changement coupe Internet quelques secondes.");
         }
 
         public CarteReseau CarteMontree { get { return carte; } }
@@ -564,6 +579,7 @@ namespace Tweakium
         {
             zone.Children.Clear();
             rafraichir.Clear();
+            premierDetails = null;
             sections.Clear();
             if (carte == null)
             {
@@ -663,71 +679,120 @@ namespace Tweakium
             try { return Math.Max(0, e.TranslatePoint(new Point(0, 0), Liste).Y - 10); } catch { return -1; }
         }
 
-        static TextBlock BlocConseil(string avis, string pourquoi)
+        static string Retour(LigneReseau l)
         {
-            var tb = new TextBlock();
-            tb.TextWrapping = TextWrapping.Wrap;
-            tb.FontSize = 13;
-            tb.LineHeight = 19;
-            tb.Margin = new Thickness(0, 6, 0, 0);
-            var r1 = new Run(L.T("Conseil : "));
-            r1.FontWeight = FontWeights.SemiBold;
-            r1.Foreground = Coul.P(Coul.Vert);
-            tb.Inlines.Add(r1);
-            var r2 = new Run(L.T(avis ?? "").TrimEnd('.'));
-            r2.FontWeight = FontWeights.SemiBold;
-            r2.Foreground = Coul.P(Coul.Texte);
-            tb.Inlines.Add(r2);
-            if (!string.IsNullOrEmpty(pourquoi))
-            {
-                var r3 = new Run(".  " + L.T("Pourquoi : "));
-                r3.Foreground = Coul.P(Coul.Sous);
-                r3.FontWeight = FontWeights.SemiBold;
-                tb.Inlines.Add(r3);
-                var r4 = new Run(L.T(pourquoi));
-                r4.Foreground = Coul.P(Coul.Sous);
-                tb.Inlines.Add(r4);
-            }
-            else tb.Inlines.Add(new Run("."));
-            return tb;
+            if (l.Genre == GenreReseau.Nagle) return "Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.";
+            if (l.Genre == GenreReseau.Liaisons) return "Éteins l'interrupteur : le composant est rallumé sur la carte.";
+            return "Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.";
         }
 
-        // ----- Une ligne : nom, risque, explication, conseil, ce qu'il y a sur ta carte, interrupteur -----
+        // Contenu de « Détails » : le texte complet, puis trois cases (conseil, ce qu'il y a sur ta carte, revenir en arrière).
+        UIElement DetailsLigne(LigneReseau l, EtatReseau e)
+        {
+            var sp = new StackPanel();
+            var complet = U.Texte(l.Desc, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            complet.LineHeight = 21;
+            complet.MaxWidth = 900;
+            complet.HorizontalAlignment = HorizontalAlignment.Left;
+            sp.Children.Add(complet);
+            var g = U.Grille("*", "*", "*");
+            var conseil = l.Conseil != null ? (UIElement)Infos.TexteConseil(l.Conseil, l.Pourquoi) : U.Texte("Rien de particulier.", Coul.Neutre, 13.5);
+            U.Cellule(g, Infos.Tuile("E82F", l.Recommande ? Infos.CoulConseil : Coul.Orange, "Conseil", conseil, 0), 0);
+            bool lecture = l.Genre == GenreReseau.Liaisons && liaisons == null;
+            string titre = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant" : "Sur ta carte";
+            string valeurs;
+            if (e == null || lecture) valeurs = "Lecture…";
+            else if (!e.Possible) valeurs = "Pas disponible : " + (e.Raison ?? "");
+            else if (e.Details.Count == 0) valeurs = "Rien à lire sur cette carte.";
+            else valeurs = string.Join("\n", e.Details.ToArray());
+            var tv = U.Texte(valeurs, Coul.Neutre, 13);
+            tv.LineHeight = 19;
+            U.Cellule(g, Infos.Tuile("E839", Couleur, titre, tv, 1), 1);
+            U.Cellule(g, Infos.Tuile("E7A7", Infos.CoulRetour, "Revenir en arrière", Retour(l), 2), 2);
+            sp.Children.Add(g);
+            return sp;
+        }
+
+        // Ouvre « Détails » de la première ligne (captures d'écran).
+        public void OuvrirPremierDetails() { if (premierDetails != null) premierDetails(); }
+        Action premierDetails;
+
+        // ----- Une ligne : le carré du risque, le nom, une phrase courte, « Détails » et l'interrupteur -----
         UIElement Ligne(LigneReseau l)
         {
             var c = carte;
-            var boite = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
-            var g = U.Grille("*", "Auto");
+            var boite = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(16, 12, 14, 12));
+            var pile = new StackPanel();
+            var g = U.Grille("*", "Auto", "Auto");
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
+            var tete = U.Grille("Auto", "*");
+            var carre = new Border();
+            carre.Width = 8; carre.Height = 8;
+            carre.CornerRadius = new CornerRadius(2);
+            carre.Background = Coul.P(Coul.Niveau(l.Niveau));
+            carre.Margin = new Thickness(0, 7, 9, 0);
+            carre.VerticalAlignment = VerticalAlignment.Top;
+            carre.ToolTip = L.T(Coul.NomNiveau(l.Niveau));
             var haut = new WrapPanel();
             var nom = U.Gras(l.Nom, Coul.Texte, 15);
-            nom.Margin = new Thickness(0, 0, 12, 2);
+            nom.Margin = new Thickness(0, 0, 10, 0);
+            nom.VerticalAlignment = VerticalAlignment.Center;
             haut.Children.Add(nom);
-            var rq = U.Risque(l.Niveau);
-            rq.Margin = new Thickness(0, 0, 0, 2);
-            haut.Children.Add(rq);
-            textes.Children.Add(haut);
-            var desc = U.Texte(l.Desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
-            desc.LineHeight = 19;
+            if (l.Niveau == "A" || l.Niveau == "C")
+            {
+                var risque = U.Gras(Coul.NomNiveau(l.Niveau), Coul.Niveau(l.Niveau), 12.5);
+                risque.TextWrapping = TextWrapping.NoWrap;
+                risque.Margin = new Thickness(0, 1, 10, 0);
+                risque.VerticalAlignment = VerticalAlignment.Center;
+                risque.ToolTip = L.T(l.Niveau == "C" ? "Risqué : je te demande avant, jamais activé d'office" : "Prudence : je te demande avant");
+                haut.Children.Add(risque);
+            }
+            U.Cellule(tete, carre, 0); U.Cellule(tete, haut, 1);
+            textes.Children.Add(tete);
+            var desc = U.Texte(l.Court ?? l.Desc, Coul.Sous, 13.5, new Thickness(17, 2, 0, 0));
+            desc.TextWrapping = TextWrapping.NoWrap;
+            desc.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(desc);
-            if (l.Conseil != null) textes.Children.Add(BlocConseil(l.Conseil, l.Pourquoi));
-            var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 6, 0, 0));
-            note.LineHeight = 18;
-            textes.Children.Add(note);
             var raison = new TextBlock();
             raison.TextWrapping = TextWrapping.Wrap;
-            raison.FontSize = 13;
-            raison.Margin = new Thickness(0, 6, 0, 0);
+            raison.FontSize = 12.5;
+            raison.Margin = new Thickness(17, 4, 0, 0);
             raison.Visibility = Visibility.Collapsed;
             textes.Children.Add(raison);
+
+            var panneau = new Border();
+            panneau.Visibility = Visibility.Collapsed;
+            panneau.Background = Coul.P(Coul.Barre);
+            panneau.BorderBrush = Coul.P(Coul.Bord);
+            panneau.BorderThickness = new Thickness(1);
+            panneau.CornerRadius = new CornerRadius(8);
+            panneau.Margin = new Thickness(17, 10, 0, 2);
+            panneau.Padding = new Thickness(14, 12, 14, 12);
+            EtatReseau etat = null;
+            Button details = null;
+            Action basculerDetails = delegate
+            {
+                bool ouvrir = panneau.Visibility != Visibility.Visible;
+                if (ouvrir) panneau.Child = DetailsLigne(l, etat);
+                panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+                details.Content = L.T(ouvrir ? "Moins" : "Détails");
+            };
+            details = U.Bouton("Détails", basculerDetails, null, null);
+            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Margin = new Thickness(0, 0, 14, 0);
+            details.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + l.Nom);
+            if (premierDetails == null) premierDetails = delegate { if (panneau.Visibility != Visibility.Visible) basculerDetails(); };
 
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
             var texteEtat = U.Gras("", Coul.Discret, 13);
-            texteEtat.Width = 110;
+            texteEtat.Width = 112;
             texteEtat.TextAlignment = TextAlignment.Right;
+            texteEtat.TextWrapping = TextWrapping.NoWrap;
+            texteEtat.TextTrimming = TextTrimming.CharacterEllipsis;
             texteEtat.VerticalAlignment = VerticalAlignment.Center;
             texteEtat.Margin = new Thickness(0, 0, 12, 0);
             var bascule = new CheckBox();
@@ -736,7 +801,6 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(bascule, l.Nom);
             droite.Children.Add(texteEtat);
             droite.Children.Add(bascule);
-            EtatReseau etat = null;
             bascule.Click += delegate
             {
                 bool voulu = bascule.IsChecked == true;
@@ -753,10 +817,11 @@ namespace Tweakium
                 catch (Exception x) { Programme.Trace("Carte réseau : " + l.Nom + " : " + x.Message); return; }
                 etat = e;
                 bool lecture = l.Genre == GenreReseau.Liaisons && liaisons == null;
+                if (panneau.Visibility == Visibility.Visible) panneau.Child = DetailsLigne(l, e);
                 if (!e.Possible)
                 {
                     boite.Opacity = 0.55;
-                    droite.IsEnabled = false;
+                    bascule.IsEnabled = false;
                     raison.Inlines.Clear();
                     var r1 = new Run(L.T("Pas disponible : "));
                     r1.FontWeight = FontWeights.SemiBold;
@@ -766,24 +831,23 @@ namespace Tweakium
                     r2.Foreground = Coul.P(Coul.Sous);
                     raison.Inlines.Add(r2);
                     raison.Visibility = Visibility.Visible;
-                    note.Visibility = Visibility.Collapsed;
                     bascule.IsChecked = false;
                     texteEtat.Text = "";
                     return;
                 }
                 boite.Opacity = 1;
-                droite.IsEnabled = !lecture;
+                bascule.IsEnabled = !lecture;
                 raison.Visibility = Visibility.Collapsed;
-                note.Visibility = e.Details.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                note.Text = L.T(l.Genre == GenreReseau.Nagle || lecture ? "Maintenant : " + string.Join("  ·  ", e.Details.ToArray())
-                                                                    : "Sur ta carte : " + string.Join("  ·  ", e.Details.ToArray()));
                 bascule.IsChecked = e.Actif;
-                texteEtat.Text = L.T(lecture ? "" : (e.Actif ? "Activé" : "Désactivé"));
-                texteEtat.Foreground = Coul.P(e.Actif ? Couleur : Coul.Discret);
+                // À droite, seulement ce qui compte : rien quand le réglage n'est pas fait (l'interrupteur le dit déjà).
+                texteEtat.Text = L.T(lecture || !e.Actif ? "" : "Activé");
+                texteEtat.Foreground = Coul.P(Couleur);
             };
 
-            U.Cellule(g, textes, 0); U.Cellule(g, droite, 1);
-            boite.Child = g;
+            U.Cellule(g, textes, 0); U.Cellule(g, details, 1); U.Cellule(g, droite, 2);
+            pile.Children.Add(g);
+            pile.Children.Add(panneau);
+            boite.Child = pile;
             return boite;
         }
 

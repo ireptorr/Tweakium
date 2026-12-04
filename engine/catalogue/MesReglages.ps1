@@ -17,6 +17,8 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'Hibernation'; Categorie = 'Essentiel'; Impact = 'Confort'
+        # Déjà fait si la veille prolongée est coupée (par Windows, powercfg ou un autre outil), même sans trace de Tweakium.
+        Verifier = @( VerifOu (RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' 'HibernateEnabled' 0) (VerifFichier '%SystemDrive%\hiberfil.sys' $false) )
         Nom = 'Désactiver la mise en veille prolongée (et le démarrage rapide)'
         Description = "Sur un PC fixe, la veille prolongée ne sert à rien et réserve un fichier de la taille d'une bonne partie de ta RAM (hiberfil.sys) sur le disque. La couper désactive aussi le « démarrage rapide » : chaque arrêt devient un vrai arrêt, ce qui évite des pilotes dans un état bizarre au démarrage suivant (utile quand on chasse des freezes)."
         Risque = 'Le démarrage prend quelques secondes de plus.'
@@ -74,7 +76,7 @@ $Script:Tweaks = @(
         Id = 'GameDVR'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
         Nom = 'Désactiver l''enregistrement en arrière-plan (Game DVR)'
         Description = "Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc."
-        Risque = 'Plus de capture « Enregistrer ce qui vient de se passer » de Windows.'
+        Risque = 'La Game Bar n''enregistre plus tes parties (Win+Alt+G, Win+Alt+R).'
         Presets = @('Recommande', 'Agressif')
         Registre = @(
             RegVal 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' 0
@@ -83,16 +85,17 @@ $Script:Tweaks = @(
         )
     }
     @{
-        Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'
+        Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Correctif'
         Nom = 'Désactiver le Multiplane Overlay (MPO)'
         Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif le plus connu de ces soucis. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
-        Risque = 'Aucun connu. À annuler seulement si un problème d''affichage apparaît.'
-        Presets = @('Recommande', 'Agressif')
+        Risque = 'Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.'
+        Presets = @()   # pas d'office : sans écran noir ni scintillement, garder le MPO donne un peu moins de latence
         Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5 )
         Redemarrage = $true
     }
     @{
         Id = 'PlanUltime'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Verifier = @( VerifPlan 'e9a42b02-d5df-448d-aa00-03f14749eb61' )   # plan actif = Performances ultimes, ou une copie (autre outil, Ultimate…)
         Nom = 'Plan d''alimentation « Performances ultimes »'
         Description = "Crée et active le plan caché « Performances ultimes » de Microsoft : le processeur réagit plus vite et les économies d'énergie sont réduites. Effet surtout sur les 1 % low (moins de micro-saccades), pas sur les FPS moyens. Plus propre que le plan d'Ultimate, qui bloque le CPU à 100 % en permanence."
         Risque = 'Consommation au repos un peu plus élevée.'
@@ -115,6 +118,10 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'EconomiesUSB'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Verifier = @(
+            VerifAlim $SUB_USB $USB_SS 0
+            VerifAlim $SUB_PCIE $PCIE_ASPM 0
+        )
         Nom = 'Couper les économies d''énergie USB et PCI Express'
         Description = "Empêche Windows de mettre en veille les ports USB (souris, clavier, casque) et de réduire l'alimentation du lien PCI Express (carte graphique, SSD NVMe). Évite de petites latences et des micro-coupures USB. Réglé sur le plan d'alimentation actif et sur chaque périphérique USB/HID branché. Applique-le après le plan « Performances ultimes »."
         Risque = 'Quelques watts de plus au repos. Le réveil par souris/clavier n''est pas touché.'
@@ -151,6 +158,16 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'AccelSouris'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        # Windows (case « Améliorer la précision du pointeur » décochée) écrit 0, 0 et 0 ; d'autres outils seulement MouseSpeed = 0.
+        # C'est MouseSpeed = 0 qui coupe l'accélération. Lue aussi en direct : un logiciel de souris peut la couper sans le registre.
+        Verifier = @( VerifOu (RegVal 'HKCU:\Control Panel\Mouse' 'MouseSpeed' '0' 'String') (VerifSouris) )
+        # Remis comme Windows de base (interrupteur éteint sans trace de Tweakium) : les valeurs de Windows, pas une suppression.
+        Defaut = @(
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseSpeed' '1' 'String'
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseThreshold1' '6' 'String'
+            RegVal 'HKCU:\Control Panel\Mouse' 'MouseThreshold2' '10' 'String'
+        )
+        ApresDefaut = { Update-ParametresSouris }
         Nom = 'Désactiver l''accélération de la souris'
         Description = "Coupe « Améliorer la précision du pointeur ». Le curseur se déplace toujours de la même distance pour un même mouvement de main, quelle que soit la vitesse : indispensable pour viser de façon régulière. La plupart des jeux utilisent l'entrée brute et ne sont pas concernés, mais les menus et le bureau, si."
         Risque = 'Aucun. Il faut juste t''habituer à la nouvelle sensation sur le bureau.'
@@ -203,6 +220,7 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'CompressionMemoire'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
+        Verifier = @( VerifProcessus 'Memory Compression' $false )   # le processus « Memory Compression » n'existe que si elle est active
         Nom = 'Désactiver la compression de la mémoire'
         Description = "Windows compresse la RAM peu utilisée pour en libérer. Avec 16 Go ou plus, ça arrive rarement : la couper économise un peu de CPU dans de rares cas. Gain négligeable. Avec 8 Go ou moins, garde-la : elle évite que le PC rame quand la mémoire est pleine (Tweakium cache ce réglage sur ces PC). Repris du script « Memory Compression » d'Ultimate."
         Risque = 'Aucun avec 16 Go ou plus. Avec peu de mémoire, le PC peut ralentir quand la mémoire se remplit.'
@@ -379,6 +397,11 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'BloquerClesAcces'; Categorie = 'Windows minimal'; Impact = 'Confort'; Niveau = 'A'
+        Verifier = @(
+            VerifListe 'HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist' 'oapdndjfcfdeimbeemphceonhagcnlml*'
+            VerifListe 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist' 'oapdndjfcfdeimbeemphceonhagcnlml*'
+            VerifListe 'HKLM:\SOFTWARE\Policies\Mozilla\Firefox\Extensions\Install' '*disable-passkeys*'
+        )
         Nom = 'Bloquer la fenêtre « Clé d''accès » de Sécurité Windows (Chrome, Edge, Firefox)'
         Description = "Plus aucun site ne peut ouvrir la fenêtre « Sécurité Windows : connectez-vous avec une clé d'accès / insérez votre clé de sécurité ». Windows n'a aucun réglage pour la couper : c'est le navigateur qui l'ouvre dès qu'un site le demande. On l'en empêche donc dans le navigateur, avec l'extension open source « Disable Passkeys » (TheConfax, licence MIT), installée par stratégie officielle depuis le Chrome Web Store (Chrome et Edge) et le site des modules de Mozilla (Firefox). Code relu le 02/12/2026 (version 3.0.2) : elle remplace seulement la fonction de connexion par clé d'accès des pages, n'envoie rien sur Internet, et bloque par défaut la connexion, la saisie automatique et la création de clés d'accès. Redémarre le navigateur après avoir appliqué."
         Risque = "Les sites ne pourront plus utiliser de clé d'accès ni de clé de sécurité USB dans ces navigateurs : il faudra passer par le mot de passe ou un code (un site peut être autorisé dans le menu de l'extension). L'extension lit les pages pour y bloquer ces demandes et se met à jour toute seule depuis la boutique officielle. Chrome et Edge afficheront « géré par votre organisation ». Annulable : l'extension est retirée."
@@ -458,6 +481,7 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'DossiersAuto'; Categorie = 'Confort'; Impact = 'Confort'
+        Verifier = @( RegVal 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell' 'FolderType' 'NotSpecified' 'String' )
         Nom = 'Explorateur plus rapide (pas de détection du type de dossier)'
         Description = "L'explorateur arrête d'analyser le contenu de chaque dossier pour deviner s'il contient des images, de la musique... Les gros dossiers (jeux, téléchargements) s'ouvrent plus vite. Les affichages mémorisés des dossiers sont remis à zéro."
         Risque = "Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection, mais pas les affichages effacés."
@@ -504,6 +528,10 @@ $Script:Tweaks = @(
     # ----- Compatibilité -----------------------------------------------------
     @{
         Id = 'VieuxJeux'; Categorie = 'Compatibilité'; Impact = 'Confort'
+        Verifier = @(
+            VerifFonction 'NetFx3'
+            VerifFonction 'DirectPlay'
+        )
         Nom = '.NET 3.5 et DirectPlay pour les vieux jeux'
         Description = "Active les composants Windows dont beaucoup de jeux d'avant 2015 ont besoin (.NET Framework 3.5, composants hérités, DirectPlay). Téléchargés depuis Windows Update, donc depuis Microsoft. Peut prendre quelques minutes."
         Risque = 'Aucun. Un peu de place disque.'
@@ -530,6 +558,7 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'F8'; Categorie = 'Compatibilité'; Impact = 'Confort'
+        Verifier = @( VerifBcd 'current' '250000c2' 0 )   # bootmenupolicy : 0 = Legacy (F8), 1 = Standard
         Nom = 'Menu de démarrage F8 (mode sans échec)'
         Description = "Réactive l'ancien menu : en appuyant sur F8 au démarrage, tu accèdes au mode sans échec. Très utile pour réparer un pilote graphique ou lancer DDU."
         Risque = 'Aucun.'
@@ -541,6 +570,8 @@ $Script:Tweaks = @(
     # ----- Ajouts de Tweakium 1.0 (idées venues des autres outils, valables sur tous les PC) -----
     @{
         Id = 'JeuxFenetre'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        # Le réglage de Windows (Affichage > Graphiques > « Optimisations pour les jeux en fenêtre ») écrit la même valeur.
+        Verifier = @( ((RegVal 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' 'DirectXUserGlobalSettings' 'SwapEffectUpgradeEnable=1;' 'String') + @{ Contient = 'SwapEffectUpgradeEnable=1' }) )
         Nom = 'Optimisations pour les jeux en fenêtre'
         Description = "Les jeux DirectX 10 et 11 lancés en fenêtre ou en plein écran fenêtré passent au mode d'affichage moderne de Windows : moins de latence, et l'écran à fréquence variable (G-Sync, FreeSync) ainsi que l'Auto HDR marchent aussi en fenêtre. C'est le réglage « Optimisations pour les jeux en fenêtre » de Paramètres > Affichage > Graphismes (Windows 11)."
         Risque = "Rare : un vieux jeu peut afficher un écran noir ou scintiller en fenêtre. Tu peux l'exclure jeu par jeu dans Paramètres > Affichage > Graphismes."
@@ -564,6 +595,7 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'ExclusionsJeux'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
+        Verifier = 'Aucun'   # la liste des dossiers de jeux change d'un PC à l'autre, et Defender cache ses exclusions
         Nom = 'Ne plus analyser les dossiers de jeux avec l''antivirus de Windows'
         Description = "Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique."
         Risque = "Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Sans effet si tu utilises un autre antivirus que Defender."

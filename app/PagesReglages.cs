@@ -80,20 +80,20 @@ namespace Tweakium
             if (t != null && t.EstService && !(Programme.Simulation && s == "Appliqué"))
             {
                 if (s == "Appliqué") return new[] { "Coupé par l'outil", Coul.Accent, "Tweakium a coupé ce service. Le bouton ↶ de la ligne le remet comme avant." };
-                if (s == "Déjà en place") return new[] { "Déjà réglé ainsi", Coul.Bleu, "Le démarrage de ce service est déjà réglé comme l'outil le ferait. Rien à faire." };
+                if (s == "Déjà en place") return new[] { "Déjà réglé ainsi", Coul.Bleu, "Le démarrage de ce service est déjà réglé comme l'outil le ferait. Éteins l'interrupteur pour qu'il puisse de nouveau démarrer." };
             }
             switch (s)
             {
                 case "Appliqué":
                     if (Programme.Simulation) return new[] { "Simulé (rien écrit)", Coul.Orange, "Mode simulation : l'outil a fait semblant. Rien n'a été changé sur ton PC, et ça disparaît à la fermeture." };
                     return new[] { "Fait par l'outil", Coul.Accent, "Tweakium a fait ce réglage. Le bouton ↶ de la ligne remet exactement comme avant." };
-                case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire." };
+                case "Déjà en place": return new[] { "Déjà actif", Coul.Bleu, "Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows." };
                 case "Installée":
                     if (t != null && t.LotApplis) return new[] { "Applis présentes", Coul.Discret, "Au moins une de ces applis est installée sur ton PC." };
                     return new[] { "Appli présente", Coul.Discret, "Cette appli est installée sur ton PC." };
                 case "Absente":
-                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Rien à faire." };
-                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Rien à faire." };
+                    if (t != null && t.LotApplis) return new[] { "Déjà supprimées", Coul.Bleu, "Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller." };
+                    return new[] { "Déjà supprimée", Coul.Bleu, "Cette appli n'est pas (ou plus) installée. Éteins l'interrupteur pour la réinstaller." };
                 case "Absent": return new[] { "Absent de ce Windows", Coul.Discret, "Ce service n'existe pas sur ton Windows. Rien à faire." };
             }
             return null;
@@ -103,10 +103,10 @@ namespace Tweakium
         public static string Retour(Reglage t)
         {
             string retour;
-            if (t.Irreversible && t.LotApplis) retour = "L'interrupteur ne les remet pas : réinstalle celles qui te manquent depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
-            else if (t.Irreversible && !string.IsNullOrEmpty(t.Appx)) retour = "L'interrupteur ne la remet pas : réinstalle-la depuis le Microsoft Store, ou reviens au point de restauration créé juste avant.";
+            if (t.LotApplis) retour = "Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store. Le point de restauration créé juste avant marche aussi.";
+            else if (!string.IsNullOrEmpty(t.Appx)) retour = "Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle. Le point de restauration créé juste avant marche aussi.";
             else if (t.Irreversible) retour = "C'est fait une fois pour toutes : seul le point de restauration, créé juste avant, permet de revenir.";
-            else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
+            else if (Statuts.De(t.Id) == "Déjà en place") retour = Direct.ModeRetour(t) != null ? "Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows." : "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service redémarre comme avant.";
             else retour = "Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.";
             if (t.Redemarrage) retour += "\nDans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.";
@@ -116,24 +116,49 @@ namespace Tweakium
 
         // Contenu de « Détails » : ce que ça change, le risque, comment revenir en arrière (et l'aperçu s'il y en a un).
         // Nouveau format : la ligne dit ce que c'est ; « Détails » ajoute pour qui, ce que tu perds et comment revenir.
-        public static UIElement Details(Reglage t)
+        public static UIElement Details(Reglage t) { return Details(t, null); }
+
+        // couleur : celle de la page (icône de « Pour qui » et bandeau « Effet réel »).
+        public static UIElement Details(Reglage t, string couleur)
         {
             if (!TextesSimples.Nouveaux(t)) return DetailsAnciens(t);
+            string acc = string.IsNullOrEmpty(couleur) ? Coul.Accent : couleur;
             var sp = new StackPanel();
+            // La ligne ne garde qu'une phrase courte : le texte complet ouvre « Détails ».
+            var complet = U.Texte(t.Ligne, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            complet.LineHeight = 21;
+            complet.MaxWidth = 900;
+            complet.HorizontalAlignment = HorizontalAlignment.Left;
+            sp.Children.Add(complet);
+            if (t.EstService && t.Services.Count > 0)
+            {
+                InfoService ea;
+                if (Statuts.ServicesActuels.TryGetValue(t.Services[0].Nom, out ea))
+                {
+                    var et = U.Gras(ea.Etat, ea.Couleur, 12.5);
+                    et.Margin = new Thickness(0, -4, 0, 12);
+                    et.ToolTip = L.T(ea.Aide);
+                    sp.Children.Add(et);
+                }
+            }
             var g = U.Grille("*", "*", "*");
             string pour = string.IsNullOrEmpty(t.Pour) ? "Tout le monde." : t.Pour;
             string perds = !string.IsNullOrEmpty(t.Perds) ? t.Perds : (string.IsNullOrEmpty(t.Risque) ? "Rien." : t.Risque);
+            bool rien = perds.Trim() == "Rien." || perds.Trim() == "Aucun.";
             if (t.Usages != null && t.Usages.Count > 0) perds += "\nÀ garder si tu utilises : " + string.Join(", ", t.Usages.ToArray()) + ".";
             string inc = t.Incompatible;
             if (inc != null) perds += "\nPas pour ce PC : " + inc;
             string retour = Retour(t);
             if (!t.EstService && t.Services.Count > 0)
                 retour += "\nEn ce moment : " + string.Join(", ", t.Services.Select(sv => sv.Nom + " " + Demarrage(Reg.Entier(@"HKLM:\SYSTEM\CurrentControlSet\Services\" + sv.Nom, "Start"))).ToArray()) + ".";
-            U.Cellule(g, Colonne("Pour qui", pour), 0);
-            U.Cellule(g, Colonne(t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds), 1);
-            U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
+            rien = rien && (t.Usages == null || t.Usages.Count == 0) && inc == null;
+            string coulPerds = rien ? Coul.Vert : (t.Niveau == "C" ? Coul.Rouge : Coul.Orange);
+            string coulRetour = t.Irreversible ? Coul.Rouge : CoulRetour;
+            U.Cellule(g, Tuile("E716", CoulPour, "Pour qui", pour, 0), 0);
+            U.Cellule(g, Tuile(rien ? "E73E" : "E7BA", coulPerds, t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds, 1), 1);
+            U.Cellule(g, Tuile(t.Irreversible ? "E72E" : "E7A7", coulRetour, "Revenir en arrière", retour, 2), 2);
             sp.Children.Add(g);
-            EffetReel.Ajouter(sp, t);   // ce que ça change vraiment (EffetReel.cs)
+            EffetReel.Ajouter(sp, t, acc);   // ce que ça change vraiment (EffetReel.cs)
             AjouterApercu(sp, t);
             return sp;
         }
@@ -166,8 +191,9 @@ namespace Tweakium
             string inc = t.Incompatible;
             if (inc != null) risque += "\nPas pour ce PC : " + inc;
             string retour;
-            if (t.Irreversible) retour = "Pas d'annulation par Tweakium : seul le point de restauration, créé juste avant, permet de revenir.";
-            else if (Statuts.De(t.Id) == "Déjà en place") retour = "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
+            if (!string.IsNullOrEmpty(t.Appx)) retour = t.LotApplis ? "Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store." : "Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle.";
+            else if (t.Irreversible) retour = "Pas d'annulation par Tweakium : seul le point de restauration, créé juste avant, permet de revenir.";
+            else if (Statuts.De(t.Id) == "Déjà en place") retour = Direct.ModeRetour(t) != null ? "Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows." : "Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.";
             else if (t.EstService) retour = "Éteins l'interrupteur : le service retrouve son démarrage d'avant.";
             else retour = "Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.";
             U.Cellule(g, Colonne(t.EstService ? "Ce que ça coupe" : "Ce que ça change", change), 0);
@@ -202,10 +228,66 @@ namespace Tweakium
                           : "Aucun connu. Un point de restauration est créé d'abord.";
             if (!string.IsNullOrEmpty(u.Bloques)) risque += "\nTéléchargements bloqués (ils venaient du GitHub de l'auteur) : " + u.Bloques + ". Le script ouvre le site officiel à la place.";
             string retour = !string.IsNullOrEmpty(u.Annulation) ? u.Annulation : "Le script ne propose pas de retour : le point de restauration créé avant le permet.";
-            U.Cellule(g, Colonne(simple ? "Pour qui" : "Ce que ça fait", fait), 0);
-            U.Cellule(g, Colonne("Le risque", risque), 1);
-            U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
+            U.Cellule(g, Tuile(simple ? "E716" : "E9F5", CoulPour, simple ? "Pour qui" : "Ce que ça fait", fait, 0), 0);
+            U.Cellule(g, Tuile("E7BA", Coul.Niveau(u.Niveau), "Le risque", risque, 1), 1);
+            U.Cellule(g, Tuile("E7A7", CoulRetour, "Revenir en arrière", retour, 2), 2);
             return g;
+        }
+
+        // Une case de « Détails » : une petite icône de couleur et un titre, puis le texte.
+        // place : 0, 1 ou 2 (colonne), pour des espaces égaux entre les cases ; -1 = case seule.
+        public const string CoulPour = "#46C2FF", CoulRetour = "#B69CFF", CoulConseil = "#3DDC97";
+
+        // Case « Conseil » : l'avis en gras, puis pourquoi (pages Carte réseau et Nvidia).
+        public static TextBlock TexteConseil(string avis, string pourquoi)
+        {
+            var tb = new TextBlock();
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.FontSize = 13.5;
+            tb.LineHeight = 19.5;
+            var r1 = new System.Windows.Documents.Run(L.T(avis ?? "").TrimEnd('.') + ".");
+            r1.FontWeight = FontWeights.SemiBold;
+            r1.Foreground = Coul.P(Coul.Texte);
+            tb.Inlines.Add(r1);
+            if (!string.IsNullOrEmpty(pourquoi))
+            {
+                tb.Inlines.Add(new System.Windows.Documents.LineBreak());
+                var r2 = new System.Windows.Documents.Run(L.T(pourquoi));
+                r2.Foreground = Coul.P(Coul.Neutre);
+                tb.Inlines.Add(r2);
+            }
+            return tb;
+        }
+
+        public static Border Tuile(string glyphe, string couleur, string titre, string texte, int place)
+        {
+            var x = U.Texte(texte, Coul.Neutre, 13.5);
+            x.LineHeight = 19.5;
+            return Tuile(glyphe, couleur, titre, x, place);
+        }
+
+        public static Border Tuile(string glyphe, string couleur, string titre, UIElement contenu, int place)
+        {
+            var b = new Border();
+            b.Background = Coul.P(Coul.Carte);
+            b.BorderBrush = Coul.P(Coul.Bord);
+            b.BorderThickness = new Thickness(1);
+            b.CornerRadius = new CornerRadius(8);
+            b.Padding = new Thickness(12, 10, 12, 12);
+            b.Margin = place == 0 ? new Thickness(0, 0, 6, 0) : (place == 1 ? new Thickness(3, 0, 3, 0) : (place == 2 ? new Thickness(6, 0, 0, 0) : new Thickness(0)));
+            var sp = new StackPanel();
+            var tete = U.Grille("Auto", "*");
+            tete.Margin = new Thickness(0, 0, 0, 8);
+            var ic = U.Icone(glyphe, couleur, 26, 6, 13);
+            ic.Background = Coul.PA(couleur, 0x30);   // icône bien en couleur
+            ic.Margin = new Thickness(0, 0, 10, 0);
+            var ti = U.Gras(titre, couleur, 13.5);
+            ti.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(tete, ic, 0); U.Cellule(tete, ti, 1);
+            sp.Children.Add(tete);
+            sp.Children.Add(contenu);
+            b.Child = sp;
+            return b;
         }
 
         static UIElement Colonne(string titre, string texte)
@@ -229,6 +311,13 @@ namespace Tweakium
         public static bool Nouveaux(Reglage t) { return !Anciens && !string.IsNullOrEmpty(t.Ligne); }
         public static string Nom(Reglage t) { return Anciens && !string.IsNullOrEmpty(t.NomOrigine) ? t.NomOrigine : t.Nom; }
         public static string Ligne(Reglage t) { return Nouveaux(t) ? t.Ligne : (t.Description ?? ""); }
+        // Une ligne sous le nom : la phrase courte (catalogue\TextesCourts.ps1), sinon le début du texte.
+        public static string Court(Reglage t)
+        {
+            if (Anciens) return U.Resume(t.Description ?? "", 170);
+            if (!string.IsNullOrEmpty(t.Court)) return t.Court;
+            return U.Resume(Ligne(t), 280);
+        }
     }
 
     // ----- Appliquer / annuler -----
@@ -352,10 +441,10 @@ namespace Tweakium
         public static string Bloque(Reglage t)
         {
             if (EnCours.Contains(t.Id)) return "Tweakium s'en occupe…";
-            if (Etat.Contient(t.Id)) return null;
+            if (Etat.Contient(t.Id) || ModeRetour(t) != null) return null;
             if (Definitifs.Contains(t.Id)) return "Fait pour de bon : ce réglage ne s'annule pas avec l'interrupteur (le point de restauration le permet).";
             string s = Statuts.De(t.Id);
-            if (s == "Déjà en place") return t.EstService ? "Ce service est déjà réglé ainsi : rien à faire ni à annuler." : "Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.";
+            if (s == "Déjà en place") return "Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à remettre.";
             if (s == "Absente") return t.LotApplis ? "Aucune de ces applis n'est sur ton PC : rien à faire." : "Cette appli n'est pas (ou plus) sur ton PC : rien à faire.";
             if (s == "Absent") return "Ce service n'existe pas sur ton Windows : rien à faire.";
             return null;
@@ -365,7 +454,7 @@ namespace Tweakium
         public static List<Reglage> Verts(string cle)
         {
             return DeLaPage(cle).Where(t => t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
-                                            && t.Incompatible == null && Materiel.Visible(t) && !Allume(t) && !EnCours.Contains(t.Id)).ToList();
+                                            && t.Incompatible == null && Materiel.Visible(t) && !Allume(t) && !EnCours.Contains(t.Id) && Inutile(t) == null).ToList();
         }
 
         public static void Basculer(Reglage t, bool allumer, string couleur)
@@ -376,11 +465,96 @@ namespace Tweakium
                 if (Allume(t) || !Confirmer(t)) return;
                 Lancer(new List<Reglage> { t }, true, couleur, null);
             }
+            else if (Etat.Contient(t.Id)) Lancer(new List<Reglage> { t }, false, couleur, null);
             else
             {
-                if (!Etat.Contient(t.Id)) return;
-                Lancer(new List<Reglage> { t }, false, couleur, null);
+                string mode = ModeRetour(t);
+                if (mode != null) LancerRetour(new List<Reglage> { t }, mode, couleur);
             }
+        }
+
+        // Ce que fait l'interrupteur éteint quand Tweakium n'a rien gardé à remettre (null = rien de possible) :
+        // « Défaut » = remettre le réglage de base de Windows (« Déjà fait » par Windows, un autre outil ou le profil de l'ISO) ;
+        // « Appli » = réinstaller l'appli (« Déjà supprimée », ou supprimée pendant cette session).
+        public static string ModeRetour(Reglage t)
+        {
+            if (Etat.Contient(t.Id)) return null;
+            string s = Statuts.De(t.Id);
+            if (!string.IsNullOrEmpty(t.Appx)) return Definitifs.Contains(t.Id) || s == "Absente" ? "Appli" : null;
+            if (Definitifs.Contains(t.Id) || s != "Déjà en place" || t.Irreversible || t.PasDeDefaut) return null;
+            bool ecrit = t.Services.Count > 0 || t.Registre.Any(o => !string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase));
+            return ecrit ? "Défaut" : null;
+        }
+
+        // Note quand un autre réglage déjà fait rend celui-ci inutile (null = il garde son intérêt).
+        public static string Inutile(Reglage t)
+        {
+            InutileT i;
+            if (!Cat.Inutiles.TryGetValue(t.Id, out i) || Allume(t)) return null;
+            foreach (string id in i.Si)
+            {
+                Reglage r;
+                string garde;
+                if (!Cat.ParId.TryGetValue(id, out r) && Cat.Doublons.TryGetValue(id, out garde)) Cat.ParId.TryGetValue(garde, out r);
+                if (r != null && Allume(r)) return i.Note;
+            }
+            return null;
+        }
+
+        static void LancerRetour(List<Reglage> liste, string mode, string couleur)
+        {
+            bool appli = mode == "Appli";
+            var ids = liste.Select(t => t.Id).ToArray();
+            if (ids.Length == 0) return;
+            foreach (string id in ids) EnCours.Add(id);
+            Actualiser();
+            Moteur.Appeler(appli ? "Install-MoteurApplis" : "Reset-MoteurDefaut", Moteur.P("Ids", ids), delegate (List<object> res)
+            {
+                foreach (string id in ids) EnCours.Remove(id);
+                // Le moteur renvoie « FAIT:<id> », « STORE:<id> » ou « SANSSTORE:<id> ».
+                var codes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (object o in res)
+                {
+                    string s = o as string;
+                    int i = s == null ? -1 : s.IndexOf(':');
+                    if (i > 0) codes[s.Substring(i + 1)] = s.Substring(0, i);
+                }
+                var faits = liste.Where(t => codes.ContainsKey(t.Id) && codes[t.Id] == "FAIT").ToList();
+                foreach (var t in faits) Definitifs.Remove(t.Id);
+                if (appli) Statuts.LireAppx(); else Statuts.Rafraichir();
+                Actualiser();
+                string msg;
+                Action annuler = null;
+                bool ok = faits.Count > 0;
+                if (faits.Count == 1 && liste.Count == 1)
+                {
+                    var t = faits[0];
+                    if (Programme.Simulation) msg = t.Nom + " : simulé, rien n'a été écrit.";
+                    else if (appli) msg = t.Nom + (t.LotApplis ? " : applis réinstallées." : " : appli réinstallée.");
+                    else msg = t.Nom + (t.EstService ? " : le service peut de nouveau démarrer." : " : remis comme Windows de base.");
+                }
+                else if (ok)
+                {
+                    bool svc = faits.All(t => t.EstService);
+                    msg = Programme.Simulation ? U.Pluriel(faits.Count, "réglage simulé", "réglages simulés") + ", rien n'a été écrit."
+                        : svc ? U.Pluriel(faits.Count, "service peut", "services peuvent") + " de nouveau démarrer."
+                        : U.Pluriel(faits.Count, "réglage remis", "réglages remis") + " comme Windows de base.";
+                    if (faits.Count < liste.Count) msg += " " + U.Pluriel(liste.Count - faits.Count, "pas fait", "pas faits") + " : voir le journal.";
+                }
+                else if (codes.ContainsValue("STORE")) msg = "Le Microsoft Store s'ouvre : clique sur « Obtenir » pour réinstaller.";
+                else if (codes.ContainsValue("SANSSTORE")) msg = "Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie.";
+                else msg = "Pas fait : le détail est dans le journal en bas.";
+                if (ok && !appli)
+                {
+                    var remis = faits.ToList();
+                    annuler = delegate
+                    {
+                        var l = remis.Where(t => !Allume(t) && Confirmer(t)).ToList();
+                        if (l.Count > 0) Lancer(l, true, couleur, null);
+                    };
+                }
+                Toast.Montrer(msg, annuler, couleur, ok || codes.ContainsValue("STORE"));
+            }, true);
         }
 
         // Orange, rouge, définitif ou « pas pour ce PC » : je demande avant. Vert : c'est fait tout de suite.
@@ -416,7 +590,7 @@ namespace Tweakium
         public static void RemettreGroupe(ElemGroupe g)
         {
             var l = g.Visibles().Where(t => Etat.Contient(t.Id) && !EnCours.Contains(t.Id)).ToList();
-            if (l.Count == 0) return;
+            if (l.Count == 0) { LaisserDemarrerGroupe(g); return; }
             var c = new ContenuBoite();
             c.Barre = "Services";
             c.Titre = "Remettre comme avant " + (l.Count > 1 ? "les " + l.Count + " services coupés" : "le service coupé") + " du groupe « " + g.Texte + " » ?";
@@ -427,6 +601,24 @@ namespace Tweakium
             c.SiFerme = MessageBoxResult.No;
             if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
             Lancer(l, false, g.Couleur, "groupe");
+        }
+
+        // Groupe dont les services étaient déjà coupés avant Tweakium (par Windows, un autre outil ou le profil de l'ISO) :
+        // il n'y a pas de valeur d'avant, alors ils repassent en Manuel (en Automatique ceux que le réglage voulait en Manuel).
+        static void LaisserDemarrerGroupe(ElemGroupe g)
+        {
+            var l = g.Visibles().Where(t => !EnCours.Contains(t.Id) && ModeRetour(t) == "Défaut").ToList();
+            if (l.Count == 0) return;
+            var c = new ContenuBoite();
+            c.Barre = "Services";
+            c.Titre = "Laisser de nouveau démarrer " + (l.Count > 1 ? "les " + l.Count + " services" : "le service") + " du groupe « " + g.Texte + " » ?";
+            c.Intro = "Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.";
+            c.Glyphe = "E7A7";
+            c.Choix.Add(new Choix("Annuler", MessageBoxResult.No));
+            c.Choix.Add(new Choix("Laisser démarrer", MessageBoxResult.Yes) { Principal = true });
+            c.SiFerme = MessageBoxResult.No;
+            if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
+            LancerRetour(l, "Défaut", g.Couleur);
         }
 
         public static void ToutActiver(string cle, string couleur)
@@ -528,15 +720,18 @@ namespace Tweakium
     }
 
     // ----- Ligne d'un réglage : nom, risque en texte, description, « Détails », état et interrupteur -----
-    public class ElemReglage : Element
+    public class ElemReglage : Element, ILigneBloc
     {
         public Reglage T;
         public string Couleur;
         CheckBox bascule;
         TextBlock etat, note, nom, desc;
+        StackPanel textes;
         Button details;
-        Border panneau;
+        Border carte, panneau;
         bool detailFait;
+        bool joint, derniere;                   // collée sous le titre de sa catégorie ; dernière ligne du bloc
+        Brush bord;
 
         public ElemReglage(Reglage t, string couleur) { T = t; Couleur = couleur; }
         public bool Correspond(string q)
@@ -544,44 +739,74 @@ namespace Tweakium
             return (q.Length == 0 || (T.TexteRecherche ?? T.Nom ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) && Materiel.Visible(T) && !PageServices.Absent(T);
         }
 
+        // Une ligne par réglage : le nom (petit carré du risque devant, « Prudence » ou « Risqué » en couleur après),
+        // une phrase courte en dessous, puis « Détails » et l'interrupteur. Le texte complet est dans « Détails ».
         protected override UIElement Construire()
         {
-            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
+            carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            PoserForme();
             var pile = new StackPanel();
             var g = U.Grille("*", "Auto", "Auto");
 
-            var textes = new StackPanel();
+            textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
+            var tete = U.Grille("Auto", "*");
+            var carre = new Border();
+            carre.Width = 8; carre.Height = 8;
+            carre.CornerRadius = new CornerRadius(2);
+            carre.Background = Coul.P(Coul.Niveau(T.Niveau));
+            carre.Margin = new Thickness(0, 7, 9, 0);
+            carre.VerticalAlignment = VerticalAlignment.Top;
+            carre.ToolTip = L.T(Coul.NomNiveau(T.Niveau));
             var ligne = new WrapPanel();
             nom = U.Gras("", Coul.Texte, 15);
             PoserNom();
-            nom.Margin = new Thickness(0, 0, 12, 2);
+            nom.Margin = new Thickness(0, 0, 10, 0);
             nom.VerticalAlignment = VerticalAlignment.Center;
             ligne.Children.Add(nom);
-            var risque = U.Risque(T.Niveau);
-            risque.Margin = new Thickness(0, 0, 0, 2);
-            ligne.Children.Add(risque);
-            textes.Children.Add(ligne);
-            desc = U.Texte(TexteLigne(), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
-            desc.LineHeight = 19;
+            if (T.Niveau == "A" || T.Niveau == "C")
+            {
+                var risque = U.Gras(Coul.NomNiveau(T.Niveau), Coul.Niveau(T.Niveau), 12.5);
+                risque.TextWrapping = TextWrapping.NoWrap;
+                risque.Margin = new Thickness(0, 1, 10, 0);
+                risque.VerticalAlignment = VerticalAlignment.Center;
+                risque.ToolTip = L.T(T.Niveau == "C" ? "Risqué : je te demande avant, jamais activé d'office" : "Prudence : je te demande avant");
+                ligne.Children.Add(risque);
+            }
+            if (T.Irreversible)
+            {
+                var definitif = U.Gras("Définitif", Coul.Discret, 12.5);
+                definitif.TextWrapping = TextWrapping.NoWrap;
+                definitif.Margin = new Thickness(0, 1, 10, 0);
+                definitif.VerticalAlignment = VerticalAlignment.Center;
+                definitif.ToolTip = L.T("Ne s'annule pas avec l'interrupteur");
+                ligne.Children.Add(definitif);
+            }
+            U.Cellule(tete, carre, 0); U.Cellule(tete, ligne, 1);
+            textes.Children.Add(tete);
+            desc = U.Texte(TextesSimples.Court(T), Coul.Sous, 13.5, new Thickness(17, 2, 0, 0));
+            desc.TextWrapping = TextWrapping.NoWrap;
+            desc.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(desc);
-            note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 5, 0, 0));
+            note = U.Texte("", Coul.Discret, 12.5, new Thickness(17, 4, 0, 0));
             note.Visibility = Visibility.Collapsed;
             textes.Children.Add(note);
 
             details = U.Bouton("Détails", BasculerDetails, null, null);
-            details.Padding = new Thickness(12, 6, 12, 6);
-            details.Margin = new Thickness(0, 0, 16, 0);
+            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Margin = new Thickness(0, 0, 14, 0);
             details.VerticalAlignment = VerticalAlignment.Center;
             System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + T.Nom);
 
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
             etat = U.Gras("", Coul.Discret, 13);
-            etat.Width = 120;
+            etat.Width = 112;
             etat.TextAlignment = TextAlignment.Right;
             etat.TextWrapping = TextWrapping.NoWrap;
+            etat.TextTrimming = TextTrimming.CharacterEllipsis;
             etat.VerticalAlignment = VerticalAlignment.Center;
             etat.Margin = new Thickness(0, 0, 12, 0);
             bascule = new CheckBox();
@@ -602,18 +827,46 @@ namespace Tweakium
             U.Cellule(g, textes, 0); U.Cellule(g, details, 1); U.Cellule(g, droite, 2);
             pile.Children.Add(g);
 
+            // « Détails » : un encadré plus sombre, aligné sur le texte de la ligne.
             panneau = new Border();
             panneau.Visibility = Visibility.Collapsed;
+            panneau.Background = Coul.P(Coul.Barre);
             panneau.BorderBrush = Coul.P(Coul.Bord);
-            panneau.BorderThickness = new Thickness(0, 1, 0, 0);
-            panneau.Margin = new Thickness(0, 12, 0, 0);
-            panneau.Padding = new Thickness(0, 12, 0, 0);
+            panneau.BorderThickness = new Thickness(1);
+            panneau.CornerRadius = new CornerRadius(8);
+            panneau.Margin = new Thickness(17, 10, 0, 2);
+            panneau.Padding = new Thickness(14, 12, 14, 12);
             pile.Children.Add(panneau);
             carte.Child = pile;
             return carte;
         }
 
-        string TexteLigne() { return U.Resume(TextesSimples.Ligne(T), TextesSimples.Nouveaux(T) ? 280 : 170); }
+        // Dans un bloc : pas d'arrondi, un trait au-dessus ; la dernière ligne ferme le bloc. Sinon : une carte à part.
+        public void Placer(bool j, bool d, Brush b)
+        {
+            joint = j; derniere = d; bord = b;
+            PoserForme();
+        }
+
+        void PoserForme()
+        {
+            if (carte == null) return;
+            carte.BorderBrush = bord ?? Coul.P(Coul.Bord);
+            if (joint)
+            {
+                carte.CornerRadius = derniere ? new CornerRadius(0, 0, 12, 12) : new CornerRadius(0);
+                carte.BorderThickness = new Thickness(1, 1, 1, derniere ? 1 : 0);
+                carte.Margin = new Thickness(0, 0, 0, derniere ? 10 : 0);
+                carte.Padding = new Thickness(16, 10, 14, 10);
+            }
+            else
+            {
+                carte.CornerRadius = new CornerRadius(12);
+                carte.BorderThickness = new Thickness(1);
+                carte.Margin = new Thickness(0, 0, 0, 8);
+                carte.Padding = new Thickness(16, 12, 14, 12);
+            }
+        }
 
         // Nom en clair ; pour un service, son nom technique en petit et en gris à la suite (utile pour chercher).
         void PoserNom()
@@ -633,8 +886,8 @@ namespace Tweakium
             var v = Visuel;
             if (v == null || nom == null) return;
             PoserNom();
-            desc.Text = L.T(TexteLigne());
-            if (detailFait) panneau.Child = Infos.Details(T);
+            desc.Text = L.T(TextesSimples.Court(T));
+            if (detailFait) panneau.Child = Infos.Details(T, Couleur);
         }
 
         // Pour les captures : ouvre « Détails » (construit la ligne si besoin).
@@ -646,7 +899,7 @@ namespace Tweakium
 
         void BasculerDetails()
         {
-            if (!detailFait) { panneau.Child = Infos.Details(T); detailFait = true; }
+            if (!detailFait) { panneau.Child = Infos.Details(T, Couleur); detailFait = true; }
             bool ouvrir = panneau.Visibility != Visibility.Visible;
             panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
             details.Content = L.T(ouvrir ? "Moins" : "Détails");
@@ -659,6 +912,7 @@ namespace Tweakium
             bascule.IsChecked = on;
             bascule.IsEnabled = bloque == null;
             string s = Statuts.De(T.Id);
+            // À droite, seulement ce qui compte : rien quand le réglage n'est pas fait (l'interrupteur le dit déjà).
             string txt, coul;
             if (Direct.EnCours.Contains(T.Id)) { txt = "En cours…"; coul = Coul.Sous; }
             else if (Etat.Contient(T.Id))
@@ -670,29 +924,31 @@ namespace Tweakium
             else if (s == "Déjà en place") { txt = T.EstService ? "Déjà coupé" : "Déjà fait"; coul = Coul.Sous; }
             else if (s == "Absente") { txt = T.LotApplis ? "Déjà supprimées" : "Déjà supprimée"; coul = Coul.Sous; }
             else if (s == "Absent") { txt = "Absent"; coul = Coul.Discret; }
-            else { txt = T.EstService ? "Laissé" : "Désactivé"; coul = Coul.Discret; }
+            else { txt = ""; coul = Coul.Discret; }
             etat.Text = L.T(txt);
             etat.Foreground = Coul.P(coul);
-            bascule.ToolTip = bloque ?? (on ? (T.EstService ? "Éteins pour remettre le service comme avant." : "Éteins pour remettre comme avant.")
-                                            : (T.Niveau == "S" && !T.Irreversible ? "Allume : c'est fait tout de suite." : "Allume : je te demande avant de le faire."));
+            etat.ToolTip = txt.Length > 0 ? L.T(txt) : null;
+            string retour = on ? Direct.ModeRetour(T) : null;
+            bascule.ToolTip = bloque ?? (retour == "Appli" ? (T.LotApplis ? "Éteins pour réinstaller ces applis." : "Éteins pour réinstaller l'appli.")
+                                       : retour == "Défaut" ? (T.EstService ? "Éteins pour que le service puisse de nouveau démarrer." : "Éteins pour remettre le réglage de base de Windows.")
+                                       : on ? (T.EstService ? "Éteins pour remettre le service comme avant." : "Éteins pour remettre comme avant.")
+                                       : (T.Niveau == "S" && !T.Irreversible ? "Allume : c'est fait tout de suite." : "Allume : je te demande avant de le faire."));
 
-            var lignes = new List<string>();
-            if (T.EstService && T.Services.Count > 0)
-            {
-                InfoService ea;
-                if (Statuts.ServicesActuels.TryGetValue(T.Services[0].Nom, out ea)) lignes.Add(ea.Etat);
-            }
+            // Sous la phrase, seulement ce qui empêche de l'utiliser ici (l'état d'un service est dans « Détails »),
+            // ou ce qui le rend inutile (un autre réglage déjà fait) : la ligne est alors grisée.
             string inc = T.Incompatible;
-            if (inc != null) lignes.Add("Pas pour ce PC : " + inc);
-            if (T.Irreversible && !on) lignes.Add("Ne s'annule pas avec l'interrupteur");
-            note.Text = L.T(string.Join("  ·  ", lignes.ToArray()));
-            note.Visibility = lignes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T);
+            string inutile = inc == null ? Direct.Inutile(T) : null;
+            note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : inutile != null ? L.T(inutile) : "";
+            note.Visibility = note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (textes != null) textes.Opacity = inutile != null ? 0.55 : 1;
+            if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T, Couleur);
         }
     }
 
     // ----- Titre de section : « Jeu », et combien sont activés -----
-    public class ElemTitreSection : Element
+    // Pages de réglages : chaque catégorie est un bloc (icône, nom, une phrase, « 3 sur 7 activés » et une barre) qui
+    // s'ouvre d'un clic ; ses réglages s'affichent collés en dessous. Sur les grandes pages, les blocs sont fermés d'office.
+    public class ElemTitreSection : Element, ITeteBloc
     {
         public string Texte, Fixe;              // Fixe : texte à droite du titre quand il n'y a rien à compter
         public List<Reglage> Reglages = new List<Reglage>();
@@ -702,18 +958,29 @@ namespace Tweakium
         public Action QuandBascule;             // la page se refiltre
         public static readonly Dictionary<string, bool> Replis = new Dictionary<string, bool>();   // gardé pendant la session
         public static bool EstReplie(string cle) { bool v; return !Replis.TryGetValue(cle, out v) || v; }
+        // Catégorie d'une page de réglages : un bloc (Phrase sous le titre). FermeeDOffice : fermée tant qu'on ne l'a pas ouverte.
+        public bool Bloc, FermeeDOffice;
+        public string Phrase;
         // Autres sections : titre simple qu'on replie d'un clic (Repli : état retenu d'un lancement à l'autre).
         public string Cle;                      // Repli.Cle (posée par la page)
         public bool Fige;                       // recherche en cours : tout est déplié
         TextBlock compte;
         Button chevron;
         TitreRepliable repliable;
+        Border cadre, plein;
+        bool joint;
+        const double LargeurBarre = 88;
 
-        public bool Fermee { get { return !Repliable && Cle != null && !Fige && Repli.Est(Cle); } }
+        public bool Fermee { get { return !Repliable && Cle != null && !Fige && Repli.Est(Cle, Bloc && FermeeDOffice); } }
+
+        public bool Joignable { get { return Bloc || Repliable; } }
+        public Brush Bord { get { return Repliable ? Coul.PA(string.IsNullOrEmpty(Couleur) ? Coul.Sous : Couleur, 0x4D) : Coul.P(Coul.Bord); } }
+        public void Joindre(bool j) { joint = j; PoserForme(); }
 
         protected override UIElement Construire()
         {
             if (Repliable) return Carte();
+            if (Bloc) return CarteBloc();
             var sp = U.Pile(Orientation.Horizontal);
             sp.Margin = new Thickness(2, 22, 0, 10);
             var t = U.Titre(Texte, 18);
@@ -729,10 +996,103 @@ namespace Tweakium
             return repliable;
         }
 
+        // Bloc d'une catégorie : toute la carte s'ouvre ou se ferme d'un clic (le chevron aussi, au clavier).
+        UIElement CarteBloc()
+        {
+            string c = string.IsNullOrEmpty(Couleur) ? Coul.Sous : Couleur;
+            cadre = new Border();
+            cadre.Background = Coul.P(Coul.Carte);
+            cadre.BorderBrush = Coul.P(Coul.Bord);
+            cadre.Padding = new Thickness(14, 12, 12, 12);
+            cadre.Cursor = Cursors.Hand;
+            cadre.MouseEnter += delegate { if (!Fige) cadre.Background = Coul.P(Coul.Survol); };
+            cadre.MouseLeave += delegate { cadre.Background = Coul.P(Coul.Carte); };
+            var g = U.Grille("Auto", "*", "Auto", "Auto");
+            var ic = U.Icone(string.IsNullOrEmpty(Glyphe) ? "E713" : Glyphe, c, 42, 10, 19);
+            ic.Margin = new Thickness(0, 0, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var t = U.Titre(Texte, 16.5);
+            t.TextWrapping = TextWrapping.NoWrap;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(t);
+            if (!string.IsNullOrEmpty(Phrase))
+            {
+                var ph = U.Texte(Phrase, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+                ph.TextWrapping = TextWrapping.NoWrap;
+                ph.TextTrimming = TextTrimming.CharacterEllipsis;
+                textes.Children.Add(ph);
+            }
+            var droite = new StackPanel();
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            compte = U.Texte("", Coul.Sous, 13);
+            compte.TextWrapping = TextWrapping.NoWrap;
+            compte.HorizontalAlignment = HorizontalAlignment.Right;
+            droite.Children.Add(compte);
+            var barre = new Border();
+            barre.Width = LargeurBarre; barre.Height = 4;
+            barre.CornerRadius = new CornerRadius(2);
+            barre.Background = Coul.PA(Coul.Texte, 0x1F);
+            barre.HorizontalAlignment = HorizontalAlignment.Right;
+            barre.Margin = new Thickness(0, 7, 0, 0);
+            plein = new Border();
+            plein.Height = 4; plein.Width = 0;
+            plein.CornerRadius = new CornerRadius(2);
+            plein.Background = Coul.P(c);
+            plein.HorizontalAlignment = HorizontalAlignment.Left;
+            barre.Child = plein;
+            droite.Children.Add(barre);
+            chevron = U.BoutonIcone("E70D", Texte, BasculerBloc);
+            chevron.Margin = new Thickness(12, 0, 0, 0);
+            chevron.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(g, ic, 0); U.Cellule(g, textes, 1); U.Cellule(g, droite, 2); U.Cellule(g, chevron, 3);
+            cadre.Child = g;
+            cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            {
+                if (Fige || ElemGroupe.Dans(e.OriginalSource as DependencyObject, chevron)) return;
+                BasculerBloc();
+            };
+            PoserForme();
+            return cadre;
+        }
+
+        void BasculerBloc()
+        {
+            if (Fige || Cle == null) return;
+            Repli.Mettre(Cle, !Repli.Est(Cle, FermeeDOffice));
+            PoserForme();
+            if (QuandBascule != null) QuandBascule();
+        }
+
+        // Ouvert : arrondi en haut seulement, les lignes se collent dessous. Fermé : une carte entière.
+        void PoserForme()
+        {
+            if (cadre == null) return;
+            if (Repliable)
+            {
+                cadre.CornerRadius = joint ? new CornerRadius(12, 12, 0, 0) : new CornerRadius(12);
+                cadre.Margin = new Thickness(0, 10, 0, joint ? 0 : 6);
+                return;
+            }
+            cadre.CornerRadius = joint ? new CornerRadius(12, 12, 0, 0) : new CornerRadius(12);
+            cadre.BorderThickness = joint ? new Thickness(1, 1, 1, 0) : new Thickness(1);
+            cadre.Margin = new Thickness(0, 0, 0, joint ? 0 : 10);
+            if (chevron == null) return;
+            bool ferme = Fermee;
+            chevron.Content = U.Chr(ferme ? "E70D" : "E70E");
+            string info = L.T((ferme ? "Déplier : " : "Replier : ") + Texte);
+            chevron.ToolTip = info;
+            System.Windows.Automation.AutomationProperties.SetName(chevron, info);
+            chevron.Visibility = Fige ? Visibility.Hidden : Visibility.Visible;
+            cadre.Cursor = Fige ? null : Cursors.Hand;
+        }
+
         UIElement Carte()
         {
             string c = string.IsNullOrEmpty(Couleur) ? Coul.Sous : Couleur;
-            var cadre = new Border();
+            cadre = new Border();
             cadre.Margin = new Thickness(0, 10, 0, 6);
             cadre.Padding = new Thickness(10, 10, 16, 10);
             cadre.CornerRadius = new CornerRadius(12);
@@ -761,6 +1121,7 @@ namespace Tweakium
                 if (ElemGroupe.Dans(e.OriginalSource as DependencyObject, chevron)) return;
                 Basculer();
             };
+            PoserForme();
             return cadre;
         }
 
@@ -779,38 +1140,45 @@ namespace Tweakium
         public override void Actualiser()
         {
             if (repliable != null) { repliable.Fige = Fige; repliable.Maj(); }
+            if (Bloc) PoserForme();
             if (Fixe != null) { compte.Text = L.T(Fixe); return; }
             var vis = Reglages.Where(x => Materiel.Visible(x)).ToList();
             int n = vis.Count(x => Direct.Allume(x));
             bool svc = vis.Count > 0 && vis.All(x => x.EstService);
             compte.Text = L.T(n + " sur " + vis.Count + (svc ? (n > 1 ? " coupés" : " coupé") : (n > 1 ? " activés" : " activé")));
+            if (plein != null) plein.Width = vis.Count == 0 ? 0 : Math.Round(LargeurBarre * n / vis.Count);
         }
     }
 
-    // ----- Bandeau en haut d'une page : « Activer les réglages sans risque de cette page » -----
+    // ----- Bandeau en haut d'une page : « 15 réglages sans risque pas encore activés sur cette page » + « Tout activer » -----
     public class ElemBandeau : Element
     {
         public string Cle, Couleur;
         public bool Services;                   // page Services : pas de « Tout activer » (les services se choisissent un par un)
         Border cadre;
-        TextBlock texte;
+        TextBlock gras, texte;
         Button activer, remettre;
 
         protected override UIElement Construire()
         {
             cadre = new Border();
             cadre.CornerRadius = new CornerRadius(12);
-            cadre.Padding = new Thickness(20, 16, 16, 16);
-            cadre.Margin = new Thickness(0, 2, 0, 4);
-            cadre.Background = Coul.PA(Couleur, 0x1A);
+            cadre.Padding = new Thickness(18, 9, 9, 9);
+            cadre.Margin = new Thickness(0, 0, 0, 12);
+            cadre.MinHeight = 56;
+            cadre.Background = Coul.PA(Couleur, 0x14);
             cadre.BorderBrush = Coul.PA(Couleur, 0x59);
             cadre.BorderThickness = new Thickness(1);
             var g = U.Grille("*", "Auto", "Auto");
-            var textes = new StackPanel();
-            textes.VerticalAlignment = VerticalAlignment.Center;
-            textes.Children.Add(U.Gras(Services ? "Services coupés par Tweakium" : "Activer les réglages sans risque de cette page", Coul.Texte, 16.5));
-            texte = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 3, 12, 0));
-            textes.Children.Add(texte);
+            // Une seule ligne : le nombre en gras, la suite en clair.
+            var phrase = new WrapPanel();
+            phrase.VerticalAlignment = VerticalAlignment.Center;
+            phrase.Margin = new Thickness(0, 0, 12, 0);
+            gras = U.Gras("", Coul.Texte, 14.5);
+            gras.Margin = new Thickness(0, 0, 5, 0);
+            texte = U.Texte("", Coul.Neutre, 14.5);
+            phrase.Children.Add(gras);
+            phrase.Children.Add(texte);
             remettre = U.Bouton("Remettre la page comme avant", delegate { Direct.RemettreCommeAvant(Cle, Couleur); }, "BoutonLien", "E7A7");
             remettre.Margin = new Thickness(0, 0, 8, 0);
             remettre.VerticalAlignment = VerticalAlignment.Center;
@@ -818,11 +1186,11 @@ namespace Tweakium
             activer.Background = Coul.Fixe(Couleur);
             activer.BorderBrush = Coul.Fixe(Couleur);
             activer.Foreground = Coul.Fixe(Coul.Encre);
-            activer.FontSize = 14.5;
-            activer.Padding = new Thickness(20, 10, 20, 10);
+            activer.FontSize = 14;
+            activer.Padding = new Thickness(18, 8, 18, 8);
             activer.Margin = new Thickness(0);
             activer.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(g, textes, 0); U.Cellule(g, remettre, 1); U.Cellule(g, activer, 2);
+            U.Cellule(g, phrase, 0); U.Cellule(g, remettre, 1); U.Cellule(g, activer, 2);
             cadre.Child = g;
             return cadre;
         }
@@ -832,14 +1200,26 @@ namespace Tweakium
             int faits = Direct.DeLaPage(Cle).Count(t => Etat.Contient(t.Id));
             if (Services)
             {
-                texte.Text = L.T(U.Pluriel(faits, "service coupé", "services coupés") + " sur cette page. Chacun se remet comme avant avec son interrupteur.");
+                gras.Text = L.T(U.Pluriel(faits, "service coupé", "services coupés"));
+                texte.Text = L.T("par Tweakium. Chacun se remet comme avant avec son interrupteur.");
                 activer.Visibility = Visibility.Collapsed;
                 cadre.Visibility = faits > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             else
             {
                 int n = Direct.Verts(Cle).Count;
-                texte.Text = L.T(n == 0 ? "Ils sont tous déjà activés." : U.Pluriel(n, "réglage sans risque pas encore activé.", "réglages sans risque pas encore activés."));
+                if (n == 0)
+                {
+                    gras.Text = "";
+                    gras.Visibility = Visibility.Collapsed;
+                    texte.Text = L.T("Tous les réglages sans risque de cette page sont déjà activés.");
+                }
+                else
+                {
+                    gras.Visibility = Visibility.Visible;
+                    gras.Text = L.T(U.Pluriel(n, "réglage sans risque", "réglages sans risque"));
+                    texte.Text = L.T(n > 1 ? "pas encore activés sur cette page" : "pas encore activé sur cette page");
+                }
                 activer.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             remettre.Visibility = faits > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -921,27 +1301,40 @@ namespace Tweakium
     }
 
     // ----- Service indispensable (affiché pour information, jamais modifiable) -----
-    public class ElemGarde : Element
+    public class ElemGarde : Element, ILigneBloc
     {
         public ServiceGarde S;
+        Border carte, panneau;
+        Button details;
+        bool joint, derniere;
+        Brush bord;
         public ElemGarde(ServiceGarde s) { S = s; }
         public bool Correspond(string q)
         {
-            return q.Length == 0 || (S.Affiche + " " + S.Nom + " " + S.Description).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+            return q.Length == 0 || (S.Affiche + " " + S.Nom + " " + S.Court + " " + S.Description).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
         }
         protected override UIElement Construire()
         {
-            var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
-            var g = U.Grille("*", "Auto");
+            carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            PoserForme();
+            var pile = new StackPanel();
+            var g = U.Grille("*", "Auto", "Auto");
             var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
             var titre = U.Gras(S.Affiche, Coul.Texte, 15);
             titre.Inlines.Add(U.NomTechnique(S.Nom));
             textes.Children.Add(titre);
-            var d = U.Texte(U.Resume(S.Description, 280), Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
-            d.LineHeight = 19;
+            var d = U.Texte(string.IsNullOrEmpty(S.Court) ? U.Resume(S.Description, 280) : S.Court, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+            d.TextWrapping = TextWrapping.NoWrap;
+            d.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(d);
-            if (!string.IsNullOrEmpty(S.Casse)) textes.Children.Add(U.Texte("Le couper casse : " + S.Casse, Coul.Discret, 12.5, new Thickness(0, 5, 0, 0)));
+            details = U.Bouton("Détails", BasculerDetails, null, null);
+            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Margin = new Thickness(0, 0, 14, 0);
+            details.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + S.Affiche);
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
             var gl = U.Glyphe("E72E", 14, Coul.Sous);
@@ -949,9 +1342,54 @@ namespace Tweakium
             droite.Children.Add(gl);
             droite.Children.Add(U.Gras("À garder", Coul.Sous, 13));
             droite.ToolTip = L.T("Tweakium ne propose pas de le couper : ça casserait une fonction importante de Windows.");
-            U.Cellule(g, textes, 0); U.Cellule(g, droite, 1);
-            carte.Child = g;
+            U.Cellule(g, textes, 0); U.Cellule(g, details, 1); U.Cellule(g, droite, 2);
+            pile.Children.Add(g);
+            panneau = new Border();
+            panneau.Visibility = Visibility.Collapsed;
+            panneau.Background = Coul.P(Coul.Barre);
+            panneau.BorderBrush = Coul.P(Coul.Bord);
+            panneau.BorderThickness = new Thickness(1);
+            panneau.CornerRadius = new CornerRadius(8);
+            panneau.Margin = new Thickness(0, 10, 0, 2);
+            panneau.Padding = new Thickness(14, 12, 14, 12);
+            pile.Children.Add(panneau);
+            carte.Child = pile;
             return carte;
+        }
+
+        void BasculerDetails()
+        {
+            if (panneau.Child == null)
+            {
+                var sp = new StackPanel();
+                var x = U.Texte(S.Description, Coul.Texte, 14, new Thickness(2, 0, 0, 0));
+                x.LineHeight = 21;
+                x.MaxWidth = 900;
+                x.HorizontalAlignment = HorizontalAlignment.Left;
+                sp.Children.Add(x);
+                if (!string.IsNullOrEmpty(S.Casse))
+                {
+                    var c = Infos.Tuile("E7BA", Coul.Rouge, "Le couper casse", S.Casse, -1);
+                    c.Margin = new Thickness(0, 14, 0, 0);
+                    sp.Children.Add(c);
+                }
+                panneau.Child = sp;
+            }
+            bool ouvrir = panneau.Visibility != Visibility.Visible;
+            panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+            details.Content = L.T(ouvrir ? "Moins" : "Détails");
+        }
+
+        public void Placer(bool j, bool d, Brush b) { joint = j; derniere = d; bord = b; PoserForme(); }
+
+        void PoserForme()
+        {
+            if (carte == null) return;
+            carte.BorderBrush = bord ?? Coul.P(Coul.Bord);
+            carte.CornerRadius = joint ? (derniere ? new CornerRadius(0, 0, 12, 12) : new CornerRadius(0)) : new CornerRadius(12);
+            carte.BorderThickness = joint ? new Thickness(1, 1, 1, derniere ? 1 : 0) : new Thickness(1);
+            carte.Margin = new Thickness(0, 0, 0, joint ? (derniere ? 10 : 0) : 8);
+            carte.Padding = joint ? new Thickness(16, 10, 14, 10) : new Thickness(16, 12, 14, 12);
         }
     }
 
@@ -965,6 +1403,16 @@ namespace Tweakium
 
         // Une phrase sous le titre de chaque page de réglages (plus de carte d'aide).
         public const string PhraseInterrupteurs = "Chaque interrupteur montre ton PC tel qu'il est : tu l'allumes, c'est fait ; tu l'éteins, c'est annulé.";
+        public const string PhraseCategories = "Ouvre une catégorie pour voir ses réglages.";
+
+        // Grande page (au moins 2 catégories et plus de 12 réglages) : ses catégories sont fermées d'office.
+        public static bool FermeesDOffice(string cle)
+        {
+            var th = Cat.Theme(cle);
+            if (th == null || th.Repliable) return false;
+            var l = Cat.DePage(cle).ToList();
+            return l.Count > 12 && l.Select(t => t.Section).Distinct().Count() >= 2;
+        }
 
         protected PageReglages() { Virtuelle = true; AvecRecherche = true; AvecLegende = true; }
 
@@ -990,10 +1438,13 @@ namespace Tweakium
             tete.Clear(); blocs.Clear();
             Assembler();
             // Chaque titre de section se replie d'un clic (état retenu par page et par section).
+            // Grandes pages : les catégories sont fermées tant qu'on ne les a pas ouvertes (celles ouvertes sont retenues).
+            bool fermees = FermeesDOffice(Cle);
             foreach (var b in blocs)
             {
                 var ts = b.Titre as ElemTitreSection;
                 if (ts != null && !ts.Repliable && ts.Cle == null) { ts.Cle = Repli.Cle(Cle, ts.Texte); ts.QuandBascule = delegate { Filtrer(false); }; }
+                if (ts != null && ts.Bloc) ts.FermeeDOffice = fermees;
                 var es = b.Titre as ElemSection;
                 if (es != null && es.Cle == null) { es.Cle = Repli.Cle(Cle, es.Texte); es.QuandBascule = delegate { Filtrer(false); }; }
             }
@@ -1024,25 +1475,22 @@ namespace Tweakium
                     if (gd != null) { if (gd.Correspond(q)) items.Add(gd); continue; }
                     var ca = e as ElemCartes;
                     if (ca != null) { if (ca.Correspond(q, Filtre)) items.Add(ca); continue; }
+                    var lp = e as ElemLienPage;
+                    if (lp != null) { if (lp.Correspond(q)) items.Add(lp); continue; }
                     items.Add(e);
                 }
                 if (items.Count == 0) continue;
                 if (b.Titre != null) liste.Add(b.Titre);
-                var gr = b.Titre as ElemGroupe;
-                if (gr != null && gr.Replie && q.Length == 0) continue;   // groupe replié (une recherche les déplie tous)
-                var ts = b.Titre as ElemTitreSection;
-                if (ts != null && ts.Repliable && ts.Replie && q.Length == 0) continue;
-                // Section repliée : seulement son titre. Une recherche les déplie toutes.
-                if (ts != null && !ts.Repliable)
+                var tb = b.Titre as ITeteBloc;
+                if (!Ouvert(b.Titre, q)) { if (tb != null) tb.Joindre(false); continue; }   // bloc fermé : seulement son titre
+                // Bloc ouvert : ses lignes se collent sous son titre (une seule carte), sinon chacune est une carte à part.
+                bool joint = tb != null && tb.Joignable && items.All(x => x is ILigneBloc);
+                if (tb != null) tb.Joindre(joint);
+                Brush bord = joint ? tb.Bord : null;
+                for (int i = 0; i < items.Count; i++)
                 {
-                    if (ts.Fige != (q.Length > 0)) { ts.Fige = q.Length > 0; ts.ActualiserSiConstruit(); }
-                    if (ts.Fermee) continue;
-                }
-                var es = b.Titre as ElemSection;
-                if (es != null)
-                {
-                    if (es.Fige != (q.Length > 0)) { es.Fige = q.Length > 0; es.ActualiserSiConstruit(); }
-                    if (es.Replie) continue;
+                    var lb = items[i] as ILigneBloc;
+                    if (lb != null) lb.Placer(joint, i == items.Count - 1, bord);
                 }
                 liste.AddRange(items);
             }
@@ -1052,6 +1500,41 @@ namespace Tweakium
                 var sv = ListeVirtuelle.Defilement(ListeV);
                 if (sv != null) sv.ScrollToTop();
             }
+        }
+
+        // Bloc ouvert ? Une recherche les ouvre tous.
+        bool Ouvert(Element titre, string q)
+        {
+            var gr = titre as ElemGroupe;
+            if (gr != null && gr.Replie && q.Length == 0) return false;   // groupe replié (une recherche les déplie tous)
+            var ts = titre as ElemTitreSection;
+            if (ts != null && ts.Repliable && ts.Replie && q.Length == 0) return false;
+            if (ts != null && !ts.Repliable)
+            {
+                if (ts.Fige != (q.Length > 0)) { ts.Fige = q.Length > 0; ts.ActualiserSiConstruit(); }
+                if (ts.Fermee) return false;
+            }
+            var es = titre as ElemSection;
+            if (es != null)
+            {
+                if (es.Fige != (q.Length > 0)) { es.Fige = q.Length > 0; es.ActualiserSiConstruit(); }
+                if (es.Replie) return false;
+            }
+            return true;
+        }
+
+        // Captures : chaque catégorie dans son état d'office, sauf « ouvrir » (null : aucune) qui est ouverte.
+        public void EtatDOffice(string ouvrir)
+        {
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts == null || ts.Repliable || ts.Cle == null) continue;
+                Repli.Oublier(ts.Cle);
+                if (ouvrir != null && ts.Texte == ouvrir) Repli.Mettre(ts.Cle, false);
+                ts.ActualiserSiConstruit();
+            }
+            Filtrer(false);
         }
 
         // Replie (ou déplie) toutes les sections de la page ; saufPremiere : la première reste ouverte.
@@ -1093,7 +1576,7 @@ namespace Tweakium
                 var r = reglages.Where(t => t.Section == sec.Nom)
                                 .OrderBy(t => Coul.OrdreNiveau(t.Niveau)).ThenBy(t => t.Recommande ? 0 : 1).ThenBy(t => t.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
                 if (r.Count == 0) continue;
-                res.Add(new ElemTitreSection { Texte = sec.Nom, Reglages = r, Repliable = repliable, Glyphe = sec.Glyphe, Couleur = couleur, CleRepli = cle + "|" + sec.Nom, Replie = repliable && ElemTitreSection.EstReplie(cle + "|" + sec.Nom) });
+                res.Add(new ElemTitreSection { Texte = sec.Nom, Reglages = r, Repliable = repliable, Bloc = !repliable, Phrase = sec.Phrase, Glyphe = sec.Glyphe, Couleur = couleur, CleRepli = cle + "|" + sec.Nom, Replie = repliable && ElemTitreSection.EstReplie(cle + "|" + sec.Nom) });
                 foreach (var t in r) res.Add(new ElemReglage(t, couleur));
             }
             return res;
@@ -1117,7 +1600,8 @@ namespace Tweakium
         public PageTheme(ThemeT th)
         {
             Cle = th.Nom; Titre = th.Nom; Glyphe = th.Glyphe;
-            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : L.T(th.Intro) + " ") + L.T(PhraseInterrupteurs);
+            // Une ligne : ce que contient la page (et, sur les grandes pages, que les catégories s'ouvrent d'un clic).
+            SousTitre = (string.IsNullOrEmpty(th.Intro) ? "" : L.T(th.Intro)) + (FermeesDOffice(th.Nom) ? " " + L.T(PhraseCategories) : "");
         }
         protected override void Assembler()
         {
@@ -1141,8 +1625,110 @@ namespace Tweakium
         }
     }
 
+    // ----- Page Explorateur Windows : tout ce qui touche à l'Explorateur de fichiers, au même endroit (04/12) -----
+    // Les réglages viennent du thème « Explorateur Windows ». En plus : le menu clic droit complet (page à part, ouverte d'ici),
+    // et les outils de l'Explorateur dans la barre du bas.
+    public class PageExplorateur : PageTheme
+    {
+        public const string Nom = "Explorateur Windows";
+        public const string ActionIcones = "Reconstruire le cache des icônes";   // action de Winaero, lancée d'ici (plus dans Outils)
+
+        public PageExplorateur(ThemeT th) : base(th) { }
+
+        protected override void Remplir()
+        {
+            AjouterBouton(U.Bouton("Tout le menu clic droit", OuvrirMenu, null, "E8C1"));
+            var icones = Cat.Actions.FirstOrDefault(a => a.Nom.StartsWith(ActionIcones, StringComparison.OrdinalIgnoreCase));
+            if (icones != null) AjouterBouton(U.Bouton("Réparer les icônes", delegate { PageOutils.LancerAction(icones); }, null, "E8B9"));
+            AjouterBouton(U.Bouton("Redémarrer l'explorateur", MenuCD.RedemarrerExplorateur, null, "E72C"));
+            base.Remplir();
+        }
+
+        protected override void Assembler()
+        {
+            base.Assembler();
+            // En tête de la catégorie « Menu clic droit » : le menu complet, entrée par entrée (Windows et tes logiciels).
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts == null || ts.Texte != "Menu clic droit") continue;
+                b.Entrees.Insert(0, new ElemLienPage
+                {
+                    Glyphe = "E8C1", Couleur = Couleur,
+                    Texte = "Tout le menu clic droit, entrée par entrée",
+                    Phrase = "Celles de Windows et de tes logiciels (7-Zip, WinRAR…), avec un avant / après.",
+                    Bouton = "Ouvrir", Clic = OuvrirMenu
+                });
+            }
+        }
+
+        public static void OuvrirMenu()
+        {
+            // Après le clic (comme le bouton Nvidia Profile Inspector) : la page change une fois le clic fini.
+            U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer("Menu clic droit"); }));
+        }
+    }
+
+    // ----- Ligne d'un bloc qui mène à une autre page (icône, texte, phrase et bouton) -----
+    public class ElemLienPage : Element, ILigneBloc
+    {
+        public string Glyphe, Couleur, Texte, Phrase, Bouton;
+        public Action Clic;
+        Border carte;
+        bool joint, derniere;
+        Brush bord;
+
+        public bool Correspond(string q)
+        {
+            return q.Length == 0 || (L.T(Texte) + " " + L.T(Phrase ?? "") + " " + Texte + " " + Phrase).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        protected override UIElement Construire()
+        {
+            carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            PoserForme();
+            var g = U.Grille("Auto", "*", "Auto");
+            var ic = U.Icone(Glyphe ?? "E8A7", Couleur ?? Coul.Sous, 32, 8, 15);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var t = U.Gras(Texte, Coul.Texte, 15);
+            t.TextWrapping = TextWrapping.NoWrap;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(t);
+            if (!string.IsNullOrEmpty(Phrase))
+            {
+                var d = U.Texte(Phrase, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+                d.TextWrapping = TextWrapping.NoWrap;
+                d.TextTrimming = TextTrimming.CharacterEllipsis;
+                textes.Children.Add(d);
+            }
+            var b = U.Bouton(Bouton ?? "Ouvrir", Clic, "BoutonAccent", "E8A7");
+            b.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T(Texte));
+            U.Cellule(g, ic, 0); U.Cellule(g, textes, 1); U.Cellule(g, b, 2);
+            carte.Child = g;
+            return carte;
+        }
+
+        public void Placer(bool j, bool d, Brush b) { joint = j; derniere = d; bord = b; PoserForme(); }
+
+        void PoserForme()
+        {
+            if (carte == null) return;
+            carte.BorderBrush = bord ?? Coul.P(Coul.Bord);
+            carte.CornerRadius = joint ? (derniere ? new CornerRadius(0, 0, 12, 12) : new CornerRadius(0)) : new CornerRadius(12);
+            carte.BorderThickness = joint ? new Thickness(1, 1, 1, derniere ? 1 : 0) : new Thickness(1);
+            carte.Margin = new Thickness(0, 0, 0, joint ? (derniere ? 10 : 0) : 8);
+            carte.Padding = joint ? new Thickness(16, 10, 14, 10) : new Thickness(16, 12, 14, 12);
+        }
+    }
+
     // ----- Groupe de services (« Sans risque », « Prudence », « À garder ») : se déplie, et un interrupteur pour tout le groupe -----
-    public class ElemGroupe : Element
+    public class ElemGroupe : Element, ITeteBloc
     {
         public PageReglages Page;
         public string Cle, Texte, Sous, Niveau, Couleur;    // Niveau null : groupe pour information, sans interrupteur
@@ -1152,13 +1738,26 @@ namespace Tweakium
         CheckBox bascule;
         TextBlock compte;
         Button chevron;
+        Border cadre;
+        bool joint;
+
+        // Ouvert : ses services se collent dessous, dans le même contour de couleur.
+        public bool Joignable { get { return true; } }
+        public Brush Bord { get { return Coul.PA(Niveau != null ? Coul.Niveau(Niveau) : Coul.Sous, 0x4D); } }
+        public void Joindre(bool j)
+        {
+            joint = j;
+            if (cadre == null) return;
+            cadre.CornerRadius = joint ? new CornerRadius(12, 12, 0, 0) : new CornerRadius(12);
+            cadre.Margin = new Thickness(0, 14, 0, joint ? 0 : 8);
+        }
 
         public List<Reglage> Visibles() { return Reglages.Where(x => Materiel.Visible(x) && !PageServices.Absent(x)).ToList(); }
 
         protected override UIElement Construire()
         {
             string c = Niveau != null ? Coul.Niveau(Niveau) : Coul.Sous;
-            var cadre = new Border();
+            cadre = new Border();
             cadre.Margin = new Thickness(0, 14, 0, 8);
             cadre.Padding = new Thickness(10, 12, 16, 12);
             cadre.CornerRadius = new CornerRadius(12);
@@ -1215,6 +1814,7 @@ namespace Tweakium
                 if (Dans(d, bascule) || Dans(d, chevron)) return;
                 Basculer();
             };
+            Joindre(joint);
             return cadre;
         }
 
@@ -1477,7 +2077,7 @@ namespace Tweakium
         public PageServices()
         {
             Cle = "Services"; Titre = "Services"; Glyphe = "E770";
-            SousTitre = "Rangés par risque. Déplie un groupe pour choisir service par service, ou coupe tout le groupe d'un coup : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…). Éteint, un service revient comme avant.";
+            SousTitre = "Rangés par risque. Ouvre un groupe pour choisir un par un, ou coupe tout le groupe : je te demande d'abord ce que tu utilises.";
         }
 
         // Service qui n'existe pas sur ce Windows : rien à faire, il n'est pas affiché.
@@ -1494,9 +2094,9 @@ namespace Tweakium
         {
             tete.Add(new ElemBandeau { Cle = Cle, Couleur = Couleur, Services = true });
             var liste = Cat.ServicesAffiches().OrderBy(t => TextesSimples.Nom(t), StringComparer.CurrentCultureIgnoreCase).ToList();
-            Ajouter("S", "Sans risque", "Rien d'important ne casse sur un PC de jeu. Les rares qui servent à quelque chose de précis (réseau local, VPN…) le disent.", liste.Where(t => t.Niveau == "S").ToList());
-            Ajouter("A", "Prudence", "Chacun sert à quelque chose de précis (imprimante, Bluetooth, Xbox, NAS…) : ne coupe que ce que tu n'utilises pas.", liste.Where(t => t.Niveau != "S").ToList());
-            var g3 = new ElemGroupe { Page = this, Cle = "G", Texte = "À garder", Sous = "Indispensables à Windows : Tweakium n'y touche jamais. Ils sont là pour information.", Couleur = Couleur, Nombre = Cat.AGarder.Count, Replie = EstReplie("G") };
+            Ajouter("S", "Sans risque", "Rien d'important ne casse sur un PC de jeu.", liste.Where(t => t.Niveau == "S").ToList());
+            Ajouter("A", "Prudence", "Chacun sert à quelque chose : coupe seulement ce que tu n'utilises pas.", liste.Where(t => t.Niveau != "S").ToList());
+            var g3 = new ElemGroupe { Page = this, Cle = "G", Texte = "À garder", Sous = "Indispensables à Windows : Tweakium n'y touche jamais.", Couleur = Couleur, Nombre = Cat.AGarder.Count, Replie = EstReplie("G") };
             var b3 = new Bloc { Titre = g3 };
             foreach (var s in Cat.AGarder) b3.Entrees.Add(new ElemGarde(s));
             blocs.Add(b3);

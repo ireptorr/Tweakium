@@ -95,7 +95,7 @@ $Script:ReglagesUltimate = @(
         Id = 'ULT_FSE'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
         Nom = 'Désactiver les optimisations plein écran'
         Description = 'Les jeux en plein écran passent en vrai plein écran exclusif, sans la couche que Windows ajoute par-dessus. Certains jeux anciens gagnent en latence.'
-        Risque = 'Passer d''une fenêtre à l''autre (Alt+Tab) devient plus lent, et la Game Bar ne s''affiche plus par-dessus ces jeux.'
+        Risque = 'Alt+Tab devient lent (écran noir), et la Game Bar ne s''affiche plus sur ces jeux.'
         Presets = @()
         Registre = @(
             RegVal 'HKCU:\System\GameConfigStore' 'GameDVR_DXGIHonorFSEWindowsCompatible' 1
@@ -108,7 +108,7 @@ $Script:ReglagesUltimate = @(
         Id = 'ULT_ToucheWindows'; Categorie = 'Jeu et performances'; Impact = 'Confort'; Niveau = 'A'; Explorateur = $true
         Nom = 'Couper les raccourcis de la touche Windows'
         Description = 'Les raccourcis Windows + une touche (Windows + D, Windows + E, Windows + Tab…) ne font plus rien : plus de sortie du jeu par erreur. La touche Windows seule ouvre toujours le menu Démarrer.'
-        Risque = 'Tu perds tous les raccourcis Windows + une touche.'
+        Risque = 'Tous les raccourcis Windows + une touche, dont Win+G, Win+Maj+S et Win+V.'
         Presets = @()
         Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoWinKeys' 1 )
     }
@@ -186,9 +186,9 @@ $pourUltimate = @{
     'ULT_MsiGpu'           = 'Les joueurs. Sans danger sur une carte graphique récente.'
     'ULT_NvidiaHdcp'       = 'Les joueurs qui ne regardent pas de films ou de séries en streaming sur ce PC.'
     'ULT_NvidiaP0'         = 'Les joueurs qui ont de petites saccades au début des parties ou dans les menus.'
-    'ULT_HCIF'             = 'Les joueurs en fenêtré sans bordure.'
-    'ULT_FSE'              = 'Les joueurs de jeux anciens en plein écran, s''ils ont de la latence ou des saccades.'
-    'ULT_ToucheWindows'    = 'Les joueurs qui appuient sur la touche Windows par erreur en pleine partie.'
+    'ULT_HCIF'             = 'Le fenêtré sans bordure, sans OBS ni overlay (Discord, Steam).'
+    'ULT_FSE'              = 'Un vieux jeu en plein écran qui saccade, si tu ne fais pas d''Alt+Tab en jouant.'
+    'ULT_ToucheWindows'    = 'Ceux qui sortent du jeu par erreur et n''utilisent pas Win+G ni Win+V.'
     'ULT_CartesReseau'     = 'Les joueurs en ligne, surtout avec un câble réseau.'
     'ULT_Spectre'          = 'Un PC qui ne sert qu''à jouer, avec un processeur Intel ancien.'
     'ULT_SignaturePilotes' = 'Seulement si un outil comme hidusbf te le demande.'

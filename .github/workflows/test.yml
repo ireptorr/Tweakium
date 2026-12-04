@@ -18,12 +18,22 @@ on:
       compare:
         description: "With defender = yes: another commit to build and scan too, for comparison (empty = none)"
         default: ""
+      languagepack:
+        description: "Language to take from Microsoft's language pack ISO and add into a real Windows ISO, e.g. fr-FR (runs only that test)"
+        default: ""
+      vm:
+        description: "With languagepack: install = then install Windows from that ISO in a virtual machine (Linux runner, KVM) and check its language. check = only show whether a Linux runner can run a virtual machine"
+        default: ""
+      windows:
+        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings"
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: inputs.languagepack == '' && inputs.vm == ''
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -31,6 +41,41 @@ jobs:
       - name: Build Tweakium.exe
         shell: powershell
         run: .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+      - name: Parse the USB drive script (engine, run only when a drive is made)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCle = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'USB drive script: parse errors.' }
+          Write-Host "USB drive script: $($b - $a) characters, no parse error."
+      - name: Copy with a progress bar (robocopy, as for the backup)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCopie = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $Global:Appels = New-Object System.Collections.ArrayList
+          function global:Write-Progress { param([Parameter(Position = 0)][string]$Activity, [Parameter(Position = 1)][string]$Status, [int]$PercentComplete = -1, [string]$CurrentOperation, [switch]$Completed) [void]$Global:Appels.Add("$PercentComplete|$CurrentOperation|$Status") }
+          . ([ScriptBlock]::Create($t.Substring($a, $b - $a)))
+          $src = Join-Path $env:RUNNER_TEMP 'copy-src'; $dst = Join-Path $env:RUNNER_TEMP 'copy-dst'
+          New-Item -ItemType Directory -Force $src | Out-Null
+          1..300 | ForEach-Object { [IO.File]::WriteAllBytes((Join-Path $src "small-$_.bin"), (New-Object byte[] (1000 + $_))) }
+          $f = [IO.File]::Create((Join-Path $src 'big.bin')); $f.SetLength(50MB); $f.Close()
+          $long = '\\?\' + $src + '\' + ((1..6 | ForEach-Object { 'a-folder-name-long-enough-to-go-past-260-characters-' + $_ }) -join '\')
+          [void][IO.Directory]::CreateDirectory($long)
+          [IO.File]::WriteAllBytes($long + '\file.txt', (New-Object byte[] 4096))
+          function Get-Octets([string]$d) { $n = 0L; foreach ($p in [IO.Directory]::EnumerateFiles('\\?\' + $d, '*', [IO.SearchOption]::AllDirectories)) { $n += (New-Object IO.FileInfo $p).Length }; $n }
+          $total = Get-Octets $src
+          $copies = @(@{ Source = $src; Cible = $dst; Nom = 'Test'; Chemin = $src; Options = @() })
+          Copy-AvecProgression $copies 'Test'
+          $copie = Get-Octets $dst
+          $avecOctets = @($Global:Appels | Where-Object { $_ -match '^\d+\|\d+/\d+\|' })
+          Write-Host "Progress calls: $($Global:Appels.Count) ($($avecOctets.Count) with bytes). First: $($Global:Appels | Select-Object -First 2). Last: $($avecOctets | Select-Object -Last 1)"
+          Write-Host "Bytes: $total to copy, $copie copied, robocopy code $($copies[0].Code)."
+          if ($copie -ne $total) { throw 'Not everything was copied.' }
+          if ($copies[0].Octets -ne $total) { throw "The size counted first ($($copies[0].Octets)) is not the real size ($total)." }
+          if (($avecOctets | Select-Object -Last 1) -notlike "100|$total/$total|*") { throw 'The progress bar did not end at 100 % of the bytes.' }
+          exit 0   # robocopy leaves 1 (files copied) in LASTEXITCODE
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
@@ -62,6 +107,23 @@ jobs:
             Write-Host "Scan exit code: $LASTEXITCODE (0 = clean, 2 = threat found)"
           }
           Get-MpThreatDetection | Format-List InitialDetectionTime, Resources, ThreatID
+      - name: Windows settings made before Tweakium starts
+        if: inputs.windows != ''
+        shell: powershell
+        run: |
+          foreach ($w in '${{ inputs.windows }}'.Split(',')) {
+            switch ($w.Trim()) {
+              'mouse-off' {
+                # What Windows writes when "Enhance pointer precision" is unticked in Settings.
+                $m = 'HKCU:\Control Panel\Mouse'
+                Set-ItemProperty -LiteralPath $m -Name MouseSpeed -Value '0'
+                Set-ItemProperty -LiteralPath $m -Name MouseThreshold1 -Value '0'
+                Set-ItemProperty -LiteralPath $m -Name MouseThreshold2 -Value '0'
+                Get-ItemProperty -LiteralPath $m | Format-List MouseSpeed, MouseThreshold1, MouseThreshold2
+              }
+              default { Write-Host "Unknown: $w" }
+            }
+          }
       - name: Self-test in simulation mode
         shell: powershell
         run: |
@@ -89,9 +151,15 @@ jobs:
         if: inputs.screenshots != 'skip'
         shell: powershell
         run: |
-          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt" -PassThru
+          $a = @('-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt")
+          # Only the requested screenshots when some are named (the full set takes longer than the time limit here).
+          $seulement = '${{ inputs.screenshots }}' -replace '\s', ''
+          if ($seulement -ne '') { $a += '-Seulement', $seulement }
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList $a -PassThru
           if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
           Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+          # Screenshot notes written by the app (page by page), to see what happened behind an image.
+          Select-String -LiteralPath 'C:\ProgramData\Tweakium\dernier-lancement.txt' -Pattern 'Captures|Menu clic droit' -Encoding UTF8 -ErrorAction SilentlyContinue | Select-Object -Last 80 | ForEach-Object { Write-Host $_.Line }
       - name: Untranslated texts
         shell: powershell
         run: |
@@ -119,3 +187,304 @@ jobs:
             $b = [IO.File]::ReadAllBytes($c.FullName); $g.Write($b, 0, $b.Length); $g.Close()
             Write-Host "CATALOGUE|$([Convert]::ToBase64String($o.ToArray()))"
           }
+
+  language-pack:
+    if: inputs.languagepack != '' && inputs.vm != 'check'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    outputs:
+      iso: ${{ steps.iso.outputs.url }}
+      edition: ${{ steps.creer.outputs.edition }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the USB drive script (engine, run only when a drive is made)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCle = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'USB drive script: parse errors.' }
+          Write-Host "USB drive script: $($b - $a) characters, no parse error."
+      - name: Turn on Microsoft Defender (to measure the ISO script as on a normal PC)
+        if: inputs.defender == 'yes'
+        shell: powershell
+        run: |
+          $p = Get-MpPreference
+          foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
+          foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -ErrorAction Continue
+          Start-Sleep 5
+          Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled, OnAccessProtectionEnabled, IsTamperProtected
+      - name: Take one language from Microsoft's language pack ISO (only its files)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -Path app\PackLangue.cs
+          $lg = '${{ inputs.languagepack }}'
+          $p = New-Object Tweakium.PackLangue
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          $p.Ouvrir()
+          Write-Host "ISO size: $($p.TailleIso) (expected $([Tweakium.PackLangue]::TailleOfficielle))"
+          Write-Host '===== ROOT ====='
+          $p.Lister('') | ForEach-Object { Write-Host "$($_.Chemin)$(if ($_.EstDossier) { '\' })" }
+          $tout = $p.Lister([Tweakium.PackLangue]::Dossier)
+          Write-Host "===== $([Tweakium.PackLangue]::Dossier): $($tout.Count) entries ====="
+          $tout | Where-Object { $_.EstDossier } | ForEach-Object { Write-Host "DIR  $($_.Nom)" }
+          $tout | Where-Object { $_.Nom -match '(?i)fr-fr|fr-FR' } | ForEach-Object { Write-Host "FR   $($_.Nom)" }
+          $tout | Where-Object { $_.Nom -notmatch '~' -and -not $_.EstDossier } | Select-Object -First 40 | ForEach-Object { Write-Host "NO~  $($_.Nom)" }
+          $f = $p.FichiersDe($lg)
+          Write-Host "===== FILES FOR $lg : $($f.Count) ($($p.Requetes) requests, $($t.Elapsed)) ====="
+          $dest = Join-Path $env:RUNNER_TEMP "langue\$lg"
+          $total = 0
+          foreach ($x in $f) {
+            $p.Telecharger($x, (Join-Path $dest $x.Nom), $null)
+            $total += $x.Taille
+            $s = Get-AuthenticodeSignature -LiteralPath (Join-Path $dest $x.Nom)
+            Write-Host ('{0,12:N0}  {1}  {2}  {3}' -f $x.Taille, $s.Status, $s.SignerCertificate.Subject, $x.Nom)
+          }
+          Write-Host ("Total {0:N0} bytes in {1} requests, {2:N0} bytes received, {3}" -f $total, $p.Requetes, $p.Recus, $t.Elapsed)
+          "LANGUE_PAQUETS=$dest" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+      - name: Get a real English Windows 11 24H2 ISO (Microsoft evaluation center)
+        id: iso
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{ n = 'FreeGB'; e = { [Math]::Round($_.Free / 1GB, 1) } }, @{ n = 'UsedGB'; e = { [Math]::Round($_.Used / 1GB, 1) } } -AutoSize | Out-String | Write-Host
+          $disque = (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free } | Sort-Object Free -Descending | Select-Object -First 1).Name + ':'
+          $lien = $null
+          foreach ($pg in 'https://www.microsoft.com/en-us/evalcenter/download-windows-11-iot-enterprise-ltsc-eval', 'https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise') {
+            try { $h = (Invoke-WebRequest -UseBasicParsing $pg).Content } catch { Write-Host "$pg : $($_.Exception.Message)"; continue }
+            $liens = @([regex]::Matches($h, 'https://go\.microsoft\.com/fwlink/\?linkid=\d+[^"''\s<>]*') | ForEach-Object { $_.Value -replace '&amp;', '&' } | Select-Object -Unique)
+            Write-Host "$pg : $($liens.Count) links"
+            foreach ($l in $liens) {
+              try { $r = [Net.WebRequest]::Create($l); $r.Method = 'HEAD'; $rep = $r.GetResponse(); $u = $rep.ResponseUri.AbsoluteUri; $len = $rep.ContentLength; $rep.Close() } catch { continue }
+              Write-Host "  $l -> $u ($len)"
+              if (-not $lien -and $u -match '\.iso$' -and $u -match '(?i)en-us' -and $u -notmatch '(?i)arm64|a64') { $lien = $u }
+            }
+            if ($lien) { break }
+          }
+          if (-not $lien) { throw 'No English evaluation ISO found.' }
+          $iso = "$disque\essai\" + [IO.Path]::GetFileName(([Uri]$lien).AbsolutePath)
+          New-Item -ItemType Directory -Force (Split-Path $iso) | Out-Null
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          curl.exe -L -s -S -o $iso $lien
+          if ($LASTEXITCODE -ne 0) { throw "curl: $LASTEXITCODE" }
+          Write-Host ("ISO: $iso, {0:N0} bytes in {1}" -f (Get-Item $iso).Length, $t.Elapsed)
+          "ESSAI_ISO=$iso" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+          "url=$lien" | Out-File -Append -Encoding ascii $env:GITHUB_OUTPUT
+      - name: Create the ISO with the language (Tweakium's own script and answer file)
+        id: creer
+        shell: powershell
+        run: |
+          Add-Type -Path app\ScriptIso.cs
+          $iso = $env:ESSAI_ISO
+          $sortie = $iso -replace '\.iso$', '-Tweakium.iso'
+          $base = Join-Path (Split-Path $iso) 'ajouts'
+          New-Item -ItemType Directory -Force "$base\Tweakium", "$base\Sauvegarde\Documents\Documents" | Out-Null
+          Set-Content "$base\Tweakium\Tweakium.exe" 'test' ; Set-Content "$base\Sauvegarde\Documents\Documents\note.txt" 'test'; Set-Content "$base\Sauvegarde\applis-winget.json" '{}'
+          # A backup folder with a path longer than 260 characters (like node_modules): it must stay out of the ISO, not fail it.
+          $long = "$base\Sauvegarde\Bureau\Desktop\projet\node_modules\" + ((1..12 | ForEach-Object { 'dossier-assez-long-' + $_ }) -join '\')
+          pwsh -NoProfile -Command "[void][IO.Directory]::CreateDirectory('\\?\$long'); [IO.File]::WriteAllText('\\?\$long\fichier.yml', 'test')"
+          Set-Content "$base\Sauvegarde\Bureau\Desktop\court.txt" 'test'
+          Write-Host "Longest backup path: $(($long + '\fichier.yml').Length) characters"
+          # The real answer file, made by the engine's New-XmlInstallation (as the Reinstall page does).
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf('    function New-XmlInstallation('); $b = $t.IndexOf('    function Save-XmlInstallation(')
+          . ([scriptblock]::Create($t.Substring($a, $b - $a)))
+          $langue = '${{ inputs.languagepack }}'
+          $xml = "$base\autounattend.xml"
+          $opt = @{ SansTpm = $true; SansCompteMS = $true; CompteLocal = $true; SansCollecte = $true; SansBitLocker = $true; Region = $false; LangueWindows = $langue; TweakiumSurCle = $false }
+          [IO.File]::WriteAllText($xml, (New-XmlInstallation $opt 'Essai'), (New-Object Text.UTF8Encoding($false)))
+          Write-Host '===== autounattend.xml ====='; Get-Content $xml | Write-Host
+          $tweakium = "$base\Tweakium"; $pilotes = $false
+          $paquets = $env:LANGUE_PAQUETS; $codeLangue = [Tweakium.ScriptIso]::CodeLangue
+          $sauvegarde = @("$base\Sauvegarde\Documents", "$base\Sauvegarde\Bureau", "$base\Sauvegarde\applis-winget.json"); $tailleSauvegarde = 1000
+          $dernier = "$base\dernier-iso.txt"
+          $m = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter
+          $img = @('install.wim', 'install.esd') | ForEach-Object { "${l}:\sources\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $tailleImage = (Get-Item $img).Length
+          $eds = @(Get-WindowsImage -ImagePath $img)
+          $eds | ForEach-Object { Write-Host "Edition $($_.ImageIndex): $($_.ImageName) ($([Math]::Round($_.ImageSize / 1GB, 1)) GB)" }
+          $e = $eds | Where-Object { $_.ImageName -match 'IoT' } | Select-Object -First 1
+          if (-not $e) { $e = $eds[0] }
+          "edition=$($e.ImageIndex)" | Out-File -Append -Encoding ascii $env:GITHUB_OUTPUT
+          Dismount-DiskImage -ImagePath $iso | Out-Null
+          . ([scriptblock]::Create([Tweakium.ScriptIso]::CodeOuvrir))
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          & ([scriptblock]::Create([Tweakium.ScriptIso]::Code))
+          Write-Host "Script time: $($t.Elapsed)"
+          if ((Get-DiskImage -ImagePath $iso).Attached) { throw 'The script left the source ISO open.' }
+          if (-not (Test-Path $sortie)) { throw 'No new ISO.' }
+          Write-Host ("New ISO: {0:N0} bytes (original {1:N0})" -f (Get-Item $sortie).Length, (Get-Item $iso).Length)
+          $m = Mount-DiskImage -ImagePath $sortie -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter
+          Write-Host "===== NEW ISO ====="
+          Get-ChildItem "${l}:\" | ForEach-Object { Write-Host "  $($_.Name)" }
+          Get-ChildItem "${l}:\Tweakium" -Recurse | Where-Object { $_.Extension -ne '.cab' } | ForEach-Object { Write-Host "  $($_.FullName)" }
+          $cabs = @(Get-ChildItem "${l}:\Tweakium\langue" -Filter *.cab)
+          Write-Host ("  {0} .cab in \Tweakium\langue, {1:N0} bytes; langue.txt = {2}" -f $cabs.Count, ($cabs | Measure-Object Length -Sum).Sum, (Get-Content "${l}:\Tweakium\langue\langue.txt"))
+          if (-not $cabs.Count -or -not (Test-Path "${l}:\Tweakium\langue\ajouter-langue.ps1")) { throw 'The language files are missing from the ISO.' }
+          if (Test-Path "${l}:\Tweakium\Sauvegarde\Bureau") { throw 'The backup folder with a too-long path went into the ISO.' }
+          if (-not (Test-Path "${l}:\Tweakium\Sauvegarde\Documents\Documents\note.txt")) { throw 'The backup folder is missing from the ISO.' }
+          if ((Get-Item "${l}:\sources\$(Split-Path $img -Leaf)").Length -ne $tailleImage) { throw 'The Windows image was changed: it must stay as it is.' }
+          if ((Get-Content "${l}:\autounattend.xml" -Raw) -notmatch 'ajouter-langue\.ps1') { throw 'autounattend.xml does not run the language script.' }
+          foreach ($f in 'boot\etfsboot.com', 'efi\microsoft\boot\efisys.bin', 'sources\boot.wim', 'autounattend.xml') { Write-Host "  $f : $(Test-Path "${l}:\$f")" }
+          # For the virtual machine: the answer file and \Tweakium\langue as they are in the new ISO, plus what an
+          # unattended test needs (disk, edition, no network page) and a report at the first session, then shutdown.
+          $vm = Join-Path $env:RUNNER_TEMP 'vm'
+          New-Item -ItemType Directory -Force "$vm\Tweakium", "$vm\essai" | Out-Null
+          Copy-Item "${l}:\Tweakium\langue" "$vm\Tweakium\langue" -Recurse
+          $x = [IO.File]::ReadAllText("${l}:\autounattend.xml")
+          Dismount-DiskImage -ImagePath $sortie | Out-Null
+          $pe = '<DiskConfiguration><Disk wcm:action="add"><DiskID>0</DiskID><WillWipeDisk>true</WillWipeDisk><CreatePartitions>' +
+                '<CreatePartition wcm:action="add"><Order>1</Order><Type>EFI</Type><Size>300</Size></CreatePartition>' +
+                '<CreatePartition wcm:action="add"><Order>2</Order><Type>MSR</Type><Size>16</Size></CreatePartition>' +
+                '<CreatePartition wcm:action="add"><Order>3</Order><Type>Primary</Type><Extend>true</Extend></CreatePartition></CreatePartitions><ModifyPartitions>' +
+                '<ModifyPartition wcm:action="add"><Order>1</Order><PartitionID>1</PartitionID><Format>FAT32</Format><Label>System</Label></ModifyPartition>' +
+                '<ModifyPartition wcm:action="add"><Order>2</Order><PartitionID>3</PartitionID><Format>NTFS</Format><Label>Windows</Label><Letter>C</Letter></ModifyPartition>' +
+                '</ModifyPartitions></Disk></DiskConfiguration>' +
+                "<ImageInstall><OSImage><InstallTo><DiskID>0</DiskID><PartitionID>3</PartitionID></InstallTo><InstallFrom><MetaData wcm:action=""add""><Key>/IMAGE/INDEX</Key><Value>$($e.ImageIndex)</Value></MetaData></InstallFrom></OSImage></ImageInstall>" +
+                '<UserData><AcceptEula>true</AcceptEula></UserData>'
+          $i = $x.IndexOf('<settings pass="windowsPE">'); if ($i -lt 0) { throw 'No windowsPE pass (SansTpm).' }
+          $j = $x.IndexOf('</component>', $i)
+          $x = $x.Substring(0, $j) + $pe + $x.Substring($j)
+          $comp = '<component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+                  '<SetupUILanguage><UILanguage>en-US</UILanguage></SetupUILanguage><InputLocale>en-US</InputLocale><SystemLocale>en-US</SystemLocale><UILanguage>en-US</UILanguage><UserLocale>en-US</UserLocale></component>'
+          $j = $x.IndexOf('</settings>', $i)
+          $x = $x.Substring(0, $j) + $comp + $x.Substring($j)
+          $x = $x.Replace('<OOBE>', '<OOBE><HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>')
+          $n = ([regex]::Matches($x, '<SynchronousCommand ')).Count + 1
+          $cmd = 'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do @if exist %d:\essai\rapport.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\essai\rapport.ps1'
+          $x = $x.Replace('</FirstLogonCommands>', "<SynchronousCommand wcm:action=""add""><Order>$n</Order><CommandLine>$cmd</CommandLine></SynchronousCommand></FirstLogonCommands>")
+          [xml]$verif = $x
+          [IO.File]::WriteAllText("$vm\autounattend.xml", $x, (New-Object Text.UTF8Encoding($false)))
+          Write-Host '===== autounattend.xml for the virtual machine ====='; Write-Host $x
+          Set-Content "$vm\essai\rapport.ps1" -Encoding UTF8 -Value @'
+          $r = @('Time: ' + (Get-Date -Format s), 'User: ' + $env:USERNAME)
+          foreach ($c in { Get-WinUILanguageOverride }, { (Get-WinUserLanguageList).LanguageTag -join ', ' }, { (Get-SystemPreferredUILanguage) -join ', ' }, { (Get-Culture).Name + ' / UI ' + (Get-UICulture).Name },
+                         { (Get-WinSystemLocale).Name }, { (Get-ChildItem HKLM:\SYSTEM\CurrentControlSet\Control\MUI\UILanguages).PSChildName -join ', ' }, { (Get-ItemProperty 'HKCU:\Control Panel\Desktop' -Name PreferredUILanguages -ErrorAction SilentlyContinue).PreferredUILanguages -join ', ' },
+                         { (Get-ItemProperty 'Registry::HKEY_USERS\.DEFAULT\Control Panel\International').LocaleName }, { (Get-ItemProperty 'Registry::HKEY_USERS\.DEFAULT\Control Panel\Desktop' -Name PreferredUILanguages -ErrorAction SilentlyContinue).PreferredUILanguages -join ', ' },
+                         { (Get-ItemProperty 'Registry::HKEY_USERS\.DEFAULT\Control Panel\Desktop\MuiCached' -ErrorAction SilentlyContinue).MachinePreferredUILanguages -join ', ' }) {
+            try { $r += ($c.ToString().Trim() + ' => ' + (& $c)) } catch { $r += ($c.ToString().Trim() + ' => ERROR ' + $_.Exception.Message) }
+          }
+          $r += '--- dism /Get-Intl ---'; $r += @(dism.exe /English /Online /Get-Intl 2>&1)
+          $r += '--- langue.log ---'; $r += @(Get-Content C:\ProgramData\Tweakium\langue.log -ErrorAction SilentlyContinue)
+          $r += '--- packages ---'; try { $r += @(Get-WindowsPackage -Online | Where-Object { $_.PackageName -match 'fr-FR|LanguagePack|LanguageFeatures' } | ForEach-Object { $_.PackageName + '  ' + $_.PackageState }) } catch { $r += 'ERROR ' + $_.Exception.Message }
+          $r | Out-File C:\rapport.txt -Encoding utf8
+          Start-Process notepad.exe C:\rapport.txt
+          Start-Sleep 90
+          Stop-Computer -Force
+          '@
+          Get-ChildItem $vm -Recurse -File | Measure-Object Length -Sum | ForEach-Object { Write-Host "VM files: $($_.Count), $($_.Sum) bytes" }
+      - name: Keep the files for the virtual machine
+        if: inputs.vm == 'install'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-files
+          path: ${{ runner.temp }}/vm
+          retention-days: 2
+
+  vm-install:
+    if: inputs.vm == 'install'
+    needs: language-pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vm-files
+          path: vm
+      - name: Tools (QEMU with KVM, UEFI firmware, ISO and NTFS tools)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf genisoimage ntfs-3g > /dev/null
+          ls -l /dev/kvm; ls /usr/share/OVMF/ || true; qemu-system-x86_64 --version | head -1
+      - name: Get the same Windows ISO
+        run: |
+          t=$(date +%s); curl -L -s -S -o win.iso '${{ needs.language-pack.outputs.iso }}'; ls -l win.iso; echo "$(( $(date +%s) - t )) s"
+          # Second CD with what Tweakium adds at the root of its ISO: Windows Setup finds autounattend.xml on it.
+          genisoimage -quiet -udf -J -joliet-long -r -allow-limited-size -V TWEAKIUM -o extra.iso vm
+          ls -l extra.iso
+      - name: Install Windows in the virtual machine (screenshots every 20 s)
+        run: |
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
+          vars=$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -1)
+          cp "$vars" vars.fd; truncate -s 80G disk.raw; mkdir -p shots
+          echo "firmware: $code"
+          qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 8192 \
+            -drive if=pflash,format=raw,readonly=on,file="$code" -drive if=pflash,format=raw,file=vars.fd \
+            -device ahci,id=ahci -drive file=disk.raw,format=raw,if=none,id=hd -device ide-hd,drive=hd,bus=ahci.0,bootindex=1 \
+            -drive file=win.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ahci.1,bootindex=0 \
+            -drive file=extra.iso,media=cdrom,if=none,id=cd1 -device ide-cd,drive=cd1,bus=ahci.2 \
+            -nic none -vga std -display none -usb -device usb-tablet -monitor unix:mon.sock,server,nowait &
+          pid=$!
+          python3 - "$pid" <<'EOF'
+          import os, socket, struct, sys, time, zlib
+          pid = int(sys.argv[1])
+          def mon(cmd):
+              s = socket.socket(socket.AF_UNIX); s.connect('mon.sock'); s.settimeout(5)
+              try:
+                  s.recv(4096); s.sendall((cmd + '\n').encode()); time.sleep(0.3); s.recv(65536)
+              except Exception: pass
+              s.close()
+          def png(ppm, out):
+              d = open(ppm, 'rb').read()
+              parts = d.split(b'\n', 3); w, h = map(int, parts[1].split()); px = parts[3]
+              raw = b''.join(b'\x00' + px[y * w * 3:(y + 1) * w * 3] for y in range(h))
+              c = lambda t, b: struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b) & 0xffffffff)
+              open(out, 'wb').write(b'\x89PNG\r\n\x1a\n' + c(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + c(b'IDAT', zlib.compress(raw, 6)) + c(b'IEND', b''))
+          def vivant():
+              try: os.kill(pid, 0); return True
+              except OSError: return False
+          while not os.path.exists('mon.sock'): time.sleep(0.2)
+          t0 = time.time()
+          # "Press any key to boot from CD or DVD": only during the first seconds.
+          while time.time() - t0 < 25:
+              mon('sendkey ret'); time.sleep(1)
+          n = 0
+          while vivant() and time.time() - t0 < 75 * 60:
+              n += 1
+              try:
+                  mon('screendump shot.ppm'); time.sleep(1)
+                  png('shot.ppm', 'shots/%03d-%04ds.png' % (n, time.time() - t0))
+              except Exception as e: print('screenshot', e)
+              if n % 6 == 0: print('%d min' % ((time.time() - t0) // 60), flush=True)
+              time.sleep(19)
+          print('VM stopped' if not vivant() else 'time limit', 'after %d s' % (time.time() - t0))
+          if vivant(): mon('quit')
+          EOF
+          sleep 5; kill $pid 2>/dev/null || true
+      - name: Print the last screenshots (IMAGE|name|base64)
+        if: always()
+        run: for f in $(ls shots/*.png 2>/dev/null | tail -8); do echo "IMAGE|$(basename "$f")|$(base64 -w0 "$f")"; done
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-screenshots
+          path: shots
+          retention-days: 3
+      - name: What the installed Windows says (its disk, read only)
+        if: always()
+        run: |
+          dev=$(sudo losetup -fP --show disk.raw); sleep 2; lsblk "$dev"
+          sudo mkdir -p /mnt/win
+          sudo mount -t ntfs-3g -o ro "${dev}p3" /mnt/win || sudo mount -t ntfs-3g -o ro,remove_hiberfile "${dev}p3" /mnt/win || { echo 'Windows partition not readable'; exit 1; }
+          for f in /mnt/win/rapport.txt /mnt/win/ProgramData/Tweakium/langue.log; do echo "===== $f"; sudo cat "$f" 2>/dev/null | iconv -f utf-8 -t utf-8 -c || echo '(absent)'; done
+          echo '===== specialize commands (Panther\UnattendGC\setupact.log)'; sudo grep -aiE 'RunSynchronous|ajouter-langue|Successfully|Failed|error' /mnt/win/Windows/Panther/UnattendGC/setupact.log | tail -40 || true
+          echo '===== errors in Panther\setupact.log'; sudo grep -aiE 'offlineServicing|specialize|error' /mnt/win/Windows/Panther/setupact.log | tail -30 || true
+          echo "===== fr-FR folders: $(sudo ls -d /mnt/win/Windows/System32/fr-FR 2>/dev/null) ($(sudo ls /mnt/win/Windows/System32/fr-FR 2>/dev/null | wc -l) files)"
+          sudo umount /mnt/win; sudo losetup -d "$dev"
+
+  vm-check:
+    if: inputs.vm == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Virtualization on this runner
+        run: |
+          ls -l /dev/kvm || true
+          grep -cE 'vmx|svm' /proc/cpuinfo || true
+          nproc; free -g; df -h / /mnt
+          lscpu | head -20
+          apt-cache policy qemu-system-x86 ovmf swtpm genisoimage xorriso | grep -E '^[a-z]|Candidate'

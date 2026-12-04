@@ -89,6 +89,10 @@ Add-Tiw 'Filigrane' 'bureau' 'S' 'Retirer le filigrane « Configuration requise 
 
 # ----- Système --------------------------------------------------------------------------------
 Add-Tiw 'TeamsDemarrage' 'système' 'S' 'Teams ne démarre plus avec Windows' 'Retire Teams (ancien et nouveau) du démarrage de Windows. Teams reste installé.' 'Aucun.' @{
+    Verifier = @(
+        RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'com.squirrel.Teams.Teams' $null 'Supprimer'
+        ((RegVal 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\MSTeams_8wekyb3d8bbwe\TeamsTfwStartupTask' 'State' 1) + @{ Parmi = @(0, 1, 3); SiAbsente = $true })
+    )
     Appliquer = {
         param($d)
         $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -106,9 +110,11 @@ Add-Tiw 'TeamsDemarrage' 'système' 'S' 'Teams ne démarre plus avec Windows' 'R
         if ($d.Cle -and $null -ne $d.Etat) { Set-ItemProperty -LiteralPath $d.Cle -Name State -Value ([int]$d.Etat) -Type DWord -ErrorAction SilentlyContinue }
     } }
 Add-Tiw 'ImprimanteFax' 'système' 'S' 'Supprimer l''imprimante « Fax »' 'Retire l''imprimante Fax inutile de la liste des imprimantes.' 'Aucun sans fax.' @{
+    Verifier = @( VerifCle 'HKLM:\SYSTEM\CurrentControlSet\Control\Print\Printers\Fax' $false )
     Appliquer = { param($d) if (Get-Printer -Name 'Fax' -ErrorAction SilentlyContinue) { $d.Existait = $true; Remove-Printer -Name 'Fax' } }
     Annuler = { param($d) if ($d.Existait) { Add-Printer -Name 'Fax' -DriverName 'Microsoft Shared Fax Driver' -PortName 'SHRFAX:' -ErrorAction SilentlyContinue } } }
 Add-Tiw 'ImprimanteXPS' 'système' 'S' 'Supprimer l''imprimante « Microsoft XPS Document Writer »' 'Désactive la fonction Windows qui crée des fichiers .xps, que presque personne n''utilise.' 'Aucun : l''imprimante « Microsoft Print to PDF » reste là.' @{
+    Verifier = @( VerifFonction 'Printing-XPSServices-Features' $false )
     Appliquer = { param($d) $f = Get-WindowsOptionalFeature -Online -FeatureName 'Printing-XPSServices-Features' -ErrorAction SilentlyContinue; if ($f -and $f.State -eq 'Enabled') { $d.Active = $true; Disable-WindowsOptionalFeature -Online -FeatureName 'Printing-XPSServices-Features' -NoRestart -WarningAction SilentlyContinue | Out-Null } }
     Annuler = { param($d) if ($d.Active) { Enable-WindowsOptionalFeature -Online -FeatureName 'Printing-XPSServices-Features' -NoRestart -WarningAction SilentlyContinue | Out-Null } } }
 

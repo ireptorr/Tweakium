@@ -23,6 +23,7 @@ namespace Tweakium
     {
         const string M = "§§";   // marque des lignes spéciales : §§H| (Write-Host), §§E| (erreur), §§N| (sortie d'erreur d'un programme)
         static int enCours;
+        static readonly List<string> titresEnCours = new List<string>();   // scripts en cours, par titre (EnCours)
         public static event Action<int> Occupation;                       // nombre de scripts en cours (sur le fil de la fenêtre)
         public static event Action<string, int> Fini;                     // titre et code de sortie d'un script terminé (fil de la fenêtre)
         public static Func<string, string, List<string>, string> RepondreAuto;  // mode test : réponse automatique aux questions
@@ -34,9 +35,11 @@ $ProgressPreference = 'SilentlyContinue'
 $ErrorView = 'CategoryView'
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function global:Write-Host {
-    param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
-    $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
-    $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    param([Parameter(Position = 0, ValueFromPipeline = $true, ValueFromRemainingArguments = $true)][object[]]$Object, [object]$ForegroundColor, [object]$BackgroundColor, [switch]$NoNewline, [object]$Separator = ' ')
+    process {
+        $t = (@($Object) | ForEach-Object { if ($_ -is [System.Collections.IEnumerable] -and -not ($_ -is [string])) { (@($_) | ForEach-Object { [string]$_ }) -join [string]$Separator } else { [string]$_ } }) -join [string]$Separator
+        $Global:TweakiumLigne.Invoke('§§H|' + [string]$ForegroundColor + '|' + $t)
+    }
 }
 function global:Read-Host {
     param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][object[]]$Prompt, [switch]$AsSecureString, [switch]$MaskInput)
@@ -46,6 +49,10 @@ function global:Read-Host {
 }
 function global:Clear-Host { }
 function global:Pause { }
+function global:Write-Progress {
+    param([Parameter(Position = 0)][string]$Activity, [Parameter(Position = 1)][string]$Status, [Parameter(Position = 2)][int]$Id, [int]$PercentComplete = -1, [int]$SecondsRemaining = -1, [string]$CurrentOperation, [int]$ParentId = -1, [switch]$Completed, [int]$SourceId)
+    $Global:TweakiumProgres.Invoke([string]$Activity, [string]$Status, [int]$PercentComplete, [string]$CurrentOperation, [bool]$Completed)
+}
 & {
 ";
         const string Pied =
@@ -66,7 +73,14 @@ function global:Pause { }
             public DateTime DerniereProgression = DateTime.MinValue;
             public Action<string> Sortie;
             public volatile bool Arrete;
+            public volatile bool Erreur;     // une ligne d'erreur est passée : jamais « ✓ terminé » ensuite
+            public Operation Op;              // sa barre de progression (Progression.cs)
+            public volatile bool Explicite;   // le script donne son avancement (Write-Progress) : son texte ne le change pas
+            public volatile bool EtapeScript; // le script nomme son étape (Write-Progress -Status) : le texte des programmes ne la remplace pas
         }
+
+        // Un script de ce titre tourne-t-il encore ? (ex. la clé USB et l'ISO avec ton profil ne doivent pas se croiser)
+        public static bool EnCours(string titre) { lock (titresEnCours) return titresEnCours.Contains(titre); }
 
         public static void Lancer(string titre, string code) { Lancer(titre, code, null, null, null); }
 
@@ -76,6 +90,9 @@ function global:Pause { }
         {
             var t = new Tache { Titre = titre, Sortie = sortie };
             string script = Entete + (code ?? "") + Pied;
+            lock (titresEnCours) titresEnCours.Add(titre);   // avant Changer : ceux qui écoutent Occupation le voient déjà
+            // Sa barre : avancement donné par Write-Progress ou lu dans son texte ; sinon, l'étape en cours et un bloc qui défile.
+            t.Op = Progression.Commencer(titre, null, null, null);
             Changer(1);
             Journal.Ecrire("▶ " + titre);
             var fil = new Thread(delegate ()
@@ -85,9 +102,17 @@ function global:Pause { }
                 catch (Exception e) { Journal.Ecrire("« " + titre + " » : " + e.Message, "Erreur"); }
                 finally
                 {
+                    // Le dernier mot ne dit « terminé » que si rien n'a échoué.
                     if (t.Arrete) Journal.Ecrire("■ " + titre + " : arrêté.", "Attention");
+                    else if (codeSortie > 0) Journal.Ecrire("✗ " + titre + " : pas terminé (code " + codeSortie + ").", "Erreur");
+                    else if (codeSortie == 0 && t.Erreur) Journal.Ecrire("⚠ " + titre + " : terminé, avec des erreurs (voir au-dessus).", "Attention");
                     else if (codeSortie == 0) Journal.Ecrire("✓ " + titre + " : terminé.", "OK");
-                    else if (codeSortie > 0) Journal.Ecrire("✓ " + titre + " : terminé (code " + codeSortie + ").", "Attention");
+                    if (t.Arrete) Progression.Finir(t.Op, 3, "Arrêté");
+                    else if (codeSortie > 0) Progression.Finir(t.Op, 2, L.F("Pas terminé (code {0})", codeSortie));
+                    else if (codeSortie == 0 && t.Erreur) Progression.Finir(t.Op, 3, "Terminé, avec des erreurs");
+                    else if (codeSortie == 0) Progression.Finir(t.Op, 1, "Terminé");
+                    else Progression.Finir(t.Op, 2, "Pas terminé");
+                    lock (titresEnCours) titresEnCours.Remove(titre);
                     Changer(-1);
                     int c = t.Arrete ? -2 : codeSortie;
                     U.SurUI(delegate { if (Fini != null) Fini(titre, c); if (fin != null) fin(c); });
@@ -113,6 +138,7 @@ function global:Pause { }
                 rs.Open();
                 rs.SessionStateProxy.SetVariable("TweakiumLigne", new Action<string>(delegate (string l) { Recevoir(t, l); }));
                 rs.SessionStateProxy.SetVariable("TweakiumQuestion", new Func<string, string>(delegate (string invite) { return Question(t, invite); }));
+                rs.SessionStateProxy.SetVariable("TweakiumProgres", new Action<string, string, int, string, bool>(delegate (string activite, string statut, int pourcent, string operation, bool fini) { Progres(t, activite, statut, pourcent, operation, fini); }));
                 string dossier = !string.IsNullOrEmpty(dossierTravail) && Directory.Exists(dossierTravail) ? dossierTravail : Programme.Dossier;
                 try { rs.SessionStateProxy.Path.SetLocation(WildcardPattern.Escape(dossier)); }
                 catch (Exception e) { Programme.Trace("script, dossier courant : " + e.Message); }
@@ -242,12 +268,14 @@ function global:Pause { }
             else if (l.StartsWith(M + "N|")) { niveau = "Info"; l = l.Substring(4); }
             l = l.TrimEnd();
             if (l.Trim().Length == 0 || Toupie.IsMatch(l)) return;
+            if (niveau == "Erreur") t.Erreur = true;
             lock (t.Contexte)
             {
                 t.Contexte.Add(l);
                 if (t.Contexte.Count > 16) t.Contexte.RemoveAt(0);
             }
             if (t.Sortie != null) { try { t.Sortie(l); } catch { } }
+            Lire(t, l);
             if (Avancement.IsMatch(l) && l.IndexOf("100", StringComparison.Ordinal) < 0)
             {
                 if ((DateTime.Now - t.DerniereProgression).TotalSeconds < 5) return;
@@ -255,6 +283,46 @@ function global:Pause { }
             }
             Journal.Ecrire("   " + l, niveau);
         }
+
+        // Write-Progress d'un script : son étape (Status), son pourcentage, et ses octets s'il les donne dans
+        // -CurrentOperation (« fait/total »). Sans pourcentage ni octets : l'avancement vient de ce que le script affiche.
+        static void Progres(Tache t, string activite, string statut, int pourcent, string operation, bool fini)
+        {
+            var o = t.Op;
+            if (o == null) return;
+            if (fini) { t.Explicite = false; t.EtapeScript = false; Progression.Indetermine(o); return; }
+            string etape = !string.IsNullOrWhiteSpace(statut) ? statut.Trim() : (activite ?? "").Trim();
+            t.EtapeScript = etape.Length > 0;
+            long fait, total;
+            bool octets = Progression.LireFaitTotal(operation, out fait, out total);
+            bool nouvelle = etape != o.Etape;
+            if (!octets && pourcent < 0 && nouvelle) Progression.Indetermine(o);   // nouvelle étape sans chiffre : rien d'ancien
+            Progression.Etape(o, etape);
+            if (octets) Progression.Octets(o, fait, total, pourcent < 0);
+            if (pourcent >= 0) Progression.Pourcent(o, pourcent);
+            t.Explicite = pourcent >= 0 || octets;
+        }
+
+        // Avancement lu dans le texte d'un programme (winget : « 45 MB / 100 MB » ; DISM, sfc, robocopy : « 42 % »).
+        // Une autre ligne après une barre finie : l'étape suivante a commencé, le bloc défile de nouveau.
+        static void Lire(Tache t, string l)
+        {
+            var o = t.Op;
+            if (o == null || t.Explicite) return;
+            long fait, total; double p;
+            if (Progression.LireOctets(l, out fait, out total)) { Progression.Octets(o, fait, total); return; }
+            if (Progression.LirePourcent(l, out p)) { Progression.Pourcent(o, p); return; }
+            if (Avancement.IsMatch(l)) return;
+            string e = l.Trim();
+            if (e.Length < 3 || !e.Any(char.IsLetter)) return;
+            if (o.Pourcent >= 100 || (o.Pourcent >= 0 && o.Fait < 0)) Progression.Indetermine(o);
+            // winget upgrade --all : « (2/5) Found Discord [Discord.Discord] Version 1.0 » (le verbe change avec la langue de Windows).
+            var w = Paquet.Match(e);
+            if (w.Success) { Progression.Etape(o, w.Groups[3].Value + " (" + w.Groups[1].Value + " sur " + w.Groups[2].Value + ")"); return; }
+            if (t.EtapeScript) return;
+            Progression.Etape(o, e.Length > 120 ? e.Substring(0, 117) + "…" : e);
+        }
+        static readonly Regex Paquet = new Regex(@"^\((\d{1,4})/(\d{1,4})\)\s+\S+\s+(.{1,80}?)\s+\[[^\]]+\]", RegexOptions.Compiled);
 
         static string NiveauCouleur(string c)
         {

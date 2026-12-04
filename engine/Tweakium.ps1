@@ -6,7 +6,7 @@
     Outil de réglages pour Windows 10 et 11 (toutes éditions, PC fixes et portables, cartes Nvidia, AMD et Intel).
     Tout est rangé PAR THÈME, toutes sources mélangées (Ma sélection, WinUtil, Ultimate, CAPET,
     Winaero) : Jeu et performances, Graphismes, Alimentation et démarrage, Confidentialité,
-    Interface, Explorateur, Réseau, Mises à jour, Sécurité, Applis Windows, Services, Logiciels, Outils.
+    Interface, Explorateur Windows, Réseau, Mises à jour, Sécurité, Applis Windows, Services, Logiciels, Outils.
     Un réglage présent dans plusieurs outils n'apparaît qu'une fois (badges = ses sources).
     Profils en un clic sur l'Accueil : Recommandé, Gamer, Stream / Gaming, Bureautique, Minimal.
     Classement, doublons et profils : catalogue\Themes.ps1.
@@ -167,6 +167,39 @@ function Save-Etat {
 function RegVal([string]$Chemin, [string]$Nom, $Valeur, [string]$Type = 'DWord') {
     @{ Chemin = $Chemin; Nom = $Nom; Valeur = $Valeur; Type = $Type }
 }
+
+# ---------------------------------------------------------------------------
+# 4 bis. Vérifications : comment l'appli lit l'état RÉEL d'un réglage, à chaque lancement (app\Detection.cs).
+#    Un réglage peut avoir « Verifier = @( ... ) » : la liste de ce qui doit être vrai sur le PC pour qu'il soit
+#    « Déjà fait » (par Windows, un autre outil, un script…). Sans « Verifier », ses propres valeurs de registre et
+#    services servent de vérification, même s'il lance aussi une commande. « Verifier = 'Aucun' » : rien à lire
+#    (action ponctuelle). « VerifierAussi = @( ... ) » : autre façon d'être déjà fait (ex. le réglage de Windows).
+#    Une vérification de registre est un RegVal, avec en option : Parmi (valeurs acceptées), Min, Max (nombres ;
+#    Min = 'RAMKO' : la mémoire du PC en Ko), Contient (texte), SiAbsente ($true : une valeur absente compte comme faite).
+# ---------------------------------------------------------------------------
+function VerifValeur([string]$Chemin, [string]$Nom) { @{ Sorte = 'Valeur'; Chemin = $Chemin; Nom = $Nom } }                 # la valeur existe (n'importe quelle donnée)
+function VerifCle([string]$Chemin, [bool]$Existe = $true) { @{ Sorte = 'Cle'; Chemin = $Chemin; Existe = $Existe } }       # la clé existe (ou pas)
+function VerifBits([string]$Chemin, [string]$Nom, [long]$Masque, [long]$Valeur) { @{ Sorte = 'Bits'; Chemin = $Chemin; Nom = $Nom; Masque = $Masque; Valeur = $Valeur } }
+function VerifOctet([string]$Chemin, [string]$Nom, [int]$Octet, [int]$Masque, [int]$Valeur) { @{ Sorte = 'Octet'; Chemin = $Chemin; Nom = $Nom; Octet = $Octet; Masque = $Masque; Valeur = $Valeur } }
+function VerifService([string]$Nom, [int]$Start, [bool]$SiAbsent = $true) { @{ Sorte = 'Service'; Nom = $Nom; Start = $Start; SiAbsente = $SiAbsent } }
+function VerifAlim([string]$SousGroupe, [string]$Reglage, [int]$Valeur) { @{ Sorte = 'Alim'; SousGroupe = $SousGroupe; Reglage = $Reglage; Valeur = $Valeur } }   # plan actif, sur secteur
+function VerifPlan([string]$Base) { @{ Sorte = 'Plan'; Base = $Base } }                                                     # plan actif = ce plan (ou une copie)
+function VerifFonction([string]$Nom, [bool]$Active = $true) { @{ Sorte = 'Fonction'; Nom = $Nom; Active = $Active } }       # fonction facultative de Windows
+function VerifTache([string]$Chemin, [bool]$Active = $false) { @{ Sorte = 'Tache'; Chemin = $Chemin; Active = $Active } }   # tâche planifiée (absente = désactivée)
+function VerifFichier([string]$Chemin, [bool]$Existe = $true) { @{ Sorte = 'Fichier'; Chemin = $Chemin; Existe = $Existe } } # fichier ou dossier (%variables% acceptées)
+function VerifHosts([string[]]$Domaines, [double]$Part = 0.8) { @{ Sorte = 'Hosts'; Domaines = @($Domaines); Part = $Part } } # domaines bloqués dans le fichier hosts
+function VerifPareFeu([string]$Texte) { @{ Sorte = 'PareFeu'; Texte = $Texte } }                                           # une règle du pare-feu contient ce texte
+function VerifBcd([string]$Objet, [string]$Element, [long]$Valeur) { @{ Sorte = 'Bcd'; Objet = $Objet; Element = $Element; Valeur = $Valeur } }   # démarrage (bcdedit)
+function VerifAppx([string]$Motif, [bool]$Presente = $false) { @{ Sorte = 'Appx'; Motif = $Motif; Presente = $Presente } }
+function VerifWmi([string]$Espace, [string]$Requete, [string]$Propriete, $Valeur, [bool]$SiAucun = $false) { @{ Sorte = 'Wmi'; Espace = $Espace; Requete = $Requete; Propriete = $Propriete; Valeur = $Valeur; SiAucun = $SiAucun } }
+function VerifAcl([string]$Chemin) { @{ Sorte = 'Acl'; Chemin = $Chemin } }                                                 # refus pour « Tout le monde » sur ce fichier ou dossier
+function VerifListe([string]$Chemin, [string]$Motif) { @{ Sorte = 'Liste'; Chemin = $Chemin; Motif = $Motif } }             # une valeur de la clé ressemble au motif (* accepté)
+function VerifProcessus([string]$Nom, [bool]$Existe = $true) { @{ Sorte = 'Processus'; Nom = $Nom; Existe = $Existe } }
+function VerifDns([string]$Primaire) { @{ Sorte = 'Dns'; Primaire = $Primaire } }                                           # DNS de la carte réseau connectée
+function VerifFlags([string]$Fichier, [string[]]$Flags) { @{ Sorte = 'Flags'; Fichier = $Fichier; Flags = @($Flags) } }     # flags d'un navigateur (Local State)
+function VerifSouris { @{ Sorte = 'Souris' } }                                                                               # accélération coupée en ce moment (SPI_GETMOUSE)
+function VerifOu { @{ Sorte = 'Ou'; Liste = @($args) } }                                                                     # une seule suffit
+function VerifTous { @{ Sorte = 'Tous'; Liste = @($args) } }                                                                 # toutes
 
 function Get-SauvegardeRegistre([string]$Chemin, [string]$Nom) {
     $s = [ordered]@{ Chemin = $Chemin; Nom = $Nom; Existait = $false; Type = $null; Valeur = $null }
@@ -345,9 +378,12 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur'
+# Réglages rendus inutiles par un autre : Id -> @{ Si = Ids qui le rendent inutile ; Note = la phrase affichée }.
+# Rempli par les catalogues (ex. Explorateur.ps1) ; l'interface grise la ligne et affiche la note.
+$Script:Inutiles = [ordered]@{}
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -442,6 +478,20 @@ if ($Script:TextesClairs) {
         if ($x.P) { $u.Pour = $x.P }
     }
 }
+# Textes courts (catalogue\TextesCourts.ps1) : une phrase d'une ligne (C) et, parfois, un nom plus court (N).
+# Le nom d'avant reste dans NomOrigine (recherche et captures « avant »).
+if ($Script:TextesCourts) {
+    foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+        $x = $Script:TextesCourts[[string]$t.Id]
+        if (-not $x) { continue }
+        if ($x.C) { $t.Court = $x.C }
+        if ($x.N) { if (-not $t.NomOrigine) { $t.NomOrigine = $t.Nom }; $t.Nom = $x.N }
+    }
+    foreach ($s in $Script:ServicesAGarder) {
+        $x = $Script:TextesCourts['SVC_' + $s.Nom]
+        if ($x -and $x.C) { $s.Court = $x.C }
+    }
+}
 # Garde-fou : un réglage sans niveau valide passe en orange (confirmation demandée).
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if (@('S', 'A', 'C') -notcontains [string]$t.Niveau) { $t.Niveau = 'A' } }
 foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [string]$u.Niveau) { $u.Niveau = 'A' } }
@@ -529,6 +579,15 @@ function Set-ToutAfficher([bool]$Oui) {
 
 if (-not $Moteur) { Start-DetectionMateriel }
 
+# Vérification de l'état réel (Get-Verifier) : les valeurs et services PROPRES à chaque réglage, gardés avant les
+# fusions. Une ligne fusionnée fait aussi les valeurs de l'autre outil, mais elle est « déjà faite » dès que son effet
+# est là : exiger en plus les valeurs de l'autre outil la faisait passer pour « pas faite » chez presque tout le monde.
+foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+    if ($t -isnot [hashtable] -or $t.ContainsKey('RegistrePropre')) { continue }
+    $t.RegistrePropre = @(@($t.Registre) | Where-Object { $_ })
+    $t.ServicesPropres = @(@($t.Services) | Where-Object { $_ })
+}
+
 # Fusions : le réglage gardé reçoit aussi les valeurs de registre, les services et les scripts de l'autre.
 foreach ($id in @($Script:Fusions.Keys)) {
     $masque = $Script:ParId[$id]; $garde = $Script:ParId[$Script:Fusions[$id]]
@@ -585,9 +644,9 @@ foreach ($t in $Script:TousReglages) {
     }
 }
 
-# Moins de pages : Explorateur rejoint Interface, Réseau rejoint Confidentialité.
-$Script:FusionsThemes = @{ 'Explorateur' = 'Interface'; 'Réseau' = 'Confidentialité et réseau'; 'Confidentialité' = 'Confidentialité et réseau' }
-$Script:IntrosFusion = @{ 'Interface' = 'Apparence, barre des tâches, menu Démarrer, explorateur de fichiers et clic droit.'; 'Confidentialité et réseau' = 'Télémétrie, pubs, pistage, connexion et DNS.' }
+# Moins de pages : Réseau rejoint Confidentialité. L'Explorateur a sa propre page (« Explorateur Windows », 04/12).
+$Script:FusionsThemes = @{ 'Réseau' = 'Confidentialité et réseau'; 'Confidentialité' = 'Confidentialité et réseau' }
+$Script:IntrosFusion = @{ 'Confidentialité et réseau' = 'Télémétrie, pubs, pistage, connexion et DNS.' }
 $nouveauxThemes = [ordered]@{}
 foreach ($k in $Script:Themes.Keys) {
     $cible = if ($Script:FusionsThemes.ContainsKey($k)) { $Script:FusionsThemes[$k] } else { $k }
@@ -611,7 +670,7 @@ function Get-ClassementBrut([string]$Id) {
     if ($Script:ThemeParId.ContainsKey($Id)) { return $Script:ThemeParId[$Id] }
     if ($Id -like 'WU_DNS_*') { return 'Réseau|DNS' }
     if ($Id -like 'WU_WPFAppx*' -or $Id -like 'CAP_Appx_*') { return 'Applis Windows|Supprimer des applis' }
-    if ($Id -like 'WA_Retirer*') { return 'Explorateur|Menu clic droit' }
+    if ($Id -like 'WA_Retirer*') { return 'Explorateur Windows|Menu clic droit' }
     return 'Applis Windows|Divers'
 }
 
@@ -961,7 +1020,11 @@ function Get-CommandeWinget([string[]]$Ids, [string]$Verbe) {
 if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
     Write-Host "winget est introuvable. Onglet Outils : « Installer ou réparer winget »." -ForegroundColor Red
 } else {
-    foreach ($i in @(__IDS__)) {
+    $ids = @(__IDS__); $k = 0
+    foreach ($i in $ids) {
+        $k++
+        # Barre de Tweakium : le logiciel en cours ; winget affiche ensuite son téléchargement (« 45 MB / 100 MB »).
+        Write-Progress -Activity 'winget' -Status ('{0} ({1} sur {2})' -f $i, $k, $ids.Count)
         Write-Host "`n=== $i ===" -ForegroundColor Cyan
         # Les applis du Microsoft Store ont un identifiant « msstore:XXXX » dans le catalogue.
         if ($i -like 'msstore:*') { winget __VERBE__ --id $i.Substring(8) -e --source msstore --accept-source-agreements __EXTRA__ }
@@ -1199,9 +1262,51 @@ if ($Moteur) {
     }
     function Get-ListeTexte($x) { return ,@(@($x) | Where-Object { $null -ne $_ -and [string]$_ -ne '' } | ForEach-Object { [string]$_ }) }
 
+    # Ce que l'appli lit sur le PC pour savoir si un réglage est déjà fait (voir « 4 bis. Vérifications »).
+    function Get-Verifier($T) {
+        if ($T.Verifier -is [string]) { return ,@() }                       # 'Aucun' : action ponctuelle, rien à lire
+        $propres = New-Object System.Collections.ArrayList
+        if ($null -ne $T.Verifier) { foreach ($v in @($T.Verifier)) { if ($v) { [void]$propres.Add($v) } } }
+        else {
+            $sources = if ($T.ContainsKey('RegistrePropre')) { @($T.RegistrePropre) } else { @($T.Registre) }
+            foreach ($o in $sources) { if ($o) { [void]$propres.Add($o) } }
+            # Services : ceux que la ligne coupe encore (un service rendu à une autre ligne ne compte plus ici).
+            $noms = @(@($T.Services) | Where-Object { $_ } | ForEach-Object { [string]$_.Nom })
+            $svc = if ($T.ContainsKey('ServicesPropres')) { @($T.ServicesPropres) } else { @($T.Services) }
+            foreach ($s in $svc) { if ($s -and $noms -contains [string]$s.Nom) { [void]$propres.Add((VerifService $s.Nom ([int]$s.Start))) } }
+            # Fonctions facultatives de Windows à activer.
+            foreach ($f in @($T.Fonctions)) { if ($f) { [void]$propres.Add((VerifFonction $f $true)) } }
+        }
+        if ($T.VerifierAussi -and $propres.Count -gt 0) {
+            $tous = @{ Sorte = 'Tous'; Liste = @($propres) }
+            $aussi = @{ Sorte = 'Tous'; Liste = @(@($T.VerifierAussi) | Where-Object { $_ }) }
+            return ,@(@{ Sorte = 'Ou'; Liste = @($tous, $aussi) })
+        }
+        return ,@($propres)
+    }
+    # Une vérification -> objet simple pour le JSON (valeurs en texte, listes en listes de textes).
+    function ConvertTo-Verif($v) {
+        $o = [ordered]@{}
+        foreach ($k in @($v.Keys)) {
+            $x = $v[$k]
+            if ($k -eq 'Tolerant' -or $k -eq 'Service') { continue }
+            if ($k -eq 'Liste') {
+                $l = New-Object System.Collections.ArrayList
+                foreach ($e in @($x)) { if ($e -is [System.Collections.IDictionary]) { [void]$l.Add((ConvertTo-Verif $e)) } }
+                $o.Liste = $l
+            }
+            elseif ($null -eq $x) { $o[[string]$k] = $null }
+            elseif ($x -is [bool]) { $o[[string]$k] = $x }
+            elseif ($x -is [string]) { $o[[string]$k] = $x }
+            elseif ($x -is [System.Collections.IEnumerable]) { $l = New-Object System.Collections.ArrayList; foreach ($e in $x) { [void]$l.Add([string]$e) }; $o[[string]$k] = $l }
+            else { $o[[string]$k] = [string]$x }
+        }
+        return $o
+    }
+
     # Tout ce que l'interface affiche, en JSON : écrit une fois par version, relu instantanément ensuite.
     function Export-CatalogueMoteur([string]$Chemin) {
-        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds'
+        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds', 'Court'
         $reglages = foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
             if (-not $t -or -not $t.Id) { continue }
             $o = [ordered]@{}
@@ -1218,11 +1323,15 @@ if ($Moteur) {
                 [ordered]@{ Chemin = [string]$r.Chemin; Nom = [string]$r.Nom; Valeur = $v; Type = $(if ($r.Type) { [string]$r.Type } else { 'DWord' }) }
             })
             $o.Services = @(foreach ($s in @($t.Services)) { if ($s) { [ordered]@{ Nom = [string]$s.Nom; Start = [int]$s.Start } } })
+            # Lecture de l'état réel (« Déjà fait » par Windows ou un autre outil), et ce que l'interrupteur éteint peut remettre.
+            $o.Verifier = @(foreach ($v in (Get-Verifier $t)) { ConvertTo-Verif $v })
+            $o.NonVerifiable = [bool]($t.Verifier -is [string])
+            $o.PasDeDefaut = [bool]$t.PasDeDefaut
             $o
         }
         $themes = foreach ($k in $Script:Themes.Keys) {
             $th = $Script:Themes[$k]
-            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s] } }) }
+            [ordered]@{ Nom = [string]$k; Glyphe = [string]$th.Glyphe; Intro = [string]$th.Intro; Repliable = [bool]$th.Repliable; Sections = @(foreach ($s in $th.Sections.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$th.Sections[$s]; Phrase = $(if ($Script:PhrasesSections) { [string]$Script:PhrasesSections["$k|$s"] } else { '' }) } }) }
         }
         $ultimate = foreach ($u in $Script:CatalogueUltimate) {
             [ordered]@{ Fichier = [string]$u.Fichier; Nom = [string]$u.Nom; Description = [string]$u.Description; Niveau = [string]$u.Niveau; Theme = [string]$u.Theme
@@ -1235,7 +1344,7 @@ if ($Moteur) {
             Themes = @($themes)
             SectionsOutils = @(foreach ($s in $Script:SectionsOutils.Keys) { [ordered]@{ Nom = [string]$s; Glyphe = [string]$Script:SectionsOutils[$s] } })
             Ultimate = @($ultimate)
-            ServicesAGarder = @(foreach ($s in $Script:ServicesAGarder) { [ordered]@{ Nom = [string]$s.Nom; Affiche = [string]$s.Affiche; Description = [string]$s.Description; Casse = [string]$s.Casse } })
+            ServicesAGarder = @(foreach ($s in $Script:ServicesAGarder) { [ordered]@{ Nom = [string]$s.Nom; Affiche = [string]$s.Affiche; Description = [string]$s.Description; Casse = [string]$s.Casse; Court = [string]$s.Court } })
             Profils = @(foreach ($n in $Script:Profils.Keys) { $p = $Script:Profils[$n]; [ordered]@{ Nom = [string]$n; Glyphe = [string]$p.Glyphe; Description = [string]$p.Description; Preset = [string]$p.Preset; Reglages = (Get-ListeTexte $p.Reglages); CouperUsages = (Get-ListeTexte $p.CouperUsages) } })
             QuestionsProfil = @(foreach ($q in $Script:QuestionsProfil) { [ordered]@{ Cle = [string]$q.Cle; Texte = [string]$q.Texte; Aide = [string]$q.Aide; Usages = (Get-ListeTexte $q.Usages); Exclure = (Get-ListeTexte $q.Exclure) } })
             Doublons = (ConvertTo-Simple $Script:Doublons)
@@ -1245,6 +1354,7 @@ if ($Moteur) {
             Actions = @(foreach ($a in $Script:ActionsToutes) { if ($a -is [hashtable] -and $a.Nom) { [ordered]@{ Nom = [string]$a.Nom; Niveau = $(if (@('S', 'A', 'C') -contains [string]$a.Niveau) { [string]$a.Niveau } else { 'A' }); Info = [string]$a.Info; Code = [string]$a.Code } } })
             Panneaux = @(foreach ($x in $Script:PanneauxTous) { [ordered]@{ Nom = [string]$x.Nom; Cmd = [string]$x.Cmd; Args = [string]$x.Args } })
             WinaeroNonApplicables = (Get-ListeTexte $Script:WinaeroNonApplicables)
+            Inutiles = @(foreach ($k in $Script:Inutiles.Keys) { [ordered]@{ Id = [string]$k; Si = (Get-ListeTexte $Script:Inutiles[$k].Si); Note = [string]$Script:Inutiles[$k].Note } })
             ElementsSauvegarde = @(foreach ($e in $Script:ElementsSauvegarde) { $c = ''; try { $c = [string](& $e.Dossier) } catch { }; [ordered]@{ Cle = [string]$e.Cle; Nom = [string]$e.Nom; Defaut = [bool]$e.Defaut; Chemin = $c } })
             Massgrave = @(foreach ($k in $Script:ProduitsMassgrave.Keys) { [ordered]@{ Cle = [string]$k; Page = [string]$Script:ProduitsMassgrave[$k].Page; Nom = [string]$Script:ProduitsMassgrave[$k].Nom } })
             AideReglages = [string]$Script:AideReglages
@@ -1277,6 +1387,83 @@ if ($Moteur) {
             return
         }
         Undo-Selection $liste
+    }
+    # « Déjà fait » sans trace de Tweakium (Windows, un autre outil, le profil de l'ISO) : rien à restaurer,
+    # alors l'interrupteur éteint remet le réglage de base de Windows. Une valeur écrite par le réglage est
+    # supprimée (Windows reprend alors sa valeur de base) ; un service repasse en Manuel (en Automatique si le
+    # réglage le voulait en Manuel). Une valeur que le réglage supprime ne peut pas être recréée : elle reste.
+    # Renvoie « FAIT:<id> » pour chaque réglage remis.
+    function Reset-MoteurDefaut([string[]]$Ids) {
+        $explorateur = $false
+        foreach ($id in $Ids) {
+            if (-not $Script:ParId.ContainsKey($id)) { continue }
+            $t = $Script:ParId[$id]
+            if ($Script:Etat.ContainsKey($t.Id)) { continue }
+            try {
+                if ($t.Avant) { & $t.Avant }
+                Write-Journal "Réglage de base de Windows : $($t.Nom)"
+                # Valeurs de base connues (ex. souris : 1, 6, 10) : écrites telles quelles. Supprimer ces valeurs-là
+                # laisserait Windows sans réglage, au lieu de remettre le sien.
+                $deBase = @{}
+                foreach ($o in @($t.Defaut)) {
+                    if (-not $o) { continue }
+                    $o.Tolerant = $true
+                    Set-Operation $o
+                    $deBase[("$($o.Chemin)|$($o.Nom)").ToLower()] = $true
+                }
+                foreach ($o in @(Get-OperationsRegistre $t)) {
+                    if ($deBase.ContainsKey(("$($o.Chemin)|$($o.Nom)").ToLower())) { continue }
+                    if ($o.Service) {
+                        $v = if ([int]$o.Valeur -eq 3) { 2 } else { 3 }
+                        $n = RegVal $o.Chemin 'Start' $v; $n.Service = $o.Service; $n.Tolerant = $true
+                        Set-Operation $n
+                        if ($v -eq 2 -and -not $Script:Simulation) { Start-Service -Name $o.Service -ErrorAction SilentlyContinue }
+                    }
+                    elseif ($o.Type -eq 'Supprimer') { continue }
+                    else { Remove-ValeurRegistre $o.Chemin $o.Nom }
+                }
+                if ($t.ApresDefaut -and -not $Script:Simulation) { & $t.ApresDefaut }
+                if ($t.Explorateur) { $explorateur = $true }
+                Write-Journal "Remis comme Windows de base : $($t.Nom)" 'OK'
+                'FAIT:' + $t.Id
+            } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }
+        }
+        if ($explorateur) { Restart-Explorateur }
+    }
+    # Appli « déjà supprimée » : l'interrupteur éteint la réinstalle. Windows la remet tout seul s'il en a encore
+    # les fichiers (installée pour un autre compte) ; sinon le Microsoft Store s'ouvre sur elle.
+    # Renvoie « FAIT:<id> » (réinstallée), « STORE:<id> » (Store ouvert) ou « SANSSTORE:<id> » (pas de Store sur ce PC).
+    function Install-MoteurApplis([string[]]$Ids) {
+        foreach ($id in $Ids) {
+            if (-not $Script:ParId.ContainsKey($id)) { continue }
+            $t = $Script:ParId[$id]
+            if (-not $t.Appx) { continue }
+            $motifs = @([string]$t.Appx -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            Write-Journal "Réinstallation : $($t.Nom)"
+            if ($Script:Simulation) { Write-Journal "  (simulation) réinstallation de $($motifs -join ', ')"; 'FAIT:' + $t.Id; continue }
+            $remises = 0
+            foreach ($m in $motifs) {
+                foreach ($p in @(Get-AppxPackage -AllUsers -Name $m -ErrorAction SilentlyContinue)) {
+                    if (-not $p.InstallLocation) { continue }
+                    $manifeste = Join-Path $p.InstallLocation 'AppxManifest.xml'
+                    if (-not (Test-Path -LiteralPath $manifeste)) { continue }
+                    try { Add-AppxPackage -Register $manifeste -DisableDevelopmentMode -ErrorAction Stop; $remises++; Write-Journal "  Remise : $($p.Name)" }
+                    catch { Write-Journal "  $($p.Name) : $($_.Exception.Message)" 'Attention' }
+                }
+            }
+            $Script:AppxListe = $null
+            if ($remises -gt 0) { Write-Journal "Réinstallée : $($t.Nom)" 'OK'; 'FAIT:' + $t.Id; continue }
+            if (-not (Get-AppxPackage -Name Microsoft.WindowsStore -ErrorAction SilentlyContinue)) {
+                Write-Journal "Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie." 'Attention'
+                'SANSSTORE:' + $t.Id; continue
+            }
+            # Une seule appli de Microsoft : sa page dans le Store. Sinon : une recherche dans le Store.
+            $lien = if ($motifs.Count -eq 1 -and $motifs[0] -notmatch '[\*\?]' -and ($motifs[0] -like 'Microsoft.*' -or $motifs[0] -like 'MicrosoftCorporationII.*')) { 'ms-windows-store://pdp/?PFN=' + $motifs[0] + '_8wekyb3d8bbwe' }
+                    elseif ($motifs.Count -eq 1) { 'ms-windows-store://search/?query=' + [uri]::EscapeDataString((($motifs[0] -replace '[\*\?]', '') -replace '^Microsoft(Windows|Corporation\w*)?\.', '' -replace '\.', ' ').Trim()) }
+                    else { 'ms-windows-store://home' }
+            try { Start-Process $lien; Write-Journal "  Microsoft Store ouvert : clique sur « Obtenir » pour la réinstaller." } catch { Write-Journal "  Store : $($_.Exception.Message)" 'Attention' }
+            'STORE:' + $t.Id
+        }
     }
     # Scripts Ultimate cochés : lancés après les réglages (le point de restauration est alors déjà fait).
     function Start-MoteurScripts([string[]]$Fichiers, [bool]$PointRestauration) {
@@ -1338,6 +1525,45 @@ if ($Moteur) {
     }
 
     # ----- Réinstallation : sauvegarde, ISO, clé USB, Rufus -----
+    # Copie robocopy avec une vraie barre de progression (sauvegarde, et sa remise après la réinstallation) : la taille de
+    # ce qui sera copié est d'abord comptée (robocopy /L, la même liste), puis chaque fichier copié fait avancer la barre
+    # (une ligne par fichier avec /BYTES, lue ici et pas écrite dans le journal). $Copies : @{ Source; Cible; Nom; Chemin; Options }.
+    $Script:CodeCopie = @'
+function Copy-AvecProgression([object[]]$Copies, [string]$Activite) {
+    $commun = @('/E', '/XJ', '/XX', '/BYTES', '/NJH', '/NJS', '/NDL', '/NC', '/NP', '/R:1', '/W:1')
+    $total = 0L
+    foreach ($c in $Copies) {
+        Write-Progress -Activity $Activite -Status ('Calcul de la taille : ' + $c.Nom)
+        $c.Octets = 0L
+        & robocopy.exe $c.Source $c.Cible /L @commun @($c.Options) | ForEach-Object { if ([string]$_ -match '^\s*(\d+)\s+\S') { $c.Octets += [long]$matches[1] } }
+        $total += $c.Octets
+    }
+    Write-Host ('À copier : {0:N1} Go.' -f ($total / 1GB))
+    $fait = 0L
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
+    foreach ($c in $Copies) {
+        Write-Host ''; Write-Host ('== ' + $c.Nom + $(if ($c.Chemin) { ' : ' + $c.Chemin })) -ForegroundColor Yellow
+        $statut = $c.Nom
+        $avant = $fait
+        Write-Progress -Activity $Activite -Status $statut -PercentComplete ([Math]::Min(100, [int](100 * $fait / [Math]::Max(1, $total)))) -CurrentOperation ('{0}/{1}' -f $fait, [Math]::Max(1, $total))
+        & robocopy.exe $c.Source $c.Cible /MT:8 @commun @($c.Options) | ForEach-Object {
+            $l = [string]$_
+            if ($l -match '^\s*(\d+)\s+\S') {
+                $fait += [long]$matches[1]
+                if ($chrono.ElapsedMilliseconds -ge 250) {
+                    $chrono.Restart()
+                    $f = [Math]::Min($fait, $total)
+                    Write-Progress -Activity $Activite -Status $statut -PercentComplete ([Math]::Min(100, [int](100 * $f / [Math]::Max(1, $total)))) -CurrentOperation ('{0}/{1}' -f $f, [Math]::Max(1, $total))
+                }
+            } elseif ($l.Trim()) { $l }
+        } | Out-Host
+        $c.Code = $LASTEXITCODE
+        if ($c.Code -ge 8) { Write-Host ('Des fichiers n''ont pas été copiés (robocopy, code {0}) : voir les lignes au-dessus.' -f $c.Code) -ForegroundColor Red }
+        $fait = $avant + $c.Octets
+    }
+    Write-Progress -Activity $Activite -Status 'Copie terminée' -PercentComplete 100 -CurrentOperation ('{0}/{1}' -f $total, [Math]::Max(1, $total))
+}
+'@
     function Start-Sauvegarde([string]$Destination, [string[]]$Elements, [bool]$Applis, [bool]$Pilotes, [bool]$Wifi) {
         $dest = $Destination
         $liste = @($Script:ElementsSauvegarde | Where-Object { @($Elements) -contains $_.Cle })
@@ -1346,26 +1572,44 @@ if ($Moteur) {
         [void]$l.AppendLine("`$dest = '$($dest -replace "'", "''")'")
         [void]$l.AppendLine('New-Item -ItemType Directory -Path $dest -Force | Out-Null')
         [void]$l.AppendLine('Write-Host "Sauvegarde vers $dest" -ForegroundColor Cyan')
+        # Dossiers node_modules d'un projet JavaScript (un package.json à côté) : des dizaines de milliers de petits fichiers,
+        # refaits par npm install, donc pas copiés. Ceux qui font partie d'un site déjà construit (sans package.json à côté)
+        # sont gardés. Ni node_modules, ni .git, ni les jonctions ne sont parcourus.
+        [void]$l.AppendLine(@'
+function Get-NodeModules([string]$d, [int]$p = 0) {
+    if ($p -gt 20) { return }
+    try { $sous = [IO.Directory]::GetDirectories($d) } catch { return }
+    foreach ($s in $sous) {
+        try { if ([IO.File]::GetAttributes($s) -band [IO.FileAttributes]::ReparsePoint) { continue } } catch { continue }
+        $n = [IO.Path]::GetFileName($s)
+        if ($n -eq 'node_modules') { if ([IO.File]::Exists([IO.Path]::Combine($d, 'package.json'))) { $s } }
+        elseif ($n -ne '.git') { Get-NodeModules $s ($p + 1) }
+    }
+}
+'@)
+        [void]$l.AppendLine($Script:CodeCopie)
+        [void]$l.AppendLine('$copies = @()')
         foreach ($e in $liste) {
             foreach ($src in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
-                [void]$l.AppendLine("Write-Host ''; Write-Host '== $($e.Nom -replace "'", "''") : $($src -replace "'", "''")' -ForegroundColor Yellow")
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' | Out-Host }")
+                $s = $src -replace "'", "''"
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$s') { `$copies += @{ Source = '$s'; Cible = (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")'); Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$s'; Options = @(@('/XD', 'Cache', 'Code Cache', 'GPUCache', 'CachedData', 'Temp') + @(Get-NodeModules '$s')) } }")
             }
         }
+        [void]$l.AppendLine("if (`$copies.Count) { Copy-AvecProgression `$copies 'Sauvegarde' }")
         if ($options.Applis) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Liste des applis" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Liste des applis"; Write-Host ""; Write-Host "== Liste des applis" -ForegroundColor Yellow')
             [void]$l.AppendLine('$cles = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"')
             [void]$l.AppendLine('Get-ItemProperty $cles -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | Sort-Object DisplayName -Unique | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize | Out-String -Width 300 | Set-Content (Join-Path $dest "applis-installees.txt") -Encoding UTF8')
             [void]$l.AppendLine('if (Get-Command winget -ErrorAction SilentlyContinue) { winget export -o (Join-Path $dest "applis-winget.json") --accept-source-agreements | Out-Host } else { Write-Host "winget absent : seule la liste texte est faite." -ForegroundColor DarkYellow }')
         }
         if ($options.Pilotes) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Pilotes (peut prendre quelques minutes)" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Pilotes (peut prendre quelques minutes)"; Write-Host ""; Write-Host "== Pilotes (peut prendre quelques minutes)" -ForegroundColor Yellow')
             [void]$l.AppendLine('New-Item -ItemType Directory -Path (Join-Path $dest "Pilotes") -Force | Out-Null; try { Export-WindowsDriver -Online -Destination (Join-Path $dest "Pilotes") | Out-Null; Write-Host "Pilotes exportés." -ForegroundColor Green } catch { Write-Host $_.Exception.Message -ForegroundColor Red }')
         }
         if ($options.Wifi) {
-            [void]$l.AppendLine('Write-Host ""; Write-Host "== Réseaux Wi-Fi" -ForegroundColor Yellow')
+            [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Réseaux Wi-Fi"; Write-Host ""; Write-Host "== Réseaux Wi-Fi" -ForegroundColor Yellow')
             [void]$l.AppendLine('New-Item -ItemType Directory -Path (Join-Path $dest "Wi-Fi") -Force | Out-Null; netsh wlan export profile key=clear folder="$(Join-Path $dest "Wi-Fi")" | Out-Host')
         }
         [void]$l.AppendLine(@'
@@ -1492,6 +1736,12 @@ if (`$navigateur) {
             $L.Add('      </RunSynchronous>'); $L.Add('    </component>'); $L.Add('  </settings>')
         }
         $cmds = @()
+        # Langue de Windows choisie à la page Réinstallation : seulement si l'ISO l'a déjà, ou si « Créer l'ISO » l'ajoute.
+        $langueWin = [string]$OptionsXml['LangueWindows']
+        if ($langueWin -notmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)+$') { $langueWin = '' }
+        # Langue ajoutée par « Créer ton ISO » : ses fichiers sont dans \Tweakium\langue de l'ISO ou de la clé, avec le
+        # script qui les ajoute au Windows installé (ScriptIso.CodeLangue). Rien à faire si l'ISO a déjà la langue.
+        if ($langueWin -and -not $PourWtg) { $cmds += 'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do @if exist %d:\Tweakium\langue\ajouter-langue.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\Tweakium\langue\ajouter-langue.ps1' }
         if ([bool]$OptionsXml['SansCompteMS']) { $cmds += 'reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansCollecte']) { $cmds += 'reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f' }
         if ([bool]$OptionsXml['SansBitLocker']) { $cmds += 'reg add HKLM\SYSTEM\CurrentControlSet\Control\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f' }
@@ -1509,13 +1759,18 @@ if (`$navigateur) {
         }
         $L.Add('  <settings pass="oobeSystem">')
         $region = [bool]$OptionsXml['Region']
-        if ($region) {
-            $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
-            $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+        if ($region -or $langueWin) {
             $L.Add((& $comp 'Microsoft-Windows-International-Core'))
-            if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
-            if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
-            $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>")
+            if ($region) {
+                $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
+                $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+                if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
+                if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
+            }
+            # Sans « région de ce PC » : clavier, formats et langue des programmes suivent la langue de Windows.
+            if (-not $region) { $L.Add("      <InputLocale>$langueWin</InputLocale>"); $L.Add("      <SystemLocale>$langueWin</SystemLocale>") }
+            if ($langueWin) { $L.Add("      <UILanguage>$langueWin</UILanguage>") }
+            $L.Add("      <UserLocale>$(if ($region) { & $esc (Get-Culture).Name } else { $langueWin })</UserLocale>")
             $L.Add('    </component>')
         }
         $L.Add((& $comp 'Microsoft-Windows-Shell-Setup'))
@@ -1528,6 +1783,9 @@ if (`$navigateur) {
             $premiers += "net user &quot;$n&quot; /logonpasswordchg:yes"
             $premiers += 'net accounts /maxpwage:unlimited'
         }
+        # Langue ajoutée pendant l'installation : elle ne devient pas d'elle-même la langue de l'écran de connexion ni celle
+        # des comptes créés plus tard. On y copie les réglages de langue du premier compte (Windows 11, module International).
+        if ($langueWin -and -not $PourWtg) { $premiers += (& $esc 'powershell -NoProfile -Command "if (Get-Command Copy-UserInternationalSettingsToSystem -ErrorAction SilentlyContinue) { Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true }"') }
         # Première session : Tweakium s'ouvre et montre ce que le profil va remettre (rien n'est appliqué sans ton accord).
         if ($tweakiumCle) { $premiers += (& $esc 'cmd /c if exist C:\ProgramData\Tweakium\Cle\Tweakium.exe start "" C:\ProgramData\Tweakium\Cle\Tweakium.exe -Profil C:\ProgramData\Tweakium\Cle\profil-tweakium.json') }
         if ($premiers.Count) {
@@ -1592,6 +1850,15 @@ if (`$navigateur) {
     }
     $Script:CodeCle = @'
 function Etape([string]$t, [int]$p) { Write-Progress -Activity 'Clé USB Windows' -Status $t -PercentComplete $p; Write-Host ("  " + $t) -ForegroundColor Cyan }
+# Ligne de DISM : son pourcentage fait avancer la barre de Tweakium entre $De et $A (le reste va dans le journal).
+function Get-LigneDism([string]$Ligne, [int]$De, [int]$A, [string]$Texte) {
+    if ($Ligne -match '(\d{1,3}(?:[.,]\d+)?)\s?%') {
+        $v = [Math]::Min(100, [double]($matches[1] -replace ',', '.'))
+        Write-Progress -Activity 'Clé USB Windows' -Status $Texte -PercentComplete ($De + [int](($A - $De) * $v / 100))
+        return
+    }
+    $Ligne
+}
 function Write-Brut([int]$Disque, [long]$Position, [byte[]]$Donnees) {
     $flux = New-Object IO.FileStream("\\.\PhysicalDrive$Disque", [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite, 4096, [IO.FileOptions]::WriteThrough)
     try { [void]$flux.Seek($Position, 'Begin'); $flux.Write($Donnees, 0, $Donnees.Length); $flux.Flush() } finally { $flux.Dispose() }
@@ -1654,6 +1921,99 @@ function Add-UefiNtfs([int]$Disque) {
     [Array]::Copy($octets, $complet, $octets.Length)
     Write-Brut $Disque $p.Offset $complet
 }
+# L'ISO est ouvert sans lettre de lecteur : il n'apparaît pas dans « Ce PC » pendant la copie. Même code que
+# ScriptIso.CodeOuvrir (app\ScriptIso.cs), qui explique le principe.
+function Open-TweakiumIso([string]$Chemin, [string]$Nom) {
+    $base = Join-Path $env:ProgramData 'Tweakium\iso-ouvert'
+    $o = @{ Iso = $Chemin; Monte = $false; Dossier = (Join-Path $base $Nom); Note = (Join-Path $base ($Nom + '.txt')); Volume = $null; Racine = $null }
+    # Reste d'une fois où Tweakium a été fermé en plein travail : refermé d'abord.
+    if (Test-Path -LiteralPath $o.Note) {
+        $avant = ([IO.File]::ReadAllText($o.Note)).Trim()
+        Close-TweakiumIso @{ Iso = $avant; Monte = [bool]$avant; Dossier = $o.Dossier; Note = $o.Note }
+    }
+    Close-TweakiumIso @{ Dossier = $o.Dossier }
+    try {
+        if (-not (Get-DiskImage -ImagePath $Chemin).Attached) {
+            [void][IO.Directory]::CreateDirectory($base)
+            [IO.File]::WriteAllText($o.Note, $Chemin)
+            Mount-DiskImage -ImagePath $Chemin -Access ReadOnly -NoDriveLetter | Out-Null
+            $o.Monte = $true
+        }
+        for ($i = 0; $i -lt 40 -and -not $o.Volume; $i++) {
+            $o.Volume = @(Get-DiskImage -ImagePath $Chemin | Get-Volume -ErrorAction SilentlyContinue) | Select-Object -First 1
+            if (-not $o.Volume) { Start-Sleep -Milliseconds 500 }
+        }
+        if (-not $o.Volume) { throw "Windows n'arrive pas à ouvrir l'ISO." }
+        # Déjà ouvert avec une lettre (double-clic dans l'Explorateur) : lu tel quel, laissé ouvert s'il l'était.
+        $l = [string]$o.Volume.DriveLetter
+        if ($l -match '^[A-Za-z]$') { $o.Dossier = $null; $o.Racine = $l + ':\'; return $o }
+        [void][IO.Directory]::CreateDirectory($o.Dossier)
+        $r = @(& mountvol.exe ($o.Dossier + '\') ([string]$o.Volume.Path) 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw ("Windows n'arrive pas à ouvrir l'ISO (mountvol : " + ((@($r) | ForEach-Object { [string]$_ }) -join ' ').Trim() + ').') }
+        $o.Racine = $o.Dossier + '\'
+        return $o
+    } catch {
+        Close-TweakiumIso $o
+        throw
+    }
+}
+function Close-TweakiumIso($O) {
+    if (-not $O) { return }
+    if ($O.Dossier -and (Test-Path -LiteralPath $O.Dossier)) {
+        & mountvol.exe ($O.Dossier + '\') /D 2>&1 | Out-Null
+        try { [IO.Directory]::Delete($O.Dossier) } catch { }
+    }
+    if ($O.Monte -and $O.Iso) { try { Dismount-DiskImage -ImagePath $O.Iso -ErrorAction Stop | Out-Null } catch { } }
+    if ($O.Note -and (Test-Path -LiteralPath $O.Note)) { Remove-Item -LiteralPath $O.Note -Force -ErrorAction SilentlyContinue }
+}
+# Copie tout le contenu de l'ISO sur la clé, sauf $Exclus. Les dossiers sont créés par .NET : New-Item -Force sur la
+# racine de la clé (« F:\ ») échoue dans Windows PowerShell 5.1 avec « Le chemin d'accès n'a pas une forme conforme ».
+function Copy-Iso([string]$Source, [string]$Cible, [string[]]$Exclus) {
+    $fichiers = @(Get-ChildItem -LiteralPath ($Source + '\') -Recurse -File -Force | Where-Object { $Exclus -notcontains $_.FullName })
+    if (-not $fichiers.Count) { throw 'L''ISO ouvert est vide.' }
+    $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
+    $fait = 0L; $palier = 0
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
+    $tampon = New-Object byte[] (4MB)
+    foreach ($f in $fichiers) {
+        $rel = $f.FullName.Substring($Source.Length)
+        $dest = $Cible + $rel
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+        if ($f.Length -gt 64MB) {
+            # Gros fichier (install.wim : plusieurs Go) : copié par morceaux, la barre de Tweakium avance pendant sa copie.
+            $de = New-Object IO.FileStream($f.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 4MB)
+            try {
+                $vers = New-Object IO.FileStream($dest, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None, 4MB)
+                try {
+                    $copie = 0L
+                    while (($lu = $de.Read($tampon, 0, $tampon.Length)) -gt 0) {
+                        $vers.Write($tampon, 0, $lu)
+                        $copie += $lu
+                        if ($chrono.ElapsedMilliseconds -ge 250) {
+                            $chrono.Restart()
+                            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * ($fait + $copie) / $total)) -CurrentOperation ('{0}/{1}' -f ($fait + $copie), $total)
+                        }
+                    }
+                } finally { $vers.Dispose() }
+            } finally { $de.Dispose() }
+        }
+        else { Copy-Item -LiteralPath $f.FullName -Destination $dest -Force }
+        # Les fichiers d'un ISO sont en lecture seule et la copie garde cet attribut : enlevé, sinon autorun.inf (réécrit
+        # plus bas) et les autres fichiers de la clé refusent d'être modifiés (« L'accès au chemin d'accès est refusé »).
+        $a = [int][IO.File]::GetAttributes($dest)
+        if ($a -band 1) { $a = $a -band -bnot 1; [IO.File]::SetAttributes($dest, [IO.FileAttributes]$(if ($a) { $a } else { 128 })) }
+        $fait += $f.Length
+        if ($chrono.ElapsedMilliseconds -ge 250 -or $fait -ge $total) {
+            $chrono.Restart()
+            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total)) -CurrentOperation ('{0}/{1}' -f $fait, $total)
+        }
+        $p = [int][Math]::Floor(100 * $fait / $total)
+        if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host "    $palier %" }
+    }
+    Write-Host ('    {0} fichiers copiés ({1} Go).' -f $fichiers.Count, [Math]::Round($total / 1GB, 1))
+}
+$efface = $false
+$ouvert = $null
 try {
 $ErrorActionPreference = 'Stop'
 $d = Get-Disk -Number $n
@@ -1662,8 +2022,8 @@ Write-Host ''
 Write-Host ("Clé : {0}, {1} Go (disque n°{2})" -f $d.FriendlyName.Trim(), [Math]::Round($d.Size / 1GB), $n) -ForegroundColor Yellow
 Write-Host "ISO : $iso" -ForegroundColor Yellow
 Write-Host ("Options : {0}, {1}, {2}" -f $schema, $fs, $(if ($wtg) { 'Windows To Go' } else { 'installation standard' })) -ForegroundColor Yellow
-if ((Read-Host 'Tape EFFACER (en majuscules) pour tout effacer sur cette clé') -cne 'EFFACER') { throw 'Annulé : rien n''a été touché.' }
 Etape 'Effacement' 2
+$efface = $true
 Set-Disk -Number $n -IsReadOnly $false -ErrorAction SilentlyContinue
 Set-Disk -Number $n -IsOffline $false -ErrorAction SilentlyContinue
 if ((Get-Disk -Number $n).PartitionStyle -ne 'RAW') { Clear-Disk -Number $n -RemoveData -RemoveOEM -Confirm:$false }
@@ -1712,11 +2072,11 @@ if ($wtg) {
 }
 Start-Sleep -Seconds 2
 Etape 'Ouverture de l''ISO' 10
-$img = Mount-DiskImage -ImagePath $iso -PassThru
-Start-Sleep -Seconds 2
-$src = [string]($img | Get-Volume).DriveLetter + ':'
-if ($src -eq ':') { throw 'L''ISO n''a pas reçu de lettre de lecteur.' }
+# ISO déjà ouvert avec une lettre (par l'Explorateur ou par toi) : il est repris tel quel et laissé ouvert à la fin.
+$ouvert = Open-TweakiumIso $iso 'cle'
 try {
+    $src = $ouvert.Racine.TrimEnd('\')
+    if (-not (Test-Path -LiteralPath "$src\sources\boot.wim")) { throw "Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)." }
     $image = @("$src\sources\install.wim", "$src\sources\install.esd") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if ($wtg) {
         if (-not $image) { throw 'install.wim / install.esd introuvable dans l''ISO.' }
@@ -1728,7 +2088,7 @@ try {
         $choix = 0
         if ($editions.Count -eq 1) { $choix = $editions[0].ImageIndex } else { while (-not ($editions.ImageIndex -contains $choix)) { $choix = [int](Read-Host 'Numéro de l''édition à installer sur la clé') } }
         Etape 'Installation de Windows sur la clé (DISM, 10 à 30 minutes)' 15
-        dism.exe /Apply-Image /ImageFile:"$image" /Index:$choix /ApplyDir:"$win\" | Out-Host
+        dism.exe /Apply-Image /ImageFile:"$image" /Index:$choix /ApplyDir:"$win\" | ForEach-Object { Get-LigneDism $_ 15 85 'Installation de Windows sur la clé (DISM, 10 à 30 minutes)' } | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "DISM a échoué (code $LASTEXITCODE)." }
         Etape 'Fichiers de démarrage' 85
         $firm = if ($schema -eq 'GPT') { 'UEFI' } else { 'ALL' }
@@ -1746,22 +2106,20 @@ try {
     } else {
         $usb = Get-Lettre $n $part.PartitionNumber
         $exclus = if ($fs -eq 'FAT32') { @("$src\sources\install.wim", "$src\sources\install.esd") } else { @() }
-        $fichiers = @(Get-ChildItem -LiteralPath "$src\" -Recurse -File | Where-Object { $exclus -notcontains $_.FullName })
-        $total = ($fichiers | Measure-Object Length -Sum).Sum; if (-not $total) { $total = 1 }
-        $fait = 0L
-        foreach ($f in $fichiers) {
-            $rel = $f.FullName.Substring($src.Length)
-            $dest = "$usb$rel"
-            New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-            Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
-            $fait += $f.Length
-            Write-Progress -Activity 'Clé USB Windows' -Status "Copie : $rel" -PercentComplete (12 + [int](70 * $fait / $total))
+        if ($fs -eq 'FAT32' -and (Test-Path -LiteralPath "$src\Tweakium\Sauvegarde")) {
+            # FAT32 refuse les fichiers de plus de 4 Go : ceux de ta sauvegarde restent sur ton disque de sauvegarde.
+            foreach ($g in @(Get-ChildItem -LiteralPath "$src\Tweakium\Sauvegarde" -Recurse -File -Force | Where-Object { $_.Length -gt 4GB - 1 })) {
+                $exclus += $g.FullName
+                Write-Host ("  Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({0})." -f $g.FullName.Substring($src.Length)) -ForegroundColor Yellow
+            }
         }
+        Etape 'Copie des fichiers de Windows sur la clé' 12
+        Copy-Iso $src $usb $exclus
         if ($fs -eq 'FAT32' -and $image) {
             if ((Get-Item -LiteralPath $image).Length -gt 4GB - 1) {
                 if ($image -like '*.esd') { throw 'install.esd fait plus de 4 Go : choisis NTFS comme système de fichiers.' }
                 Etape 'install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)' 85
-                dism.exe /Split-Image /ImageFile:"$image" /SWMFile:"$usb\sources\install.swm" /FileSize:3800 | Out-Host
+                dism.exe /Split-Image /ImageFile:"$image" /SWMFile:"$usb\sources\install.swm" /FileSize:3800 | ForEach-Object { Get-LigneDism $_ 85 92 'install.wim fait plus de 4 Go : découpage avec DISM (quelques minutes)' } | Out-Host
                 if ($LASTEXITCODE -ne 0) { throw "DISM a échoué (code $LASTEXITCODE)." }
             } else {
                 Etape 'Copie de l''image de Windows' 85
@@ -1775,7 +2133,11 @@ try {
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
-            Copy-Item -LiteralPath $tweakiumCle -Destination "$usb\Tweakium" -Recurse -Force
+            # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon l'ancien profil gagnerait), sauf la
+            # sauvegarde que « Créer l'ISO » a mise dedans, la note qui dit où elle est restée, et ta langue (\Tweakium\langue).
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { 'Sauvegarde', 'sauvegarde-sur-disque.txt', 'langue' -notcontains $_.Name } | Remove-Item -Recurse -Force }
+            else { New-Item -ItemType Directory -Path "$usb\Tweakium" -Force | Out-Null }
+            Get-ChildItem -LiteralPath $tweakiumCle -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Copy-Item -Destination "$usb\Tweakium" -Recurse -Force
         }
         if ($piloteReseau) {
             # Windows Setup installe tout seul les pilotes du dossier $WinPEDriver$ à la racine de la clé.
@@ -1793,11 +2155,17 @@ try {
         }
     }
 } finally {
-    Dismount-DiskImage -ImagePath $iso | Out-Null
+    Close-TweakiumIso $ouvert; $ouvert = $null
 }
 if ($labelEtendu -and -not $wtg) {
-    Set-Content -LiteralPath "$usb\autorun.inf" -Encoding Unicode -Value "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label"
-    attrib.exe +h +s "$usb\autorun.inf" | Out-Null
+    # Le nom et l'icône de la clé dans l'Explorateur : ne fait jamais échouer la clé. L'autorun.inf copié de l'ISO peut
+    # être en lecture seule ou caché : attributs remis à zéro avant de le réécrire.
+    $ar = "$usb\autorun.inf"
+    try {
+        if ([IO.File]::Exists($ar)) { [IO.File]::SetAttributes($ar, [IO.FileAttributes]::Normal) }
+        [IO.File]::WriteAllText($ar, "[autorun]`r`nicon=setup.exe,0`r`nlabel=$label", [Text.Encoding]::Unicode)
+        attrib.exe +h +s $ar | Out-Null
+    } catch { Write-Host ('  Nom de la clé dans l''Explorateur non changé : ' + $_.Exception.Message) -ForegroundColor Yellow }
 }
 Etape 'Vérification' 98
 if (-not $wtg -and -not (Test-Path -LiteralPath "$usb\efi\boot\bootx64.efi") -and $schema -eq 'GPT') { Write-Host 'Attention : efi\boot\bootx64.efi absent, la clé risque de ne pas démarrer en UEFI.' -ForegroundColor Yellow }
@@ -1806,8 +2174,11 @@ Write-Host ''; Write-Host "Clé prête ($usb). Démarre le PC dessus avec le men
 if (-not $wtg -and $tweakiumCle) { Write-Host 'Tweakium est sur la clé : il s''ouvrira tout seul à ta première session et te montrera ce que ton profil va remettre.' -ForegroundColor Green }
 if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont dans autounattend.xml à la racine de la clé.' -ForegroundColor Green }
 } catch {
+    if (-not $efface -and $_.Exception.Message -like 'Annulé*') { Write-Host $_.Exception.Message -ForegroundColor Yellow; exit 2 }
     Write-Host ("Erreur : " + $_.Exception.Message) -ForegroundColor Red
-    try { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null } catch { }
+    Close-TweakiumIso $ouvert
+    if ($efface) { Write-Host 'La clé n''est PAS prête : elle a été effacée, mais Windows n''y a pas été copié en entier. Ne démarre pas dessus : recrée-la.' -ForegroundColor Red }
+    exit 1
 }
 '@
     $Script:DossierOutils = if ($Script:ModeExe) { Join-Path (Join-Path $env:ProgramData 'Tweakium') 'outils' } else { Join-Path $Script:Racine 'outils' }
@@ -1816,6 +2187,11 @@ if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont d
     function Start-Rufus([switch]$MettreAJour) {
         $iso = ''
         try { if (Test-Path -LiteralPath $Script:FichierDernierIso) { $x = (Get-Content -LiteralPath $Script:FichierDernierIso -Raw).Trim(); if ($x -and (Test-Path -LiteralPath $x)) { $iso = $x } } } catch { }
+        # Rufus déjà ouvert (ou encore en train de lire les disques, sans fenêtre) : on ne le relance pas. Plusieurs Rufus
+        # lancés d'un coup se bloquent ensemble sur le service de disque virtuel, et Gestion des disques avec eux.
+        if ($Script:Simulation) { Write-Journal '(simulation) Rufus n''est pas lancé.' 'Attention'; return }
+        $deja = @(Get-Process -Name 'rufus*' -ErrorAction SilentlyContinue)
+        if ($deja.Count) { Write-Journal 'Rufus est déjà ouvert : il n''est pas relancé. S''il ne s''affiche pas encore, attends un peu (il lit les disques au démarrage).' 'Attention'; return }
         $exe = Get-CheminRufus
         if ($exe -and -not $MettreAJour) {
             $sig = Get-AuthenticodeSignature -LiteralPath $exe
@@ -1855,23 +2231,31 @@ if (`$iso) { Start-Process -FilePath (Join-Path `$dossier 'rufus.exe') -Argument
 "@
         Start-FenetrePowerShell 'Rufus' $code -Toujours
     }
-    function Start-AssistantApres([string]$Source, [string[]]$Etapes) {
+    function Start-AssistantApres([string]$Source, [string[]]$Etapes, [bool]$Effacer) {
         $src = $Source
         $choix = @($Etapes)
         $l = New-Object System.Text.StringBuilder
         [void]$l.AppendLine("`$src = '$($src -replace "'", "''")'")
+        # Effacer : sauvegarde venue avec Windows (dans C:\ProgramData\Tweakium\Cle) ; chaque dossier remis en place est retiré
+        # de la copie pour libérer la place. Les petits fichiers (applis, Wi-Fi, pilotes) restent pour la page Après réinstallation.
+        [void]$l.AppendLine("`$effacer = `$$([bool]$Effacer)")
         if ($choix -contains 'Fichiers') {
+            [void]$l.AppendLine($Script:CodeCopie)
+            [void]$l.AppendLine('$copies = @()')
             foreach ($e in $Script:ElementsSauvegarde) {
                 foreach ($cible in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                     if (-not $cible) { continue }
                     $leaf = Split-Path $cible -Leaf
-                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host }")
+                    $c = $cible -replace "'", "''"
+                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { `$copies += @{ Source = `$d; Cible = '$c'; Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$c'; Options = @('/XO') } }")
                 }
             }
+            # Effacer : chaque dossier bien remis est retiré de la copie venue avec Windows (place libérée).
+            [void]$l.AppendLine('if ($copies.Count) { Copy-AvecProgression $copies ''Remise de ta sauvegarde''; if ($effacer) { foreach ($c in $copies) { if ($c.Code -lt 8) { Remove-Item -LiteralPath $c.Source -Recurse -Force -ErrorAction SilentlyContinue } } } }')
         }
-        if ($choix -contains 'Pilotes') { [void]$l.AppendLine('if (Test-Path -LiteralPath (Join-Path $src "Pilotes")) { Write-Host "== Pilotes" -ForegroundColor Yellow; pnputil /add-driver (Join-Path $src "Pilotes\*.inf") /subdirs /install | Out-Host }') }
-        if ($choix -contains 'Wifi') { [void]$l.AppendLine('foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $src "Wi-Fi") -Filter *.xml -ErrorAction SilentlyContinue)) { netsh wlan add profile filename="$($f.FullName)" user=all | Out-Host }') }
-        if ($choix -contains 'Applis') { [void]$l.AppendLine('$j = Join-Path $src "applis-winget.json"; if ((Test-Path -LiteralPath $j) -and (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Host "== Applis (winget te demandera d''accepter les conditions de chaque éditeur)" -ForegroundColor Yellow; winget import -i $j --accept-source-agreements --ignore-unavailable | Out-Host } else { Write-Host "applis-winget.json ou winget absent." -ForegroundColor DarkYellow }') }
+        if ($choix -contains 'Pilotes') { [void]$l.AppendLine('if (Test-Path -LiteralPath (Join-Path $src "Pilotes")) { Write-Progress -Activity "Après réinstallation" -Status "Pilotes"; Write-Host "== Pilotes" -ForegroundColor Yellow; pnputil /add-driver (Join-Path $src "Pilotes\*.inf") /subdirs /install | Out-Host }') }
+        if ($choix -contains 'Wifi') { [void]$l.AppendLine('Write-Progress -Activity "Après réinstallation" -Status "Réseaux Wi-Fi"; foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $src "Wi-Fi") -Filter *.xml -ErrorAction SilentlyContinue)) { netsh wlan add profile filename="$($f.FullName)" user=all | Out-Host }') }
+        if ($choix -contains 'Applis') { [void]$l.AppendLine('$j = Join-Path $src "applis-winget.json"; if ((Test-Path -LiteralPath $j) -and (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Progress -Activity "Après réinstallation" -Status "Applis (winget)"; Write-Host "== Applis (winget te demandera d''accepter les conditions de chaque éditeur)" -ForegroundColor Yellow; winget import -i $j --accept-source-agreements --ignore-unavailable | Out-Host } else { Write-Host "applis-winget.json ou winget absent." -ForegroundColor DarkYellow }') }
         [void]$l.AppendLine('Write-Host ""; Write-Host "Terminé. Retourne dans Tweakium et clique « Appliquer », puis redémarre le PC." -ForegroundColor Green')
         if (@($choix | Where-Object { $_ -ne 'Profil' }).Count) { Start-FenetrePowerShell 'Après réinstallation' $l.ToString() }
     }
@@ -1907,7 +2291,9 @@ try {
 '@
         Start-FenetrePowerShell 'Pilotes Windows Update' $code
     }
-    function Install-PiloteNvidia([string]$Fichier, [string]$Url, [bool]$HdAudio, [bool]$PhysX, [bool]$Propre) {
+    # $GarderApp : Nvidia App est installée et l'utilisateur la garde. L'installeur de Nvidia désinstalle ce qui manque
+    # au paquet : le paquet est alors gardé en entier (sinon Nvidia App serait désinstallée).
+    function Install-PiloteNvidia([string]$Fichier, [string]$Url, [bool]$HdAudio, [bool]$PhysX, [bool]$Propre, [bool]$GarderApp) {
         if (-not $Fichier) {
             $Fichier = ''
             if ($Url -notmatch '^https://[a-z0-9.-]*\.(nvidia\.com|geforce\.com)/') { Write-Journal "Adresse de téléchargement inattendue, refusée : $Url" 'Erreur'; return }
@@ -1917,17 +2303,38 @@ try {
         if ($PhysX) { $garder += 'PhysX' }
         if (-not $Script:Simulation) { [void](New-PointRestauration) }
         $q = { param($s) "'" + ([string]$s -replace "'", "''") + "'" }
-        $code = "`$url = $(& $q $url)`r`n`$fichier = $(& $q $Fichier)`r`n`$garder = @(" + (($garder | ForEach-Object { "'$_'" }) -join ',') + ")`r`n`$propre = `$$propre`r`n" + @'
+        $journal = Join-Path $env:ProgramData 'Tweakium\journal-pilote-nvidia'
+        $code = "`$url = $(& $q $url)`r`n`$fichier = $(& $q $Fichier)`r`n`$garder = @(" + (($garder | ForEach-Object { "'$_'" }) -join ',') + ")`r`n`$propre = `$$propre`r`n`$garderTout = `$$GarderApp`r`n`$journal = $(& $q $journal)`r`n" + @'
+$dossier = Join-Path $env:SystemRoot 'Temp\Tweakium-Nvidia'
 try {
     $ErrorActionPreference = 'Stop'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $dossier = Join-Path $env:SystemRoot 'Temp\Tweakium-Nvidia'
     Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Path $dossier -Force | Out-Null
     if (-not $fichier) {
         $fichier = Join-Path $dossier 'pilote.exe'
         Write-Host "Téléchargement chez Nvidia : $url" -ForegroundColor Cyan
-        $wc = New-Object Net.WebClient; $wc.DownloadFile($url, $fichier)
+        # Lu par morceaux : la barre de Tweakium montre les Mo reçus, la vitesse et le temps restant (le pilote fait plusieurs centaines de Mo).
+        $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = 'Tweakium'; $req.Timeout = 60000; $req.ReadWriteTimeout = 120000
+        $rep = $req.GetResponse()
+        try {
+            $total = $rep.ContentLength; $recu = 0L
+            $flux = $rep.GetResponseStream()
+            $sortie = New-Object IO.FileStream($fichier, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None, 1MB)
+            try {
+                $tampon = New-Object byte[] (1MB)
+                $chrono = [Diagnostics.Stopwatch]::StartNew()
+                while (($n = $flux.Read($tampon, 0, $tampon.Length)) -gt 0) {
+                    $sortie.Write($tampon, 0, $n); $recu += $n
+                    if ($chrono.ElapsedMilliseconds -ge 250) {
+                        $chrono.Restart()
+                        if ($total -gt 0) { Write-Progress -Activity 'Pilote Nvidia' -Status 'Téléchargement chez Nvidia' -PercentComplete ([int](100 * $recu / $total)) -CurrentOperation ('{0}/{1}' -f $recu, $total) }
+                    }
+                }
+            } finally { $sortie.Dispose(); $flux.Dispose() }
+            if ($total -gt 0 -and $recu -lt $total) { throw ('Téléchargement coupé ({0:N0} Mo sur {1:N0}).' -f ($recu / 1MB), ($total / 1MB)) }
+        } finally { $rep.Close() }
+        Write-Progress -Activity 'Pilote Nvidia' -Status 'Vérification de la signature'
     }
     $sig = Get-AuthenticodeSignature -LiteralPath $fichier
     if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'NVIDIA') { throw "Signature du fichier invalide ($($sig.Status)) : ce n'est pas un pilote Nvidia officiel. Arrêt." }
@@ -1943,8 +2350,12 @@ try {
     Write-Host 'Extraction...' -ForegroundColor Cyan
     & $7z x $fichier "-o$ext" -y | Out-Null
     if (-not (Test-Path -LiteralPath "$ext\setup.exe")) { throw 'setup.exe introuvable dans le paquet.' }
-    foreach ($d in @(Get-ChildItem -LiteralPath $ext -Directory)) {
-        if ($garder -notcontains $d.Name) { Write-Host "  retiré : $($d.Name)"; Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+    if ($garderTout) {
+        Write-Host 'Nvidia App est installée : rien n''est retiré du paquet, pour ne pas la désinstaller.'
+    } else {
+        foreach ($d in @(Get-ChildItem -LiteralPath $ext -Directory)) {
+            if ($garder -notcontains $d.Name) { Write-Host "  retiré : $($d.Name)"; Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+        }
     }
     # setup.cfg ne doit plus réclamer les composants retirés.
     $cfg = "$ext\setup.cfg"
@@ -1952,12 +2363,25 @@ try {
         $lignes = Get-Content -LiteralPath $cfg | Where-Object { $_ -notmatch 'EulaHtmlFile|FunctionalConsentFile|PrivacyPolicyFile' }
         Set-Content -LiteralPath $cfg -Value $lignes -Encoding UTF8
     }
-    $args2 = '-s -noreboot -noeula' + $(if ($propre) { ' -clean' } else { '' })
+    # Journal de l'installeur de Nvidia (gardé pour comprendre un échec).
+    Remove-Item -LiteralPath $journal -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Path $journal -Force | Out-Null
+    $args2 = '-s -noreboot -noeula' + $(if ($propre) { ' -clean' } else { '' }) + " -log:$journal -loglevel:6"
     Write-Host 'Installation du pilote (l''écran va clignoter)...' -ForegroundColor Cyan
     $p = Start-Process -FilePath "$ext\setup.exe" -ArgumentList $args2 -Wait -PassThru
-    Write-Host "Terminé (code $($p.ExitCode)). Redémarre le PC." -ForegroundColor Green
+    # Codes de l'installeur de Nvidia : 0 = installé ; 1 = installé, redémarrage demandé ; 0xE0E00001 = annulé ;
+    # 0xE0E0xxxx et 0x8xxxxxxx = échec (0xE0E00000 : erreur interne de l'installeur).
+    $c = [int]$p.ExitCode
+    $hex = '0x{0:X8}' -f $c
     Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
-} catch { Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red }
+    if ($c -eq 0) { Write-Host 'Pilote installé. Pas besoin de redémarrer.' -ForegroundColor Green }
+    elseif ($c -eq 1) { Write-Host 'Pilote installé. Nvidia demande de redémarrer le PC pour finir.' -ForegroundColor Yellow }
+    elseif ($hex -eq '0xE0E00001') { throw "Installation annulée par l'installeur de Nvidia (code $hex)." }
+    else { throw "L'installeur de Nvidia a échoué (code $hex). Redémarre le PC puis réessaie. Son journal : $journal" }
+} catch {
+    Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
+    throw
+}
 '@
         Start-FenetrePowerShell 'Pilote Nvidia allégé' $code
     }

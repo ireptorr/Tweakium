@@ -73,7 +73,7 @@ namespace Tweakium
 
             // Actions ponctuelles : lancées par le moteur (retrouvées par leur nom), sans fenêtre.
             var actions = new ElemCartes();
-            foreach (var a in Cat.Actions)
+            foreach (var a in Cat.Actions.Where(x => !x.Nom.StartsWith(PageExplorateur.ActionIcones, StringComparison.OrdinalIgnoreCase)))   // icônes : page Explorateur Windows
             {
                 var x = a;
                 actions.Ajouter(x.Nom + " " + x.Info, x.Niveau, delegate { return CarteAction(x); });
@@ -96,7 +96,6 @@ namespace Tweakium
                 var x = o;
                 sites.Ajouter(x.Nom + " " + x.Info + " " + x.Url, null, delegate { return CarteSite(x); });
             }
-            sites.Apres = IconesSites.Telecharger;
             AjouterBloc("Sites officiels", "E774", sites);
 
             // Raccourcis vers les panneaux de Windows.
@@ -130,7 +129,6 @@ namespace Tweakium
                     }, false);
                 });
             });
-            outil.Ajouter("Recharger les icônes des logiciels", null, delegate { return BoutonOutil("Recharger les icônes des logiciels", "E8B9", IconesSites.Retenter); });
             outil.Ajouter("winget est-il là ? Vérifier winget", null, delegate
             {
                 return BoutonOutil("Vérifier winget", "E9CE", delegate
@@ -175,7 +173,7 @@ namespace Tweakium
             return c.Carte;
         }
 
-        static void LancerAction(ActionP a)
+        public static void LancerAction(ActionP a)
         {
             var image = a.Niveau == "C" ? MessageBoxImage.Stop : (a.Niveau == "A" ? MessageBoxImage.Warning : MessageBoxImage.Question);
             var r = U.Question(a.Nom + "\n\n" + a.Info + "\n\nLancer ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", "Tweakium : " + Coul.NomNiveau(a.Niveau), MessageBoxButton.YesNo, image);

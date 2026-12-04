@@ -45,6 +45,7 @@ $Script:CatalogueCapet = @(
     # ----- Tuto 2 : optimisations globales ------------------------------------
     @{
         Id = 'CAP_MenuClassique'; Categorie = 'CAPET : optimisations globales'; Niveau = 'S'; Impact = 'CAPET'
+        Verifier = @( VerifCle 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32' )
         Nom = 'Menu clic droit complet (sans « Afficher plus d''options »)'
         Description = 'Remet le menu contextuel complet de Windows 10 au clic droit, sans passer par « Afficher plus d''options ». Fichier « 1- Supprimer le menu Afficher plus d options.reg ».'
         Risque = 'Aucun.'
@@ -154,6 +155,7 @@ $Script:CatalogueCapet = @(
     }
     @{
         Id = 'CAP_SourisMarkC'; Categorie = 'CAPET : gaming'; Niveau = 'S'; Impact = 'CAPET'
+        PasDeDefaut = $true   # déjà fait sans Tweakium : les courbes d'avant sont inconnues, on n'y touche pas
         Nom = 'Souris sans accélération (correctif MarkC)'
         Description = 'Remplace les courbes d''accélération de Windows par des courbes linéaires (correctif MarkC) et coupe l''accélération de l''écran de connexion : 1 cm de souris = toujours la même distance à l''écran.'
         Risque = 'La souris paraît plus lente au début : règle la sensibilité dans ton logiciel de souris ou en jeu.'
@@ -235,6 +237,7 @@ $Script:CatalogueCapet = @(
     }
     @{
         Id = 'CAP_WebViewDesinstaller'; Categorie = 'CAPET : optimisations globales'; Niveau = 'C'; Impact = 'CAPET'
+        Verifier = @( VerifFichier '%ProgramFiles(x86)%\Microsoft\EdgeWebView\Application' $false )
         Nom = 'Désinstaller aussi WebView2'
         Description = 'Deuxième commande du fichier de CAPET : supprime le moteur WebView2, utilisé par beaucoup de programmes pour afficher leurs fenêtres (Widgets, Teams, Outlook, certains launchers et panneaux de pilotes).'
         Risque = 'Plusieurs programmes peuvent afficher une fenêtre blanche ou refuser de démarrer. Pour le remettre : onglet Logiciels, « WebView2 » (winget Microsoft.EdgeWebView2Runtime).'

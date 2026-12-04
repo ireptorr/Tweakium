@@ -70,6 +70,7 @@ New-ReglageW11D 'W11D_TachesTelemetrie' 'Confidentialité|Télémétrie et diagn
     "Pour tout le monde, surtout sur un PC de jeu." `
     "Rien d'utile. Windows ne vérifie plus à l'avance si tes programmes passeront à sa prochaine grande version." `
     @{
+        Verifier = @( foreach ($x in $Script:TachesTelemetrieW11D) { VerifTache ($x[0] + $x[1]) $false } )
         Appliquer = {
             param($d)
             $d.Coupees = @()
@@ -288,6 +289,7 @@ New-ReglageW11D 'W11D_ViderDemarrage' 'Interface|Barre des tâches et menu Déma
     "Après une installation neuve de Windows, pour repartir d'un menu Démarrer vide." `
     "Tes épingles actuelles disparaissent tant que l'interrupteur est allumé. Vaut pour ta session seulement." `
     @{
+        Verifier = 'Aucun'   # le menu Démarrer de chacun est différent : rien de fiable à lire
         Appliquer = {
             param($d)
             $dossier = $Script:DossierStartW11D
@@ -327,12 +329,13 @@ New-ReglageW11D 'W11D_AltTabOnglets' 'Interface|Fenêtres et notifications' 'S' 
 # =====================================================================================================
 # Explorateur
 # =====================================================================================================
-New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $true `
+New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur Windows|Colonne de gauche' 'S' $true `
     "Clés USB affichées une seule fois dans l'explorateur" `
     "Dans le volet de gauche de l'explorateur, chaque clé USB ou disque amovible apparaît deux fois : sous « Ce PC » et tout seul plus bas. Ce réglage retire le doublon : le lecteur reste sous « Ce PC »." `
     "Pour tout le monde." `
     "Rien." `
     @{
+        Verifier = @( VerifCle 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}' $false )
         Appliquer = {
             param($d)
             $cle = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}'
@@ -352,7 +355,7 @@ New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $
         Explorateur = $true
     }
 
-New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $false `
+New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur Windows|Ce PC et ouverture' 'S' $false `
     "Remettre Bureau, Documents, Téléchargements… dans « Ce PC »" `
     "Windows 11 a retiré de la page « Ce PC » les raccourcis vers tes dossiers personnels. Ce réglage les remet au-dessus des disques : Bureau, Documents, Téléchargements, Images, Musique et Vidéos." `
     "Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic." `
@@ -366,6 +369,47 @@ New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $fals
             }
             RegVal "$W11CePC\{1CF1260C-4DD0-4ebb-811F-33C572699FDE}" 'HiddenByDefault' 0
         )
+        Explorateur = $true
+    }
+
+# Windows 10 affichait « Objets 3D » dans « Ce PC ». Windows 11 l'a retiré, mais d'anciens scripts (Ultimate, .reg
+# « valeurs par défaut ») recréent la clé. On la supprime, en gardant ses valeurs pour « Annuler ».
+New-ReglageW11D 'W11D_Objets3D' 'Explorateur Windows|Ce PC et ouverture' 'S' $true `
+    "Retirer « Objets 3D » de « Ce PC »" `
+    "Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque." `
+    "Pour tout le monde." `
+    "Rien." `
+    @{
+        Verifier = @(
+            VerifCle 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}' $false
+            VerifCle 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}' $false
+        )
+        Appliquer = {
+            param($d)
+            $d.Cles = @()
+            foreach ($cle in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}',
+                             'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}') {
+                if (-not (Test-Path -LiteralPath $cle)) { continue }
+                $k = Get-Item -LiteralPath $cle
+                $valeurs = @(foreach ($n in $k.GetValueNames()) {
+                    @{ Nom = $n; Type = $k.GetValueKind($n).ToString(); Valeur = $k.GetValue($n, $null, 'DoNotExpandEnvironmentNames') }
+                })
+                $d.Cles += @{ Chemin = $cle; Valeurs = $valeurs }
+                Remove-Item -LiteralPath $cle -Recurse -Force
+            }
+        }
+        Annuler = {
+            param($d)
+            foreach ($c in @($d.Cles)) {
+                if (-not $c) { continue }
+                if (-not (Test-Path -LiteralPath $c.Chemin)) { New-Item -Path $c.Chemin -Force | Out-Null }
+                foreach ($v in @($c.Valeurs)) {
+                    if (-not $v) { continue }
+                    if ($v.Nom -eq '') { Set-Item -LiteralPath $c.Chemin -Value ([string]$v.Valeur) }
+                    else { New-ItemProperty -LiteralPath $c.Chemin -Name $v.Nom -PropertyType $v.Type -Value $v.Valeur -Force | Out-Null }
+                }
+            }
+        }
         Explorateur = $true
     }
 

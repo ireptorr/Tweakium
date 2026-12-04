@@ -20,8 +20,8 @@ using System.Threading;
 [assembly: AssemblyCompany("ireptorr")]
 [assembly: AssemblyCopyright("Tweakium, MIT License. Credits in the app.")]
 [assembly: AssemblyDescription("Tweakium: simple, reversible tweaks for Windows 10 and 11")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Tweakium
 {
@@ -77,7 +77,7 @@ namespace Tweakium
 
     public static class Programme
     {
-        public const string Version = "1.0";
+        public const string Version = "1.1";
         public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Tweakium");
         public static bool Simulation;
         public static Hashtable Fichiers;          // fichiers de l'outil (archive intégrée) : chemin relatif -> octets
@@ -184,6 +184,9 @@ namespace Tweakium
                     try { CouleursEcrans.Appliquer(); } catch { }
                     return 0;
                 }
+            // -EssaiMiseAJour <fichier> : essai de la mise à jour sans fenêtre (GitHub Actions, voir NouvelleVersion.cs).
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (string.Equals(args[i], "-EssaiMiseAJour", StringComparison.OrdinalIgnoreCase)) return MajExe.Essai(args[i + 1]);
             System.Windows.Forms.Application.EnableVisualStyles();
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
             Apparence.Charger();
@@ -268,11 +271,11 @@ namespace Tweakium
                 L.EcrireManquants();
                 Moteur.Arreter();
                 Trace("Tweakium fermé normalement.");
-                // Langue changée : Tweakium se rouvre tout seul dans la nouvelle langue (mêmes droits, même mode).
-                if (L.Relancer)
+                // Langue changée, ou nouvelle version mise en place : Tweakium se rouvre tout seul (mêmes droits, même mode).
+                if (L.Relancer || BandeauMaj.Relancer)
                 {
                     try { Process.Start(new ProcessStartInfo(Exe, Simulation ? "-Simulation" : "") { UseShellExecute = true }); }
-                    catch (Exception e) { Trace("Relance après le changement de langue impossible : " + e.Message); }
+                    catch (Exception e) { Trace("Relance de Tweakium impossible : " + e.Message); }
                 }
             }
             catch (Exception e)

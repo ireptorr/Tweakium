@@ -25,13 +25,13 @@ $temp = Join-Path $env:TEMP ('Tweakium-construction-' + [guid]::NewGuid().ToStri
 $contenu = Join-Path $temp 'contenu'
 New-Item -ItemType Directory -Path $contenu -Force | Out-Null
 try {
-    # engine\ (PowerShell engine, catalogue, scripts) and languages\ go to the root of the archive.
+    # engine\ (PowerShell engine, catalogue, scripts, software icons) and languages\ go to the root of the archive.
     $moteur = Join-Path $racine 'engine'
     foreach ($p in (Join-Path $moteur 'Tweakium.ps1'), (Join-Path $moteur 'github-repo.txt'), (Join-Path $racine 'THIRD-PARTY-LICENSES.txt')) {
         if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" }
         Copy-Item -LiteralPath $p -Destination $contenu
     }
-    foreach ($p in (Join-Path $moteur 'catalogue'), (Join-Path $moteur 'Ultimate'), (Join-Path $moteur 'nvidia'), (Join-Path $racine 'languages')) {
+    foreach ($p in (Join-Path $moteur 'catalogue'), (Join-Path $moteur 'Ultimate'), (Join-Path $moteur 'nvidia'), (Join-Path $moteur 'icons'), (Join-Path $racine 'languages')) {
         if (-not (Test-Path -LiteralPath $p)) { throw "Missing folder: $p" }
         Copy-Item -LiteralPath $p -Destination $contenu -Recurse
     }
