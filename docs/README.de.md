@@ -45,7 +45,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 - 🤖 **Copilot, Recall und Windows-KI** in einem eigenen Bereich, dazu App-Pakete zum Entfernen auf einen Schlag: alte Microsoft-Apps, vorinstallierte Spiele, gesponserte Apps, Hersteller-Tools.
 - 🩺 **Menü Diagnose**: warum dein PC hängt oder abstürzt (Windows-Protokolle, Bluescreens, Hardwarefehler), Zustand der Laufwerke, Grafikkarten-Temperaturen, Speichertest, was deine Hardware ausbremst, und die Bilder pro Sekunde in deinen Spielen vor und nach deinen Einstellungen.
 - 🔁 **Überwachte Einstellungen**: Wenn ein Windows-Update etwas zurückstellt, meldet Tweakium es auf der Startseite und stellt es mit einem Klick wieder her.
-- 💿 **Windows stressfrei neu installieren**: Sicherung, offizielle ISO direkt in der App herunterladen, USB-Stick mit allen Optionen von Rufus, und sogar **dein Profil und Tweakium in der ISO**, damit dein neues Windows ab dem ersten Start eingestellt ist.
+- 💿 **Windows stressfrei neu installieren**: Sicherung, Windows-ISO direkt in der App herunterladen, USB-Stick mit allen Optionen von Rufus, und sogar **dein Profil und Tweakium in der ISO**, damit dein neues Windows ab dem ersten Start eingestellt ist.
 - ⚡ **Schnelle native Oberfläche** (C# und WPF): Seiten öffnen sich sofort, und nie erscheint ein PowerShell-Fenster.
 - 🌓 **4 Designs** (System, Schwarz, Weiß, Nachtblau) und **5 Sprachen**, sofort umschaltbar.
 - ♿ **Mit der Tastatur bedienbar**: immer sichtbarer Fokus, beschriftete Schaltflächen, WCAG-Kontraste im Design Weiß.
@@ -90,7 +90,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 | ⚙️ **System** | Windows-Apps, Dienste nach Risiko gruppiert (Tweakium fragt, was du nutzt, bevor es etwas abschaltet), Updates, Sicherheit und Tools. |
 | 🩺 **Diagnose** | Hänger und Abstürze, Zustand der Laufwerke, Temperaturen, Speichertest, Hardware-Tipps sowie Messungen von FPS, Startzeit und Latenz. |
 | 📦 **Software** | Hunderte Apps mit winget installieren, sauber samt Resten deinstallieren, den Autostart steuern und nur die nützlichen Treiber holen. |
-| 💿 **Windows neu installieren** | Sicherung, offizielle ISO, USB-Stick, dein Profil in der ISO, und nach der Neuinstallation alles wieder einrichten. |
+| 💿 **Windows neu installieren** | Sicherung, Windows-ISO, USB-Stick, dein Profil in der ISO, und nach der Neuinstallation alles wieder einrichten. |
 
 ## 🛡️ Gebaut, um nichts kaputtzumachen
 
