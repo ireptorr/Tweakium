@@ -1346,12 +1346,27 @@ if ($Moteur) {
         [void]$l.AppendLine("`$dest = '$($dest -replace "'", "''")'")
         [void]$l.AppendLine('New-Item -ItemType Directory -Path $dest -Force | Out-Null')
         [void]$l.AppendLine('Write-Host "Sauvegarde vers $dest" -ForegroundColor Cyan')
+        # Dossiers node_modules d'un projet JavaScript (un package.json à côté) : des dizaines de milliers de petits fichiers,
+        # refaits par npm install, donc pas copiés. Ceux qui font partie d'un site déjà construit (sans package.json à côté)
+        # sont gardés. Ni node_modules, ni .git, ni les jonctions ne sont parcourus.
+        [void]$l.AppendLine(@'
+function Get-NodeModules([string]$d, [int]$p = 0) {
+    if ($p -gt 20) { return }
+    try { $sous = [IO.Directory]::GetDirectories($d) } catch { return }
+    foreach ($s in $sous) {
+        try { if ([IO.File]::GetAttributes($s) -band [IO.FileAttributes]::ReparsePoint) { continue } } catch { continue }
+        $n = [IO.Path]::GetFileName($s)
+        if ($n -eq 'node_modules') { if ([IO.File]::Exists([IO.Path]::Combine($d, 'package.json'))) { $s } }
+        elseif ($n -ne '.git') { Get-NodeModules $s ($p + 1) }
+    }
+}
+'@)
         foreach ($e in $liste) {
             foreach ($src in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
                 [void]$l.AppendLine("Write-Host ''; Write-Host '== $($e.Nom -replace "'", "''") : $($src -replace "'", "''")' -ForegroundColor Yellow")
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' 'node_modules' | Out-Host }")
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$($src -replace "'", "''")') { robocopy '$($src -replace "'", "''")' (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")') /E /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH /XD 'Cache' 'Code Cache' 'GPUCache' 'CachedData' 'Temp' @(Get-NodeModules '$($src -replace "'", "''")') | Out-Host }")
             }
         }
         if ($options.Applis) {

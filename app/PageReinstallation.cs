@@ -286,7 +286,7 @@ namespace Tweakium
             cartes["1"] = e1;
 
             // 2. Sauvegarde (pendant que l'ISO se télécharge)
-            var e2 = Etapes.Etape(2, C2, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules (projets JavaScript, refaits par npm install) ne sont pas copiés.", out corps);
+            var e2 = Etapes.Etape(2, C2, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules des projets JavaScript (refaits par npm install) ne sont pas copiés.", out corps);
             corps.Children.Add(Etapes.Sous("Sur quel disque", new Thickness(0, 4, 0, 0)));
             zoneDisques = new StackPanel();
             zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
