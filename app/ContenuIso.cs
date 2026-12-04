@@ -1,6 +1,6 @@
 ﻿// Tweakium : ce que contient un ISO de Windows (langues, éditions), lu en l'ouvrant quelques secondes en lecture seule.
-// Sert à l'étape « Créer ton ISO » : dire dans quelle langue sera Windows, et proposer l'édition IoT quand l'ISO est
-// un Entreprise LTSC (même Windows, choisi par sources\PID.txt).
+// Sert à l'étape « Créer ton ISO » : dire dans quelle langue sera Windows, et proposer d'y ajouter la tienne
+// (seulement pour Windows 11 24H2 et 25H2 : le pack de langues de Microsoft est fait pour eux, PackLangue.cs).
 // L'ISO n'est refermé que si c'est cette lecture qui l'a ouvert. Pendant la lecture, la clé et l'ISO avec ton profil
 // attendent (ils ouvrent le même fichier).
 using System;
@@ -17,11 +17,21 @@ namespace Tweakium
         public string Iso;
         public string[] Langues = new string[0];     // « fr-FR », « en-US »…
         public string[] Editions = new string[0];    // noms affichés par Windows (« Windows 11 Enterprise LTSC »)
-        public string[] Ids = new string[0];         // EditionId (« EnterpriseS », « IoTEnterpriseS », « Professional »…)
+        public string Version;                       // « 10.0.26100.1742 » (première édition)
+        public bool Esd;                             // image install.esd (pas install.wim)
+        public bool Decoupee;                        // image découpée (install.swm) : pas de langue ajoutée
         public string Erreur;
 
-        // Entreprise LTSC sans IoT : l'édition IoT peut être choisie à l'installation (sources\PID.txt).
-        public bool LtscSansIot { get { return Ids.Any(i => string.Equals(i, "EnterpriseS", StringComparison.OrdinalIgnoreCase)) && !Ids.Any(i => i.StartsWith("IoT", StringComparison.OrdinalIgnoreCase)); } }
+        // Windows 11 24H2 (26100) ou 25H2 (26200) : le pack de langues de Microsoft leur convient.
+        public bool LangueAjoutable
+        {
+            get
+            {
+                if (Decoupee || string.IsNullOrEmpty(Version)) return false;
+                string[] v = Version.Split('.');
+                return v.Length >= 3 && (v[2] == "26100" || v[2] == "26200");
+            }
+        }
 
         static readonly object verrou = new object();
         static readonly Dictionary<string, ContenuIso> cache = new Dictionary<string, ContenuIso>(StringComparer.OrdinalIgnoreCase);
@@ -84,7 +94,8 @@ namespace Tweakium
                         {
                             case "LANGUES": c.Langues = v; break;
                             case "EDITIONS": c.Editions = v; break;
-                            case "IDS": c.Ids = v; break;
+                            case "VERSION": c.Version = v.Length > 0 ? v[0] : null; break;
+                            case "IMAGE": c.Esd = v.Length > 0 && v[0].EndsWith(".esd", StringComparison.OrdinalIgnoreCase); c.Decoupee = v.Length > 0 && v[0].EndsWith(".swm", StringComparison.OrdinalIgnoreCase); break;
                             case "ERREUR": c.Erreur = l.Substring(i + 1); break;
                         }
                     }
@@ -137,21 +148,21 @@ try {
         }
     }
     $image = @('install.wim', 'install.esd', 'install.swm') | ForEach-Object { $src + $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    $noms = @(); $ids = @()
+    $noms = @(); $version = ''
     if ($image) {
-        # Le détail de chaque édition est lent : lu seulement pour un ISO à peu d'éditions (les LTSC en ont 2 à 4).
-        $liste = @(Get-WindowsImage -ImagePath $image)
-        foreach ($e in $liste) {
-            $noms += [string]$e.ImageName
-            if ($liste.Count -gt 4 -and $langues.Count) { continue }
-            $d = Get-WindowsImage -ImagePath $image -Index $e.ImageIndex
-            if ($liste.Count -le 4) { $ids += [string]$d.EditionId }
+        # Noms des éditions (dans l'ordre de leurs numéros) ; le détail, plus lent, seulement pour la première.
+        $liste = @(Get-WindowsImage -ImagePath $image | Sort-Object ImageIndex)
+        foreach ($e in $liste) { $noms += [string]$e.ImageName }
+        if ($liste.Count) {
+            $d = Get-WindowsImage -ImagePath $image -Index $liste[0].ImageIndex
+            $version = [string]$d.Version
             if (-not $langues.Count) { $langues = @($d.Languages) }
         }
     }
     'LANGUES=' + (($langues | Select-Object -Unique) -join '|')
     'EDITIONS=' + ($noms -join '|')
-    'IDS=' + ($ids -join '|')
+    'VERSION=' + $version
+    'IMAGE=' + $(if ($image) { [IO.Path]::GetFileName($image) } else { '' })
 } catch {
     'ERREUR=' + $_.Exception.Message
 } finally {
@@ -166,9 +177,10 @@ try {
             System.Management.Automation.Language.ParseError[] erreurs;
             System.Management.Automation.Language.Parser.ParseInput(Code, out jetons, out erreurs);
             yield return new KeyValuePair<bool, string>(erreurs.Length == 0, "Contenu d'un ISO : script lisible" + (erreurs.Length > 0 ? " (" + erreurs[0].Message + ")" : ""));
-            var c = new ContenuIso { Ids = new[] { "EnterpriseS", "EnterpriseSN" } };
-            var d = new ContenuIso { Ids = new[] { "IoTEnterpriseS" } };
-            yield return new KeyValuePair<bool, string>(c.LtscSansIot && !d.LtscSansIot, "Contenu d'un ISO : Entreprise LTSC reconnu pour l'édition IoT");
+            var c = new ContenuIso { Version = "10.0.26100.1742" };
+            var d = new ContenuIso { Version = "10.0.19045.2965" };
+            var e = new ContenuIso { Version = "10.0.26200.6584", Decoupee = true };
+            yield return new KeyValuePair<bool, string>(c.LangueAjoutable && !d.LangueAjoutable && !e.LangueAjoutable, "Contenu d'un ISO : langue ajoutable seulement à Windows 11 24H2 et 25H2");
         }
     }
 }

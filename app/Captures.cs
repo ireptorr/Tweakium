@@ -31,7 +31,7 @@ namespace Tweakium
             public double Defiler;          // descendre de tant de pixels dans la page avant la capture
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
-            public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO d'exemple (Entreprise LTSC), rien n'est lu sur le disque
+            public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -69,12 +69,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
-            // Réinstallation : le profil emporté (« Changer »), l'étape 2 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
-            // (langue et édition lues dans l'ISO, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
+            // Réinstallation : le profil emporté (« Changer »), l'étape 1 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
+            // (langue ajoutée dans l'ISO, sauvegarde à remettre, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-profil-emporte-noir", Boite = "profil-emporte", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-profil-emporte-blanc", Boite = "profil-emporte", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape2-noir", Section = "2", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-noir", Section = "1", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Section = "3", Attente = 4000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });

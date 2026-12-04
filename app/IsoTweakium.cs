@@ -1,24 +1,35 @@
-﻿// Tweakium : met ton profil, tes réglages d'installation et Tweakium lui-même DANS l'ISO de Windows.
+﻿// Tweakium : met ton profil, tes réglages d'installation, ta sauvegarde, ta langue et Tweakium lui-même DANS l'ISO de Windows.
 // Le nouvel ISO (« …-Tweakium.iso », à côté de l'original, qui est gardé) contient en plus, à sa racine :
-//   autounattend.xml : les réponses de l'étape 3 (compte local, sans TPM…) et les commandes qui recopient Tweakium ;
-//   \Tweakium : Tweakium.exe, ton profil et le petit script des applis retirées (préparés par CleReglee.cs) ;
-//   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation) ;
-//   \sources\PID.txt : l'édition IoT Entreprise LTSC, quand l'ISO est un Entreprise LTSC et qu'elle est cochée.
-// L'image de Windows (install.wim / install.esd) n'est pas modifiée. L'ISO est refait avec IMAPI2, fourni avec Windows :
-// UDF comme les ISO de Microsoft, démarrage BIOS (etfsboot.com) et UEFI (efisys.bin) repris de l'ISO d'origine.
+//   autounattend.xml : les réponses de l'étape « Créer ton ISO » (compte local, sans TPM…) et les commandes qui recopient Tweakium ;
+//   \Tweakium : Tweakium.exe, ton profil, le petit script des applis retirées (préparés par CleReglee.cs) et ta sauvegarde ;
+//   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation).
+// Avec une langue ajoutée, l'image de Windows (sources\install.wim) est refaite avec elle (PackLangue.cs pour les fichiers
+// de Microsoft, ScriptIso.cs pour le travail). Sinon l'image n'est pas modifiée.
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace Tweakium
 {
+    // Ce que la page Réinstallation demande en plus des réponses d'installation.
+    public class ChoixIso
+    {
+        public string Langue;          // « fr-FR » à ajouter dans l'image de Windows, ou null
+        public int Edition = 1;        // numéro de l'édition gardée (avec une langue ajoutée)
+        public string NomEdition;
+        public string[] Sauvegarde = new string[0];   // dossiers et fichiers de ta sauvegarde à remettre
+        public long TailleSauvegarde;
+    }
+
     public static class IsoTweakium
     {
         static Func<Hashtable> optionsXml;
         static Func<string> compte;
+        static Func<ChoixIso> choixIso;
         static Action<string> isoFait;
         static bool enCours;
         public static event Action EtatChange;   // début et fin de la préparation (sur le fil de la fenêtre)
@@ -28,15 +39,14 @@ namespace Tweakium
             set { enCours = value; U.SurUI(delegate { if (EtatChange != null) EtatChange(); }); }
         }
         public const string Titre = "ISO avec ton profil";
-        // Clé générique publique de Microsoft (GVLK) de Windows IoT Entreprise LTSC. Dans sources\PID.txt, elle fait installer
-        // l'édition IoT depuis un ISO Entreprise LTSC (même Windows, même version) ; elle n'active pas Windows.
-        public const string CleIot = "KBN8V-HFGQ4-MGXVD-347P6-PDQGT";
+        // Dernier ISO fait avec une sauvegarde dedans (la clé USB vérifie qu'elle part bien de lui).
+        public static string IsoAvecSauvegarde;
 
-        // Appelé une fois par la page Réinstallation : options de l'étape 3, nom du compte, ISO prêt pour la clé.
-        public static void Brancher(FrameworkElement etape3, Func<Hashtable> options, Func<string> nomCompte, Action<string> fait)
+        // Appelé une fois par la page Réinstallation : options de l'étape, nom du compte, langue et sauvegarde, ISO prêt pour la clé.
+        public static void Brancher(FrameworkElement etape, Func<Hashtable> options, Func<string> nomCompte, Func<ChoixIso> choix, Action<string> fait)
         {
-            optionsXml = options; compte = nomCompte; isoFait = fait;
-            CleProfil.Etape3 = etape3;
+            optionsXml = options; compte = nomCompte; choixIso = choix; isoFait = fait;
+            CleProfil.Etape3 = etape;
             CleProfil.Appliquer();
         }
 
@@ -48,12 +58,12 @@ namespace Tweakium
             return Path.Combine(Path.GetDirectoryName(iso), nom + "-Tweakium.iso");
         }
 
-        // Bouton « Créer l'ISO » de l'étape 3 : tout ce qui est coché part d'un coup dans un nouvel ISO.
+        // Bouton « Créer l'ISO » : tout ce qui est coché part d'un coup dans un nouvel ISO.
         public static void Proposer(string iso)
         {
             if (string.IsNullOrEmpty(iso) || !File.Exists(iso))
             {
-                U.Question("Aucun ISO : télécharge-le à l'étape 2, ou clique « Choisir un autre ISO ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning);
+                U.Question("Aucun ISO : télécharge-le à l'étape 1, ou clique « Choisir un autre ISO ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (EnCours) { Journal.Ecrire("Un ISO est déjà en préparation : suis-le dans le journal en bas.", "Attention"); return; }
@@ -64,33 +74,55 @@ namespace Tweakium
                 return;
             }
             if (ContenuIso.LectureEnCours) { Journal.Ecrire("Lecture de l'ISO en cours : réessaie dans quelques secondes.", "Attention"); return; }
-            var h = optionsXml != null ? optionsXml() : new Hashtable();
+            var ch = choixIso != null ? choixIso() : new ChoixIso();
+            if (ch.Sauvegarde.Length > 0 && !Etapes.O("TweakiumSurCle"))
+            {
+                U.Question("Ta sauvegarde est remise par Tweakium à ta première session : coche aussi « Ajouter Tweakium et mon profil ».", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             string quoi = "";
+            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0} ajouté à Windows et mis par défaut (environ 150 Mo chez Microsoft, 20 à 40 minutes de plus)", ContenuIso.NomLangue(ch.Langue)) +
+                                         (ch.NomEdition != null ? "\n        " + L.F("édition gardée : {0}", ch.NomEdition) : "");
             if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
+            if (ch.Sauvegarde.Length > 0) quoi += "\n    •  " + L.F("ta sauvegarde ({0}), remise à ta première session", U.Taille(ch.TailleSauvegarde));
             if (Etapes.O("PiloteReseau")) quoi += "\n    •  " + L.T("les pilotes réseau de ce PC");
-            if (h["EditionIot"] is bool && (bool)h["EditionIot"]) quoi += "\n    •  " + L.T("l'édition IoT Entreprise LTSC (sources\\PID.txt)");
             quoi += "\n    •  " + L.T("les réponses d'installation (autounattend.xml)");
             string msg = L.F("Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?", Path.GetFileName(Sortie(iso))) + "\n\n" + L.T("Avec :") + quoi +
-                         "\n\n" + L.T("Il faut autant de place libre que la taille de l'ISO. Quelques minutes : suis-le dans le journal en bas.");
+                         "\n\n" + (ch.TailleSauvegarde > 0 ? L.F("Il faut autant de place libre que la taille de l'ISO, plus {0} pour ta sauvegarde.", U.Taille(ch.TailleSauvegarde)) : L.T("Il faut autant de place libre que la taille de l'ISO.")) +
+                         (ch.Langue != null ? " " + L.T("Pour ajouter la langue, il faut aussi environ 25 Go libres pendant le travail.") : "") +
+                         " " + L.T("Suis l'avancement dans le journal en bas.");
             if (U.Question(msg, "Tweakium : créer l'ISO", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            Lancer(iso);
+            Lancer(iso, ch);
         }
 
-        public static void Lancer(string iso)
+        public static void Lancer(string iso, ChoixIso ch)
         {
             string sortie = Sortie(iso);
             var h = optionsXml != null ? optionsXml() : new Hashtable();
             bool pilotes = Etapes.O("PiloteReseau");
             bool tweakium = Etapes.O("TweakiumSurCle");
-            bool iot = h["EditionIot"] is bool && (bool)h["EditionIot"];
             if (Programme.Simulation)
             {
-                U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + (tweakium ? "\n" + CleProfil.Resume() : "") + (pilotes ? "\nAvec les pilotes réseau de ce PC." : "") + (iot ? "\nÉdition IoT Entreprise LTSC (sources\\PID.txt)." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + (tweakium ? "\n" + CleProfil.Resume() : "") + (pilotes ? "\nAvec les pilotes réseau de ce PC." : "") +
+                           (ch.Langue != null ? "\nLangue ajoutée : " + ch.Langue + " (édition n°" + ch.Edition + ")." : "") +
+                           (ch.Sauvegarde.Length > 0 ? "\nSauvegarde : " + string.Join(", ", ch.Sauvegarde.Select(Path.GetFileName).ToArray()) + "." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            string dossier = CleReglee.Preparer(false, iot);
+            string dossier = CleReglee.Preparer(false);
             if (tweakium && string.IsNullOrEmpty(dossier)) { Journal.Ecrire("Tweakium n'a pas pu être préparé : l'ISO n'est pas modifié.", "Erreur"); return; }
             EnCours = true;
+            if (ch.Langue == null) { Ecrire(iso, sortie, h, dossier, pilotes, ch, null); return; }
+            // Les fichiers de la langue d'abord (en arrière-plan), puis le script.
+            string paquets = null;
+            U.Fond(delegate { paquets = TelechargerLangue(ch.Langue); }, delegate
+            {
+                if (paquets == null) { EnCours = false; Journal.Ecrire("L'ISO n'est pas modifié.", "Erreur"); return; }
+                Ecrire(iso, sortie, h, dossier, pilotes, ch, paquets);
+            });
+        }
+
+        static void Ecrire(string iso, string sortie, Hashtable h, string dossier, bool pilotes, ChoixIso ch, string paquets)
+        {
             Moteur.Appeler("Save-XmlInstallation", Moteur.P("OptionsXml", h, "CompteSaisi", compte != null ? compte() : ""), delegate (List<object> r)
             {
                 string xml = r.Count > 0 && r[r.Count - 1] != null ? r[r.Count - 1].ToString() : null;
@@ -100,13 +132,17 @@ namespace Tweakium
                 try { File.Copy(xml, xmlIso, true); }
                 catch (Exception e) { EnCours = false; Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
                 string entete = "$iso = " + U.PSChaine(iso) + "\r\n$sortie = " + U.PSChaine(sortie) + "\r\n$xml = " + U.PSChaine(xmlIso) +
-                                "\r\n$tweakium = " + U.PSChaine(dossier ?? "") + "\r\n$pilotes = $" + pilotes + "\r\n$editionIot = $" + iot + "\r\n$cleIot = " + U.PSChaine(CleIot) +
+                                "\r\n$tweakium = " + U.PSChaine(dossier ?? "") + "\r\n$pilotes = $" + pilotes +
+                                "\r\n$langue = " + U.PSChaine(paquets != null ? ch.Langue : "") + "\r\n$paquets = " + U.PSChaine(paquets ?? "") + "\r\n$edition = " + ch.Edition +
+                                "\r\n$sauvegarde = @(" + string.Join(", ", ch.Sauvegarde.Select(U.PSChaine).ToArray()) + ")\r\n$tailleSauvegarde = " + ch.TailleSauvegarde +
                                 "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
-                Silencieux.Lancer(Titre, entete + Code, null, null, delegate (int code)
+                bool avecSauvegarde = ch.Sauvegarde.Length > 0;
+                Silencieux.Lancer(Titre, entete + ScriptIso.CodeLangue + ScriptIso.Code, null, null, delegate (int code)
                 {
                     EnCours = false;
                     if (code == 0 && File.Exists(sortie))
                     {
+                        IsoAvecSauvegarde = avecSauvegarde ? sortie : null;
                         Journal.Ecrire("ISO prêt : " + sortie + ". L'étape 4 le reprend pour la clé.", "OK");
                         if (isoFait != null) isoFait(sortie);
                     }
@@ -115,21 +151,59 @@ namespace Tweakium
             }, false);
         }
 
-        // Vérifications de l'auto-test : le script se lit sans erreur, et IMAPI sait remplacer sources\PID.txt
-        // (essai sur un mini dossier dans TEMP, effacé ensuite ; aucun ISO n'est écrit).
-        public static IEnumerable<KeyValuePair<bool, string>> Verifications()
+        // Fichiers de la langue, pris chez Microsoft dans son ISO officiel de langues sans le télécharger en entier (PackLangue.cs).
+        // Gardés dans ProgramData\Tweakium\langues\<langue> pour la fois suivante. Hors du fil de la fenêtre ; null = échec (déjà dit).
+        static string TelechargerLangue(string langue)
         {
-            System.Management.Automation.Language.Token[] jetons;
-            System.Management.Automation.Language.ParseError[] erreurs;
-            System.Management.Automation.Language.Parser.ParseInput("$iso = 'a'\r\n" + Code, out jetons, out erreurs);
-            yield return new KeyValuePair<bool, string>(erreurs.Length == 0, "ISO avec ton profil : script lisible" + (erreurs.Length > 0 ? " (" + erreurs[0].Message + ", ligne " + erreurs[0].Extent.StartLineNumber + ")" : ""));
-            yield return new KeyValuePair<bool, string>(Sortie(@"C:\x\Win11_24H2.iso") == @"C:\x\Win11_24H2-Tweakium.iso" && Sortie(@"C:\x\Win11_24H2-Tweakium.iso") == @"C:\x\Win11_24H2-Tweakium.iso", "ISO avec ton profil : nom du nouvel ISO");
-            string r = EssaiPid();
-            yield return new KeyValuePair<bool, string>(r.StartsWith("OK", StringComparison.Ordinal), "ISO avec ton profil : sources\\PID.txt remplacé par IMAPI (" + r + ")");
+            string dossier = Path.Combine(Path.Combine(Programme.Dossier, "langues"), langue);
+            try
+            {
+                Journal.Ecrire(L.F("{0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…", langue));
+                var p = new PackLangue();
+                p.Ouvrir();
+                var fichiers = p.FichiersDe(langue);
+                if (!fichiers.Any(f => PackLangue.EstPackPrincipal(f.Nom))) { Journal.Ecrire(L.F("{0} n'est pas dans le pack de langues de Microsoft.", langue), "Erreur"); return null; }
+                Journal.Ecrire(L.F("{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).", langue, fichiers.Count));
+                int fait = 0, palier = 0;
+                foreach (var f in fichiers)
+                {
+                    p.Telecharger(f, Path.Combine(dossier, f.Nom), null);
+                    fait++;
+                    int pc = fait * 100 / fichiers.Count;
+                    if (pc >= palier + 25) { palier = pc - pc % 25; Journal.Ecrire(L.F("{0} : {1} % ({2} reçus).", langue, palier, U.Taille(p.Recus))); }
+                }
+                return dossier;
+            }
+            catch (PackLangue.SansMorceaux)
+            {
+                Journal.Ecrire("Le serveur de Microsoft n'a pas laissé prendre seulement ta langue. Réessaie plus tard.", "Erreur");
+                return null;
+            }
+            catch (Exception e)
+            {
+                Journal.Ecrire(L.F("Fichiers de la langue {0} : {1}", langue, e.Message), "Erreur");
+                return null;
+            }
         }
 
-        // Mêmes appels IMAPI que Code (dossier sources, Remove, AddTree), dans un PowerShell sur un fil STA comme Silencieux.
-        static string EssaiPid()
+        // Vérifications de l'auto-test : les scripts se lisent sans erreur, et IMAPI sait remplacer l'image de Windows
+        // et ajouter un dossier de sauvegarde (essai sur un mini dossier dans TEMP, effacé ensuite ; aucun ISO n'est écrit).
+        public static IEnumerable<KeyValuePair<bool, string>> Verifications()
+        {
+            foreach (var x in new[] { new[] { "ISO avec ton profil : script lisible", "$iso = 'a'\r\n" + ScriptIso.Code }, new[] { "ISO avec ta langue : script lisible", ScriptIso.CodeLangue } })
+            {
+                System.Management.Automation.Language.Token[] jetons;
+                System.Management.Automation.Language.ParseError[] erreurs;
+                System.Management.Automation.Language.Parser.ParseInput(x[1], out jetons, out erreurs);
+                yield return new KeyValuePair<bool, string>(erreurs.Length == 0, x[0] + (erreurs.Length > 0 ? " (" + erreurs[0].Message + ", ligne " + erreurs[0].Extent.StartLineNumber + ")" : ""));
+            }
+            yield return new KeyValuePair<bool, string>(Sortie(@"C:\x\Win11_24H2.iso") == @"C:\x\Win11_24H2-Tweakium.iso" && Sortie(@"C:\x\Win11_24H2-Tweakium.iso") == @"C:\x\Win11_24H2-Tweakium.iso", "ISO avec ton profil : nom du nouvel ISO");
+            string r = Essai();
+            yield return new KeyValuePair<bool, string>(r.StartsWith("OK", StringComparison.Ordinal), "ISO avec ton profil : image de Windows et sauvegarde ajoutées par IMAPI (" + r + ")");
+        }
+
+        // Mêmes appels IMAPI que ScriptIso.Code, dans un PowerShell sur un fil STA comme Silencieux.
+        static string Essai()
         {
             string r = "pas de réponse";
             var fil = new System.Threading.Thread(delegate ()
@@ -146,7 +220,7 @@ namespace Tweakium
                         using (var ps = System.Management.Automation.PowerShell.Create())
                         {
                             ps.Runspace = rs;
-                            ps.AddScript(CodeEssaiPid);
+                            ps.AddScript(ScriptIso.CodeEssai);
                             foreach (var o in ps.Invoke()) if (o != null) r = o.ToString();
                         }
                     }
@@ -159,192 +233,5 @@ namespace Tweakium
             if (!fil.Join(TimeSpan.FromSeconds(60))) r = "ERREUR trop long";
             return r;
         }
-
-        const string CodeEssaiPid = @"
-$ErrorActionPreference = 'Stop'
-$base = Join-Path $env:TEMP ('Tweakium\essai-pid-' + [guid]::NewGuid().ToString('N'))
-$fsi = $null; $sources = $null; $res = $null
-try {
-    New-Item -ItemType Directory -Path (Join-Path $base 'iso\sources') -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $base 'pid') -Force | Out-Null
-    [IO.File]::WriteAllText((Join-Path $base 'iso\sources\setup.txt'), 'x')
-    [IO.File]::WriteAllText((Join-Path $base 'iso\sources\PID.txt'), ""[PID]`r`nValue=ANCIENNE`r`n"")
-    [IO.File]::WriteAllText((Join-Path $base 'pid\PID.txt'), ""[PID]`r`nValue=NOUVELLE`r`n"", [Text.Encoding]::ASCII)
-    $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
-    $fsi.FileSystemsToCreate = 4
-    $fsi.Root.AddTree((Join-Path $base 'iso'), $false)
-    $par = 'Item'
-    try { $sources = $fsi.Root.Item('sources') } catch { }
-    if (-not $sources) { $par = 'liste'; foreach ($x in $fsi.Root) { if ($x.Name -eq 'sources') { $sources = $x; break } } }
-    if (-not $sources) { throw 'dossier sources introuvable' }
-    if ($fsi.Exists('\sources\PID.txt') -eq 2) { $sources.Remove('PID.txt') }
-    if ($fsi.Exists('\sources\PID.txt') -ne 0) { throw 'ancien PID.txt pas retiré' }
-    $sources.AddTree((Join-Path $base 'pid'), $false)
-    if ($fsi.Exists('\sources\PID.txt') -ne 2 -or $fsi.Exists('\sources\setup.txt') -ne 2) { throw 'PID.txt pas ajouté' }
-    $res = $fsi.CreateResultImage()
-    'OK, dossier par ' + $par + ', ' + $res.TotalBlocks + ' blocs'
-} catch {
-    'ERREUR ' + $_.Exception.Message
-} finally {
-    foreach ($x in @($res, $sources, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
-    $res = $null; $sources = $null; $fsi = $null
-    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
-}
-";
-
-        // Lancé sans fenêtre (Silencieux) ; chaque Write-Host va dans le journal du bas.
-        const string Code = @"
-$ErrorActionPreference = 'Stop'
-$monte = $false
-$part = $sortie + '.part'
-$ajouts = Join-Path $env:TEMP 'Tweakium\iso-ajouts'
-$ajoutsPid = Join-Path $env:TEMP 'Tweakium\iso-pid'
-try {
-    if (-not (Test-Path -LiteralPath $iso)) { throw ""ISO introuvable : $iso"" }
-    $taille = (Get-Item -LiteralPath $iso).Length
-    $racine = [IO.Path]::GetPathRoot($sortie)
-    $libre = (New-Object IO.DriveInfo($racine)).AvailableFreeSpace
-    $besoin = $taille + 300MB
-    if ($libre -lt $besoin) { throw ('Pas assez de place sur {0} : il faut environ {1} Go libres, il y en a {2}.' -f $racine, [Math]::Ceiling($besoin / 1GB), [Math]::Floor($libre / 1GB)) }
-
-    Write-Host ""Ouverture de l'ISO..."" -ForegroundColor Cyan
-    $img = Get-DiskImage -ImagePath $iso
-    if (-not $img.Attached) { $img = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; $monte = $true; Start-Sleep -Seconds 2 }
-    $vol = $img | Get-Volume
-    $lettre = [string]$vol.DriveLetter
-    if (-not $lettre -or $lettre -eq [string][char]0) { throw ""L'ISO n'a pas reçu de lettre de lecteur."" }
-    $src = $lettre + ':\'
-    if (-not (Test-Path -LiteralPath ($src + 'sources\boot.wim'))) { throw ""Ce n'est pas un ISO d'installation de Windows (sources\boot.wim absent)."" }
-    if (-not (Test-Path -LiteralPath ($src + 'efi\microsoft\boot\efisys.bin'))) { throw ""Fichier de démarrage UEFI absent de l'ISO (efi\microsoft\boot\efisys.bin)."" }
-
-    # Ce qui est ajouté à la racine de l'ISO.
-    foreach ($d in $ajouts, $ajoutsPid) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
-    New-Item -ItemType Directory -Path $ajouts -Force | Out-Null
-    Copy-Item -LiteralPath $xml -Destination (Join-Path $ajouts 'autounattend.xml')
-    if ($tweakium) {
-        Copy-Item -LiteralPath $tweakium -Destination (Join-Path $ajouts 'Tweakium') -Recurse
-        Write-Host 'Tweakium, ton profil et autounattend.xml : prêts.'
-    } else { Write-Host 'autounattend.xml : prêt.' }
-    # Édition IoT Entreprise LTSC depuis un ISO Entreprise LTSC : sources\PID.txt, avec la clé générique publique de Microsoft.
-    # Elle choisit l'édition à l'installation, elle n'active pas Windows. Un PID.txt mis avant par Tweakium est retiré si on ne veut plus d'IoT.
-    $pidActuel = $src + 'sources\PID.txt'
-    $pidDeTweakium = (Test-Path -LiteralPath $pidActuel) -and ([IO.File]::ReadAllText($pidActuel) -match [regex]::Escape($cleIot))
-    if ($editionIot) {
-        New-Item -ItemType Directory -Path $ajoutsPid -Force | Out-Null
-        [IO.File]::WriteAllText((Join-Path $ajoutsPid 'PID.txt'), ""[PID]`r`nValue=$cleIot`r`n"", [Text.Encoding]::ASCII)
-        Write-Host 'Édition IoT Entreprise LTSC : choisie à l''installation (sources\PID.txt).'
-    }
-    if ($pilotes) {
-        try {
-            $infs = @(Get-CimInstance Win32_PnPSignedDriver -Filter ""DeviceClass='NET'"" | Where-Object { $_.InfName -like 'oem*.inf' } | ForEach-Object { $_.InfName } | Sort-Object -Unique)
-            foreach ($inf in $infs) {
-                $d = Join-Path (Join-Path $ajouts '$WinPEDriver$') ([IO.Path]::GetFileNameWithoutExtension($inf))
-                New-Item -ItemType Directory -Path $d -Force | Out-Null
-                pnputil.exe /export-driver $inf $d | Out-Null
-            }
-            if ($infs.Count -gt 1) { Write-Host ""$($infs.Count) pilotes réseau de ce PC ajoutés."" } elseif ($infs.Count) { Write-Host '1 pilote réseau de ce PC ajouté.' } else { Write-Host 'Aucun pilote réseau à ajouter : ceux de ce PC sont déjà dans Windows.' }
-        } catch { Write-Host ('Pilotes réseau non ajoutés : ' + $_.Exception.Message) -ForegroundColor Yellow }
-    }
-
-    # Nouvel ISO : UDF seul (comme ceux de Microsoft, sans limite de 4 Go par fichier), démarrage BIOS puis UEFI.
-    Write-Host ""Préparation du nouvel ISO..."" -ForegroundColor Cyan
-    $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
-    $fsi.FileSystemsToCreate = 4
-    $fsi.FreeMediaBlocks = 0
-    $nomVol = [string]$vol.FileSystemLabel
-    if (-not $nomVol) { $nomVol = 'WINSTALL' }
-    try { $fsi.VolumeName = $nomVol } catch { $fsi.VolumeName = $nomVol.Substring(0, [Math]::Min(15, $nomVol.Length)) }
-    $demarrage = @()
-    foreach ($b in @(@{ F = 'boot\etfsboot.com'; P = 0 }, @{ F = 'efi\microsoft\boot\efisys.bin'; P = 0xEF })) {
-        $f = $src + $b.F
-        if (-not (Test-Path -LiteralPath $f)) { Write-Host ""$($b.F) absent : l'ISO ne démarrera pas en mode BIOS (ancien PC)."" -ForegroundColor Yellow; continue }
-        $s = New-Object -ComObject ADODB.Stream
-        $s.Open(); $s.Type = 1; $s.LoadFromFile($f)
-        $o = New-Object -ComObject IMAPI2FS.BootOptions
-        $o.AssignBootImage($s.psobject.BaseObject)
-        $o.PlatformId = $b.P
-        $o.Emulation = 0
-        $o.Manufacturer = 'Microsoft'
-        $demarrage += $o.psobject.BaseObject
-    }
-    $fsi.BootImageOptionsArray = $demarrage
-    $fsi.Root.AddTree($src, $false)
-    # ISO déjà refait par Tweakium : l'ancien profil est remplacé.
-    foreach ($n in 'autounattend.xml', 'Tweakium', '$WinPEDriver$') {
-        $t = $fsi.Exists('\' + $n)
-        if ($t -eq 1) { $fsi.Root.RemoveTree($n) } elseif ($t -eq 2) { $fsi.Root.Remove($n) }
-    }
-    $fsi.Root.AddTree($ajouts, $false)
-    if ($editionIot -or $pidDeTweakium) {
-        $sources = $null
-        try { $sources = $fsi.Root.Item('sources') } catch { }
-        if (-not $sources) { foreach ($x in $fsi.Root) { if ($x.Name -eq 'sources') { $sources = $x; break } } }
-        if (-not $sources) { throw ""Dossier sources introuvable dans le nouvel ISO."" }
-        if ($fsi.Exists('\sources\PID.txt') -eq 2) { $sources.Remove('PID.txt') }
-        if ($editionIot) {
-            $sources.AddTree($ajoutsPid, $false)
-            if ($fsi.Exists('\sources\PID.txt') -ne 2) { throw ""sources\PID.txt n'a pas pu être ajouté au nouvel ISO."" }
-        }
-    }
-    $res = $fsi.CreateResultImage()
-    $flux = $res.ImageStream
-    $total = [long]$res.BlockSize * [long]$res.TotalBlocks
-
-    Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
-public static class TweakiumFluxIso
-{
-    [DllImport(""shlwapi.dll"", CharSet = CharSet.Unicode)]
-    static extern int SHCreateStreamOnFileEx(string fichier, uint mode, uint attributs, bool creer, IStream modele, out IStream flux);
-    // Fichier ouvert en écriture (STGM_CREATE | STGM_WRITE), vu comme un flux COM.
-    public static object Creer(string fichier)
-    {
-        IStream f;
-        int hr = SHCreateStreamOnFileEx(fichier, 0x1001, 0x80, true, null, out f);
-        if (hr != 0) Marshal.ThrowExceptionForHR(hr);
-        return f;
-    }
-    public static void Copier(object source, object dest, long octets) { ((IStream)source).CopyTo((IStream)dest, octets, IntPtr.Zero, IntPtr.Zero); }
-    public static void Fermer(object dest) { var d = (IStream)dest; d.Commit(0); Marshal.ReleaseComObject(d); }
-}
-'@
-    Write-Host ('Écriture de {0} ({1} Go)...' -f (Split-Path $sortie -Leaf), [Math]::Round($total / 1GB, 1)) -ForegroundColor Cyan
-    if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
-    $dest = [TweakiumFluxIso]::Creer($part)
-    $fait = 0L; $palier = 0
-    try {
-        while ($fait -lt $total) {
-            $n = [Math]::Min([long]64MB, $total - $fait)
-            [TweakiumFluxIso]::Copier($flux, $dest, $n)
-            $fait += $n
-            $p = [int][Math]::Floor(100 * $fait / $total)
-            if ($p -ge $palier + 10) { $palier = $p - ($p % 10); Write-Host ""  $palier %"" }
-        }
-    } finally { [TweakiumFluxIso]::Fermer($dest) }
-    if ((Get-Item -LiteralPath $part).Length -ne $total) { throw ""Le nouvel ISO n'a pas la bonne taille."" }
-    # Si on refait le même ISO, il ne doit plus être monté pour être remplacé (même s'il l'était déjà avant).
-    if ($monte -or $sortie -eq $iso) { Dismount-DiskImage -ImagePath $iso | Out-Null; $monte = $false }
-    if (Test-Path -LiteralPath $sortie) { Remove-Item -LiteralPath $sortie -Force }
-    Move-Item -LiteralPath $part -Destination $sortie
-    Set-Content -LiteralPath $dernier -Value $sortie -Encoding UTF8
-    Write-Host ""ISO prêt : $sortie"" -ForegroundColor Green
-    if ($sortie -ne $iso) { Write-Host ""L'ISO d'origine est gardé à côté : tu peux le supprimer si tu n'en as plus besoin."" }
-} catch {
-    Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red
-    if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
-    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null; $monte = $false }
-    exit 1
-} finally {
-    if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
-    # IMAPI garde les fichiers ajoutés ouverts tant que ses objets vivent : libérés avant d'effacer le dossier.
-    foreach ($x in @($flux, $res, $sources, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
-    $flux = $null; $res = $null; $sources = $null; $fsi = $null; $demarrage = $null; $o = $null; $s = $null
-    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-    foreach ($d in $ajouts, $ajoutsPid) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue } }
-}
-";
     }
 }

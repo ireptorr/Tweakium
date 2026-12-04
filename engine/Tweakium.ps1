@@ -1509,13 +1509,19 @@ if (`$navigateur) {
         }
         $L.Add('  <settings pass="oobeSystem">')
         $region = [bool]$OptionsXml['Region']
-        if ($region) {
-            $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
-            $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+        # Langue de Windows choisie à la page Réinstallation : seulement si l'ISO l'a déjà, ou si « Créer l'ISO » l'ajoute.
+        $langueWin = [string]$OptionsXml['LangueWindows']
+        if ($langueWin -notmatch '^[a-z]{2,3}(-[A-Za-z0-9]+)+$') { $langueWin = '' }
+        if ($region -or $langueWin) {
             $L.Add((& $comp 'Microsoft-Windows-International-Core'))
-            if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
-            if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
-            $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>")
+            if ($region) {
+                $clavier = ''; try { $clavier = [string]@((Get-WinUserLanguageList)[0].InputMethodTips)[0] } catch { }
+                $sys = ''; try { $sys = (Get-WinSystemLocale).Name } catch { }
+                if ($clavier) { $L.Add("      <InputLocale>$(& $esc $clavier)</InputLocale>") }
+                if ($sys) { $L.Add("      <SystemLocale>$(& $esc $sys)</SystemLocale>") }
+            }
+            if ($langueWin) { $L.Add("      <UILanguage>$langueWin</UILanguage>") }
+            if ($region) { $L.Add("      <UserLocale>$(& $esc (Get-Culture).Name)</UserLocale>") }
             $L.Add('    </component>')
         }
         $L.Add((& $comp 'Microsoft-Windows-Shell-Setup'))
@@ -1586,8 +1592,7 @@ if (`$navigateur) {
             "`$n = $([int]$num)", "`$iso = $(& $q $Iso)", "`$schema = '$($o.Schema)'", "`$fs = '$($o.Fs)'", "`$cluster = $($o.Cluster)",
             "`$label = $(& $q $o.Label)", "`$rapide = `$$($o.Rapide)", "`$passes = $($o.Passes)", "`$labelEtendu = `$$($o.LabelEtendu)",
             "`$wtg = `$$($o.Wtg)", "`$sanPolicy = `$$($o.SanPolicy)", "`$xml = $(& $q $xml)", "`$dossierTemp = $(& $q $Script:Dossier)",
-            "`$tweakiumCle = $(& $q $DossierTweakium)", "`$piloteReseau = `$$([bool]$OptionsXml['PiloteReseau'])",
-            "`$editionIot = `$$([bool]$OptionsXml['EditionIot'] -and -not $o.Wtg)", "`$cleIot = $(& $q ([string]$OptionsXml['CleIot']))"
+            "`$tweakiumCle = $(& $q $DossierTweakium)", "`$piloteReseau = `$$([bool]$OptionsXml['PiloteReseau'])"
         ) -join "`r`n"
         Start-FenetrePowerShell 'Création de la clé USB Windows' ($entete + "`r`n" + $Script:CodeCle) -Toujours
     }
@@ -1778,6 +1783,13 @@ try {
     } else {
         $usb = Get-Lettre $n $part.PartitionNumber
         $exclus = if ($fs -eq 'FAT32') { @("$src\sources\install.wim", "$src\sources\install.esd") } else { @() }
+        if ($fs -eq 'FAT32' -and (Test-Path -LiteralPath "$src\Tweakium\Sauvegarde")) {
+            # FAT32 refuse les fichiers de plus de 4 Go : ceux de ta sauvegarde restent sur ton disque de sauvegarde.
+            foreach ($g in @(Get-ChildItem -LiteralPath "$src\Tweakium\Sauvegarde" -Recurse -File -Force | Where-Object { $_.Length -gt 4GB - 1 })) {
+                $exclus += $g.FullName
+                Write-Host ("  Plus de 4 Go, trop gros pour FAT32 : reste sur ton disque de sauvegarde ({0})." -f $g.FullName.Substring($src.Length)) -ForegroundColor Yellow
+            }
+        }
         Etape 'Copie des fichiers de Windows sur la clé' 12
         Copy-Iso $src $usb $exclus
         if ($fs -eq 'FAT32' -and $image) {
@@ -1796,20 +1808,13 @@ try {
             & "$src\boot\bootsect.exe" /nt60 $usb /force /mbr | Out-Host
         }
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
-        # Édition IoT Entreprise LTSC depuis un ISO Entreprise LTSC : sources\PID.txt avec la clé générique publique de Microsoft
-        # (elle choisit l'édition à l'installation, elle n'active pas Windows). Un PID.txt de Tweakium venu de l'ISO est retiré sinon.
-        $pidUsb = "$usb\sources\PID.txt"
-        if ($editionIot -and $cleIot) {
-            [IO.File]::WriteAllText($pidUsb, "[PID]`r`nValue=$cleIot`r`n", [Text.Encoding]::ASCII)
-            Write-Host '  Édition IoT Entreprise LTSC : choisie à l''installation (sources\PID.txt).'
-        } elseif ($cleIot -and (Test-Path -LiteralPath $pidUsb) -and ([IO.File]::ReadAllText($pidUsb) -match [regex]::Escape($cleIot))) {
-            Remove-Item -LiteralPath $pidUsb -Force
-        }
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
-            # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon la copie irait dedans, et l'ancien profil gagnerait).
-            if (Test-Path -LiteralPath "$usb\Tweakium") { Remove-Item -LiteralPath "$usb\Tweakium" -Recurse -Force }
-            Copy-Item -LiteralPath $tweakiumCle -Destination "$usb\Tweakium" -Recurse -Force
+            # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon l'ancien profil gagnerait), sauf la
+            # sauvegarde que « Créer l'ISO » a mise dedans.
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Get-ChildItem -LiteralPath "$usb\Tweakium" -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Remove-Item -Recurse -Force }
+            else { New-Item -ItemType Directory -Path "$usb\Tweakium" -Force | Out-Null }
+            Get-ChildItem -LiteralPath $tweakiumCle -Force | Where-Object { $_.Name -ne 'Sauvegarde' } | Copy-Item -Destination "$usb\Tweakium" -Recurse -Force
         }
         if ($piloteReseau) {
             # Windows Setup installe tout seul les pilotes du dossier $WinPEDriver$ à la racine de la clé.
@@ -1897,17 +1902,20 @@ if (`$iso) { Start-Process -FilePath (Join-Path `$dossier 'rufus.exe') -Argument
 "@
         Start-FenetrePowerShell 'Rufus' $code -Toujours
     }
-    function Start-AssistantApres([string]$Source, [string[]]$Etapes) {
+    function Start-AssistantApres([string]$Source, [string[]]$Etapes, [bool]$Effacer) {
         $src = $Source
         $choix = @($Etapes)
         $l = New-Object System.Text.StringBuilder
         [void]$l.AppendLine("`$src = '$($src -replace "'", "''")'")
+        # Effacer : sauvegarde venue avec Windows (dans C:\ProgramData\Tweakium\Cle) ; chaque dossier remis en place est retiré
+        # de la copie pour libérer la place. Les petits fichiers (applis, Wi-Fi, pilotes) restent pour la page Après réinstallation.
+        [void]$l.AppendLine("`$effacer = `$$([bool]$Effacer)")
         if ($choix -contains 'Fichiers') {
             foreach ($e in $Script:ElementsSauvegarde) {
                 foreach ($cible in @((& $e.Dossier), $(if ($e.Extra) { & $e.Extra }))) {
                     if (-not $cible) { continue }
                     $leaf = Split-Path $cible -Leaf
-                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host }")
+                    [void]$l.AppendLine("`$d = Join-Path `$src '$($e.Cle)\$($leaf -replace "'", "''")'; if (Test-Path -LiteralPath `$d) { Write-Host '== $($e.Cle) -> $($cible -replace "'", "''")' -ForegroundColor Yellow; robocopy `$d '$($cible -replace "'", "''")' /E /XO /XJ /R:1 /W:1 /MT:8 /NDL /NFL /NJH | Out-Host; if (`$effacer -and `$LASTEXITCODE -lt 8) { Remove-Item -LiteralPath `$d -Recurse -Force -ErrorAction SilentlyContinue } }")
                 }
             }
         }

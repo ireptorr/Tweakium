@@ -99,17 +99,10 @@ namespace Tweakium
                 Journal.Ecrire("   Lecture de la liste sur " + p.Page + "…");
                 string nom;
                 string lien = LienMassgrave(cle, code, out nom);
-                if (nom == null && cle == "IOTLTSC" && code != "en-us")
+                if (nom == null && code != "en-us")
                 {
-                    // IoT LTSC n'existe qu'en anglais : on prend l'Entreprise LTSC de cette langue (même Windows, même version),
-                    // et l'étape « Créer ton ISO » choisit l'édition IoT à l'installation (sources\PID.txt).
-                    Journal.Ecrire("   L'ISO IoT LTSC n'existe qu'en anglais : Tweakium prend Entreprise LTSC 2024 en " + code + ", le même Windows. L'étape 3 l'installera en IoT.", "Attention");
-                    lien = LienMassgrave("LTSC", code, out nom);
-                    if (nom != null) NoterIot(nom);
-                }
-                else if (nom == null && code != "en-us")
-                {
-                    Journal.Ecrire("   Pas d'ISO " + code + " pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute après l'installation (page Après réinstallation).", "Attention");
+                    // IoT LTSC n'existe qu'en anglais : on prend l'anglais, et l'étape « Créer ton ISO » y ajoute la langue.
+                    Journal.Ecrire("   Pas d'ISO " + code + " pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute dans l'ISO à l'étape 3 « Créer ton ISO ».", "Attention");
                     code = "en-us";
                     lien = LienMassgrave(cle, code, out nom);
                 }
@@ -122,26 +115,6 @@ namespace Tweakium
                 if (Telecharger(lien, fichier)) Finaliser(fichier);
                 else ViaNavigateur(lien, nom, hote);
             });
-        }
-
-        // ISO Entreprise LTSC pris à la place d'IoT LTSC (autre langue que l'anglais) : l'étape « Créer ton ISO » coche alors
-        // l'édition IoT d'office. Liste des noms de fichiers (sans dossier), dans le dossier de Tweakium.
-        static string FichierIot { get { return Path.Combine(Programme.Dossier, "iso-iot.txt"); } }
-        static void NoterIot(string nom)
-        {
-            try { if (!PourIot(nom)) File.AppendAllText(FichierIot, nom + "\r\n", new UTF8Encoding(false)); } catch { }
-        }
-        public static bool PourIot(string iso)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(iso) || !File.Exists(FichierIot)) return false;
-                string nom = Path.GetFileName(iso);
-                // « …-Tweakium.iso » : refait par Tweakium à partir de l'ISO téléchargé.
-                if (nom.EndsWith("-Tweakium.iso", StringComparison.OrdinalIgnoreCase)) nom = nom.Substring(0, nom.Length - 13) + ".iso";
-                return File.ReadAllLines(FichierIot).Any(l => string.Equals(l.Trim(), nom, StringComparison.OrdinalIgnoreCase));
-            }
-            catch { return false; }
         }
 
         // Nom et lien de l'ISO d'un produit dans une langue (« fr-fr ») ; nom null = pas dans la liste. Hors du fil de la fenêtre.
@@ -399,7 +372,7 @@ namespace Tweakium
             Liberer();
         }
 
-        // ----- Fin : empreinte SHA-256, puis l'ISO devient celui de l'étape « Créer la clé USB » -----
+        // ----- Fin : empreinte SHA-256, puis l'ISO devient celui de l'étape « Créer ton ISO » -----
         static void Finaliser(string fichier)
         {
             Badge("ISO : calcul de l'empreinte…");
@@ -412,7 +385,7 @@ namespace Tweakium
             try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(PageReinstallation.FichierDernierIso, fichier); } catch { }
             Journal.Ecrire("ISO prêt : " + fichier + " (" + U.Taille(new FileInfo(fichier).Length) + ").", "OK");
             Journal.Ecrire("   SHA-256 : " + h + ". Compare-la avec une empreinte publique (cherche « " + Path.GetFileName(fichier) + " sha256 ») avant d'installer.");
-            Journal.Ecrire("   Il est repris tout seul à l'étape 3 « Créer la clé USB ».", "OK");
+            Journal.Ecrire("   Il est repris tout seul à l'étape 3 « Créer ton ISO ».", "OK");
             Liberer();
             U.SurUI(delegate { if (IsoPret != null) IsoPret(fichier); });
         }

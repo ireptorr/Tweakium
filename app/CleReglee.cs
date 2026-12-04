@@ -43,19 +43,17 @@ namespace Tweakium
         }
 
         // Ajouté au résumé montré avant d'effacer la clé.
-        public static string Resume(bool wtg, bool iot)
+        public static string Resume(bool wtg)
         {
             if (wtg) return "";
             string r = "";
             if (Etapes.O("TweakiumSurCle")) r += ", Tweakium et tes réglages sur la clé";
             if (Etapes.O("PiloteReseau")) r += ", pilotes réseau de ce PC";
-            if (iot) r += ", édition IoT Entreprise LTSC";
             return r;
         }
 
         // Prépare le dossier à copier sur la clé ou dans l'ISO. Renvoie son chemin, ou "" (option éteinte, Windows To Go, ou échec).
-        // iot : l'édition IoT Entreprise LTSC est demandée (sources\PID.txt) ; Tweakium vérifie à la première session qu'elle est bien là.
-        public static string Preparer(bool wtg, bool iot)
+        public static string Preparer(bool wtg)
         {
             if (wtg || !Etapes.O("TweakiumSurCle")) return "";
             try
@@ -91,7 +89,6 @@ namespace Tweakium
                         if (x.Length > 0 && !motifs.Contains(x, StringComparer.OrdinalIgnoreCase)) motifs.Add(x);
                     }
                 }
-                if (iot) File.WriteAllText(Path.Combine(d, "edition-iot.txt"), "Édition demandée : IoT Entreprise LTSC (IoTEnterpriseS).", new UTF8Encoding(true));
                 if (SansApercu) File.WriteAllText(Path.Combine(d, "sans-apercu.txt"), "Tweakium applique ce profil sans attendre de clic. Les réglages orange et rouges restent à confirmer.", new UTF8Encoding(true));
                 if (motifs.Count > 0) File.WriteAllText(Path.Combine(d, "avant-session.ps1"), ScriptApplis(motifs), new UTF8Encoding(true));
 
@@ -123,22 +120,38 @@ namespace Tweakium
             return s.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n");
         }
 
-        // Première session d'un Windows fait pour IoT Entreprise LTSC (edition-iot.txt) : si l'installation a quand même mis
-        // Entreprise LTSC (sources\PID.txt pas lu), Tweakium dit comment passer en IoT. Rien n'est changé tout seul.
-        public static void VerifierEditionIot()
+        // Sauvegarde mise dans l'ISO par « Créer ton ISO » : recopiée avec Tweakium sur le nouveau Windows.
+        public static string SauvegardeVenue { get { return Path.Combine(SurLeNouveauPc, "Sauvegarde"); } }
+
+        // Première session : cette sauvegarde est remise toute seule, une fois (tes dossiers, tes réseaux Wi-Fi, tes pilotes,
+        // tes applis avec winget). Chaque dossier remis est retiré de la copie pour libérer la place.
+        public static void RemettreSauvegarde()
         {
             try
             {
-                string marque = Path.Combine(SurLeNouveauPc, "edition-iot.txt");
-                if (!File.Exists(marque)) return;
-                string edition = null;
-                using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
-                    if (k != null) edition = Convert.ToString(k.GetValue("EditionID"));
-                if (string.Equals(edition, "EnterpriseS", StringComparison.OrdinalIgnoreCase))
-                    Journal.Ecrire(L.F("Windows s'est installé en Entreprise LTSC, pas en IoT. Pour passer en IoT : Paramètres > Système > Activation > Modifier la clé de produit, puis tape {0} (la clé générique publique de Microsoft : elle change l'édition, elle n'active pas Windows).", IsoTweakium.CleIot), "Attention");
-                else File.Delete(marque);
+                string ici = Path.GetDirectoryName(Programme.Exe ?? "");
+                if (!string.Equals(ici, SurLeNouveauPc, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(SauvegardeVenue)) return;
+                string marque = Path.Combine(SurLeNouveauPc, "sauvegarde-remise.txt");
+                if (File.Exists(marque)) return;
+                // Le moteur PowerShell démarre en même temps que la fenêtre : on l'attend (une minute au plus).
+                var debut = DateTime.Now;
+                var m = new System.Windows.Threading.DispatcherTimer();
+                m.Interval = TimeSpan.FromMilliseconds(500);
+                m.Tick += delegate
+                {
+                    if (!Moteur.Pret && (DateTime.Now - debut).TotalSeconds < 60) return;
+                    m.Stop();
+                    try
+                    {
+                        File.WriteAllText(marque, DateTime.Now.ToString("yyyy-MM-dd HH:mm"), new UTF8Encoding(true));
+                        Journal.Ecrire("Ta sauvegarde est venue avec Windows : Tweakium la remet en place (une fenêtre montre l'avancement).", "Info");
+                        Moteur.Appeler("Start-AssistantApres", Moteur.P("Source", SauvegardeVenue, "Etapes", new[] { "Fichiers", "Wifi", "Pilotes", "Applis" }, "Effacer", true));
+                    }
+                    catch (Exception e) { Journal.Ecrire("Ta sauvegarde n'a pas pu être remise : " + e.Message, "Attention"); }
+                };
+                m.Start();
             }
-            catch { }
+            catch (Exception e) { Journal.Ecrire("Ta sauvegarde n'a pas pu être remise : " + e.Message, "Attention"); }
         }
 
         // Tweakium lancé depuis la clé à la première session : une copie sur le Bureau, pour la suite.
