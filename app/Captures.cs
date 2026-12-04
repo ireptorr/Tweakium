@@ -31,6 +31,7 @@ namespace Tweakium
             public double Defiler;          // descendre de tant de pixels dans la page avant la capture
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
+            public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO d'exemple (Entreprise LTSC), rien n'est lu sur le disque
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -76,6 +77,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape2-noir", Section = "2", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Section = "3", Attente = 4000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape4-noir", Section = "4", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-editions-noir", Boite = "editions", Attente = 1400 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
@@ -199,6 +201,7 @@ namespace Tweakium
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                     var pri = p as PageReinstallation;
+                    if (pri != null) pri.ExempleIso(e.ExempleIso);
                     if (pri != null && e.Section != null)
                     {
                         p.Defile.UpdateLayout();

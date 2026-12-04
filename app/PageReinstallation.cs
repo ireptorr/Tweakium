@@ -172,6 +172,7 @@ namespace Tweakium
         Button boutonCle, boutonIso;
         CheckBox optionIot;
         string isoLu, isoIotRegle;   // ISO dont le contenu est affiché ; ISO pour lequel l'édition IoT a été cochée d'office
+        bool exemple;                // captures : un ISO d'exemple est affiché, la vraie lecture attend
         TextBox nomVolume, nomCompte;
         string isoChoisi;
         bool calculTaille;
@@ -711,6 +712,7 @@ namespace Tweakium
             string i = null;
             U.Fond(delegate { i = IsoPourCle(); }, delegate
             {
+                if (exemple) return;
                 texteIso.Text = L.T(i != null ? "ISO : " + i : "ISO : aucun pour l'instant (télécharge-le à l'étape 2, ou choisis un fichier).");
                 texteIsoCle.Text = L.T(i != null ? "Avec : " + Path.GetFileName(i) + (Etapes.O("TweakiumSurCle") ? ", Tweakium et ton profil" : "") : "Pas encore d'ISO : télécharge-le à l'étape 2.");
                 LireContenu(i);
@@ -762,6 +764,30 @@ namespace Tweakium
                     optionIot.IsChecked = Telechargements.PourIot(c.Iso) || Etapes.C("ProduitMG") == "IOTLTSC";
                 }
             }
+        }
+
+        // Captures : l'étape 3 avec un ISO Entreprise LTSC d'exemple, dans une autre langue que celle de ce PC
+        // (la ligne orange et la case IoT se voient). Rien n'est lu ni écrit ; false remet la vraie lecture.
+        public void ExempleIso(bool oui)
+        {
+            if (texteIso == null || oui == exemple) return;
+            exemple = oui;
+            isoLu = null;
+            if (!oui) { MajIso(); return; }
+            var pc = ContenuIso.LangueDuPc;
+            string lg = pc != null && pc.TwoLetterISOLanguageName == "en" ? "fr-FR" : "en-US";
+            var c = new ContenuIso
+            {
+                Iso = Path.Combine(Etapes.Telechargements, lg.ToLowerInvariant() + "_windows_11_enterprise_ltsc_2024_x64_dvd.iso"),
+                Langues = new[] { lg },
+                Editions = new[] { "Windows 11 Enterprise LTSC", "Windows 11 Enterprise N LTSC" },
+                Ids = new[] { "EnterpriseS", "EnterpriseSN" }
+            };
+            texteIso.Text = L.T("ISO : " + c.Iso);
+            texteIsoCle.Text = L.T("Avec : " + Path.GetFileName(c.Iso) + ", Tweakium et ton profil");
+            isoIotRegle = c.Iso;
+            optionIot.IsChecked = true;
+            AfficherContenu(c);
         }
 
         bool Iot { get { return optionIot != null && optionIot.Visibility == Visibility.Visible && optionIot.IsChecked == true; } }
