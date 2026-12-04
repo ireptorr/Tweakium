@@ -4874,7 +4874,6 @@ Retouche photo et dessin libre : retouche, montage, création d'images.	Free pho
 Retour automatique dans 15 s.	Automatic revert in 15 s.
 Retour automatique dans {*} s.	Automatic revert in {0} s.
 Retour à Nvidia	Back to Nvidia
-Retour à l'Explorateur	Back to File Explorer
 Retrait de carte à puce	Smart card removal
 Retrouve la cible d'un raccourci quand le fichier a été déplacé, surtout entre deux disques ou sur le réseau.	Finds a shortcut's target when the file was moved, especially between two drives or on the network.
 Retrouve un fichier quand un raccourci est cassé.	Finds a file when a shortcut is broken.

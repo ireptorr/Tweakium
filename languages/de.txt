@@ -4390,7 +4390,6 @@ Retouche photo et dessin libre : retouche, montage, création d'images.	Freie Fo
 Retour automatique dans 15 s.	Automatische Rückkehr in 15 s.
 Retour automatique dans {*} s.	Automatische Rückkehr in {0} s.
 Retour à Nvidia	Zurück zu Nvidia
-Retour à l'Explorateur	Zurück zum Explorer
 Retrait de carte à puce	Entfernen der Smartcard
 Retrouve la cible d'un raccourci quand le fichier a été déplacé, surtout entre deux disques ou sur le réseau.	Findet das Ziel einer Verknüpfung, wenn die Datei verschoben wurde, vor allem zwischen Laufwerken oder im Netzwerk.
 Retrouve un fichier quand un raccourci est cassé.	Findet eine Datei, wenn eine Verknüpfung kaputt ist.

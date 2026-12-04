@@ -4390,7 +4390,6 @@ Retouche photo et dessin libre : retouche, montage, création d'images.	Retoque 
 Retour automatique dans 15 s.	Vuelta atrás automática en 15 s.
 Retour automatique dans {*} s.	Vuelta atrás automática en {0} s.
 Retour à Nvidia	Volver a Nvidia
-Retour à l'Explorateur	Volver al Explorador
 Retrait de carte à puce	Extracción de tarjeta inteligente
 Retrouve la cible d'un raccourci quand le fichier a été déplacé, surtout entre deux disques ou sur le réseau.	Encuentra el destino de un acceso directo cuando el archivo se ha movido, sobre todo entre dos discos o en la red.
 Retrouve un fichier quand un raccourci est cassé.	Encuentra un archivo cuando un acceso directo está roto.
