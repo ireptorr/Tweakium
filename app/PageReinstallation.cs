@@ -182,6 +182,7 @@ namespace Tweakium
         class PartSauvegarde { public string Nom; public string[] Chemins; public long Taille; public CheckBox Case; }
         List<PartSauvegarde> partsSauvegarde = new List<PartSauvegarde>();
         bool exemple;                // captures : un ISO d'exemple est affiché, la vraie lecture attend
+        string langueAvantExemple;   // captures : langue de l'étape 1 remise après l'exemple
         TextBox nomVolume, nomCompte;
         string isoChoisi;
         bool calculTaille;
@@ -869,7 +870,7 @@ namespace Tweakium
                 if (trouve != null) parts = PartsDe(trouve);
             }, delegate
             {
-                if (n != lectureSauvegarde) return;
+                if (n != lectureSauvegarde || exemple) return;
                 dossierSauvegarde = trouve;
                 MontrerSauvegarde(parts);
             });
@@ -975,9 +976,23 @@ namespace Tweakium
             if (texteIso == null || oui == exemple) return;
             exemple = oui;
             isoLu = null;
-            if (!oui) { MajIso(); LireSauvegarde(dossierSauvegarde); return; }
+            if (!oui)
+            {
+                if (langueAvantExemple != null) Etapes.Choix["Langue"] = langueAvantExemple;
+                langueAvantExemple = null;
+                MajIso();
+                LireSauvegarde(dossierSauvegarde);
+                return;
+            }
+            // L'ISO IoT LTSC n'existe qu'en anglais : l'exemple y ajoute la langue de l'étape 1 (le français si c'est l'anglais).
             string voulue = LangueVoulue();
-            string lg = voulue != null && voulue.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "fr-FR" : "en-US";
+            if (voulue == null || voulue.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+            {
+                langueAvantExemple = Etapes.C("Langue") ?? "English";
+                Etapes.Choix["Langue"] = "French";
+            }
+            ++lectureSauvegarde;   // une lecture de la vraie sauvegarde encore en cours ne remplace pas l'exemple
+            string lg = "en-US";
             var c = new ContenuIso
             {
                 Iso = Path.Combine(Etapes.Telechargements, lg.ToLowerInvariant() + "_windows_11_iot_enterprise_ltsc_2024_x64_dvd.iso"),
