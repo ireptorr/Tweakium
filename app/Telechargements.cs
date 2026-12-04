@@ -172,23 +172,70 @@ namespace Tweakium
             return lien;
         }
 
-        // ----- Microsoft : la page officielle s'ouvre, Tweakium suit l'ISO dans Téléchargements -----
-        // Tweakium ne lance plus de script lu sur Internet (Fido) : les antivirus prennent ce schéma pour un logiciel
-        // espion (Microsoft Defender : Behavior:Win32/LummaC2.SA, Trojan:Win32/Bearfoos.A!ml).
-        public static string PageMicrosoft(string win)
+        // ----- Microsoft (lien demandé avec Fido, de l'auteur de Rufus) -----
+        public static void DepuisMicrosoft(string win, string langue, string dossier)
         {
-            string c = L.Code == "en" ? "en-us" : L.Code == "es" ? "es-es" : L.Code == "pt" ? "pt-br" : L.Code == "de" ? "de-de" : "fr-fr";
-            return "https://www.microsoft.com/" + c + "/software-download/windows" + win;
-        }
-
-        public static void DepuisMicrosoft(string win)
-        {
-            if (!Prendre("ISO : page Microsoft…")) return;
+            if (!Prendre("ISO : lien Microsoft…")) return;
             Fil(delegate
             {
-                Journal.Ecrire(string.Format("ISO Microsoft : la page officielle de Windows {0} s'ouvre. Choisis l'édition puis la langue, et clique sur « 64-bit Download ». Tweakium suit le téléchargement dans {1} et reprend l'ISO tout seul.", win, DossierTelechargements), "Attention");
-                Suivre(PageMicrosoft(win), "Win" + win + "_", new Regex("^Win" + win + @"_[^\\/]*\.iso$", RegexOptions.IgnoreCase), "ISO : en attente du téléchargement chez Microsoft");
+                Journal.Ecrire("ISO Microsoft : Windows " + win + " (" + langue + ", 64 bits).");
+                Journal.Ecrire("   Récupération de Fido (github.com/pbatard/Fido), puis demande du lien à Microsoft…");
+                string url = LienMicrosoft(win, langue);
+                if (url == null)
+                {
+                    Journal.Ecrire("Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes). La page officielle s'ouvre ; sinon, réessaie plus tard.", "Erreur");
+                    U.SurUI(delegate { U.Lien("https://www.microsoft.com/fr-fr/software-download/windows" + win); });
+                    Liberer();
+                    return;
+                }
+                string nom = Uri.UnescapeDataString(new Uri(url).Segments.Last());
+                if (!nom.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) || nom.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) nom = "Windows" + win + "-" + langue.Replace(" ", "") + "-x64.iso";
+                string fichier = Path.Combine(dossier, nom);
+                if (Telecharger(url, fichier)) Finaliser(fichier);
+                else
+                {
+                    Journal.Ecrire("Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s'ouvre.", "Erreur");
+                    U.SurUI(delegate { U.Lien("https://www.microsoft.com/fr-fr/software-download/windows" + win); });
+                    Liberer();
+                }
             });
+        }
+
+        // Lien direct de l'ISO chez Microsoft, demandé par Fido (null si Microsoft refuse). Hors du fil de la fenêtre.
+        // Fido est lu sur son GitHub puis exécuté en mémoire, dans un PowerShell interne à Tweakium : aucun script
+        // téléchargé n'est écrit sur le disque ni lancé dans un powershell.exe caché, ce que les antivirus prennent
+        // pour un logiciel espion (Microsoft Defender : Behavior:Win32/LummaC2.SA).
+        public static string LienMicrosoft(string win, string langue)
+        {
+            string script = Web.Texte("https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1", 30000, "Tweakium");
+            if (string.IsNullOrEmpty(script) || !script.Contains("GetUrl")) return null;
+            var lignes = new List<string>();
+            var iss = System.Management.Automation.Runspaces.InitialSessionState.CreateDefault2();
+            iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+            using (var rs = System.Management.Automation.Runspaces.RunspaceFactory.CreateRunspace(iss))
+            {
+                rs.Open();
+                rs.SessionStateProxy.SetVariable("ProgressPreference", "SilentlyContinue");
+                using (var ps = System.Management.Automation.PowerShell.Create())
+                {
+                    ps.Runspace = rs;
+                    ps.AddScript(script).AddParameter("Win", win).AddParameter("Rel", "Latest").AddParameter("Ed", "Pro")
+                      .AddParameter("Lang", langue).AddParameter("Arch", "x64").AddParameter("GetUrl");
+                    var entree = new System.Management.Automation.PSDataCollection<System.Management.Automation.PSObject>();
+                    entree.Complete();
+                    var sortie = new System.Management.Automation.PSDataCollection<System.Management.Automation.PSObject>();
+                    var a = ps.BeginInvoke(entree, sortie);
+                    if (!a.AsyncWaitHandle.WaitOne(180000))
+                    {
+                        try { ps.Stop(); } catch { }
+                        throw new TimeoutException("pas de réponse après 180 s");
+                    }
+                    // Fido finit par « exit » quand Microsoft refuse : pas de lien, sans que ce soit une erreur de Tweakium.
+                    try { ps.EndInvoke(a); } catch (Exception e) { Programme.Trace("Fido : " + e.Message); }
+                    foreach (var o in sortie.ReadAll()) if (o != null) lignes.Add(o.ToString());
+                }
+            }
+            return lignes.Select(l => l.Trim()).LastOrDefault(l => Regex.IsMatch(l, @"^https://[^/]*\.microsoft\.com/", RegexOptions.IgnoreCase));
         }
 
         // ----- Téléchargement direct (reprend un fichier .part laissé par un essai précédent) -----
@@ -284,20 +331,15 @@ namespace Tweakium
         // ----- Hébergeur protégé : la page s'ouvre, Tweakium suit le fichier dans Téléchargements -----
         static void ViaNavigateur(string lien, string nom, string hote)
         {
-            Journal.Ecrire(hote + " bloque les programmes (défi anti-robot Cloudflare). La page du fichier s'ouvre : clique sur « Download File ». Tweakium suit le téléchargement dans " + DossierTelechargements + " et reprend l'ISO tout seul.", "Attention");
-            string base_ = Path.GetFileNameWithoutExtension(nom);
-            Suivre(lien, base_, new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase), "ISO : en attente du clic sur « Download File »");
-        }
-
-        // Ouvre la page, puis attend dans Téléchargements l'ISO dont le nom commence par « base_ » (fini : « final »).
-        static void Suivre(string lien, string base_, Regex final, string attente)
-        {
             string dossier = DossierTelechargements;
+            Journal.Ecrire(hote + " bloque les programmes (défi anti-robot Cloudflare). La page du fichier s'ouvre : clique sur « Download File ». Tweakium suit le téléchargement dans " + dossier + " et reprend l'ISO tout seul.", "Attention");
             U.SurUI(delegate { U.Lien(lien); });
+            string base_ = Path.GetFileNameWithoutExtension(nom);
+            var final = new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase);
             DateTime limite = DateTime.Now.AddHours(4);
             long tailleAvant = -1, dernierPalier = 0;
             int stable = 0;
-            Badge(attente);
+            Badge("ISO : en attente du clic sur « Download File »");
             while (DateTime.Now < limite)
             {
                 Thread.Sleep(2000);

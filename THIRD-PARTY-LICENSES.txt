@@ -120,6 +120,10 @@ first use (downloaded from the project's GitHub releases page and checked:
 digest published by GitHub + Akeo Consulting digital signature).
 It is not modified. Full license: https://www.gnu.org/licenses/gpl-3.0.html
 
+Fido (Pete Batard) - GNU GPL v3 - https://github.com/pbatard/Fido
+Script used to get the official Microsoft download links. Not included:
+read from its official GitHub repository and run in memory.
+
 ------------------------------------------------------------------------
 UEFI:NTFS  -  https://github.com/pbatard/uefi-ntfs (Pete Batard)
 ------------------------------------------------------------------------

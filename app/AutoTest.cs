@@ -1,6 +1,6 @@
 ﻿// Tweakium : auto-test (lancer avec -Simulation -Test "fichier.txt"). Ne modifie rien sur le PC.
 // Vérifie l'exécution sans fenêtre (couleurs, questions, erreurs, programmes externes, passage par le moteur),
-// les liens des ISO sur massgrave.dev et la page Microsoft, écrit le résultat puis ferme Tweakium.
+// les liens des ISO sur massgrave.dev et le lien Microsoft (Fido, sans télécharger), écrit le résultat puis ferme Tweakium.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -285,7 +285,7 @@ exit 3
             }
             else Interlocked.Increment(ref fini);
 
-            // 3. Liens des ISO (lecture des pages seulement) et page Microsoft, en arrière-plan.
+            // 3. Liens des ISO (lecture des pages seulement) et lien Microsoft (Fido), en arrière-plan.
             U.Fond(delegate
             {
                 foreach (var e in new[] { new[] { "W11", "French" }, new[] { "LTSC", "French" }, new[] { "IOTLTSC", "French" }, new[] { "IOTLTSC", "English" }, new[] { "W10", "French" } })
@@ -299,7 +299,13 @@ exit 3
                     }
                     catch (Exception x) { Verifier(false, "massgrave " + e[0] + " " + e[1] + " : " + x.Message); }
                 }
-                Verifier(Telechargements.PageMicrosoft("11").StartsWith("https://www.microsoft.com/"), "page Microsoft de Windows 11 : " + Telechargements.PageMicrosoft("11"));
+                try
+                {
+                    string url = Telechargements.LienMicrosoft("11", "French");
+                    // Microsoft refuse parfois ces demandes : noté, sans compter comme un échec de Tweakium.
+                    L((url != null ? "OK      " : "INFO    ") + "Microsoft (Fido) Windows 11 French : " + (url != null ? new Uri(url).Host + " (" + url.Length + " caractères)" : "pas de lien (refus de Microsoft ?)"));
+                }
+                catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
                 TesterNvidia();
                 TesterRepli();
                 TesterReseau();

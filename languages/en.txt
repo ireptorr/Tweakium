@@ -2230,9 +2230,7 @@ ISO (navigateur) : {*} reçus.	ISO (browser): {0} received.
 ISO : aucun pour l'instant (télécharge-le à l'étape 2, ou choisis un fichier).	ISO: none yet (download it in step 2, or choose a file).
 ISO : calcul de l'empreinte…	ISO: computing the hash…
 ISO : en attente du clic sur « Download File »	ISO: waiting for the click on "Download File"
-ISO : en attente du téléchargement chez Microsoft	ISO: waiting for the download from Microsoft
 ISO : lien Microsoft…	ISO: Microsoft link…
-ISO : page Microsoft…	ISO: Microsoft page…
 ISO : produit ou langue inconnu (	ISO: unknown product or language (
 ISO : produit ou langue inconnu ({*}, {*}).	ISO: unknown product or language ({0}, {1}).
 ISO : recherche du lien…	ISO: looking for the link…
@@ -2240,7 +2238,6 @@ ISO : {*}	ISO: {0}
 ISO : {*} % ({*} / {*})	ISO: {0}% ({1} / {2})
 ISO : {*}, {*}/s{*}.	ISO: {0}, {1}/s{2}.
 ISO Microsoft : Windows {*} ({*}, 64 bits).	Microsoft ISO: Windows {0} ({1}, 64-bit).
-ISO Microsoft : la page officielle de Windows {*} s'ouvre. Choisis l'édition puis la langue, et clique sur « 64-bit Download ». Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	Microsoft ISO: the official Windows {0} page opens. Pick the edition, then the language, and click “64-bit Download”. Tweakium follows the download in {1} and picks up the ISO by itself.
 ISO avec ton profil	ISO with your profile
 ISO avec ton profil : nom du nouvel ISO	ISO with your profile: name of the new ISO
 ISO avec ton profil : script lisible	ISO with your profile: readable script
@@ -2455,7 +2452,6 @@ L'Historique des fichiers ne sauvegarde plus.	File History no longer backs up.
 L'Horloge de Windows propose alarmes, minuteurs, chronomètre et sessions de concentration.	Windows Clock offers alarms, timers, a stopwatch and focus sessions.
 L'ISO n'a pas pu être refait (voir les lignes au-dessus). L'ISO d'origine n'a pas bougé.	The ISO couldn't be rebuilt (see the lines above). The original ISO hasn't changed.
 L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft, dans la langue choisie.	The official Windows 11 or 10 ISO, from Microsoft's servers, in the chosen language.
-L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft.	The official Windows 11 or 10 ISO, from Microsoft's servers.
 L'Outil Capture (Win+Maj+S) et le partage d'écran de certaines applis peuvent ne plus marcher.	Snipping Tool (Win+Shift+S) and screen sharing in some apps may stop working.
 L'Outil Capture fait des captures et des vidéos de l'écran (Win+Maj+S, touche Impr. écran).	Snipping Tool takes screenshots and screen recordings (Win+Shift+S, Print Screen key).
 L'accélération du démarrage (Startup Boost) lance Edge en arrière-plan dès que Windows démarre, pour qu'il s'ouvre plus vite ensuite. Il occupe donc de la mémoire même si tu ne l'ouvres jamais. Ce réglage l'en empêche.	Startup Boost launches Edge in the background as soon as Windows starts, so it opens faster later. It takes up memory even if you never open it. This setting stops that.
@@ -2553,8 +2549,6 @@ La page Nouvel onglet d'Edge charge un fil d'actualités MSN, des images et des 
 La page Nouvel onglet de Firefox affiche des raccourcis payés par des marques et des articles recommandés, téléchargés à chaque ouverture. Ce réglage n'y laisse que la recherche et tes sites, et retire Pocket (l'ancien service de lecture différée de Mozilla).	Firefox's New Tab page shows shortcuts paid for by brands and recommended articles, downloaded every time it opens. This setting leaves only search and your sites, and removes Pocket (Mozilla's old read-later service).
 La page Stockage des Paramètres peut mal marcher, et certaines installations du Store aussi.	The Storage page in Settings may misbehave, and so may some Store installs.
 La page d'accueil des Paramètres affiche des encarts qui poussent les abonnements de Microsoft (Microsoft 365, Game Pass, stockage OneDrive) et l'état de ton compte. Ce réglage les retire.	The Settings home page shows boxes pushing Microsoft subscriptions (Microsoft 365, Game Pass, OneDrive storage) and your account status. This setting removes them.
-La page officielle de Microsoft s'ouvre : tu choisis la langue, et Tweakium reprend l'ISO dès qu'il est téléchargé. Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.	Microsoft's official page opens: you pick the language, and Tweakium picks up the ISO as soon as it's downloaded. Consumer editions only: the ISO contains Home, Pro, Education…, the edition is chosen during installation. Microsoft doesn't offer LTSC to the public, except the Enterprise LTSC evaluation.
-La page officielle de Windows {*} s'ouvre chez Microsoft. Choisis l'édition, puis la langue, puis « 64-bit Download » (environ 6 à 7 Go).\n\nL'ISO arrive dans ton dossier Téléchargements et Tweakium le reprend tout seul pour la clé USB. À la fin, l'empreinte SHA-256 s'affiche : compare-la avec celle publiée par Microsoft sur la même page.	The official Windows {0} page opens at Microsoft. Pick the edition, then the language, then “64-bit Download” (about 6 to 7 GB).\n\nThe ISO lands in your Downloads folder and Tweakium picks it up by itself for the USB stick. At the end, the SHA-256 hash is shown: compare it with the one Microsoft publishes on the same page.
 La plus élevée	The highest
 La recherche de fichiers dans l'Explorateur devient lente. La recherche d'applis dans le menu Démarrer marche toujours.	File search in File Explorer becomes slow. App search in the Start menu still works.
 La recherche de fichiers dans l'explorateur devient lente (elle parcourt les dossiers au lieu de l'index). La recherche d'applis dans le menu Démarrer continue de marcher.	File search in File Explorer becomes slow (it browses folders instead of the index). App search in the Start menu keeps working.

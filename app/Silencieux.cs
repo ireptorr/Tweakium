@@ -314,7 +314,7 @@ function global:Pause { }
             return w.ShowDialog() == true ? (resultat ?? saisie.Text) : null;
         }
 
-        // Programme lancé caché dont on garde la sortie (nvidia-smi, mesures…). À appeler hors du fil de la fenêtre.
+        // Programme lancé caché dont on garde la sortie (lien Fido…). À appeler hors du fil de la fenêtre.
         public static List<string> Executer(string fichier, string arguments, int delaiMs)
         {
             var lignes = new List<string>();

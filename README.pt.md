@@ -45,7 +45,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 - 🤖 **Copilot, Recall e a IA do Windows** em uma seção própria, e pacotes de aplicativos para remover de uma vez: aplicativos antigos da Microsoft, jogos pré-instalados, aplicativos patrocinados, utilitários do fabricante.
 - 🩺 **Menu Diagnóstico**: por que seu PC congela ou trava (logs do Windows, telas azuis, erros de hardware), saúde dos discos, temperaturas da placa de vídeo, teste de memória, o que segura seu hardware, e os quadros por segundo nos seus jogos antes e depois dos ajustes.
 - 🔁 **Ajustes monitorados**: quando uma atualização do Windows traz algo de volta, o Tweakium avisa na tela inicial e refaz com um clique.
-- 💿 **Reinstalar o Windows sem dor de cabeça**: backup, ISO oficial da Microsoft que o aplicativo pega sozinho, pendrive com todas as opções do Rufus, e até **seu perfil e o Tweakium dentro da ISO** para que seu novo Windows esteja ajustado desde a primeira inicialização.
+- 💿 **Reinstalar o Windows sem dor de cabeça**: backup, ISO oficial baixada no aplicativo, pendrive com todas as opções do Rufus, e até **seu perfil e o Tweakium dentro da ISO** para que seu novo Windows esteja ajustado desde a primeira inicialização.
 - ⚡ **Interface nativa e rápida** (C# e WPF): as páginas abrem na hora, e nenhuma janela do PowerShell aparece.
 - 🌓 **4 temas** (Sistema, Preto, Branco, Azul-noite) e **5 idiomas**, que trocam na hora.
 - ♿ **Utilizável pelo teclado**: foco sempre visível, botões nomeados, contrastes WCAG no tema Branco.
@@ -131,7 +131,7 @@ O Tweakium não existiria sem estes projetos. Obrigado aos seus autores!
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licença MIT: suas listas de bloqueio (firewall e arquivo hosts).
 - **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** de Raphire, licença MIT: seus ajustes, listas de aplicativos e tarefas de telemetria foram reescritos no Tweakium, e seu modelo de menu Iniciar vazio é usado como está.
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko: só as ideias foram retomadas e reescritas. Nenhum arquivo do Winaero está incluído.
-- **[Rufus](https://github.com/pbatard/rufus)** de Pete Batard: usado a partir do repositório oficial, não incluído.
+- **[Rufus](https://github.com/pbatard/rufus)** e **[Fido](https://github.com/pbatard/Fido)** de Pete Batard: usados a partir dos repositórios oficiais, não incluídos.
 - **[NVAPI](https://github.com/NVIDIA/nvapi)** da Nvidia, licença MIT: a lista oficial de ajustes do driver.
 - **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** de Orbmu2k, licença MIT: nomes e valores dos ajustes escondidos e o formato `.nip`. O .exe dele não é incluído nem executado.
 - A documentação da **Microsoft** e da **Intel** sobre adaptadores de rede, e as medições do **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: dicas reescritas para a página Adaptador de rede.

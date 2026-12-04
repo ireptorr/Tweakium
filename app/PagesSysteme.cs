@@ -1547,6 +1547,7 @@ namespace Tweakium
             new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
             new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
             new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },
+            new[] { "Fido", "Pete Batard / Akeo. Script lu sur le GitHub officiel pour obtenir les liens Microsoft.", "GPLv3", "https://github.com/pbatard/Fido" },
             new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" },
             new[] { "NVAPI", "SDK NVAPI de Nvidia, Copyright (c) 2019-2026 NVIDIA Corporation. Liste des réglages publics du pilote (pages Nvidia).", "Licence MIT", "https://github.com/NVIDIA/nvapi" },
             new[] { "Profile Inspector", "Orbmu2k/nvidiaProfileInspector, Copyright (c) 2016 Orbmu2k. Noms et valeurs des réglages cachés du pilote, format .nip (page Nvidia Profile Inspector). Son .exe n'est ni inclus ni lancé.", "Licence MIT", "https://github.com/Orbmu2k/nvidiaProfileInspector" },
