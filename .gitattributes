@@ -9,3 +9,5 @@
 # Third-party data files (Nvidia SDK header, scripts kept from Ultimate) do not count in the language stats.
 engine/nvidia/** linguist-vendored
 engine/Ultimate/** linguist-vendored
+# The tweak catalogue (lists of settings and their texts) is data, not app code: it does not count either.
+engine/catalogue/** linguist-detectable=false
