@@ -20,8 +20,8 @@ using System.Threading;
 [assembly: AssemblyCompany("ireptorr")]
 [assembly: AssemblyCopyright("Tweakium, MIT License. Credits in the app.")]
 [assembly: AssemblyDescription("Tweakium: simple, reversible tweaks for Windows 10 and 11")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Tweakium
 {
@@ -77,7 +77,7 @@ namespace Tweakium
 
     public static class Programme
     {
-        public const string Version = "1.0";
+        public const string Version = "1.1";
         public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Tweakium");
         public static bool Simulation;
         public static Hashtable Fichiers;          // fichiers de l'outil (archive intégrée) : chemin relatif -> octets
