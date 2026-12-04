@@ -18,12 +18,16 @@ on:
       compare:
         description: "With defender = yes: another commit to build and scan too, for comparison (empty = none)"
         default: ""
+      languagepack:
+        description: "Language to take from Microsoft's language pack ISO and add into a real Windows ISO, e.g. fr-FR (runs only that test)"
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: inputs.languagepack == ''
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -119,3 +123,38 @@ jobs:
             $b = [IO.File]::ReadAllBytes($c.FullName); $g.Write($b, 0, $b.Length); $g.Close()
             Write-Host "CATALOGUE|$([Convert]::ToBase64String($o.ToArray()))"
           }
+
+  language-pack:
+    if: inputs.languagepack != ''
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take one language from Microsoft's language pack ISO (only its files)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -Path app\PackLangue.cs
+          $lg = '${{ inputs.languagepack }}'
+          $p = New-Object Tweakium.PackLangue
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          $p.Ouvrir()
+          Write-Host "ISO size: $($p.TailleIso) (expected $([Tweakium.PackLangue]::TailleOfficielle))"
+          Write-Host '===== ROOT ====='
+          $p.Lister('') | ForEach-Object { Write-Host "$($_.Chemin)$(if ($_.EstDossier) { '\' })" }
+          $tout = $p.Lister([Tweakium.PackLangue]::Dossier)
+          Write-Host "===== $([Tweakium.PackLangue]::Dossier): $($tout.Count) entries ====="
+          $tout | Where-Object { $_.EstDossier } | ForEach-Object { Write-Host "DIR  $($_.Nom)" }
+          $tout | Where-Object { $_.Nom -match '(?i)fr-fr|fr-FR' } | ForEach-Object { Write-Host "FR   $($_.Nom)" }
+          $tout | Where-Object { $_.Nom -notmatch '~' -and -not $_.EstDossier } | Select-Object -First 40 | ForEach-Object { Write-Host "NO~  $($_.Nom)" }
+          $f = $p.FichiersDe($lg)
+          Write-Host "===== FILES FOR $lg : $($f.Count) ($($p.Requetes) requests, $($t.Elapsed)) ====="
+          $dest = Join-Path $env:RUNNER_TEMP "langue\$lg"
+          $total = 0
+          foreach ($x in $f) {
+            $p.Telecharger($x, (Join-Path $dest $x.Nom), $null)
+            $total += $x.Taille
+            $s = Get-AuthenticodeSignature -LiteralPath (Join-Path $dest $x.Nom)
+            Write-Host ('{0,12:N0}  {1}  {2}  {3}' -f $x.Taille, $s.Status, $s.SignerCertificate.Subject, $x.Nom)
+          }
+          Write-Host ("Total {0:N0} bytes in {1} requests, {2:N0} bytes received, {3}" -f $total, $p.Requetes, $p.Recus, $t.Elapsed)
