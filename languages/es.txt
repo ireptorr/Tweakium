@@ -317,6 +317,7 @@ Anticrénelage – correction gamma	Antialiasing – corrección gamma
 Anticrénelage – mode	Antialiasing – modo
 Anticrénelage – paramètre	Antialiasing – ajuste
 Anticrénelage – transparence	Antialiasing – transparencia
+Antivirus, VPN et mots de passe	Antivirus, VPN y contraseñas
 AppLocker est un système d'entreprise qui décide quelles applis ont le droit de se lancer. Ce service vérifie l'identité des applis pour lui.	AppLocker es un sistema de empresa que decide qué aplicaciones pueden iniciarse. Este servicio verifica la identidad de las aplicaciones para él.
 Appairage	Emparejamiento
 Appareils Bluetooth : bloquer les applis du Store	Dispositivos Bluetooth: bloquear las aplicaciones de la Store
@@ -448,6 +449,7 @@ Autoriser, couper, ou fréquence fixe pour ce jeu.	Permitir, desactivar o frecue
 Autorisé	Permitido
 Autre solution : réinitialiser ce PC	Otra solución: restablecer este PC
 Autre valeur…	Otro valor…
+Autres	Otros
 Autres pilotes (chipset, réseau, Wi-Fi, son, Bluetooth, stockage)	Otros controladores (chipset, red, Wi-Fi, sonido, Bluetooth, almacenamiento)
 Autres réglages	Otros ajustes
 Avant	Antes
@@ -1026,6 +1028,7 @@ Cherche un jeu par son nom ou celui de son .exe.	Busca un juego por su nombre o 
 Chercher	Buscar
 Chercher la dernière version	Buscar la última versión
 Chercher la mise à jour du BIOS	Buscar la actualización de la BIOS
+Chercher les inconnus sur internet	Buscar los desconocidos en internet
 Chercher les restes	Buscar los restos
 Chercher quand même	Buscar de todos modos
 Chercher un réglage	Buscar un ajuste
@@ -1058,6 +1061,7 @@ Choisis le .exe du jeu	Elige el .exe del juego
 Choisis le .exe à ajouter au profil « {*} »	Elige el .exe que añadir al perfil «{0}»
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Elige la carpeta « Sauvegarde-PC-… » creada antes del formateo
 Choisis ou tape d'abord le programme du jeu.	Elige o escribe primero el programa del juego.
+Choisis son type. Tweakium s'en souviendra.	Elige su tipo. Tweakium lo recordará.
 Choisis un programme (.exe) ou un raccourci	Elige un programa (.exe) o un acceso directo
 Choix	Elección
 Choix automatique	Elección automática
@@ -1077,6 +1081,7 @@ Classique	Clásico
 Clavier tactile, emojis et saisie	Teclado táctil, emojis y escritura
 Clic automatique avec quelques fonctions avancées et de bonnes performances.	Clic automático con algunas funciones avanzadas y buen rendimiento.
 Clic automatique complet : à la position de la souris ou à un endroit fixe.	Clic automático completo: en la posición del ratón o en un punto fijo.
+Clic droit : le ranger dans un autre type.	Clic derecho: clasificarlo en otro tipo.
 Clic droit : « {*} » {*}.	Clic derecho: «{0}» {1}.
 Clic droit du Bureau : entrée Nvidia retirée.	Clic derecho del Escritorio: entrada de Nvidia quitada.
 Clic droit du Bureau : « Panneau de configuration NVIDIA » ajouté.	Clic derecho del Escritorio: «Panel de control de NVIDIA» añadido.
@@ -1154,6 +1159,7 @@ Composants .NET 8 nécessaires aux applications créées avec .NET 8.	Componente
 Composants .NET 9 nécessaires aux applications créées avec .NET 9.	Componentes de .NET 9 necesarios para las aplicaciones creadas con .NET 9.
 Composants COM+ des vieux logiciels	Componentes COM+ de programas antiguos
 Composants de la carte	Componentes de la tarjeta
+Composants partagés	Componentes compartidos
 Composants pour les vieux jeux (.NET 3.5 et DirectPlay)	Componentes para juegos antiguos (.NET 3.5 y DirectPlay)
 Compresser en fichier ZIP	Comprimir en archivo ZIP
 Compresser en « nom.7z » et envoyer par e-mail	Comprimir en « nombre.7z » y enviar por correo
@@ -1448,6 +1454,7 @@ Dit si la carte peut baisser sa vitesse quand le jeu lui demande peu. « Perform
 Divers	Varios
 Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.	Documentación de Microsoft (palabras clave estándar de los drivers de red, TcpAckFrequency) e Intel (ajustes para baja latencia). Página Tarjeta de red: ajustes reescritos aquí.
 Documents (dont les sauvegardes de beaucoup de jeux, dans « My Games »)	Documentos (incluidas las partidas guardadas de muchos juegos, en «My Games»)
+Documents, PDF et notes	Documentos, PDF y notas
 Donne la priorité CPU 6, GPU 8 et la catégorie « High » aux jeux dans le planificateur multimédia de Windows. CAPET le dit lui-même : probablement un placebo, mais sans danger.	Da la prioridad CPU 6, GPU 8 y la categoría «High» a los juegos en el programador multimedia de Windows. CAPET lo dice él mismo: probablemente un placebo, pero sin peligro.
 Données VAB par défaut	Datos VAB por defecto
 Données de diagnostic au minimum	Datos de diagnóstico al mínimo
@@ -2119,6 +2126,7 @@ J'ai déjà le fichier	Ya tengo el archivo
 Java 21 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Java 21 (OpenJDK) gratuito de Amazon, listo para producción.
 Java 25 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Java 25 (OpenJDK) gratuito de Amazon, listo para producción.
 Java 8 (OpenJDK) gratuit d'Amazon, prêt pour la production.	Java 8 (OpenJDK) gratuito de Amazon, listo para producción.
+Je cherche sur internet ce qu'ils sont… {*} sur {*}	Buscándolos en internet… {0} de {1}
 Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.	Marco los ajustes que corresponden. Luego, unas preguntas sobre lo que usas (impresora, Bluetooth, Xbox…), y ves la lista antes de que nada cambie.
 Je coupe {*} sur {*}	Desactivo {0} de {1}
 Je crée d'abord un point de restauration (une seule fois par session), puis j'applique…	Primero creo un punto de restauración (una sola vez por sesión) y luego aplico…
@@ -2127,6 +2135,7 @@ Jeu dans le cloud de Nvidia : joue aux jeux PC en haute qualité sur n'importe q
 Jeu et performances	Juego y rendimiento
 Jeu, bureautique, streaming… Quelques questions sur ce que tu utilises, puis le profil est préparé (rien n'est coché ni changé sur ce PC).	Juegos, ofimática, streaming… Unas preguntas sobre lo que usas y se prepara el perfil (no se marca ni cambia nada en este PC).
 Jeux	Juegos
+Jeux et lanceurs : Steam, Epic, GOG, EA, Ubisoft…	Juegos y lanzadores: Steam, Epic, GOG, EA, Ubisoft…
 Jeux installés d'office par Windows ou par le fabricant : Candy Crush (Saga et Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino et les mots croisés du New York Times.	Juegos instalados de serie por Windows o por el fabricante: Candy Crush (Saga y Soda), Bubble Witch 3, Asphalt 8, FarmVille 2, Royal Revolt, March of Empires, Hidden City, Disney Magic Kingdoms, Cooking Fever, Caesars Casino y los crucigramas del New York Times.
 Jeux installés sur ton PC	Juegos instalados en tu PC
 Jeux installés sur ton PC{*}	Juegos instalados en tu PC{0}
@@ -2653,6 +2662,7 @@ Liste des PC du réseau (ancien système)	Lista de los PC de la red (sistema ant
 Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.	Lista de servicios: tomada de Ultimate y WinUtil, con las explicaciones de esta herramienta.
 Liste en direct toutes les connexions TCP et UDP de ton PC (Sysinternals).	Lista en directo todas las conexiones TCP y UDP de tu PC (Sysinternals).
 Lit les capteurs biométriques : lecteur d'empreinte et caméra de reconnaissance du visage de Windows Hello.	Lee los sensores biométricos: lector de huellas y cámara de reconocimiento facial de Windows Hello.
+Livrés avec Windows ou par Microsoft	Incluidos con Windows o de Microsoft
 Lié à coup sûr (coché)	Vinculado con seguridad (marcado)
 Localisateur RPC (ancien)	Localizador RPC (antiguo)
 Localisation	Ubicación
@@ -2734,6 +2744,7 @@ Messagerie d'équipe : canaux, messages directs et partage de fichiers.	Mensajer
 Messagerie dans le cloud, rapide et simple, avec des fonctions de sécurité.	Mensajería en la nube, rápida y sencilla, con funciones de seguridad.
 Messagerie et appels gratuits : discussions de groupe, appels vidéo et plus.	Mensajería y llamadas gratuitas: chats de grupo, videollamadas y más.
 Messagerie libre centrée sur la confidentialité et la sécurité.	Mensajería libre centrada en la privacidad y la seguridad.
+Messagerie, appels, visio et mails	Mensajería, llamadas, videollamadas y correo
 Mesure	Medición
 Mesure des images par seconde impossible : {*}	No se pueden medir las imágenes por segundo: {0}
 Mesure en cours (10 s)…	Midiendo (10 s)…
@@ -2836,6 +2847,7 @@ Multi-échantillons	Multimuestreo
 Multijoueur	Multijugador
 Multimédia	Multimedia
 Musique	Música
+Musique, vidéo, photo, dessin et 3D	Música, vídeo, foto, dibujo y 3D
 Mélange plus simple des textures filtrées : un tout petit peu plus rapide, un peu moins fin.	Mezcla más simple de las texturas filtradas: un poquito más rápido, algo menos fino.
 Mémoire utilisée (Go)	Memoria usada (GB)
 Mémoire à la vitesse de base (	Memoria a velocidad base (
@@ -3025,6 +3037,7 @@ Outils Microsoft	Herramientas de Microsoft
 Outils de test	Herramientas de prueba
 Outils en ligne de commande pour gérer des PC Windows locaux ou à distance, dont PsExec (Sysinternals).	Herramientas de línea de comandos para gestionar PC Windows locales o remotos, entre ellas PsExec (Sysinternals).
 Outils libres pour compiler, tester et empaqueter des logiciels.	Herramientas libres para compilar, probar y empaquetar programas.
+Outils pour programmer	Herramientas para programar
 Outils pro	Herramientas pro
 Ouvre dans ton navigateur par défaut ce que Windows force dans Edge (recherche, actualités, météo…).	Abre en tu navegador predeterminado lo que Windows fuerza en Edge (búsqueda, noticias, tiempo…).
 Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.	Abre Restaurar sistema de Windows: deshace también los scripts y lo que se hizo fuera de Tweakium.
@@ -3214,6 +3227,7 @@ Petit client Discord alternatif : plus léger, démarre plus vite, avec thèmes 
 Petit gain	Pequeña mejora
 Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.	Pequeño texto arriba a la izquierda del vídeo que indica si la superresolución o el HDR están activos.
 Petite barre des tâches	Barra de tareas pequeña
+Petits outils du quotidien : archives, nettoyage, partage…	Herramientas del día a día: archivos comprimidos, limpieza, compartir…
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	Puede costar algo de rendimiento en juegos, y algunos antitrampas se niegan a arrancar. Algo de espacio en disco y un reinicio.
 Peut empêcher des logiciels Adobe achetés normalement de marcher.	Puede impedir que funcionen programas de Adobe comprados normalmente.
 Peut ne rien faire.	Puede no hacer nada.
@@ -3230,6 +3244,8 @@ Pilote à jour	Controlador actualizado
 Pilotes	Controladores
 Pilotes Nvidia	Controladores Nvidia
 Pilotes chipset d'AMD	Controladores de chipset de AMD
+Pilotes et logiciels de ton matériel : carte graphique, son, souris, PC…	Controladores y programas de tu hardware: tarjeta gráfica, sonido, ratón, PC…
+Pilotes et matériel	Controladores y hardware
 Pilotes installés	Controladores instalados
 Pilotes installés (pratique si un pilote n'est plus téléchargeable)	Controladores instalados (útil si un controlador ya no se puede descargar)
 Place libre sur {*} : {*} Go.{*}	Espacio libre en {0}: {1} GB.{2}
@@ -3363,6 +3379,7 @@ Posé par toi ou par un autre outil, même valeur que Nvidia	Puesto por ti o por
 Posés dans ce profil	Definidos en este perfil
 Pour	Ganas
 Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.	Para ir más allá: cada botón abre el sitio oficial de la herramienta.
+Pour aller sur internet	Para navegar por internet
 Pour des icônes plus propres.	Para iconos más limpios.
 Pour décorer le bureau.	Para decorar el escritorio.
 Pour envoyer un fichier, Windows passe de gros blocs à la carte, qui les découpe elle-même (Large Send Offload). Ça part en rafales qui peuvent doubler les petits paquets du jeu, et certains pilotes le gèrent mal.	Para enviar un archivo, Windows pasa bloques grandes a la tarjeta, que los corta ella misma (Large Send Offload). Sale en ráfagas que pueden adelantar a los pequeños paquetes del juego, y algunos controladores lo gestionan mal.
@@ -3616,6 +3633,8 @@ Raccourcis Windows	Atajos de Windows
 Ralentit le démarrage : {*} s	Ralentiza el arranque: {0} s
 Range tes contacts pour que la recherche de Windows et les applis Courrier et Contacts les trouvent vite.	Ordena tus contactos para que la búsqueda de Windows y las aplicaciones Correo y Contactos los encuentren rápido.
 Range tes mots de passe enregistrés dans Windows et les identifiants des logiciels (Discord, launchers, dossiers réseau).	Guarda tus contraseñas registradas en Windows y las credenciales de los programas (Discord, launchers, carpetas de red).
+Rangement automatique	Clasificación automática
+Ranger « {*} »	Clasificar «{0}»
 Rangés par risque. Déplie un groupe pour choisir service par service, ou coupe tout le groupe d'un coup : je te demande d'abord ce que tu utilises (NAS, imprimante, Bluetooth…). Éteint, un service revient comme avant.	Ordenados por riesgo. Despliega un grupo para elegir servicio por servicio, o desactiva todo el grupo de golpe: antes te pregunto qué usas (NAS, impresora, Bluetooth…). Apagado, un servicio vuelve a estar como antes.
 Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.	Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Ajustes, listas de aplicaciones a eliminar, tareas de telemetría y plantilla de menú Inicio vacío, reescritos aquí.
 Rapide	Rápido
@@ -4076,6 +4095,7 @@ Services	Servicios
 Services actifs	Servicios activos
 Services coupés par Tweakium	Servicios desactivados por Tweakium
 Services de localisation	Servicios de ubicación
+Seul le nom du logiciel est envoyé à Wikidata, la base de données libre de Wikipédia. La réponse est gardée sur ce PC.	Solo se envía el nombre del programa a Wikidata, la base de datos libre de Wikipedia. La respuesta se guarda en este PC.
 Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. Installe le pilote chipset d'AMD (il contient « 3D V-Cache Performance Optimizer »), garde le plan d'alimentation Équilibré, et laisse la Game Bar et le Mode Jeu activés : c'est ainsi que Windows reconnaît un jeu. Tweakium cache les réglages qui l'en empêcheraient.	Solo uno de tus dos bloques de núcleos tiene la gran caché que acelera los juegos. Instala el controlador de chipset de AMD (incluye «3D V-Cache Performance Optimizer»), mantén el plan de energía Equilibrado y deja la Game Bar y el Modo Juego activados: así reconoce Windows un juego. Tweakium oculta los ajustes que lo impedirían.
 Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Solo quienes nunca tienen fotos de iPhone en su PC.
 Seulement ceux qui n'utilisent aucun service Microsoft.	Solo quienes no usan ningún servicio de Microsoft.
@@ -4339,6 +4359,7 @@ Système d'événements COM+	Sistema de eventos COM+
 Système de fichiers	Sistema de archivos
 Système, mémoire et calcul	Sistema, memoria y cálculo
 Sécurité	Seguridad
+Sécurité et VPN	Seguridad y VPN
 Sécurité et maintenance	Seguridad y mantenimiento
 Sûr	Seguro
 TAPI relie les programmes aux modems et à la téléphonie classique. Certaines connexions VPN ou à distance de Windows s'en servent encore.	TAPI conecta los programas con los módems y la telefonía clásica. Algunas conexiones VPN o remotas de Windows aún lo usan.
@@ -4600,7 +4621,9 @@ Tweakium te montre d'abord ce qui va changer.	Tweakium te muestra primero lo que
 Tweakium utilise PresentMon d'Intel (libre, licence MIT), téléchargé une fois depuis sa page GitHub officielle et vérifié (signature d'Intel). Il compte chaque image que le jeu envoie à l'écran, quelle que soit ta carte graphique. « 1 % bas » : la vitesse pendant les 1 % de moments les plus lents ; c'est ce qui se ressent comme des saccades, plus que la moyenne. Un écart de moins de 3 % entre deux mesures est dans la marge normale.	Tweakium usa PresentMon de Intel (libre, licencia MIT), descargado una vez desde su página oficial de GitHub y verificado (firma de Intel). Cuenta cada imagen que el juego envía a la pantalla, sea cual sea tu tarjeta gráfica. «1 % bajo»: la velocidad durante el 1 % de los momentos más lentos; es lo que se nota como tirones, más que la media. Una diferencia de menos del 3 % entre dos mediciones está dentro del margen normal.
 Tweakium {*} : démarrage ({*}){*}	Tweakium {0}: inicio ({1}){2}
 Type	Tipo
+Type : {*} ({*})	Tipo: {0} ({1})
 Type d'image	Tipo de imagen
+Type inconnu. Clic droit sur un logiciel pour le ranger.	Tipo desconocido. Haz clic derecho en un programa para clasificarlo.
 Tâche	Tarea
 Tâche planifiée	Tarea programada
 Tâches : bloquer les applis du Store	Tareas: bloquear las aplicaciones de la Store
@@ -4796,6 +4819,7 @@ Visionneuse et éditeur d'images léger, rapide et gratuit, avec traitement par 
 Visual C++	Visual C++
 Visual C++ 2015-2022 32-bit	Visual C++ 2015-2022 32-bit
 Visual C++ 2015-2022 64-bit	Visual C++ 2015-2022 64-bit
+Visual C++, .NET, Java… D'autres logiciels en ont besoin : garde-les.	Visual C++, .NET, Java… Otros programas los necesitan: consérvalos.
 Visual Studio 2022	Visual Studio 2022
 Visual Studio 2022 : environnement complet pour créer, déboguer et publier des applications.	Visual Studio 2022: entorno completo para crear, depurar y publicar aplicaciones.
 Visual Studio 2026	Visual Studio 2026
@@ -4892,6 +4916,7 @@ Windows envoie en permanence à Microsoft des informations sur ton utilisation (
 Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.	Windows ya está configurado así (de serie o por otra herramienta): nada que hacer ni deshacer.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows ya está configurado así (de serie o por otra herramienta). Nada que hacer.
 Windows est sur un disque dur	Windows está en un disco duro
+Windows et Microsoft	Windows y Microsoft
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows y las aplicaciones ya no pueden adivinar dónde estás, y los mapas sin conexión dejan de actualizarse.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows y las aplicaciones que lo admiten pasan a colores oscuros (fondo negro o gris oscuro en lugar de blanco).
 Windows garde 7 à 10 Go de côté pour être sûr de pouvoir installer ses mises à jour. Ce réglage rend cette place.	Windows reserva de 7 a 10 GB para asegurarse de poder instalar sus actualizaciones. Este ajuste devuelve ese espacio.
@@ -5026,6 +5051,12 @@ coupé, ton bureau perd ses retouches tant que tu ne l'ouvres pas.	desactivado, 
 crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).	crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listas de bloqueo «spy», «extra» y «update» (firewall y archivo hosts).
 créée	creada
 créée.	creada.
+d'après Wikidata : « {*} »	según Wikidata: «{0}»
+d'après le catalogue de la page Installer	según el catálogo de la página Instalar
+d'après son dossier	según su carpeta
+d'après son désinstalleur	según su desinstalador
+d'après son nom	según su nombre
+d'après son éditeur	según su editor
 des images par seconde ou de la latence en plus, mesurables. Vérifie-le sur ton PC avec la page Mesures (avant et après).	imágenes por segundo o latencia de más, medibles. Compruébalo en tu PC con la página Mediciones (antes y después).
 disque ou câble de disque	disco o cable del disco
 disque ou système de fichiers	disco o sistema de archivos
@@ -5188,6 +5219,7 @@ rBAR : exclusion des processeurs Intel	rBAR: exclusión de procesadores Intel
 rBAR : options	rBAR: opciones
 rBAR : taille maximale	rBAR: tamaño máximo
 raison inconnue	motivo desconocido
+rangé par toi	clasificado por ti
 remis comme à l'origine	restablecido como al principio
 reste supprimé	resto eliminado
 restes supprimés	restos eliminados
@@ -5315,6 +5347,7 @@ winget trouvé : {*}	winget encontrado: {0}
 {*} sur {*} coupé	{0} de {1} desactivado
 {*} sur {*} coupés	{0} de {1} desactivados
 {*} sur {*} déjà en place. Le reste se fait d'un clic, page par page.	{0} de {1} ya aplicados. El resto se hace con un clic, página por página.
+{*} sur {*} logiciels	{0} de {1} programas
 {*} sur {*} se lancent avec Windows	{0} de {1} se inician con Windows
 {*} à nouveau.	{0} de nuevo.
 {0} ({1}, {2} Go)	{0} ({1}, {2} GB)
