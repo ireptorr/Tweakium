@@ -1554,6 +1554,9 @@ if (`$navigateur) {
             $premiers += "net user &quot;$n&quot; /logonpasswordchg:yes"
             $premiers += 'net accounts /maxpwage:unlimited'
         }
+        # Langue ajoutée pendant l'installation : elle ne devient pas d'elle-même la langue de l'écran de connexion ni celle
+        # des comptes créés plus tard. On y copie les réglages de langue du premier compte (Windows 11, module International).
+        if ($langueWin -and -not $PourWtg) { $premiers += (& $esc 'powershell -NoProfile -Command "if (Get-Command Copy-UserInternationalSettingsToSystem -ErrorAction SilentlyContinue) { Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true }"') }
         # Première session : Tweakium s'ouvre et montre ce que le profil va remettre (rien n'est appliqué sans ton accord).
         if ($tweakiumCle) { $premiers += (& $esc 'cmd /c if exist C:\ProgramData\Tweakium\Cle\Tweakium.exe start "" C:\ProgramData\Tweakium\Cle\Tweakium.exe -Profil C:\ProgramData\Tweakium\Cle\profil-tweakium.json') }
         if ($premiers.Count) {
