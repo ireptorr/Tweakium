@@ -27,15 +27,40 @@ namespace Tweakium
         // (comme sur les lignes des réglages). L'icône est neutre, sans carré : le vert, l'orange et le rouge sont réservés au risque.
         public static Border Carte(string glyphe, string couleur, string titre, string texte, string details, out StackPanel corps)
         {
+            var gl = U.Glyphe(glyphe, 20, Coul.Sous);
+            gl.Margin = new Thickness(0, 0, 14, 0);
+            return Construire(gl, titre, texte, details, out corps);
+        }
+
+        // Étape numérotée (page Réinstallation) : un carré de la couleur de l'étape avec son numéro, comme les icônes du menu.
+        public static Border Etape(int numero, string couleur, string titre, string texte, string details, out StackPanel corps)
+        {
+            var b = new Border();
+            b.Width = 34; b.Height = 34;
+            b.CornerRadius = new CornerRadius(9);
+            b.Background = Coul.Fixe(couleur);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            b.Margin = new Thickness(0, 0, 14, 0);
+            var n = new TextBlock();
+            n.Text = numero.ToString();
+            n.FontSize = 16;
+            n.FontWeight = FontWeights.Bold;
+            n.Foreground = Coul.Fixe(Coul.Encre);
+            n.HorizontalAlignment = HorizontalAlignment.Center;
+            n.VerticalAlignment = VerticalAlignment.Center;
+            b.Child = n;
+            return Construire(b, titre, texte, details, out corps);
+        }
+
+        static Border Construire(FrameworkElement icone, string titre, string texte, string details, out StackPanel corps)
+        {
             var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 16, 20, 16));
             var sp = new StackPanel();
             var haut = U.Grille("Auto", "*", "Auto");
-            var gl = U.Glyphe(glyphe, 20, Coul.Sous);
-            gl.Margin = new Thickness(0, 0, 14, 0);
             var tt = U.Titre(titre, 18);
             tt.VerticalAlignment = VerticalAlignment.Center;
             tt.TextWrapping = TextWrapping.Wrap;
-            U.Cellule(haut, gl, 0); U.Cellule(haut, tt, 1);
+            U.Cellule(haut, icone, 0); U.Cellule(haut, tt, 1);
             sp.Children.Add(haut);
             if (!string.IsNullOrEmpty(texte))
             {
@@ -69,6 +94,38 @@ namespace Tweakium
             c.Child = sp;
             corps = sp;
             return c;
+        }
+
+        // Bouton principal d'une étape, de la couleur de l'étape (comme « Tout activer » sur les pages de réglages).
+        public static Button Principal(string texte, Action clic, string glyphe, string couleur)
+        {
+            var b = U.Bouton(texte, clic, "BoutonAccent", glyphe);
+            b.Background = Coul.Fixe(couleur);
+            b.BorderBrush = Coul.Fixe(couleur);
+            b.Foreground = Coul.Fixe(Coul.Encre);
+            b.Padding = new Thickness(18, 9, 20, 9);
+            var sp = b.Content as StackPanel;
+            var t = sp != null && sp.Children.Count > 1 ? sp.Children[1] as TextBlock : null;
+            if (t != null) { t.FontSize = 14.5; t.FontWeight = FontWeights.SemiBold; }
+            return b;
+        }
+
+        // Titre d'une partie d'une étape (« Langue de Windows », « Ta sauvegarde »…).
+        public static TextBlock Section(string titre)
+        {
+            var t = U.Gras(titre, Coul.Texte, 14.5);
+            t.Margin = new Thickness(0, 14, 0, 6);
+            t.HorizontalAlignment = HorizontalAlignment.Left;
+            return t;
+        }
+
+        // Petite ligne d'explication, toujours alignée à gauche (une largeur max seule la centrerait dans une fenêtre large).
+        public static TextBlock Note(string texte)
+        {
+            var t = U.Texte(texte, Coul.Discret, 12.5, new Thickness(0, 0, 0, 6));
+            t.MaxWidth = 860;
+            t.HorizontalAlignment = HorizontalAlignment.Left;
+            return t;
         }
 
         public static void Boutons(Panel corps, params Button[] boutons)
@@ -170,18 +227,21 @@ namespace Tweakium
         StackPanel zoneDisques, zoneClesUsb;
         TextBlock texteTaille, texteIso, texteContenu, texteLangue, texteIsoCle, texteCible, etatIso, etatCle;
         Button boutonCle, boutonIso;
-        CheckBox optionLangue;
+        Deroulant choixLangue;
+        List<string> codesLangue = new List<string>();   // codes des langues du menu (null = garder celle de l'ISO)
+        // Couleur de chaque étape (pas de vert, orange ni rouge : ils sont réservés au risque).
+        const string C1 = "#7DD3FC", C2 = "#5EEAD4", C3 = "#9DB0FF", C4 = "#F9A8D4", C5 = "#C4B5FD";
         StackPanel zoneEdition, zoneSauvegarde;
         TextBlock texteSauvegarde, texteTotal;
         string isoLu;                // ISO dont le contenu est affiché
         ContenuIso contenuAffiche;
-        string langueReglee;         // « ISO|fr-FR » pour lequel la case de la langue a été cochée d'office
         string dossierSauvegarde;    // dossier « Sauvegarde-PC-… » proposé à l'étape 3
         int lectureSauvegarde;       // numéro de la dernière lecture (une plus récente remplace l'autre)
         class PartSauvegarde { public string Nom; public string[] Chemins; public long Taille; public CheckBox Case; }
         List<PartSauvegarde> partsSauvegarde = new List<PartSauvegarde>();
         bool exemple;                // captures : un ISO d'exemple est affiché, la vraie lecture attend
-        string langueAvantExemple;   // captures : langue de l'étape 1 remise après l'exemple
+        string langueAvantExemple;   // captures : choix de langue remis après l'exemple
+        bool langueExemple;          // captures : l'exemple a changé la langue
         TextBox nomVolume, nomCompte;
         string isoChoisi;
         bool calculTaille;
@@ -192,7 +252,7 @@ namespace Tweakium
         public PageReinstallation()
         {
             Cle = "Réinstallation"; Titre = "Réinstallation"; Glyphe = "E777";
-            SousTitre = "Formater proprement, étape par étape : Windows, ta sauvegarde, ton ISO, la clé USB. La suite (profil, activation, langue) est dans Après réinstallation.";
+            SousTitre = "Réinstaller Windows proprement, étape par étape. Rien n'est effacé sans que tu le confirmes.";
         }
 
         protected override void Remplir()
@@ -200,22 +260,19 @@ namespace Tweakium
             StackPanel corps;
             // 1. ISO : massgrave.dev par défaut (choix de l'auteur) ; la source Microsoft est repliée dessous.
             string langue = LangueParDefaut();
-            var e2 = Etapes.Carte("E896", Coul.Orange, "1. Télécharger Windows", "Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium pendant que tu fais la sauvegarde, puis passe tout seul à l'étape 3.", "Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.", out corps);
-            corps.Children.Add(Etapes.Sous("Édition (massgrave.dev)", new Thickness(0, 4, 0, 0)));
-            corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "En anglais seulement. L'étape 3 peut y ajouter ta langue." }, new[] { "W10", "Windows 10 22H2" } }, "W11", null));
+            var e1 = Etapes.Etape(1, C1, "Télécharger Windows", "Choisis l'édition et la langue. L'ISO se télécharge pendant que tu fais l'étape 2.", "Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…), sans empreinte officielle : un avertissement s'affiche avant, et l'empreinte SHA-256 est calculée à la fin pour que tu la compares.\nbuzzheavier.com bloque les programmes (défi anti-robot) : sa page s'ouvre, tu cliques sur « Download File » et Tweakium reprend le fichier dans Téléchargements.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche dans le journal du bas.", out corps);
+            corps.Children.Add(Etapes.Sous("Édition", new Thickness(0, 4, 0, 0)));
+            corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "En anglais seulement : l'étape 3 y ajoute ta langue." }, new[] { "W10", "Windows 10 22H2" } }, "W11", null));
             corps.Children.Add(Etapes.Sous("Langue", new Thickness(0)));
-            corps.Children.Add(Etapes.Puces("Langue", Langues, langue, delegate { AfficherLangue(); }));
+            corps.Children.Add(Etapes.Puces("Langue", Langues, langue, null));
             Etapes.Boutons(corps,
-                U.Bouton("Télécharger l'ISO", TelechargerMassgrave, "BoutonAccent", "E896"),
+                Etapes.Principal("Télécharger l'ISO", TelechargerMassgrave, "E896", C1),
                 U.Bouton("Quelle version choisir ?", MontrerEditions, null, "E897"),
-                U.Bouton("Voir la page massgrave.dev", delegate { var p = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG")); if (p != null) U.Lien(p.Page); }, null, "E8A7"));
-            // 2 bis, replié : l'ISO officiel, directement chez Microsoft.
+                U.Bouton("Page massgrave.dev", delegate { var p = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG")); if (p != null) U.Lien(p.Page); }, null, "E8A7"));
+            // Replié : l'ISO officiel, directement chez Microsoft.
             var ms = new StackPanel();
             ms.Margin = new Thickness(30, 0, 0, 0);
-            var t2b = U.Texte("L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft. Grand public seulement (Famille, Pro, Éducation… : l'édition se choisit à l'installation). Tweakium demande le lien à Microsoft avec Fido, de l'auteur de Rufus. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.", Coul.Sous, 12.5, new Thickness(0, 0, 0, 4));
-            t2b.TextWrapping = TextWrapping.Wrap;
-            t2b.MaxWidth = 860;
-            ms.Children.Add(t2b);
+            ms.Children.Add(Etapes.Note("L'ISO officiel, depuis les serveurs de Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : Famille, Pro, Éducation…"));
             ms.Children.Add(Etapes.Puces("Windows", new[] { new[] { "11", "Windows 11 (dernière version)" }, new[] { "10", "Windows 10 22H2" } }, "11", null));
             ms.Children.Add(Etapes.Puces("LangueMS", Langues, langue, null));
             Etapes.Boutons(ms,
@@ -223,12 +280,12 @@ namespace Tweakium
                 U.Bouton("Page Microsoft", delegate { U.Lien("https://www.microsoft.com/fr-fr/software-download/windows" + Etapes.C("Windows")); }, null, "E8A7"),
                 U.Bouton("Évaluation Entreprise LTSC", delegate { U.Lien("https://www.microsoft.com/fr-fr/evalcenter/download-windows-11-enterprise"); }, null, "E8A7"));
             corps.Children.Add(Etapes.Repliable("Autre source : directement chez Microsoft", ms, Repli.Cle(Cle, "Source Microsoft"), true));
-            Liste.Children.Add(e2);
-            cartes["1"] = e2;
+            Liste.Children.Add(e1);
+            cartes["1"] = e1;
 
             // 2. Sauvegarde (pendant que l'ISO se télécharge)
-            var e1 = Etapes.Carte("E8F7", Coul.Vert, "2. Sauvegarder avant de formater", "Copie tes dossiers, la liste de tes applis et tes pilotes sur un AUTRE disque : le formatage efface tout le disque de Windows. À l'étape 3, tu choisis ce qui revient tout seul avec Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge. La liste des applis sert à les réinstaller d'un coup avec winget.", out corps);
-            corps.Children.Add(Etapes.Sous("Disque de destination", new Thickness(0, 4, 0, 0)));
+            var e2 = Etapes.Etape(2, C2, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nÀ l'étape 3, tu choisis ce qui revient tout seul avec Windows.\nLa liste des applis sert à les réinstaller d'un coup avec winget.", out corps);
+            corps.Children.Add(Etapes.Sous("Sur quel disque", new Thickness(0, 4, 0, 0)));
             zoneDisques = new StackPanel();
             zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
             corps.Children.Add(zoneDisques);
@@ -239,26 +296,26 @@ namespace Tweakium
                 casesSauvegarde[x.Cle] = cb;
                 corps.Children.Add(cb);
             }
-            foreach (var x in new[] { new object[] { "_Applis", "Liste de tes applis + fichier pour les réinstaller d'un coup avec winget", true }, new object[] { "_Pilotes", "Pilotes installés (pratique si un pilote n'est plus téléchargeable)", true }, new object[] { "_Wifi", "Réseaux Wi-Fi enregistrés (avec mots de passe en clair)", false } })
+            foreach (var x in new[] { new object[] { "_Applis", "Liste de tes applis (pour les réinstaller avec winget)", true }, new object[] { "_Pilotes", "Pilotes installés", true }, new object[] { "_Wifi", "Réseaux Wi-Fi (mots de passe en clair)", false } })
             {
                 var cb = Etapes.Option(null, (string)x[1], (bool)x[2], null);
                 casesSauvegarde[(string)x[0]] = cb;
                 corps.Children.Add(cb);
             }
-            texteTaille = U.Texte("Clique « Estimer la taille » pour savoir si ça rentre.", Coul.Discret, 12, new Thickness(0, 8, 0, 8));
+            texteTaille = Etapes.Note("Clique « Estimer la taille » pour savoir si ça rentre.");
+            texteTaille.Margin = new Thickness(0, 8, 0, 8);
             corps.Children.Add(texteTaille);
-            Etapes.Boutons(corps, U.Bouton("Estimer la taille", EstimerTaille, null, "E9D9"), U.Bouton("Actualiser les disques", delegate { ListerDisques(false); }, null, "E72C"), U.Bouton("Lancer la sauvegarde", Sauvegarder, "BoutonAccent", "E8F7"));
-            Liste.Children.Add(e1);
-            cartes["2"] = e1;
+            Etapes.Boutons(corps, Etapes.Principal("Lancer la sauvegarde", Sauvegarder, "E8F7", C2), U.Bouton("Estimer la taille", EstimerTaille, null, "E9D9"), U.Bouton("Actualiser les disques", delegate { ListerDisques(false); }, null, "E72C"));
+            Liste.Children.Add(e2);
+            cartes["2"] = e2;
 
             // 3. Créer ton ISO : ce qui part avec Windows, mis d'un coup dans un nouvel ISO (IsoTweakium.cs) et sur la clé de l'étape 4.
-            var e3 = Etapes.Carte("E7B8", Coul.Vert, "3. Créer ton ISO", "Choisis la langue de Windows, ce qui part avec lui et ta sauvegarde : tout part d'un coup dans un nouvel ISO, puis sur la clé de l'étape 4.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille, plus ta sauvegarde.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : les dossiers cochés partent dans l'ISO, puis Tweakium les remet à leur place à ta première session.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
-            texteIso = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 4, 0, 2));
-            texteIso.TextWrapping = TextWrapping.Wrap;
+            var e3 = Etapes.Etape(3, C3, "Créer ton ISO", "Ta langue, Tweakium et ta sauvegarde, ajoutés dans un nouvel ISO.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille, plus ta sauvegarde.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier), les installe dans l'image de Windows et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : les dossiers cochés partent dans l'ISO, puis Tweakium les remet à leur place à ta première session.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
+            corps.Children.Add(Etapes.Section("ISO de départ"));
+            texteIso = U.Gras("", Coul.Texte, 13.5);
+            texteIso.HorizontalAlignment = HorizontalAlignment.Left;
             corps.Children.Add(texteIso);
-            texteContenu = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 0, 2));
-            texteContenu.TextWrapping = TextWrapping.Wrap;
-            texteContenu.MaxWidth = 860;
+            texteContenu = Etapes.Note("");
             corps.Children.Add(texteContenu);
             Etapes.Boutons(corps,
                 U.Bouton("Choisir un autre ISO", ChoisirIso, null, "E8E5"),
@@ -268,38 +325,39 @@ namespace Tweakium
                     if (i != null) U.FenetrePS("Empreinte de l'ISO", "Write-Host 'Calcul en cours...'; (Get-FileHash -Algorithm SHA256 -LiteralPath " + U.PSChaine(i) + ").Hash | Write-Host -ForegroundColor Green", true);
                     else Journal.Ecrire("Aucun ISO trouvé.", "Attention");
                 }, null, "E8D7"));
-            // Langue de Windows : celle choisie à l'étape 1. Si l'ISO ne l'a pas, elle peut être ajoutée dans son image (PackLangue.cs).
-            corps.Children.Add(Etapes.Sous("Langue de Windows", new Thickness(0, 6, 0, 2)));
-            optionLangue = Etapes.Option("AjouterLangue", "Ajouter ta langue à Windows et la mettre par défaut", true, null);
-            optionLangue.Visibility = Visibility.Collapsed;
-            optionLangue.Click += delegate { AfficherLangue(); };
-            corps.Children.Add(optionLangue);
-            texteLangue = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 0, 2));
-            texteLangue.MaxWidth = 860;
-            texteLangue.Visibility = Visibility.Collapsed;
+            // Langue de Windows : celle de ce PC par défaut. Si l'ISO ne l'a pas, elle est ajoutée dans son image (PackLangue.cs).
+            corps.Children.Add(Etapes.Section("Langue de Windows"));
+            choixLangue = new Deroulant(300);
+            choixLangue.Bouton.HorizontalAlignment = HorizontalAlignment.Left;
+            choixLangue.Bouton.Margin = new Thickness(0, 0, 0, 6);
+            choixLangue.Choisi = delegate (int k)
+            {
+                Etapes.Choix["LangueAjout"] = k >= 0 && k < codesLangue.Count ? codesLangue[k] ?? "" : "";
+                PoserLangue();
+                AfficherLangue();
+            };
+            RemplirLangues();
+            corps.Children.Add(choixLangue.Bouton);
+            texteLangue = Etapes.Note("");
             corps.Children.Add(texteLangue);
             zoneEdition = new StackPanel();
-            zoneEdition.Margin = new Thickness(24, 2, 0, 0);
             zoneEdition.Visibility = Visibility.Collapsed;
             corps.Children.Add(zoneEdition);
-            corps.Children.Add(Etapes.Sous("Ce qui part avec Windows", new Thickness(0, 6, 0, 2)));
+            corps.Children.Add(Etapes.Section("Avec Windows"));
             CleReglee.Options(corps);   // Tweakium et ton profil, pilotes réseau (CleReglee.cs, CleProfil.cs)
             // Ta sauvegarde (étape 2) : les dossiers cochés partent dans l'ISO, et Tweakium les remet à ta première session.
-            corps.Children.Add(Etapes.Sous("Ta sauvegarde, remise toute seule à ta première session", new Thickness(0, 6, 0, 2)));
-            texteSauvegarde = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 0, 2));
-            texteSauvegarde.MaxWidth = 860;
+            corps.Children.Add(Etapes.Section("Ta sauvegarde"));
+            texteSauvegarde = Etapes.Note("");
             corps.Children.Add(texteSauvegarde);
             zoneSauvegarde = new StackPanel();
             corps.Children.Add(zoneSauvegarde);
-            texteTotal = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 2, 0, 0));
-            texteTotal.MaxWidth = 860;
+            texteTotal = Etapes.Note("");
+            texteTotal.Margin = new Thickness(0, 4, 0, 6);
             texteTotal.Visibility = Visibility.Collapsed;
             corps.Children.Add(texteTotal);
-            var lignesSauv = new WrapPanel();
-            lignesSauv.Margin = new Thickness(0, 0, 0, 4);
-            lignesSauv.Children.Add(U.Bouton("Choisir une autre sauvegarde", ChoisirSauvegarde, "BoutonLien", null));
-            lignesSauv.Children.Add(U.Bouton("Actualiser", delegate { LireSauvegarde(dossierSauvegarde); }, "BoutonLien", null));
-            corps.Children.Add(lignesSauv);
+            Etapes.Boutons(corps,
+                U.Bouton("Choisir une autre sauvegarde", ChoisirSauvegarde, null, "E8B7"),
+                U.Bouton("Actualiser", delegate { LireSauvegarde(dossierSauvegarde); }, null, "E72C"));
             // Réponses d'installation (autounattend.xml), repliées : les valeurs par défaut conviennent à presque tout le monde.
             var rep = new StackPanel();
             rep.Margin = new Thickness(30, 0, 0, 0);
@@ -325,31 +383,34 @@ namespace Tweakium
                     Journal.Ecrire("Fichier de réponses enregistré : " + f, "OK");
                 }, false);
             }, null, "E74E"));
-            corps.Children.Add(Etapes.Repliable("Installation sans questions : compte local, sans TPM, sans compte Microsoft…", rep, Repli.Cle(Cle, "Réponses d'installation"), true));
-            boutonIso = U.Bouton("Créer l'ISO", delegate { IsoTweakium.Proposer(IsoPourCle()); }, "BoutonAccent", "E7B8");
+            var repli = Etapes.Repliable("Installation sans questions : compte local, sans TPM, sans compte Microsoft…", rep, Repli.Cle(Cle, "Réponses d'installation"), true);
+            repli.Margin = new Thickness(0, 10, 0, 4);
+            corps.Children.Add(repli);
+            boutonIso = Etapes.Principal("Créer l'ISO", delegate { IsoTweakium.Proposer(IsoPourCle()); }, "E7B8", C3);
             Etapes.Boutons(corps, boutonIso);
-            etatIso = U.Texte("", Coul.Orange, 12.5, new Thickness(0, 0, 0, 4));
-            etatIso.TextWrapping = TextWrapping.Wrap;
+            etatIso = Etapes.Note("");
+            etatIso.Foreground = Coul.P(Coul.Orange);
             etatIso.Visibility = Visibility.Collapsed;
             corps.Children.Add(etatIso);
             Liste.Children.Add(e3);
             cartes["3"] = e3;
             IsoTweakium.Brancher(e3, OptionsXml, delegate { return nomCompte.Text; }, Choix, delegate (string f) { isoChoisi = f; MajIso(); });
 
-            // 4. Clé USB : créée par l'outil lui-même, avec les options de Rufus, et ce qui est coché à l'étape 3.
-            var e4 = Etapes.Carte("E88E", "#FFB547", "4. Créer la clé USB", "Choisis la clé : elle reçoit l'ISO de l'étape 3 et tout ce que tu y as coché. Je te demande trois fois avant d'effacer.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go.", out corps);
-            corps.Children.Add(Etapes.Sous("Périphérique", new Thickness(0, 4, 0, 0)));
+            // 4. Clé USB : créée par l'outil lui-même, avec les options de Rufus (repliées), et l'ISO de l'étape 3.
+            var e4 = Etapes.Etape(4, C4, "Créer la clé USB", "Choisis la clé : Tweakium te demande trois fois avant de l'effacer.", "Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go. Les options par défaut conviennent à presque tous les PC.", out corps);
+            corps.Children.Add(Etapes.Sous("Clé USB", new Thickness(0, 4, 0, 0)));
             zoneClesUsb = new StackPanel();
             corps.Children.Add(zoneClesUsb);
             var hdd = Etapes.Option("DisquesUsb", "Afficher aussi les disques durs USB", false, "Par défaut seules les clés amovibles sont listées, pour éviter d'effacer un disque externe par erreur.");
             hdd.Click += delegate { ListerClesUsb(false); };
             corps.Children.Add(hdd);
-            texteIsoCle = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 6, 0, 0));
-            texteIsoCle.TextWrapping = TextWrapping.Wrap;
+            texteIsoCle = Etapes.Note("");
+            texteIsoCle.Margin = new Thickness(0, 6, 0, 4);
             corps.Children.Add(texteIsoCle);
 
             // Deux colonnes qui passent l'une sous l'autre quand la fenêtre est étroite.
             var grilleOpt = new WrapPanel();
+            grilleOpt.Margin = new Thickness(30, 0, 0, 0);
             var gauche = new StackPanel(); gauche.Margin = new Thickness(0, 0, 24, 0); gauche.Width = 360;
             var droite = new StackPanel(); droite.Width = 460;
             gauche.Children.Add(Etapes.Sous("Type d'image", new Thickness(0, 8, 0, 0)));
@@ -374,9 +435,11 @@ namespace Tweakium
             droite.Children.Add(Etapes.Option("WtgSansDisques", "Windows To Go : empêcher l'accès aux disques internes", true, "Évite que Windows To Go modifie les disques du PC sur lequel tu le démarres."));
             grilleOpt.Children.Add(gauche);
             grilleOpt.Children.Add(droite);
-            corps.Children.Add(grilleOpt);
+            var repliCle = Etapes.Repliable("Options de la clé (comme Rufus) : GPT, FAT32, Windows To Go…", grilleOpt, Repli.Cle(Cle, "Options de la clé"), true);
+            repliCle.Margin = new Thickness(0, 4, 0, 4);
+            corps.Children.Add(repliCle);
             MajCible();
-            boutonCle = U.Bouton("Créer la clé", CreerCle, "BoutonAccent", "E88E");
+            boutonCle = Etapes.Principal("Créer la clé", CreerCle, "E88E", C4);
             Button rufus = null;
             rufus = U.Bouton("Rufus (secours)", delegate
             {
@@ -389,8 +452,8 @@ namespace Tweakium
                 m.Start();
             }, null, "E768");
             Etapes.Boutons(corps, boutonCle, U.Bouton("Actualiser", delegate { ListerClesUsb(false); isoLu = null; MajIso(); }, null, "E72C"), rufus);
-            etatCle = U.Texte("", Coul.Orange, 12.5, new Thickness(0, 0, 0, 4));
-            etatCle.TextWrapping = TextWrapping.Wrap;
+            etatCle = Etapes.Note("");
+            etatCle.Foreground = Coul.P(Coul.Orange);
             etatCle.Visibility = Visibility.Collapsed;
             corps.Children.Add(etatCle);
             // Pendant que l'ISO se prépare, qu'une clé se crée ou que l'ISO est lu, les boutons qui les croiseraient sont grisés.
@@ -400,12 +463,12 @@ namespace Tweakium
             Liste.Children.Add(e4);
             cartes["4"] = e4;
 
-            // 5. La suite se fait après l'installation (profil, activation, langue) : page Après réinstallation.
-            var e5 = Etapes.Carte("E895", Coul.Accent, "5. Après l'installation", "Une fois Windows installé, la page Après réinstallation te guide dans l'ordre : ton profil, l'activation, la langue, puis ta sauvegarde.", out corps);
-            Etapes.Boutons(corps, U.Bouton("Ouvrir Après réinstallation", delegate { FenetrePrincipale.Instance.Montrer("Après réinstallation"); }, "BoutonAccent", "E72A"));
+            // 5. La suite se fait après l'installation (profil, activation, sauvegarde) : page Après réinstallation.
+            var e5 = Etapes.Etape(5, C5, "Après l'installation", "La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.", null, out corps);
+            Etapes.Boutons(corps, Etapes.Principal("Ouvrir Après réinstallation", delegate { FenetrePrincipale.Instance.Montrer("Après réinstallation"); }, "E72A", C5));
             Liste.Children.Add(e5);
 
-            // 6. Réinitialiser sans clé USB
+            // Réinitialiser sans clé USB
             var e6 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 2).", "Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud ».", out corps);
             Etapes.Boutons(corps, U.Bouton("Ouvrir Récupération", delegate { U.Lancer("ms-settings:recovery", null); }, null, "E8A7"));
             Liste.Children.Add(e6);
@@ -749,7 +812,8 @@ namespace Tweakium
             U.Fond(delegate { i = IsoPourCle(); }, delegate
             {
                 if (exemple) return;
-                texteIso.Text = L.T(i != null ? "ISO : " + i : "ISO : aucun pour l'instant (télécharge-le à l'étape 1, ou choisis un fichier).");
+                texteIso.Text = i != null ? Path.GetFileName(i) : L.T("Aucun ISO pour l'instant : télécharge-le à l'étape 1, ou choisis-en un.");
+                texteIso.ToolTip = i;
                 texteIsoCle.Text = L.T(i != null ? "Avec : " + Path.GetFileName(i) + (Etapes.O("TweakiumSurCle") ? ", Tweakium et ton profil" : "") : "Pas encore d'ISO : télécharge-le à l'étape 1.");
                 LireContenu(i);
             });
@@ -782,56 +846,80 @@ namespace Tweakium
                 return;
             }
             string langues = c.Langues.Length == 0 ? "?" : string.Join(", ", c.Langues.Select(ContenuIso.NomLangue).ToArray());
-            string editions = c.Editions.Length == 0 ? "?" : c.Editions.Length <= 3 ? string.Join(", ", c.Editions) : string.Join(", ", c.Editions.Take(2).ToArray()) + L.F(" et {0} autres", c.Editions.Length - 2);
-            texteContenu.Text = L.F("Dans cet ISO : {0}. Édition : {1}.", langues, editions);
+            string editions = c.Editions.Length == 0 ? "?" : c.Editions.Length == 1 ? c.Editions[0] : L.F("{0} éditions", c.Editions.Length);
+            texteContenu.Text = langues + "  ·  " + editions;
+            texteContenu.ToolTip = c.Editions.Length > 1 ? string.Join("\n", c.Editions) : null;
             AfficherLangue();
         }
 
-        // Langue choisie à l'étape 1, en code Windows (« French » -> « fr-FR »).
+        // Langue voulue pour Windows, en code (« fr-FR ») : celle choisie à l'étape 3, sinon celle de Windows sur ce PC.
+        // null = garder la langue de l'ISO.
         static string LangueVoulue()
         {
-            string code = Telechargements.CodeLangue(Etapes.C("Langue"));
-            if (code == null) return null;
-            try { return new CultureInfo(code).Name; } catch { return null; }
+            string c;
+            if (Etapes.Choix.TryGetValue("LangueAjout", out c)) return string.IsNullOrEmpty(c) ? null : c;
+            var pc = ContenuIso.LangueDuPc;
+            return pc != null && !string.IsNullOrEmpty(pc.Name) ? pc.Name : null;
         }
 
-        // Langue de Windows : déjà dans l'ISO, à ajouter (Windows 11 24H2 et 25H2), ou impossible à ajouter ici.
+        // Menu des langues : celle de ce PC, puis celles de l'étape 1 ; la dernière ligne garde la langue de l'ISO.
+        void RemplirLangues()
+        {
+            codesLangue = new List<string>();
+            var noms = new List<string>();
+            var pc = ContenuIso.LangueDuPc;
+            var codes = new List<string> { pc != null ? pc.Name : null, LangueVoulue() };
+            codes.AddRange(Langues.Select(l => Telechargements.CodeLangue(l[0])));
+            foreach (string code in codes)
+            {
+                if (string.IsNullOrEmpty(code)) continue;
+                string nom = null;
+                try { var ci = new CultureInfo(code); if (codesLangue.Contains(ci.Name, StringComparer.OrdinalIgnoreCase)) continue; codesLangue.Add(ci.Name); nom = ci.NativeName; }
+                catch { continue; }
+                noms.Add(nom.Length > 0 ? char.ToUpper(nom[0], CultureInfo.CurrentCulture) + nom.Substring(1) : nom);
+            }
+            codesLangue.Add(null);
+            noms.Add("Ne rien ajouter : garder la langue de l'ISO");
+            choixLangue.Options(noms, -1);
+            PoserLangue();
+        }
+
+        // Le menu montre le choix actuel.
+        void PoserLangue()
+        {
+            if (choixLangue == null) return;
+            string v = LangueVoulue();
+            int i = codesLangue.FindIndex(x => string.Equals(x, v, StringComparison.OrdinalIgnoreCase));
+            choixLangue.Poser(i >= 0 ? i : codesLangue.Count - 1, null);
+        }
+
+        // Langue de Windows : déjà dans l'ISO, ajoutée dans l'ISO (Windows 11 24H2 et 25H2), ou impossible à ajouter ici.
         void AfficherLangue()
         {
-            if (optionLangue == null) return;
+            if (choixLangue == null) return;
             var c = contenuAffiche;
-            optionLangue.Visibility = Visibility.Collapsed;
             zoneEdition.Visibility = Visibility.Collapsed;
-            texteLangue.Visibility = Visibility.Collapsed;
+            texteLangue.Foreground = Coul.P(Coul.Discret);
+            if (c == null || c.Erreur != null || c.Langues.Length == 0)
+            {
+                texteLangue.Text = L.T("Tweakium regarde si l'ISO a déjà cette langue dès qu'un ISO est choisi.");
+                return;
+            }
+            string langues = string.Join(", ", c.Langues.Select(ContenuIso.NomLangue).ToArray());
             string voulue = LangueVoulue();
-            if (c == null || c.Erreur != null || c.Langues.Length == 0 || voulue == null) return;
-            string nom = ContenuIso.NomLangue(voulue);
-            texteLangue.Visibility = Visibility.Visible;
+            if (voulue == null) { texteLangue.Text = L.F("Windows sera en {0}, la langue de l'ISO.", langues); return; }
             if (c.Langues.Any(l => string.Equals(l, voulue, StringComparison.OrdinalIgnoreCase)))
             {
-                texteLangue.Foreground = Coul.P(Coul.Discret);
-                texteLangue.Text = L.F("Windows sera en {0} : cet ISO l'a déjà.", nom);
+                texteLangue.Text = L.T("Déjà dans cet ISO : rien à ajouter.");
                 return;
             }
             if (!c.LangueAjoutable)
             {
                 texteLangue.Foreground = Coul.P(Coul.Orange);
-                texteLangue.Text = L.F("Cet ISO n'est pas en {0}, et Tweakium ne sait ajouter une langue qu'à Windows 11 24H2 ou 25H2. Retélécharge-le en {0} à l'étape 1, sinon la langue s'ajoute après l'installation (page Après réinstallation).", nom);
+                texteLangue.Text = L.F("Pas possible avec cet ISO : Tweakium ajoute une langue seulement à Windows 11 24H2 ou 25H2. Windows sera en {0}.", langues);
                 return;
             }
-            // Cochée d'office une fois par ISO et par langue ; ensuite ton choix reste.
-            string cle = c.Iso + "|" + voulue;
-            if (!string.Equals(langueReglee, cle, StringComparison.OrdinalIgnoreCase)) { langueReglee = cle; optionLangue.IsChecked = true; }
-            optionLangue.Visibility = Visibility.Visible;
-            var tb = optionLangue.Content as TextBlock;
-            if (tb != null) tb.Text = L.F("Ajouter {0} à Windows et la mettre par défaut", nom);
-            texteLangue.Foreground = Coul.P(Coul.Discret);
-            if (optionLangue.IsChecked != true)
-            {
-                texteLangue.Text = L.F("Sans elle, Windows sera en {0}.", string.Join(", ", c.Langues.Select(ContenuIso.NomLangue).ToArray()));
-                return;
-            }
-            texteLangue.Text = L.F("Tweakium prend seulement les fichiers de cette langue chez Microsoft (environ 150 Mo), les installe dans Windows et la met par défaut. Compte 10 à 20 minutes de plus. Les écrans de l'installation restent en {0}.", ContenuIso.NomLangue(c.Langues[0]));
+            texteLangue.Text = L.T("Ajoutée dans l'ISO et mise par défaut : environ 150 Mo chez Microsoft, 10 à 20 minutes de plus.");
             // Une seule édition reçoit la langue : celle choisie ici (IoT, sinon Pro, sinon la première).
             if (c.Editions.Length > 1)
             {
@@ -846,13 +934,23 @@ namespace Tweakium
                 }
                 Etapes.Choix.Remove("EditionLangue");
                 zoneEdition.Children.Clear();
-                zoneEdition.Children.Add(Etapes.Sous("Édition gardée dans le nouvel ISO (elle seule reçoit la langue)", new Thickness(0, 2, 0, 0)));
+                zoneEdition.Children.Add(Etapes.Sous("Édition à garder (elle seule reçoit la langue)", new Thickness(0, 4, 0, 0)));
                 zoneEdition.Children.Add(Etapes.Puces("EditionLangue", opts, garde, null));
                 zoneEdition.Visibility = Visibility.Visible;
             }
         }
 
-        string LangueAjoutee { get { return optionLangue != null && optionLangue.Visibility == Visibility.Visible && optionLangue.IsChecked == true ? LangueVoulue() : null; } }
+        // Langue ajoutée dans l'ISO par « Créer l'ISO » : voulue, absente de l'ISO, et l'ISO peut la recevoir.
+        string LangueAjoutee
+        {
+            get
+            {
+                var c = contenuAffiche;
+                string v = LangueVoulue();
+                if (v == null || c == null || c.Erreur != null || c.Langues.Length == 0 || !c.LangueAjoutable) return null;
+                return c.Langues.Any(l => string.Equals(l, v, StringComparison.OrdinalIgnoreCase)) ? null : v;
+            }
+        }
 
         // ----- Ta sauvegarde dans l'ISO -----
         // Lit le dossier de sauvegarde (celui de l'étape 2, sinon le plus récent des autres disques) et ses tailles, en arrière-plan.
@@ -900,11 +998,12 @@ namespace Tweakium
             zoneSauvegarde.Children.Clear();
             if (dossierSauvegarde == null || parts.Count == 0)
             {
-                texteSauvegarde.Text = L.T(dossierSauvegarde == null ? "Aucune sauvegarde trouvée sur tes autres disques : fais-la à l'étape 2, ou choisis son dossier." : "Cette sauvegarde est vide pour l'instant : si elle est en cours, clique « Actualiser » quand elle est finie.");
+                texteSauvegarde.Text = L.T(dossierSauvegarde == null ? "Aucune sauvegarde trouvée : fais-la à l'étape 2, ou choisis son dossier." : "Cette sauvegarde est vide pour l'instant : clique « Actualiser » quand elle est finie.");
                 texteTotal.Visibility = Visibility.Collapsed;
                 return;
             }
-            texteSauvegarde.Text = L.F("Sauvegarde : {0}. Coche ce qui revient avec Windows ; le reste reste sur ce disque.", dossierSauvegarde);
+            texteSauvegarde.Text = L.F("Coche ce que Tweakium remet tout seul à ta première session ({0}).", Path.GetFileName(dossierSauvegarde.TrimEnd('\\')));
+            texteSauvegarde.ToolTip = dossierSauvegarde;
             foreach (var x in parts)
             {
                 // Les gros dossiers grossissent l'ISO et la clé d'autant : décochés d'office au-delà de 4 Go.
@@ -926,7 +1025,7 @@ namespace Tweakium
             if (iso == 0) iso = 6L << 30;
             long cle = 8;
             while (cle << 30 < (iso + total) * 105 / 100 && cle < 2048) cle *= 2;
-            texteTotal.Text = L.F("À remettre : {0}. Le nouvel ISO fera environ {1} : il faut une clé USB d'au moins {2} Go.", U.Taille(total), U.Taille(iso + total), cle);
+            texteTotal.Text = L.F("Total : {0}. Nouvel ISO d'environ {1} : clé USB de {2} Go minimum.", U.Taille(total), U.Taille(iso + total), cle);
             texteTotal.Foreground = Coul.P(total > 32L << 30 ? Coul.Orange : Coul.Discret);
             texteTotal.Visibility = Visibility.Visible;
         }
@@ -977,18 +1076,25 @@ namespace Tweakium
             isoLu = null;
             if (!oui)
             {
-                if (langueAvantExemple != null) Etapes.Choix["Langue"] = langueAvantExemple;
-                langueAvantExemple = null;
+                if (langueExemple)
+                {
+                    if (langueAvantExemple == null) Etapes.Choix.Remove("LangueAjout"); else Etapes.Choix["LangueAjout"] = langueAvantExemple;
+                    langueExemple = false;
+                    PoserLangue();
+                }
                 MajIso();
                 LireSauvegarde(dossierSauvegarde);
                 return;
             }
-            // L'ISO IoT LTSC n'existe qu'en anglais : l'exemple y ajoute la langue de l'étape 1 (le français si c'est l'anglais).
+            // L'ISO IoT LTSC n'existe qu'en anglais : l'exemple y ajoute la langue choisie (le français si c'est l'anglais).
             string voulue = LangueVoulue();
             if (voulue == null || voulue.StartsWith("en", StringComparison.OrdinalIgnoreCase))
             {
-                langueAvantExemple = Etapes.C("Langue") ?? "English";
-                Etapes.Choix["Langue"] = "French";
+                string av;
+                langueAvantExemple = Etapes.Choix.TryGetValue("LangueAjout", out av) ? av : null;
+                langueExemple = true;
+                Etapes.Choix["LangueAjout"] = "fr-FR";
+                PoserLangue();
             }
             ++lectureSauvegarde;   // une lecture de la vraie sauvegarde encore en cours ne remplace pas l'exemple
             string lg = "en-US";
@@ -999,9 +1105,8 @@ namespace Tweakium
                 Editions = new[] { "Windows 11 IoT Enterprise LTSC", "Windows 11 IoT Enterprise Subscription LTSC" },
                 Version = "10.0.26100.1742"
             };
-            texteIso.Text = L.T("ISO : " + c.Iso);
+            texteIso.Text = Path.GetFileName(c.Iso);
             texteIsoCle.Text = L.T("Avec : " + Path.GetFileName(c.Iso) + ", Tweakium et ton profil");
-            langueReglee = null;
             AfficherContenu(c);
             dossierSauvegarde = @"E:\Sauvegarde-PC-2026-12-04_16-20";
             var g = Cat.ElementsSauvegarde;

@@ -74,8 +74,10 @@ namespace Tweakium
             var t = U.Texte(Resume(), Coul.Discret, 12, new Thickness(0));
             t.TextWrapping = TextWrapping.Wrap;
             t.VerticalAlignment = VerticalAlignment.Center;
-            var b = U.Bouton("Changer", delegate { Choisir(null, false); }, "BoutonLien", null);
-            b.VerticalAlignment = VerticalAlignment.Top;
+            var b = U.Bouton("Changer", delegate { Choisir(null, false); }, null, null);
+            b.Padding = new Thickness(12, 4, 12, 4);
+            b.Margin = new Thickness(10, 0, 0, 0);
+            b.VerticalAlignment = VerticalAlignment.Center;
             System.Windows.Automation.AutomationProperties.SetName(b, "Changer le profil emporté");
             U.Cellule(g, t, 0); U.Cellule(g, b, 1);
             p.Children.Add(g);
