@@ -6,7 +6,7 @@
     Outil de réglages pour Windows 10 et 11 (toutes éditions, PC fixes et portables, cartes Nvidia, AMD et Intel).
     Tout est rangé PAR THÈME, toutes sources mélangées (Ma sélection, WinUtil, Ultimate, CAPET,
     Winaero) : Jeu et performances, Graphismes, Alimentation et démarrage, Confidentialité,
-    Interface, Explorateur, Réseau, Mises à jour, Sécurité, Applis Windows, Services, Logiciels, Outils.
+    Interface, Explorateur Windows, Réseau, Mises à jour, Sécurité, Applis Windows, Services, Logiciels, Outils.
     Un réglage présent dans plusieurs outils n'apparaît qu'une fois (badges = ses sources).
     Profils en un clic sur l'Accueil : Recommandé, Gamer, Stream / Gaming, Bureautique, Minimal.
     Classement, doublons et profils : catalogue\Themes.ps1.
@@ -345,9 +345,9 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur'
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -599,9 +599,9 @@ foreach ($t in $Script:TousReglages) {
     }
 }
 
-# Moins de pages : Explorateur rejoint Interface, Réseau rejoint Confidentialité.
-$Script:FusionsThemes = @{ 'Explorateur' = 'Interface'; 'Réseau' = 'Confidentialité et réseau'; 'Confidentialité' = 'Confidentialité et réseau' }
-$Script:IntrosFusion = @{ 'Interface' = 'Apparence, barre des tâches, menu Démarrer, explorateur de fichiers et clic droit.'; 'Confidentialité et réseau' = 'Télémétrie, pubs, pistage, connexion et DNS.' }
+# Moins de pages : Réseau rejoint Confidentialité. L'Explorateur a sa propre page (« Explorateur Windows », 04/12).
+$Script:FusionsThemes = @{ 'Réseau' = 'Confidentialité et réseau'; 'Confidentialité' = 'Confidentialité et réseau' }
+$Script:IntrosFusion = @{ 'Confidentialité et réseau' = 'Télémétrie, pubs, pistage, connexion et DNS.' }
 $nouveauxThemes = [ordered]@{}
 foreach ($k in $Script:Themes.Keys) {
     $cible = if ($Script:FusionsThemes.ContainsKey($k)) { $Script:FusionsThemes[$k] } else { $k }
@@ -625,7 +625,7 @@ function Get-ClassementBrut([string]$Id) {
     if ($Script:ThemeParId.ContainsKey($Id)) { return $Script:ThemeParId[$Id] }
     if ($Id -like 'WU_DNS_*') { return 'Réseau|DNS' }
     if ($Id -like 'WU_WPFAppx*' -or $Id -like 'CAP_Appx_*') { return 'Applis Windows|Supprimer des applis' }
-    if ($Id -like 'WA_Retirer*') { return 'Explorateur|Menu clic droit' }
+    if ($Id -like 'WA_Retirer*') { return 'Explorateur Windows|Menu clic droit' }
     return 'Applis Windows|Divers'
 }
 

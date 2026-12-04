@@ -327,7 +327,7 @@ New-ReglageW11D 'W11D_AltTabOnglets' 'Interface|Fenêtres et notifications' 'S' 
 # =====================================================================================================
 # Explorateur
 # =====================================================================================================
-New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $true `
+New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur Windows|Colonne de gauche' 'S' $true `
     "Clés USB affichées une seule fois dans l'explorateur" `
     "Dans le volet de gauche de l'explorateur, chaque clé USB ou disque amovible apparaît deux fois : sous « Ce PC » et tout seul plus bas. Ce réglage retire le doublon : le lecteur reste sous « Ce PC »." `
     "Pour tout le monde." `
@@ -352,7 +352,7 @@ New-ReglageW11D 'W11D_LecteursEnDouble' 'Explorateur|Fichiers et dossiers' 'S' $
         Explorateur = $true
     }
 
-New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $false `
+New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur Windows|Ce PC et ouverture' 'S' $false `
     "Remettre Bureau, Documents, Téléchargements… dans « Ce PC »" `
     "Windows 11 a retiré de la page « Ce PC » les raccourcis vers tes dossiers personnels. Ce réglage les remet au-dessus des disques : Bureau, Documents, Téléchargements, Images, Musique et Vidéos." `
     "Ceux qui ouvrent l'explorateur sur « Ce PC » et veulent leurs dossiers à portée de clic." `
@@ -371,7 +371,7 @@ New-ReglageW11D 'W11D_DossiersCePC' 'Explorateur|Fichiers et dossiers' 'S' $fals
 
 # Windows 10 affichait « Objets 3D » dans « Ce PC ». Windows 11 l'a retiré, mais d'anciens scripts (Ultimate, .reg
 # « valeurs par défaut ») recréent la clé. On la supprime, en gardant ses valeurs pour « Annuler ».
-New-ReglageW11D 'W11D_Objets3D' 'Explorateur|Fichiers et dossiers' 'S' $true `
+New-ReglageW11D 'W11D_Objets3D' 'Explorateur Windows|Ce PC et ouverture' 'S' $true `
     "Retirer « Objets 3D » de « Ce PC »" `
     "Enlève le dossier « Objets 3D » (3D Objects) de « Ce PC ». C'est un reste de Windows 10 que certains scripts remettent. Le dossier reste sur le disque." `
     "Pour tout le monde." `

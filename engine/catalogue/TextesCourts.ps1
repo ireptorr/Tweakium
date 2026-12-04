@@ -611,6 +611,7 @@ $Script:TextesCourts = @{
 }
 
 # Une phrase sous le titre de chaque catégorie des pages de réglages (« Page|Catégorie »).
+# Celles de la page Explorateur Windows sont dans Explorateur.ps1.
 $Script:PhrasesSections = @{
     'Jeu et performances|Jeu' = 'Priorité aux jeux, enregistrement des parties, plein écran.'
     'Jeu et performances|Souris et clavier' = 'Visée régulière, et plus de touches qui te sortent du jeu.'
@@ -632,8 +633,6 @@ $Script:PhrasesSections = @{
     'Interface|Barre des tâches et menu Démarrer' = 'Ce que montrent la barre et le menu Démarrer.'
     'Interface|Connexion et verrouillage' = 'L''écran de verrouillage et la connexion.'
     'Interface|Fenêtres et notifications' = 'Alt+Tab, fenêtres aimantées et notifications.'
-    'Interface|Fichiers et dossiers' = 'L''Explorateur de fichiers, plus clair et plus pratique.'
-    'Interface|Menu clic droit' = 'Ajouter ou retirer des entrées du clic droit.'
     'Mises à jour|Windows Update' = 'Quand et comment Windows se met à jour.'
     'Mises à jour|Pilotes' = 'Garder la main sur les pilotes de ton matériel.'
     'Sécurité|Defender et protections' = 'L''antivirus et les protections, à toucher avec soin.'
