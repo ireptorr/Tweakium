@@ -1115,6 +1115,7 @@ Choisir…	Escolher…
 Choisis d'abord la clé USB.	Escolha primeiro o pendrive.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Escolha primeiro o disco de destino (outro disco que não seja o do Windows).
 Choisis d'abord le dossier de sauvegarde.	Escolha primeiro a pasta de backup.
+Choisis l'ancienne valeur dans la liste.	Escolha o valor anterior na lista.
 Choisis l'écran :	Escolha a tela:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Escolha a edição e o idioma: a ISO é baixada no Tweakium e passa sozinha para a etapa 3.
 Choisis la carte :	Escolha a placa:
@@ -2571,6 +2572,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	O bloco de clima / no
 Le bouclier disparaît, la protection reste.	O escudo some, a proteção fica.
 Le bouton WPS de ta box.	O botão WPS do seu roteador.
 Le bouton « Numériser » de ton scanner.	O botão «Digitalizar» do seu scanner.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	O botão ↺, ao lado da opção, restaura o valor da Nvidia. Suas configurações da Nvidia são salvas antes da primeira mudança.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	A área de trabalho pode ficar lenta alguns segundos logo depois do login, enquanto tudo inicia.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Área de trabalho remota ou máquinas virtuais (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	Não foi possível preparar o catálogo: {0}
@@ -6169,6 +6171,7 @@ winget trouvé : {*}	winget encontrado: {0}
 Éteins l'interrupteur : le composant est rallumé sur la carte.	Desligue o interruptor: o componente volta a ser ligado na placa.
 Éteins l'interrupteur : le service redémarre comme avant.	Desligue o interruptor: o serviço volta a iniciar como antes.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Desligue o interruptor: o serviço recupera a inicialização anterior.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Desligue o interruptor: vale a partir do próximo login.
 Éteins pour remettre comme avant.	Desligue para deixar como antes.
 Éteins pour remettre le service comme avant.	Desligue para deixar o serviço como antes.
 Éteins pour remettre tout le groupe comme avant.	Desligue para deixar o grupo inteiro como antes.

@@ -1115,6 +1115,7 @@ Choisir…	Elegir…
 Choisis d'abord la clé USB.	Elige primero la memoria USB.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Elige primero el disco de destino (otro disco distinto al de Windows).
 Choisis d'abord le dossier de sauvegarde.	Elige primero la carpeta de copia de seguridad.
+Choisis l'ancienne valeur dans la liste.	Elige el valor anterior en la lista.
 Choisis l'écran :	Elige la pantalla:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Elige la edición y el idioma: la ISO se descarga en Tweakium y pasa sola al paso 3.
 Choisis la carte :	Elige la tarjeta:
@@ -2571,6 +2572,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	El bloque de tiempo /
 Le bouclier disparaît, la protection reste.	El escudo desaparece, la protección se queda.
 Le bouton WPS de ta box.	El botón WPS de tu router.
 Le bouton « Numériser » de ton scanner.	El botón «Escanear» de tu escáner.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	El botón ↺, junto a la opción, restaura el valor de Nvidia. Tus ajustes de Nvidia se guardan antes del primer cambio.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	El escritorio puede ir lento unos segundos justo después de iniciar sesión, mientras todo arranca.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Escritorio remoto o máquinas virtuales (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	No se pudo preparar el catálogo: {0}
@@ -6169,6 +6171,7 @@ winget trouvé : {*}	winget encontrado: {0}
 Éteins l'interrupteur : le composant est rallumé sur la carte.	Apaga el interruptor: el componente vuelve a activarse en la tarjeta.
 Éteins l'interrupteur : le service redémarre comme avant.	Apaga el interruptor: el servicio vuelve a arrancar como antes.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Apaga el interruptor: el servicio recupera su inicio anterior.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Apaga el interruptor: se aplica en el próximo inicio de sesión.
 Éteins pour remettre comme avant.	Apágalo para dejarlo como antes.
 Éteins pour remettre le service comme avant.	Apágalo para dejar el servicio como antes.
 Éteins pour remettre tout le groupe comme avant.	Apágalo para dejar todo el grupo como antes.

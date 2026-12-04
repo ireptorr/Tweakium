@@ -1115,6 +1115,7 @@ Choisir…	Auswählen…
 Choisis d'abord la clé USB.	Wähle zuerst den USB-Stick.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Wähle zuerst das Ziellaufwerk (ein anderes als das Windows-Laufwerk).
 Choisis d'abord le dossier de sauvegarde.	Wähle zuerst den Sicherungsordner.
+Choisis l'ancienne valeur dans la liste.	Wähle den vorherigen Wert in der Liste.
 Choisis l'écran :	Wähle den Bildschirm:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Wähle Edition und Sprache: Die ISO wird in Tweakium heruntergeladen und geht automatisch zu Schritt 3 über.
 Choisis la carte :	Wähle die Karte:
@@ -2571,6 +2572,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	Der Wetter-/Nachricht
 Le bouclier disparaît, la protection reste.	Das Schild verschwindet, der Schutz bleibt.
 Le bouton WPS de ta box.	Die WPS-Taste deines Routers.
 Le bouton « Numériser » de ton scanner.	Die Taste „Scannen“ an deinem Scanner.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	Die Schaltfläche ↺ neben der Auswahl stellt den Nvidia-Wert wieder her. Deine Nvidia-Einstellungen werden vor der ersten Änderung gesichert.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	Der Desktop kann direkt nach der Anmeldung ein paar Sekunden hängen, bis alles gestartet ist.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Remotedesktop oder virtuelle Maschinen (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	Der Katalog konnte nicht vorbereitet werden: {0}
@@ -6169,6 +6171,7 @@ winget trouvé : {*}	winget gefunden: {0}
 Éteins l'interrupteur : le composant est rallumé sur la carte.	Schalter ausschalten: die Komponente wird auf der Karte wieder eingeschaltet.
 Éteins l'interrupteur : le service redémarre comme avant.	Schalter ausschalten: Der Dienst startet wieder wie vorher.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Schalter ausschalten: Der Dienst erhält seinen vorherigen Starttyp zurück.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Schalter ausschalten: wirkt ab der nächsten Anmeldung.
 Éteins pour remettre comme avant.	Ausschalten, um den alten Zustand herzustellen.
 Éteins pour remettre le service comme avant.	Ausschalten, um den Dienst wie vorher herzustellen.
 Éteins pour remettre tout le groupe comme avant.	Ausschalten, um die ganze Gruppe wie vorher herzustellen.

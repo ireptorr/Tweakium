@@ -679,27 +679,6 @@ namespace Tweakium
             try { return Math.Max(0, e.TranslatePoint(new Point(0, 0), Liste).Y - 10); } catch { return -1; }
         }
 
-        // « Conseil » de Détails : l'avis en gras, puis pourquoi.
-        static TextBlock TexteConseil(string avis, string pourquoi)
-        {
-            var tb = new TextBlock();
-            tb.TextWrapping = TextWrapping.Wrap;
-            tb.FontSize = 13.5;
-            tb.LineHeight = 19.5;
-            var r1 = new Run(L.T(avis ?? "").TrimEnd('.') + ".");
-            r1.FontWeight = FontWeights.SemiBold;
-            r1.Foreground = Coul.P(Coul.Texte);
-            tb.Inlines.Add(r1);
-            if (!string.IsNullOrEmpty(pourquoi))
-            {
-                tb.Inlines.Add(new LineBreak());
-                var r2 = new Run(L.T(pourquoi));
-                r2.Foreground = Coul.P(Coul.Neutre);
-                tb.Inlines.Add(r2);
-            }
-            return tb;
-        }
-
         static string Retour(LigneReseau l)
         {
             if (l.Genre == GenreReseau.Nagle) return "Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.";
@@ -717,7 +696,7 @@ namespace Tweakium
             complet.HorizontalAlignment = HorizontalAlignment.Left;
             sp.Children.Add(complet);
             var g = U.Grille("*", "*", "*");
-            var conseil = l.Conseil != null ? (UIElement)TexteConseil(l.Conseil, l.Pourquoi) : U.Texte("Rien de particulier.", Coul.Neutre, 13.5);
+            var conseil = l.Conseil != null ? (UIElement)Infos.TexteConseil(l.Conseil, l.Pourquoi) : U.Texte("Rien de particulier.", Coul.Neutre, 13.5);
             U.Cellule(g, Infos.Tuile("E82F", l.Recommande ? Infos.CoulConseil : Coul.Orange, "Conseil", conseil, 0), 0);
             bool lecture = l.Genre == GenreReseau.Liaisons && liaisons == null;
             string titre = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant" : "Sur ta carte";

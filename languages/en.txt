@@ -1227,6 +1227,7 @@ Choisir…	Choose…
 Choisis d'abord la clé USB.	Choose the USB stick first.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Choose the destination disk first (a disk other than the Windows one).
 Choisis d'abord le dossier de sauvegarde.	Choose the backup folder first.
+Choisis l'ancienne valeur dans la liste.	Pick the previous value in the list.
 Choisis l'écran :	Choose the screen:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Choose the edition and language: the ISO downloads in Tweakium, then moves on to step 3 by itself.
 Choisis la carte :	Choose the card:
@@ -2891,6 +2892,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	The weather / news bl
 Le bouclier disparaît, la protection reste.	The shield disappears, the protection stays.
 Le bouton WPS de ta box.	Your router's WPS button.
 Le bouton « Numériser » de ton scanner.	Your scanner's “Scan” button.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	The ↺ button next to the choice puts back Nvidia's value. Your Nvidia settings are backed up before the first change.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	The desktop may lag for a few seconds right after sign-in, while everything starts.
 Le bureau peut être un peu chargé juste après la connexion.	The desktop may be a bit busy right after sign-in.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Remote desktop or virtual machines (WSL, Hyper-V)
@@ -6860,6 +6862,7 @@ winget trouvé : {*}	winget found: {0}
 Éteins l'interrupteur : le composant est rallumé sur la carte.	Turn the switch off: the component is turned back on for the card.
 Éteins l'interrupteur : le service redémarre comme avant.	Turn the switch off: the service restarts as before.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Turn the switch off: the service gets its previous startup type back.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Turn the switch off: applied at your next sign-in.
 Éteins pour remettre comme avant.	Turn off to put it back as before.
 Éteins pour remettre le service comme avant.	Turn off to put the service back as before.
 Éteins pour remettre tout le groupe comme avant.	Turn off to put the whole group back as before.
