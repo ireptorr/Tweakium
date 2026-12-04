@@ -20,6 +20,7 @@
 (simulation) désactivation de {*}	(simulación) desactivación de {0}
 (simulation) désinstallation de {*}	(simulación) desinstalación de {0}
 (simulation) désinstalleur de « {*} » non lancé.	(simulación) desinstalador de «{0}» no ejecutado.
+(simulation) réinstallation de {*}	(simulación) reinstalación de {0}
 (simulation) script : {*}	(simulación) script: {0}
 (simulation) script d'annulation : {*}	(simulación) script de deshacer: {0}
 (simulation) serait supprimé ({*}) : {*}	(simulación) se eliminaría ({0}): {1}
@@ -446,6 +447,7 @@ Aucune carte réseau trouvée	No se encontró ningún adaptador de red
 Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	No se encontró ninguna memoria USB de 8 GB o más. Conéctala y haz clic en «Actualizar».
 Aucune de ces applis n'est installée.	Ninguna de estas aplicaciones está instalada.
 Aucune de ces applis n'est installée. Rien à faire.	Ninguna de estas apps está instalada. Nada que hacer.
+Aucune de ces applis n'est installée. Éteins l'interrupteur pour les réinstaller.	Ninguna de estas aplicaciones está instalada. Apaga el interruptor para reinstalarlas.
 Aucune de ces applis n'est sur ton PC : rien à faire.	Ninguna de estas apps está en tu PC: nada que hacer.
 Aucune entrée ajoutée par une appli.	Ninguna entrada añadida por una app.
 Aucune mesure pour l'instant.	Ninguna medición por ahora.
@@ -779,6 +781,7 @@ Cet écran n'est pas branché sur la carte Nvidia.	Esta pantalla no está conect
 Cette appli ajoute des « compagnons » : de petites fenêtres qui s'ouvrent depuis la barre des tâches pour chercher un collègue, un fichier ou un rendez-vous dans ton compte Microsoft 365 du travail ou de l'école.	Esta aplicación añade «compañeros»: pequeñas ventanas que se abren desde la barra de tareas para buscar a un compañero, un archivo o una cita en tu cuenta Microsoft 365 del trabajo o de la escuela.
 Cette appli est installée sur ton PC.	Esta app está instalada en tu PC.
 Cette appli n'est pas (ou plus) installée. Rien à faire.	Esta app no está (o ya no está) instalada. Nada que hacer.
+Cette appli n'est pas (ou plus) installée. Éteins l'interrupteur pour la réinstaller.	Esta aplicación no está (o ya no está) instalada. Apaga el interruptor para reinstalarla.
 Cette appli n'est pas (ou plus) sur ton PC : rien à faire.	Esta app no está (o ya no está) en tu PC: nada que hacer.
 Cette clé n'est plus là : clique « Actualiser ».	Esta memoria ya no está: haz clic en «Actualizar».
 Cette fenêtre de choix ne s'ouvre plus.	Esta ventana de elección ya no se abre.
@@ -2206,6 +2209,7 @@ Il se lancera à chaque ouverture de ta session Windows. Tu pourras l'éteindre 
 Il sert juste à vérifier que ça marche.	Solo sirve para comprobar que funciona.
 Illimitée	Ilimitada
 Ils sont tous déjà activés.	Ya están todos activados.
+Ils étaient déjà coupés avant Tweakium (par Windows ou un autre outil) : ils pourront de nouveau démarrer quand Windows en a besoin. Redémarre ensuite le PC pour finir.	Ya estaban desactivados antes de Tweakium (por Windows u otra herramienta): podrán volver a iniciarse cuando Windows los necesite. Después reinicia el PC para terminar.
 Image disque (*.iso)|*.iso	Imagen de disco (*.iso)|*.iso
 Images	Imágenes
 Images par seconde dans un jeu (avant / après)	Imágenes por segundo en un juego (antes / después)
@@ -2533,6 +2537,9 @@ Laisse les outils de mesure (profileurs) lire les compteurs de la carte sans êt
 Laisse une appli jumeler ton casque ou ta manette.	Deja que una app empareje tus auriculares o tu mando.
 Laisse-le	Déjalo
 Laisser Nvidia choisir	Dejar que Nvidia elija
+Laisser de nouveau démarrer le service du groupe « {*} » ?	¿Dejar que el servicio del grupo «{0}» vuelva a iniciarse?
+Laisser de nouveau démarrer les {*} services du groupe « {*} » ?	¿Dejar que los {0} servicios del grupo «{1}» vuelvan a iniciarse?
+Laisser démarrer	Dejar iniciar
 Laisser le jeu décider	Dejar que el juego decida
 Laisser le jeu décider, ou forcer un niveau.	Dejar que el juego decida, o forzar un nivel.
 Laisser le jeu décider, remplacer ou améliorer son anticrénelage.	Dejar que el juego decida, sustituir o mejorar su antialiasing.
@@ -2588,6 +2595,7 @@ Le Hub de commentaires sert à envoyer des bugs et des idées à Microsoft.	El C
 Le Lecteur Windows Media ne note plus ce que tu écoutes et ne va plus chercher les infos des albums sur Internet.	El Reproductor de Windows Media ya no anota lo que escuchas ni busca la información de los álbumes en Internet.
 Le Lecteur multimédia de Windows ne montre plus tes vidéos dans sa bibliothèque.	El Reproductor multimedia de Windows ya no muestra tus vídeos en su biblioteca.
 Le Lecteur multimédia est l'appli de Windows qui lit la musique et les vidéos.	El Reproductor multimedia es la aplicación de Windows que reproduce música y vídeos.
+Le Microsoft Store s'ouvre : clique sur « Obtenir » pour réinstaller.	Se abre Microsoft Store: haz clic en «Obtener» para reinstalar.
 Le PC attend que tu appuies sur Entrée à chaque démarrage.	El PC espera a que pulses Intro en cada arranque.
 Le PC consomme un peu plus quand il ne fait rien. À ne pas faire sur un portable.	El PC consume un poco más cuando no hace nada. No hacerlo en un portátil.
 Le PC consomme un peu plus quand il ne fait rien. À éviter sur un portable.	El PC consume un poco más cuando no hace nada. Evítalo en un portátil.
@@ -2631,6 +2639,7 @@ Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et cla
 Le deuxième écran n'a plus de barre des tâches.	La segunda pantalla ya no tiene barra de tareas.
 Le disque n'est plus lu en fond pour la recherche.	El disco ya no se lee en segundo plano para la búsqueda.
 Le démarrage de ce service est déjà réglé comme l'outil le ferait. Rien à faire.	El inicio de este servicio ya está configurado como lo haría la herramienta. Nada que hacer.
+Le démarrage de ce service est déjà réglé comme l'outil le ferait. Éteins l'interrupteur pour qu'il puisse de nouveau démarrer.	El inicio de este servicio ya está configurado como lo haría la herramienta. Apaga el interruptor para que pueda volver a iniciarse.
 Le démarrage prend quelques secondes de plus. Sur un portable, plus de veille prolongée quand la batterie est presque vide.	El arranque tarda unos segundos más. En un portátil, se acabó la hibernación cuando la batería está casi vacía.
 Le désinstalleur de ce logiciel n'existe plus sur le disque : il a sans doute déjà été supprimé à la main. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et retirer le logiciel de la liste.	El desinstalador de este programa ya no existe en el disco: seguramente se borró a mano. Tweakium puede buscar lo que queda (carpetas, registro, accesos directos, tareas, servicios, firewall) y quitar el programa de la lista.
 Le désinstalleur de « {*} » est ouvert. Suis ses étapes ; Tweakium attend qu'il se ferme puis cherche les restes tout seul.	El desinstalador de «{0}» está abierto. Sigue sus pasos; Tweakium espera a que se cierre y luego busca los restos solo.
@@ -3130,6 +3139,7 @@ Micro des casques Bluetooth	Micrófono de los auriculares Bluetooth
 Microsoft Edge n'est pas installé.	Microsoft Edge no está instalado.
 Microsoft Family sert au contrôle parental : temps d'écran, filtres web et position des enfants reliés à ton compte Microsoft.	Microsoft Family sirve para el control parental: tiempo de pantalla, filtros web y ubicación de los niños vinculados a tu cuenta Microsoft.
 Microsoft Office n'est pas installé.	Microsoft Office no está instalado.
+Microsoft Store ouvert : clique sur « Obtenir » pour la réinstaller.	Microsoft Store abierta: haz clic en «Obtener» para reinstalarla.
 Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes). La page officielle s'ouvre ; sinon, réessaie plus tard.	Microsoft no dio un enlace directo (a veces bloquea estas solicitudes). Se abre la página oficial; si no, vuelve a intentarlo más tarde.
 Mise à jour de pilotes libre et gratuite, avec une très grande base de pilotes.	Actualización de controladores libre y gratuita, con una base de controladores muy grande.
 Mise à jour de {*}	Actualización de {0}
@@ -3542,6 +3552,7 @@ Pas d'applis promues	Sin aplicaciones promocionadas
 Pas d'astuces ni de pubs sur l'écran de verrouillage	Sin consejos ni anuncios en la pantalla de bloqueo
 Pas d'image système avec l'outil de Windows. Les logiciels comme Macrium Reflect ont leur propre moteur.	Sin imagen del sistema con la herramienta de Windows. Programas como Macrium Reflect tienen su propio motor.
 Pas de Bluetooth sur ce PC.	No hay Bluetooth en este PC.
+Pas de Microsoft Store sur ce PC : installe-le d'abord (page Outils), puis réessaie.	No hay Microsoft Store en este PC: instálala primero (página Herramientas) y vuelve a intentarlo.
 Pas de Wi-Fi sur ce PC.	No hay Wi-Fi en este PC.
 Pas de barre de dispositions en haut de l'écran	Sin barra de diseños en la parte superior de la pantalla
 Pas de carte graphique AMD sur ce PC.	No hay tarjeta gráfica AMD en este PC.
@@ -3643,6 +3654,11 @@ Petit gain	Pequeña mejora
 Petit texte en haut à gauche de la vidéo qui dit si la super résolution ou le HDR sont en marche.	Pequeño texto arriba a la izquierda del vídeo que indica si la superresolución o el HDR están activos.
 Petite barre des tâches	Barra de tareas pequeña
 Peu de sites la respectent, mais ça ne coûte rien.	Pocos sitios lo respetan, pero no cuesta nada.
+Peu utile : Cortana n'est pas sur ce PC.	Poco útil: Cortana no está en este PC.
+Peu utile : OneDrive est désinstallé.	Poco útil: OneDrive está desinstalado.
+Peu utile : les widgets sont désinstallés.	Poco útil: los widgets están desinstalados.
+Peu utile : toutes les notifications sont déjà coupées.	Poco útil: todas las notificaciones ya están desactivadas.
+Peu utile : « Accueil » est masqué, ce qu'il montrait ne se voit déjà plus.	Poco útil: «Inicio» está oculto, lo que mostraba ya no se ve.
 Peut casser certains jeux et services en ligne.	Puede romper algunos juegos y servicios en línea.
 Peut coûter un peu de performances en jeu, et certains anti-triches refusent de démarrer. Un peu de place disque, et un redémarrage.	Puede costar algo de rendimiento en juegos, y algunos antitrampas se niegan a arrancar. Algo de espacio en disco y un reinicio.
 Peut empêcher des logiciels Adobe achetés normalement de marcher.	Puede impedir que funcionen programas de Adobe comprados normalmente.
@@ -4286,6 +4302,8 @@ Remettre tes réseaux Wi-Fi	Restaurar tus redes Wi-Fi
 Remettre tous les jeux comme Nvidia	Dejar todos los juegos como Nvidia
 Remettre {*} comme Nvidia ?	¿Dejar {0} como Nvidia?
 Remis : {*}	Restaurado: {0}
+Remis comme Windows de base : {*}	Vuelto al predeterminado de Windows: {0}
+Remise : {*}	Restaurada: {0}
 Remplace Haute qualité par Qualité si demandé.	Sustituye Alta calidad por Calidad si se solicita.
 Remplace aussi le DLSS des jeux qui passent par Streamline.	Sustituye también el DLSS de los juegos que pasan por Streamline.
 Remplace la veille moderne (le PC reste à moitié allumé, comme un téléphone) par la veille classique, où tout s'arrête sauf la mémoire.	Sustituye la suspensión moderna (el PC se queda medio encendido, como un teléfono) por la suspensión clásica, donde todo se detiene salvo la memoria.
@@ -4546,6 +4564,7 @@ Réenregistre toutes les applis modernes encore présentes sur le disque. Utile 
 Référentiel d'état	Repositorio de estado
 Région	Región
 Réglage caché : Nvidia ne le montre nulle part. À ne changer qu'en sachant ce qu'il fait.	Ajuste oculto: Nvidia no lo muestra en ningún sitio. Cámbialo solo si sabes lo que hace.
+Réglage de base de Windows : {*}	Ajuste predeterminado de Windows: {0}
 Réglage de test du cadencement des images.	Ajuste de prueba del ritmo de imágenes.
 Réglage par réglage	Ajuste por ajuste
 Réglage {*}	Ajuste {0}
@@ -4570,10 +4589,12 @@ Réinitialiser l'apparence avancée	Restablecer la apariencia avanzada
 Réinitialiser le réseau	Restablecer la red
 Réinitialiser toutes les stratégies de groupe	Restablecer todas las directivas de grupo
 Réinstallation	Reinstalación
+Réinstallation : {*}	Reinstalando: {0}
 Réinstalle le pilote proprement (DDU en mode sans échec, puis le dernier pilote du fabricant), retire un overclock de la carte, vérifie sa température et ses câbles d'alimentation. Le réglage « Désactiver le MPO » corrige aussi des écrans noirs avec plusieurs écrans.	Reinstala el controlador limpiamente (DDU en modo seguro y luego el último controlador del fabricante), quita el overclock de la tarjeta, comprueba su temperatura y sus cables de alimentación. El ajuste «Desactivar MPO» también corrige pantallas negras con varias pantallas.
 Réinstaller Windows	Reinstalar Windows
 Réinstaller tes applis avec winget (applis-winget.json)	Reinstalar tus aplicaciones con winget (applis-winget.json)
 Réinstaller toutes les applis intégrées	Reinstalar todas las aplicaciones integradas
+Réinstallée : {*}	Reinstalada: {0}
 Répare Windows Update quand il est abîmé.	Repara Windows Update cuando está dañado.
 Répare Windows Update quand il est abîmé. Windows protège lui-même ce service.	Repara Windows Update cuando está dañado. Windows protege este servicio por sí mismo.
 Réparer Windows	Reparar Windows
@@ -4814,6 +4835,7 @@ Stockage et nettoyage	Almacenamiento y limpieza
 Stockait les cartes de paiement et de fidélité pour les applis de Microsoft. Presque plus utilisé.	Guardaba las tarjetas de pago y de fidelidad para las aplicaciones de Microsoft. Casi ya no se usa.
 Stocke les contacts, mails et rendez-vous utilisés par les applis Courrier, Calendrier et Contacts.	Guarda los contactos, correos y citas que usan las aplicaciones Correo, Calendario y Contactos.
 Store	Store
+Store : {*}	Store: {0}
 Store et applis	Store y aplicaciones
 Stratégie de diagnostic	Directiva de diagnóstico
 Stratégie « AllowTelemetry = 0 » : Windows envoie le minimum possible à Microsoft (niveau Sécurité sur Enterprise/LTSC).	Directiva «AllowTelemetry = 0»: Windows envía lo mínimo posible a Microsoft (nivel Seguridad en Enterprise/LTSC).
@@ -5680,7 +5702,9 @@ Windows devient nettement moins joli : fenêtres qui apparaissent d'un coup, pol
 Windows envoie en permanence à Microsoft des informations sur ton utilisation (la « télémétrie »). Ce réglage la réduit au minimum, coupe l'identifiant publicitaire et les demandes d'avis.	Windows envía constantemente a Microsoft información sobre tu uso (la «telemetría»). Este ajuste la reduce al mínimo, desactiva el identificador de publicidad y las peticiones de opinión.
 Windows essaie IPv4 d'abord, sans couper IPv6.	Windows prueba IPv4 primero, sin desactivar IPv6.
 Windows est déjà réglé ainsi (de base ou par un autre outil) : rien à faire ni à annuler.	Windows ya está configurado así (de serie o por otra herramienta): nada que hacer ni deshacer.
+Windows est déjà réglé ainsi, et ce réglage n'a pas de valeur de base à remettre.	Windows ya está configurado así, y este ajuste no tiene un valor predeterminado que restaurar.
 Windows est déjà réglé comme ça (de base, ou par un autre outil). Rien à faire.	Windows ya está configurado así (de serie o por otra herramienta). Nada que hacer.
+Windows est déjà réglé comme ça (de base, ou par un autre outil). Éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows ya está configurado así (de serie, o por otra herramienta). Apaga el interruptor para volver al ajuste predeterminado de Windows.
 Windows est sur un disque dur	Windows está en un disco duro
 Windows et les applis ne peuvent plus deviner où tu te trouves, et les cartes hors ligne ne se mettent plus à jour.	Windows y las aplicaciones ya no pueden adivinar dónde estás, y los mapas sin conexión dejan de actualizarse.
 Windows et les applis qui le gèrent passent en couleurs sombres (fond noir ou gris foncé au lieu de blanc).	Windows y las aplicaciones que lo admiten pasan a colores oscuros (fondo negro o gris oscuro en lugar de blanco).
@@ -5742,6 +5766,7 @@ Windows te demande de confirmer avant d'envoyer un fichier à la Corbeille, comm
 Windows traite ta connexion par câble comme un forfait limité : il télécharge moins en arrière-plan (mises à jour reportées, OneDrive en pause).	Windows trata tu conexión por cable como una tarifa limitada: descarga menos en segundo plano (actualizaciones aplazadas, OneDrive en pausa).
 Windows écrit ce qu'il fait au lieu de « Patientez ».	Windows dice lo que hace en lugar de «Espera».
 Windows était déjà réglé ainsi : Tweakium n'y a pas touché, il n'y a rien à annuler.	Windows ya estaba configurado así: Tweakium no lo tocó, no hay nada que deshacer.
+Windows était déjà réglé ainsi : éteins l'interrupteur pour remettre le réglage de base de Windows.	Windows ya estaba configurado así: apaga el interruptor para volver al ajuste predeterminado de Windows.
 WireGuard	WireGuard
 Wireshark	Wireshark
 Wise Program Uninstaller (WiseCleaner)	Wise Program Uninstaller (WiseCleaner)
@@ -6015,10 +6040,12 @@ réglage orange ou rouge reste coché	ajuste naranja o rojo sigue marcado
 réglage posé	ajuste definido
 réglage qui ne sert pas sur ce PC est affiché.	ajuste que no sirve en este PC se muestra.
 réglage remis	ajuste restaurado
+réglage remis comme Windows de base.	ajuste vuelto al predeterminado de Windows.
 réglage remis comme à l'origine	ajuste restablecido como al principio
 réglage sans risque	ajuste sin riesgo
 réglage sans risque pas encore activé.	ajuste sin riesgo aún no activado.
 réglage sans risque reste	ajuste sin riesgo queda
+réglage simulé, rien n'a été écrit.	ajuste simulado, no se ha escrito nada.
 réglage était	ajuste estaba
 réglages	ajustes
 réglages cochés	ajustes marcados
@@ -6038,10 +6065,12 @@ réglages orange ou rouges restent cochés	ajustes naranjas o rojos siguen marca
 réglages posés	ajustes definidos
 réglages qui ne servent pas sur ce PC sont affichés.	ajustes que no sirven en este PC se muestran.
 réglages remis	ajustes restaurados
+réglages remis comme Windows de base.	ajustes vueltos al predeterminado de Windows.
 réglages remis comme à l'origine	ajustes restablecidos como al principio
 réglages sans risque	ajustes sin riesgo
 réglages sans risque pas encore activés.	ajustes sin riesgo aún no activados.
 réglages sans risque restent	ajustes sin riesgo quedan
+réglages simulés, rien n'a été écrit.	ajustes simulados, no se ha escrito nada.
 réglages sont	ajustes están
 réglages sont appliqués	ajustes están aplicados
 réglages étaient	ajustes estaban
@@ -6059,9 +6088,11 @@ scripts	scripts
 scripts cochés	scripts marcados
 service	servicio
 service coupé	servicio desactivado
+service peut de nouveau démarrer.	servicio puede volver a iniciarse.
 service, jamais touché	servicio, nunca tocado
 services	servicios
 services coupés	servicios desactivados
+services peuvent de nouveau démarrer.	servicios pueden volver a iniciarse.
 services, jamais touchés	servicios, nunca tocados
 seulement pour les jeux de course ou de simulation	solo para juegos de carreras o simulación
 sont orange ou rouges	son naranjas o rojos
@@ -6099,6 +6130,11 @@ winget et la page Installer de Tweakium peuvent ne plus marcher.	winget y la pá
 winget introuvable. Outils : « Installer ou réparer winget ».	winget no encontrado. Herramientas: «Instalar o reparar winget».
 winget trouvé : {*}	winget encontrado: {0}
 {*} ({*}, {*} Go)	{0} ({1}, {2} GB)
+{*} : appli réinstallée.	{0}: aplicación reinstalada.
+{*} : applis réinstallées.	{0}: aplicaciones reinstaladas.
+{*} : le service peut de nouveau démarrer.	{0}: el servicio puede volver a iniciarse.
+{*} : remis comme Windows de base.	{0}: vuelto al ajuste predeterminado de Windows.
+{*} : simulé, rien n'a été écrit.	{0}: simulado, no se ha escrito nada.
 {*} : voir le journal.	{0}: mira el registro.
 {*} a renvoyé une page web au lieu de l'ISO.	{0} devolvió una página web en lugar de la ISO.
 {*} est déjà active.	{0} ya está activa.
@@ -6260,6 +6296,10 @@ winget trouvé : {*}	winget encontrado: {0}
 État et capteurs de la carte graphique.	Estado y sensores de la tarjeta gráfica.
 État inconnu.	Estado desconocido.
 Éteindre le PC sans attendre les applis	Apagar el PC sin esperar a las aplicaciones
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle.	Apaga el interruptor: Tweakium la reinstala si Windows aún la tiene; si no, abre Microsoft Store en ella.
+Éteins l'interrupteur : Tweakium la réinstalle si Windows l'a encore, sinon il ouvre le Microsoft Store sur elle. Le point de restauration créé juste avant marche aussi.	Apaga el interruptor: Tweakium la reinstala si Windows aún la tiene; si no, abre Microsoft Store en ella. El punto de restauración creado justo antes también sirve.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store.	Apaga el interruptor: Tweakium las reinstala si Windows aún las tiene; si no, abre Microsoft Store.
+Éteins l'interrupteur : Tweakium les réinstalle si Windows les a encore, sinon il ouvre le Microsoft Store. Le point de restauration créé juste avant marche aussi.	Apaga el interruptor: Tweakium las reinstala si Windows aún las tiene; si no, abre Microsoft Store. El punto de restauración creado justo antes también sirve.
 Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.	Apaga el interruptor: Tweakium restaura exactamente los valores anteriores.
 Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.	Apaga el interruptor: Windows recupera sus valores de origen en el próximo arranque del PC.
 Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.	Apaga el interruptor: la tarjeta recupera sus valores de origen. Internet se corta unos segundos.
@@ -6267,9 +6307,13 @@ winget trouvé : {*}	winget encontrado: {0}
 Éteins l'interrupteur : le service redémarre comme avant.	Apaga el interruptor: el servicio vuelve a arrancar como antes.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Apaga el interruptor: el servicio recupera su inicio anterior.
 Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Apaga el interruptor: se aplica en el próximo inicio de sesión.
+Éteins pour que le service puisse de nouveau démarrer.	Apaga para que el servicio pueda volver a iniciarse.
 Éteins pour remettre comme avant.	Apágalo para dejarlo como antes.
+Éteins pour remettre le réglage de base de Windows.	Apaga para volver al ajuste predeterminado de Windows.
 Éteins pour remettre le service comme avant.	Apágalo para dejar el servicio como antes.
 Éteins pour remettre tout le groupe comme avant.	Apágalo para dejar todo el grupo como antes.
+Éteins pour réinstaller ces applis.	Apaga para reinstalar estas aplicaciones.
+Éteins pour réinstaller l'appli.	Apaga para reinstalar la aplicación.
 Éteint = formatage complet (plus lent, réécrit toute la clé).	Apagado = formateo completo (más lento, reescribe toda la memoria).
 Évaluation Entreprise LTSC	Evaluación Enterprise LTSC
 Évite d'accentuer le grain de film.	Evita acentuar el grano de película.
