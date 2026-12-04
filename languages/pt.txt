@@ -420,6 +420,7 @@ Aucun connu.	Nenhum conhecido.
 Aucun connu. Un point de restauration est créé d'abord.	Nenhum conhecido. Um ponto de restauração é criado antes.
 Aucun fichier d'écran bleu sur ce PC.	Nenhum arquivo de tela azul neste PC.
 Aucun gain en jeu.	Nenhum ganho em jogos.
+Aucun gain mesuré : mieux vaut le laisser.	Nenhum ganho medido: melhor deixá-lo.
 Aucun gain mesuré, et certains logiciels qui donnent la priorité au jeu ont besoin de lui.	Nenhum ganho medido, e alguns programas que dão prioridade ao jogo precisam dele.
 Aucun jeu installé n'a de profil Nvidia. Cherche-le par son nom ou ajoute son .exe.	Nenhum jogo instalado tem perfil da Nvidia. Procure pelo nome ou adicione o .exe.
 Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).	Nenhum jogo aberto: inicie o jogo e clique em "Atualizar". Você também pode digitar o nome do programa (ex.: cs2.exe).
@@ -1094,6 +1095,7 @@ Changés par toi	Alterados por você
 Chaque clé USB n'apparaît plus deux fois.	Cada pendrive não aparece mais duas vezes.
 Chaque fenêtre ouverte a son propre bouton dans la barre des tâches, avec son titre écrit, au lieu d'une seule icône par programme. Vaut pour tous les écrans.	Cada janela aberta tem seu próprio botão na barra de tarefas, com o título escrito, em vez de um só ícone por programa. Vale para todas as telas.
 Chaque interrupteur montre ton PC tel qu'il est : tu l'allumes, c'est fait ; tu l'éteins, c'est annulé.	Cada interruptor mostra seu PC como ele está: você liga, está feito; você desliga, é desfeito.
+Chaque paquet traité tout de suite, au prix d'un peu de processeur.	Cada pacote é tratado na hora, ao custo de um pouco de processador.
 Chaque service retrouve exactement le démarrage qu'il avait avant que Tweakium le coupe. Redémarre ensuite le PC pour finir.	Cada serviço recupera exatamente a inicialização que tinha antes de o Tweakium desligá-lo. Depois reinicie o PC para terminar.
 Chaque écran ne montre que ses propres fenêtres.	Cada tela só mostra as próprias janelas.
 Charge à l'avance dans la mémoire vive (RAM) les applis que tu utilises souvent, pour qu'elles s'ouvrent plus vite.	Carrega antecipadamente na memória RAM os aplicativos que você usa muito, para abrirem mais rápido.
@@ -1138,6 +1140,7 @@ Choisir…	Escolher…
 Choisis d'abord la clé USB.	Escolha primeiro o pendrive.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Escolha primeiro o disco de destino (outro disco que não seja o do Windows).
 Choisis d'abord le dossier de sauvegarde.	Escolha primeiro a pasta de backup.
+Choisis l'ancienne valeur dans la liste.	Escolha o valor anterior na lista.
 Choisis l'écran :	Escolha a tela:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Escolha a edição e o idioma: a ISO é baixada no Tweakium e passa sozinha para a etapa 3.
 Choisis la carte :	Escolha a placa:
@@ -1301,6 +1304,7 @@ Connexions VPN et PPPoE de Windows	Conexões VPN e PPPoE do Windows
 Connexions VPN ou modem automatiques	Conexões VPN ou modem automáticas
 Connexions par réseau mobile	Conexões por rede móvel
 Connexions réseau	Conexões de rede
+Conseil	Dica
 Conseil :	Dica:
 Conseils : rien de particulier.	Dicas: nada em especial.
 Conseils réécrits	Dicas reescritas
@@ -2590,6 +2594,7 @@ Le PC consomme un peu plus quand il ne fait rien. À éviter sur un portable.	O 
 Le PC consomme un peu plus. Sur un PC fixe, c'est négligeable. Sur un portable, la batterie dure moins.	O PC consome um pouco mais. Num PC de mesa é insignificante. Num notebook, a bateria dura menos.
 Le PC ne change jamais de pièce : il n'a pas besoin de chercher une autre borne.	O PC nunca muda de cômodo: não precisa procurar outro ponto de acesso.
 Le PC ne se réveille plus pour rien. Si tu utilises le démarrage à distance, laisse-le éteint.	O PC não acorda mais à toa. Se você usa a ativação remota, deixe desligado.
+Le PC ne se réveille plus tout seul la nuit.	O PC não acorda mais sozinho à noite.
 Le PC partage sa connexion comme une box.	O PC compartilha a conexão como um roteador.
 Le PC peut faire passer le trafic Internet d'une carte réseau à une autre, comme une box.	O PC pode passar o tráfego de Internet de uma placa de rede para outra, como um roteador.
 Le PC redémarre tout de suite et s'ouvre sur le BIOS (UEFI) de la carte mère. Enregistre ton travail avant.	O PC reinicia na hora e abre na BIOS (UEFI) da placa-mãe. Salve seu trabalho antes.
@@ -2606,6 +2611,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	O bloco de clima / no
 Le bouclier disparaît, la protection reste.	O escudo some, a proteção fica.
 Le bouton WPS de ta box.	O botão WPS do seu roteador.
 Le bouton « Numériser » de ton scanner.	O botão «Digitalizar» do seu scanner.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	O botão ↺, ao lado da opção, restaura o valor da Nvidia. Suas configurações da Nvidia são salvas antes da primeira mudança.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	A área de trabalho pode ficar lenta alguns segundos logo depois do login, enquanto tudo inicia.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Área de trabalho remota ou máquinas virtuais (WSL, Hyper-V)
 Le catalogue n'a pas pu être préparé : {*}	Não foi possível preparar o catálogo: {0}
@@ -2618,6 +2624,7 @@ Le compte Administrateur caché affiche lui aussi les fenêtres « Voulez-vous a
 Le contrôle parental de Microsoft Family.	O controle dos pais do Microsoft Family.
 Le contrôle parental de Microsoft.	O controle parental da Microsoft.
 Le contrôle parental ne s'applique plus.	O controle dos pais deixa de ser aplicado.
+Le couper casse	Desligar quebra
 Le couper casse : {*}	Desligar quebra: {0}
 Le curseur parcourt toujours la même distance pour un même geste, que tu bouges vite ou lentement. Windows appelle ça « Améliorer la précision du pointeur ».	O cursor percorre sempre a mesma distância para o mesmo gesto, rápido ou devagar. O Windows chama isso de «Aumentar a precisão do ponteiro».
 Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et claviers sans fil Bluetooth.	O núcleo do Bluetooth: detecta e conecta controles, fones, mouses e teclados sem fio Bluetooth.
@@ -2876,6 +2883,7 @@ Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Os 
 Les films achetés chez Microsoft se regardent ailleurs.	Os filmes comprados da Microsoft são assistidos em outro lugar.
 Les fonctions du moteur ne sont pas chargées.	As funções do motor não estão carregadas.
 Les gros dossiers s'ouvrent plus vite.	Pastas grandes abrem mais rápido.
+Les gros envois ne bousculent plus les paquets du jeu.	Os envios grandes não atropelam mais os pacotes do jogo.
 Les grosses applis de Microsoft, et Cortana.	Os grandes apps da Microsoft, e a Cortana.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Os ícones da barra de tarefas ficam à esquerda, como no Windows 10, em vez de centralizados.
 Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Os ícones de atalhos da área de trabalho não têm mais a setinha no canto inferior esquerdo.
@@ -2924,6 +2932,8 @@ Les onglets oubliés ne consomment presque plus rien.	As abas esquecidas quase n
 Les outils de dépannage automatique de Windows	As ferramentas de solução de problemas automáticas do Windows
 Les pages s'affichent avec un peu moins d'effort.	As páginas aparecem com um pouco menos de esforço.
 Les paquets arrivent dès qu'ils sont là. Ça ne coûte qu'un peu de batterie sur un portable.	Os pacotes chegam assim que estão prontos. Só gasta um pouco de bateria num notebook.
+Les paquets arrivent tout de suite, pour un peu de batterie.	Os pacotes chegam na hora, ao custo de um pouco de bateria.
+Les pauses de la box ne retardent plus le jeu.	As pausas do roteador não atrasam mais o jogo.
 Les petites notes jaunes sur le bureau.	As notinhas amarelas na área de trabalho.
 Les petits disques qui manquent de place.	Discos pequenos com pouco espaço.
 Les photos d'iPhone (.heic) ne s'ouvriront plus.	As fotos de iPhone (.heic) não vão mais abrir.
@@ -2943,6 +2953,7 @@ Les réglages 3D ci-dessous valent seulement pour le profil « {*} ». Le reste 
 Les réglages 3D que tu as changés reviennent à ceux de Nvidia. Une sauvegarde complète des profils est faite avant, dans C:\\ProgramData\\Tweakium\\Nvidia.	Os ajustes 3D que você mudou voltam aos da Nvidia. Um backup completo dos perfis é feito antes, em C:\\ProgramData\\Tweakium\\Nvidia.
 Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes.	Os ajustes ocultos da sua placa de rede, para um ping mais estável. Cada mudança reinicia a placa: a Internet cai por alguns segundos.
 Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes. {*}	Os ajustes ocultos da sua placa de rede, para um ping mais estável. Cada mudança reinicia a placa: a Internet cai por alguns segundos. {0}
+Les réglages cachés de ta carte, pour un ping plus stable. Chaque changement coupe Internet quelques secondes.	As configurações ocultas da sua placa, para um ping mais estável. Cada mudança derruba a internet por alguns segundos.
 Les réglages sans risque déjà en place, par catégorie.	Os ajustes sem risco já aplicados, por categoria.
 Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s'ouvre.	Os servidores da Microsoft recusaram o download: a página oficial é aberta.
 Les sites clairs passent en sombre.	Sites claros ficam escuros.
@@ -3026,6 +3037,7 @@ Machine virtuelle : échange d'infos	Máquina virtual: troca de informações
 Machines virtuelles (Hyper-V)	Máquinas virtuais (Hyper-V)
 Machines virtuelles gratuites et libres.	Máquinas virtuais gratuitas e livres.
 Mails, agenda et contacts de Windows.	E-mail, agenda e contatos do Windows.
+Maintenant	Agora
 Maintenant : absent	Agora: ausente
 Maintenant : arrêté	Agora: parado
 Maintenant : arrêté (manuel)	Agora: parado (manual)
@@ -3172,10 +3184,13 @@ Moins de données envoyées à Microsoft.	Menos dados enviados à Microsoft.
 Moins de fichiers déplacés par erreur.	Menos arquivos movidos por engano.
 Moins de latence pour les jeux en fenêtre.	Menos latência para jogos em janela.
 Moins de marge invisible autour des fenêtres.	Menos margem invisível ao redor das janelas.
+Moins de micro-coupures et de pics de ping.	Menos microquedas e picos de ping.
 Moins de mémoire et de données pour rien.	Menos memória e dados desperdiçados.
 Moins de notifications des applis modernes.	Menos notificações dos aplicativos modernos.
+Moins de paquets perdus quand la connexion est chargée.	Menos pacotes perdidos quando a conexão está carregada.
 Moins de paquets perdus quand la connexion est chargée. Ça ne coûte que quelques mégaoctets de mémoire.	Menos pacotes perdidos quando a conexão está carregada. Só custa alguns megabytes de memória.
 Moins de petites saccades, plus de consommation.	Menos engasgos pequenos, mais consumo.
+Moins de pics de ping sur un PC qui ne bouge pas.	Menos picos de ping num PC que não sai do lugar.
 Moins de processeur réservé aux tâches de fond.	Menos processador reservado para tarefas em segundo plano.
 Moins de processus Edge cachés en mémoire.	Menos processos ocultos do Edge na memória.
 Moins de protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) refusent de lancer le jeu sans elle.	Menos proteção contra drivers maliciosos. Alguns anticheats (FACEIT, Vanguard conforme a versão) se recusam a abrir o jogo sem ela.
@@ -3225,6 +3240,7 @@ Même chose pour les logiciels écrits en WPF.	O mesmo para programas escritos e
 Même geste, même distance : visée plus régulière.	Mesmo gesto, mesma distância: mira mais regular.
 Même idée que le cache des polices, mais pour les applis écrites avec WPF, une technologie de Microsoft utilisée par beaucoup de logiciels (dont Tweakium).	A mesma ideia do cache de fontes, mas para aplicativos escritos com WPF, uma tecnologia da Microsoft usada por muitos programas (incluindo o Tweakium).
 Mêmes langue, clavier, région et fuseau horaire que ce PC	Mesmo idioma, teclado, região e fuso horário deste PC
+N'aide que les vieux jeux en ligne (TCP).	Só ajuda jogos online antigos (TCP).
 N'apparaît que pour les dossiers réseau, si les Fichiers hors connexion sont activés.	Só aparece em pastas de rede, se os Arquivos Offline estiverem ativados.
 N'apparaît que si les Dossiers de travail d'une entreprise sont configurés.	Só aparece se as Pastas de Trabalho de uma empresa estiverem configuradas.
 N'apparaît que sur les fichiers chiffrés avec EFS (Windows Pro).	Só aparece em arquivos criptografados com EFS (Windows Pro).
@@ -3557,6 +3573,7 @@ Pas de retour complet par l'interrupteur : certaines applis supprimées ne revie
 Pas de résultats Bing dans la recherche	Sem resultados do Bing na pesquisa
 Pas de « Windows à la une » en fond d'écran	Sem «Windows em destaque» como papel de parede
 Pas disponible :	Indisponível:
+Pas disponible : {*}	Indisponível: {0}
 Pas fait : le détail est dans le journal en bas.	Não feito: o detalhe está no registro de baixo.
 Pas grand monde : le gain à le couper est nul.	Quase ninguém: o ganho ao desligar é nulo.
 Pas installé.	Não instalado.
@@ -4414,6 +4431,7 @@ Rien de connu. Si un nouveau souci d'affichage apparaît, éteins l'interrupteur
 Rien de notable chez la plupart des gens.	Nada perceptível para a maioria das pessoas.
 Rien de nouveau à appliquer.	Nada novo para aplicar.
 Rien de particulier	Nada em especial
+Rien de particulier.	Nada em especial.
 Rien de visible : les correctifs s'installent avec un redémarrage classique.	Nada visível: as correções são instaladas com uma reinicialização normal.
 Rien de visible : un raccourci vers un fichier déplacé sera simplement cassé, comme c'est souvent déjà le cas.	Nada visível: um atalho para um arquivo movido simplesmente ficará quebrado, como já costuma acontecer.
 Rien de visible en général.	Nada visível em geral.
@@ -4455,6 +4473,7 @@ Rien sur un vrai PC.	Nada em um PC de verdade.
 Rien tant que tu ne cliques pas. Un fichier chiffré est perdu si tu perds ton compte Windows.	Nada enquanto você não clicar. Um arquivo criptografado é perdido se você perder sua conta do Windows.
 Rien à appliquer.	Nada para aplicar.
 Rien à couper	Nada para desligar
+Rien à lire sur cette carte.	Nada para ler nesta placa.
 Rien à refaire sur ce PC.	Nada para refazer neste PC.
 Rien à remettre : « {*} » est déjà comme à l'origine.	Nada a restaurar: «{0}» já está como no início.
 Rien à réafficher : l'outil n'a masqué aucune entrée.	Nada para mostrar de novo: a ferramenta não ocultou nenhuma entrada.
@@ -4691,7 +4710,9 @@ Seulement pour jouer, au plus léger	Só para jogar, o mais leve possível
 Seulement pour quelques outils qui en ont besoin.	Só para algumas ferramentas que precisam.
 Seulement pour un dépannage précis, quand ton compte habituel ne marche plus.	Só para um reparo específico, quando sua conta de sempre não funciona mais.
 Seulement sans NAS ni dossier partagé	Só sem NAS nem pasta compartilhada
+Seulement sans NAS ni dossier partagé.	Só sem NAS nem pasta compartilhada.
 Seulement si Windows tourne dans une machine virtuelle.	Só se o Windows roda em uma máquina virtual.
+Seulement si ce PC ne partage rien.	Só se este PC não compartilha nada.
 Seulement si la transparence est allumée.	Só se a transparência estiver ativada.
 Seulement si le programme le demande. Sinon, laisse vide.	Só se o programa pedir. Senão, deixe vazio.
 Seulement si tu as Linux installé sur le même PC : sinon, l'heure se décale à chaque changement de système.	Só se você tiver Linux instalado no mesmo PC: senão, a hora muda a cada troca de sistema.
@@ -4919,6 +4940,7 @@ Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence 
 Sur les fichiers .cab (mises à jour, pilotes).	Nos arquivos .cab (atualizações, drivers).
 Sur les fichiers .msi.	Nos arquivos .msi.
 Sur les scripts .vbs.	Nos scripts .vbs.
+Sur ta carte	Na sua placa
 Sur ta carte : {*}	Na sua placa: {0}
 Sur un PC portable uniquement.	Só em notebook.
 Sur un PC que Microsoft juge trop ancien pour Windows 11, Windows affiche ce message sur le bureau et dans les Paramètres. Il disparaît.	Em um PC que a Microsoft considera antigo demais para o Windows 11, o Windows mostra esta mensagem na área de trabalho e nas Configurações. Ela some.
@@ -6231,8 +6253,12 @@ winget trouvé : {*}	winget encontrado: {0}
 État inconnu.	Estado desconhecido.
 Éteindre le PC sans attendre les applis	Desligar o PC sem esperar os aplicativos
 Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.	Desligue o interruptor: o Tweakium restaura exatamente os valores anteriores.
+Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.	Desligue o interruptor: o Windows volta aos valores de origem no próximo arranque do PC.
+Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.	Desligue o interruptor: a placa volta aos valores de origem. A internet cai por alguns segundos.
+Éteins l'interrupteur : le composant est rallumé sur la carte.	Desligue o interruptor: o componente volta a ser ligado na placa.
 Éteins l'interrupteur : le service redémarre comme avant.	Desligue o interruptor: o serviço volta a iniciar como antes.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Desligue o interruptor: o serviço recupera a inicialização anterior.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Desligue o interruptor: vale a partir do próximo login.
 Éteins pour remettre comme avant.	Desligue para deixar como antes.
 Éteins pour remettre le service comme avant.	Desligue para deixar o serviço como antes.
 Éteins pour remettre tout le groupe comme avant.	Desligue para deixar o grupo inteiro como antes.

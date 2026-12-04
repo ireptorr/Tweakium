@@ -61,6 +61,9 @@ namespace Tweakium
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
+            // « Détails » en cases avec icônes : un réglage sans risque qui demande un redémarrage, en noir et en blanc.
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "details-cases-noir", Recherche = "VieuxJeux", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Graphismes", Fichier = "details-cases-blanc", Recherche = "VieuxJeux", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-flags-noir", Recherche = "(flag)", Attente = 2000 });
             // Services rangés en groupes, un groupe déplié, et les fenêtres de dialogue dans le style de Tweakium.
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "services-groupe-ouvert-noir", Deplier = "A", Attente = 2200 });
@@ -121,6 +124,7 @@ namespace Tweakium
             // Page Carte réseau : rien n'est changé, c'est seulement lu (composants lus en arrière-plan).
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-noir", Attente = 3500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-latence-noir", Section = "Latence en jeu", Attente = 1500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-details-noir", Details = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Carte réseau", Fichier = "reseau-bas-noir", Bas = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Carte réseau", Fichier = "reseau-blanc", Attente = 1500 });
             plan.Add(new Etape { Theme = "Bleu nuit", Page = "Carte réseau", Fichier = "reseau-bleu-nuit", Attente = 1500 });
@@ -206,6 +210,7 @@ namespace Tweakium
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                     var prx = p as PageReseau;
+                    if (prx != null && e.Details) { prx.OuvrirPremierDetails(); p.Defile.UpdateLayout(); }
                     if (prx != null && e.Section != null)
                     {
                         p.Defile.UpdateLayout();

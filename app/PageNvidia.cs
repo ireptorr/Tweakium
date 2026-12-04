@@ -759,7 +759,77 @@ namespace Tweakium
             JeuxInstalles.Chercher(null);   // prêt pour « Un jeu précis… »
         }
 
-        // « Conseil : … Pourquoi : … » sous le texte d'un réglage.
+        // ----- Format court, comme les autres pages : une phrase sous le nom, le reste dans « Détails » -----
+        class InfoDetails { public string Desc, Avis, Pourquoi, Retour; }
+
+        // Première phrase du texte (déjà traduit), sur une ligne.
+        static TextBlock Court(string desc)
+        {
+            string t = L.T(desc ?? "");
+            int i = t.IndexOf(". ", StringComparison.Ordinal);
+            if (i > 0) t = t.Substring(0, i + 1);
+            var tb = new TextBlock();
+            tb.Text = t;
+            tb.Foreground = Coul.P(Coul.Sous);
+            tb.FontSize = 13.5;
+            tb.Margin = new Thickness(0, 3, 0, 0);
+            tb.TextWrapping = TextWrapping.NoWrap;
+            tb.TextTrimming = TextTrimming.CharacterEllipsis;
+            tb.ToolTip = L.T(desc ?? "");
+            return tb;
+        }
+
+        // Bouton « Détails » avant les contrôles de droite, et l'encadré sous la ligne (texte complet, conseil, revenir en arrière).
+        UIElement AvecDetails(Border carte, Grid g, Panel droite, InfoDetails info)
+        {
+            carte.Tag = info;
+            var pile = new StackPanel();
+            var panneau = new Border();
+            panneau.Visibility = Visibility.Collapsed;
+            panneau.Background = Coul.P(Coul.Barre);
+            panneau.BorderBrush = Coul.P(Coul.Bord);
+            panneau.BorderThickness = new Thickness(1);
+            panneau.CornerRadius = new CornerRadius(8);
+            panneau.Margin = new Thickness(0, 10, 0, 2);
+            panneau.Padding = new Thickness(14, 12, 14, 12);
+            Button details = null;
+            details = U.Bouton("Détails", delegate
+            {
+                bool ouvrir = panneau.Visibility != Visibility.Visible;
+                if (ouvrir) panneau.Child = ContenuDetails(info);
+                panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+                details.Content = L.T(ouvrir ? "Moins" : "Détails");
+            }, null, null);
+            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Margin = new Thickness(0, 0, 14, 0);
+            details.VerticalAlignment = VerticalAlignment.Center;
+            droite.Children.Insert(0, details);
+            pile.Children.Add(g);
+            pile.Children.Add(panneau);
+            return pile;
+        }
+
+        static UIElement ContenuDetails(InfoDetails i)
+        {
+            var sp = new StackPanel();
+            var complet = U.Texte(i.Desc, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            complet.LineHeight = 21;
+            complet.MaxWidth = 900;
+            complet.HorizontalAlignment = HorizontalAlignment.Left;
+            sp.Children.Add(complet);
+            var cases = new List<Func<int, Border>>();
+            if (!string.IsNullOrEmpty(i.Avis)) cases.Add(p => Infos.Tuile("E82F", Infos.CoulConseil, "Conseil", Infos.TexteConseil(i.Avis, i.Pourquoi), p));
+            if (!string.IsNullOrEmpty(i.Retour)) cases.Add(p => Infos.Tuile("E7A7", Infos.CoulRetour, "Revenir en arrière", i.Retour, p));
+            if (cases.Count > 0)
+            {
+                var g = cases.Count == 1 ? U.Grille("*") : U.Grille("*", "*");
+                for (int k = 0; k < cases.Count; k++) U.Cellule(g, cases[k](cases.Count == 1 ? -1 : (k == 0 ? 0 : 2)), k);
+                sp.Children.Add(g);
+            }
+            return sp;
+        }
+
+        // « Conseil : … Pourquoi : … » sous le texte d'un réglage (lignes des écrans).
         static TextBlock BlocConseil(string avis, string pourquoi)
         {
             var tb = new TextBlock();
@@ -794,6 +864,8 @@ namespace Tweakium
         {
             if (string.IsNullOrEmpty(avis)) return e;
             var b = e as Border;
+            var info = b != null ? b.Tag as InfoDetails : null;
+            if (info != null) { info.Avis = avis; info.Pourquoi = pourquoi; return e; }   // ligne au format court : le conseil va dans « Détails »
             var g = (b != null ? b.Child : e) as Grid;
             StackPanel t = g != null ? g.Children.OfType<StackPanel>().FirstOrDefault() : (b != null ? b.Child as StackPanel : null);
             if (t != null) t.Children.Add(BlocConseil(avis, pourquoi));
@@ -853,11 +925,9 @@ namespace Tweakium
             rq.Margin = new Thickness(0, 0, 0, 2);
             haut.Children.Add(rq);
             textes.Children.Add(haut);
-            var desc = U.Texte(l.Desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0));
-            desc.LineHeight = 19;
+            var desc = Court(l.Desc);
             textes.Children.Add(desc);
             string avis = l.Conseil != null ? "« " + l.Conseil + " »" + (l.Avis != null ? " " + l.Avis : "") : l.Avis;
-            if (avis != null) textes.Children.Add(BlocConseil(avis, l.Pourquoi));
             var rangNote = new WrapPanel();
             rangNote.Margin = new Thickness(0, 5, 0, 0);
             var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 10, 0));
@@ -972,7 +1042,7 @@ namespace Tweakium
             }
 
             U.Cellule(g, textes, 0); U.Cellule(g, remettre, 1); U.Cellule(g, droite, 2);
-            carte.Child = g;
+            carte.Child = AvecDetails(carte, g, droite, new InfoDetails { Desc = l.Desc, Avis = avis, Pourquoi = l.Pourquoi, Retour = "Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement." });
             return carte;
         }
 
@@ -1340,7 +1410,7 @@ namespace Tweakium
             var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
             haut.Children.Add(n); haut.Children.Add(U.Risque(niveau));
             textes.Children.Add(haut);
-            textes.Children.Add(U.Texte(desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            textes.Children.Add(Court(desc));
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
             var etat = U.Gras("", Coul.Discret, 13);
@@ -1372,7 +1442,7 @@ namespace Tweakium
             lire();
             droite.Children.Add(etat); droite.Children.Add(cb);
             U.Cellule(g, textes, 0); U.Cellule(g, droite, 1);
-            carte.Child = g;
+            carte.Child = AvecDetails(carte, g, droite, new InfoDetails { Desc = desc, Retour = "Éteins l'interrupteur : pris en compte à la prochaine ouverture de session." });
             return carte;
         }
 
@@ -1407,7 +1477,7 @@ namespace Tweakium
             var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
             haut.Children.Add(n); haut.Children.Add(U.Risque("S"));
             textes.Children.Add(haut);
-            textes.Children.Add(U.Texte(desc, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            textes.Children.Add(Court(desc));
             var d = new Deroulant(220);
             d.Bouton.VerticalAlignment = VerticalAlignment.Center;
             int simule = -1;
@@ -1446,8 +1516,11 @@ namespace Tweakium
                 d.Bouton.IsEnabled = false;
                 Griser(carte, textes, manque);
             }
-            U.Cellule(g, textes, 0); U.Cellule(g, d.Bouton, 1);
-            carte.Child = g;
+            var droiteV = U.Pile(Orientation.Horizontal);
+            droiteV.VerticalAlignment = VerticalAlignment.Center;
+            droiteV.Children.Add(d.Bouton);
+            U.Cellule(g, textes, 0); U.Cellule(g, droiteV, 1);
+            carte.Child = AvecDetails(carte, g, droiteV, new InfoDetails { Desc = desc, Retour = "Choisis l'ancienne valeur dans la liste." });
             return carte;
         }
 

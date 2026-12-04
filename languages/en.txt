@@ -479,6 +479,7 @@ Aucun dossier de jeux trouvé : rien n'est exclu.	No game folder found: nothing 
 Aucun en Ethernet.	None on Ethernet.
 Aucun fichier d'écran bleu sur ce PC.	No blue screen file on this PC.
 Aucun gain en jeu.	No gain in games.
+Aucun gain mesuré : mieux vaut le laisser.	No measured gain: better to leave it.
 Aucun gain mesuré, et certains logiciels qui donnent la priorité au jeu ont besoin de lui.	No measured gain, and some software that gives priority to games needs it.
 Aucun jeu installé n'a de profil Nvidia. Cherche-le par son nom ou ajoute son .exe.	No installed game has an Nvidia profile. Search for it by name or add its .exe.
 Aucun jeu ouvert : lance ton jeu, puis clique sur « Actualiser ». Tu peux aussi taper le nom de son programme (ex. : cs2.exe).	No game open: start your game, then click "Refresh". You can also type its program name (e.g. cs2.exe).
@@ -1204,6 +1205,7 @@ Changés par toi	Changed by you
 Chaque clé USB n'apparaît plus deux fois.	Each USB stick no longer shows up twice.
 Chaque fenêtre ouverte a son propre bouton dans la barre des tâches, avec son titre écrit, au lieu d'une seule icône par programme. Vaut pour tous les écrans.	Each open window has its own button in the taskbar, with its title written out, instead of a single icon per program. Applies to all screens.
 Chaque interrupteur montre ton PC tel qu'il est : tu l'allumes, c'est fait ; tu l'éteins, c'est annulé.	Each switch shows your PC as it is: turn it on, it's done; turn it off, it's undone.
+Chaque paquet traité tout de suite, au prix d'un peu de processeur.	Every packet handled right away, at the cost of a little CPU.
 Chaque service retrouve exactement le démarrage qu'il avait avant que Tweakium le coupe. Redémarre ensuite le PC pour finir.	Each service gets back exactly the startup type it had before Tweakium turned it off. Then restart the PC to finish.
 Chaque écran ne montre que ses propres fenêtres.	Each screen only shows its own windows.
 Charge à l'avance dans la mémoire vive (RAM) les applis que tu utilises souvent, pour qu'elles s'ouvrent plus vite.	Preloads the apps you use often into memory (RAM), so they open faster.
@@ -1250,6 +1252,7 @@ Choisir…	Choose…
 Choisis d'abord la clé USB.	Choose the USB stick first.
 Choisis d'abord le disque de destination (un autre disque que celui de Windows).	Choose the destination disk first (a disk other than the Windows one).
 Choisis d'abord le dossier de sauvegarde.	Choose the backup folder first.
+Choisis l'ancienne valeur dans la liste.	Pick the previous value in the list.
 Choisis l'écran :	Choose the screen:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Choose the edition and language: the ISO downloads in Tweakium, then moves on to step 3 by itself.
 Choisis la carte :	Choose the card:
@@ -1443,6 +1446,7 @@ Connexions cellulaires. Couper : rien sur un PC fixe.\n\nAction : démarrage Dé
 Connexions par réseau mobile	Mobile network connections
 Connexions réseau	Network connections
 Connexions réseau des jeux Xbox (chat de groupe, multi). Couper : multi et chat cassés dans les jeux Xbox.\n\nAction : démarrage Désactivé.	Network connections for Xbox games (party chat, multiplayer). Turning it off: multiplayer and chat broken in Xbox games.\n\nAction: startup Disabled.
+Conseil	Advice
 Conseil :	Advice:
 Conseils : rien de particulier.	Tips: nothing special.
 Conseils réécrits	Rewritten tips
@@ -2906,6 +2910,7 @@ Le PC consomme un peu plus quand il ne fait rien. À éviter sur un portable.	Th
 Le PC consomme un peu plus. Sur un PC fixe, c'est négligeable. Sur un portable, la batterie dure moins.	The PC uses a bit more power. On a desktop, it's negligible. On a laptop, the battery lasts less.
 Le PC ne change jamais de pièce : il n'a pas besoin de chercher une autre borne.	The PC never changes rooms: it doesn't need to look for another access point.
 Le PC ne se réveille plus pour rien. Si tu utilises le démarrage à distance, laisse-le éteint.	The PC no longer wakes up for nothing. If you use remote wake-up, leave it off.
+Le PC ne se réveille plus tout seul la nuit.	The PC no longer wakes up on its own at night.
 Le PC partage sa connexion comme une box.	The PC shares its connection like a router.
 Le PC peut faire passer des paquets entre deux cartes réseau, comme un routeur.	The PC can pass packets between two network adapters, like a router.
 Le PC peut faire passer le trafic Internet d'une carte réseau à une autre, comme une box.	The PC can route internet traffic from one network adapter to another, like a router.
@@ -2926,6 +2931,7 @@ Le bloc météo / actualités en bas à gauche disparaît.	The weather / news bl
 Le bouclier disparaît, la protection reste.	The shield disappears, the protection stays.
 Le bouton WPS de ta box.	Your router's WPS button.
 Le bouton « Numériser » de ton scanner.	Your scanner's “Scan” button.
+Le bouton ↺, à côté du choix, remet la valeur de Nvidia. Tes réglages Nvidia sont sauvegardés avant le premier changement.	The ↺ button next to the choice puts back Nvidia's value. Your Nvidia settings are backed up before the first change.
 Le bureau peut ramer quelques secondes juste après la connexion, le temps que tout démarre.	The desktop may lag for a few seconds right after sign-in, while everything starts.
 Le bureau peut être un peu chargé juste après la connexion.	The desktop may be a bit busy right after sign-in.
 Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)	Remote desktop or virtual machines (WSL, Hyper-V)
@@ -2940,6 +2946,7 @@ Le compte Administrateur intégré passe aussi par le contrôle de compte, comme
 Le contrôle parental de Microsoft Family.	Microsoft Family parental controls.
 Le contrôle parental de Microsoft.	Microsoft's parental control.
 Le contrôle parental ne s'applique plus.	Parental controls no longer apply.
+Le couper casse	Turning it off breaks
 Le couper casse : {*}	Turning it off breaks: {0}
 Le curseur parcourt toujours la même distance pour un même geste, que tu bouges vite ou lentement. Windows appelle ça « Améliorer la précision du pointeur ».	The cursor always travels the same distance for the same gesture, whether you move fast or slowly. Windows calls this “Enhance pointer precision”.
 Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et claviers sans fil Bluetooth.	The heart of Bluetooth: it detects and connects Bluetooth controllers, headsets, mice and keyboards.
@@ -3243,6 +3250,7 @@ Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Tex
 Les films achetés chez Microsoft se regardent ailleurs.	Movies bought from Microsoft are watched elsewhere.
 Les fonctions du moteur ne sont pas chargées.	The engine functions aren't loaded.
 Les gros dossiers s'ouvrent plus vite.	Big folders open faster.
+Les gros envois ne bousculent plus les paquets du jeu.	Big uploads no longer push game packets aside.
 Les grosses applis de Microsoft, et Cortana.	Microsoft's big apps, and Cortana.
 Les grosses mises à jour peuvent échouer par manque de place. Réactive-le avant une mise à jour majeure.	Big updates may fail for lack of space. Turn it back on before a major update.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Taskbar icons line up on the left, like on Windows 10, instead of being centered.
@@ -3297,6 +3305,8 @@ Les onglets oubliés ne consomment presque plus rien.	Forgotten tabs use almost 
 Les outils de dépannage automatique de Windows	Windows' automatic troubleshooters
 Les pages s'affichent avec un peu moins d'effort.	Pages display with a bit less effort.
 Les paquets arrivent dès qu'ils sont là. Ça ne coûte qu'un peu de batterie sur un portable.	Packets arrive as soon as they're there. It only costs a bit of battery on a laptop.
+Les paquets arrivent tout de suite, pour un peu de batterie.	Packets arrive right away, for a little battery.
+Les pauses de la box ne retardent plus le jeu.	Router pauses no longer delay your game.
 Les petites notes jaunes sur le bureau.	The little yellow notes on the desktop.
 Les petits disques qui manquent de place.	Small drives short on space.
 Les photos d'iPhone (.heic) ne s'ouvriront plus.	iPhone photos (.heic) will no longer open.
@@ -3316,6 +3326,7 @@ Les réglages 3D ci-dessous valent seulement pour le profil « {*} ». Le reste 
 Les réglages 3D que tu as changés reviennent à ceux de Nvidia. Une sauvegarde complète des profils est faite avant, dans C:\\ProgramData\\Tweakium\\Nvidia.	The 3D settings you changed go back to Nvidia's. A full backup of the profiles is made first, in C:\\ProgramData\\Tweakium\\Nvidia.
 Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes.	Your network adapter's hidden settings, for a steadier ping. Each change restarts the adapter: Internet drops for a few seconds.
 Les réglages cachés de ta carte réseau, pour un ping plus stable. Chaque changement relance la carte : Internet coupe quelques secondes. {*}	Your network adapter's hidden settings, for a steadier ping. Each change restarts the card: the Internet drops for a few seconds. {0}
+Les réglages cachés de ta carte, pour un ping plus stable. Chaque changement coupe Internet quelques secondes.	Your card's hidden settings, for a steadier ping. Each change cuts the Internet for a few seconds.
 Les réglages sans risque déjà en place, par catégorie.	The risk-free settings already in place, by category.
 Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s'ouvre.	Microsoft's servers refused the download: the official page opens.
 Les sites clairs passent en sombre.	Light sites turn dark.
@@ -3413,6 +3424,7 @@ Machines virtuelles (Hyper-V)	Virtual machines (Hyper-V)
 Machines virtuelles Microsoft. Active aussi l'hyperviseur, qui peut coûter un peu de performances en jeu et gêner certains anti-triches. Téléchargé depuis Windows Update si besoin (source Microsoft).	Microsoft virtual machines. Also turns on the hypervisor, which can cost a bit of performance in games and bother some anti-cheats. Downloaded from Windows Update if needed (Microsoft source).
 Machines virtuelles gratuites et libres.	Free and open-source virtual machines.
 Mails, agenda et contacts de Windows.	Windows mail, calendar and contacts.
+Maintenant	Now
 Maintenant : absent	Now: missing
 Maintenant : arrêté	Now: stopped
 Maintenant : arrêté (manuel)	Now: stopped (manual)
@@ -3569,10 +3581,13 @@ Moins de données envoyées à Microsoft.	Less data sent to Microsoft.
 Moins de fichiers déplacés par erreur.	Fewer files moved by mistake.
 Moins de latence pour les jeux en fenêtre.	Less latency for games in a window.
 Moins de marge invisible autour des fenêtres.	Less invisible margin around windows.
+Moins de micro-coupures et de pics de ping.	Fewer micro-dropouts and ping spikes.
 Moins de mémoire et de données pour rien.	Less memory and data wasted.
 Moins de notifications des applis modernes.	Fewer notifications from modern apps.
+Moins de paquets perdus quand la connexion est chargée.	Fewer lost packets when the connection is busy.
 Moins de paquets perdus quand la connexion est chargée. Ça ne coûte que quelques mégaoctets de mémoire.	Fewer lost packets when the connection is busy. It only costs a few megabytes of memory.
 Moins de petites saccades, plus de consommation.	Fewer small stutters, more power use.
+Moins de pics de ping sur un PC qui ne bouge pas.	Fewer ping spikes on a PC that never moves.
 Moins de processeur réservé aux tâches de fond.	Less processor kept back for background tasks.
 Moins de processus Edge cachés en mémoire.	Fewer hidden Edge processes in memory.
 Moins de protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) refusent de lancer le jeu sans elle.	Less protection against malicious drivers. Some anti-cheats (FACEIT, Vanguard depending on the version) refuse to launch the game without it.
@@ -3622,6 +3637,7 @@ Même chose pour les logiciels écrits en WPF.	Same thing for software written i
 Même geste, même distance : visée plus régulière.	Same move, same distance: steadier aim.
 Même idée que le cache des polices, mais pour les applis écrites avec WPF, une technologie de Microsoft utilisée par beaucoup de logiciels (dont Tweakium).	Same idea as the font cache, but for apps written with WPF, a Microsoft technology used by lots of software (including Tweakium).
 Mêmes langue, clavier, région et fuseau horaire que ce PC	Same language, keyboard, region and time zone as this PC
+N'aide que les vieux jeux en ligne (TCP).	Only helps old online games (TCP).
 N'apparaît que pour les dossiers réseau, si les Fichiers hors connexion sont activés.	Only appears for network folders, if Offline Files is on.
 N'apparaît que si les Dossiers de travail d'une entreprise sont configurés.	Only appears if a company's Work Folders are set up.
 N'apparaît que sur les fichiers chiffrés avec EFS (Windows Pro).	Only appears on files encrypted with EFS (Windows Pro).
@@ -3976,6 +3992,7 @@ Pas de retour complet par l'interrupteur : certaines applis supprimées ne revie
 Pas de résultats Bing dans la recherche	No Bing results in search
 Pas de « Windows à la une » en fond d'écran	No “Windows Spotlight” wallpaper
 Pas disponible :	Not available:
+Pas disponible : {*}	Not available: {0}
 Pas d’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.	No automatic undo: without the Microsoft Store (LTSC), reinstalling is complicated. Many of these apps are absent from LTSC.
 Pas fait : le détail est dans le journal en bas.	Not done: the detail is in the log at the bottom.
 Pas grand monde : le gain à le couper est nul.	Hardly anyone: the gain from turning it off is zero.
@@ -4898,6 +4915,7 @@ Rien de connu. Si un nouveau souci d'affichage apparaît, éteins l'interrupteur
 Rien de notable chez la plupart des gens.	Nothing noticeable for most people.
 Rien de nouveau à appliquer.	Nothing new to apply.
 Rien de particulier	Nothing special
+Rien de particulier.	Nothing in particular.
 Rien de visible : les correctifs s'installent avec un redémarrage classique.	Nothing visible: fixes install with a normal restart.
 Rien de visible : un raccourci vers un fichier déplacé sera simplement cassé, comme c'est souvent déjà le cas.	Nothing visible: a shortcut to a moved file will simply be broken, as is often already the case.
 Rien de visible en général.	Usually nothing visible.
@@ -4939,6 +4957,7 @@ Rien sur un vrai PC.	Nothing on a real PC.
 Rien tant que tu ne cliques pas. Un fichier chiffré est perdu si tu perds ton compte Windows.	Nothing as long as you don't click. An encrypted file is lost if you lose your Windows account.
 Rien à appliquer.	Nothing to apply.
 Rien à couper	Nothing to turn off
+Rien à lire sur cette carte.	Nothing to read on this card.
 Rien à refaire sur ce PC.	Nothing to redo on this PC.
 Rien à remettre : « {*} » est déjà comme à l'origine.	Nothing to put back: "{0}" is already as originally.
 Rien à réafficher : l'outil n'a masqué aucune entrée.	Nothing to show again: the tool hasn't hidden any entry.
@@ -5321,7 +5340,9 @@ Seulement pour jouer, au plus léger	Only for gaming, as light as possible
 Seulement pour quelques outils qui en ont besoin.	Only for a few tools that need it.
 Seulement pour un dépannage précis, quand ton compte habituel ne marche plus.	Only for a specific repair, when your usual account no longer works.
 Seulement sans NAS ni dossier partagé	Only without NAS or shared folder
+Seulement sans NAS ni dossier partagé.	Only without a NAS or shared folder.
 Seulement si Windows tourne dans une machine virtuelle.	Only if Windows runs in a virtual machine.
+Seulement si ce PC ne partage rien.	Only if this PC shares nothing.
 Seulement si la transparence est allumée.	Only if transparency is turned on.
 Seulement si le programme le demande. Sinon, laisse vide.	Only if the program asks for it. Otherwise, leave empty.
 Seulement si tu as Linux installé sur le même PC : sinon, l'heure se décale à chaque changement de système.	Only if you have Linux installed on the same PC: otherwise, the time shifts every time you switch systems.
@@ -5547,6 +5568,7 @@ Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence 
 Sur les fichiers .cab (mises à jour, pilotes).	On .cab files (updates, drivers).
 Sur les fichiers .msi.	On .msi files.
 Sur les scripts .vbs.	On .vbs scripts.
+Sur ta carte	On your card
 Sur ta carte : {*}	On your card: {0}
 Sur un PC fixe, la veille prolongée ne sert à rien et réserve un fichier de la taille d'une bonne partie de ta RAM (hiberfil.sys) sur le disque. La couper désactive aussi le « démarrage rapide » : chaque arrêt devient un vrai arrêt, ce qui évite des pilotes dans un état bizarre au démarrage suivant (utile quand on chasse des freezes).	On a desktop PC, hibernation is useless and reserves a file the size of a good part of your RAM (hiberfil.sys) on the disk. Turning it off also disables “Fast Startup”: every shutdown becomes a real shutdown, which avoids drivers in a weird state at the next startup (useful when hunting freezes).
 Sur un PC portable uniquement.	On laptops only.
@@ -6922,8 +6944,12 @@ winget trouvé : {*}	winget found: {0}
 État inconnu.	Unknown status.
 Éteindre le PC sans attendre les applis	Shut down the PC without waiting for apps
 Éteins l'interrupteur : Tweakium remet exactement les valeurs d'avant.	Turn the switch off: Tweakium puts back exactly the previous values.
+Éteins l'interrupteur : Windows reprend ses valeurs d'origine, au prochain démarrage du PC.	Turn the switch off: Windows goes back to its original values at the next restart.
+Éteins l'interrupteur : la carte reprend ses valeurs d'origine. Internet coupe quelques secondes.	Turn the switch off: the card goes back to its original values. The Internet drops for a few seconds.
+Éteins l'interrupteur : le composant est rallumé sur la carte.	Turn the switch off: the component is turned back on for the card.
 Éteins l'interrupteur : le service redémarre comme avant.	Turn the switch off: the service restarts as before.
 Éteins l'interrupteur : le service retrouve son démarrage d'avant.	Turn the switch off: the service gets its previous startup type back.
+Éteins l'interrupteur : pris en compte à la prochaine ouverture de session.	Turn the switch off: applied at your next sign-in.
 Éteins pour remettre comme avant.	Turn off to put it back as before.
 Éteins pour remettre le service comme avant.	Turn off to put the service back as before.
 Éteins pour remettre tout le groupe comme avant.	Turn off to put the whole group back as before.
