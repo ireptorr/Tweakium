@@ -11,6 +11,9 @@ on:
       defender:
         description: "yes = turn on Microsoft Defender real-time protection during the update and show what it detects"
         default: "yes"
+      screenshots:
+        description: "yes = also take screenshots of the update banner (simulation mode) and print them in the log as base64"
+        default: "yes"
   pull_request:
     paths:
       - app/NouvelleVersion.cs
@@ -75,3 +78,16 @@ jobs:
           Get-MpThreat | Format-List *
           Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117, 1015 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
           Write-Host "Exe still there? $(Test-Path "$env:RUNNER_TEMP\app\Tweakium.exe")"
+      - name: Screenshots of the update banner
+        if: always() && inputs.screenshots != 'no'
+        shell: powershell
+        run: |
+          $exe = "$env:RUNNER_TEMP\app\Tweakium.exe"
+          if (Test-Path "$exe.ancien") { Copy-Item "$exe.ancien" "$env:RUNNER_TEMP\branch.exe" -Force } else { Copy-Item $exe "$env:RUNNER_TEMP\branch.exe" -Force }
+          foreach ($l in 'fr', 'en') {
+            $p = Start-Process -FilePath "$env:RUNNER_TEMP\branch.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures-$l", '-Seulement', 'nouvelle-version', '-Langue', $l -PassThru
+            if (-not $p.WaitForExit(600000)) { $p.Kill(); Write-Host 'Timed out.' }
+            foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures-$l" -Filter '*.png' -ErrorAction SilentlyContinue) {
+              Write-Host "IMAGE|$l-$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
+            }
+          }
