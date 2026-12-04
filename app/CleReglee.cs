@@ -25,48 +25,37 @@ namespace Tweakium
         // Vrai : à la première session, ce qui est sans risque est appliqué sans attendre de clic (Tweakium -Profil … -Auto).
         public static bool SansApercu;
 
-        // Options de l'étape « Créer la clé » (page Réinstallation) : un seul endroit pour ce qui part avec Windows.
-        // Par défaut tout va sur la clé que Tweakium crée ; versIso fait la même chose dans un ISO, pour une clé faite
-        // avec un autre outil (Rufus), une machine virtuelle ou un DVD (IsoTweakium.cs).
-        // Renvoie le bouton de l'ISO (grisé par la page pendant une préparation ou une création de clé).
-        public static Button Options(StackPanel p, Action versIso)
+        // Options de l'étape « Créer ton ISO » (page Réinstallation) : un seul endroit pour ce qui part avec Windows.
+        // Elles partent dans le nouvel ISO (IsoTweakium.cs) et sur la clé que Tweakium crée.
+        public static void Options(StackPanel p)
         {
-            p.Children.Add(Etapes.Sous("Tweakium et ton profil dans le nouveau Windows", new Thickness(0, 4, 0, 2)));
             var cb = Etapes.Option("TweakiumSurCle", "Ajouter Tweakium et mon profil", true,
-                "Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.");
+                "Ils partent avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.");
             p.Children.Add(cb);
             var profil = CleProfil.Ligne(p);   // quel profil part, et s'il s'applique tout seul (CleProfil.cs)
             p.Children.Add(Etapes.Option("PiloteReseau", "Ajouter les pilotes réseau de ce PC (Ethernet et Wi-Fi)", true,
                 "Windows les installe pendant l'installation : tu as Internet tout de suite, même si ta carte réseau est trop récente pour Windows. Utile seulement pour réinstaller ce PC (ou un PC avec la même carte réseau)."));
-            var iso = new WrapPanel();
-            iso.Margin = new Thickness(24, 2, 0, 6);
-            var t = U.Texte("Clé faite avec Rufus, ou Windows dans une machine virtuelle :", Coul.Discret, 12, new Thickness(0, 0, 6, 0));
-            t.VerticalAlignment = VerticalAlignment.Center;
-            iso.Children.Add(t);
-            var b = U.Bouton("Mettre aussi tout ça dans l'ISO", delegate { if (versIso != null) versIso(); }, "BoutonLien", null);
-            b.ToolTip = L.T("Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.");
-            iso.Children.Add(b);
-            p.Children.Add(iso);
             // Sans Tweakium, la ligne du profil ne sert à rien : elle passe en retrait.
             Action maj = delegate { profil.Opacity = cb.IsChecked == true ? 1 : 0.4; };
             cb.Checked += delegate { maj(); };
             cb.Unchecked += delegate { maj(); };
             maj();
-            return b;
         }
 
         // Ajouté au résumé montré avant d'effacer la clé.
-        public static string Resume(bool wtg)
+        public static string Resume(bool wtg, bool iot)
         {
             if (wtg) return "";
             string r = "";
             if (Etapes.O("TweakiumSurCle")) r += ", Tweakium et tes réglages sur la clé";
             if (Etapes.O("PiloteReseau")) r += ", pilotes réseau de ce PC";
+            if (iot) r += ", édition IoT Entreprise LTSC";
             return r;
         }
 
-        // Prépare le dossier à copier sur la clé. Renvoie son chemin, ou "" (option éteinte, Windows To Go, ou échec).
-        public static string Preparer(bool wtg)
+        // Prépare le dossier à copier sur la clé ou dans l'ISO. Renvoie son chemin, ou "" (option éteinte, Windows To Go, ou échec).
+        // iot : l'édition IoT Entreprise LTSC est demandée (sources\PID.txt) ; Tweakium vérifie à la première session qu'elle est bien là.
+        public static string Preparer(bool wtg, bool iot)
         {
             if (wtg || !Etapes.O("TweakiumSurCle")) return "";
             try
@@ -102,6 +91,7 @@ namespace Tweakium
                         if (x.Length > 0 && !motifs.Contains(x, StringComparer.OrdinalIgnoreCase)) motifs.Add(x);
                     }
                 }
+                if (iot) File.WriteAllText(Path.Combine(d, "edition-iot.txt"), "Édition demandée : IoT Entreprise LTSC (IoTEnterpriseS).", new UTF8Encoding(true));
                 if (SansApercu) File.WriteAllText(Path.Combine(d, "sans-apercu.txt"), "Tweakium applique ce profil sans attendre de clic. Les réglages orange et rouges restent à confirmer.", new UTF8Encoding(true));
                 if (motifs.Count > 0) File.WriteAllText(Path.Combine(d, "avant-session.ps1"), ScriptApplis(motifs), new UTF8Encoding(true));
 
@@ -131,6 +121,24 @@ namespace Tweakium
             s.AppendLine("    }");
             s.AppendLine("}");
             return s.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n");
+        }
+
+        // Première session d'un Windows fait pour IoT Entreprise LTSC (edition-iot.txt) : si l'installation a quand même mis
+        // Entreprise LTSC (sources\PID.txt pas lu), Tweakium dit comment passer en IoT. Rien n'est changé tout seul.
+        public static void VerifierEditionIot()
+        {
+            try
+            {
+                string marque = Path.Combine(SurLeNouveauPc, "edition-iot.txt");
+                if (!File.Exists(marque)) return;
+                string edition = null;
+                using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                    if (k != null) edition = Convert.ToString(k.GetValue("EditionID"));
+                if (string.Equals(edition, "EnterpriseS", StringComparison.OrdinalIgnoreCase))
+                    Journal.Ecrire(L.F("Windows s'est installé en Entreprise LTSC, pas en IoT. Pour passer en IoT : Paramètres > Système > Activation > Modifier la clé de produit, puis tape {0} (la clé générique publique de Microsoft : elle change l'édition, elle n'active pas Windows).", IsoTweakium.CleIot), "Attention");
+                else File.Delete(marque);
+            }
+            catch { }
         }
 
         // Tweakium lancé depuis la clé à la première session : une copie sur le Bureau, pour la suite.

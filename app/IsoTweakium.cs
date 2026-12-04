@@ -2,7 +2,8 @@
 // Le nouvel ISO (« …-Tweakium.iso », à côté de l'original, qui est gardé) contient en plus, à sa racine :
 //   autounattend.xml : les réponses de l'étape 3 (compte local, sans TPM…) et les commandes qui recopient Tweakium ;
 //   \Tweakium : Tweakium.exe, ton profil et le petit script des applis retirées (préparés par CleReglee.cs) ;
-//   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation).
+//   \$WinPEDriver$ : les pilotes réseau de ce PC, si l'option est cochée (Windows les installe pendant l'installation) ;
+//   \sources\PID.txt : l'édition IoT Entreprise LTSC, quand l'ISO est un Entreprise LTSC et qu'elle est cochée.
 // L'image de Windows (install.wim / install.esd) n'est pas modifiée. L'ISO est refait avec IMAPI2, fourni avec Windows :
 // UDF comme les ISO de Microsoft, démarrage BIOS (etfsboot.com) et UEFI (efisys.bin) repris de l'ISO d'origine.
 using System;
@@ -27,6 +28,9 @@ namespace Tweakium
             set { enCours = value; U.SurUI(delegate { if (EtatChange != null) EtatChange(); }); }
         }
         public const string Titre = "ISO avec ton profil";
+        // Clé générique publique de Microsoft (GVLK) de Windows IoT Entreprise LTSC. Dans sources\PID.txt, elle fait installer
+        // l'édition IoT depuis un ISO Entreprise LTSC (même Windows, même version) ; elle n'active pas Windows.
+        public const string CleIot = "KBN8V-HFGQ4-MGXVD-347P6-PDQGT";
 
         // Appelé une fois par la page Réinstallation : options de l'étape 3, nom du compte, ISO prêt pour la clé.
         public static void Brancher(FrameworkElement etape3, Func<Hashtable> options, Func<string> nomCompte, Action<string> fait)
@@ -44,8 +48,8 @@ namespace Tweakium
             return Path.Combine(Path.GetDirectoryName(iso), nom + "-Tweakium.iso");
         }
 
-        // Bouton « Mettre aussi tout ça dans l'ISO » de l'étape 3 (pour Rufus, une machine virtuelle ou un DVD).
-        public static void Proposer(string iso, bool apresTelechargement)
+        // Bouton « Créer l'ISO » de l'étape 3 : tout ce qui est coché part d'un coup dans un nouvel ISO.
+        public static void Proposer(string iso)
         {
             if (string.IsNullOrEmpty(iso) || !File.Exists(iso))
             {
@@ -59,7 +63,16 @@ namespace Tweakium
                 U.Question("Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (!CleProfil.Choisir(iso, apresTelechargement)) return;
+            if (ContenuIso.LectureEnCours) { Journal.Ecrire("Lecture de l'ISO en cours : réessaie dans quelques secondes.", "Attention"); return; }
+            var h = optionsXml != null ? optionsXml() : new Hashtable();
+            string quoi = "";
+            if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
+            if (Etapes.O("PiloteReseau")) quoi += "\n    •  " + L.T("les pilotes réseau de ce PC");
+            if (h["EditionIot"] is bool && (bool)h["EditionIot"]) quoi += "\n    •  " + L.T("l'édition IoT Entreprise LTSC (sources\\PID.txt)");
+            quoi += "\n    •  " + L.T("les réponses d'installation (autounattend.xml)");
+            string msg = L.F("Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?", Path.GetFileName(Sortie(iso))) + "\n\n" + L.T("Avec :") + quoi +
+                         "\n\n" + L.T("Il faut autant de place libre que la taille de l'ISO. Quelques minutes : suis-le dans le journal en bas.");
+            if (U.Question(msg, "Tweakium : créer l'ISO", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             Lancer(iso);
         }
 
@@ -67,17 +80,16 @@ namespace Tweakium
         {
             string sortie = Sortie(iso);
             var h = optionsXml != null ? optionsXml() : new Hashtable();
-            h["TweakiumSurCle"] = true;     // autounattend.xml recopie Tweakium et ouvre ton profil à la première session
-            CheckBox cb;
-            if (Etapes.Options.TryGetValue("TweakiumSurCle", out cb)) cb.IsChecked = true;
             bool pilotes = Etapes.O("PiloteReseau");
+            bool tweakium = Etapes.O("TweakiumSurCle");
+            bool iot = h["EditionIot"] is bool && (bool)h["EditionIot"];
             if (Programme.Simulation)
             {
-                U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + "\n" + CleProfil.Resume() + (pilotes ? "\nAvec les pilotes réseau de ce PC." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                U.Question("Mode simulation : aucun ISO n'est écrit.\n\nISO prévu : " + sortie + (tweakium ? "\n" + CleProfil.Resume() : "") + (pilotes ? "\nAvec les pilotes réseau de ce PC." : "") + (iot ? "\nÉdition IoT Entreprise LTSC (sources\\PID.txt)." : ""), "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            string dossier = CleReglee.Preparer(false);
-            if (string.IsNullOrEmpty(dossier)) { Journal.Ecrire("Tweakium n'a pas pu être préparé : l'ISO n'est pas modifié.", "Erreur"); return; }
+            string dossier = CleReglee.Preparer(false, iot);
+            if (tweakium && string.IsNullOrEmpty(dossier)) { Journal.Ecrire("Tweakium n'a pas pu être préparé : l'ISO n'est pas modifié.", "Erreur"); return; }
             EnCours = true;
             Moteur.Appeler("Save-XmlInstallation", Moteur.P("OptionsXml", h, "CompteSaisi", compte != null ? compte() : ""), delegate (List<object> r)
             {
@@ -88,13 +100,14 @@ namespace Tweakium
                 try { File.Copy(xml, xmlIso, true); }
                 catch (Exception e) { EnCours = false; Journal.Ecrire("autounattend.xml : " + e.Message, "Erreur"); return; }
                 string entete = "$iso = " + U.PSChaine(iso) + "\r\n$sortie = " + U.PSChaine(sortie) + "\r\n$xml = " + U.PSChaine(xmlIso) +
-                                "\r\n$tweakium = " + U.PSChaine(dossier) + "\r\n$pilotes = $" + pilotes + "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
+                                "\r\n$tweakium = " + U.PSChaine(dossier ?? "") + "\r\n$pilotes = $" + pilotes + "\r\n$editionIot = $" + iot + "\r\n$cleIot = " + U.PSChaine(CleIot) +
+                                "\r\n$dernier = " + U.PSChaine(PageReinstallation.FichierDernierIso) + "\r\n";
                 Silencieux.Lancer(Titre, entete + Code, null, null, delegate (int code)
                 {
                     EnCours = false;
                     if (code == 0 && File.Exists(sortie))
                     {
-                        Journal.Ecrire("ISO prêt avec ton profil et Tweakium : " + sortie + ". L'étape 3 le reprend pour la clé.", "OK");
+                        Journal.Ecrire("ISO prêt : " + sortie + ". L'étape 4 le reprend pour la clé.", "OK");
                         if (isoFait != null) isoFait(sortie);
                     }
                     else if (code != -2) Journal.Ecrire("L'ISO n'a pas pu être refait (voir les lignes au-dessus). L'ISO d'origine n'a pas bougé.", "Erreur");
@@ -118,6 +131,7 @@ $ErrorActionPreference = 'Stop'
 $monte = $false
 $part = $sortie + '.part'
 $ajouts = Join-Path $env:TEMP 'Tweakium\iso-ajouts'
+$ajoutsPid = Join-Path $env:TEMP 'Tweakium\iso-pid'
 try {
     if (-not (Test-Path -LiteralPath $iso)) { throw ""ISO introuvable : $iso"" }
     $taille = (Get-Item -LiteralPath $iso).Length
@@ -137,11 +151,22 @@ try {
     if (-not (Test-Path -LiteralPath ($src + 'efi\microsoft\boot\efisys.bin'))) { throw ""Fichier de démarrage UEFI absent de l'ISO (efi\microsoft\boot\efisys.bin)."" }
 
     # Ce qui est ajouté à la racine de l'ISO.
-    if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force }
+    foreach ($d in $ajouts, $ajoutsPid) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
     New-Item -ItemType Directory -Path $ajouts -Force | Out-Null
     Copy-Item -LiteralPath $xml -Destination (Join-Path $ajouts 'autounattend.xml')
-    Copy-Item -LiteralPath $tweakium -Destination (Join-Path $ajouts 'Tweakium') -Recurse
-    Write-Host 'Tweakium, ton profil et autounattend.xml : prêts.'
+    if ($tweakium) {
+        Copy-Item -LiteralPath $tweakium -Destination (Join-Path $ajouts 'Tweakium') -Recurse
+        Write-Host 'Tweakium, ton profil et autounattend.xml : prêts.'
+    } else { Write-Host 'autounattend.xml : prêt.' }
+    # Édition IoT Entreprise LTSC depuis un ISO Entreprise LTSC : sources\PID.txt, avec la clé générique publique de Microsoft.
+    # Elle choisit l'édition à l'installation, elle n'active pas Windows. Un PID.txt mis avant par Tweakium est retiré si on ne veut plus d'IoT.
+    $pidActuel = $src + 'sources\PID.txt'
+    $pidDeTweakium = (Test-Path -LiteralPath $pidActuel) -and ([IO.File]::ReadAllText($pidActuel) -match [regex]::Escape($cleIot))
+    if ($editionIot) {
+        New-Item -ItemType Directory -Path $ajoutsPid -Force | Out-Null
+        [IO.File]::WriteAllText((Join-Path $ajoutsPid 'PID.txt'), ""[PID]`r`nValue=$cleIot`r`n"", [Text.Encoding]::ASCII)
+        Write-Host 'Édition IoT Entreprise LTSC : choisie à l''installation (sources\PID.txt).'
+    }
     if ($pilotes) {
         try {
             $infs = @(Get-CimInstance Win32_PnPSignedDriver -Filter ""DeviceClass='NET'"" | Where-Object { $_.InfName -like 'oem*.inf' } | ForEach-Object { $_.InfName } | Sort-Object -Unique)
@@ -183,6 +208,17 @@ try {
         if ($t -eq 1) { $fsi.Root.RemoveTree($n) } elseif ($t -eq 2) { $fsi.Root.Remove($n) }
     }
     $fsi.Root.AddTree($ajouts, $false)
+    if ($editionIot -or $pidDeTweakium) {
+        $sources = $null
+        try { $sources = $fsi.Root.Item('sources') } catch { }
+        if (-not $sources) { foreach ($x in $fsi.Root) { if ($x.Name -eq 'sources') { $sources = $x; break } } }
+        if (-not $sources) { throw ""Dossier sources introuvable dans le nouvel ISO."" }
+        if ($fsi.Exists('\sources\PID.txt') -eq 2) { $sources.Remove('PID.txt') }
+        if ($editionIot) {
+            $sources.AddTree($ajoutsPid, $false)
+            if ($fsi.Exists('\sources\PID.txt') -ne 2) { throw ""sources\PID.txt n'a pas pu être ajouté au nouvel ISO."" }
+        }
+    }
     $res = $fsi.CreateResultImage()
     $flux = $res.ImageStream
     $total = [long]$res.BlockSize * [long]$res.TotalBlocks
@@ -236,10 +272,10 @@ public static class TweakiumFluxIso
 } finally {
     if ($monte) { Dismount-DiskImage -ImagePath $iso -ErrorAction SilentlyContinue | Out-Null }
     # IMAPI garde les fichiers ajoutés ouverts tant que ses objets vivent : libérés avant d'effacer le dossier.
-    foreach ($x in @($flux, $res, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
-    $flux = $null; $res = $null; $fsi = $null; $demarrage = $null; $o = $null; $s = $null
+    foreach ($x in @($flux, $res, $sources, $fsi)) { if ($x -is [System.__ComObject]) { try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) } catch { } } }
+    $flux = $null; $res = $null; $sources = $null; $fsi = $null; $demarrage = $null; $o = $null; $s = $null
     [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-    if (Test-Path -LiteralPath $ajouts) { Remove-Item -LiteralPath $ajouts -Recurse -Force -ErrorAction SilentlyContinue }
+    foreach ($d in $ajouts, $ajoutsPid) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue } }
 }
 ";
     }

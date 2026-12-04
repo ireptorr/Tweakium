@@ -1586,7 +1586,8 @@ if (`$navigateur) {
             "`$n = $([int]$num)", "`$iso = $(& $q $Iso)", "`$schema = '$($o.Schema)'", "`$fs = '$($o.Fs)'", "`$cluster = $($o.Cluster)",
             "`$label = $(& $q $o.Label)", "`$rapide = `$$($o.Rapide)", "`$passes = $($o.Passes)", "`$labelEtendu = `$$($o.LabelEtendu)",
             "`$wtg = `$$($o.Wtg)", "`$sanPolicy = `$$($o.SanPolicy)", "`$xml = $(& $q $xml)", "`$dossierTemp = $(& $q $Script:Dossier)",
-            "`$tweakiumCle = $(& $q $DossierTweakium)", "`$piloteReseau = `$$([bool]$OptionsXml['PiloteReseau'])"
+            "`$tweakiumCle = $(& $q $DossierTweakium)", "`$piloteReseau = `$$([bool]$OptionsXml['PiloteReseau'])",
+            "`$editionIot = `$$([bool]$OptionsXml['EditionIot'] -and -not $o.Wtg)", "`$cleIot = $(& $q ([string]$OptionsXml['CleIot']))"
         ) -join "`r`n"
         Start-FenetrePowerShell 'Création de la clé USB Windows' ($entete + "`r`n" + $Script:CodeCle) -Toujours
     }
@@ -1795,6 +1796,15 @@ try {
             & "$src\boot\bootsect.exe" /nt60 $usb /force /mbr | Out-Host
         }
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
+        # Édition IoT Entreprise LTSC depuis un ISO Entreprise LTSC : sources\PID.txt avec la clé générique publique de Microsoft
+        # (elle choisit l'édition à l'installation, elle n'active pas Windows). Un PID.txt de Tweakium venu de l'ISO est retiré sinon.
+        $pidUsb = "$usb\sources\PID.txt"
+        if ($editionIot -and $cleIot) {
+            [IO.File]::WriteAllText($pidUsb, "[PID]`r`nValue=$cleIot`r`n", [Text.Encoding]::ASCII)
+            Write-Host '  Édition IoT Entreprise LTSC : choisie à l''installation (sources\PID.txt).'
+        } elseif ($cleIot -and (Test-Path -LiteralPath $pidUsb) -and ([IO.File]::ReadAllText($pidUsb) -match [regex]::Escape($cleIot))) {
+            Remove-Item -LiteralPath $pidUsb -Force
+        }
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
             # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon la copie irait dedans, et l'ancien profil gagnerait).
@@ -1843,6 +1853,11 @@ if (-not $wtg) { Write-Host 'Les réponses (compte local, sans TPM, etc.) sont d
     function Start-Rufus([switch]$MettreAJour) {
         $iso = ''
         try { if (Test-Path -LiteralPath $Script:FichierDernierIso) { $x = (Get-Content -LiteralPath $Script:FichierDernierIso -Raw).Trim(); if ($x -and (Test-Path -LiteralPath $x)) { $iso = $x } } } catch { }
+        # Rufus déjà ouvert (ou encore en train de lire les disques, sans fenêtre) : on ne le relance pas. Plusieurs Rufus
+        # lancés d'un coup se bloquent ensemble sur le service de disque virtuel, et Gestion des disques avec eux.
+        if ($Script:Simulation) { Write-Journal '(simulation) Rufus n''est pas lancé.' 'Attention'; return }
+        $deja = @(Get-Process -Name 'rufus*' -ErrorAction SilentlyContinue)
+        if ($deja.Count) { Write-Journal 'Rufus est déjà ouvert : il n''est pas relancé. S''il ne s''affiche pas encore, attends un peu (il lit les disques au démarrage).' 'Attention'; return }
         $exe = Get-CheminRufus
         if ($exe -and -not $MettreAJour) {
             $sig = Get-AuthenticodeSignature -LiteralPath $exe

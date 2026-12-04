@@ -1,8 +1,7 @@
 ﻿// Tweakium : le profil qui part avec Windows quand tu réinstalles (dans l'ISO ou sur la clé).
 // Tu choisis ce qui part : ton profil actuel, un profil selon l'usage ou un profil enregistré.
 // Tu choisis aussi ce qui se passe au premier démarrage : tout appliquer tout seul, ou voir d'abord ce qui va changer.
-// La fenêtre s'ouvre depuis la ligne « Profil emporté : … Changer » de l'étape 3, et avant de faire un ISO avec
-// (bouton « Mettre aussi tout ça dans l'ISO », IsoTweakium.cs).
+// La fenêtre s'ouvre depuis la ligne « Profil emporté : … Changer » de l'étape 3 (« Créer ton ISO »).
 // La copie de Tweakium et de ce profil sur la clé est faite par CleReglee.cs ; ce fichier remplit ses deux accroches.
 using System;
 using System.IO;
@@ -19,7 +18,7 @@ namespace Tweakium
         public static string FichierChoisi;         // profil enregistré (Source = « Fichier »)
         public static bool Auto = true;             // premier démarrage : ce qui est sans risque s'applique sans attendre de clic
         public static event Action Change;
-        public static FrameworkElement Etape3;      // carte « Créer la clé » de la page Réinstallation
+        public static FrameworkElement Etape3;      // carte « Créer ton ISO » de la page Réinstallation
 
         public static string FichierUsage { get { return Path.Combine(Programme.Dossier, "cle-profil-usage.json"); } }
 
@@ -111,7 +110,7 @@ namespace Tweakium
             else
             {
                 c.Titre = "Ce qui part avec Windows";
-                c.Intro = "Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.";
+                c.Intro = "Ce profil part avec Tweakium, dans ton ISO et sur la clé. Au premier démarrage, il s'applique et Tweakium est sur le Bureau.";
             }
 
             var sp = new StackPanel();

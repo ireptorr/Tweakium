@@ -60,13 +60,10 @@
 16 bits	16 Bit
 16x (mixte)	16x (gemischt)
 16x (multi-échantillons)	16x (Multisampling)
-2 bis. Autre source : directement chez Microsoft	2b. Andere Quelle: direkt von Microsoft
 2 minutes	2 Minuten
 2 passages	2 Durchgänge
 2. Activer Windows	2. Windows aktivieren
-2. Télécharger Windows (massgrave.dev)	2. Windows herunterladen (massgrave.dev)
 2x (multi-échantillons)	2x (Multisampling)
-3. Créer la clé USB	3. USB-Stick erstellen
 3. Mettre Windows dans ta langue	3. Windows in deine Sprache bringen
 30 i/s, ou Désactivée si tu regardes souvent le jeu sur un écran en cliquant sur l'autre	30 FPS, oder Aus, wenn du das Spiel oft auf einem Bildschirm anschaust und auf dem anderen klickst
 30 secondes	30 Sekunden
@@ -76,7 +73,6 @@
 4 Go	4 GB
 4 Ko	4 KB
 4 passages	4 Durchgänge
-4. Après l'installation	4. Nach der Installation
 4. Remettre ta sauvegarde	4. Deine Sicherung zurückspielen
 4x (multi-échantillons)	4x (Multisampling)
 5 Go	5 GB
@@ -102,7 +98,6 @@
 AIMP (Music Player)	AIMP (Musikplayer)
 AMD : type de pilote	AMD: Treibertyp
 AMD ne permet pas de télécharger le pilote automatiquement. Sur la page d'AMD, prends la version choisie ci-dessus, puis dans l'installateur choisis « Pilote uniquement » (Driver Only) : tu as le pilote sans le logiciel Adrenalin. Windows Update (plus bas) propose aussi le pilote AMD seul, parfois un peu plus ancien.	AMD erlaubt keinen automatischen Download des Treibers. Nimm auf der AMD-Seite die oben gewählte Version und wähle im Installer „Nur Treiber“ (Driver Only): Du bekommst den Treiber ohne die Adrenalin-Software. Windows Update (weiter unten) bietet den AMD-Treiber auch einzeln an, manchmal etwas älter.
-ATTENTION (source orange) : {*}, langue {*}.\n\nLes liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (carte « 2 bis ») est la plus sûre. Continuer ?	ACHTUNG (orange Quelle): {0}, Sprache {1}.\n\nDie Links von massgrave.dev führen nicht zu Microsoft, sondern zu Dateihostern Dritter (buzzheavier.com, zerofs.link…), und es wird kein offizieller Hashwert dazu veröffentlicht. Niemand garantiert, dass die Datei nicht verändert wurde.\n\nAm Ende berechnet das Tool den SHA-256: Vergleiche ihn vor der Installation mit einem öffentlichen Hashwert (Microsoft, MVS, Prüfseiten).\n\nDie Microsoft-Quelle (Karte „2 bis“) ist die sicherste. Fortfahren?
 AVCTP est le canal par lequel un casque ou une enceinte Bluetooth envoie ses commandes : lecture, pause, piste suivante, volume.	AVCTP ist der Kanal, über den ein Bluetooth-Kopfhörer oder -Lautsprecher seine Befehle sendet: Wiedergabe, Pause, nächster Titel, Lautstärke.
 Absent	Fehlt
 Absent de ce Windows	Nicht in diesem Windows
@@ -1053,7 +1048,6 @@ Choisis d'abord le dossier de sauvegarde.	Wähle zuerst den Sicherungsordner.
 Choisis l'écran :	Wähle den Bildschirm:
 Choisis l'édition et la langue : l'ISO se télécharge dans Tweakium, puis passe tout seul à l'étape 3.	Wähle Edition und Sprache: Die ISO wird in Tweakium heruntergeladen und geht automatisch zu Schritt 3 über.
 Choisis la carte :	Wähle die Karte:
-Choisis la clé : l'ISO de l'étape 2 est déjà repris. Je te demande trois fois avant d'effacer.	Wähle den Stick: Die ISO aus Schritt 2 ist schon übernommen. Ich frage dreimal, bevor ich lösche.
 Choisis le .exe du jeu	Wähle die .exe des Spiels
 Choisis le .exe à ajouter au profil « {*} »	Wähle die .exe für das Profil „{0}“
 Choisis le dossier « Sauvegarde-PC-… » créé avant le formatage	Wähle den Ordner „Sauvegarde-PC-…“, der vor dem Formatieren erstellt wurde
@@ -1134,7 +1128,6 @@ Combien d'images le processeur prépare d'avance. 1 = moins de retard entre ta s
 Combien de saturation ajouter.	Wie viel Sättigung hinzugefügt wird.
 Commande	Befehl
 Comme Gamer, sans saccades d'audio ni d'OBS. Webcam, capture et micro intacts.	Wie Gamer, ohne Ruckler bei Audio oder OBS. Webcam, Aufnahme und Mikrofon bleiben unberührt.
-Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go et personnalisation de l'installation.	Wie Rufus, aber in Tweakium, mit denselben Optionen: Partitionsschema, Dateisystem, Windows To Go und Anpassung der Installation.
 Comme Windows : clair ou sombre selon Paramètres > Personnalisation > Couleurs	Wie Windows: hell oder dunkel je nach Einstellungen > Personalisierung > Farben
 Comme pour tous les jeux	Wie für alle Spiele
 Comment la génération d'images repère les menus qui couvrent l'écran.	Wie die Bildgenerierung Menüs erkennt, die den Bildschirm verdecken.
@@ -1810,7 +1803,6 @@ Forfaits et connexions limitées	Tarife und getaktete Verbindungen
 Format, profondeur et plage envoyés à l'écran.	An den Bildschirm gesendetes Format, Tiefe und Bereich.
 Formatage	Formatierung
 Formatage rapide	Schnellformatierung
-Formater proprement, étape par étape : sauvegarde, Windows, clé USB. La suite (profil, activation, langue) est dans Après réinstallation.	Sauber formatieren, Schritt für Schritt: Sicherung, Windows, USB-Stick. Der Rest (Profil, Aktivierung, Sprache) steht unter Nach der Neuinstallation.
 Formater…	Formatieren…
 Fournisseur de cliché instantané logiciel	Software-Schattenkopieanbieter
 Fournit au Gestionnaire des tâches l'utilisation de la carte graphique (GPU) par chaque appli.	Liefert dem Task-Manager die Grafikkarten-Nutzung (GPU) jeder App.
@@ -1976,7 +1968,6 @@ ISO massgrave.dev : produit ou langue inconnu ({*}, {*}).	ISO von massgrave.dev:
 ISO massgrave.dev : {*} {*} (choisi par l'utilisateur, source tierce).	ISO von massgrave.dev: {0} {1} (vom Benutzer gewählt, Drittquelle).
 ISO massgrave.dev : {*} {*} (source tierce, choisie par toi).	ISO von massgrave.dev: {0} {1} (Drittquelle, von dir gewählt).
 ISO prêt : {*} ({*}).	ISO bereit: {0} ({1}).
-ISO prêt avec ton profil et Tweakium : {*}. L'étape 3 le reprend pour la clé.	ISO mit deinem Profil und Tweakium bereit: {0}. Schritt 3 nutzt sie für den Stick.
 ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).	ISO bereit, ohne dein Profil. Du kannst es später hinzufügen (Schritt 3, „Mein Profil in die ISO“).
 ISO reçu par le navigateur : {*}	Vom Browser empfangene ISO: {0}
 Icône Nvidia dans la zone de notification	Nvidia-Symbol im Infobereich
@@ -2154,7 +2145,6 @@ L'Explorateur s'ouvre sur « Ce PC »	Der Explorer öffnet sich in „Dieser PC�
 L'Historique des fichiers ne sauvegarde plus.	Der Dateiversionsverlauf sichert nicht mehr.
 L'Horloge de Windows propose alarmes, minuteurs, chronomètre et sessions de concentration.	Die Uhr von Windows bietet Wecker, Timer, Stoppuhr und Fokussitzungen.
 L'ISO n'a pas pu être refait (voir les lignes au-dessus). L'ISO d'origine n'a pas bougé.	Die ISO konnte nicht neu erstellt werden (siehe Zeilen oben). Die Original-ISO ist unverändert.
-L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft, dans la langue choisie.	Die offizielle ISO von Windows 11 oder 10, von Microsofts Servern, in der gewählten Sprache.
 L'Outil Capture (Win+Maj+S) et le partage d'écran de certaines applis peuvent ne plus marcher.	Das Snipping Tool (Win+Umschalt+S) und die Bildschirmfreigabe mancher Apps funktionieren eventuell nicht mehr.
 L'Outil Capture fait des captures et des vidéos de l'écran (Win+Maj+S, touche Impr. écran).	Das Snipping Tool macht Screenshots und Bildschirmvideos (Win+Umschalt+S, Druck-Taste).
 L'accélération du démarrage (Startup Boost) lance Edge en arrière-plan dès que Windows démarre, pour qu'il s'ouvre plus vite ensuite. Il occupe donc de la mémoire même si tu ne l'ouvres jamais. Ce réglage l'en empêche.	Der Startboost startet Edge im Hintergrund, sobald Windows hochfährt, damit es sich später schneller öffnet. Es belegt also Speicher, auch wenn du es nie öffnest. Diese Einstellung verhindert das.
@@ -2304,7 +2294,6 @@ Langage Python : web, analyse de données, intelligence artificielle et bien plu
 Langage Rust : sûr et rapide, surtout pour la programmation système.	Sprache Rust: sicher und schnell, vor allem für Systemprogrammierung.
 Langage de script pour automatiser des tâches et créer des raccourcis clavier.	Skriptsprache zum Automatisieren von Aufgaben und Erstellen von Tastenkürzeln.
 Langue	Sprache
-Langue (seules celles proposées pour l'édition choisie sont actives ; un ISO ne contient qu'une langue, les autres s'ajoutent après l'installation, page Après réinstallation)	Sprache (nur die für die gewählte Edition angebotenen sind aktiv; eine ISO enthält nur eine Sprache, weitere kommen nach der Installation hinzu, Seite Nach der Neuinstallation)
 Langue : {*}	Sprache: {0}
 Langue par défaut {*}	Standardsprache {0}
 Langue {*}	Sprache {0}
@@ -2851,7 +2840,6 @@ Même chose pour la reconstruction des rayons.	Dasselbe für die Strahlenrekonst
 Même chose pour le DLSS-NR passé par Streamline.	Dasselbe für DLSS-NR über Streamline.
 Même chose pour le rendu neuronal (Neural Rendering).	Dasselbe für neuronales Rendering (Neural Rendering).
 Même idée que le cache des polices, mais pour les applis écrites avec WPF, une technologie de Microsoft utilisée par beaucoup de logiciels (dont Tweakium).	Dieselbe Idee wie der Schriftartencache, aber für mit WPF geschriebene Apps, eine Microsoft-Technik, die viele Programme nutzen (auch Tweakium).
-Mêmes langue, clavier, région et fuseau horaire que ce PC	Gleiche Sprache, Tastatur, Region und Zeitzone wie dieser PC
 N'apparaît que pour les dossiers réseau, si les Fichiers hors connexion sont activés.	Erscheint nur bei Netzwerkordnern, wenn Offlinedateien aktiviert sind.
 N'apparaît que si les Dossiers de travail d'une entreprise sont configurés.	Erscheint nur, wenn Arbeitsordner eines Unternehmens eingerichtet sind.
 N'apparaît que sur les fichiers chiffrés avec EFS (Windows Pro).	Erscheint nur bei mit EFS verschlüsselten Dateien (Windows Pro).
@@ -3105,7 +3093,6 @@ Partie des notifications qui tourne dans ta session : elle les affiche et rempli
 Partie du Bluetooth qui tourne dans ta session : elle relie les appareils Bluetooth à tes applis.	Teil von Bluetooth, der in deiner Sitzung läuft: verbindet Bluetooth-Geräte mit deinen Apps.
 Partie du service des appareils connectés qui tourne dans ta session. Certaines notifications passent aussi par lui.	Teil des Dienstes für verbundene Geräte, der in deiner Sitzung läuft. Manche Benachrichtigungen laufen auch darüber.
 Pas créé : voir le journal.	Nicht erstellt: siehe Protokoll.
-Pas d'ISO {*} pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute après l'installation (Paramètres > Heure et langue > Langue et région).	Keine ISO {0} für dieses Produkt: stattdessen englische Version (en-us). Deine Sprache kommt nach der Installation dazu (Einstellungen > Zeit und Sprache > Sprache und Region).
 Pas d'ISO {*} sur massgrave.dev (cette langue n'existe peut-être pas pour ce produit).	Keine ISO {0} auf massgrave.dev (diese Sprache gibt es für dieses Produkt vielleicht nicht).
 Pas d'accueil au premier lancement d'Edge ni de raccourci sur le Bureau	Kein Willkommen beim ersten Edge-Start und keine Desktopverknüpfung
 Pas d'alerte pour les connexions Bureau à distance non signées	Keine Warnung bei unsignierten Remotedesktopverbindungen
@@ -3154,7 +3141,6 @@ Pas installé.	Nicht installiert.
 Pas lu par le pilote.	Vom Treiber nicht gelesen.
 Pas pour ce PC	Nicht für diesen PC
 Pas pour ce PC : {*}	Nicht für diesen PC: {0}
-Pas proposé pour cette édition sur massgrave.dev (anglais seulement). Ajoute le français après l'installation (page Après réinstallation, étape 3).	Für diese Edition auf massgrave.dev nicht angeboten (nur Englisch). Füge deine Sprache nach der Installation hinzu (Seite Nach der Neuinstallation, Schritt 3).
 Pas supprimé (	Nicht entfernt (
 Pas supprimé ({*}) : {*} : {*}	Nicht entfernt ({0}): {1}: {2}
 Passage plus simple d'une taille de texture à l'autre : un tout petit peu plus rapide, parfois une ligne visible au sol.	Einfacherer Übergang zwischen Texturgrößen: minimal schneller, manchmal eine sichtbare Linie am Boden.
@@ -4081,7 +4067,6 @@ Seulement ceux qui n'ont jamais de photo d'iPhone sur leur PC.	Nur wer nie iPhon
 Seulement ceux qui n'utilisent aucun service Microsoft.	Nur wer keinen Microsoft-Dienst nutzt.
 Seulement ceux qui savent s'en servir, par exemple pour gérer le PC depuis un portable.	Nur wer damit umgehen kann, zum Beispiel um den PC vom Laptop aus zu verwalten.
 Seulement dans le dossier : {*}	Nur im Ordner: {0}
-Seulement en anglais (en-us) sur massgrave.dev	Nur auf Englisch (en-us) auf massgrave.dev
 Seulement les PC avec 12 Go de mémoire ou moins.	Nur PCs mit 12 GB Arbeitsspeicher oder weniger.
 Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.	Nur die nützlichen Treiber, in der neuesten Version. Keine zusätzliche Herstellersoftware.
 Seulement pour diagnostiquer un PC qui se fige : on déclenche le raccourci pendant le gel, puis on analyse le fichier.	Nur zur Diagnose eines PCs, der einfriert: Man löst die Tastenkombination während des Hängers aus und analysiert dann die Datei.
@@ -4098,7 +4083,6 @@ Seuls quelques outils de développeur s'en servent. Ouvert à tous, n'importe qu
 ShareX (Screenshots)	ShareX (Screenshots)
 Si Windows est vraiment cassé, il faudra lancer la réparation toi-même depuis une clé d'installation.	Wenn Windows wirklich kaputt ist, musst du die Reparatur selbst von einem Installationsstick starten.
 Si Windows plante, l'écran bleu montre les informations techniques au lieu du simple smiley triste.	Wenn Windows abstürzt, zeigt der Bluescreen die technischen Infos statt nur des traurigen Smileys.
-Si l'ISO n'était pas dans ta langue (Windows IoT LTSC n'existe qu'en anglais), ajoute-la ici et mets-la par défaut.	War die ISO nicht in deiner Sprache (Windows IoT LTSC gibt es nur auf Englisch), füge sie hier hinzu und mach sie zum Standard.
 Si l'arrêt ou le démarrage bloque, tu vois sur quoi.	Wenn das Herunterfahren oder Starten hängt, siehst du, woran.
 Si la Game Bar est encore installée, elle ne s'ouvre plus par ses liens ni par le bouton Xbox : laisse ce réglage éteint dans ce cas.	Wenn die Game Bar noch installiert ist, öffnet sie sich weder über ihre Links noch über die Xbox-Taste: Lass diese Einstellung dann aus.
 Si le PC est volé, ses fichiers sont lisibles par qui démonte le disque. La clé de récupération d'un disque déjà chiffré est sur ton compte Microsoft. Tu peux toujours chiffrer toi-même avec BitLocker.	Wird der PC gestohlen, kann jeder, der die Festplatte ausbaut, die Dateien lesen. Der Wiederherstellungsschlüssel eines bereits verschlüsselten Laufwerks liegt in deinem Microsoft-Konto. Du kannst jederzeit selbst mit BitLocker verschlüsseln.
@@ -4583,7 +4567,6 @@ Tweakium a arrêté d'attendre l'ISO (4 h). S'il est ailleurs, choisis-le avec �
 Tweakium a coupé ce service. Le bouton ↶ de la ligne le remet comme avant.	Tweakium hat diesen Dienst abgeschaltet. Die Schaltfläche ↶ der Zeile stellt den alten Zustand her.
 Tweakium a fait ce réglage. Le bouton ↶ de la ligne remet exactement comme avant.	Tweakium hat diese Einstellung vorgenommen. Die Schaltfläche ↶ der Zeile stellt exakt den alten Zustand her.
 Tweakium applique ce profil sans attendre de clic. Les réglages orange et rouges restent à confirmer.	Tweakium wendet dieses Profil ohne Klick an. Orange und rote Einstellungen bleiben zu bestätigen.
-Tweakium demande le lien à Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.	Tweakium fragt den Link bei Microsoft an (Fido-Methode, vom Rufus-Autor). Nur Endkunden-Editionen: Die ISO enthält Home, Pro, Education…, die Edition wird bei der Installation gewählt. Microsoft bietet LTSC nicht öffentlich an, außer der Enterprise-LTSC-Testversion.
 Tweakium est à jour (	Tweakium ist aktuell (
 Tweakium est à jour ({*}).	Tweakium ist aktuell ({0}).
 Tweakium lance le désinstalleur officiel de ce logiciel : suis ses étapes jusqu'au bout. Ensuite, Tweakium cherche ce qui reste sur le PC (dossiers, raccourcis, registre, lancement avec Windows, tâches planifiées, services, pare-feu) et te montre tout avant de supprimer quoi que ce soit.	Tweakium startet das offizielle Deinstallationsprogramm dieser Software: Folge seinen Schritten bis zum Ende. Danach sucht Tweakium nach Resten auf dem PC (Ordner, Verknüpfungen, Registry, Autostart, geplante Aufgaben, Dienste, Firewall) und zeigt dir alles, bevor irgendetwas gelöscht wird.
@@ -4644,27 +4627,77 @@ Un ISO est déjà en préparation : suis-le dans le journal en bas.	Eine ISO wir
 Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Deine ISO mit deinem Profil wird noch vorbereitet (verfolge es im Protokoll unten).\n\nWarte auf die Zeile „ISO bereit“ und klicke dann erneut auf „Stick erstellen“: Er nimmt diese neue ISO.
 Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ein Stick wird bereits erstellt: verfolge es im Protokoll unten.
 Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Gerade wird ein USB-Stick erstellt: Warte, bis er fertig ist, bevor du die ISO neu erstellst.
-Tweakium et ton profil dans le nouveau Windows	Tweakium und dein Profil im neuen Windows
 Ajouter Tweakium et mon profil	Tweakium und mein Profil hinzufügen
-Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	Sie werden mit Windows auf den Stick kopiert. Bei deiner ersten Anmeldung öffnet sich Tweakium von selbst und stellt dein Profil wieder her. Die Apps, die du von diesem PC entfernt hast, werden gar nicht erst installiert. Tweakium liegt außerdem auf deinem Desktop.
-Clé faite avec Rufus, ou Windows dans une machine virtuelle :	Stick mit Rufus erstellt, oder Windows in einer virtuellen Maschine:
-Mettre aussi tout ça dans l'ISO	All das auch in die ISO legen
-Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.	Erstellt eine neue ISO „…-Tweakium.iso“ mit Tweakium, deinem Profil, den Installationsantworten und den Netzwerktreibern. Die ursprüngliche ISO bleibt erhalten. Für einen von Tweakium erstellten Stick nicht nötig: Dort ist schon alles drauf.
-Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	Dieses Profil kommt mit Tweakium auf den Stick (und in die ISO, falls du eine erstellst). Beim ersten Start wird es angewendet und Tweakium liegt auf dem Desktop.
 Quelle version choisir ?	Welche Version wählen?
 Clé en cours de création…	Stick wird erstellt…
 ISO en préparation…	ISO wird vorbereitet…
-L'ISO avec ton profil se prépare (suis-le dans le journal en bas). « Créer la clé » revient tout seul à la fin.	Die ISO mit deinem Profil wird vorbereitet (verfolge es im Protokoll unten). „Stick erstellen“ kommt am Ende von selbst zurück.
 La clé est en cours de création : suis-la dans le journal en bas.	Der Stick wird gerade erstellt: verfolge es im Protokoll unten.
 Quelle version de Windows choisir ?	Welche Windows-Version wählen?
 Toutes sont de vrais Windows de Microsoft. Elles changent surtout par les applis incluses, le rythme des mises à jour et la durée pendant laquelle Microsoft les corrige.	Alle sind echte Windows-Versionen von Microsoft. Sie unterscheiden sich vor allem in den enthaltenen Apps, im Rhythmus der Updates und darin, wie lange Microsoft sie korrigiert.
 Windows 11 grand public (Famille, Pro…)	Windows 11 für alle (Home, Pro…)
 Le Windows des PC du commerce, le plus simple. Microsoft Store, appli Xbox et Game Pass, toutes les nouveautés. Une grande mise à jour gratuite par an, à installer dans les 2 ans. Toutes les langues. Licence : en vente partout, souvent déjà liée à ton PC. Le bon choix si tu hésites.	Das Windows der Fertig-PCs, das einfachste. Microsoft Store, Xbox-App und Game Pass, alle Neuerungen. Ein großes kostenloses Update pro Jahr, innerhalb von 2 Jahren zu installieren. Alle Sprachen. Lizenz: überall erhältlich, oft schon an deinen PC gebunden. Die richtige Wahl, wenn du unsicher bist.
 Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc pas d'appli Xbox ni de Game Pass d'office), pas de Copilot ni d'applis ajoutées. Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2029. Plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume), pas aux particuliers.	Ein schlankeres Windows für Unternehmen: kein Microsoft Store (also keine Xbox-App und kein Game Pass ab Werk), kein Copilot und keine Zusatz-Apps. Kein großes jährliches Update: nur Korrekturen, bis Oktober 2029. Mehrere Sprachen, auch Französisch. Lizenz: für Unternehmen (Volumenlizenz), nicht für Privatpersonen.
-Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, seulement en anglais : ta langue s'ajoute après l'installation. Licence : vendue avec ces appareils par leurs fabricants.	Dasselbe schlanke Windows, für Spezialgeräte (Kassen, Kioske, Maschinen). Korrigiert bis Oktober 2034. Flexiblere Mindestanforderungen: TPM und Secure Boot optional. Auf massgrave.dev nur auf Englisch: deine Sprache wird nach der Installation hinzugefügt. Lizenz: mit diesen Geräten von ihren Herstellern verkauft.
 L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse.	Die alte Version. Microsoft korrigiert sie für Privatpersonen nicht mehr (Ende Oktober 2025, ESU-Verlängerung im Oktober 2026 beendet). Besser meiden, außer auf einem alten PC, den Windows 11 ablehnt.
 Pour jouer	Zum Spielen
 Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office.	Spiele laufen auf allen gleich. Ohne Microsoft Store haben die LTSC-Versionen ab Werk weder Game Pass noch Store-Spiele.
+Formater proprement, étape par étape : sauvegarde, Windows, ton ISO, la clé USB. La suite (profil, activation, langue) est dans Après réinstallation.	Sauber formatieren, Schritt für Schritt: Sicherung, Windows, deine ISO, der USB-Stick. Der Rest (Profil, Aktivierung, Sprache) steht unter Nach der Neuinstallation.
+2. Télécharger Windows	2. Windows herunterladen
+Édition (massgrave.dev)	Edition (massgrave.dev)
+En anglais sur massgrave.dev. Dans une autre langue, Tweakium prend l'Entreprise LTSC de cette langue (le même Windows) et l'installe en IoT.	Auf massgrave.dev auf Englisch. In einer anderen Sprache nimmt Tweakium Enterprise LTSC in dieser Sprache (dasselbe Windows) und installiert es als IoT.
+L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft. Grand public seulement (Famille, Pro, Éducation… : l'édition se choisit à l'installation). Tweakium demande le lien à Microsoft avec Fido, de l'auteur de Rufus. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.	Die offizielle ISO von Windows 11 oder 10, von den Servern von Microsoft. Nur Endkunden-Editionen (Home, Pro, Education…: die Edition wählst du bei der Installation). Tweakium fragt Microsoft mit Fido, vom Autor von Rufus, nach dem Link. Microsoft bietet die LTSC-Versionen der Öffentlichkeit nicht an, außer der Testversion von Enterprise LTSC.
+Autre source : directement chez Microsoft	Andere Quelle: direkt bei Microsoft
+3. Créer ton ISO	3. Deine ISO erstellen
+Coche ce que tu ajoutes à Windows : tout part d'un coup dans un nouvel ISO, puis sur la clé de l'étape 4.	Hake an, was du zu Windows hinzufügst: Alles kommt in einem Zug in eine neue ISO und dann auf den Stick aus Schritt 4.
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille. L'image de Windows n'est pas modifiée : Tweakium ajoute des fichiers à côté (autounattend.xml, le dossier Tweakium, les pilotes, sources\\PID.txt).\nSi tu crées la clé avec Tweakium (étape 4), ce bouton est facultatif : la clé reçoit tout ça directement. Le nouvel ISO sert pour Rufus, Ventoy, une machine virtuelle ou un DVD.	Die neue ISO „…-Tweakium.iso“ wird neben das Original geschrieben, das erhalten bleibt: Du brauchst so viel freien Platz wie ihre Größe. Das Windows-Abbild wird nicht verändert: Tweakium legt Dateien daneben (autounattend.xml, den Ordner Tweakium, die Treiber, sources\\PID.txt).\nWenn du den Stick mit Tweakium erstellst (Schritt 4), ist diese Schaltfläche optional: Der Stick bekommt all das direkt. Die neue ISO dient für Rufus, Ventoy, eine virtuelle Maschine oder eine DVD.
+Installer l'édition IoT Entreprise LTSC (corrigée jusqu'en 2034)	Die Edition IoT Enterprise LTSC installieren (Korrekturen bis 2034)
+Le même Windows qu'Entreprise LTSC, dans la langue de cet ISO, avec 5 ans de correctifs en plus et TPM facultatif. Tweakium ajoute sources\\PID.txt avec la clé générique publique de Microsoft : elle choisit l'édition, elle n'active pas Windows. Pour l'installation standard (pas Windows To Go).	Dasselbe Windows wie Enterprise LTSC, in der Sprache dieser ISO, mit 5 Jahren mehr Korrekturen und optionalem TPM. Tweakium fügt sources\\PID.txt mit dem öffentlichen generischen Schlüssel von Microsoft hinzu: Er wählt die Edition, er aktiviert Windows nicht. Für die Standardinstallation (nicht Windows To Go).
+Mêmes clavier, région et fuseau horaire que ce PC	Gleiche Tastatur, Region und Zeitzone wie dieser PC
+Installation sans questions : compte local, sans TPM, sans compte Microsoft…	Installation ohne Fragen: lokales Konto, ohne TPM, ohne Microsoft-Konto…
+Créer l'ISO	ISO erstellen
+4. Créer la clé USB	4. USB-Stick erstellen
+Choisis la clé : elle reçoit l'ISO de l'étape 3 et tout ce que tu y as coché. Je te demande trois fois avant d'effacer.	Wähle den Stick: Er bekommt die ISO aus Schritt 3 und alles, was du dort angehakt hast. Ich frage dreimal, bevor ich lösche.
+Comme Rufus, mais dans Tweakium, avec les mêmes options : schéma de partition, système de fichiers, Windows To Go.	Wie Rufus, aber in Tweakium, mit denselben Optionen: Partitionsschema, Dateisystem, Windows To Go.
+5. Après l'installation	5. Nach der Installation
+Lecture de l'ISO…	ISO wird gelesen…
+L'ISO se prépare : suis-le dans le journal en bas. « Créer la clé » revient tout seul à la fin.	Die ISO wird vorbereitet: Verfolge es im Protokoll unten. „Stick erstellen“ kommt am Ende von selbst zurück.
+Une clé est en cours de création : attends la fin pour refaire l'ISO.	Ein Stick wird gerade erstellt: Warte, bis er fertig ist, um die ISO neu zu machen.
+L'ISO de l'étape 3 se prépare : la clé le prendra une fois prêt. « Créer la clé » revient tout seul à la fin.	Die ISO aus Schritt 3 wird vorbereitet: Der Stick nimmt sie, sobald sie fertig ist. „Stick erstellen“ kommt am Ende von selbst zurück.
+Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, l'ISO IoT n'existe qu'en anglais : dans une autre langue, Tweakium prend l'Entreprise LTSC de ta langue et l'installe en IoT. Licence : vendue avec ces appareils par leurs fabricants.	Dasselbe schlanke Windows, für Spezialgeräte (Kassen, Kioske, Maschinen). Korrigiert bis Oktober 2034. Flexiblere Mindestanforderungen: TPM und Secure Boot optional. Auf massgrave.dev gibt es die IoT-ISO nur auf Englisch: In einer anderen Sprache nimmt Tweakium Enterprise LTSC in deiner Sprache und installiert es als IoT. Lizenz: mit diesen Geräten von ihren Herstellern verkauft.
+IoT LTSC n'existe qu'en anglais sur massgrave.dev : Tweakium télécharge Entreprise LTSC 2024 dans ta langue (le même Windows), et l'étape 3 l'installera en IoT.	IoT LTSC gibt es auf massgrave.dev nur auf Englisch: Tweakium lädt Enterprise LTSC 2024 in deiner Sprache herunter (dasselbe Windows), und Schritt 3 installiert es als IoT.
+ATTENTION (source orange) : {*}, langue {*}.\n\nLes liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (« Autre source », sous l'étape 2) est la plus sûre. Continuer ?	ACHTUNG (orange Quelle): {0}, Sprache {1}.\n\nDie Links von massgrave.dev führen nicht zu Microsoft, sondern zu Dateihostern Dritter (buzzheavier.com, zerofs.link…), und es wird kein offizieller Hashwert dazu veröffentlicht. Niemand garantiert, dass die Datei nicht verändert wurde.\n\nAm Ende berechnet das Tool den SHA-256: Vergleiche ihn vor der Installation mit einem öffentlichen Hashwert (Microsoft, MVS, Prüfseiten).\n\nDie Microsoft-Quelle („Andere Quelle“, unter Schritt 2) ist die sicherste. Fortfahren?
+Avec : {*}, Tweakium et ton profil	Mit: {0}, Tweakium und deinem Profil
+Avec : {*}	Mit: {0}
+Pas encore d'ISO : télécharge-le à l'étape 2.	Noch keine ISO: Lade sie in Schritt 2 herunter.
+Lecture de la langue et de l'édition de l'ISO…	Sprache und Edition der ISO werden gelesen…
+Langue et édition : pas pu les lire ({0}).	Sprache und Edition: konnten nicht gelesen werden ({0}).
+ce n'est peut-être pas un ISO de Windows	vielleicht keine Windows-ISO
+lecture trop longue	Lesen dauerte zu lange
+et {0} autres	und {0} weitere
+Dans cet ISO : {0}. Édition : {1}.	In dieser ISO: {0}. Edition: {1}.
+Il n'est pas dans la langue de ce PC ({0}). Pour l'avoir dans ta langue, retélécharge-le à l'étape 2 en la choisissant, même pour IoT LTSC. Sinon, elle s'ajoute après l'installation (page Après réinstallation).	Sie ist nicht in der Sprache dieses PCs ({0}). Um sie in deiner Sprache zu haben, lade sie in Schritt 2 erneut herunter und wähle die Sprache, auch für IoT LTSC. Sonst kommt sie nach der Installation dazu (Seite Nach der Neuinstallation).
+Windows s'est installé en Entreprise LTSC, pas en IoT. Pour passer en IoT : Paramètres > Système > Activation > Modifier la clé de produit, puis tape {0} (la clé générique publique de Microsoft : elle change l'édition, elle n'active pas Windows).	Windows wurde als Enterprise LTSC installiert, nicht als IoT. Zum Wechsel auf IoT: Einstellungen > System > Aktivierung > Product Key ändern, dann {0} eingeben (der öffentliche generische Schlüssel von Microsoft: Er ändert die Edition, er aktiviert Windows nicht).
+Créer « {0} » à côté de l'ISO d'origine, qui est gardé ?	„{0}“ neben der Original-ISO erstellen, die erhalten bleibt?
+Avec :	Mit:
+Tweakium et ton profil	Tweakium und dein Profil
+les pilotes réseau de ce PC	die Netzwerktreiber dieses PCs
+l'édition IoT Entreprise LTSC (sources\\PID.txt)	die Edition IoT Enterprise LTSC (sources\\PID.txt)
+les réponses d'installation (autounattend.xml)	die Installationsantworten (autounattend.xml)
+Il faut autant de place libre que la taille de l'ISO. Quelques minutes : suis-le dans le journal en bas.	Du brauchst so viel freien Platz wie die Größe der ISO. Ein paar Minuten: Verfolge es im Protokoll unten.
+Tweakium : créer l'ISO	Tweakium: ISO erstellen
+Lecture de l'ISO en cours : réessaie dans quelques secondes.	Die ISO wird gerade gelesen: Versuche es in ein paar Sekunden noch einmal.
+ISO prêt : {*}. L'étape 4 le reprend pour la clé.	ISO fertig: {0}. Schritt 4 übernimmt sie für den Stick.
+L'ISO IoT LTSC n'existe qu'en anglais : Tweakium prend Entreprise LTSC 2024 en {*}, le même Windows. L'étape 3 l'installera en IoT.	Die IoT-LTSC-ISO gibt es nur auf Englisch: Tweakium nimmt Enterprise LTSC 2024 in {0}, dasselbe Windows. Schritt 3 installiert es als IoT.
+Pas d'ISO {*} pour ce produit : version anglaise (en-us) à la place. Ta langue s'ajoute après l'installation (page Après réinstallation).	Keine ISO {0} für dieses Produkt: stattdessen englische Version (en-us). Deine Sprache kommt nach der Installation dazu (Seite Nach der Neuinstallation).
+Rufus est déjà ouvert : il n'est pas relancé. S'il ne s'affiche pas encore, attends un peu (il lit les disques au démarrage).	Rufus ist schon offen: Er wird nicht neu gestartet. Wenn er noch nicht erscheint, warte etwas (er liest beim Start die Laufwerke).
+(simulation) Rufus n'est pas lancé.	(Simulation) Rufus wird nicht gestartet.
+Édition IoT Entreprise LTSC : choisie à l'installation (sources\\PID.txt).	Edition IoT Enterprise LTSC: wird bei der Installation gewählt (sources\\PID.txt).
+autounattend.xml : prêt.	autounattend.xml: bereit.
+Dossier sources introuvable dans le nouvel ISO.	Ordner sources in der neuen ISO nicht gefunden.
+sources\\PID.txt n'a pas pu être ajouté au nouvel ISO.	sources\\PID.txt konnte nicht zur neuen ISO hinzugefügt werden.
+Ils partent avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	Sie kommen mit Windows. Bei deiner ersten Anmeldung öffnet sich Tweakium von selbst und stellt dein Profil wieder her. Die Apps, die du von diesem PC entfernt hast, werden gar nicht erst installiert. Tweakium liegt auch auf deinem Desktop.
+Ce profil part avec Tweakium, dans ton ISO et sur la clé. Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	Dieses Profil kommt mit Tweakium in deine ISO und auf den Stick. Beim ersten Start wird es angewendet, und Tweakium liegt auf dem Desktop.
+Si Windows n'est pas dans ta langue, ajoute-la ici et mets-la par défaut.	Wenn Windows nicht in deiner Sprache ist, füge sie hier hinzu und mach sie zum Standard.
+Édition IoT Entreprise LTSC (sources\\PID.txt).	Edition IoT Enterprise LTSC (sources\\PID.txt).
 Un PC qui ne sert qu'à jouer, avec un processeur Intel ancien.	Ein reiner Spiele-PC mit einem älteren Intel-Prozessor.
 Un VPN (NordVPN, Proton, VPN du travail…)	Ein VPN (NordVPN, Proton, Firmen-VPN…)
 Un appui par erreur plante le PC : tout ce qui n'était pas enregistré est perdu.	Ein versehentlicher Druck lässt den PC abstürzen: Alles Ungespeicherte ist verloren.
