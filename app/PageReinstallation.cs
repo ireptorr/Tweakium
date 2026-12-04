@@ -205,12 +205,10 @@ namespace Tweakium
                 U.Bouton("Voir la page massgrave.dev", delegate { var p = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG")); if (p != null) U.Lien(p.Page); }, null, "E8A7"));
             Liste.Children.Add(e2);
 
-            var e2b = Etapes.Carte("E896", Coul.Bleu, "2 bis. Autre source : directement chez Microsoft", "L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft, dans la langue choisie.", "Tweakium demande le lien à Microsoft (méthode Fido, de l'auteur de Rufus). Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.", out corps);
+            var e2b = Etapes.Carte("E896", Coul.Bleu, "2 bis. Autre source : directement chez Microsoft", "L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft.", "La page officielle de Microsoft s'ouvre : tu choisis la langue, et Tweakium reprend l'ISO dès qu'il est téléchargé. Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.", out corps);
             corps.Children.Add(Etapes.Puces("Windows", new[] { new[] { "11", "Windows 11 (dernière version)" }, new[] { "10", "Windows 10 22H2" } }, "11", null));
-            corps.Children.Add(Etapes.Puces("LangueMS", Langues, "French", null));
             Etapes.Boutons(corps,
                 U.Bouton("Télécharger chez Microsoft", TelechargerMicrosoft, null, "E896"),
-                U.Bouton("Page Microsoft", delegate { U.Lien("https://www.microsoft.com/fr-fr/software-download/windows" + Etapes.C("Windows")); }, null, "E8A7"),
                 U.Bouton("Évaluation Entreprise LTSC", delegate { U.Lien("https://www.microsoft.com/fr-fr/evalcenter/download-windows-11-enterprise"); }, null, "E8A7"));
             Liste.Children.Add(e2b);
 
@@ -469,10 +467,10 @@ namespace Tweakium
 
         void TelechargerMicrosoft()
         {
-            string win = Etapes.C("Windows"), langue = Etapes.C("LangueMS"), dossier = DossierIso();
-            string msg = "Télécharger Windows " + win + " (" + langue + ", 64 bits) depuis les serveurs de Microsoft vers :\n" + dossier + "\n\nEnviron 6 à 7 Go. Le lien est obtenu avec Fido (script officiel de l'auteur de Rufus, github.com/pbatard/Fido), puis le fichier vient directement de Microsoft. À la fin, l'empreinte SHA-256 s'affiche : compare-la avec celle publiée par Microsoft sur sa page de téléchargement.";
-            if (U.Question(msg, "Tweakium : ISO Windows", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            Telechargements.DepuisMicrosoft(win, langue, dossier);
+            string win = Etapes.C("Windows") ?? "11";
+            string msg = string.Format("La page officielle de Windows {0} s'ouvre chez Microsoft. Choisis l'édition, puis la langue, puis « 64-bit Download » (environ 6 à 7 Go).\n\nL'ISO arrive dans ton dossier Téléchargements et Tweakium le reprend tout seul pour la clé USB. À la fin, l'empreinte SHA-256 s'affiche : compare-la avec celle publiée par Microsoft sur la même page.", win);
+            if (U.Question(msg, "Tweakium : ISO Windows", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
+            Telechargements.DepuisMicrosoft(win);
         }
 
         // ----- 3. Clé USB -----

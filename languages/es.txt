@@ -1959,7 +1959,9 @@ ISO (navigateur) : {*} reçus.	ISO (navegador): {0} recibidos.
 ISO : aucun pour l'instant (télécharge-le à l'étape 2, ou choisis un fichier).	ISO: ninguna por ahora (descárgala en el paso 2, o elige un archivo).
 ISO : calcul de l'empreinte…	ISO: calculando la huella…
 ISO : en attente du clic sur « Download File »	ISO: esperando el clic en « Download File »
+ISO : en attente du téléchargement chez Microsoft	ISO: esperando la descarga de Microsoft
 ISO : lien Microsoft…	ISO: enlace de Microsoft…
+ISO : page Microsoft…	ISO: página de Microsoft…
 ISO : produit ou langue inconnu (	ISO: producto o idioma desconocido (
 ISO : produit ou langue inconnu ({*}, {*}).	ISO: producto o idioma desconocido ({0}, {1}).
 ISO : recherche du lien…	ISO: buscando el enlace…
@@ -1967,6 +1969,7 @@ ISO : {*}	ISO: {0}
 ISO : {*} % ({*} / {*})	ISO: {0} % ({1} / {2})
 ISO : {*}, {*}/s{*}.	ISO: {0}, {1}/s{2}.
 ISO Microsoft : Windows {*} ({*}, 64 bits).	ISO de Microsoft: Windows {0} ({1}, 64 bits).
+ISO Microsoft : la page officielle de Windows {*} s'ouvre. Choisis l'édition puis la langue, et clique sur « 64-bit Download ». Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	ISO de Microsoft: se abre la página oficial de Windows {0}. Elige la edición y luego el idioma, y haz clic en «64-bit Download». Tweakium sigue la descarga en {1} y recoge la ISO solo.
 ISO avec ton profil	ISO con tu perfil
 ISO avec ton profil : nom du nouvel ISO	ISO con tu perfil: nombre de la nueva ISO
 ISO avec ton profil : script lisible	ISO con tu perfil: script legible
@@ -2155,6 +2158,7 @@ L'Historique des fichiers ne sauvegarde plus.	El Historial de archivos ya no hac
 L'Horloge de Windows propose alarmes, minuteurs, chronomètre et sessions de concentration.	El Reloj de Windows ofrece alarmas, temporizadores, cronómetro y sesiones de concentración.
 L'ISO n'a pas pu être refait (voir les lignes au-dessus). L'ISO d'origine n'a pas bougé.	No se pudo rehacer la ISO (mira las líneas de arriba). La ISO original no se ha tocado.
 L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft, dans la langue choisie.	La ISO oficial de Windows 11 o 10, desde los servidores de Microsoft, en el idioma elegido.
+L'ISO officiel de Windows 11 ou 10, depuis les serveurs de Microsoft.	La ISO oficial de Windows 11 o 10, desde los servidores de Microsoft.
 L'Outil Capture (Win+Maj+S) et le partage d'écran de certaines applis peuvent ne plus marcher.	La Herramienta Recortes (Win+Mayús+S) y el uso compartido de pantalla de algunas aplicaciones pueden dejar de funcionar.
 L'Outil Capture fait des captures et des vidéos de l'écran (Win+Maj+S, touche Impr. écran).	La Herramienta Recortes hace capturas y vídeos de la pantalla (Win+Mayús+S, tecla Impr Pant).
 L'accélération du démarrage (Startup Boost) lance Edge en arrière-plan dès que Windows démarre, pour qu'il s'ouvre plus vite ensuite. Il occupe donc de la mémoire même si tu ne l'ouvres jamais. Ce réglage l'en empêche.	El aumento de inicio (Startup Boost) lanza Edge en segundo plano en cuanto arranca Windows, para que luego se abra más rápido. Así ocupa memoria aunque nunca lo abras. Este ajuste lo impide.
@@ -2242,6 +2246,8 @@ La page Nouvel onglet d'Edge charge un fil d'actualités MSN, des images et des 
 La page Nouvel onglet de Firefox affiche des raccourcis payés par des marques et des articles recommandés, téléchargés à chaque ouverture. Ce réglage n'y laisse que la recherche et tes sites, et retire Pocket (l'ancien service de lecture différée de Mozilla).	La página Nueva pestaña de Firefox muestra accesos directos pagados por marcas y artículos recomendados, descargados cada vez que se abre. Este ajuste solo deja la búsqueda y tus sitios, y quita Pocket (el antiguo servicio de lectura diferida de Mozilla).
 La page Stockage des Paramètres peut mal marcher, et certaines installations du Store aussi.	La página Almacenamiento de Configuración puede funcionar mal, y también algunas instalaciones de la Store.
 La page d'accueil des Paramètres affiche des encarts qui poussent les abonnements de Microsoft (Microsoft 365, Game Pass, stockage OneDrive) et l'état de ton compte. Ce réglage les retire.	La página de inicio de Configuración muestra recuadros que promocionan las suscripciones de Microsoft (Microsoft 365, Game Pass, almacenamiento de OneDrive) y el estado de tu cuenta. Este ajuste los quita.
+La page officielle de Microsoft s'ouvre : tu choisis la langue, et Tweakium reprend l'ISO dès qu'il est téléchargé. Grand public seulement : l'ISO contient Famille, Pro, Éducation…, l'édition se choisit à l'installation. Microsoft ne propose pas les LTSC au public, sauf l'évaluation Entreprise LTSC.	Se abre la página oficial de Microsoft: eliges el idioma y Tweakium recoge la ISO en cuanto se descarga. Solo ediciones para el público: la ISO contiene Home, Pro, Education…, la edición se elige al instalar. Microsoft no ofrece las LTSC al público, salvo la evaluación Enterprise LTSC.
+La page officielle de Windows {*} s'ouvre chez Microsoft. Choisis l'édition, puis la langue, puis « 64-bit Download » (environ 6 à 7 Go).\n\nL'ISO arrive dans ton dossier Téléchargements et Tweakium le reprend tout seul pour la clé USB. À la fin, l'empreinte SHA-256 s'affiche : compare-la avec celle publiée par Microsoft sur la même page.	Se abre la página oficial de Windows {0} en Microsoft. Elige la edición, luego el idioma y luego «64-bit Download» (unos 6 o 7 GB).\n\nLa ISO llega a tu carpeta Descargas y Tweakium la recoge solo para la memoria USB. Al final se muestra la huella SHA-256: compárala con la que publica Microsoft en la misma página.
 La plus élevée	La más alta
 La recherche de fichiers dans l'Explorateur devient lente. La recherche d'applis dans le menu Démarrer marche toujours.	La búsqueda de archivos en el Explorador se vuelve lenta. La búsqueda de aplicaciones en el menú Inicio sigue funcionando.
 La recherche du menu Démarrer ne cherche plus sur le web : seulement tes applis et fichiers.	La búsqueda del menú Inicio ya no busca en la web: solo tus aplicaciones y archivos.
