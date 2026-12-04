@@ -45,7 +45,7 @@ Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre e
 - 🤖 **Copilot, Recall y la IA de Windows** en su propia sección, y lotes de aplicaciones para eliminar de una vez: aplicaciones antiguas de Microsoft, juegos preinstalados, aplicaciones patrocinadas, utilidades del fabricante.
 - 🩺 **Menú Diagnóstico**: por qué tu PC se congela o se bloquea (registros de Windows, pantallas azules, errores de hardware), salud de los discos, temperaturas de la tarjeta gráfica, prueba de memoria, qué frena tu hardware, y las imágenes por segundo en tus juegos antes y después de tus ajustes.
 - 🔁 **Ajustes vigilados**: cuando una actualización de Windows devuelve algo, Tweakium te avisa en la pantalla de inicio y lo rehace con un clic.
-- 💿 **Reinstalar Windows sin complicaciones**: copia de seguridad, ISO oficial descargada en la aplicación, memoria USB con todas las opciones de Rufus, e incluso **tu perfil y Tweakium dentro de la ISO** para que tu nuevo Windows esté ajustado desde el primer arranque.
+- 💿 **Reinstalar Windows sin complicaciones**: copia de seguridad, ISO de Windows descargada en la aplicación, memoria USB con todas las opciones de Rufus, e incluso **tu perfil y Tweakium dentro de la ISO** para que tu nuevo Windows esté ajustado desde el primer arranque.
 - ⚡ **Interfaz nativa y rápida** (C# y WPF): las páginas se abren al instante y nunca aparece ninguna ventana de PowerShell.
 - 🌓 **4 temas** (Sistema, Negro, Blanco, Azul noche) y **5 idiomas**, que cambian al instante.
 - ♿ **Usable con el teclado**: foco siempre visible, botones con nombre, contrastes WCAG en el tema Blanco.
@@ -90,7 +90,7 @@ Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre e
 | ⚙️ **Sistema** | Aplicaciones de Windows, servicios agrupados por riesgo (Tweakium te pregunta qué usas antes de desactivar nada), actualizaciones, seguridad y herramientas. |
 | 🩺 **Diagnóstico** | Congelaciones y bloqueos, salud de los discos, temperaturas, prueba de memoria, consejos de hardware, y mediciones de FPS, arranque y latencia. |
 | 📦 **Programas** | Instala cientos de aplicaciones con winget, desinstálalas limpiamente con sus restos, controla el inicio y obtén solo los controladores útiles. |
-| 💿 **Reinstalar Windows** | Copia de seguridad, ISO oficial, memoria USB, tu perfil dentro de la ISO, y volver a dejarlo todo como estaba tras la reinstalación. |
+| 💿 **Reinstalar Windows** | Copia de seguridad, ISO de Windows, memoria USB, tu perfil dentro de la ISO, y volver a dejarlo todo como estaba tras la reinstalación. |
 
 ## 🛡️ Pensado para no romper nada
 

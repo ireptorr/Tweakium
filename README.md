@@ -45,7 +45,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 - 🤖 **Copilot, Recall and Windows AI** in their own section, plus bundles of apps to remove in one go: old Microsoft apps, preinstalled games, sponsored apps, manufacturer utilities.
 - 🩺 **Diagnostics menu**: why your PC freezes or crashes (Windows logs, blue screens, hardware errors), disk health, GPU temperatures, memory test, what holds your hardware back, and frames per second in your games before and after your tweaks.
 - 🔁 **Watched settings**: when a Windows update puts something back, Tweakium tells you on the home screen and redoes it in one click.
-- 💿 **Reinstall Windows the easy way**: back up, download the official ISO inside the app, create the USB stick with all of Rufus' options, and even **put your profile and Tweakium inside the ISO** so your new Windows is tweaked from the first start.
+- 💿 **Reinstall Windows the easy way**: back up, download the Windows ISO inside the app, create the USB stick with all of Rufus' options, and even **put your profile and Tweakium inside the ISO** so your new Windows is tweaked from the first start.
 - ⚡ **Fast native interface** (C# and WPF): pages open instantly, and no PowerShell window ever pops up.
 - 🌓 **4 themes** (System, Black, White, Midnight blue) and **5 languages**, switched instantly.
 - ♿ **Keyboard accessible**: visible focus, labelled buttons, WCAG contrast in the White theme.
@@ -88,7 +88,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 | ⚙️ **System** | Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security and tools. |
 | 🩺 **Diagnostics** | Freezes and crashes, disk health, temperatures, memory test, hardware advice, and FPS / startup / latency measurements. |
 | 📦 **Software** | Install hundreds of apps with winget, uninstall them cleanly with their leftovers, control startup programs, get only the drivers you need. |
-| 💿 **Reinstall Windows** | Backup, official ISO, USB stick, your profile inside the ISO, and putting everything back after the reinstall. |
+| 💿 **Reinstall Windows** | Backup, Windows ISO, USB stick, your profile inside the ISO, and putting everything back after the reinstall. |
 
 ## 🛡️ Built not to break anything
 

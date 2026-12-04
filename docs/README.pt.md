@@ -45,7 +45,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 - 🤖 **Copilot, Recall e a IA do Windows** em uma seção própria, e pacotes de aplicativos para remover de uma vez: aplicativos antigos da Microsoft, jogos pré-instalados, aplicativos patrocinados, utilitários do fabricante.
 - 🩺 **Menu Diagnóstico**: por que seu PC congela ou trava (logs do Windows, telas azuis, erros de hardware), saúde dos discos, temperaturas da placa de vídeo, teste de memória, o que segura seu hardware, e os quadros por segundo nos seus jogos antes e depois dos ajustes.
 - 🔁 **Ajustes monitorados**: quando uma atualização do Windows traz algo de volta, o Tweakium avisa na tela inicial e refaz com um clique.
-- 💿 **Reinstalar o Windows sem dor de cabeça**: backup, ISO oficial baixada no aplicativo, pendrive com todas as opções do Rufus, e até **seu perfil e o Tweakium dentro da ISO** para que seu novo Windows esteja ajustado desde a primeira inicialização.
+- 💿 **Reinstalar o Windows sem dor de cabeça**: backup, ISO do Windows baixada no aplicativo, pendrive com todas as opções do Rufus, e até **seu perfil e o Tweakium dentro da ISO** para que seu novo Windows esteja ajustado desde a primeira inicialização.
 - ⚡ **Interface nativa e rápida** (C# e WPF): as páginas abrem na hora, e nenhuma janela do PowerShell aparece.
 - 🌓 **4 temas** (Sistema, Preto, Branco, Azul-noite) e **5 idiomas**, que trocam na hora.
 - ♿ **Utilizável pelo teclado**: foco sempre visível, botões nomeados, contrastes WCAG no tema Branco.
@@ -90,7 +90,7 @@ Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no i
 | ⚙️ **Sistema** | Aplicativos do Windows, serviços agrupados por risco (o Tweakium pergunta o que você usa antes de desligar), atualizações, segurança e ferramentas. |
 | 🩺 **Diagnóstico** | Congelamentos e travamentos, saúde dos discos, temperaturas, teste de memória, dicas de hardware, e medições de FPS, inicialização e latência. |
 | 📦 **Programas** | Instale centenas de aplicativos com o winget, desinstale-os de forma limpa com as sobras, controle a inicialização e tenha só os drivers úteis. |
-| 💿 **Reinstalar o Windows** | Backup, ISO oficial, pendrive, seu perfil dentro da ISO, e deixar tudo no lugar depois da reinstalação. |
+| 💿 **Reinstalar o Windows** | Backup, ISO do Windows, pendrive, seu perfil dentro da ISO, e deixar tudo no lugar depois da reinstalação. |
 
 ## 🛡️ Feito para não quebrar nada
 
