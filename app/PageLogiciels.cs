@@ -15,15 +15,14 @@ using System.Windows.Media.Imaging;
 
 namespace Tweakium
 {
-    // ----- Icônes officielles : favicon du site de l'éditeur, téléchargé en arrière-plan et gardé en cache -----
+    // ----- Icônes officielles : logos des éditeurs rangés DANS le .exe (engine\icons, un PNG par site) -----
+    // Tweakium ne contacte aucun site pour les afficher : une icône absente garde son glyphe gris.
+    // Avant (jusqu'au 04/12/2026), elles étaient téléchargées depuis plus de 200 sites à l'ouverture de la page,
+    // et un antivirus qui bloque un de ces sites (Malwarebytes et qtox.github.io) affichait une alerte.
     public static class IconesSites
     {
-        public static string Dossier { get { return Path.Combine(Programme.Dossier, "icones"); } }
-        class Attente { public string Hote, Url; public Image Image; public TextBlock Glyphe; public BitmapSource Bitmap; }
-        static readonly List<Attente> attentes = new List<Attente>();
         static readonly Dictionary<string, BitmapSource> decodees = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
         static readonly object verrou = new object();
-        static bool planifie, telechargement;
 
         public static string Hote(string url)
         {
@@ -32,234 +31,76 @@ namespace Tweakium
                 var u = new Uri(url);
                 string h = u.Host.ToLowerInvariant();
                 if (h.StartsWith("www.")) h = h.Substring(4);
-                // Projets GitHub : l'avatar du projet plutôt que le logo de GitHub.
+                // Projets GitHub : le logo du projet plutôt que celui de GitHub.
                 if (h == "github.com" && u.Segments.Length >= 2) h += "_" + u.Segments[1].Trim('/').ToLowerInvariant();
                 return h;
             }
             catch { return null; }
         }
 
-        // Petite case d'icône : glyphe gris en attendant, remplacé par l'icône officielle dès qu'elle est en cache.
+        // Petite case d'icône : l'icône officielle si le .exe l'a, sinon le glyphe gris.
         public static Grid Creer(string url, string glyphe, double taille)
         {
             var g = new Grid();
             g.Width = taille; g.Height = taille;
-            var gl = U.Glyphe(glyphe ?? "E71D", taille * 0.7, Coul.Discret);
-            gl.HorizontalAlignment = HorizontalAlignment.Center;
+            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
+            BitmapSource b = h == null ? null : Icone(h);
+            if (b == null)
+            {
+                var gl = U.Glyphe(glyphe ?? "E71D", taille * 0.7, Coul.Discret);
+                gl.HorizontalAlignment = HorizontalAlignment.Center;
+                g.Children.Add(gl);
+                return g;
+            }
             var img = new Image();
             img.Width = taille; img.Height = taille;
-            img.Visibility = Visibility.Collapsed;
+            img.Source = b;
             RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-            g.Children.Add(gl);
             g.Children.Add(img);
-            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
-            if (h != null)
-            {
-                attentes.Add(new Attente { Hote = h, Url = url, Image = img, Glyphe = gl });
-                Planifier();
-            }
             return g;
         }
 
-        static void Planifier()
-        {
-            if (planifie) return;
-            planifie = true;
-            U.Plus_tard(Charger);
-        }
-
-        // Lit le cache disque et décode les images en arrière-plan, puis les pose dans la fenêtre.
-        static void Charger()
-        {
-            planifie = false;
-            var lot = attentes.ToList();
-            if (lot.Count == 0) return;
-            U.Fond(delegate
-            {
-                var disque = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                try { if (Directory.Exists(Dossier)) foreach (string f in Directory.GetFiles(Dossier)) if (!f.EndsWith(".absent", StringComparison.OrdinalIgnoreCase)) disque[Path.GetFileNameWithoutExtension(f)] = f; }
-                catch { }
-                foreach (var a in lot)
-                {
-                    string f;
-                    if (!disque.TryGetValue(a.Hote, out f)) continue;
-                    a.Bitmap = Decoder(f);
-                }
-            }, delegate
-            {
-                foreach (var a in lot)
-                {
-                    if (a.Bitmap == null) continue;
-                    a.Image.Source = a.Bitmap;
-                    a.Image.Visibility = Visibility.Visible;
-                    a.Glyphe.Visibility = Visibility.Collapsed;
-                    attentes.Remove(a);
-                }
-            });
-        }
-
-        static BitmapSource Decoder(string f)
+        // Décodée une seule fois par site (quelques Ko, lus dans l'archive déjà en mémoire).
+        static BitmapSource Icone(string hote)
         {
             lock (verrou)
             {
                 BitmapSource b;
-                if (decodees.TryGetValue(f, out b)) return b;
+                if (decodees.TryGetValue(hote, out b)) return b;
+                b = null;
                 try
                 {
-                    var bi = new BitmapImage();
-                    bi.BeginInit();
-                    bi.CacheOption = BitmapCacheOption.OnLoad;
-                    bi.DecodePixelWidth = 40;
-                    bi.UriSource = new Uri(f);
-                    bi.EndInit();
-                    bi.Freeze();
-                    b = bi;
+                    var o = Programme.Fichiers == null ? null : Programme.Fichiers["icons\\" + hote + ".png"] as byte[];
+                    if (o != null)
+                    {
+                        var bi = new BitmapImage();
+                        bi.BeginInit();
+                        bi.CacheOption = BitmapCacheOption.OnLoad;
+                        bi.DecodePixelWidth = 40;
+                        bi.StreamSource = new MemoryStream(o);
+                        bi.EndInit();
+                        bi.Freeze();
+                        b = bi;
+                    }
                 }
-                catch { b = null; }
-                decodees[f] = b;
+                catch (Exception e) { Programme.Trace("Icône " + hote + " : " + e.Message); b = null; }
+                decodees[hote] = b;
                 return b;
             }
         }
 
-        // Télécharge les icônes manquantes (8 fils, en arrière-plan).
-        public static void Telecharger()
+        // Ancien cache des icônes téléchargées (C:\ProgramData\Tweakium\icones) : plus utilisé, effacé une fois.
+        public static void EffacerAncienCache()
         {
-            if (telechargement) return;
-            try { Directory.CreateDirectory(Dossier); } catch { }
-            var presentes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            try
-            {
-                foreach (string f in Directory.GetFiles(Dossier))
-                {
-                    // Site sans icône : on ne redemande pas avant 7 jours (ou un clic sur « Recharger les icônes »).
-                    if (f.EndsWith(".absent", StringComparison.OrdinalIgnoreCase) && (DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 7) continue;
-                    presentes.Add(Path.GetFileNameWithoutExtension(f));
-                }
-            }
-            catch { }
-            var liste = new List<string[]>();
-            var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var a in attentes)
-            {
-                if (vus.Contains(a.Hote) || presentes.Contains(a.Hote)) continue;
-                vus.Add(a.Hote);
-                liste.Add(new[] { a.Hote, a.Url });
-            }
-            if (liste.Count == 0) return;
-            telechargement = true;
-            Journal.Ecrire("Icônes officielles : téléchargement de " + U.Pluriel(liste.Count, "icône", "icônes") + " depuis les sites des éditeurs, en arrière-plan.");
-            int nbFils = Math.Min(8, liste.Count);
-            int restants = nbFils;
-            string dossier = Dossier;
-            for (int i = 0; i < nbFils; i++)
-            {
-                var part = new List<string[]>();
-                for (int k = i; k < liste.Count; k += nbFils) part.Add(liste[k]);
-                var t = new Thread(delegate ()
-                {
-                    foreach (var x in part)
-                    {
-                        try
-                        {
-                            if (TelechargerUne(x[0], x[1], dossier)) U.SurUI(Planifier);
-                            else File.WriteAllBytes(Path.Combine(dossier, x[0] + ".absent"), new byte[0]);
-                        }
-                        catch (Exception e) { Programme.Trace("Icône " + x[0] + " : " + e.Message); }
-                    }
-                    if (Interlocked.Decrement(ref restants) == 0)
-                        U.SurUI(delegate { telechargement = false; Planifier(); Journal.Ecrire("Icônes officielles : terminé (celles introuvables gardent une icône générique).", "OK"); });
-                });
-                t.IsBackground = true;
-                t.Start();
-            }
-        }
-
-        // « Recharger les icônes » : redemande aussi celles qui n'avaient pas été trouvées.
-        public static void Retenter()
-        {
-            try { foreach (string f in Directory.GetFiles(Dossier, "*.absent")) File.Delete(f); } catch { }
-            Telecharger();
-        }
-
-        const string Agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
-
-        static byte[] Lire(string url, int delai, out Uri finale)
-        {
-            finale = null;
-            var req = (HttpWebRequest)WebRequest.Create(url);
-            req.UserAgent = Agent;
-            req.Timeout = delai; req.ReadWriteTimeout = delai;
-            req.AllowAutoRedirect = true;
-            req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-            using (var rep = (HttpWebResponse)req.GetResponse())
-            using (var s = rep.GetResponseStream())
-            using (var ms = new MemoryStream())
-            {
-                finale = rep.ResponseUri;
-                var tampon = new byte[16384];
-                int n;
-                while ((n = s.Read(tampon, 0, tampon.Length)) > 0)
-                {
-                    ms.Write(tampon, 0, n);
-                    if (ms.Length > 2 * 1024 * 1024) break;
-                }
-                return ms.ToArray();
-            }
-        }
-
-        static bool TelechargerUne(string hote, string url, string dossier)
-        {
-            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
-            Uri bas = new Uri(url);
-            var candidats = new List<string>();
-            if (bas.Host.EndsWith("github.com", StringComparison.OrdinalIgnoreCase) && bas.Segments.Length >= 2)
-                candidats.Add("https://github.com/" + bas.Segments[1].Trim('/') + ".png?size=64");
-            try
-            {
-                Uri finale;
-                string page = Encoding.UTF8.GetString(Lire(url, 8000, out finale));
-                if (finale != null) bas = finale;
-                var tries = new List<KeyValuePair<int, string>>();
-                foreach (Match l in Regex.Matches(page, "<link[^>]+>", RegexOptions.IgnoreCase))
-                {
-                    string t = l.Value;
-                    if (!Regex.IsMatch(t, "rel\\s*=\\s*[\"'][^\"']*icon", RegexOptions.IgnoreCase)) continue;
-                    var mh = Regex.Match(t, "href\\s*=\\s*[\"']([^\"']+)[\"']", RegexOptions.IgnoreCase);
-                    if (!mh.Success) continue;
-                    string h = mh.Groups[1].Value;
-                    if (Regex.IsMatch(h, "\\.svg($|\\?)", RegexOptions.IgnoreCase)) continue;
-                    int score = 2;
-                    if (Regex.IsMatch(t, "apple-touch-icon", RegexOptions.IgnoreCase)) score = 0;
-                    else
-                    {
-                        var mt = Regex.Match(t, "(\\d{2,3})x\\1");
-                        if (mt.Success && int.Parse(mt.Groups[1].Value) >= 32) score = 1;
-                    }
-                    try { tries.Add(new KeyValuePair<int, string>(score, new Uri(bas, WebUtility.HtmlDecode(h)).AbsoluteUri)); } catch { }
-                }
-                foreach (var c in tries.OrderBy(x => x.Key)) candidats.Add(c.Value);
-            }
-            catch { }
-            candidats.Add(new Uri(bas, "/favicon.ico").AbsoluteUri);
-            // Rien d'autre : seul le site de l'éditeur est interrogé (pas de service d'icônes tiers).
-            foreach (string c in candidats)
+            U.Fond(delegate
             {
                 try
                 {
-                    Uri f;
-                    byte[] o = Lire(c, 8000, out f);
-                    if (o.Length < 64 || o.Length > 1024 * 1024) continue;
-                    string ext = null;
-                    if (o[0] == 0x89 && o[1] == 0x50) ext = "png";
-                    else if (o[0] == 0 && o[1] == 0 && o[2] == 1) ext = "ico";
-                    else if (o[0] == 0xFF && o[1] == 0xD8) ext = "png";
-                    if (ext == null) continue;
-                    File.WriteAllBytes(Path.Combine(dossier, hote + "." + ext), o);
-                    return true;
+                    string d = Path.Combine(Programme.Dossier, "icones");
+                    if (Directory.Exists(d)) Directory.Delete(d, true);
                 }
                 catch { }
-            }
-            return false;
+            }, null);
         }
     }
 
@@ -295,6 +136,7 @@ namespace Tweakium
             SousTitre = "Coche les applis puis « Installer ». Tout vient du site officiel de l'éditeur, sans fenêtre ni question.";
             Nombre = null;   // le menu ne montre un chiffre que pour ce que Tweakium a fait
             AvecRecherche = true;
+            IconesSites.EffacerAncienCache();
         }
 
         protected override void Remplir()
@@ -361,8 +203,6 @@ namespace Tweakium
             else
             {
                 Programme.Trace("page « Logiciels » : " + lignes.Count + " lignes fabriquées");
-                // Toutes les icônes sont demandées : on peut télécharger celles qui manquent.
-                U.Plus_tard(IconesSites.Telecharger);
             }
         }
 

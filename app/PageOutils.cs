@@ -96,7 +96,6 @@ namespace Tweakium
                 var x = o;
                 sites.Ajouter(x.Nom + " " + x.Info + " " + x.Url, null, delegate { return CarteSite(x); });
             }
-            sites.Apres = IconesSites.Telecharger;
             AjouterBloc("Sites officiels", "E774", sites);
 
             // Raccourcis vers les panneaux de Windows.
@@ -130,7 +129,6 @@ namespace Tweakium
                     }, false);
                 });
             });
-            outil.Ajouter("Recharger les icônes des logiciels", null, delegate { return BoutonOutil("Recharger les icônes des logiciels", "E8B9", IconesSites.Retenter); });
             outil.Ajouter("winget est-il là ? Vérifier winget", null, delegate
             {
                 return BoutonOutil("Vérifier winget", "E9CE", delegate

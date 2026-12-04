@@ -2192,7 +2192,9 @@ try {
 '@
         Start-FenetrePowerShell 'Pilotes Windows Update' $code
     }
-    function Install-PiloteNvidia([string]$Fichier, [string]$Url, [bool]$HdAudio, [bool]$PhysX, [bool]$Propre) {
+    # $GarderApp : Nvidia App est installée et l'utilisateur la garde. L'installeur de Nvidia désinstalle ce qui manque
+    # au paquet : le paquet est alors gardé en entier (sinon Nvidia App serait désinstallée).
+    function Install-PiloteNvidia([string]$Fichier, [string]$Url, [bool]$HdAudio, [bool]$PhysX, [bool]$Propre, [bool]$GarderApp) {
         if (-not $Fichier) {
             $Fichier = ''
             if ($Url -notmatch '^https://[a-z0-9.-]*\.(nvidia\.com|geforce\.com)/') { Write-Journal "Adresse de téléchargement inattendue, refusée : $Url" 'Erreur'; return }
@@ -2202,11 +2204,12 @@ try {
         if ($PhysX) { $garder += 'PhysX' }
         if (-not $Script:Simulation) { [void](New-PointRestauration) }
         $q = { param($s) "'" + ([string]$s -replace "'", "''") + "'" }
-        $code = "`$url = $(& $q $url)`r`n`$fichier = $(& $q $Fichier)`r`n`$garder = @(" + (($garder | ForEach-Object { "'$_'" }) -join ',') + ")`r`n`$propre = `$$propre`r`n" + @'
+        $journal = Join-Path $env:ProgramData 'Tweakium\journal-pilote-nvidia'
+        $code = "`$url = $(& $q $url)`r`n`$fichier = $(& $q $Fichier)`r`n`$garder = @(" + (($garder | ForEach-Object { "'$_'" }) -join ',') + ")`r`n`$propre = `$$propre`r`n`$garderTout = `$$GarderApp`r`n`$journal = $(& $q $journal)`r`n" + @'
+$dossier = Join-Path $env:SystemRoot 'Temp\Tweakium-Nvidia'
 try {
     $ErrorActionPreference = 'Stop'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $dossier = Join-Path $env:SystemRoot 'Temp\Tweakium-Nvidia'
     Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Path $dossier -Force | Out-Null
     if (-not $fichier) {
@@ -2248,8 +2251,12 @@ try {
     Write-Host 'Extraction...' -ForegroundColor Cyan
     & $7z x $fichier "-o$ext" -y | Out-Null
     if (-not (Test-Path -LiteralPath "$ext\setup.exe")) { throw 'setup.exe introuvable dans le paquet.' }
-    foreach ($d in @(Get-ChildItem -LiteralPath $ext -Directory)) {
-        if ($garder -notcontains $d.Name) { Write-Host "  retiré : $($d.Name)"; Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+    if ($garderTout) {
+        Write-Host 'Nvidia App est installée : rien n''est retiré du paquet, pour ne pas la désinstaller.'
+    } else {
+        foreach ($d in @(Get-ChildItem -LiteralPath $ext -Directory)) {
+            if ($garder -notcontains $d.Name) { Write-Host "  retiré : $($d.Name)"; Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+        }
     }
     # setup.cfg ne doit plus réclamer les composants retirés.
     $cfg = "$ext\setup.cfg"
@@ -2257,12 +2264,25 @@ try {
         $lignes = Get-Content -LiteralPath $cfg | Where-Object { $_ -notmatch 'EulaHtmlFile|FunctionalConsentFile|PrivacyPolicyFile' }
         Set-Content -LiteralPath $cfg -Value $lignes -Encoding UTF8
     }
-    $args2 = '-s -noreboot -noeula' + $(if ($propre) { ' -clean' } else { '' })
+    # Journal de l'installeur de Nvidia (gardé pour comprendre un échec).
+    Remove-Item -LiteralPath $journal -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Path $journal -Force | Out-Null
+    $args2 = '-s -noreboot -noeula' + $(if ($propre) { ' -clean' } else { '' }) + " -log:$journal -loglevel:6"
     Write-Host 'Installation du pilote (l''écran va clignoter)...' -ForegroundColor Cyan
     $p = Start-Process -FilePath "$ext\setup.exe" -ArgumentList $args2 -Wait -PassThru
-    Write-Host "Terminé (code $($p.ExitCode)). Redémarre le PC." -ForegroundColor Green
+    # Codes de l'installeur de Nvidia : 0 = installé ; 1 = installé, redémarrage demandé ; 0xE0E00001 = annulé ;
+    # 0xE0E0xxxx et 0x8xxxxxxx = échec (0xE0E00000 : erreur interne de l'installeur).
+    $c = [int]$p.ExitCode
+    $hex = '0x{0:X8}' -f $c
     Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
-} catch { Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red }
+    if ($c -eq 0) { Write-Host 'Pilote installé. Pas besoin de redémarrer.' -ForegroundColor Green }
+    elseif ($c -eq 1) { Write-Host 'Pilote installé. Nvidia demande de redémarrer le PC pour finir.' -ForegroundColor Yellow }
+    elseif ($hex -eq '0xE0E00001') { throw "Installation annulée par l'installeur de Nvidia (code $hex)." }
+    else { throw "L'installeur de Nvidia a échoué (code $hex). Redémarre le PC puis réessaie. Son journal : $journal" }
+} catch {
+    Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
+    throw
+}
 '@
         Start-FenetrePowerShell 'Pilote Nvidia allégé' $code
     }

@@ -6803,3 +6803,19 @@ Copie de Tweakium et de tes réglages	Copiando o Tweakium e suas configurações
 Copie des pilotes réseau de ce PC	Copiando os drivers de rede deste PC
 Windows 11 IoT Enterprise LTSC 2024 (en-us)	Windows 11 IoT Enterprise LTSC 2024 (en-us)
 L'ISO n'est pas modifié.	A ISO não é modificada.
+Garder Nvidia App si elle est installée	Manter a Nvidia App se estiver instalada
+Sinon, l'installation allégée la désinstalle.	Senão, a instalação enxuta a desinstala.
+Nvidia App est installée : elle est gardée, avec ce dont elle a besoin. Rien n'est retiré du paquet de Nvidia.	A Nvidia App está instalada: ela é mantida, com o que precisa. Nada é removido do pacote da Nvidia.
+Gardé : pilote, panneau de configuration NVIDIA.	Mantido: driver, painel de controle NVIDIA.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI.	Mantido: driver, painel de controle NVIDIA, som HDMI.
+Gardé : pilote, panneau de configuration NVIDIA, PhysX.	Mantido: driver, painel de controle NVIDIA, PhysX.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI, PhysX.	Mantido: driver, painel de controle NVIDIA, som HDMI, PhysX.
+Retiré : Nvidia App (elle sera désinstallée), GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Removido: Nvidia App (será desinstalada), GeForce Experience, telemetria, ShadowPlay, FrameView e o resto.
+Pas installé : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Não instalado: Nvidia App, GeForce Experience, telemetria, ShadowPlay, FrameView e o resto.
+L'écran va clignoter pendant l'installation.	A tela vai piscar durante a instalação.
+Installation propre : les réglages du pilote reviennent à zéro.	Instalação limpa: os ajustes do driver voltam ao padrão.
+Nvidia App est installée : rien n'est retiré du paquet, pour ne pas la désinstaller.	A Nvidia App está instalada: nada é removido do pacote, para não desinstalá-la.
+Pilote installé. Pas besoin de redémarrer.	Driver instalado. Não precisa reiniciar.
+Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver instalado. A Nvidia pede para reiniciar o PC para terminar.
+Installation annulée par l'installeur de Nvidia (code {*}).	Instalação cancelada pelo instalador da Nvidia (código {0}).
+L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	O instalador da Nvidia falhou (código {0}). Reinicie o PC e tente de novo. Registro dele: {1}

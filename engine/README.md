@@ -8,6 +8,7 @@ Everything here is packed into `Tweakium.exe` and runs in memory with Windows Po
 | [`catalogue/`](catalogue) | Every tweak, service, app and preset shown in Tweakium, one file per topic or source. |
 | [`Ultimate/`](Ultimate) | Three scripts kept as they are, for tweaks that need the name of a specific game. |
 | [`nvidia/`](nvidia) | Nvidia driver setting lists, read by the Nvidia pages. |
+| [`icons/`](icons) | Logos of the apps on the Install and Tools pages, so Tweakium never contacts their websites to show them. |
 | `github-repo.txt` | The GitHub repository used to check for updates. |
 
 The interface is in [`../app`](../app), the translations in [`../languages`](../languages).

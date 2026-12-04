@@ -24,6 +24,15 @@ jobs:
       - name: Build Tweakium.exe
         shell: powershell
         run: .\build\Build-Exe.ps1 -Sortie "$env:GITHUB_WORKSPACE\Tweakium.exe"
+      - name: Parse the Nvidia driver script (engine, run only when the driver is installed)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $f = $t.IndexOf('function Install-PiloteNvidia'); if ($f -lt 0) { throw 'Install-PiloteNvidia not found.' }
+          $a = $t.IndexOf("@'", $f); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'Nvidia driver script: parse errors.' }
+          Write-Host "Nvidia driver script: $($b - $a) characters, no parse error."
       - name: Keep the exe
         id: exe
         uses: actions/upload-artifact@v4

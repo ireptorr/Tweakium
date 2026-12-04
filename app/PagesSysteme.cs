@@ -1267,6 +1267,7 @@ namespace Tweakium
                 zoneGpu.Children.Add(Etapes.Puces("TypeNvidia", new[] { new[] { "GameReady", "Game Ready", "Pour les jeux : sort le jour des nouveaux jeux." }, new[] { "Studio", "Studio", "Pour la création (montage, 3D, stream) : sort moins souvent, testé plus longtemps." } }, Etapes.C("TypeNvidia") ?? "GameReady", ChercherNvidia));
                 var options = new StackPanel();
                 options.Margin = new Thickness(26, 0, 0, 6);
+                options.Children.Add(Etapes.Option("NvGarderApp", "Garder Nvidia App si elle est installée", true, "Sinon, l'installation allégée la désinstalle."));
                 options.Children.Add(Etapes.Option("NvHdAudio", "Garder le son par HDMI / DisplayPort", true, "Utile si ton écran ou ta télé a des haut-parleurs. Sinon, décoche."));
                 options.Children.Add(Etapes.Option("NvPhysX", "Garder PhysX (quelques anciens jeux)", true, null));
                 options.Children.Add(Etapes.Option("NvPropre", "Installation propre (remet les réglages du pilote à zéro)", false, null));
@@ -1398,6 +1399,8 @@ namespace Tweakium
 
         // Installation « pilote seul » : on garde le pilote, le panneau de configuration classique et, au choix,
         // le son HDMI et PhysX. Tout le reste (Nvidia App, télémétrie, ShadowPlay, FrameView…) est retiré avant l'installation.
+        // Sauf si Nvidia App est installée (et « Garder Nvidia App » coché, par défaut) : l'installeur de Nvidia
+        // désinstalle ce qui manque au paquet, donc le paquet est alors gardé en entier.
         void InstallerNvidia(string fichier)
         {
             string url = "";
@@ -1409,9 +1412,16 @@ namespace Tweakium
                 if (!Regex.IsMatch(url, @"^https://[a-z0-9.-]*\.(nvidia\.com|geforce\.com)/", RegexOptions.IgnoreCase)) { U.Question("Adresse de téléchargement inattendue, refusée :\n" + url, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Stop); return; }
             }
             bool hd = Etapes.O("NvHdAudio"), physx = Etapes.O("NvPhysX"), propre = Etapes.O("NvPropre");
-            string msg = "Installer le pilote Nvidia en version allégée ?" + (fichier == null ? "\n\nVersion " + dernierNvidia[0] + " (" + (typeDernierNvidia == "Studio" ? "Studio" : "Game Ready") + ")." : "") + "\n\nGardé : pilote, panneau de configuration NVIDIA" + (hd ? ", son HDMI" : "") + (physx ? ", PhysX" : "") + ".\nRetiré : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.\n\nL'écran va clignoter pendant l'installation." + (propre ? "\n\nInstallation propre : les réglages du pilote reviennent à zéro." : "");
-            if (U.Question(msg, "Tweakium : pilote Nvidia", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            Moteur.Appeler("Install-PiloteNvidia", Moteur.P("Fichier", fichier ?? "", "Url", url, "HdAudio", hd, "PhysX", physx, "Propre", propre));
+            bool app = PiloteNvidia.AppInstallee(), garderApp = app && Etapes.O("NvGarderApp");
+            // Une phrase par ligne : chacune a sa traduction.
+            string msg = "Installer le pilote Nvidia en version allégée ?" + (fichier == null ? "\n\nVersion " + dernierNvidia[0] + " (" + (typeDernierNvidia == "Studio" ? "Studio" : "Game Ready") + ")." : "");
+            if (garderApp) msg += "\n\nNvidia App est installée : elle est gardée, avec ce dont elle a besoin. Rien n'est retiré du paquet de Nvidia.";
+            else msg += "\n\nGardé : pilote, panneau de configuration NVIDIA" + (hd ? ", son HDMI" : "") + (physx ? ", PhysX" : "") + "."
+                + (app ? "\nRetiré : Nvidia App (elle sera désinstallée), GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste."
+                       : "\nPas installé : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.");
+            msg += "\n\nL'écran va clignoter pendant l'installation." + (propre ? "\n\nInstallation propre : les réglages du pilote reviennent à zéro." : "");
+            if (U.Question(msg, "Tweakium : pilote Nvidia", MessageBoxButton.YesNo, app && !garderApp ? MessageBoxImage.Warning : MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            Moteur.Appeler("Install-PiloteNvidia", Moteur.P("Fichier", fichier ?? "", "Url", url, "HdAudio", hd, "PhysX", physx, "Propre", propre, "GarderApp", garderApp));
         }
 
         // ----- Windows Update -----
@@ -1628,6 +1638,34 @@ namespace Tweakium
                 return res;
             }
             catch (Exception e) { erreur = e.Message; return null; }
+        }
+
+        // Nvidia App (ou l'ancienne GeForce Experience) est-elle installée ? Son programme, ou sa ligne dans la liste des
+        // programmes installés. Le pilote allégé la désinstallerait (l'installeur de Nvidia retire ce qui manque au paquet).
+        public static bool AppInstallee()
+        {
+            try
+            {
+                string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                if (File.Exists(Path.Combine(pf, @"NVIDIA Corporation\NVIDIA app\CEF\NVIDIA app.exe"))) return true;
+                if (File.Exists(Path.Combine(pf, @"NVIDIA Corporation\NVIDIA GeForce Experience\NVIDIA GeForce Experience.exe"))) return true;
+                using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
+                {
+                    if (k == null) return false;
+                    foreach (string n in k.GetSubKeyNames())
+                    {
+                        if (!n.StartsWith("{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (n.EndsWith("_Display.NvApp", StringComparison.OrdinalIgnoreCase) || n.EndsWith("_Display.GFExperience", StringComparison.OrdinalIgnoreCase)) return true;
+                        using (var e = k.OpenSubKey(n))
+                        {
+                            string nom = e == null ? "" : Convert.ToString(e.GetValue("DisplayName"));
+                            if (nom.StartsWith("NVIDIA app", StringComparison.OrdinalIgnoreCase) || nom.StartsWith("NVIDIA GeForce Experience", StringComparison.OrdinalIgnoreCase)) return true;
+                        }
+                    }
+                }
+            }
+            catch (Exception e) { Programme.Trace("Nvidia App : " + e.Message); }
+            return false;
         }
 
         // Réponse gardée de moins d'une heure (sinon null).

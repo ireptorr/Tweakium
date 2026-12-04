@@ -6803,3 +6803,19 @@ Copie de Tweakium et de tes réglages	Tweakium und deine Einstellungen werden ko
 Copie des pilotes réseau de ce PC	Netzwerktreiber dieses PCs werden kopiert
 Windows 11 IoT Enterprise LTSC 2024 (en-us)	Windows 11 IoT Enterprise LTSC 2024 (en-us)
 L'ISO n'est pas modifié.	Die ISO wird nicht verändert.
+Garder Nvidia App si elle est installée	Nvidia App behalten, falls installiert
+Sinon, l'installation allégée la désinstalle.	Sonst deinstalliert die schlanke Installation sie.
+Nvidia App est installée : elle est gardée, avec ce dont elle a besoin. Rien n'est retiré du paquet de Nvidia.	Nvidia App ist installiert: Sie bleibt erhalten, mit allem, was sie braucht. Aus dem Nvidia-Paket wird nichts entfernt.
+Gardé : pilote, panneau de configuration NVIDIA.	Behalten: Treiber, NVIDIA-Systemsteuerung.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI.	Behalten: Treiber, NVIDIA-Systemsteuerung, HDMI-Ton.
+Gardé : pilote, panneau de configuration NVIDIA, PhysX.	Behalten: Treiber, NVIDIA-Systemsteuerung, PhysX.
+Gardé : pilote, panneau de configuration NVIDIA, son HDMI, PhysX.	Behalten: Treiber, NVIDIA-Systemsteuerung, HDMI-Ton, PhysX.
+Retiré : Nvidia App (elle sera désinstallée), GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Entfernt: Nvidia App (wird deinstalliert), GeForce Experience, Telemetrie, ShadowPlay, FrameView und der Rest.
+Pas installé : Nvidia App, GeForce Experience, télémétrie, ShadowPlay, FrameView et le reste.	Nicht installiert: Nvidia App, GeForce Experience, Telemetrie, ShadowPlay, FrameView und der Rest.
+L'écran va clignoter pendant l'installation.	Der Bildschirm flackert während der Installation.
+Installation propre : les réglages du pilote reviennent à zéro.	Saubere Installation: Die Treibereinstellungen werden zurückgesetzt.
+Nvidia App est installée : rien n'est retiré du paquet, pour ne pas la désinstaller.	Nvidia App ist installiert: Aus dem Paket wird nichts entfernt, damit sie nicht deinstalliert wird.
+Pilote installé. Pas besoin de redémarrer.	Treiber installiert. Kein Neustart nötig.
+Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Treiber installiert. Nvidia verlangt einen Neustart des PCs zum Abschluss.
+Installation annulée par l'installeur de Nvidia (code {*}).	Installation vom Nvidia-Installer abgebrochen (Code {0}).
+L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	Der Nvidia-Installer ist fehlgeschlagen (Code {0}). Starte den PC neu und versuche es erneut. Sein Protokoll: {1}
