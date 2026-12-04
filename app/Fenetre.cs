@@ -474,7 +474,7 @@ namespace Tweakium
             var col = Fenetre.FindName("ColonneMenu") as ColumnDefinition;
             if (col != null) col.Width = new GridLength(reduire ? 70 : 280);
             var cadre = Fenetre.FindName("CadreMenu") as DockPanel;
-            // Réduit : icônes centrées dans une barre de 70 px (la marge droite laisse la place à l'ascenseur).
+            // Réduit : icônes dans une barre de 70 px ; l'ascenseur fin passe dans la marge de droite, sans toucher aux icônes.
             if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 26, 6, 14) : new Thickness(16, 26, 16, 14);
             var marque = Fenetre.FindName("MarqueMenu") as FrameworkElement;
             if (marque != null) marque.Visibility = vis;
@@ -499,6 +499,17 @@ namespace Tweakium
                 foreach (var b in g.Children.OfType<Border>().Where(y => Equals(y.Tag, "pastille"))) b.Visibility = vis;
             }
             Adapter();
+        }
+
+        // Captures : l'ascenseur du menu montré comme quand la souris est dessus (il est caché sinon).
+        public void MontrerAscenseurMenu(bool oui)
+        {
+            var sv = Fenetre.FindName("DefileMenu") as ScrollViewer;
+            if (sv == null) return;
+            sv.ApplyTemplate();
+            var barre = sv.Template == null ? null : sv.Template.FindName("PART_VerticalScrollBar", sv) as ScrollBar;
+            if (barre == null) return;
+            if (oui) barre.Opacity = 1; else barre.ClearValue(UIElement.OpacityProperty);
         }
 
         // Nombres à droite du menu : réglages appliqués par thème, nombre de logiciels…
