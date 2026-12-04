@@ -531,15 +531,12 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
       if (Get-Service -Name WSAIFabricSvc -ErrorAction SilentlyContinue) {
           Set-Service -Name WSAIFabricSvc -StartupType Disabled
       }
-      # Store/MSIX PowerShell 7 can hang or fail COM activation in DISM.
-      $RecallCommand = {
+      # Tweakium runs Windows PowerShell 5.1, where DISM works in-process: no separate powershell.exe.
+      try {
           Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart -ErrorAction Stop | Out-Null
+      } catch {
+          throw "Failed to disable Recall: $($_.Exception.Message)"
       }
-      $RecallOutput = powershell.exe -NoProfile -NonInteractive -Command $RecallCommand 2>&1
-      if ($LASTEXITCODE -ne 0) {
-          throw "Failed to disable Recall (exit code $LASTEXITCODE): $(($RecallOutput | Out-String).Trim())"
-      }
-      $RecallOutput | ForEach-Object { Write-Host $_ }
 
       Write-Host "Windows AI Disabled"
       
