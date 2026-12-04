@@ -158,3 +158,68 @@ jobs:
             Write-Host ('{0,12:N0}  {1}  {2}  {3}' -f $x.Taille, $s.Status, $s.SignerCertificate.Subject, $x.Nom)
           }
           Write-Host ("Total {0:N0} bytes in {1} requests, {2:N0} bytes received, {3}" -f $total, $p.Requetes, $p.Recus, $t.Elapsed)
+          "LANGUE_PAQUETS=$dest" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+      - name: Get a real English Windows 11 24H2 ISO (Microsoft evaluation center)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{ n = 'FreeGB'; e = { [Math]::Round($_.Free / 1GB, 1) } }, @{ n = 'UsedGB'; e = { [Math]::Round($_.Used / 1GB, 1) } } -AutoSize | Out-String | Write-Host
+          $disque = (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free } | Sort-Object Free -Descending | Select-Object -First 1).Name + ':'
+          $lien = $null
+          foreach ($pg in 'https://www.microsoft.com/en-us/evalcenter/download-windows-11-iot-enterprise-ltsc-eval', 'https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise') {
+            try { $h = (Invoke-WebRequest -UseBasicParsing $pg).Content } catch { Write-Host "$pg : $($_.Exception.Message)"; continue }
+            $liens = @([regex]::Matches($h, 'https://go\.microsoft\.com/fwlink/\?linkid=\d+[^"''\s<>]*') | ForEach-Object { $_.Value -replace '&amp;', '&' } | Select-Object -Unique)
+            Write-Host "$pg : $($liens.Count) links"
+            foreach ($l in $liens) {
+              try { $r = [Net.WebRequest]::Create($l); $r.Method = 'HEAD'; $rep = $r.GetResponse(); $u = $rep.ResponseUri.AbsoluteUri; $len = $rep.ContentLength; $rep.Close() } catch { continue }
+              Write-Host "  $l -> $u ($len)"
+              if (-not $lien -and $u -match '\.iso$' -and $u -match '(?i)en-us' -and $u -notmatch '(?i)arm64|a64') { $lien = $u }
+            }
+            if ($lien) { break }
+          }
+          if (-not $lien) { throw 'No English evaluation ISO found.' }
+          $iso = "$disque\essai\" + [IO.Path]::GetFileName(([Uri]$lien).AbsolutePath)
+          New-Item -ItemType Directory -Force (Split-Path $iso) | Out-Null
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          curl.exe -L -s -S -o $iso $lien
+          if ($LASTEXITCODE -ne 0) { throw "curl: $LASTEXITCODE" }
+          Write-Host ("ISO: $iso, {0:N0} bytes in {1}" -f (Get-Item $iso).Length, $t.Elapsed)
+          "ESSAI_ISO=$iso" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+      - name: Create the ISO with the language added (Tweakium's own script)
+        shell: powershell
+        run: |
+          Add-Type -Path app\ScriptIso.cs
+          $iso = $env:ESSAI_ISO
+          $sortie = $iso -replace '\.iso$', '-Tweakium.iso'
+          $base = Join-Path (Split-Path $iso) 'ajouts'
+          New-Item -ItemType Directory -Force "$base\Tweakium", "$base\Sauvegarde\Documents\Documents" | Out-Null
+          Set-Content "$base\Tweakium\Tweakium.exe" 'test' ; Set-Content "$base\Sauvegarde\Documents\Documents\note.txt" 'test'; Set-Content "$base\Sauvegarde\applis-winget.json" '{}'
+          $xml = "$base\autounattend.xml"; Set-Content $xml '<?xml version="1.0" encoding="utf-8"?><unattend xmlns="urn:schemas-microsoft-com:unattend"></unattend>'
+          $tweakium = "$base\Tweakium"; $pilotes = $false
+          $langue = '${{ inputs.languagepack }}'; $paquets = $env:LANGUE_PAQUETS
+          $sauvegarde = @("$base\Sauvegarde\Documents", "$base\Sauvegarde\applis-winget.json"); $tailleSauvegarde = 1000
+          $dernier = "$base\dernier-iso.txt"
+          $m = Mount-DiskImage -ImagePath $iso -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter
+          $img = @('install.wim', 'install.esd') | ForEach-Object { "${l}:\sources\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $eds = @(Get-WindowsImage -ImagePath $img)
+          $eds | ForEach-Object { Write-Host "Edition $($_.ImageIndex): $($_.ImageName) ($([Math]::Round($_.ImageSize / 1GB, 1)) GB)" }
+          Write-Host "lang.ini:"; Get-Content "${l}:\sources\lang.ini" | Write-Host
+          $e = $eds | Where-Object { $_.ImageName -match 'IoT' } | Select-Object -First 1
+          if (-not $e) { $e = $eds[0] }
+          $edition = $e.ImageIndex
+          Dismount-DiskImage -ImagePath $iso | Out-Null
+          $t = [Diagnostics.Stopwatch]::StartNew()
+          . ([scriptblock]::Create([Tweakium.ScriptIso]::CodeLangue))
+          & ([scriptblock]::Create([Tweakium.ScriptIso]::Code))
+          Write-Host "Script time: $($t.Elapsed)"
+          if (-not (Test-Path $sortie)) { throw 'No new ISO.' }
+          Write-Host ("New ISO: {0:N0} bytes (original {1:N0})" -f (Get-Item $sortie).Length, (Get-Item $iso).Length)
+          $m = Mount-DiskImage -ImagePath $sortie -Access ReadOnly -PassThru; Start-Sleep 3; $l = ($m | Get-Volume).DriveLetter
+          Write-Host "===== NEW ISO ====="
+          Get-ChildItem "${l}:\" | ForEach-Object { Write-Host "  $($_.Name)" }
+          Get-ChildItem "${l}:\Tweakium" -Recurse | ForEach-Object { Write-Host "  $($_.FullName)" }
+          Get-ChildItem "${l}:\sources" -Filter 'install.*' | ForEach-Object { Write-Host ("  {0} {1:N0}" -f $_.Name, $_.Length) }
+          Write-Host "lang.ini:"; Get-Content "${l}:\sources\lang.ini" | Write-Host
+          $i = Get-WindowsImage -ImagePath "${l}:\sources\install.wim" -Index 1
+          Write-Host "Edition: $($i.ImageName) / $($i.EditionId) / $($i.Version) / languages: $(@($i.Languages) -join ', ') / default: $(@($i.Languages)[$i.DefaultLanguageIndex])"
+          foreach ($f in 'boot\etfsboot.com', 'efi\microsoft\boot\efisys.bin', 'sources\boot.wim', 'autounattend.xml') { Write-Host "  $f : $(Test-Path "${l}:\$f")" }
