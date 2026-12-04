@@ -2987,7 +2987,7 @@ Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s
 Les sites ne peuvent plus te faire créer une clé d'accès (passkey) rangée dans Windows Hello ou dans le gestionnaire de mots de passe d'Edge et de Chrome. Ces clés sont perdues à chaque réinstallation de Windows, et c'est ce qui fait apparaître ensuite la fenêtre « Sécurité Windows : insérez votre clé de sécurité ». Stratégie officielle PasswordManagerPasskeysEnabled (Edge 145 et Chrome 132 ou plus récents).	Sites can no longer make you create a passkey stored in Windows Hello or in the Edge and Chrome password manager. These keys are lost with every Windows reinstall, and that's what later brings up the “Windows Security: insert your security key” window. Official PasswordManagerPasskeysEnabled policy (Edge 145 and Chrome 132 or newer).
 Les sites ne pourront plus utiliser de clé d'accès ni de clé de sécurité USB dans ces navigateurs : il faudra passer par le mot de passe ou un code (un site peut être autorisé dans le menu de l'extension). L'extension lit les pages pour y bloquer ces demandes et se met à jour toute seule depuis la boutique officielle. Chrome et Edge afficheront « géré par votre organisation ». Annulable : l'extension est retirée.	Sites will no longer be able to use a passkey or USB security key in these browsers: you'll go through the password or a code (a site can be allowed in the extension menu). The extension reads pages to block these requests and updates itself from the official store. Chrome and Edge will show “managed by your organization”. Can be undone: the extension is removed.
 Les sources de chaque réglage et les licences sont dans la page Crédits.	The sources of each setting and the licenses are on the Credits page.
-Les textes complets des licences sont dans LICENCES-TIERS.txt (dans le dépôt GitHub de Tweakium).	The full license texts are in LICENCES-TIERS.txt (in Tweakium's GitHub repository).
+Les textes complets des licences sont dans THIRD-PARTY-LICENSES.txt (dans le dépôt GitHub de Tweakium).	The full license texts are in THIRD-PARTY-LICENSES.txt (in Tweakium's GitHub repository).
 Les très vieux PC ou les cartes graphiques faibles. Sur un PC de jeu, ça ne donne pas d'image par seconde en plus.	Very old PCs or weak graphics cards. On a gaming PC, it doesn't add frames per second.
 Les tutos vidéo qui accompagnent le pack.	The video tutorials that come with the pack.
 Les vidéos en basse définition (YouTube, Twitch, films en 720p ou 1080p) sont agrandies et affinées par la carte : image plus nette. Rouvre le navigateur ou le lecteur après un changement.	Low-resolution videos (YouTube, Twitch, 720p or 1080p movies) are upscaled and sharpened by the card: sharper image. Reopen the browser or player after a change.
@@ -3168,7 +3168,7 @@ Mise à l'échelle de l'image (NIS)	Image scaling (NIS)
 Mise à l'échelle par nombre entier	Integer scaling
 Mises à jour	Updates
 Mises à jour (winget)	Updates (winget)
-Mises à jour : aucun dépôt GitHub réglé (fichier depot-github.txt).	Updates: no GitHub repository set (depot-github.txt file).
+Mises à jour : aucun dépôt GitHub réglé (fichier github-repo.txt).	Updates: no GitHub repository set (github-repo.txt file).
 Mises à jour : {*}	Updates: {0}
 Mises à jour de sécurité seulement	Security updates only
 Mises à jour et réglages des manettes Xbox. Couper : la manette Xbox marche, mais sans mise à jour ni réglages avancés.\n\nAction : démarrage Désactivé.	Xbox controller updates and settings. Turning it off: the Xbox controller works, but without updates or advanced settings.\n\nAction: startup Disabled.
@@ -3542,7 +3542,7 @@ Pas de carte graphique AMD sur ce PC.	No AMD graphics card on this PC.
 Pas de carte graphique Nvidia sur ce PC.	No Nvidia graphics card on this PC.
 Pas de choix de disposition sur le bouton Agrandir	No layout choice on the Maximize button
 Pas de contenu suggéré dans Paramètres	No suggested content in Settings
-Pas de dépôt GitHub réglé (fichier depot-github.txt).	No GitHub repository set (depot-github.txt file).
+Pas de dépôt GitHub réglé (fichier github-repo.txt).	No GitHub repository set (github-repo.txt file).
 Pas de désinstalleur	No uninstaller
 Pas de désinstalleur utilisable : chercher ce qui reste et le retirer	No usable uninstaller: look for what's left and remove it
 Pas de flou sur l'écran de connexion	No blur on the sign-in screen

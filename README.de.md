@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banniere.png" alt="Tweakium" width="100%">
+  <img src="docs/banner.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 > **„Der Computer wurde durch Windows geschützt“?** Die .exe ist noch nicht signiert, daher kann SmartScreen diese Warnung anfangs zeigen. Klicke auf *Weitere Informationen* und dann auf *Trotzdem ausführen*. Der komplette Quellcode liegt hier, und du kannst [die .exe selbst erstellen](#-die-exe-selbst-erstellen).
 
 <p align="center">
-  <img src="docs/captures/en/accueil-noir.png" alt="Startseite von Tweakium" width="100%">
+  <img src="docs/screenshots/en/home-black.png" alt="Startseite von Tweakium" width="100%">
 </p>
 
 ## ✨ Highlights
@@ -54,24 +54,24 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/en/jeu-noir.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
-    <td width="50%"><img src="docs/captures/en/boite-usage-noir.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/gaming.png" alt="Spiel und Leistung"><br><sub><b>Spiel und Leistung</b>: ein Schalter pro Einstellung, und alle risikolosen Einstellungen der Seite mit einem Klick.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub><b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium erledigt den Rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/apercu-cote-noir.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
-    <td width="50%"><img src="docs/captures/en/accueil-blanc.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/interface-preview.png" alt="Oberflächeneinstellungen mit Vorher-nachher-Vorschau"><br><sub><b>Oberfläche</b>: eine Vorher-nachher-Vorschau für optische Einstellungen.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="Design Weiß"><br><sub><b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/demarrage-noir.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
-    <td width="50%"><img src="docs/captures/en/desinstaller-noir.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/startup.png" alt="Autostart-Programme"><br><sub><b>Autostart-Programme</b>: ein Tipp in einer Zeile unter den Programmen, die Tweakium kennt.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/uninstall.png" alt="Software deinstallieren"><br><sub><b>Deinstallieren</b>: der offizielle Deinstaller, danach alles, was er zurücklässt.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/reseau-noir.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
-    <td width="50%"><img src="docs/captures/en/mesures-noir.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/network-adapter.png" alt="Netzwerkadapter"><br><sub><b>Netzwerkadapter</b>: die versteckten Einstellungen deiner Karte, für einen stabileren Ping.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/measurements.png" alt="Messungen"><br><sub><b>Messungen</b>: FPS in deinen Spielen, Start, Arbeitsspeicher und Latenz, vorher und nachher.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/outils-noir.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
-    <td width="50%"><img src="docs/captures/en/menu-reduit-noir.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/tools.png" alt="Tools"><br><sub><b>Tools</b>: einmalige Reparaturen und offizielle Websites, ganz ohne aufpoppende Fenster.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/services-collapsed-menu.png" alt="Dienste mit eingeklapptem Menü"><br><sub><b>Dienste</b>: nach Risiko gruppiert, mit auf Symbole eingeklapptem Menü (Strg+B).</sub></td>
   </tr>
 </table>
 
@@ -112,9 +112,9 @@ Tweakium läuft komplett aus seiner .exe und schreibt nur nach:
 Alles nutzt den C#-Compiler, der schon in Windows steckt (.NET Framework 4), ohne Download:
 
 1. Klone oder lade dieses Repository herunter.
-2. Doppelklicke auf `lanceur\Compiler-Exe.cmd`.
+2. Doppelklicke auf `build\Build-Exe.cmd`.
 
-`Tweakium.exe` erscheint im Hauptordner des Repositorys. Die Oberfläche liegt in `app\` (C# und WPF); die Engine (`Tweakium.ps1`), die Kataloge (`catalogue\`), die Übersetzungen (`langues\`) und die Ultimate-Skripte (`Ultimate\`) stecken in der .exe und laufen im Arbeitsspeicher mit der PowerShell von Windows.
+`Tweakium.exe` erscheint im Hauptordner des Repositorys. Die Oberfläche liegt in `app\` (C# und WPF); die Engine (`Tweakium.ps1`), die Kataloge (`catalogue\`), die Übersetzungen (`languages\`) und die Ultimate-Skripte (`Ultimate\`) stecken in der .exe und laufen im Arbeitsspeicher mit der PowerShell von Windows.
 
 ## ⚠️ Hinweis
 
@@ -139,7 +139,7 @@ Ohne diese Projekte gäbe es Tweakium nicht. Danke an ihre Autoren!
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** von Intel, MIT-Lizenz: Messung der Bilder pro Sekunde, aus dem offiziellen Repository geladen, nicht enthalten.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** von TheConfax, MIT-Lizenz: Erweiterung aus den offiziellen Browser-Stores, nur wenn du die Einstellung einschaltest, die Passkeys blockiert.
 
-Details und Lizenztexte stehen in [`LICENCES-TIERS.txt`](LICENCES-TIERS.txt) und auf der Seite **Mitwirkende** der App.
+Details und Lizenztexte stehen in [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt) und auf der Seite **Mitwirkende** der App.
 
 ## 📄 Lizenz
 

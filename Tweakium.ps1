@@ -19,7 +19,7 @@
         annulé seul. Ce qui ne peut pas être annulé est signalé.
       - Aucun .exe n'est téléchargé depuis le GitHub d'Ultimate : l'outil ouvre le site officiel.
 
-    Code repris ou adapté de deux projets sous licence MIT (voir LICENCES-TIERS.txt) :
+    Code repris ou adapté de deux projets sous licence MIT (voir THIRD-PARTY-LICENSES.txt) :
       - ChrisTitusTech/winutil   (Copyright (c) 2022 CT Tech Group LLC)
       - FR33THYFR33THY/Ultimate  (Copyright (c) FR33THY)
 
@@ -2056,11 +2056,11 @@ try {
     }
 
     # ----- Mise à jour de l'outil -----
-    $Script:FichierDepot = Join-Path $Script:Racine 'depot-github.txt'
+    $Script:FichierDepot = Join-Path $Script:Racine 'github-repo.txt'
     function Get-DepotGitHub {
-        # depot-github.txt : à côté du script (version dossier, ou intégré au .exe), sinon dans ProgramData\Tweakium.
-        if ($Script:Integre) { $d = [string](Get-TexteInterne 'depot-github.txt'); if ($d.Trim() -match '^[\w.-]+/[\w.-]+$') { return $d.Trim() } }
-        foreach ($f in @($Script:FichierDepot, (Join-Path $Script:Dossier 'depot-github.txt'))) {
+        # github-repo.txt : à côté du script (version dossier, ou intégré au .exe), sinon dans ProgramData\Tweakium.
+        if ($Script:Integre) { $d = [string](Get-TexteInterne 'github-repo.txt'); if ($d.Trim() -match '^[\w.-]+/[\w.-]+$') { return $d.Trim() } }
+        foreach ($f in @($Script:FichierDepot, (Join-Path $Script:Dossier 'github-repo.txt'))) {
             try { if (Test-Path -LiteralPath $f) { $d = (Get-Content -LiteralPath $f -Raw).Trim(); if ($d -match '^[\w.-]+/[\w.-]+$') { return $d } } } catch { }
         }
         return $null

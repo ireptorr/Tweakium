@@ -1,93 +1,93 @@
-# Essai de Tweakium sur une machine Windows de GitHub, lancé à la main (onglet Actions > Essai de Tweakium).
-# Rien n'est modifié : l'appli tourne en simulation, fait son auto-test, puis ses captures d'écran.
-# Le journal de l'exécution montre le résultat de l'auto-test et les textes restés sans traduction.
-name: Essai de Tweakium
+# Tests Tweakium on a GitHub Windows machine, started by hand (Actions tab > Test Tweakium).
+# Nothing is changed: the app runs in simulation mode, runs its self-test, then takes its screenshots.
+# The run log shows the self-test result and the texts that are still untranslated.
+name: Test Tweakium
 
 on:
   workflow_dispatch:
     inputs:
-      langue:
-        description: "Langue de l'interface (fr, en, es, pt, de)"
+      language:
+        description: "Interface language (fr, en, es, pt, de)"
         default: en
-      captures:
-        description: "Images à afficher dans le journal (début du nom, séparés par des virgules ; vide = aucune ; « aucune » = ne pas faire les captures)"
+      screenshots:
+        description: "Screenshots to print in the log (start of the name, comma-separated; empty = none; 'skip' = do not take screenshots)"
         default: ""
       defender:
-        description: "oui = allumer la protection en temps réel de Microsoft Defender pendant l'auto-test et montrer ce qu'il détecte"
-        default: "non"
+        description: "yes = turn on Microsoft Defender real-time protection during the self-test and show what it detects"
+        default: "no"
 
 permissions:
   contents: read
 
 jobs:
-  essai:
+  test:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Construire Tweakium.exe
+      - name: Build Tweakium.exe
         shell: powershell
-        run: .\lanceur\Construire-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
-      - name: Allumer Microsoft Defender
-        if: inputs.defender == 'oui'
+        run: .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+      - name: Turn on Microsoft Defender
+        if: inputs.defender == 'yes'
         shell: powershell
         run: |
           $p = Get-MpPreference
           foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
           foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
           Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
-          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures : $_" }
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
           Start-Sleep 5
           Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AntivirusSignatureVersion
           Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring, MAPSReporting
-      - name: Auto-test en simulation
+      - name: Self-test in simulation mode
         shell: powershell
         run: |
           $d = 'C:\ProgramData\Tweakium'
           New-Item -ItemType Directory -Force $d | Out-Null
-          Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.langue }}' -Encoding ASCII
+          Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Test', "$env:RUNNER_TEMP\test.txt", '-TextesManquants', "$env:RUNNER_TEMP\manquants-test.txt" -PassThru
-          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Délai dépassé.' }
-          Write-Host '===== AUTO-TEST ====='
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
+          Write-Host '===== SELF-TEST ====='
           if (Test-Path "$env:RUNNER_TEMP\test.txt") { Get-Content "$env:RUNNER_TEMP\test.txt" -Encoding UTF8 }
-          Write-Host '===== DÉMARRAGE ====='
+          Write-Host '===== STARTUP LOG ====='
           Get-Content "$d\dernier-lancement.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
-      - name: Ce que Defender a vu
-        if: inputs.defender == 'oui'
+      - name: What Defender saw
+        if: inputs.defender == 'yes'
         shell: powershell
         run: |
           Start-Sleep 10
-          Write-Host '===== DÉTECTIONS ====='
+          Write-Host '===== DETECTIONS ====='
           Get-MpThreatDetection | Format-List *
           Get-MpThreat | Format-List *
-          Write-Host '===== JOURNAL DEFENDER ====='
+          Write-Host '===== DEFENDER LOG ====='
           Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117, 1015 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
-          Write-Host "L'exe est-il encore là ? $(Test-Path "$env:RUNNER_TEMP\Tweakium.exe")"
-      - name: Captures en simulation
-        if: inputs.captures != 'aucune'
+          Write-Host "Is the exe still there? $(Test-Path "$env:RUNNER_TEMP\Tweakium.exe")"
+      - name: Screenshots in simulation mode
+        if: inputs.screenshots != 'skip'
         shell: powershell
         run: |
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures", '-TextesManquants', "$env:RUNNER_TEMP\manquants-captures.txt" -PassThru
-          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Délai dépassé.' }
-          Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} octets' -f $_.Name, $_.Length) }
-      - name: Textes sans traduction
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
+          Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+      - name: Untranslated texts
         shell: powershell
         run: |
           $t = @()
           foreach ($f in 'manquants-test.txt', 'manquants-captures.txt') { if (Test-Path "$env:RUNNER_TEMP\$f") { $t += Get-Content "$env:RUNNER_TEMP\$f" -Encoding UTF8 } }
           $t = $t | Sort-Object -Unique
-          Write-Host "===== $($t.Count) TEXTES SANS TRADUCTION ====="
-          $t | ForEach-Object { Write-Host "MANQUE|$_" }
-      - name: Images demandées (base64)
-        if: inputs.captures != '' && inputs.captures != 'aucune'
+          Write-Host "===== $($t.Count) UNTRANSLATED TEXTS ====="
+          $t | ForEach-Object { Write-Host "MISSING|$_" }
+      - name: Requested screenshots (base64)
+        if: inputs.screenshots != '' && inputs.screenshots != 'skip'
         shell: powershell
         run: |
-          foreach ($n in '${{ inputs.captures }}'.Split(',')) {
+          foreach ($n in '${{ inputs.screenshots }}'.Split(',')) {
             foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures" -Filter "$($n.Trim())*.png" -ErrorAction SilentlyContinue) {
               Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
             }
           }
-      - name: Catalogue (gzip, base64)
+      - name: Catalog (gzip, base64)
         shell: powershell
         run: |
           $c = Get-ChildItem 'C:\ProgramData\Tweakium\cache' -Filter 'catalogue-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1

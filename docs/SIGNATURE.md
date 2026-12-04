@@ -1,36 +1,36 @@
-# Signer Tweakium.exe gratuitement (SignPath Foundation)
+# Signing Tweakium.exe for free (SignPath Foundation)
 
-Sans signature, Windows SmartScreen affiche « Windows a protégé votre ordinateur » au premier lancement, et certains antivirus se méfient d'un exe inconnu. **SignPath Foundation** signe gratuitement les logiciels libres avec son propre certificat : l'exe affiche alors un éditeur vérifié.
+Without a signature, Windows SmartScreen shows "Windows protected your PC" on first launch, and some antivirus software distrusts an unknown exe. **SignPath Foundation** signs open source software for free with its own certificate: the exe then shows a verified publisher.
 
-## Ce qui est déjà prêt dans le dépôt
+## What is already in the repository
 
-- `.github/workflows/construire.yml` : GitHub construit `Tweakium.exe` sur une machine Windows à chaque modification de `main` et à chaque pull request (ça vérifie aussi que tout compile). L'exe est gardé dans l'onglet **Actions** › l'exécution › **Artifacts**.
-- Le job **signer** est déjà écrit. Il reste éteint tant que la variable `SIGNPATH_ORGANIZATION_ID` n'existe pas.
-- L'exe porte déjà un nom de produit et une version (`AssemblyProduct`, `AssemblyVersion` dans `app/Programme.cs`), exigés par SignPath.
-- Licence MIT (acceptée par SignPath), dépôt public.
+- `.github/workflows/build.yml`: GitHub builds `Tweakium.exe` on a Windows machine on every change to `main` and on every pull request (this also checks that everything compiles). The exe is kept in the **Actions** tab › the run › **Artifacts**.
+- The **sign** job is already written. It stays off as long as the `SIGNPATH_ORGANIZATION_ID` variable does not exist.
+- The exe already has a product name and a version (`AssemblyProduct`, `AssemblyVersion` in `app/Programme.cs`), as SignPath requires.
+- MIT license (accepted by SignPath), public repository.
 
-## Ce qu'Abel doit faire (une seule fois)
+## What the maintainer has to do (once)
 
-1. **Activer la double authentification** sur le compte GitHub (Paramètres › Password and authentication). SignPath l'exige pour toute l'équipe.
-2. **Faire la demande** sur [signpath.org/apply](https://signpath.org/apply) : nom du projet Tweakium, dépôt `github.com/ireptorr/tweakium`, licence MIT, page de téléchargement = les Releases GitHub.
-3. Quand le projet est accepté, SignPath donne un identifiant d'organisation et un jeton. Dans GitHub › Settings › **Secrets and variables › Actions** :
-   - secret `SIGNPATH_API_TOKEN` = le jeton,
-   - variable `SIGNPATH_ORGANIZATION_ID` = l'identifiant.
-   Si SignPath choisit d'autres noms que `tweakium` (projet) et `release-signing` (règle de signature), les changer dans `construire.yml`.
-4. Ajouter la section ci-dessous au README (obligatoire pour SignPath), puis publier les versions avec l'exe du job **signer** (`Tweakium-signe`).
+1. **Turn on two-factor authentication** on the GitHub account (Settings › Password and authentication). SignPath requires it for the whole team.
+2. **Apply** at [signpath.org/apply](https://signpath.org/apply): project name Tweakium, repository `github.com/ireptorr/Tweakium`, MIT license, download page = GitHub Releases.
+3. Once the project is accepted, SignPath gives an organization ID and a token. In GitHub › Settings › **Secrets and variables › Actions**:
+   - secret `SIGNPATH_API_TOKEN` = the token,
+   - variable `SIGNPATH_ORGANIZATION_ID` = the ID.
+   If SignPath picks other names than `tweakium` (project) and `release-signing` (signing policy), change them in `build.yml`.
+4. Add the section below to the README (required by SignPath), then publish releases with the exe from the **sign** job (`Tweakium-signed`).
 
-Chaque signature doit être **approuvée à la main** par Abel sur le site de SignPath : rien n'est signé sans lui.
+Every signature must be **approved by hand** by the maintainer on the SignPath website: nothing is signed without them.
 
-## Section à ajouter au README une fois accepté
+## Section to add to the README once accepted
 
 ```markdown
 ## Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-- Auteur, relecteur et approbateur : [ireptorr](https://github.com/ireptorr)
-- Chaque version est construite par GitHub Actions à partir de ce dépôt, puis signée après approbation manuelle.
-- Confidentialité : Tweakium n'envoie aucune donnée. Il ne se connecte qu'aux sites officiels dont il a besoin (Microsoft, GitHub, éditeurs des pilotes et des logiciels) quand tu le lui demandes.
+- Author, reviewer and approver: [ireptorr](https://github.com/ireptorr)
+- Every release is built by GitHub Actions from this repository, then signed after manual approval.
+- Privacy: Tweakium sends no data. It only connects to the official websites it needs (Microsoft, GitHub, driver and software publishers) when you ask it to.
 ```
 
-Sources : [conditions de SignPath Foundation](https://signpath.org/terms), [intégration GitHub de SignPath](https://docs.signpath.io/trusted-build-systems/github).
+Sources: [SignPath Foundation terms](https://signpath.org/terms), [SignPath GitHub integration](https://docs.signpath.io/trusted-build-systems/github).

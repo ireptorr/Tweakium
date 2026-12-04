@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banniere.png" alt="Tweakium" width="100%">
+  <img src="docs/banner.png" alt="Tweakium" width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 > **"Windows protected your PC"?** The .exe isn't code-signed yet, so SmartScreen may show this warning at first. Click *More info*, then *Run anyway*. The full source code is here, and you can [build the .exe yourself](#-build-the-exe).
 
 <p align="center">
-  <img src="docs/captures/en/accueil-noir.png" alt="Tweakium home screen" width="100%">
+  <img src="docs/screenshots/en/home-black.png" alt="Tweakium home screen" width="100%">
 </p>
 
 ## ✨ Highlights
@@ -54,24 +54,24 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/en/jeu-noir.png" alt="Gaming and performance"><br><sub><b>Gaming and performance</b>: a switch per setting, and every risk-free setting of the page in one click.</sub></td>
-    <td width="50%"><img src="docs/captures/en/boite-usage-noir.png" alt="Optimize my PC"><br><sub><b>Optimize my PC</b>: pick what your PC is for, Tweakium does the rest.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/gaming.png" alt="Gaming and performance"><br><sub><b>Gaming and performance</b>: a switch per setting, and every risk-free setting of the page in one click.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Optimize my PC"><br><sub><b>Optimize my PC</b>: pick what your PC is for, Tweakium does the rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/apercu-cote-noir.png" alt="Interface settings with a before and after preview"><br><sub><b>Interface</b>: a before and after preview for visual settings.</sub></td>
-    <td width="50%"><img src="docs/captures/en/accueil-blanc.png" alt="White theme"><br><sub><b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/interface-preview.png" alt="Interface settings with a before and after preview"><br><sub><b>Interface</b>: a before and after preview for visual settings.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="White theme"><br><sub><b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/demarrage-noir.png" alt="Startup programs"><br><sub><b>Startup programs</b>: a one-line verdict under the programs Tweakium knows.</sub></td>
-    <td width="50%"><img src="docs/captures/en/desinstaller-noir.png" alt="Uninstall software"><br><sub><b>Uninstall</b>: the official uninstaller, then everything it leaves behind.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/startup.png" alt="Startup programs"><br><sub><b>Startup programs</b>: a one-line verdict under the programs Tweakium knows.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/uninstall.png" alt="Uninstall software"><br><sub><b>Uninstall</b>: the official uninstaller, then everything it leaves behind.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/reseau-noir.png" alt="Network adapter"><br><sub><b>Network adapter</b>: the hidden settings of your card, for a steadier ping.</sub></td>
-    <td width="50%"><img src="docs/captures/en/mesures-noir.png" alt="Measurements"><br><sub><b>Measurements</b>: FPS in your games, startup, memory and latency, before and after.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/network-adapter.png" alt="Network adapter"><br><sub><b>Network adapter</b>: the hidden settings of your card, for a steadier ping.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/measurements.png" alt="Measurements"><br><sub><b>Measurements</b>: FPS in your games, startup, memory and latency, before and after.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/captures/en/outils-noir.png" alt="Tools"><br><sub><b>Tools</b>: one-off repairs and official websites, without any pop-up window.</sub></td>
-    <td width="50%"><img src="docs/captures/en/menu-reduit-noir.png" alt="Services with the menu collapsed"><br><sub><b>Services</b>: grouped by risk, with the menu collapsed to icons (Ctrl+B).</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/tools.png" alt="Tools"><br><sub><b>Tools</b>: one-off repairs and official websites, without any pop-up window.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/services-collapsed-menu.png" alt="Services with the menu collapsed"><br><sub><b>Services</b>: grouped by risk, with the menu collapsed to icons (Ctrl+B).</sub></td>
   </tr>
 </table>
 
@@ -110,9 +110,9 @@ Tweakium runs entirely from its .exe and only writes to:
 Everything uses the C# compiler already included in Windows (.NET Framework 4), nothing to download:
 
 1. Clone or download this repository.
-2. Double-click `lanceur\Compiler-Exe.cmd`.
+2. Double-click `build\Build-Exe.cmd`.
 
-`Tweakium.exe` appears at the root of the repository. The interface lives in `app\` (C# and WPF); the engine (`Tweakium.ps1`), the catalogs (`catalogue\`), the translations (`langues\`) and the Ultimate scripts (`Ultimate\`) are packed into the .exe and run in memory with Windows PowerShell.
+`Tweakium.exe` appears at the root of the repository. The interface lives in `app\` (C# and WPF); the engine (`Tweakium.ps1`), the catalogs (`catalogue\`), the translations (`languages\`) and the Ultimate scripts (`Ultimate\`) are packed into the .exe and run in memory with Windows PowerShell.
 
 ## ⚠️ Disclaimer
 
@@ -137,7 +137,7 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** by Intel, MIT license: frames per second measurement, downloaded from its official repository, not included.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** by TheConfax, MIT license: extension installed from the official browser stores, only if you turn on the setting that blocks passkeys.
 
-Details and license texts are in [`LICENCES-TIERS.txt`](LICENCES-TIERS.txt) and on the app's **Credits** page.
+Details and license texts are in [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt) and on the app's **Credits** page.
 
 ## 📄 License
 

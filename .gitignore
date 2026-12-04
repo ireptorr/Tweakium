@@ -1,4 +1,4 @@
-# Fichiers créés à l'utilisation (jamais dans le dépôt)
+# Files created while using Tweakium (never in the repository)
 *.exe
 outils/
 dernier-lancement.txt
@@ -10,5 +10,5 @@ mesures.json
 menu-clic-droit.json
 dernier-iso.txt
 autounattend.xml
-# Notes internes
+# Internal notes
 PUBLIER-SUR-GITHUB.md

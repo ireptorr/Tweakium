@@ -1,5 +1,5 @@
 ﻿// Tweakium : langue de l'interface. Le texte d'origine est en français ; les autres langues sont des fichiers
-// « langues\xx.txt » intégrés au .exe (une ligne par texte : « texte français<TAB>traduction »).
+// « languages\xx.txt » intégrés au .exe (une ligne par texte : « texte français<TAB>traduction »).
 // La traduction se fait à l'affichage (U.Texte et chaque TextBlock qui entre dans la fenêtre) : le code et les
 // clés internes restent en français, rien d'autre ne change. Un texte inconnu reste tel quel.
 using System;
@@ -24,6 +24,8 @@ namespace Tweakium
         public static bool Relancer;     // langue changée : Tweakium se relance en fermant
         // -TextesManquants fichier : note les textes affichés sans traduction (pour compléter les fichiers de langue).
         public static string FichierManquants;
+        // -Langue xx : langue de cette exécution seulement, sans changer le choix enregistré (captures, essais).
+        public static string Forcee;
         static readonly HashSet<string> manquants = new HashSet<string>(StringComparer.Ordinal);
         static string FichierChoix { get { return Path.Combine(Programme.Dossier, "langue.txt"); } }
 
@@ -50,6 +52,7 @@ namespace Tweakium
         {
             string c = null;
             try { if (File.Exists(FichierChoix)) c = File.ReadAllText(FichierChoix, Encoding.UTF8).Trim().ToLowerInvariant(); } catch { }
+            if (Existe(Forcee)) c = Forcee;
             if (!Existe(c))
             {
                 try { c = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant(); } catch { c = null; }
@@ -91,7 +94,7 @@ namespace Tweakium
 
         static int[] Lire(string code, HashSet<string> vus)
         {
-            string t = Programme.TexteInterne("langues\\" + code + ".txt");
+            string t = Programme.TexteInterne("languages\\" + code + ".txt");
             if (t == null) return null;
             int n = 0, m = 0;
             foreach (string brute in t.Split('\n'))
