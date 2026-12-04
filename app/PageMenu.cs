@@ -958,7 +958,9 @@ namespace Tweakium
         {
             var icone = Cartes.IconeImage(reglages ? null : liste.Select(e => e.Icone).FirstOrDefault(i => i != null), Couleur, 40, 22, reglages ? "E713" : "E8C1");
             int n = liste.Count, masques = liste.Count(e => e.Masque);
-            string phrase = string.Join(", ", liste.Where(e => e.Nom != "Tout le menu 7-Zip").Take(3).Select(e => e.Nom).ToArray()) + (liste.Count > 3 ? "…" : "");
+            // Les trois premières entrées, sans leurs points de suspension (« Ajouter à l'archive... »), puis « … » s'il y en a d'autres.
+            var noms = liste.Where(e => e.Nom != "Tout le menu 7-Zip").Select(e => e.Nom.TrimEnd('.', '…', ' ')).ToList();
+            string phrase = string.Join(", ", noms.Take(3).ToArray()) + (noms.Count > 3 ? "…" : "");
             var bloc = Cartes.NouveauPliable(icone, appli, phrase, Repli.Cle("Menu clic droit", appli));
             bloc.Compte.Text = masques == 0 ? L.T(U.Pluriel(n, reglages ? "réglage" : "entrée affichée", reglages ? "réglages" : "entrées affichées"))
                                             : L.T(U.Pluriel(masques, reglages ? "éteint" : "masquée", reglages ? "éteints" : "masquées")) + "  ·  " + L.T(U.Pluriel(n, reglages ? "réglage" : "entrée", reglages ? "réglages" : "entrées"));

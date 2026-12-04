@@ -226,9 +226,9 @@ namespace Tweakium
             c.Sous.TextWrapping = TextWrapping.NoWrap;
             c.Sous.TextTrimming = TextTrimming.CharacterEllipsis;
             sp.Children.Add(c.Sous);
-            c.Cadre.Child = sp;
             if (!string.IsNullOrEmpty(glyphe))
             {
+                // Glyphe discret en haut à droite de la tuile (sp n'est posé qu'à un seul endroit).
                 var gl = U.Glyphe(glyphe, 15, Coul.Discret);
                 gl.HorizontalAlignment = HorizontalAlignment.Right;
                 gl.VerticalAlignment = VerticalAlignment.Top;
@@ -237,6 +237,7 @@ namespace Tweakium
                 grille.Children.Add(gl);
                 c.Cadre.Child = grille;
             }
+            else c.Cadre.Child = sp;
             c.Poser("…", "", Coul.Discret);
             return c;
         }
