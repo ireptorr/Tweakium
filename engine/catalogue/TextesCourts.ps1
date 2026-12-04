@@ -337,6 +337,7 @@ $Script:TextesCourts = @{
     'NAV_Brave_FlagModeSombre' = @{ C = 'Les sites clairs passent en sombre.' }
     'NAV_Brave_FlagTelechargements' = @{ C = 'Un gros fichier arrive en plusieurs morceaux.' }
     'NAV_Brave_FlagZeroCopy' = @{ C = 'Les pages s''affichent avec un peu moins d''effort.'; N = 'Copie directe des pages vers la carte graphique (Brave)' }
+    'NAV_Brave_InstallApplis' = @{ C = 'Plus de proposition d''installer un site en appli.' }
     'NAV_Brave_Leo' = @{ C = 'Retire l''assistant d''IA de Brave.' }
     'NAV_Brave_Memoire' = @{ C = 'Les onglets oubliés libèrent leur mémoire.' }
     'NAV_Brave_Playlist' = @{ C = 'Retire la fonction et son bouton.' }
@@ -367,6 +368,7 @@ $Script:TextesCourts = @{
     'NAV_Chrome_FlagTelechargements' = @{ C = 'Un gros fichier arrive en plusieurs morceaux.' }
     'NAV_Chrome_FlagZeroCopy' = @{ C = 'Les pages s''affichent avec un peu moins d''effort.'; N = 'Copie directe des pages vers la carte graphique (Chrome)' }
     'NAV_Chrome_IA' = @{ C = 'Plus de Gemini ni de mode IA dans Chrome.' }
+    'NAV_Chrome_InstallApplis' = @{ C = 'Plus de proposition d''installer un site en appli.' }
     'NAV_Chrome_Memoire' = @{ C = 'Les onglets oubliés libèrent leur mémoire.' }
     'NAV_Chrome_ModeleIA' = @{ C = 'Évite plusieurs gigaoctets téléchargés en silence.' }
     'NAV_Chrome_Prechargement' = @{ C = 'Moins de mémoire et de données pour rien.' }
@@ -380,6 +382,7 @@ $Script:TextesCourts = @{
     'NAV_Edge_FlagModeSombre' = @{ C = 'Les sites clairs passent en sombre.' }
     'NAV_Edge_FlagTelechargements' = @{ C = 'Un gros fichier arrive en plusieurs morceaux.' }
     'NAV_Edge_FlagZeroCopy' = @{ C = 'Les pages s''affichent avec un peu moins d''effort.'; N = 'Copie directe des pages vers la carte graphique (Edge)' }
+    'NAV_Edge_InstallApplis' = @{ C = 'Plus de proposition d''installer un site en appli.' }
     'NAV_Edge_MiniMenu' = @{ C = 'Plus de menu qui surgit quand tu sélectionnes.' }
     'NAV_Edge_ModeleIA' = @{ C = 'Évite plusieurs gigaoctets téléchargés.' }
     'NAV_Edge_NePasPister' = @{ C = 'Peu de sites la respectent, mais ça ne coûte rien.' }

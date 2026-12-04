@@ -4222,6 +4222,8 @@ Plus de fenêtre privée avec Tor. Les fenêtres privées normales restent.	No m
 Plus de fenêtre quand tu appuies 5 fois sur Maj.	No more window when you press Shift 5 times.
 Plus de fenêtre quand tu branches un appareil. Il reste visible dans l'explorateur.	No more window when you plug in a device. It stays visible in File Explorer.
 Plus de fenêtre « Clé d'accès » ouverte par les sites.	No more “Passkey” window opened by sites.
+Plus de fenêtre « Installer l'appli » dans Brave	No more “Install app” window in Brave
+Plus de fenêtre « Installer l'appli » dans Chrome	No more “Install app” window in Chrome
 Plus de fenêtre « Touches rémanentes » pendant les parties	No more “Sticky Keys” window during games
 Plus de fenêtre « ms-gamebar » après avoir supprimé la Game Bar	No more “ms-gamebar” window after removing Game Bar
 Plus de fenêtre « ms-gamebar » sans la Game Bar	No more “ms-gamebar” window without the Game Bar
@@ -4251,6 +4253,8 @@ Plus de petit menu au survol de « Agrandir ».	No more little menu when hoverin
 Plus de photos de ton écran gardées par l'IA.	No more screenshots of your screen kept by AI.
 Plus de point d'accès mobile, et le réseau des machines virtuelles peut tomber.	No more mobile hotspot, and the virtual machine network may go down.
 Plus de promos de Google ni de cartes dans le nouvel onglet	No more Google promos or cards in the new tab
+Plus de proposition d'installer un site en appli.	No more offers to install a site as an app.
+Plus de proposition « Installer l'application » dans Edge	No more “Install app” offer in Edge
 Plus de publicités Brave ni de gains en BAT.	No more Brave ads or BAT earnings.
 Plus de pubs Google dans le nouvel onglet.	No more Google ads on the new tab.
 Plus de pubs de Brave ni de cryptomonnaie.	No more Brave ads or cryptocurrency.
@@ -4378,6 +4382,7 @@ Pour toi si ta carte graphique est ancienne ou si le défilement des pages sacca
 Pour toi si tu n'as pas relié ton téléphone au PC.	For you if you haven't linked your phone to the PC.
 Pour toi si tu n'enregistres pas de vidéos dans Brave.	For you if you don't save videos in Brave.
 Pour toi si tu n'es pas abonné à Brave VPN.	For you if you don't subscribe to Brave VPN.
+Pour toi si tu n'installes jamais de site comme une appli.	For you if you never install sites as apps.
 Pour toi si tu n'utilises jamais Tor.	For you if you never use Tor.
 Pour toi si tu n'utilises ni Microsoft Rewards ni les coupons d'Edge.	For you if you use neither Microsoft Rewards nor Edge coupons.
 Pour toi si tu n'utilises ni lecteur d'écran (NVDA, Narrateur…) ni loupe.	For you if you use neither a screen reader (NVDA, Narrator…) nor a magnifier.
@@ -5562,6 +5567,9 @@ Supprimé ({*}) : {*}	Deleted ({0}): {1}
 Supprimée : {*}	Removed: {0}
 Sur certaines cartes mères, la veille ne marche plus du tout.	On some motherboards, sleep no longer works at all.
 Sur certaines cartes mères, la veille peut ne plus marcher.	On some motherboards, sleep may stop working.
+Sur certains sites, Brave propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'appli » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Brave ne les propose plus. Il prend effet au prochain lancement de Brave.	On some sites, Brave offers to install them as an app that opens in its own window, with an “Install app” window or an icon in the address bar. This setting blocks these installs, so Brave stops offering them. It takes effect the next time Brave starts.
+Sur certains sites, Edge propose de les installer comme une application qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'application » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Edge ne les propose plus. Il prend effet au prochain lancement d'Edge.	On some sites, Edge offers to install them as an app that opens in its own window, with an “Install app” window or an icon in the address bar. This setting blocks these installs, so Edge stops offering them. It takes effect the next time Edge starts.
+Sur certains sites, comme GitHub ou YouTube, Chrome propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre : une fenêtre « Installer l'appli » s'affiche, ou une icône apparaît dans la barre d'adresse. Ce réglage interdit ces installations, donc Chrome ne les propose plus. Il prend effet au prochain lancement de Chrome.	On some sites, like GitHub or YouTube, Chrome offers to install them as an app that opens in its own window: an “Install app” window shows up, or an icon appears in the address bar. This setting blocks these installs, so Chrome stops offering them. It takes effect the next time Chrome starts.
 Sur les PC « Copilot+ », Windows + clic fait analyser ce qui est à l'écran (texte, images) par une IA pour te proposer des actions : résumer, réécrire, effacer un objet d'une photo… Ce réglage coupe cette analyse.	On “Copilot+” PCs, Windows + click has an AI analyze what's on the screen (text, pictures) to suggest actions: summarize, rewrite, erase an object from a photo… This setting turns off that analysis.
 Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence artificielle) de Windows et les applis qui s'en servent. C'est surtout une vitrine.	On “Copilot+” PCs, the AI Hub showcases Windows AI (artificial intelligence) features and the apps that use them. It's mostly a showcase.
 Sur les fichiers .cab (mises à jour, pilotes).	On .cab files (updates, drivers).
@@ -5872,6 +5880,7 @@ Tu le règles ensuite dans chaque jeu. Le couper ici peut faire planter ou mal a
 Tu les mets à jour toi-même (page Outils > Mettre à jour les applis du Store).	You update them yourself (Tools page > Update Store apps).
 Tu mets tes pilotes à jour toi-même.	You update your drivers yourself.
 Tu n'as changé aucun réglage dans ce profil.	You haven't changed any setting in this profile.
+Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent.	You can no longer install a site as an app, and apps no longer sync between your devices. Apps already installed stay.
 Tu ne peux plus passer à la photo suivante ni lire sa description depuis cette icône.	You can no longer go to the next picture or read its description from this icon.
 Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Microsoft. Utile surtout sur un portable.	You can no longer find or lock this PC remotely from your Microsoft account. Mostly useful on a laptop.
 Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	You can no longer copy anything to a USB stick while it's on.

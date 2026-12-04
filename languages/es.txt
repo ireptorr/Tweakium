@@ -3781,6 +3781,8 @@ Plus de fenêtre privée avec Tor. Les fenêtres privées normales restent.	Sin 
 Plus de fenêtre quand tu appuies 5 fois sur Maj.	Sin ventana al pulsar 5 veces Mayús.
 Plus de fenêtre quand tu branches un appareil. Il reste visible dans l'explorateur.	Sin ventana al conectar un dispositivo. Sigue visible en el explorador.
 Plus de fenêtre « Clé d'accès » ouverte par les sites.	Sin ventana «Clave de acceso» abierta por los sitios.
+Plus de fenêtre « Installer l'appli » dans Brave	Sin ventana «Instalar app» en Brave
+Plus de fenêtre « Installer l'appli » dans Chrome	Sin ventana «Instalar app» en Chrome
 Plus de fenêtre « Touches rémanentes » pendant les parties	Sin ventana «Teclas especiales» durante las partidas
 Plus de fenêtre « ms-gamebar » après avoir supprimé la Game Bar	Sin ventana «ms-gamebar» tras eliminar la Game Bar
 Plus de fenêtre « ms-gamebar » sans la Game Bar	Sin ventana «ms-gamebar» sin la Game Bar
@@ -3809,6 +3811,8 @@ Plus de petit menu au survol de « Agrandir ».	Sin menú pequeño al pasar sobr
 Plus de photos de ton écran gardées par l'IA.	Se acabaron las capturas de tu pantalla guardadas por la IA.
 Plus de point d'accès mobile, et le réseau des machines virtuelles peut tomber.	Sin zona con cobertura inalámbrica móvil, y la red de las máquinas virtuales puede caer.
 Plus de promos de Google ni de cartes dans le nouvel onglet	Sin promociones de Google ni tarjetas en la nueva pestaña
+Plus de proposition d'installer un site en appli.	Ya no te propone instalar un sitio como app.
+Plus de proposition « Installer l'application » dans Edge	Sin propuesta «Instalar aplicación» en Edge
 Plus de publicités Brave ni de gains en BAT.	Sin anuncios de Brave ni ganancias en BAT.
 Plus de pubs Google dans le nouvel onglet.	Sin anuncios de Google en la nueva pestaña.
 Plus de pubs de Brave ni de cryptomonnaie.	Sin anuncios de Brave ni criptomonedas.
@@ -3927,6 +3931,7 @@ Pour toi si ta carte graphique est ancienne ou si le défilement des pages sacca
 Pour toi si tu n'as pas relié ton téléphone au PC.	Para ti si no has vinculado tu teléfono al PC.
 Pour toi si tu n'enregistres pas de vidéos dans Brave.	Para ti si no guardas vídeos en Brave.
 Pour toi si tu n'es pas abonné à Brave VPN.	Para ti si no estás suscrito a Brave VPN.
+Pour toi si tu n'installes jamais de site comme une appli.	Para ti si nunca instalas sitios como apps.
 Pour toi si tu n'utilises jamais Tor.	Para ti si nunca usas Tor.
 Pour toi si tu n'utilises ni Microsoft Rewards ni les coupons d'Edge.	Para ti si no usas ni Microsoft Rewards ni los cupones de Edge.
 Pour toi si tu n'utilises ni lecteur d'écran (NVDA, Narrateur…) ni loupe.	Para ti si no usas lector de pantalla (NVDA, Narrador…) ni lupa.
@@ -4934,6 +4939,9 @@ Supprimé (	Eliminado (
 Supprimé ({*}) : {*}	Eliminado ({0}): {1}
 Supprimée : {*}	Eliminada: {0}
 Sur certaines cartes mères, la veille ne marche plus du tout.	En algunas placas base, la suspensión deja de funcionar por completo.
+Sur certains sites, Brave propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'appli » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Brave ne les propose plus. Il prend effet au prochain lancement de Brave.	En algunos sitios, Brave propone instalarlos como una app que se abre en su propia ventana, con una ventana «Instalar app» o un icono en la barra de direcciones. Este ajuste bloquea estas instalaciones, así que Brave deja de proponerlas. Se aplica la próxima vez que se abra Brave.
+Sur certains sites, Edge propose de les installer comme une application qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'application » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Edge ne les propose plus. Il prend effet au prochain lancement d'Edge.	En algunos sitios, Edge propone instalarlos como una aplicación que se abre en su propia ventana, con una ventana «Instalar aplicación» o un icono en la barra de direcciones. Este ajuste bloquea estas instalaciones, así que Edge deja de proponerlas. Se aplica la próxima vez que se abra Edge.
+Sur certains sites, comme GitHub ou YouTube, Chrome propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre : une fenêtre « Installer l'appli » s'affiche, ou une icône apparaît dans la barre d'adresse. Ce réglage interdit ces installations, donc Chrome ne les propose plus. Il prend effet au prochain lancement de Chrome.	En algunos sitios, como GitHub o YouTube, Chrome propone instalarlos como una app que se abre en su propia ventana: aparece una ventana «Instalar app» o un icono en la barra de direcciones. Este ajuste bloquea estas instalaciones, así que Chrome deja de proponerlas. Se aplica la próxima vez que se abra Chrome.
 Sur les PC « Copilot+ », Windows + clic fait analyser ce qui est à l'écran (texte, images) par une IA pour te proposer des actions : résumer, réécrire, effacer un objet d'une photo… Ce réglage coupe cette analyse.	En los PC «Copilot+», Windows + clic hace que una IA analice lo que hay en pantalla (texto, imágenes) para proponerte acciones: resumir, reescribir, borrar un objeto de una foto… Este ajuste corta ese análisis.
 Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence artificielle) de Windows et les applis qui s'en servent. C'est surtout une vitrine.	En los PC «Copilot+», el Hub de IA presenta las funciones de IA (inteligencia artificial) de Windows y las aplicaciones que las usan. Es sobre todo un escaparate.
 Sur les fichiers .cab (mises à jour, pilotes).	En los archivos .cab (actualizaciones, controladores).
@@ -5247,6 +5255,7 @@ Tu gardes la main sur tes pilotes.	Tú decides sobre tus drivers.
 Tu le règles ensuite dans chaque jeu. Le couper ici peut faire planter ou mal afficher les jeux qui en ont besoin.	Luego lo ajustas en cada juego. Desactivarlo aquí puede hacer que fallen o se vean mal los juegos que lo necesitan.
 Tu mets tes pilotes à jour toi-même.	Actualizas tus controladores tú mismo.
 Tu n'as changé aucun réglage dans ce profil.	No has cambiado ningún ajuste en este perfil.
+Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent.	Ya no puedes instalar un sitio como app, y las apps dejan de sincronizarse entre tus dispositivos. Las ya instaladas se quedan.
 Tu ne peux plus passer à la photo suivante ni lire sa description depuis cette icône.	Ya no puedes pasar a la foto siguiente ni leer su descripción desde este icono.
 Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Microsoft. Utile surtout sur un portable.	Ya no puedes encontrar ni bloquear este PC a distancia desde tu cuenta Microsoft. Útil sobre todo en un portátil.
 Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	Ya no puedes copiar nada a una memoria USB mientras esté activo.

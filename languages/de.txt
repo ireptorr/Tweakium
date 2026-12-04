@@ -3781,6 +3781,8 @@ Plus de fenêtre privée avec Tor. Les fenêtres privées normales restent.	Kein
 Plus de fenêtre quand tu appuies 5 fois sur Maj.	Kein Fenster mehr beim fünfmaligen Drücken von Umschalt.
 Plus de fenêtre quand tu branches un appareil. Il reste visible dans l'explorateur.	Kein Fenster mehr beim Anschließen eines Geräts. Es bleibt im Explorer sichtbar.
 Plus de fenêtre « Clé d'accès » ouverte par les sites.	Kein „Passkey“-Fenster mehr, das Seiten öffnen.
+Plus de fenêtre « Installer l'appli » dans Brave	Kein „App installieren“-Fenster mehr in Brave
+Plus de fenêtre « Installer l'appli » dans Chrome	Kein „App installieren“-Fenster mehr in Chrome
 Plus de fenêtre « Touches rémanentes » pendant les parties	Kein Fenster „Einrastfunktion“ mehr während des Spielens
 Plus de fenêtre « ms-gamebar » après avoir supprimé la Game Bar	Kein „ms-gamebar“-Fenster mehr nach dem Entfernen der Game Bar
 Plus de fenêtre « ms-gamebar » sans la Game Bar	Kein „ms-gamebar“-Fenster mehr ohne Game Bar
@@ -3809,6 +3811,8 @@ Plus de petit menu au survol de « Agrandir ».	Kein kleines Menü mehr beim Üb
 Plus de photos de ton écran gardées par l'IA.	Keine von der KI gespeicherten Bildschirmfotos mehr.
 Plus de point d'accès mobile, et le réseau des machines virtuelles peut tomber.	Kein mobiler Hotspot mehr, und das Netzwerk virtueller Maschinen kann ausfallen.
 Plus de promos de Google ni de cartes dans le nouvel onglet	Keine Google-Werbung und keine Karten mehr im neuen Tab
+Plus de proposition d'installer un site en appli.	Keine Angebote mehr, eine Seite als App zu installieren.
+Plus de proposition « Installer l'application » dans Edge	Kein „App installieren“-Angebot mehr in Edge
 Plus de publicités Brave ni de gains en BAT.	Keine Brave-Werbung und keine BAT-Einnahmen mehr.
 Plus de pubs Google dans le nouvel onglet.	Keine Google-Werbung mehr im neuen Tab.
 Plus de pubs de Brave ni de cryptomonnaie.	Keine Brave-Werbung und keine Kryptowährung mehr.
@@ -3927,6 +3931,7 @@ Pour toi si ta carte graphique est ancienne ou si le défilement des pages sacca
 Pour toi si tu n'as pas relié ton téléphone au PC.	Für dich, wenn du dein Handy nicht mit dem PC verbunden hast.
 Pour toi si tu n'enregistres pas de vidéos dans Brave.	Für dich, wenn du keine Videos in Brave speicherst.
 Pour toi si tu n'es pas abonné à Brave VPN.	Für dich, wenn du Brave VPN nicht abonniert hast.
+Pour toi si tu n'installes jamais de site comme une appli.	Für dich, wenn du nie Seiten als App installierst.
 Pour toi si tu n'utilises jamais Tor.	Für dich, wenn du Tor nie nutzt.
 Pour toi si tu n'utilises ni Microsoft Rewards ni les coupons d'Edge.	Für dich, wenn du weder Microsoft Rewards noch Edge-Gutscheine nutzt.
 Pour toi si tu n'utilises ni lecteur d'écran (NVDA, Narrateur…) ni loupe.	Für dich, wenn du weder Bildschirmleser (NVDA, Sprachausgabe…) noch Lupe nutzt.
@@ -4934,6 +4939,9 @@ Supprimé (	Entfernt (
 Supprimé ({*}) : {*}	Entfernt ({0}): {1}
 Supprimée : {*}	Entfernt: {0}
 Sur certaines cartes mères, la veille ne marche plus du tout.	Auf manchen Mainboards funktioniert der Energiesparmodus gar nicht mehr.
+Sur certains sites, Brave propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'appli » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Brave ne les propose plus. Il prend effet au prochain lancement de Brave.	Auf manchen Seiten bietet Brave an, sie als App in einem eigenen Fenster zu installieren, mit einem Fenster „App installieren“ oder einem Symbol in der Adressleiste. Diese Einstellung sperrt solche Installationen, deshalb bietet Brave sie nicht mehr an. Sie wirkt ab dem nächsten Start von Brave.
+Sur certains sites, Edge propose de les installer comme une application qui s'ouvre dans sa propre fenêtre, avec une fenêtre « Installer l'application » ou une icône dans la barre d'adresse. Ce réglage interdit ces installations, donc Edge ne les propose plus. Il prend effet au prochain lancement d'Edge.	Auf manchen Seiten bietet Edge an, sie als App in einem eigenen Fenster zu installieren, mit einem Fenster „App installieren“ oder einem Symbol in der Adressleiste. Diese Einstellung sperrt solche Installationen, deshalb bietet Edge sie nicht mehr an. Sie wirkt ab dem nächsten Start von Edge.
+Sur certains sites, comme GitHub ou YouTube, Chrome propose de les installer comme une appli qui s'ouvre dans sa propre fenêtre : une fenêtre « Installer l'appli » s'affiche, ou une icône apparaît dans la barre d'adresse. Ce réglage interdit ces installations, donc Chrome ne les propose plus. Il prend effet au prochain lancement de Chrome.	Auf manchen Seiten, etwa GitHub oder YouTube, bietet Chrome an, sie als App in einem eigenen Fenster zu installieren: Ein Fenster „App installieren“ erscheint oder ein Symbol in der Adressleiste. Diese Einstellung sperrt solche Installationen, deshalb bietet Chrome sie nicht mehr an. Sie wirkt ab dem nächsten Start von Chrome.
 Sur les PC « Copilot+ », Windows + clic fait analyser ce qui est à l'écran (texte, images) par une IA pour te proposer des actions : résumer, réécrire, effacer un objet d'une photo… Ce réglage coupe cette analyse.	Auf „Copilot+“-PCs lässt Windows + Klick eine KI den Bildschirminhalt (Text, Bilder) analysieren, um Aktionen vorzuschlagen: zusammenfassen, umschreiben, ein Objekt aus einem Foto löschen… Diese Einstellung schaltet diese Analyse ab.
 Sur les PC « Copilot+ », le Hub IA présente les fonctions d'IA (intelligence artificielle) de Windows et les applis qui s'en servent. C'est surtout une vitrine.	Auf „Copilot+“-PCs stellt der KI-Hub die KI-Funktionen (künstliche Intelligenz) von Windows und die Apps vor, die sie nutzen. Vor allem ein Schaufenster.
 Sur les fichiers .cab (mises à jour, pilotes).	Bei .cab-Dateien (Updates, Treiber).
@@ -5247,6 +5255,7 @@ Tu gardes la main sur tes pilotes.	Du behältst die Kontrolle über deine Treibe
 Tu le règles ensuite dans chaque jeu. Le couper ici peut faire planter ou mal afficher les jeux qui en ont besoin.	Du stellst es danach in jedem Spiel ein. Hier abgeschaltet, können Spiele, die es brauchen, abstürzen oder falsch angezeigt werden.
 Tu mets tes pilotes à jour toi-même.	Du aktualisierst deine Treiber selbst.
 Tu n'as changé aucun réglage dans ce profil.	Du hast in diesem Profil keine Einstellung geändert.
+Tu ne peux plus installer de site comme une appli, et les applis ne se synchronisent plus entre tes appareils. Celles déjà installées restent.	Du kannst keine Seite mehr als App installieren, und Apps werden nicht mehr zwischen deinen Geräten synchronisiert. Bereits installierte bleiben.
 Tu ne peux plus passer à la photo suivante ni lire sa description depuis cette icône.	Du kannst über dieses Symbol nicht mehr zum nächsten Foto wechseln oder seine Beschreibung lesen.
 Tu ne peux plus retrouver ni verrouiller ce PC à distance depuis ton compte Microsoft. Utile surtout sur un portable.	Du kannst diesen PC nicht mehr über dein Microsoft-Konto orten oder sperren. Vor allem bei Laptops nützlich.
 Tu ne peux plus rien copier sur une clé USB tant que c'est actif.	Solange es aktiv ist, kannst du nichts auf einen USB-Stick kopieren.
