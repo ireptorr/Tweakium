@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ireptorr/Tweakium/releases/latest"><img src="https://img.shields.io/github/v/release/ireptorr/Tweakium?label=vers%C3%A3o&color=3b6cf0" alt="Última versão"></a>
+  <a href="https://github.com/ireptorr/Tweakium/releases/latest"><img src="https://img.shields.io/github/v/release/ireptorr/Tweakium?label=vers%C3%A3o&display_name=tag&color=3b6cf0" alt="Última versão"></a>
   <a href="https://github.com/ireptorr/Tweakium/releases"><img src="https://img.shields.io/github/downloads/ireptorr/Tweakium/total?label=downloads&color=2ea44f" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11">
   <img src="https://img.shields.io/badge/idiomas-PT%20%7C%20EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-6a4fd8" alt="5 idiomas">
