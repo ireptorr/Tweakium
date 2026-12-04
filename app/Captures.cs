@@ -67,7 +67,7 @@ namespace Tweakium
             // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
-                plan.Add(new Etape { Theme = th[0], Page = "Diagnostic", Fichier = "page-diagnostic-" + th[1], Attente = 3000 });
+                plan.Add(new Etape { Theme = th[0], Page = "Diagnostic", Fichier = "page-diagnostic-" + th[1], Attente = 5000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Mesures", Fichier = "page-mesures-" + th[1], Attente = 1600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Pilotes", Fichier = "page-pilotes-" + th[1], Attente = 3000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "page-logiciels-" + th[1], Attente = 3000 });

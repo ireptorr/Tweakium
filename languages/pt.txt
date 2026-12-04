@@ -6702,3 +6702,17 @@ température indisponible	temperatura indisponível
 état indisponible	estado indisponível
 Rien	Nada
 Erreurs	Erros
+Disques	Discos
+Date	Data
+Chaud	Quente
+Moyenne	Média
+Micrologiciel	Firmware
+Normal	Normal
+Normal.	Normal.
+Rare	Rara
+Documents	Documentos
+Clic droit sur un fichier	Clique direito em um arquivo
+Clic droit sur un dossier	Clique direito em uma pasta
+Clic droit sur fond d'un dossier	Clique direito no fundo de uma pasta
+Clic droit sur bureau	Clique direito na área de trabalho
+Clic droit sur un lecteur	Clique direito em uma unidade

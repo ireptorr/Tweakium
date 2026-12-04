@@ -7393,3 +7393,17 @@ température indisponible	temperature unavailable
 état indisponible	status unavailable
 Rien	Nothing
 Erreurs	Errors
+Disques	Drives
+Date	Date
+Chaud	Hot
+Moyenne	Average
+Micrologiciel	Firmware
+Normal	Normal
+Normal.	Normal.
+Rare	Rare
+Documents	Documents
+Clic droit sur un fichier	Right-click on a file
+Clic droit sur un dossier	Right-click on a folder
+Clic droit sur fond d'un dossier	Right-click on a folder background
+Clic droit sur bureau	Right-click on the desktop
+Clic droit sur un lecteur	Right-click on a drive

@@ -383,13 +383,16 @@ namespace Tweakium
             // Nom, puis ce que fait le logiciel en une ligne (le texte entier est dans l'infobulle).
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
-            var nom = U.Gras(a.Nom, Coul.Texte, 13.5);
+            // Nom et description sont déjà dans la langue choisie (catalogue traduit) : posés tels quels.
+            var nom = U.Gras("", Coul.Texte, 13.5);
+            nom.Text = a.Nom;
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(nom);
             if (!string.IsNullOrEmpty(a.Description))
             {
-                var d = U.Texte(a.Description, Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+                var d = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+                d.Text = a.Description;
                 d.TextWrapping = TextWrapping.NoWrap;
                 d.TextTrimming = TextTrimming.CharacterEllipsis;
                 textes.Children.Add(d);

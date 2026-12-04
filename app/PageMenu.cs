@@ -859,7 +859,9 @@ namespace Tweakium
             if (e.Masque) ic.Opacity = 0.45;
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
-            var t = U.Texte(nom, e.Masque ? Coul.Discret : Coul.Texte, 13.5);
+            // Nom déjà traduit : posé tel quel.
+            var t = U.Texte("", e.Masque ? Coul.Discret : Coul.Texte, 13.5);
+            t.Text = nom;
             t.TextWrapping = TextWrapping.NoWrap;
             t.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(t);
@@ -959,15 +961,24 @@ namespace Tweakium
             var icone = Cartes.IconeImage(reglages ? null : liste.Select(e => e.Icone).FirstOrDefault(i => i != null), Couleur, 40, 22, reglages ? "E713" : "E8C1");
             int n = liste.Count, masques = liste.Count(e => e.Masque);
             // Les trois premières entrées, sans leurs points de suspension (« Ajouter à l'archive... »), puis « … » s'il y en a d'autres.
-            var noms = liste.Where(e => e.Nom != "Tout le menu 7-Zip").Select(e => e.Nom.TrimEnd('.', '…', ' ')).ToList();
+            var noms = liste.Where(e => e.Nom != "Tout le menu 7-Zip").Select(e => L.T(e.Nom).TrimEnd('.', '…', ' ')).ToList();
             string phrase = string.Join(", ", noms.Take(3).ToArray()) + (noms.Count > 3 ? "…" : "");
-            var bloc = Cartes.NouveauPliable(icone, appli, phrase, Repli.Cle("Menu clic droit", appli));
+            // Nom de l'appli tel que Windows le donne ; noms des entrées déjà traduits.
+            var bloc = Cartes.NouveauPliable(icone, "", null, Repli.Cle("Menu clic droit", appli));
+            bloc.Titre.Text = reglages || appli == "Autres" ? L.T(appli) : appli;
+            bloc.Phrase.Text = phrase;
+            bloc.Phrase.Visibility = string.IsNullOrEmpty(phrase) ? Visibility.Collapsed : Visibility.Visible;
             bloc.Compte.Text = masques == 0 ? L.T(U.Pluriel(n, reglages ? "réglage" : "entrée affichée", reglages ? "réglages" : "entrées affichées"))
                                             : L.T(U.Pluriel(masques, reglages ? "éteint" : "masquée", reglages ? "éteints" : "masquées")) + "  ·  " + L.T(U.Pluriel(n, reglages ? "réglage" : "entrée", reglages ? "réglages" : "entrées"));
             if (masques > 0) bloc.Compte.Foreground = Coul.P(Couleur);
             // Captures d'écran : le premier bloc ouvert, pour montrer ses lignes.
             if (premier && BlocsTypes.EnCaptures) Repli.Mettre(bloc.Cle, false);
-            foreach (var e in liste) bloc.Lignes.Children.Add(LigneEntree(e, reglages ? e.Appli + " : " + e.Nom : e.Nom, classique));
+            foreach (var e in liste)
+            {
+                // Les noms écrits par Tweakium (7-Zip, WinRAR, réglages) sont traduits ; ceux lus dans Windows restent tels quels.
+                string nom = L.T(e.Nom);
+                bloc.Lignes.Children.Add(LigneEntree(e, reglages ? e.Appli + " : " + nom : nom, classique));
+            }
             bloc.Maj();
             zoneApercu.Children.Add(bloc.Racine);
         }

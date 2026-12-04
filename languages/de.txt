@@ -6702,3 +6702,17 @@ température indisponible	Temperatur nicht verfügbar
 état indisponible	Zustand nicht verfügbar
 Rien	Nichts
 Erreurs	Fehler
+Disques	Laufwerke
+Date	Datum
+Chaud	Heiß
+Moyenne	Durchschnitt
+Micrologiciel	Firmware
+Normal	Normal
+Normal.	Normal.
+Rare	Selten
+Documents	Dokumente
+Clic droit sur un fichier	Rechtsklick auf eine Datei
+Clic droit sur un dossier	Rechtsklick auf einen Ordner
+Clic droit sur fond d'un dossier	Rechtsklick auf den Ordnerhintergrund
+Clic droit sur bureau	Rechtsklick auf den Desktop
+Clic droit sur un lecteur	Rechtsklick auf ein Laufwerk

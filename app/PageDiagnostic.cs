@@ -360,7 +360,7 @@ namespace Tweakium
             foreach (var p in pistes)
             {
                 zoneVerdict.Children.Add(Cartes.NouvelEtat(p[0], p[0] == Coul.Vert ? "E73E" : "E7BA", p[1], p[2], p[3], null, null).Cadre);
-                r.AppendLine(L.T("- " + p[1] + " : " + (p[3] ?? "Windows n'a noté ni arrêt brutal, ni écran bleu, ni erreur matérielle. Si ton PC a gelé plus anciennement, ce n'est plus visible ici.")));
+                r.AppendLine("- " + L.T(p[1]) + " : " + L.T(p[3] ?? "Windows n'a noté ni arrêt brutal, ni écran bleu, ni erreur matérielle. Si ton PC a gelé plus anciennement, ce n'est plus visible ici."));
             }
             // Tuile du haut : le nombre d'incidents sérieux.
             int graves = arrets + materiel + gpu + disque + pilote;

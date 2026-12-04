@@ -275,7 +275,7 @@ namespace Tweakium
             }
             catch { }
             // Captures d'écran sans mesure sur le PC : deux mesures d'exemple (jamais enregistrées), pour montrer les résultats.
-            if (l.Count == 0 && BlocsTypes.EnCaptures && !File.Exists(FichierMesures))
+            if (l.Count == 0 && BlocsTypes.EnCaptures)
             {
                 l.Add(new Dictionary<string, object> { { "Date", "04/12 18:05" }, { "Jeu", "cs2.exe" }, { "Fps", 212.4 }, { "Bas1", 141.2 }, { "Bas01", 98.6 }, { "TempsMoyen", 4.71 }, { "Saccades", 31 } });
                 l.Add(new Dictionary<string, object> { { "Date", "04/12 18:40" }, { "Jeu", "cs2.exe" }, { "Fps", 231.8 }, { "Bas1", 163.5 }, { "Bas01", 117.2 }, { "TempsMoyen", 4.31 }, { "Saccades", 18 } });
