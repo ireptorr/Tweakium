@@ -5273,6 +5273,32 @@ Ultimate : {*} s'ouvre dans une fenêtre à part. Suis son menu.	Ultimate: {0} o
 Ultimate sur GitHub	Ultimate on GitHub
 Ultra performance	Ultra Performance
 Un ISO est déjà en préparation : suis-le dans le journal en bas.	An ISO is already being prepared: follow it in the log at the bottom.
+✗ {*} : pas terminé (code {*}).	✗ {0}: not finished (code {1}).
+⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: finished, with errors (see above).
+Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Your ISO with your profile is still being prepared (follow it in the log at the bottom).\n\nWait for the "ISO ready" line, then click "Create the drive" again: it will use this new ISO.
+Une clé est déjà en cours de création : suis-la dans le journal en bas.	A drive is already being created: follow it in the log at the bottom.
+Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	A USB drive is being created: wait until it's finished before remaking the ISO.
+Tweakium et ton profil dans le nouveau Windows	Tweakium and your profile in the new Windows
+Ajouter Tweakium et mon profil	Add Tweakium and my profile
+Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	They are copied to the drive with Windows. At your first sign-in, Tweakium opens by itself and puts your profile back. The apps you removed from this PC aren't even installed. Tweakium is also put on your Desktop.
+Clé faite avec Rufus, ou Windows dans une machine virtuelle :	Drive made with Rufus, or Windows in a virtual machine:
+Mettre aussi tout ça dans l'ISO	Also put all this in the ISO
+Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.	Makes a new ISO "…-Tweakium.iso" with Tweakium, your profile, the setup answers and the network drivers. The original ISO is kept. Not needed for a drive made by Tweakium: everything is already on it.
+Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	This profile goes on the drive with Tweakium (and in the ISO, if you make one). At first startup, it is applied and Tweakium is on the Desktop.
+Quelle version choisir ?	Which version should I pick?
+Clé en cours de création…	Creating the drive…
+ISO en préparation…	Preparing the ISO…
+L'ISO avec ton profil se prépare (suis-le dans le journal en bas). « Créer la clé » revient tout seul à la fin.	The ISO with your profile is being prepared (follow it in the log at the bottom). "Create the drive" comes back by itself when it's done.
+La clé est en cours de création : suis-la dans le journal en bas.	The drive is being created: follow it in the log at the bottom.
+Quelle version de Windows choisir ?	Which version of Windows should you pick?
+Toutes sont de vrais Windows de Microsoft. Elles changent surtout par les applis incluses, le rythme des mises à jour et la durée pendant laquelle Microsoft les corrige.	They are all genuine Microsoft Windows. They mostly differ in the apps included, how often big updates come, and how long Microsoft keeps fixing them.
+Windows 11 grand public (Famille, Pro…)	Windows 11 for everyone (Home, Pro…)
+Le Windows des PC du commerce, le plus simple. Microsoft Store, appli Xbox et Game Pass, toutes les nouveautés. Une grande mise à jour gratuite par an, à installer dans les 2 ans. Toutes les langues. Licence : en vente partout, souvent déjà liée à ton PC. Le bon choix si tu hésites.	The Windows that comes on store-bought PCs, and the simplest. Microsoft Store, Xbox app and Game Pass, all the new features. One big free update a year, to install within 2 years. Every language. License: sold everywhere, often already tied to your PC. The right choice if you're unsure.
+Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc pas d'appli Xbox ni de Game Pass d'office), pas de Copilot ni d'applis ajoutées. Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2029. Plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume), pas aux particuliers.	A lighter Windows made for businesses: no Microsoft Store (so no Xbox app or Game Pass out of the box), no Copilot and no extra apps. No big yearly update: only fixes, until October 2029. Several languages, including French. License: sold to businesses (volume licensing), not to individuals.
+Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, seulement en anglais : ta langue s'ajoute après l'installation. Licence : vendue avec ces appareils par leurs fabricants.	The same lighter Windows, made for specialized devices (checkouts, kiosks, machines). Fixed until October 2034. More flexible minimum requirements: TPM and Secure Boot optional. On massgrave.dev, English only: your language is added after installation. License: sold with those devices by their makers.
+L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse.	The old version. Microsoft no longer fixes it for individuals (ended October 2025, ESU extension ended October 2026). Avoid it, except on an old PC that Windows 11 refuses.
+Pour jouer	For gaming
+Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office.	Games run the same on all of them. Without the Microsoft Store, the LTSC versions don't have Game Pass or Store games out of the box.
 Un PC qui ne sert qu'à jouer, avec un processeur Intel ancien.	A PC used only for gaming, with an older Intel processor.
 Un VPN (NordVPN, Proton, VPN du travail…)	A VPN (NordVPN, Proton, work VPN…)
 Un Windows jetable pour tester un programme douteux en sécurité. Téléchargé depuis Windows Update si besoin (source Microsoft).	A disposable Windows to safely test a dubious program. Downloaded from Windows Update if needed (Microsoft source).
@@ -6168,9 +6194,3 @@ winget trouvé : {*}	winget found: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ in green: better than the first measurement. ▲ in orange: worse. Startup is from the last time the PC was turned on: restart between two measurements.
 ✓ {*} : terminé (code {*}).	✓ {0}: finished (code {1}).
 ✓ {*} : terminé.	✓ {0}: finished.
-✗ {*} : pas terminé (code {*}).	✗ {0}: not finished (code {1}).
-⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: finished, with errors (see above).
-Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Your ISO with your profile is still being prepared (follow it in the log at the bottom).\n\nWait for the "ISO ready" line, then click "Create the drive" again: it will use this new ISO.
-Une clé est déjà en cours de création : suis-la dans le journal en bas.	A drive is already being created: follow it in the log at the bottom.
-ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).	ISO ready. A USB drive is being created: you can put your profile in it afterwards (step 3, "Put my profile in the ISO").
-Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	A USB drive is being created: wait until it's finished before remaking the ISO.

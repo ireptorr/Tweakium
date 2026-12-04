@@ -1797,6 +1797,8 @@ try {
         Copy-Item -LiteralPath $xml -Destination "$usb\autounattend.xml" -Force
         if ($tweakiumCle -and (Test-Path -LiteralPath (Join-Path $tweakiumCle 'Tweakium.exe'))) {
             Etape 'Copie de Tweakium et de tes réglages' 94
+            # ISO déjà fait par Tweakium : son dossier \Tweakium est remplacé (sinon la copie irait dedans, et l'ancien profil gagnerait).
+            if (Test-Path -LiteralPath "$usb\Tweakium") { Remove-Item -LiteralPath "$usb\Tweakium" -Recurse -Force }
             Copy-Item -LiteralPath $tweakiumCle -Destination "$usb\Tweakium" -Recurse -Force
         }
         if ($piloteReseau) {

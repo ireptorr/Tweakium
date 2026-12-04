@@ -4639,6 +4639,32 @@ Ultimate : {*} s'ouvre dans une fenêtre à part. Suis son menu.	Ultimate: {0} s
 Ultimate sur GitHub	Ultimate en GitHub
 Ultra performance	Ultra rendimiento
 Un ISO est déjà en préparation : suis-le dans le journal en bas.	Ya se está preparando una ISO: síguela en el registro de abajo.
+✗ {*} : pas terminé (code {*}).	✗ {0}: no terminado (código {1}).
+⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: terminado, con errores (ver arriba).
+Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Tu ISO con tu perfil todavía se está preparando (síguela en el registro de abajo).\n\nEspera la línea «ISO lista» y vuelve a hacer clic en «Crear la memoria»: usará esta nueva ISO.
+Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ya se está creando una memoria: síguela en el registro de abajo.
+Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Se está creando una memoria USB: espera a que termine antes de rehacer la ISO.
+Tweakium et ton profil dans le nouveau Windows	Tweakium y tu perfil en el nuevo Windows
+Ajouter Tweakium et mon profil	Añadir Tweakium y mi perfil
+Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	Se copian en la memoria USB con Windows. En tu primer inicio de sesión, Tweakium se abre solo y vuelve a aplicar tu perfil. Las aplicaciones que quitaste de este PC ni siquiera se instalan. Tweakium también se pone en tu Escritorio.
+Clé faite avec Rufus, ou Windows dans une machine virtuelle :	Memoria hecha con Rufus, o Windows en una máquina virtual:
+Mettre aussi tout ça dans l'ISO	Poner también todo esto en la ISO
+Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.	Crea una nueva ISO «…-Tweakium.iso» con Tweakium, tu perfil, las respuestas de instalación y los controladores de red. La ISO original se conserva. No hace falta para una memoria hecha por Tweakium: ya lo tiene todo.
+Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	Este perfil va en la memoria USB con Tweakium (y en la ISO, si haces una). En el primer arranque, se aplica y Tweakium está en el Escritorio.
+Quelle version choisir ?	¿Qué versión elegir?
+Clé en cours de création…	Creando la memoria…
+ISO en préparation…	Preparando la ISO…
+L'ISO avec ton profil se prépare (suis-le dans le journal en bas). « Créer la clé » revient tout seul à la fin.	La ISO con tu perfil se está preparando (síguela en el registro de abajo). «Crear la memoria» vuelve sola al terminar.
+La clé est en cours de création : suis-la dans le journal en bas.	La memoria se está creando: síguela en el registro de abajo.
+Quelle version de Windows choisir ?	¿Qué versión de Windows elegir?
+Toutes sont de vrais Windows de Microsoft. Elles changent surtout par les applis incluses, le rythme des mises à jour et la durée pendant laquelle Microsoft les corrige.	Todas son Windows auténticos de Microsoft. Cambian sobre todo en las aplicaciones incluidas, el ritmo de las actualizaciones y el tiempo durante el que Microsoft las corrige.
+Windows 11 grand public (Famille, Pro…)	Windows 11 para todos (Home, Pro…)
+Le Windows des PC du commerce, le plus simple. Microsoft Store, appli Xbox et Game Pass, toutes les nouveautés. Une grande mise à jour gratuite par an, à installer dans les 2 ans. Toutes les langues. Licence : en vente partout, souvent déjà liée à ton PC. Le bon choix si tu hésites.	El Windows de los PC de tienda, el más sencillo. Microsoft Store, aplicación Xbox y Game Pass, todas las novedades. Una gran actualización gratuita al año, a instalar en 2 años. Todos los idiomas. Licencia: a la venta en todas partes, a menudo ya ligada a tu PC. La buena opción si dudas.
+Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc pas d'appli Xbox ni de Game Pass d'office), pas de Copilot ni d'applis ajoutées. Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2029. Plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume), pas aux particuliers.	Un Windows aligerado, pensado para empresas: sin Microsoft Store (así que sin aplicación Xbox ni Game Pass de serie), sin Copilot ni aplicaciones añadidas. Sin gran actualización anual: solo correcciones, hasta octubre de 2029. Varios idiomas, entre ellos el francés. Licencia: vendida a empresas (licencias por volumen), no a particulares.
+Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, seulement en anglais : ta langue s'ajoute après l'installation. Licence : vendue avec ces appareils par leurs fabricants.	El mismo Windows aligerado, pensado para dispositivos especializados (cajas, quioscos, máquinas). Corregido hasta octubre de 2034. Requisitos mínimos más flexibles: TPM y Secure Boot opcionales. En massgrave.dev, solo en inglés: tu idioma se añade tras la instalación. Licencia: vendida con esos dispositivos por sus fabricantes.
+L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse.	La versión antigua. Microsoft ya no la corrige para particulares (fin en octubre de 2025, prórroga ESU terminada en octubre de 2026). Evítala, salvo en un PC antiguo que Windows 11 rechaza.
+Pour jouer	Para jugar
+Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office.	Los juegos funcionan igual en todas. Sin Microsoft Store, las LTSC no tienen Game Pass ni los juegos de la Store de serie.
 Un PC qui ne sert qu'à jouer, avec un processeur Intel ancien.	Un PC que solo sirve para jugar, con un procesador Intel antiguo.
 Un VPN (NordVPN, Proton, VPN du travail…)	Una VPN (NordVPN, Proton, VPN del trabajo…)
 Un appui par erreur plante le PC : tout ce qui n'était pas enregistré est perdu.	Pulsarlo por error cuelga el PC: todo lo que no estaba guardado se pierde.
@@ -5477,9 +5503,3 @@ winget trouvé : {*}	winget encontrado: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ en verde: mejor que la primera medición. ▲ en naranja: peor. El arranque es el del último encendido del PC: reinicia entre dos mediciones.
 ✓ {*} : terminé (code {*}).	✓ {0}: terminado (código {1}).
 ✓ {*} : terminé.	✓ {0}: terminado.
-✗ {*} : pas terminé (code {*}).	✗ {0}: no terminado (código {1}).
-⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: terminado, con errores (ver arriba).
-Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Tu ISO con tu perfil todavía se está preparando (síguela en el registro de abajo).\n\nEspera la línea «ISO lista» y vuelve a hacer clic en «Crear la memoria»: usará esta nueva ISO.
-Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ya se está creando una memoria: síguela en el registro de abajo.
-ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).	ISO lista. Se está creando una memoria USB: podrás poner tu perfil en ella después (paso 3, «Poner mi perfil en la ISO»).
-Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Se está creando una memoria USB: espera a que termine antes de rehacer la ISO.

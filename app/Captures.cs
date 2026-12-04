@@ -72,6 +72,10 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-iso-profil-noir", Boite = "iso-profil", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-iso-profil-blanc", Boite = "iso-profil", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
+            // Étape 2 (« Quelle version choisir ? ») et étape 3 (Tweakium et ton profil, un seul endroit).
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape2-noir", Defiler = 600, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Defiler = 1350, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-editions-noir", Boite = "editions", Attente = 1400 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
             // Détails avec dessin : « Sans ce réglage » à gauche, « Avec ce réglage » à droite.
             plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "apercu-cote-noir", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
@@ -308,6 +312,10 @@ namespace Tweakium
             else if (e.Boite == "iso-profil")
             {
                 Boite.Construire(CleProfil.Contenu(Path.Combine(Telechargements.DossierTelechargements, "Win11_25H2_French_x64.iso"), true), null).Show();
+            }
+            else if (e.Boite == "editions")
+            {
+                Boite.Construire(PageReinstallation.Editions(), null).Show();
             }
             else if (e.Boite == "question")
             {

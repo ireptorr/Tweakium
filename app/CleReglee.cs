@@ -25,14 +25,34 @@ namespace Tweakium
         // Vrai : à la première session, ce qui est sans risque est appliqué sans attendre de clic (Tweakium -Profil … -Auto).
         public static bool SansApercu;
 
-        // Options de l'étape « Créer la clé » (page Réinstallation).
-        public static void Options(StackPanel p)
+        // Options de l'étape « Créer la clé » (page Réinstallation) : un seul endroit pour ce qui part avec Windows.
+        // Par défaut tout va sur la clé que Tweakium crée ; versIso fait la même chose dans un ISO, pour une clé faite
+        // avec un autre outil (Rufus), une machine virtuelle ou un DVD (IsoTweakium.cs).
+        // Renvoie le bouton de l'ISO (grisé par la page pendant une préparation ou une création de clé).
+        public static Button Options(StackPanel p, Action versIso)
         {
-            p.Children.Add(Etapes.Sous("Après l'installation", new Thickness(0, 4, 0, 2)));
-            p.Children.Add(Etapes.Option("TweakiumSurCle", "Mettre Tweakium et mes réglages sur la clé", true,
-                "À ta première session sur le nouveau Windows, Tweakium s'ouvre tout seul et te montre ce que ton profil va remettre (ce qui est coché et ce qui est déjà fait sur ce PC) avant de l'appliquer. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau."));
+            p.Children.Add(Etapes.Sous("Tweakium et ton profil dans le nouveau Windows", new Thickness(0, 4, 0, 2)));
+            var cb = Etapes.Option("TweakiumSurCle", "Ajouter Tweakium et mon profil", true,
+                "Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.");
+            p.Children.Add(cb);
+            var profil = CleProfil.Ligne(p);   // quel profil part, et s'il s'applique tout seul (CleProfil.cs)
             p.Children.Add(Etapes.Option("PiloteReseau", "Ajouter les pilotes réseau de ce PC (Ethernet et Wi-Fi)", true,
                 "Windows les installe pendant l'installation : tu as Internet tout de suite, même si ta carte réseau est trop récente pour Windows. Utile seulement pour réinstaller ce PC (ou un PC avec la même carte réseau)."));
+            var iso = new WrapPanel();
+            iso.Margin = new Thickness(24, 2, 0, 6);
+            var t = U.Texte("Clé faite avec Rufus, ou Windows dans une machine virtuelle :", Coul.Discret, 12, new Thickness(0, 0, 6, 0));
+            t.VerticalAlignment = VerticalAlignment.Center;
+            iso.Children.Add(t);
+            var b = U.Bouton("Mettre aussi tout ça dans l'ISO", delegate { if (versIso != null) versIso(); }, "BoutonLien", null);
+            b.ToolTip = L.T("Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.");
+            iso.Children.Add(b);
+            p.Children.Add(iso);
+            // Sans Tweakium, la ligne du profil ne sert à rien : elle passe en retrait.
+            Action maj = delegate { profil.Opacity = cb.IsChecked == true ? 1 : 0.4; };
+            cb.Checked += delegate { maj(); };
+            cb.Unchecked += delegate { maj(); };
+            maj();
+            return b;
         }
 
         // Ajouté au résumé montré avant d'effacer la clé.

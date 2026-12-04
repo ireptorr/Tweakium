@@ -19,7 +19,13 @@ namespace Tweakium
         static Func<Hashtable> optionsXml;
         static Func<string> compte;
         static Action<string> isoFait;
-        public static bool EnCours;
+        static bool enCours;
+        public static event Action EtatChange;   // début et fin de la préparation (sur le fil de la fenêtre)
+        public static bool EnCours
+        {
+            get { return enCours; }
+            set { enCours = value; U.SurUI(delegate { if (EtatChange != null) EtatChange(); }); }
+        }
         public const string Titre = "ISO avec ton profil";
 
         // Appelé une fois par la page Réinstallation : options de l'étape 3, nom du compte, ISO prêt pour la clé.
@@ -38,7 +44,7 @@ namespace Tweakium
             return Path.Combine(Path.GetDirectoryName(iso), nom + "-Tweakium.iso");
         }
 
-        // Bouton « Mettre mon profil dans l'ISO » et proposition après le téléchargement.
+        // Bouton « Mettre aussi tout ça dans l'ISO » de l'étape 3 (pour Rufus, une machine virtuelle ou un DVD).
         public static void Proposer(string iso, bool apresTelechargement)
         {
             if (string.IsNullOrEmpty(iso) || !File.Exists(iso))
@@ -50,15 +56,10 @@ namespace Tweakium
             // Une clé en cours lit peut-être cet ISO : le refaire maintenant la casserait.
             if (Silencieux.EnCours(PageReinstallation.TitreCle))
             {
-                if (apresTelechargement) Journal.Ecrire("ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).", "OK");
-                else U.Question("Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
+                U.Question("Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (!CleProfil.Choisir(iso, apresTelechargement))
-            {
-                if (apresTelechargement) Journal.Ecrire("ISO prêt, sans ton profil. Tu peux l'y mettre plus tard (étape 3, « Mettre mon profil dans l'ISO »).", "OK");
-                return;
-            }
+            if (!CleProfil.Choisir(iso, apresTelechargement)) return;
             Lancer(iso);
         }
 

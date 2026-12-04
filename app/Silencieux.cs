@@ -81,8 +81,8 @@ function global:Pause { }
         {
             var t = new Tache { Titre = titre, Sortie = sortie };
             string script = Entete + (code ?? "") + Pied;
+            lock (titresEnCours) titresEnCours.Add(titre);   // avant Changer : ceux qui écoutent Occupation le voient déjà
             Changer(1);
-            lock (titresEnCours) titresEnCours.Add(titre);
             Journal.Ecrire("▶ " + titre);
             var fil = new Thread(delegate ()
             {

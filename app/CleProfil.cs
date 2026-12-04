@@ -1,8 +1,8 @@
 ﻿// Tweakium : le profil qui part avec Windows quand tu réinstalles (dans l'ISO ou sur la clé).
 // Tu choisis ce qui part : ton profil actuel, un profil selon l'usage ou un profil enregistré.
 // Tu choisis aussi ce qui se passe au premier démarrage : tout appliquer tout seul, ou voir d'abord ce qui va changer.
-// La fenêtre s'ouvre juste après le téléchargement d'un ISO (IsoTweakium.cs), depuis l'étape 3 (bouton « Mettre mon
-// profil dans l'ISO ») et depuis la ligne « Profil emporté : … Changer » de l'étape 3.
+// La fenêtre s'ouvre depuis la ligne « Profil emporté : … Changer » de l'étape 3, et avant de faire un ISO avec
+// (bouton « Mettre aussi tout ça dans l'ISO », IsoTweakium.cs).
 // La copie de Tweakium et de ce profil sur la clé est faite par CleReglee.cs ; ce fichier remplit ses deux accroches.
 using System;
 using System.IO;
@@ -65,15 +65,8 @@ namespace Tweakium
             return "Profil emporté : " + Quoi(s, Usage, FichierChoisi) + ". Au premier démarrage : " + (Auto ? "il s'applique tout seul." : "Tweakium te montre d'abord ce qui va changer.");
         }
 
-        // ----- Juste après le téléchargement de l'ISO : la proposition (le téléchargement vient de la page Réinstallation) -----
-        public static void ApresIso(string iso)
-        {
-            if (Captures.Dossier != null || AutoTest.Fichier != null) return;
-            U.Plus_tard(delegate { IsoTweakium.Proposer(iso, true); });
-        }
-
-        // ----- Ligne de l'étape 3, sous les options de CleReglee : ce qui part avec Windows, et « Changer » -----
-        public static void Ligne(StackPanel p)
+        // ----- Ligne de l'étape 3, sous « Ajouter Tweakium et mon profil » (CleReglee) : quel profil, et « Changer » -----
+        public static FrameworkElement Ligne(StackPanel p)
         {
             var g = U.Grille("*", "Auto");
             g.Margin = new Thickness(24, 0, 0, 6);
@@ -89,6 +82,7 @@ namespace Tweakium
             p.Children.Add(g);
             Change += delegate { t.Text = L.T(Resume()); };
             t.IsVisibleChanged += delegate { if (t.IsVisible) t.Text = L.T(Resume()); };
+            return g;
         }
 
         // ----- La fenêtre de choix. iso non nul : il s'agit de mettre le profil dans cet ISO -----
@@ -117,7 +111,7 @@ namespace Tweakium
             else
             {
                 c.Titre = "Ce qui part avec Windows";
-                c.Intro = "Ce profil va dans l'ISO et sur la clé, avec Tweakium. Au premier démarrage, il s'applique et Tweakium est sur le Bureau.";
+                c.Intro = "Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.";
             }
 
             var sp = new StackPanel();

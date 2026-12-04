@@ -4639,6 +4639,32 @@ Ultimate : {*} s'ouvre dans une fenêtre à part. Suis son menu.	Ultimate: {0} �
 Ultimate sur GitHub	Ultimate auf GitHub
 Ultra performance	Ultra-Leistung
 Un ISO est déjà en préparation : suis-le dans le journal en bas.	Eine ISO wird bereits vorbereitet: Verfolge es im Protokoll unten.
+✗ {*} : pas terminé (code {*}).	✗ {0}: nicht abgeschlossen (Code {1}).
+⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: beendet, mit Fehlern (siehe oben).
+Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Deine ISO mit deinem Profil wird noch vorbereitet (verfolge es im Protokoll unten).\n\nWarte auf die Zeile „ISO bereit“ und klicke dann erneut auf „Stick erstellen“: Er nimmt diese neue ISO.
+Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ein Stick wird bereits erstellt: verfolge es im Protokoll unten.
+Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Gerade wird ein USB-Stick erstellt: Warte, bis er fertig ist, bevor du die ISO neu erstellst.
+Tweakium et ton profil dans le nouveau Windows	Tweakium und dein Profil im neuen Windows
+Ajouter Tweakium et mon profil	Tweakium und mein Profil hinzufügen
+Ils sont copiés sur la clé avec Windows. À ta première session, Tweakium s'ouvre tout seul et remet ton profil. Les applis que tu as retirées de ce PC ne sont même pas installées. Tweakium est aussi posé sur ton Bureau.	Sie werden mit Windows auf den Stick kopiert. Bei deiner ersten Anmeldung öffnet sich Tweakium von selbst und stellt dein Profil wieder her. Die Apps, die du von diesem PC entfernt hast, werden gar nicht erst installiert. Tweakium liegt außerdem auf deinem Desktop.
+Clé faite avec Rufus, ou Windows dans une machine virtuelle :	Stick mit Rufus erstellt, oder Windows in einer virtuellen Maschine:
+Mettre aussi tout ça dans l'ISO	All das auch in die ISO legen
+Fait un nouvel ISO « …-Tweakium.iso » avec Tweakium, ton profil, les réponses d'installation et les pilotes réseau. L'ISO d'origine est gardé. Inutile pour une clé faite par Tweakium : tout y est déjà.	Erstellt eine neue ISO „…-Tweakium.iso“ mit Tweakium, deinem Profil, den Installationsantworten und den Netzwerktreibern. Die ursprüngliche ISO bleibt erhalten. Für einen von Tweakium erstellten Stick nicht nötig: Dort ist schon alles drauf.
+Ce profil part sur la clé avec Tweakium (et dans l'ISO, si tu en fais un). Au premier démarrage, il s'applique et Tweakium est sur le Bureau.	Dieses Profil kommt mit Tweakium auf den Stick (und in die ISO, falls du eine erstellst). Beim ersten Start wird es angewendet und Tweakium liegt auf dem Desktop.
+Quelle version choisir ?	Welche Version wählen?
+Clé en cours de création…	Stick wird erstellt…
+ISO en préparation…	ISO wird vorbereitet…
+L'ISO avec ton profil se prépare (suis-le dans le journal en bas). « Créer la clé » revient tout seul à la fin.	Die ISO mit deinem Profil wird vorbereitet (verfolge es im Protokoll unten). „Stick erstellen“ kommt am Ende von selbst zurück.
+La clé est en cours de création : suis-la dans le journal en bas.	Der Stick wird gerade erstellt: verfolge es im Protokoll unten.
+Quelle version de Windows choisir ?	Welche Windows-Version wählen?
+Toutes sont de vrais Windows de Microsoft. Elles changent surtout par les applis incluses, le rythme des mises à jour et la durée pendant laquelle Microsoft les corrige.	Alle sind echte Windows-Versionen von Microsoft. Sie unterscheiden sich vor allem in den enthaltenen Apps, im Rhythmus der Updates und darin, wie lange Microsoft sie korrigiert.
+Windows 11 grand public (Famille, Pro…)	Windows 11 für alle (Home, Pro…)
+Le Windows des PC du commerce, le plus simple. Microsoft Store, appli Xbox et Game Pass, toutes les nouveautés. Une grande mise à jour gratuite par an, à installer dans les 2 ans. Toutes les langues. Licence : en vente partout, souvent déjà liée à ton PC. Le bon choix si tu hésites.	Das Windows der Fertig-PCs, das einfachste. Microsoft Store, Xbox-App und Game Pass, alle Neuerungen. Ein großes kostenloses Update pro Jahr, innerhalb von 2 Jahren zu installieren. Alle Sprachen. Lizenz: überall erhältlich, oft schon an deinen PC gebunden. Die richtige Wahl, wenn du unsicher bist.
+Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc pas d'appli Xbox ni de Game Pass d'office), pas de Copilot ni d'applis ajoutées. Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2029. Plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume), pas aux particuliers.	Ein schlankeres Windows für Unternehmen: kein Microsoft Store (also keine Xbox-App und kein Game Pass ab Werk), kein Copilot und keine Zusatz-Apps. Kein großes jährliches Update: nur Korrekturen, bis Oktober 2029. Mehrere Sprachen, auch Französisch. Lizenz: für Unternehmen (Volumenlizenz), nicht für Privatpersonen.
+Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. Sur massgrave.dev, seulement en anglais : ta langue s'ajoute après l'installation. Licence : vendue avec ces appareils par leurs fabricants.	Dasselbe schlanke Windows, für Spezialgeräte (Kassen, Kioske, Maschinen). Korrigiert bis Oktober 2034. Flexiblere Mindestanforderungen: TPM und Secure Boot optional. Auf massgrave.dev nur auf Englisch: deine Sprache wird nach der Installation hinzugefügt. Lizenz: mit diesen Geräten von ihren Herstellern verkauft.
+L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse.	Die alte Version. Microsoft korrigiert sie für Privatpersonen nicht mehr (Ende Oktober 2025, ESU-Verlängerung im Oktober 2026 beendet). Besser meiden, außer auf einem alten PC, den Windows 11 ablehnt.
+Pour jouer	Zum Spielen
+Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office.	Spiele laufen auf allen gleich. Ohne Microsoft Store haben die LTSC-Versionen ab Werk weder Game Pass noch Store-Spiele.
 Un PC qui ne sert qu'à jouer, avec un processeur Intel ancien.	Ein reiner Spiele-PC mit einem älteren Intel-Prozessor.
 Un VPN (NordVPN, Proton, VPN du travail…)	Ein VPN (NordVPN, Proton, Firmen-VPN…)
 Un appui par erreur plante le PC : tout ce qui n'était pas enregistré est perdu.	Ein versehentlicher Druck lässt den PC abstürzen: Alles Ungespeicherte ist verloren.
@@ -5477,9 +5503,3 @@ winget trouvé : {*}	winget gefunden: {0}
 ▼ en vert : mieux que la première mesure. ▲ en orange : moins bien. Le démarrage est celui du dernier allumage du PC : redémarre entre deux mesures.	▼ in Grün: besser als die erste Messung. ▲ in Orange: schlechter. Der Start ist der des letzten Einschaltens: Starte zwischen zwei Messungen neu.
 ✓ {*} : terminé (code {*}).	✓ {0}: beendet (Code {1}).
 ✓ {*} : terminé.	✓ {0}: beendet.
-✗ {*} : pas terminé (code {*}).	✗ {0}: nicht abgeschlossen (Code {1}).
-⚠ {*} : terminé, avec des erreurs (voir au-dessus).	⚠ {0}: beendet, mit Fehlern (siehe oben).
-Ton ISO avec ton profil est encore en préparation (suis-le dans le journal en bas).\n\nAttends la ligne « ISO prêt », puis clique de nouveau « Créer la clé » : elle prendra ce nouvel ISO.	Deine ISO mit deinem Profil wird noch vorbereitet (verfolge es im Protokoll unten).\n\nWarte auf die Zeile „ISO bereit“ und klicke dann erneut auf „Stick erstellen“: Er nimmt diese neue ISO.
-Une clé est déjà en cours de création : suis-la dans le journal en bas.	Ein Stick wird bereits erstellt: verfolge es im Protokoll unten.
-ISO prêt. Une clé USB est en cours de création : tu pourras y mettre ton profil après (étape 3, « Mettre mon profil dans l'ISO »).	ISO bereit. Gerade wird ein USB-Stick erstellt: Du kannst dein Profil danach hineinlegen (Schritt 3, „Mein Profil in die ISO“).
-Une clé USB est en cours de création : attends qu'elle soit finie avant de refaire l'ISO.	Gerade wird ein USB-Stick erstellt: Warte, bis er fertig ist, bevor du die ISO neu erstellst.
