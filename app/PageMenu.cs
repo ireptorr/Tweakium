@@ -1012,6 +1012,13 @@ namespace Tweakium
             zoneApercu.Children.Add(bloc.Racine);
         }
 
+        // Captures d'écran : ouvre aussi le bloc de cette appli (la page devient plus longue que l'avant / après).
+        public void Deplier(string appli)
+        {
+            Repli.Mettre(Repli.Cle("Menu clic droit", appli), false);
+            if (zoneApercu != null && entrees.Count > 0) Afficher(entrees);
+        }
+
         // ----- Avant / après : le menu tel que Windows l'affiche, sans les réglages de Tweakium puis avec -----
         static UIElement LigneRendu(UIElement icone, string texte, string fin, int retrait)
         {

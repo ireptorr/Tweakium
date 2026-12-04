@@ -78,9 +78,9 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
             // (l'aperçu doit rester à l'écran pendant le défilement).
-            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Attente = 2600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-milieu-noir", Echelle = 0.7, Defiler = 700, Attente = 2600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-bas-noir", Echelle = 0.7, Bas = true, Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Deplier = "Windows", Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-milieu-noir", Echelle = 0.7, Deplier = "Windows", Defiler = 700, Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-bas-noir", Echelle = 0.7, Deplier = "Windows", Bas = true, Attente = 2600 });
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
@@ -248,6 +248,8 @@ namespace Tweakium
                 f.MontrerAscenseurMenu(e.Ascenseur);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
+                var pmc = p as PageMenu;
+                if (pmc != null && e.Deplier != null) pmc.Deplier(e.Deplier);
                 if (p != null && p.Recherche != null)
                 {
                     string q = e.Recherche ?? "";
