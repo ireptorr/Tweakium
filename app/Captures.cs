@@ -131,6 +131,8 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Explorateur Windows", Fichier = "explorateur-blanc", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-gauche-noir", Deplier = "Colonne de gauche", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-affichage-noir", Deplier = "Affichage des fichiers", Attente = 2000 });
+            // Réglages déjà faits hors de Tweakium (Windows, un autre outil) : « Déjà actif » dès le premier lancement.
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "jeu-souris-noir", Deplier = "Souris et clavier", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-clic-droit-noir", Deplier = "Menu clic droit", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
             // « Accueil » masqué : les réglages qui ne touchent qu'« Accueil » sont grisés, avec une note.

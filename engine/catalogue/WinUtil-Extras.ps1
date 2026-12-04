@@ -25,6 +25,13 @@ function Invoke-MAJParDefaut {
 $Script:CatalogueWinUtil += @(
     @{
         Id = 'WU_MAJSecurite'; Categorie = 'WinUtil : mises à jour'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'DeferFeatureUpdates' 1
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'DeferFeatureUpdatesPeriodInDays' 365
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'DeferQualityUpdates' 1
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'DeferQualityUpdatesPeriodInDays' 4
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AUOptions' 3
+        )
         Nom = 'Mises à jour : réglage « Security » de WinUtil'
         Description = "Garde les mises à jour de sécurité, mais bloque les pilotes envoyés par Windows Update, reporte les nouvelles versions de Windows de 365 jours et les mises à jour de qualité de 4 jours, et te prévient avant d'installer."
         Risque = "Les correctifs arrivent avec 4 jours de retard. Tu installes toi-même les pilotes."
@@ -52,6 +59,10 @@ $Script:CatalogueWinUtil += @(
     }
     @{
         Id = 'WU_MAJDesactiver'; Categorie = 'WinUtil : mises à jour'; Niveau = 'C'; Impact = 'WinUtil'
+        Verifier = @(
+            RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate' 1
+            VerifService 'wuauserv' 4
+        )
         Nom = 'Mises à jour : DÉSACTIVER complètement'
         Description = "Arrête et désactive BITS, Windows Update et l'orchestrateur, désactive les tâches planifiées de mise à jour et vide le cache des téléchargements."
         Risque = "Plus AUCUNE mise à jour, sécurité comprise, ni signature Defender via Windows Update. À réserver à ceux qui savent exactement pourquoi."
@@ -92,6 +103,7 @@ $Script:CatalogueWinUtil += @(
     }
     @{
         Id = 'WU_SSH'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'A'; Impact = 'WinUtil'
+        Verifier = @( VerifService 'sshd' 2 $false )
         Nom = 'Activer : serveur OpenSSH'
         Description = "Installe et démarre le serveur SSH de Windows (port 22 ouvert dans le pare-feu) pour prendre la main sur ton PC à distance en ligne de commande."
         Risque = "Ouvre un accès à distance à ton PC. À n'activer que si tu sais t'en servir."
@@ -121,6 +133,7 @@ $Script:CatalogueWinUtil += @(
 foreach ($fournisseur in @($Script:FournisseursDNS.Keys)) {
     $Script:CatalogueWinUtil += @{
         Id = "WU_DNS_$fournisseur"; Categorie = 'WinUtil : DNS'; Niveau = 'S'; Impact = 'WinUtil'
+        Verifier = @( VerifDns $Script:FournisseursDNS[$fournisseur].Primaire )
         Nom = "DNS : $($fournisseur -replace '_', ' ')"
         Description = "Règle les cartes réseau actives sur les DNS $($fournisseur -replace '_', ' ') ($($Script:FournisseursDNS[$fournisseur].Primaire), $($Script:FournisseursDNS[$fournisseur].Secondaire)). Annuler remet exactement les DNS d'avant. N'en applique qu'un à la fois."
         Risque = 'Aucune. Les variantes « Malware », « Adult » ou « AdGuard » bloquent aussi certains sites.'

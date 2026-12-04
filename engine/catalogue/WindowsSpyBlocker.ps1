@@ -522,6 +522,8 @@ function Set-ReglesWsb([string]$Groupe, [string[]]$Ips) {
 $Script:CatalogueWindowsSpyBlocker = @(
     @{
         Id = 'WSB_Espions'; Categorie = 'WindowsSpyBlocker'; Niveau = 'A'; Impact = 'WindowsSpyBlocker'
+        # Déjà fait si le fichier hosts bloque déjà la liste (WindowsSpyBlocker lui-même, un autre outil), ou si les règles de Tweakium sont là.
+        Verifier = @( VerifOu (VerifHosts $Script:WsbHotesEspions 0.8) (VerifPareFeu 'Tweakium WindowsSpyBlocker espions') )
         Nom = 'Bloquer les serveurs de télémétrie de Microsoft'
         Description = "Liste « spy » de WindowsSpyBlocker : $($Script:WsbIpEspions.Count) adresses bloquées au pare-feu et $($Script:WsbHotesEspions.Count) noms de domaine dans le fichier hosts. Windows ne peut plus envoyer ses données de diagnostic, même si un réglage est remis par une mise à jour."
         Risque = 'Defender peut signaler la modification du fichier hosts : c''est attendu. La liste date de 2022, si une appli Microsoft ne se connecte plus, éteins l''interrupteur.'
@@ -531,6 +533,8 @@ $Script:CatalogueWindowsSpyBlocker = @(
     }
     @{
         Id = 'WSB_Annexes'; Categorie = 'WindowsSpyBlocker'; Niveau = 'C'; Impact = 'WindowsSpyBlocker'
+        # Déjà fait si le fichier hosts bloque déjà la liste (WindowsSpyBlocker lui-même, un autre outil), ou si les règles de Tweakium sont là.
+        Verifier = @( VerifOu (VerifHosts $Script:WsbHotesAnnexes 0.8) (VerifPareFeu 'Tweakium WindowsSpyBlocker annexes') )
         Nom = 'Bloquer aussi les services en ligne de Microsoft'
         Description = "Liste « extra » de WindowsSpyBlocker : $($Script:WsbIpAnnexes.Count) adresses et $($Script:WsbHotesAnnexes.Count) domaines de OneDrive, Skype, Office, Bing, MSN, Xbox Live et du test de connexion de Windows."
         Risque = 'Casse OneDrive, Office en ligne, Skype, la recherche Bing et une partie du Xbox Live (jeux Game Pass). Windows peut afficher « Pas d''Internet » alors que tout marche.'
@@ -540,6 +544,8 @@ $Script:CatalogueWindowsSpyBlocker = @(
     }
     @{
         Id = 'WSB_MisesAJour'; Categorie = 'WindowsSpyBlocker'; Niveau = 'C'; Impact = 'WindowsSpyBlocker'
+        # Déjà fait si le fichier hosts bloque déjà la liste (WindowsSpyBlocker lui-même, un autre outil), ou si les règles de Tweakium sont là.
+        Verifier = @( VerifOu (VerifHosts $Script:WsbHotesMisesAJour 0.8) (VerifPareFeu 'Tweakium WindowsSpyBlocker maj') )
         Nom = 'Bloquer les serveurs de Windows Update'
         Description = "Liste « update » de WindowsSpyBlocker : $($Script:WsbIpMisesAJour.Count) adresses et $($Script:WsbHotesMisesAJour.Count) domaines de Windows Update. Plus aucune mise à jour ne peut être téléchargée."
         Risque = 'Plus de correctifs de sécurité ni de mises à jour de Defender. Le Store peut aussi ne plus rien télécharger.'

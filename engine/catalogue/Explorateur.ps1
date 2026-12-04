@@ -149,6 +149,7 @@ Add-ReglageExplorateur 'EXP_NouveauAllege' 'Menu clic droit' 'S' `
     'Rien : tu crées toujours ces fichiers depuis Paint ou leur appli.' `
     'Moins d''entrées inutiles dans clic droit > Nouveau.' `
     @{
+        Verifier = @( foreach ($ext in $Script:NouveauRetires) { VerifCle "HKLM:\SOFTWARE\Classes\$ext\ShellNew" $false } )
         Appliquer = {
             param($d)
             # Clé « ShellNew » renommée (pas supprimée) : l'entrée disparaît du menu, et l'annulation la remet telle quelle.

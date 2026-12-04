@@ -186,7 +186,7 @@ namespace Tweakium
                 if (etat) ids = EtatMoteur();
             }, delegate
             {
-                if (ids != null) { Etat.Definir(ids); Statuts.Rafraichir(); }
+                if (ids != null) { Detection.Oublier(); Etat.Definir(ids); Statuts.Rafraichir(); }
                 if (fin != null) fin(res);
             });
         }

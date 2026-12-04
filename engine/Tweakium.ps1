@@ -168,6 +168,39 @@ function RegVal([string]$Chemin, [string]$Nom, $Valeur, [string]$Type = 'DWord')
     @{ Chemin = $Chemin; Nom = $Nom; Valeur = $Valeur; Type = $Type }
 }
 
+# ---------------------------------------------------------------------------
+# 4 bis. Vérifications : comment l'appli lit l'état RÉEL d'un réglage, à chaque lancement (app\Detection.cs).
+#    Un réglage peut avoir « Verifier = @( ... ) » : la liste de ce qui doit être vrai sur le PC pour qu'il soit
+#    « Déjà fait » (par Windows, un autre outil, un script…). Sans « Verifier », ses propres valeurs de registre et
+#    services servent de vérification, même s'il lance aussi une commande. « Verifier = 'Aucun' » : rien à lire
+#    (action ponctuelle). « VerifierAussi = @( ... ) » : autre façon d'être déjà fait (ex. le réglage de Windows).
+#    Une vérification de registre est un RegVal, avec en option : Parmi (valeurs acceptées), Min, Max (nombres ;
+#    Min = 'RAMKO' : la mémoire du PC en Ko), Contient (texte), SiAbsente ($true : une valeur absente compte comme faite).
+# ---------------------------------------------------------------------------
+function VerifValeur([string]$Chemin, [string]$Nom) { @{ Sorte = 'Valeur'; Chemin = $Chemin; Nom = $Nom } }                 # la valeur existe (n'importe quelle donnée)
+function VerifCle([string]$Chemin, [bool]$Existe = $true) { @{ Sorte = 'Cle'; Chemin = $Chemin; Existe = $Existe } }       # la clé existe (ou pas)
+function VerifBits([string]$Chemin, [string]$Nom, [long]$Masque, [long]$Valeur) { @{ Sorte = 'Bits'; Chemin = $Chemin; Nom = $Nom; Masque = $Masque; Valeur = $Valeur } }
+function VerifOctet([string]$Chemin, [string]$Nom, [int]$Octet, [int]$Masque, [int]$Valeur) { @{ Sorte = 'Octet'; Chemin = $Chemin; Nom = $Nom; Octet = $Octet; Masque = $Masque; Valeur = $Valeur } }
+function VerifService([string]$Nom, [int]$Start, [bool]$SiAbsent = $true) { @{ Sorte = 'Service'; Nom = $Nom; Start = $Start; SiAbsente = $SiAbsent } }
+function VerifAlim([string]$SousGroupe, [string]$Reglage, [int]$Valeur) { @{ Sorte = 'Alim'; SousGroupe = $SousGroupe; Reglage = $Reglage; Valeur = $Valeur } }   # plan actif, sur secteur
+function VerifPlan([string]$Base) { @{ Sorte = 'Plan'; Base = $Base } }                                                     # plan actif = ce plan (ou une copie)
+function VerifFonction([string]$Nom, [bool]$Active = $true) { @{ Sorte = 'Fonction'; Nom = $Nom; Active = $Active } }       # fonction facultative de Windows
+function VerifTache([string]$Chemin, [bool]$Active = $false) { @{ Sorte = 'Tache'; Chemin = $Chemin; Active = $Active } }   # tâche planifiée (absente = désactivée)
+function VerifFichier([string]$Chemin, [bool]$Existe = $true) { @{ Sorte = 'Fichier'; Chemin = $Chemin; Existe = $Existe } } # fichier ou dossier (%variables% acceptées)
+function VerifHosts([string[]]$Domaines, [double]$Part = 0.8) { @{ Sorte = 'Hosts'; Domaines = @($Domaines); Part = $Part } } # domaines bloqués dans le fichier hosts
+function VerifPareFeu([string]$Texte) { @{ Sorte = 'PareFeu'; Texte = $Texte } }                                           # une règle du pare-feu contient ce texte
+function VerifBcd([string]$Objet, [string]$Element, [long]$Valeur) { @{ Sorte = 'Bcd'; Objet = $Objet; Element = $Element; Valeur = $Valeur } }   # démarrage (bcdedit)
+function VerifAppx([string]$Motif, [bool]$Presente = $false) { @{ Sorte = 'Appx'; Motif = $Motif; Presente = $Presente } }
+function VerifWmi([string]$Espace, [string]$Requete, [string]$Propriete, $Valeur, [bool]$SiAucun = $false) { @{ Sorte = 'Wmi'; Espace = $Espace; Requete = $Requete; Propriete = $Propriete; Valeur = $Valeur; SiAucun = $SiAucun } }
+function VerifAcl([string]$Chemin) { @{ Sorte = 'Acl'; Chemin = $Chemin } }                                                 # refus pour « Tout le monde » sur ce fichier ou dossier
+function VerifListe([string]$Chemin, [string]$Motif) { @{ Sorte = 'Liste'; Chemin = $Chemin; Motif = $Motif } }             # une valeur de la clé ressemble au motif (* accepté)
+function VerifProcessus([string]$Nom, [bool]$Existe = $true) { @{ Sorte = 'Processus'; Nom = $Nom; Existe = $Existe } }
+function VerifDns([string]$Primaire) { @{ Sorte = 'Dns'; Primaire = $Primaire } }                                           # DNS de la carte réseau connectée
+function VerifFlags([string]$Fichier, [string[]]$Flags) { @{ Sorte = 'Flags'; Fichier = $Fichier; Flags = @($Flags) } }     # flags d'un navigateur (Local State)
+function VerifSouris { @{ Sorte = 'Souris' } }                                                                               # accélération coupée en ce moment (SPI_GETMOUSE)
+function VerifOu { @{ Sorte = 'Ou'; Liste = @($args) } }                                                                     # une seule suffit
+function VerifTous { @{ Sorte = 'Tous'; Liste = @($args) } }                                                                 # toutes
+
 function Get-SauvegardeRegistre([string]$Chemin, [string]$Nom) {
     $s = [ordered]@{ Chemin = $Chemin; Nom = $Nom; Existait = $false; Type = $null; Valeur = $null }
     if (Test-Path -LiteralPath $Chemin) {
@@ -545,6 +578,15 @@ function Set-ToutAfficher([bool]$Oui) {
 }
 
 if (-not $Moteur) { Start-DetectionMateriel }
+
+# Vérification de l'état réel (Get-Verifier) : les valeurs et services PROPRES à chaque réglage, gardés avant les
+# fusions. Une ligne fusionnée fait aussi les valeurs de l'autre outil, mais elle est « déjà faite » dès que son effet
+# est là : exiger en plus les valeurs de l'autre outil la faisait passer pour « pas faite » chez presque tout le monde.
+foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
+    if ($t -isnot [hashtable] -or $t.ContainsKey('RegistrePropre')) { continue }
+    $t.RegistrePropre = @(@($t.Registre) | Where-Object { $_ })
+    $t.ServicesPropres = @(@($t.Services) | Where-Object { $_ })
+}
 
 # Fusions : le réglage gardé reçoit aussi les valeurs de registre, les services et les scripts de l'autre.
 foreach ($id in @($Script:Fusions.Keys)) {
@@ -1220,6 +1262,48 @@ if ($Moteur) {
     }
     function Get-ListeTexte($x) { return ,@(@($x) | Where-Object { $null -ne $_ -and [string]$_ -ne '' } | ForEach-Object { [string]$_ }) }
 
+    # Ce que l'appli lit sur le PC pour savoir si un réglage est déjà fait (voir « 4 bis. Vérifications »).
+    function Get-Verifier($T) {
+        if ($T.Verifier -is [string]) { return ,@() }                       # 'Aucun' : action ponctuelle, rien à lire
+        $propres = New-Object System.Collections.ArrayList
+        if ($null -ne $T.Verifier) { foreach ($v in @($T.Verifier)) { if ($v) { [void]$propres.Add($v) } } }
+        else {
+            $sources = if ($T.ContainsKey('RegistrePropre')) { @($T.RegistrePropre) } else { @($T.Registre) }
+            foreach ($o in $sources) { if ($o) { [void]$propres.Add($o) } }
+            # Services : ceux que la ligne coupe encore (un service rendu à une autre ligne ne compte plus ici).
+            $noms = @(@($T.Services) | Where-Object { $_ } | ForEach-Object { [string]$_.Nom })
+            $svc = if ($T.ContainsKey('ServicesPropres')) { @($T.ServicesPropres) } else { @($T.Services) }
+            foreach ($s in $svc) { if ($s -and $noms -contains [string]$s.Nom) { [void]$propres.Add((VerifService $s.Nom ([int]$s.Start))) } }
+            # Fonctions facultatives de Windows à activer.
+            foreach ($f in @($T.Fonctions)) { if ($f) { [void]$propres.Add((VerifFonction $f $true)) } }
+        }
+        if ($T.VerifierAussi -and $propres.Count -gt 0) {
+            $tous = @{ Sorte = 'Tous'; Liste = @($propres) }
+            $aussi = @{ Sorte = 'Tous'; Liste = @(@($T.VerifierAussi) | Where-Object { $_ }) }
+            return ,@(@{ Sorte = 'Ou'; Liste = @($tous, $aussi) })
+        }
+        return ,@($propres)
+    }
+    # Une vérification -> objet simple pour le JSON (valeurs en texte, listes en listes de textes).
+    function ConvertTo-Verif($v) {
+        $o = [ordered]@{}
+        foreach ($k in @($v.Keys)) {
+            $x = $v[$k]
+            if ($k -eq 'Tolerant' -or $k -eq 'Service') { continue }
+            if ($k -eq 'Liste') {
+                $l = New-Object System.Collections.ArrayList
+                foreach ($e in @($x)) { if ($e -is [System.Collections.IDictionary]) { [void]$l.Add((ConvertTo-Verif $e)) } }
+                $o.Liste = $l
+            }
+            elseif ($null -eq $x) { $o[[string]$k] = $null }
+            elseif ($x -is [bool]) { $o[[string]$k] = $x }
+            elseif ($x -is [string]) { $o[[string]$k] = $x }
+            elseif ($x -is [System.Collections.IEnumerable]) { $l = New-Object System.Collections.ArrayList; foreach ($e in $x) { [void]$l.Add([string]$e) }; $o[[string]$k] = $l }
+            else { $o[[string]$k] = [string]$x }
+        }
+        return $o
+    }
+
     # Tout ce que l'interface affiche, en JSON : écrit une fois par version, relu instantanément ensuite.
     function Export-CatalogueMoteur([string]$Chemin) {
         $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds', 'Court'
@@ -1239,6 +1323,10 @@ if ($Moteur) {
                 [ordered]@{ Chemin = [string]$r.Chemin; Nom = [string]$r.Nom; Valeur = $v; Type = $(if ($r.Type) { [string]$r.Type } else { 'DWord' }) }
             })
             $o.Services = @(foreach ($s in @($t.Services)) { if ($s) { [ordered]@{ Nom = [string]$s.Nom; Start = [int]$s.Start } } })
+            # Lecture de l'état réel (« Déjà fait » par Windows ou un autre outil), et ce que l'interrupteur éteint peut remettre.
+            $o.Verifier = @(foreach ($v in (Get-Verifier $t)) { ConvertTo-Verif $v })
+            $o.NonVerifiable = [bool]($t.Verifier -is [string])
+            $o.PasDeDefaut = [bool]$t.PasDeDefaut
             $o
         }
         $themes = foreach ($k in $Script:Themes.Keys) {
@@ -1314,7 +1402,17 @@ if ($Moteur) {
             try {
                 if ($t.Avant) { & $t.Avant }
                 Write-Journal "Réglage de base de Windows : $($t.Nom)"
+                # Valeurs de base connues (ex. souris : 1, 6, 10) : écrites telles quelles. Supprimer ces valeurs-là
+                # laisserait Windows sans réglage, au lieu de remettre le sien.
+                $deBase = @{}
+                foreach ($o in @($t.Defaut)) {
+                    if (-not $o) { continue }
+                    $o.Tolerant = $true
+                    Set-Operation $o
+                    $deBase[("$($o.Chemin)|$($o.Nom)").ToLower()] = $true
+                }
                 foreach ($o in @(Get-OperationsRegistre $t)) {
+                    if ($deBase.ContainsKey(("$($o.Chemin)|$($o.Nom)").ToLower())) { continue }
                     if ($o.Service) {
                         $v = if ([int]$o.Valeur -eq 3) { 2 } else { 3 }
                         $n = RegVal $o.Chemin 'Start' $v; $n.Service = $o.Service; $n.Tolerant = $true
@@ -1324,6 +1422,7 @@ if ($Moteur) {
                     elseif ($o.Type -eq 'Supprimer') { continue }
                     else { Remove-ValeurRegistre $o.Chemin $o.Nom }
                 }
+                if ($t.ApresDefaut -and -not $Script:Simulation) { & $t.ApresDefaut }
                 if ($t.Explorateur) { $explorateur = $true }
                 Write-Journal "Remis comme Windows de base : $($t.Nom)" 'OK'
                 'FAIT:' + $t.Id
