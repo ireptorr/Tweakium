@@ -46,6 +46,32 @@ jobs:
           $tk = $null; $e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t.Substring($a, $b - $a), [ref]$tk, [ref]$e)
           if ($e.Count) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw 'USB drive script: parse errors.' }
           Write-Host "USB drive script: $($b - $a) characters, no parse error."
+      - name: Copy with a progress bar (robocopy, as for the backup)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          $a = $t.IndexOf("`$Script:CodeCopie = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+          $Global:Appels = New-Object System.Collections.ArrayList
+          function global:Write-Progress { param([Parameter(Position = 0)][string]$Activity, [Parameter(Position = 1)][string]$Status, [int]$PercentComplete = -1, [string]$CurrentOperation, [switch]$Completed) [void]$Global:Appels.Add("$PercentComplete|$CurrentOperation|$Status") }
+          . ([ScriptBlock]::Create($t.Substring($a, $b - $a)))
+          $src = Join-Path $env:RUNNER_TEMP 'copy-src'; $dst = Join-Path $env:RUNNER_TEMP 'copy-dst'
+          New-Item -ItemType Directory -Force $src | Out-Null
+          1..300 | ForEach-Object { [IO.File]::WriteAllBytes((Join-Path $src "small-$_.bin"), (New-Object byte[] (1000 + $_))) }
+          $f = [IO.File]::Create((Join-Path $src 'big.bin')); $f.SetLength(50MB); $f.Close()
+          $long = '\\?\' + $src + '\' + ((1..6 | ForEach-Object { 'a-folder-name-long-enough-to-go-past-260-characters-' + $_ }) -join '\')
+          [void][IO.Directory]::CreateDirectory($long)
+          [IO.File]::WriteAllBytes($long + '\file.txt', (New-Object byte[] 4096))
+          function Get-Octets([string]$d) { $n = 0L; foreach ($p in [IO.Directory]::EnumerateFiles('\\?\' + $d, '*', [IO.SearchOption]::AllDirectories)) { $n += (New-Object IO.FileInfo $p).Length }; $n }
+          $total = Get-Octets $src
+          $copies = @(@{ Source = $src; Cible = $dst; Nom = 'Test'; Chemin = $src; Options = @() })
+          Copy-AvecProgression $copies 'Test'
+          $copie = Get-Octets $dst
+          $avecOctets = @($Global:Appels | Where-Object { $_ -match '^\d+\|\d+/\d+\|' })
+          Write-Host "Progress calls: $($Global:Appels.Count) ($($avecOctets.Count) with bytes). First: $($Global:Appels | Select-Object -First 2). Last: $($avecOctets | Select-Object -Last 1)"
+          Write-Host "Bytes: $total to copy, $copie copied, robocopy code $($copies[0].Code)."
+          if ($copie -ne $total) { throw 'Not everything was copied.' }
+          if ($copies[0].Octets -ne $total) { throw "The size counted first ($($copies[0].Octets)) is not the real size ($total)." }
+          if (($avecOctets | Select-Object -Last 1) -notlike "100|$total/$total|*") { throw 'The progress bar did not end at 100 % of the bytes.' }
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
