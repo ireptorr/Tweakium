@@ -197,7 +197,6 @@ Affiche « G-SYNC » à l'écran quand il est actif.	Shows "G-SYNC" on screen wh
 Affiche à l'écran où tourne PhysX.	Shows on screen where PhysX runs.
 Affiche à l'écran quand FXAA est actif.	Shows on screen when FXAA is active.
 Affiche à l'écran si le jeu peut utiliser G-SYNC.	Shows on screen whether the game can use G-SYNC.
-Afficher aussi les disques durs USB	Also show USB hard drives
 Afficher la Corbeille dans l'Explorateur	Show the Recycle Bin in Explorer
 Afficher le pourcentage de batterie	Show the battery percentage
 Afficher les Bibliothèques dans l'Explorateur	Show Libraries in Explorer
@@ -494,7 +493,6 @@ Aucune (sans Store sur LTSC, sans effet).	None (no Store on LTSC, no effect).
 Aucune carte Nvidia détectée.	No Nvidia card detected.
 Aucune carte graphique Nvidia en marche sur ce PC.	No Nvidia graphics card running on this PC.
 Aucune carte réseau trouvée	No network adapter found
-Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	No USB stick of 8 GB or more found. Plug it in then click "Refresh".
 Aucune de ces applis n'est installée.	None of these apps is installed.
 Aucune de ces applis n'est installée. Rien à faire.	None of these apps is installed. Nothing to do.
 Aucune de ces applis n'est sur ton PC : rien à faire.	None of these apps is on your PC: nothing to do.
@@ -3468,7 +3466,6 @@ Panneau de configuration Nvidia	Nvidia Control Panel
 Panneau des rapports de problèmes. Couper : rien de visible.\n\nAction : démarrage Désactivé.	Problem reports panel. Turning it off: nothing visible.\n\nAction: startup Disabled.
 Panneaux	Panels
 Par défaut	Default
-Par défaut seules les clés amovibles sont listées, pour éviter d'effacer un disque externe par erreur.	By default only removable sticks are listed, to avoid erasing an external drive by mistake.
 Par défaut, Edge reste ouvert en cachette après la fermeture de sa dernière fenêtre, pour faire tourner ses extensions et ses notifications. Il garde alors de la mémoire et un peu de processeur. Avec ce réglage, fermer Edge l'arrête vraiment.	By default, Edge stays open in secret after its last window closes, to run its extensions and notifications. It then keeps memory and a bit of processor. With this setting, closing Edge really stops it.
 Par défaut, Ouvrir/Imprimer disparaissent quand plus de 15 fichiers sont sélectionnés. La limite passe à 200.	By default, Open/Print disappear when more than 15 files are selected. The limit goes up to 200.
 Par défaut, Windows peut renvoyer les mises à jour qu'il a téléchargées à d'autres PC, en utilisant ta connexion montante (ce qui peut faire monter le ping). Les mises à jour continuent d'arriver normalement depuis Microsoft.	By default, Windows can send the updates it downloaded on to other PCs, using your upload bandwidth (which can raise your ping). Updates keep arriving normally from Microsoft.
@@ -5332,7 +5329,7 @@ Langue ajoutée : {*} (édition n°{*}).	Language added: {0} (edition no. {1}).
 Sauvegarde : {*}.	Backup: {0}.
 {0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…	{0}: looking for its files in Microsoft's official language pack (Windows 11 24H2 and 25H2)…
 {0} n'est pas dans le pack de langues de Microsoft.	{0} isn't in Microsoft's language pack.
-{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).	{0}: {1} files to get from Microsoft (about 150 MB, only this language).
+{0} : {1} fichiers à prendre chez Microsoft (environ 100 Mo, seulement cette langue).	{0}: {1} files to get from Microsoft (about 100 MB, only this language).
 {0} : {1} % ({2} reçus).	{0}: {1} % ({2} received).
 Le serveur de Microsoft n'a pas laissé prendre seulement ta langue. Réessaie plus tard.	Microsoft's server didn't allow taking only your language. Try again later.
 Fichiers de la langue {0} : {1}	Files for the {0} language: {1}
@@ -6343,8 +6340,9 @@ Format de clé invalide.	Invalid key format.
 Langue d'affichage : {*}	Display language: {0}
 Pilotes réseau non copiés : {*}	Network drivers not copied: {0}
 Nom de la clé dans l'Explorateur non changé : {*}	Drive name in File Explorer not changed: {0}
-Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size.\nYour language: Tweakium takes only its files from Microsoft's official language pack (about 150 MB, not the 5.8 GB of the whole pack) and puts them in the ISO. Windows adds it during its installation (about 2 more minutes) and makes it the default. The installation screens stay in the ISO's language.\nYour backup: it stays on its drive and Tweakium puts it back from there at your first session. Tick "Also copy it into the ISO" if this drive will be erased or unplugged.\nThe new ISO also works with Rufus, Ventoy, a virtual machine or a DVD.
-Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.	Added to Windows during its installation (about 2 more minutes) and made the default. About 150 MB from Microsoft.
-{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)	{0}, added to Windows during its installation and made the default (about 150 MB from Microsoft)
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 100 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	The new ISO "…-Tweakium.iso" is written next to the original, which is kept: you need as much free space as its size.\nYour language: Tweakium takes only its files from Microsoft's official language pack (about 100 MB, not the 5.8 GB of the whole pack) and puts them in the ISO. Windows adds it during its installation (about 2 more minutes) and makes it the default. The installation screens stay in the ISO's language.\nYour backup: it stays on its drive and Tweakium puts it back from there at your first session. Tick "Also copy it into the ISO" if this drive will be erased or unplugged.\nThe new ISO also works with Rufus, Ventoy, a virtual machine or a DVD.
+Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 100 Mo chez Microsoft.	Added to Windows during its installation (about 2 more minutes) and made the default. About 100 MB from Microsoft.
+{0}, ajouté à Windows pendant son installation et mis par défaut (environ 100 Mo chez Microsoft)	{0}, added to Windows during its installation and made the default (about 100 MB from Microsoft)
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} files from Microsoft ({2} MB). Windows adds them during its installation (about 2 more minutes).
 Script d'ajout de la langue absent.	Language script missing.
+Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	No USB stick or drive of 8 GB or more found. Plug it in, then click "Refresh".

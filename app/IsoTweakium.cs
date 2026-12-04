@@ -95,7 +95,7 @@ namespace Tweakium
                 return;
             }
             string quoi = "";
-            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)", ContenuIso.NomLangue(ch.Langue));
+            if (ch.Langue != null) quoi += "\n    •  " + L.F("{0}, ajouté à Windows pendant son installation et mis par défaut (environ 100 Mo chez Microsoft)", ContenuIso.NomLangue(ch.Langue));
             if (Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.T("Tweakium et ton profil");
             if (ch.Sauvegarde.Length > 0) quoi += "\n    •  " + L.F("ta sauvegarde ({0}), remise à ta première session", U.Taille(ch.TailleSauvegarde));
             else if (ch.SauvegardeSurDisque != null && Etapes.O("TweakiumSurCle")) quoi += "\n    •  " + L.F("ta sauvegarde, remise depuis {0} à ta première session (elle reste sur ce disque)", Path.GetPathRoot(ch.SauvegardeSurDisque).TrimEnd('\\'));
@@ -184,7 +184,7 @@ namespace Tweakium
                 p.Ouvrir();
                 var fichiers = p.FichiersDe(langue);
                 if (!fichiers.Any(f => PackLangue.EstPackPrincipal(f.Nom))) { Journal.Ecrire(L.F("{0} n'est pas dans le pack de langues de Microsoft.", langue), "Erreur"); return null; }
-                Journal.Ecrire(L.F("{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).", langue, fichiers.Count));
+                Journal.Ecrire(L.F("{0} : {1} fichiers à prendre chez Microsoft (environ 100 Mo, seulement cette langue).", langue, fichiers.Count));
                 int fait = 0, palier = 0;
                 foreach (var f in fichiers)
                 {

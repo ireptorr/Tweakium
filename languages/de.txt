@@ -173,7 +173,6 @@ Affiche « G-SYNC » à l'écran quand il est actif.	Zeigt „G-SYNC“ auf dem 
 Affiche à l'écran où tourne PhysX.	Zeigt auf dem Bildschirm, wo PhysX läuft.
 Affiche à l'écran quand FXAA est actif.	Zeigt auf dem Bildschirm, wenn FXAA aktiv ist.
 Affiche à l'écran si le jeu peut utiliser G-SYNC.	Zeigt auf dem Bildschirm, ob das Spiel G-SYNC nutzen kann.
-Afficher aussi les disques durs USB	Auch USB-Festplatten anzeigen
 Afficher la Corbeille dans l'Explorateur	Papierkorb im Explorer anzeigen
 Afficher le pourcentage de batterie	Akkustand in Prozent anzeigen
 Afficher les Bibliothèques dans l'Explorateur	Bibliotheken im Explorer anzeigen
@@ -415,7 +414,6 @@ Aucun. Edge affichera « géré par votre organisation », c'est normal avec des
 Aucune carte Nvidia détectée.	Keine Nvidia-Karte erkannt.
 Aucune carte graphique Nvidia en marche sur ce PC.	Keine laufende Nvidia-Grafikkarte auf diesem PC.
 Aucune carte réseau trouvée	Kein Netzwerkadapter gefunden
-Aucune clé USB de 8 Go ou plus trouvée. Branche-la puis clique « Actualiser ».	Kein USB-Stick mit 8 GB oder mehr gefunden. Schließe ihn an und klicke auf „Aktualisieren“.
 Aucune de ces applis n'est installée.	Keine dieser Apps ist installiert.
 Aucune de ces applis n'est installée. Rien à faire.	Keine dieser Apps ist installiert. Nichts zu tun.
 Aucune de ces applis n'est sur ton PC : rien à faire.	Keine dieser Apps ist auf deinem PC: nichts zu tun.
@@ -3063,7 +3061,6 @@ Panneau de configuration NVIDIA classique	Klassische NVIDIA-Systemsteuerung
 Panneau de configuration Nvidia	Nvidia-Systemsteuerung
 Panneaux	Panels
 Par défaut	Standard
-Par défaut seules les clés amovibles sont listées, pour éviter d'effacer un disque externe par erreur.	Standardmäßig werden nur Wechseldatenträger angezeigt, damit keine externe Festplatte versehentlich gelöscht wird.
 Par défaut, Edge reste ouvert en cachette après la fermeture de sa dernière fenêtre, pour faire tourner ses extensions et ses notifications. Il garde alors de la mémoire et un peu de processeur. Avec ce réglage, fermer Edge l'arrête vraiment.	Standardmäßig bleibt Edge nach dem Schließen des letzten Fensters heimlich offen, um Erweiterungen und Benachrichtigungen laufen zu lassen. Dabei belegt es Speicher und etwas Prozessor. Mit dieser Einstellung beendet das Schließen Edge wirklich.
 Paramètres 3D	3D-Einstellungen
 Paramètres > Activation (dépannage)	Einstellungen > Aktivierung (Problembehandlung)
@@ -4698,7 +4695,7 @@ Langue ajoutée : {*} (édition n°{*}).	Hinzugefügte Sprache: {0} (Edition Nr.
 Sauvegarde : {*}.	Sicherung: {0}.
 {0} : recherche de ses fichiers dans le pack de langues officiel de Microsoft (Windows 11 24H2 et 25H2)…	{0}: Suche nach ihren Dateien im offiziellen Sprachpaket von Microsoft (Windows 11 24H2 und 25H2)…
 {0} n'est pas dans le pack de langues de Microsoft.	{0} ist nicht im Sprachpaket von Microsoft.
-{0} : {1} fichiers à prendre chez Microsoft (environ 150 Mo, seulement cette langue).	{0}: {1} Dateien von Microsoft zu holen (etwa 150 MB, nur diese Sprache).
+{0} : {1} fichiers à prendre chez Microsoft (environ 100 Mo, seulement cette langue).	{0}: {1} Dateien von Microsoft zu holen (etwa 100 MB, nur diese Sprache).
 {0} : {1} % ({2} reçus).	{0}: {1} % ({2} empfangen).
 Le serveur de Microsoft n'a pas laissé prendre seulement ta langue. Réessaie plus tard.	Der Server von Microsoft hat nicht erlaubt, nur deine Sprache zu holen. Versuche es später noch einmal.
 Fichiers de la langue {0} : {1}	Dateien der Sprache {0}: {1}
@@ -5652,8 +5649,9 @@ Format de clé invalide.	Ungültiges Schlüsselformat.
 Langue d'affichage : {*}	Anzeigesprache: {0}
 Pilotes réseau non copiés : {*}	Netzwerktreiber nicht kopiert: {0}
 Nom de la clé dans l'Explorateur non changé : {*}	Name des Sticks im Explorer nicht geändert: {0}
-Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 150 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	Die neue ISO „…-Tweakium.iso“ wird neben das Original geschrieben, das erhalten bleibt: Du brauchst so viel freien Platz wie ihre Größe.\nDeine Sprache: Tweakium nimmt nur ihre Dateien aus dem offiziellen Sprachpaket von Microsoft (etwa 150 MB, nicht die 5,8 GB des ganzen Pakets) und legt sie in die ISO. Windows fügt sie während seiner Installation hinzu (etwa 2 Minuten länger) und macht sie zur Standardsprache. Die Installationsbildschirme bleiben in der Sprache der ISO.\nDeine Sicherung: Sie bleibt auf ihrem Laufwerk, und Tweakium spielt sie bei deiner ersten Sitzung von dort zurück. Hake „Auch in die ISO kopieren“ an, wenn dieses Laufwerk gelöscht oder abgesteckt wird.\nDie neue ISO funktioniert auch mit Rufus, Ventoy, einer virtuellen Maschine oder einer DVD.
-Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 150 Mo chez Microsoft.	Wird während der Installation zu Windows hinzugefügt (etwa 2 Minuten länger) und zur Standardsprache. Etwa 150 MB von Microsoft.
-{0}, ajouté à Windows pendant son installation et mis par défaut (environ 150 Mo chez Microsoft)	{0}, während der Installation zu Windows hinzugefügt und zur Standardsprache gemacht (etwa 150 MB von Microsoft)
+Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 100 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.	Die neue ISO „…-Tweakium.iso“ wird neben das Original geschrieben, das erhalten bleibt: Du brauchst so viel freien Platz wie ihre Größe.\nDeine Sprache: Tweakium nimmt nur ihre Dateien aus dem offiziellen Sprachpaket von Microsoft (etwa 100 MB, nicht die 5,8 GB des ganzen Pakets) und legt sie in die ISO. Windows fügt sie während seiner Installation hinzu (etwa 2 Minuten länger) und macht sie zur Standardsprache. Die Installationsbildschirme bleiben in der Sprache der ISO.\nDeine Sicherung: Sie bleibt auf ihrem Laufwerk, und Tweakium spielt sie bei deiner ersten Sitzung von dort zurück. Hake „Auch in die ISO kopieren“ an, wenn dieses Laufwerk gelöscht oder abgesteckt wird.\nDie neue ISO funktioniert auch mit Rufus, Ventoy, einer virtuellen Maschine oder einer DVD.
+Ajoutée à Windows pendant son installation (environ 2 minutes de plus) et mise par défaut. Environ 100 Mo chez Microsoft.	Wird während der Installation zu Windows hinzugefügt (etwa 2 Minuten länger) und zur Standardsprache. Etwa 100 MB von Microsoft.
+{0}, ajouté à Windows pendant son installation et mis par défaut (environ 100 Mo chez Microsoft)	{0}, während der Installation zu Windows hinzugefügt und zur Standardsprache gemacht (etwa 100 MB von Microsoft)
 {*} : {*} fichiers de Microsoft ({*} Mo). Windows les ajoute pendant son installation (environ 2 minutes de plus).	{0}: {1} Dateien von Microsoft ({2} MB). Windows fügt sie während seiner Installation hinzu (etwa 2 Minuten länger).
 Script d'ajout de la langue absent.	Sprachskript fehlt.
+Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».	Kein USB-Stick oder USB-Laufwerk mit 8 GB oder mehr gefunden. Schließe es an und klicke auf „Aktualisieren“.
