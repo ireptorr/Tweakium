@@ -116,13 +116,19 @@ namespace Tweakium
 
         // Contenu de « Détails » : ce que ça change, le risque, comment revenir en arrière (et l'aperçu s'il y en a un).
         // Nouveau format : la ligne dit ce que c'est ; « Détails » ajoute pour qui, ce que tu perds et comment revenir.
-        public static UIElement Details(Reglage t)
+        public static UIElement Details(Reglage t) { return Details(t, null); }
+
+        // couleur : celle de la page (icône de « Pour qui » et bandeau « Effet réel »).
+        public static UIElement Details(Reglage t, string couleur)
         {
             if (!TextesSimples.Nouveaux(t)) return DetailsAnciens(t);
+            string acc = string.IsNullOrEmpty(couleur) ? Coul.Accent : couleur;
             var sp = new StackPanel();
             // La ligne ne garde qu'une phrase courte : le texte complet ouvre « Détails ».
-            var complet = U.Texte(t.Ligne, Coul.Neutre, 13.5, new Thickness(0, 0, 0, 12));
-            complet.LineHeight = 20;
+            var complet = U.Texte(t.Ligne, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            complet.LineHeight = 21;
+            complet.MaxWidth = 900;
+            complet.HorizontalAlignment = HorizontalAlignment.Left;
             sp.Children.Add(complet);
             if (t.EstService && t.Services.Count > 0)
             {
@@ -138,17 +144,21 @@ namespace Tweakium
             var g = U.Grille("*", "*", "*");
             string pour = string.IsNullOrEmpty(t.Pour) ? "Tout le monde." : t.Pour;
             string perds = !string.IsNullOrEmpty(t.Perds) ? t.Perds : (string.IsNullOrEmpty(t.Risque) ? "Rien." : t.Risque);
+            bool rien = perds.Trim() == "Rien." || perds.Trim() == "Aucun.";
             if (t.Usages != null && t.Usages.Count > 0) perds += "\nÀ garder si tu utilises : " + string.Join(", ", t.Usages.ToArray()) + ".";
             string inc = t.Incompatible;
             if (inc != null) perds += "\nPas pour ce PC : " + inc;
             string retour = Retour(t);
             if (!t.EstService && t.Services.Count > 0)
                 retour += "\nEn ce moment : " + string.Join(", ", t.Services.Select(sv => sv.Nom + " " + Demarrage(Reg.Entier(@"HKLM:\SYSTEM\CurrentControlSet\Services\" + sv.Nom, "Start"))).ToArray()) + ".";
-            U.Cellule(g, Colonne("Pour qui", pour), 0);
-            U.Cellule(g, Colonne(t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds), 1);
-            U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
+            rien = rien && (t.Usages == null || t.Usages.Count == 0) && inc == null;
+            string coulPerds = rien ? Coul.Vert : (t.Niveau == "C" || t.Niveau == "A" ? Coul.Niveau(t.Niveau) : Coul.Accent);
+            string coulRetour = t.Irreversible ? Coul.Rouge : (Statuts.De(t.Id) == "Déjà en place" ? Coul.Sous : Coul.Accent);
+            U.Cellule(g, Tuile("E716", acc, "Pour qui", pour, 0), 0);
+            U.Cellule(g, Tuile(rien ? "E73E" : "E7BA", coulPerds, t.EstService ? "Si tu le coupes" : "Ce que tu perds", perds, 1), 1);
+            U.Cellule(g, Tuile(t.Irreversible ? "E72E" : "E7A7", coulRetour, "Revenir en arrière", retour, 2), 2);
             sp.Children.Add(g);
-            EffetReel.Ajouter(sp, t);   // ce que ça change vraiment (EffetReel.cs)
+            EffetReel.Ajouter(sp, t, acc);   // ce que ça change vraiment (EffetReel.cs)
             AjouterApercu(sp, t);
             return sp;
         }
@@ -217,10 +227,37 @@ namespace Tweakium
                           : "Aucun connu. Un point de restauration est créé d'abord.";
             if (!string.IsNullOrEmpty(u.Bloques)) risque += "\nTéléchargements bloqués (ils venaient du GitHub de l'auteur) : " + u.Bloques + ". Le script ouvre le site officiel à la place.";
             string retour = !string.IsNullOrEmpty(u.Annulation) ? u.Annulation : "Le script ne propose pas de retour : le point de restauration créé avant le permet.";
-            U.Cellule(g, Colonne(simple ? "Pour qui" : "Ce que ça fait", fait), 0);
-            U.Cellule(g, Colonne("Le risque", risque), 1);
-            U.Cellule(g, Colonne("Revenir en arrière", retour), 2);
+            U.Cellule(g, Tuile(simple ? "E716" : "E9F5", Coul.Accent, simple ? "Pour qui" : "Ce que ça fait", fait, 0), 0);
+            U.Cellule(g, Tuile("E7BA", Coul.Niveau(u.Niveau), "Le risque", risque, 1), 1);
+            U.Cellule(g, Tuile("E7A7", Coul.Accent, "Revenir en arrière", retour, 2), 2);
             return g;
+        }
+
+        // Une case de « Détails » : une petite icône de couleur et un titre, puis le texte.
+        // place : 0, 1 ou 2 (colonne), pour des espaces égaux entre les cases ; -1 = case seule.
+        public static Border Tuile(string glyphe, string couleur, string titre, string texte, int place)
+        {
+            var b = new Border();
+            b.Background = Coul.P(Coul.Carte);
+            b.BorderBrush = Coul.P(Coul.Bord);
+            b.BorderThickness = new Thickness(1);
+            b.CornerRadius = new CornerRadius(8);
+            b.Padding = new Thickness(12, 10, 12, 12);
+            b.Margin = place == 0 ? new Thickness(0, 0, 6, 0) : (place == 1 ? new Thickness(3, 0, 3, 0) : (place == 2 ? new Thickness(6, 0, 0, 0) : new Thickness(0)));
+            var sp = new StackPanel();
+            var tete = U.Grille("Auto", "*");
+            tete.Margin = new Thickness(0, 0, 0, 8);
+            var ic = U.Icone(glyphe, couleur, 24, 6, 12);
+            ic.Margin = new Thickness(0, 0, 9, 0);
+            var ti = U.Gras(titre, Coul.Texte, 13);
+            ti.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(tete, ic, 0); U.Cellule(tete, ti, 1);
+            sp.Children.Add(tete);
+            var x = U.Texte(texte, Coul.Neutre, 13.5);
+            x.LineHeight = 19.5;
+            sp.Children.Add(x);
+            b.Child = sp;
+            return b;
         }
 
         static UIElement Colonne(string titre, string texte)
@@ -716,7 +753,7 @@ namespace Tweakium
             if (v == null || nom == null) return;
             PoserNom();
             desc.Text = L.T(TextesSimples.Court(T));
-            if (detailFait) panneau.Child = Infos.Details(T);
+            if (detailFait) panneau.Child = Infos.Details(T, Couleur);
         }
 
         // Pour les captures : ouvre « Détails » (construit la ligne si besoin).
@@ -728,7 +765,7 @@ namespace Tweakium
 
         void BasculerDetails()
         {
-            if (!detailFait) { panneau.Child = Infos.Details(T); detailFait = true; }
+            if (!detailFait) { panneau.Child = Infos.Details(T, Couleur); detailFait = true; }
             bool ouvrir = panneau.Visibility != Visibility.Visible;
             panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
             details.Content = L.T(ouvrir ? "Moins" : "Détails");
@@ -764,7 +801,7 @@ namespace Tweakium
             string inc = T.Incompatible;
             note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : "";
             note.Visibility = inc != null ? Visibility.Visible : Visibility.Collapsed;
-            if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T);
+            if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T, Couleur);
         }
     }
 
@@ -1185,13 +1222,15 @@ namespace Tweakium
             if (panneau.Child == null)
             {
                 var sp = new StackPanel();
-                var x = U.Texte(S.Description, Coul.Neutre, 13.5);
-                x.LineHeight = 20;
+                var x = U.Texte(S.Description, Coul.Texte, 14, new Thickness(2, 0, 0, 0));
+                x.LineHeight = 21;
+                x.MaxWidth = 900;
+                x.HorizontalAlignment = HorizontalAlignment.Left;
                 sp.Children.Add(x);
                 if (!string.IsNullOrEmpty(S.Casse))
                 {
-                    var c = U.Texte("Le couper casse : " + S.Casse, Coul.Sous, 13.5, new Thickness(0, 10, 0, 0));
-                    c.LineHeight = 20;
+                    var c = Infos.Tuile("E7BA", Coul.Rouge, "Le couper casse", S.Casse, -1);
+                    c.Margin = new Thickness(0, 14, 0, 0);
                     sp.Children.Add(c);
                 }
                 panneau.Child = sp;

@@ -2901,6 +2901,7 @@ Le compte Administrateur intégré passe aussi par le contrôle de compte, comme
 Le contrôle parental de Microsoft Family.	Microsoft Family parental controls.
 Le contrôle parental de Microsoft.	Microsoft's parental control.
 Le contrôle parental ne s'applique plus.	Parental controls no longer apply.
+Le couper casse	Turning it off breaks
 Le couper casse : {*}	Turning it off breaks: {0}
 Le curseur parcourt toujours la même distance pour un même geste, que tu bouges vite ou lentement. Windows appelle ça « Améliorer la précision du pointeur ».	The cursor always travels the same distance for the same gesture, whether you move fast or slowly. Windows calls this “Enhance pointer precision”.
 Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et claviers sans fil Bluetooth.	The heart of Bluetooth: it detects and connects Bluetooth controllers, headsets, mice and keyboards.

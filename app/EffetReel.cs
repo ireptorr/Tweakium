@@ -37,16 +37,32 @@ namespace Tweakium
             return null;
         }
 
-        // Ligne ajoutée sous les trois colonnes de « Détails ».
-        public static void Ajouter(StackPanel sp, Reglage t)
+        // Bandeau ajouté sous les trois cases de « Détails » : une icône et une ligne, sur un fond teinté de la couleur de la page.
+        public static void Ajouter(StackPanel sp, Reglage t) { Ajouter(sp, t, null); }
+        public static void Ajouter(StackPanel sp, Reglage t, string couleur)
         {
             string e = De(t);
             if (e == null) return;
-            var tb = U.Texte("", Coul.Sous, 12, new Thickness(0, 10, 0, 0));
+            string c = string.IsNullOrEmpty(couleur) ? Coul.Accent : couleur;
+            var b = new Border();
+            b.Background = Coul.PA(c, 0x14);
+            b.BorderBrush = Coul.PA(c, 0x33);
+            b.BorderThickness = new Thickness(1);
+            b.CornerRadius = new CornerRadius(8);
+            b.Padding = new Thickness(10, 8, 12, 8);
+            b.Margin = new Thickness(0, 10, 0, 0);
+            var g = U.Grille("Auto", "*");
+            var ic = U.Icone("EC4A", c, 24, 6, 12);
+            ic.Margin = new Thickness(0, 0, 10, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var tb = U.Texte("", Coul.Neutre, 13, new Thickness(0));
             tb.TextWrapping = TextWrapping.Wrap;
+            tb.VerticalAlignment = VerticalAlignment.Center;
             tb.Inlines.Add(new System.Windows.Documents.Run(L.T("Effet réel : ")) { FontWeight = FontWeights.SemiBold, Foreground = Coul.P(Coul.Texte) });
             tb.Inlines.Add(new System.Windows.Documents.Run(L.T(e)));
-            sp.Children.Add(tb);
+            U.Cellule(g, ic, 0); U.Cellule(g, tb, 1);
+            b.Child = g;
+            sp.Children.Add(b);
         }
     }
 }

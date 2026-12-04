@@ -2579,6 +2579,7 @@ Le compte Administrateur caché affiche lui aussi les fenêtres « Voulez-vous a
 Le contrôle parental de Microsoft Family.	O controle dos pais do Microsoft Family.
 Le contrôle parental de Microsoft.	O controle parental da Microsoft.
 Le contrôle parental ne s'applique plus.	O controle dos pais deixa de ser aplicado.
+Le couper casse	Desligar quebra
 Le couper casse : {*}	Desligar quebra: {0}
 Le curseur parcourt toujours la même distance pour un même geste, que tu bouges vite ou lentement. Windows appelle ça « Améliorer la précision du pointeur ».	O cursor percorre sempre a mesma distância para o mesmo gesto, rápido ou devagar. O Windows chama isso de «Aumentar a precisão do ponteiro».
 Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et claviers sans fil Bluetooth.	O núcleo do Bluetooth: detecta e conecta controles, fones, mouses e teclados sem fio Bluetooth.

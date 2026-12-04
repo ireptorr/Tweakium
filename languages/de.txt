@@ -2579,6 +2579,7 @@ Le compte Administrateur caché affiche lui aussi les fenêtres « Voulez-vous a
 Le contrôle parental de Microsoft Family.	Die Kindersicherung von Microsoft Family.
 Le contrôle parental de Microsoft.	Der Jugendschutz von Microsoft.
 Le contrôle parental ne s'applique plus.	Der Jugendschutz greift nicht mehr.
+Le couper casse	Abschalten zerstört
 Le couper casse : {*}	Abschalten zerstört: {0}
 Le curseur parcourt toujours la même distance pour un même geste, que tu bouges vite ou lentement. Windows appelle ça « Améliorer la précision du pointeur ».	Der Mauszeiger legt bei gleicher Bewegung immer dieselbe Strecke zurück, egal ob schnell oder langsam. Windows nennt das „Zeigerbeschleunigung verbessern“.
 Le cœur du Bluetooth : il détecte et connecte manettes, casques, souris et claviers sans fil Bluetooth.	Das Herz von Bluetooth: erkennt und verbindet Bluetooth-Controller, -Headsets, -Mäuse und -Tastaturen.
