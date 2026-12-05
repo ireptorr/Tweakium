@@ -205,37 +205,6 @@ namespace Tweakium
         public static void InstallerTypo()
         {
             EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.LoadedEvent, new RoutedEventHandler(TypoCharge));
-            InstallerEffacer();
-        }
-
-        // Petite croix des zones de recherche (bouton « effacer » du style Recherche, Fenetre.xaml) : un seul endroit
-        // pour toutes les recherches de l'appli. Elle vide le texte (la liste se remet d'elle-même) et rend la main à la zone.
-        static void InstallerEffacer()
-        {
-            EventManager.RegisterClassHandler(typeof(Button), System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(EffacerClic));
-            EventManager.RegisterClassHandler(typeof(Button), FrameworkElement.LoadedEvent, new RoutedEventHandler(EffacerCharge));
-        }
-        static TextBox ZoneDeLaCroix(object sender)
-        {
-            var b = sender as Button;
-            if (b == null || b.Name != "effacer") return null;
-            return b.TemplatedParent as TextBox;
-        }
-        static void EffacerClic(object sender, RoutedEventArgs e)
-        {
-            var t = ZoneDeLaCroix(sender);
-            if (t == null) return;
-            e.Handled = true;
-            t.Clear();
-            t.Focus();
-        }
-        static void EffacerCharge(object sender, RoutedEventArgs e)
-        {
-            if (ZoneDeLaCroix(sender) == null) return;
-            var b = (Button)sender;
-            string nom = L.T("Effacer");
-            b.ToolTip = nom;
-            System.Windows.Automation.AutomationProperties.SetName(b, nom);
         }
         static void TypoCharge(object sender, RoutedEventArgs e)
         {

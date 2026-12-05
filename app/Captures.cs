@@ -63,8 +63,6 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-ouvert-" + th[1], Deplier = "Jeu" });
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Deplier = "Jeu", Details = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });
-                // Petite croix de la recherche (elle n'apparaît que quand il y a du texte).
-                plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-recherche-" + th[1], Recherche = "nv", Attente = 1600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "logiciels-" + th[1], Attente = 3000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Menu clic droit", Fichier = "menu-" + th[1], Attente = 2200 });
                 plan.Add(new Etape { Theme = th[0], Page = "Réinstallation", Fichier = "reinstallation-" + th[1] });

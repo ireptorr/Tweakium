@@ -7167,7 +7167,6 @@ Désinstalleur en cours	Desinstalador em andamento
 « {*} » désinstallé par son désinstalleur (fini au bout de {*}). Recherche des restes…	«{0}» desinstalado pelo próprio desinstalador (terminou após {1}). Procurando restos…
 « {*} » : recherche des restes alors qu'il est toujours dans la liste des logiciels installés.	«{0}»: busca de restos mesmo ainda estando na lista de programas instalados.
 « {*} » : recherche des restes (désinstalleur fini).	«{0}»: busca de restos (desinstalador terminado).
-Effacer	Limpar
 Liens « {*}: » ouverts par le logiciel	Links «{0}:» abertos pelo programa
 Type de fichier ouvert par le logiciel	Tipo de arquivo aberto pelo programa
 « Ouvrir avec » vers le logiciel	«Abrir com» para o programa
