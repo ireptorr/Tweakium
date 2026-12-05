@@ -256,7 +256,7 @@ namespace Tweakium
         protected override UIElement Construire()
         {
             NvCatalogue.LirePilote(M);
-            var carte = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(16, 9, 10, 9));
+            var carte = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(16, 10, 10, 10));
             var g = U.Grille("*", "Auto", "Auto");
             var gauche = new StackPanel();
             gauche.Margin = new Thickness(0, 0, 14, 0);
@@ -704,7 +704,7 @@ namespace Tweakium
             var gauche = new StackPanel();
             titreProfil = U.Gras("", Coul.Texte, Police.Carte);
             titreProfil.TextTrimming = TextTrimming.CharacterEllipsis;
-            infoProfil = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0));
+            infoProfil = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0));
             infoProfil.TextWrapping = TextWrapping.Wrap;
             gauche.Children.Add(titreProfil);
             gauche.Children.Add(infoProfil);
@@ -937,7 +937,7 @@ namespace Tweakium
                 var st = U.Style("Case");
                 if (st != null) cb.Style = st;
                 cb.Content = bit.ToString();
-                cb.Margin = new Thickness(0, 3, 0, 3);
+                cb.Margin = new Thickness(0, 4, 0, 4);
                 cb.IsChecked = (valeur & (1u << bit)) != 0;
                 cb.Click += delegate
                 {
@@ -1096,7 +1096,7 @@ namespace Tweakium
             foreach (string n in noms)
             {
                 string nom = n;
-                var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
+                var b = U.Carte();
                 b.Cursor = Cursors.Hand;
                 b.Child = U.Gras(nom == nomGlobal ? "Tous les jeux  (« " + nom + " »)" : nom, Coul.Texte, Police.Nom);
                 U.Survol(b);

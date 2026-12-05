@@ -1084,7 +1084,7 @@ namespace Tweakium
             titre.TextWrapping = TextWrapping.Wrap;
             tx.Children.Add(titre);
             string sous = string.Join("  ·  ", new[] { l.Editeur, l.Version, l.Taille > 0 ? U.Taille(l.Taille) : "" }.Where(x => !string.IsNullOrEmpty(x)));
-            if (sous.Length > 0) tx.Children.Add(U.Texte(sous, Coul.Discret, Police.Petit, new Thickness(0, 3, 0, 0)));
+            if (sous.Length > 0) tx.Children.Add(U.Texte(sous, Coul.Discret, Police.Petit, new Thickness(0, 4, 0, 0)));
             U.Cellule(haut, ic, 0); U.Cellule(haut, tx, 1);
             racine.Children.Add(haut);
 
@@ -1111,7 +1111,7 @@ namespace Tweakium
         {
             var b = new Border();
             b.CornerRadius = new CornerRadius(8);
-            b.Padding = new Thickness(14, 7, 16, 7);
+            b.Padding = new Thickness(14, 8, 16, 8);
             b.Margin = new Thickness(0, 0, 8, 0);
             b.BorderThickness = new Thickness(1);
             var sp = U.Pile(Orientation.Horizontal);
@@ -1346,7 +1346,7 @@ namespace Tweakium
             foreach (var x in new[] { new[] { Coul.Vert, "Lié à coup sûr (coché)" }, new[] { Coul.Orange, "Peut-être lié : vérifie avant de cocher" } })
             {
                 var pt = new System.Windows.Shapes.Ellipse();
-                pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 7, 0); pt.VerticalAlignment = VerticalAlignment.Center;
+                pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 8, 0); pt.VerticalAlignment = VerticalAlignment.Center;
                 leg.Children.Add(pt);
                 var t = U.Texte(x[1], Coul.Discret, Police.Petit, new Thickness(0, 0, 18, 0));
                 leg.Children.Add(t);
@@ -1396,7 +1396,7 @@ namespace Tweakium
         UIElement LigneReste(Reste r)
         {
             var g = U.Grille("Auto", "Auto", "*", "Auto");
-            g.Margin = new Thickness(0, 3, 0, 3);
+            g.Margin = new Thickness(0, 4, 0, 4);
             var cb = new CheckBox();
             cb.IsChecked = r.Sur;
             cb.Margin = new Thickness(0, 0, 12, 0);
@@ -1688,7 +1688,7 @@ namespace Tweakium
             carte.Background = Coul.P(Coul.Carte);
             carte.BorderBrush = Coul.P(Coul.Bord);
             carte.BorderThickness = new Thickness(0, 1, 0, 0);
-            carte.Padding = new Thickness(22, 9, 12, 9);   // l'icône du logiciel tombe sous celle du bloc
+            carte.Padding = new Thickness(22, 10, 12, 10);   // l'icône du logiciel tombe sous celle du bloc
             var g = U.Grille("Auto", "*", "Auto", "Auto", "Auto");
             UIElement ic;
             if (l.Image != null)

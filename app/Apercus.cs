@@ -379,7 +379,7 @@ namespace Tweakium
                 foreach (bool apres in new[] { false, true })
                 {
                     var colonne = new StackPanel();
-                    var lib = U.Texte(apres ? "Avec ce réglage" : "Sans ce réglage", apres ? Coul.Lilas : Coul.Discret, Police.Petit, new Thickness(0, 8, 0, 4));
+                    var lib = U.Texte(apres ? "Avec ce réglage" : "Sans ce réglage", apres ? Coul.Texte : Coul.Discret, Police.Petit, new Thickness(0, 8, 0, 4));
                     lib.FontWeight = FontWeights.SemiBold;
                     colonne.Children.Add(lib);
                     colonne.Children.Add(Vue(a, J.V(a, apres ? "Apres" : "Avant"), apres));

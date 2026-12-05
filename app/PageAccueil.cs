@@ -114,7 +114,7 @@ namespace Tweakium
             var cases = new Dictionary<string, CheckBox>();
             foreach (var q in Cat.Questions)
             {
-                var c = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
+                var c = U.Carte();
                 var g = U.Grille("Auto", "*");
                 var cb = Interrupteur.Creer("Non", "Oui");
                 cb.Margin = new Thickness(0, 0, 12, 0);
@@ -664,7 +664,7 @@ namespace Tweakium
                 var b = new Button();
                 var st = U.Style("Tuile");
                 if (st != null) b.Style = st;
-                b.Padding = new Thickness(14, 11, 14, 11);
+                b.Padding = new Thickness(14, 12, 14, 12);
                 b.Margin = new Thickness(0, 0, 0, 8);
                 b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
                 var g = U.Grille("Auto", "*", "Auto");
@@ -886,7 +886,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             if (st != null) b.Style = st;
             b.Background = Brushes.Transparent;
             b.BorderThickness = new Thickness(0);
-            b.Padding = new Thickness(10, 9, 10, 9);
+            b.Padding = new Thickness(10, 10, 10, 10);
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             b.ToolTip = reste > 0
                 ? "Ouvre « " + (cible.TitreNav ?? cible.Titre) + " » : " + U.Pluriel(reste, "réglage sans risque reste", "réglages sans risque restent") + " à faire."
@@ -907,7 +907,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             // Barre : fond discret, part faite de la couleur de la catégorie (coins de 2 px : ni pilule ni rond).
             var barre = U.Grille(fait.ToString(System.Globalization.CultureInfo.InvariantCulture) + "*", Math.Max(0, tout - fait).ToString(System.Globalization.CultureInfo.InvariantCulture) + "*");
             barre.Height = 6;
-            barre.Margin = new Thickness(0, 7, 0, 0);
+            barre.Margin = new Thickness(0, 8, 0, 0);
             var fond = new Border();
             fond.Background = Coul.P(Coul.BordMoyen);
             fond.CornerRadius = new CornerRadius(2);
@@ -1058,7 +1058,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             var b = new Border();
             b.BorderBrush = Coul.P(Coul.Bord);
             b.BorderThickness = new Thickness(0, 1, 0, derniere ? 1 : 0);
-            b.Padding = new Thickness(0, 9, 0, 9);
+            b.Padding = new Thickness(0, 10, 0, 10);
             var g = U.Grille("*", "Auto", "Auto");
             var nom = U.Texte(t.Nom, Coul.Texte, Police.Corps);
             nom.TextWrapping = TextWrapping.NoWrap;

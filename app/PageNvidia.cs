@@ -90,7 +90,7 @@ namespace Tweakium
                 int k = i;
                 var b = new Border();
                 b.CornerRadius = new CornerRadius(6);
-                b.Padding = new Thickness(8, 7, 12, 7);
+                b.Padding = new Thickness(8, 8, 12, 8);
                 b.Background = Coul.P(Coul.Surface);
                 b.Cursor = Cursors.Hand;
                 var g = U.Grille("Auto", "*");
@@ -772,7 +772,7 @@ namespace Tweakium
             tb.Text = t;
             tb.Foreground = Coul.P(Coul.Sous);
             tb.FontSize = Police.Corps;
-            tb.Margin = new Thickness(0, 3, 0, 0);
+            tb.Margin = new Thickness(0, 4, 0, 0);
             tb.TextWrapping = TextWrapping.NoWrap;
             tb.TextTrimming = TextTrimming.CharacterEllipsis;
             tb.ToolTip = L.T(desc ?? "");
@@ -800,7 +800,7 @@ namespace Tweakium
                 panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
                 details.Content = L.T(ouvrir ? "Moins" : "Détails");
             }, null, null);
-            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Padding = new Thickness(12, 6, 12, 6);
             details.Margin = new Thickness(0, 0, 14, 0);
             details.VerticalAlignment = VerticalAlignment.Center;
             droite.Children.Insert(0, details);
@@ -929,7 +929,7 @@ namespace Tweakium
             textes.Children.Add(desc);
             string avis = l.Conseil != null ? "« " + l.Conseil + " »" + (l.Avis != null ? " " + l.Avis : "") : l.Avis;
             var rangNote = new WrapPanel();
-            rangNote.Margin = new Thickness(0, 5, 0, 0);
+            rangNote.Margin = new Thickness(0, 6, 0, 0);
             var note = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 0, 10, 0));
             note.VerticalAlignment = VerticalAlignment.Center;
             rangNote.Children.Add(note);
@@ -1217,7 +1217,7 @@ namespace Tweakium
             };
             Action<NvProfil> ligne = delegate (NvProfil p)
             {
-                var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
+                var b = U.Carte();
                 b.Cursor = Cursors.Hand;
                 // Le nom du jeu sur sa ligne, ce qu'on sait de lui en dessous (un long nom de .exe n'écrase plus le nom).
                 var g = new StackPanel();
@@ -1547,7 +1547,7 @@ namespace Tweakium
             var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
             var sp = new StackPanel();
             sp.Children.Add(U.Gras(nom, grise ? Coul.Discret : Coul.Texte, Police.Nom));
-            sp.Children.Add(U.Texte(texte, Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0)));
+            sp.Children.Add(U.Texte(texte, Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0)));
             carte.Child = sp;
             return carte;
         }
@@ -1562,7 +1562,7 @@ namespace Tweakium
             var pile = new StackPanel();
             var titre = U.Gras(e.Nom + (e.Principal ? "  ·  écran principal" : ""), Coul.Texte, Police.Carte);
             pile.Children.Add(titre);
-            var resume = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 8));
+            var resume = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 8));
             pile.Children.Add(resume);
             Action majResume = null;
 

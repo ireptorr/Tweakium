@@ -72,7 +72,7 @@ namespace Tweakium
             titre = U.Gras("", Coul.Texte, Police.Nom);
             texte = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             piste = new BarreProgression(8, 3);
-            piste.Margin = new Thickness(0, 9, 12, 2);
+            piste.Margin = new Thickness(0, 10, 12, 2);
             piste.Visibility = Visibility.Collapsed;
             sp.Children.Add(titre); sp.Children.Add(texte); sp.Children.Add(piste);
             U.Cellule(grille, sp, 1);
@@ -371,7 +371,7 @@ namespace Tweakium
             b.Background = Coul.Fixe(Couleur);
             b.BorderBrush = Coul.Fixe(Couleur);
             b.Foreground = Coul.Fixe(Coul.Encre);
-            b.Padding = new Thickness(18, 9, 20, 9);
+            b.Padding = new Thickness(18, 8, 20, 8);
             b.Margin = new Thickness(0);
             b.VerticalAlignment = VerticalAlignment.Center;
             var sp = b.Content as StackPanel;

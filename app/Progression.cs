@@ -639,7 +639,7 @@ namespace Tweakium
                 barre.Margin = new Thickness(0, 8, 0, 0);
                 sp.Children.Add(barre);
                 var bas = U.Grille("*", "Auto");
-                bas.Margin = new Thickness(0, 7, 0, 0);
+                bas.Margin = new Thickness(0, 8, 0, 0);
                 etape = U.Texte("", Coul.Sous, Police.Petit);
                 etape.TextWrapping = TextWrapping.NoWrap;
                 etape.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -660,7 +660,7 @@ namespace Tweakium
             else if (t == Taille.Menu)
             {
                 Cadre.CornerRadius = new CornerRadius(8);
-                Cadre.Padding = new Thickness(12, 8, 12, 9);
+                Cadre.Padding = new Thickness(12, 8, 12, 8);
                 Cadre.Margin = new Thickness(0, 0, 0, 8);
                 Cadre.BorderThickness = new Thickness(1);
                 Cadre.Background = Coul.P(Coul.Survol);
@@ -682,7 +682,7 @@ namespace Tweakium
                 detail = U.Texte("", Coul.Discret, Police.Petit);
                 detail.TextWrapping = TextWrapping.NoWrap;
                 detail.TextTrimming = TextTrimming.CharacterEllipsis;
-                detail.Margin = new Thickness(0, 5, 0, 0);
+                detail.Margin = new Thickness(0, 6, 0, 0);
                 sp.Children.Add(detail);
                 textes.Add(detail);
                 Cadre.Child = sp;
@@ -718,7 +718,7 @@ namespace Tweakium
         {
             if (taille != Taille.Menu) return;
             foreach (var e in textes) e.Visibility = r ? Visibility.Collapsed : Visibility.Visible;
-            Cadre.Padding = r ? new Thickness(5, 6, 5, 7) : new Thickness(12, 8, 12, 9);
+            Cadre.Padding = r ? new Thickness(6, 6, 6, 6) : new Thickness(12, 8, 12, 8);
             pourcent.Margin = new Thickness(r ? 0 : 8, 0, 0, 0);
             pourcent.HorizontalAlignment = r ? HorizontalAlignment.Center : HorizontalAlignment.Right;
             pourcent.FontSize = r ? 11 : 12.5;

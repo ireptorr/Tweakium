@@ -732,7 +732,7 @@ namespace Tweakium
             carre.Width = 8; carre.Height = 8;
             carre.CornerRadius = new CornerRadius(2);
             carre.Background = Coul.P(Coul.Niveau(l.Niveau));
-            carre.Margin = new Thickness(0, 7, 9, 0);
+            carre.Margin = new Thickness(0, 8, 10, 0);
             carre.VerticalAlignment = VerticalAlignment.Top;
             carre.ToolTip = L.T(Coul.NomNiveau(l.Niveau));
             var haut = new WrapPanel();
@@ -780,7 +780,7 @@ namespace Tweakium
                 details.Content = L.T(ouvrir ? "Moins" : "Détails");
             };
             details = U.Bouton("Détails", basculerDetails, null, null);
-            details.Padding = new Thickness(12, 5, 12, 5);
+            details.Padding = new Thickness(12, 6, 12, 6);
             details.Margin = new Thickness(0, 0, 14, 0);
             details.VerticalAlignment = VerticalAlignment.Center;
             System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + l.Nom);

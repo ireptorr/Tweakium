@@ -124,11 +124,11 @@ namespace Tweakium
             badgeOccupe.BorderBrush = Coul.P(Coul.BordMoyen);
             badgeOccupe.BorderThickness = new Thickness(1);
             badgeOccupe.CornerRadius = new CornerRadius(8);
-            badgeOccupe.Padding = new Thickness(12, 7, 12, 7);
+            badgeOccupe.Padding = new Thickness(12, 8, 12, 8);
             badgeOccupe.Margin = new Thickness(0, 0, 0, 8);
             badgeOccupe.Visibility = Visibility.Collapsed;
             var spo = U.Pile(Orientation.Horizontal);
-            var go = U.Glyphe("E895", 12, Coul.Lilas);
+            var go = U.Glyphe("E895", 12, Coul.Menu);
             go.Margin = new Thickness(0, 0, 8, 0);
             var rot = new RotateTransform();
             go.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -136,7 +136,7 @@ namespace Tweakium
             var anim = new System.Windows.Media.Animation.DoubleAnimation(0, 360, new Duration(TimeSpan.FromSeconds(1.2)));
             anim.RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever;
             rot.BeginAnimation(RotateTransform.AngleProperty, anim);
-            texteOccupe = U.Texte("Travail en cours…", Coul.Lilas, Police.Petit);
+            texteOccupe = U.Texte("Travail en cours…", Coul.Menu, Police.Petit);
             libellesMenu.Add(texteOccupe);
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
@@ -591,7 +591,7 @@ namespace Tweakium
             b.Tag = "pastille";
             b.BorderThickness = new Thickness(1);
             b.CornerRadius = new CornerRadius(6);
-            b.Padding = new Thickness(7, 0, 7, 1);
+            b.Padding = new Thickness(8, 0, 8, 0);
             b.Margin = new Thickness(8, 0, 0, 0);
             b.VerticalAlignment = VerticalAlignment.Center;
             b.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("Foreground") { Source = p.Nav });
@@ -625,7 +625,7 @@ namespace Tweakium
             if (stb != null) bouton.Style = stb;
             bouton.HorizontalAlignment = HorizontalAlignment.Stretch;
             bouton.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            bouton.Padding = new Thickness(8, 7, 8, 7);
+            bouton.Padding = new Thickness(8, 8, 8, 8);
             bouton.Margin = new Thickness(0, 0, 0, 2);
             var ligne = U.Grille("Auto", "*", "Auto");
             var ic = U.Glyphe("E790", 14, Coul.Sous);
@@ -653,7 +653,7 @@ namespace Tweakium
                 rb.GroupName = "Theme";
                 var c = U.Pile(Orientation.Horizontal);
                 var n = Nuancier(nom);
-                ((FrameworkElement)n).Margin = new Thickness(11, 0, 15, 0);
+                ((FrameworkElement)n).Margin = new Thickness(10, 0, 16, 0);
                 c.Children.Add(n);
                 var t = new TextBlock();
                 t.Text = L.T(nom);
@@ -691,7 +691,7 @@ namespace Tweakium
             if (stb != null) bouton.Style = stb;
             bouton.HorizontalAlignment = HorizontalAlignment.Stretch;
             bouton.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            bouton.Padding = new Thickness(8, 7, 8, 7);
+            bouton.Padding = new Thickness(8, 8, 8, 8);
             bouton.Margin = new Thickness(0, 0, 0, 2);
             var ligne = U.Grille("Auto", "*", "Auto");
             var ic = U.Glyphe("E774", 14, Coul.Sous);
@@ -723,7 +723,7 @@ namespace Tweakium
                 var code = new Border();
                 code.Width = 22; code.Height = 16; code.CornerRadius = new CornerRadius(2);
                 code.BorderThickness = new Thickness(1); code.BorderBrush = Coul.P(Coul.BordFort);
-                code.Margin = new Thickness(7, 0, 11, 0); code.VerticalAlignment = VerticalAlignment.Center;
+                code.Margin = new Thickness(8, 0, 12, 0); code.VerticalAlignment = VerticalAlignment.Center;
                 var tc = new TextBlock();
                 tc.Text = l[0].ToUpperInvariant(); tc.FontSize = 9.5; tc.FontWeight = FontWeights.SemiBold;
                 tc.HorizontalAlignment = HorizontalAlignment.Center; tc.VerticalAlignment = VerticalAlignment.Center;
@@ -1023,7 +1023,7 @@ namespace Tweakium
                     var carre = new Border();
                     carre.Width = 9; carre.Height = 9; carre.CornerRadius = new CornerRadius(2);
                     carre.Background = Coul.P(Coul.Niveau(f[0]));
-                    carre.Margin = new Thickness(0, 1, 7, 0);
+                    carre.Margin = new Thickness(0, 1, 8, 0);
                     carre.VerticalAlignment = VerticalAlignment.Center;
                     sp.Children.Add(carre);
                     sp.Children.Add(U.Texte(f[1], Coul.Sous, Police.Corps));
@@ -1047,7 +1047,7 @@ namespace Tweakium
                     if (f[0] != "Tous")
                     {
                         var pt = new Border();
-                        pt.Width = 8; pt.Height = 8; pt.CornerRadius = new CornerRadius(2); pt.Background = Coul.P(f[2]); pt.Margin = new Thickness(0, 0, 7, 0); pt.VerticalAlignment = VerticalAlignment.Center;
+                        pt.Width = 8; pt.Height = 8; pt.CornerRadius = new CornerRadius(2); pt.Background = Coul.P(f[2]); pt.Margin = new Thickness(0, 0, 8, 0); pt.VerticalAlignment = VerticalAlignment.Center;
                         sp.Children.Add(pt);
                     }
                     var lib = new TextBlock();
@@ -1128,7 +1128,7 @@ namespace Tweakium
 
         public void AjouterBouton(Button b)
         {
-            b.Margin = new Thickness(8, 3, 0, 3);
+            b.Margin = new Thickness(8, 4, 0, 4);
             Boutons.Children.Add(b);
             Barre.Visibility = Visibility.Visible;
         }

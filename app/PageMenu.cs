@@ -1120,7 +1120,7 @@ namespace Tweakium
             if (lieu == "Fichier" || lieu == "Dossier")
             {
                 var haut = U.Pile(Orientation.Horizontal);
-                haut.Margin = new Thickness(12, 5, 0, 5);
+                haut.Margin = new Thickness(12, 6, 0, 6);
                 foreach (string gl in new[] { "E8C6", "E8C8", "E8AC", "E72D", "E74D" }) { var x = U.Glyphe(gl, 14, "#E0E0E1"); x.Margin = new Thickness(0, 0, 18, 0); haut.Children.Add(x); }
                 lignes.Children.Add(haut);
                 Separateur(lignes);

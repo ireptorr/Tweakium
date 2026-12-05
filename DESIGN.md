@@ -249,7 +249,8 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
   /* Space: a 2 px grid in practice, 4 px steps for layout */
   --space-1: 4px;  --space-2: 6px;  --space-3: 8px;  --space-4: 10px; --space-5: 12px;
   --space-6: 14px; --space-7: 16px; --space-8: 18px; --space-9: 20px; --space-10: 24px;
-  /* Card padding 14 × 10, tile padding 18, button padding 16 × 8, accent CTA 22 × 11 */
+  /* Card padding 14 × 10, tile padding 18, button padding 16 × 8, small button 12 × 6, badge 12 × 8, accent CTA 22 × 11.
+     Odd values only for the toggle thumb insets (5, 3) and 1 px nudges that align a small square with text */
 
   /* Borders */
   --border-width: 1px;         /* everywhere; checkbox 1.5px, focus outline 2px */
@@ -324,11 +325,17 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `--warning-bg`, `--warning-border` | XAML `BadgeSimulation` |
 | `--mark-*`, `--mark-ink` | `Teinte.*` (names in the token comments), `Coul.Encre`; categories through `Coul.Rubrique(key)` |
 
-Legacy names kept for old code, all greys: `Coul.Bleu` `#BDBDBD`, `Coul.Violet` and `Coul.Lilas` `#E5E5E5`, `Coul.Rose` `#C7C7C7`. New code should use the token names above instead.
+`Coul.Script` and `Coul.Neutre` are other names of `--text-nav`. The old grey names (`Coul.Bleu`, `Violet`, `Lilas`, `Rose`) were removed on 5 December: use the tokens above.
 
 **Checking:** `node contrast.mjs DESIGN.md` measures section 3 (exit code 1 when a check fails). The checker is not in the repository; it is kept with the project files.
 
 ## 6. Journal
+
+### 2026-12-05 · Spacing on the 2 px grid, legacy greys removed
+
+The two small points left after the audit, asked for by the owner.
+- **Spacing.** About 70 odd margins and paddings in C# and the XAML (3, 5, 7, 9, 11, 15) now sit on the 2 px grid: gaps 3 → 4, 5 → 6, 7 → 8; card, row and banner padding 9 → 10 (the card token, `U.Carte()`); button padding 9 → 8 (the `Bouton` token, so a filled step button is as tall as the bordered buttons next to it); small "Détails" / "Que faire ?" buttons 12 × 6; status badges 12 × 8. Kept on purpose: the toggle thumb insets (5 and 3, part of the toggle drawing), the accent CTA `22,11`, and 1 px vertical nudges that align a small square with a line of text.
+- **Legacy greys.** `Coul.Bleu`, `Coul.Violet`, `Coul.Lilas` and `Coul.Rose` are removed. Info states ("Déjà actif", "Déjà supprimée", PC advice, a harmless Diagnostic lead) use `--text-secondary` (`Coul.Sous`, already how their icons showed); the "on" label of a toggle and "Avec ce réglage" use `--text-primary`; the "work in progress" badge of the menu uses `--text-nav`.
 
 ### 2026-12-05 · UI audit, P1 and P2 applied
 
@@ -342,10 +349,9 @@ The owner asked for all of the audit's fixes. Before/after screenshots were take
 - **App logos.** A logo named after the winget id (`engine/icons/Mozilla.Firefox.png`) wins over the site's favicon; Uninstall uses it when the registry gives no icon.
 - **Depth and motion.** One shadow, one disabled opacity, radii on 2 / 6 / 8 / 12; progress fill slides instead of resizing; scroll capped at 500 ms; one entrance duration.
 - **"Scrollbar in the middle"** was a screenshot artefact (a scaled window saved at its unscaled size), fixed in `Captures.cs`; the app itself always filled the window.
-
 - **Quieter left menu** (the owner chose it from a before / after on 5 December): up to 12 filled squares were visible at once, so the open page did not stand out. Closed pages show their glyph in their colour, the open page alone has the filled square.
 
-Still open: spacing off the 2 px grid, legacy grey aliases.
+Nothing is left open from the audit.
 
 ### 2026-12-05 · UI audit, first fixes (P0)
 

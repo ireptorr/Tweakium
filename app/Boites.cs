@@ -275,7 +275,7 @@ namespace Tweakium
                 foreach (var b in blocs)
                 {
                     var t = U.Gras(b[0], Coul.Sous, Police.Petit);
-                    t.Margin = new Thickness(0, 12, 0, 3);
+                    t.Margin = new Thickness(0, 12, 0, 4);
                     pile.Children.Add(t);
                     var x = U.Texte(b[1].Trim(), Coul.Neutre, Police.Corps);
                     x.LineHeight = 19.5;
@@ -289,7 +289,7 @@ namespace Tweakium
                 string ca = c.CouleurAlerte ?? Coul.Orange;
                 var al = new Border();
                 al.Margin = new Thickness(0, 12, 0, 0);
-                al.Padding = new Thickness(14, 11, 14, 11);
+                al.Padding = new Thickness(14, 12, 14, 12);
                 al.CornerRadius = new CornerRadius(12);
                 al.Background = Coul.PA(ca, 0x1A);
                 al.BorderBrush = Coul.PA(ca, 0x55);
@@ -323,7 +323,7 @@ namespace Tweakium
             {
                 var ch0 = ch;
                 var b = U.Bouton(ch.Texte, delegate { resultat = ch0.R; choisi = true; w.Close(); }, "BoutonLien", ch.Glyphe);
-                b.Padding = new Thickness(14, 9, 14, 9);
+                b.Padding = new Thickness(14, 8, 14, 8);
                 DockPanel.SetDock(b, Dock.Left);
                 bas.Children.Add(b);
             }
@@ -334,7 +334,7 @@ namespace Tweakium
             {
                 var ch0 = ch;
                 var b = U.Bouton(ch.Texte, delegate { resultat = ch0.R; choisi = true; w.Close(); }, ch.Principal ? "BoutonAccent" : null, ch.Glyphe);
-                b.Padding = new Thickness(18, 9, 18, 9);
+                b.Padding = new Thickness(18, 8, 18, 8);
                 if (ch.Principal)
                 {
                     principal = b;

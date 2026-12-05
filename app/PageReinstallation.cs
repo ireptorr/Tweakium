@@ -103,7 +103,7 @@ namespace Tweakium
             b.Background = Coul.Fixe(couleur);
             b.BorderBrush = Coul.Fixe(couleur);
             b.Foreground = Coul.Fixe(Coul.Encre);
-            b.Padding = new Thickness(18, 9, 20, 9);
+            b.Padding = new Thickness(18, 8, 20, 8);
             var sp = b.Content as StackPanel;
             var t = sp != null && sp.Children.Count > 1 ? sp.Children[1] as TextBlock : null;
             if (t != null) { t.FontSize = Police.Nom; t.FontWeight = FontWeights.SemiBold; }
@@ -187,7 +187,7 @@ namespace Tweakium
             var cb = new CheckBox();
             cb.Content = U.Texte(texte, Coul.Sous, Police.Petit);
             cb.IsChecked = defaut;
-            cb.Margin = new Thickness(0, 3, 0, 3);
+            cb.Margin = new Thickness(0, 4, 0, 4);
             cb.HorizontalAlignment = HorizontalAlignment.Left;
             if (!string.IsNullOrEmpty(aide)) cb.ToolTip = aide;
             if (cle != null) Options[cle] = cb;

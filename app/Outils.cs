@@ -22,10 +22,10 @@ namespace Tweakium
     public static class Coul
     {
         // Design « Noir et blanc » : l'accent est le blanc. Vert, orange et rouge = état et risque, rien d'autre.
-        // Bleu, Violet, Rose, Lilas et Script gardent leur nom (utilisés partout) mais sont des gris.
+        // Gris : uniquement les jetons de DESIGN.md (Script, Menu et Neutre = --text-nav). Les anciens noms Bleu, Violet, Rose et Lilas sont retirés.
         public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F", BordMoyen = "#2E2E2E", BordFort = "#626262";
-        public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B", Bleu = "#BDBDBD";
-        public const string Violet = "#E5E5E5", Rose = "#C7C7C7", Lilas = "#E5E5E5", Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
+        public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B";
+        public const string Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
         static readonly Dictionary<string, SolidColorBrush> fixes = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
 
@@ -278,7 +278,7 @@ namespace Tweakium
         {
             var b = new Border();
             b.CornerRadius = new CornerRadius(6);
-            b.Padding = new Thickness(8, 2, 9, 2);
+            b.Padding = new Thickness(8, 2, 8, 2);
             b.Margin = new Thickness(0, 0, 6, 4);
             b.VerticalAlignment = VerticalAlignment.Center;
             b.HorizontalAlignment = HorizontalAlignment.Left;

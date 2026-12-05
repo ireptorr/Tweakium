@@ -400,11 +400,11 @@ namespace Tweakium
             nom.TextWrapping = TextWrapping.Wrap;
             sp.Children.Add(nom);
             var tags = new WrapPanel();
-            tags.Margin = new Thickness(0, 5, 0, 0);
+            tags.Margin = new Thickness(0, 6, 0, 0);
             if (i[2].Length > 0) tags.Children.Add(U.Pastille(i[2], couleur));
             if (n > 0) tags.Children.Add(U.Pastille(U.Pluriel(n, "réglage", "réglages"), Coul.Discret));
             if (tags.Children.Count > 0) sp.Children.Add(tags);
-            var d = U.Texte(i[1], Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0));
+            var d = U.Texte(i[1], Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0));
             d.LineHeight = 19;
             sp.Children.Add(d);
 
