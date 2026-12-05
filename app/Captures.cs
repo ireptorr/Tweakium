@@ -98,14 +98,13 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-bas-noir", Bas = true, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-milieu-noir", Defiler = 900, Attente = 1600 });
             // Notifications de Windows : la carte de la page À propos, la question à la première fermeture (avec une tâche en
-            // cours), puis une vraie notification et le menu de l'icône près de l'horloge, pris à l'écran.
+            // cours), puis le vrai menu de l'icône près de l'horloge, pris à l'écran.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
                 plan.Add(new Etape { Theme = th[0], Page = "À propos", Fichier = "notifications-" + th[1], Section = "Notifications", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-fermer-noir", Boite = "fermer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "notifications-fermer-blanc", Boite = "fermer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "notifications-fermer-tache-noir", Boite = "fermer-tache", Section = "1", Barres = "Réinstallation", Attente = 1400 });
-            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-maj-noir", Boite = "notification", Ecran = true, Attente = 1400 });
-            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-tache-noir", Boite = "notification:tache", Ecran = true, Attente = 1400 });
+            // (Les notifications elles-mêmes ne se voient pas sur les machines de GitHub : « Ne pas déranger » y est allumé.)
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste

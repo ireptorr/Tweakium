@@ -125,6 +125,27 @@ exit 3
             }
         }
 
+        // Notification de Windows (icône près de l'horloge) envoyée sans erreur, et la fenêtre de la première fermeture.
+        static void TesterNotifications()
+        {
+            bool envoyee = false, fenetre = false;
+            string erreur = null;
+            var fin = new ManualResetEvent(false);
+            U.SurUI(delegate
+            {
+                try
+                {
+                    envoyee = Notifications.Envoyer(Notifications.Taches, "Tweakium", "Essai de notification", true, "À propos", null, true);
+                    var c = Notifications.ContenuFermeture("Téléchargement de Windows (45 %)", true);
+                    fenetre = c.Choix.Count == 2 && c.SiFerme == System.Windows.MessageBoxResult.Cancel && !string.IsNullOrEmpty(c.Alerte);
+                }
+                catch (Exception x) { erreur = x.Message; }
+                finally { Notifications.FinExemple(); fin.Set(); }
+            });
+            fin.WaitOne(10000);
+            Verifier(envoyee && fenetre && erreur == null, "Notifications : notification de Windows envoyée par l'icône près de l'horloge, fenêtre de la première fermeture prête" + (erreur != null ? " (" + erreur + ")" : ""));
+        }
+
         // Image d'une fenêtre prise à l'écran (avec ce que dessinent les autres processus, comme WebView2).
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
@@ -679,6 +700,7 @@ exit 3
                 TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });
                 TesterCopiesIso();
                 TesterFenetreWeb();
+                TesterNotifications();
                 EssaiIsoComplet();
             }, delegate
             {

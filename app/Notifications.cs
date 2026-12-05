@@ -578,9 +578,15 @@ namespace Tweakium
 
         public static void FinExemple()
         {
-            if (!exemple) return;
+            bool etait = exemple;
             exemple = false;
-            try { if (icone != null) { icone.ContextMenuStrip.Close(); icone.Visible = false; } } catch { }
+            try
+            {
+                if (icone == null) return;
+                if (etait) icone.ContextMenuStrip.Close();
+                if (!enFond) icone.Visible = false;
+            }
+            catch { }
         }
 
         // Image de tout l'écran principal (la notification et le menu sont dessinés par Windows, pas dans la fenêtre).
