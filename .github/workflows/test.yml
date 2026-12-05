@@ -141,6 +141,54 @@ jobs:
           Export-AppliWinget $d
           Get-ChildItem -LiteralPath $d | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
           exit 0
+      - name: Shortcut arrow and compressed-file arrows (really applied, undone and moved from Tweakium 1.0 on this machine)
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          . "$PWD\engine\Tweakium.ps1" -Moteur
+          $ErrorActionPreference = 'Stop'
+          $Script:PointSession = $true   # no restore point on this machine
+          $cle = $Script:CleIconesShell
+          function Lire([string]$n) { $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue; if ($k) { [string]$k.GetValue($n, '', 'DoNotExpandEnvironmentNames') } else { '' } }
+          # 1. The icon file, read back by Windows at every size: no visible pixel at all.
+          New-IconeVide
+          Add-Type -AssemblyName System.Drawing
+          Write-Host "$($Script:IconeVide): $((Get-Item -LiteralPath $Script:IconeVide).Length) bytes"
+          foreach ($s in 16, 20, 24, 32, 40, 48, 64, 256) {
+            $b = (New-Object System.Drawing.Icon($Script:IconeVide, $s, $s)).ToBitmap()
+            $vus = 0
+            for ($x = 0; $x -lt $b.Width; $x++) { for ($y = 0; $y -lt $b.Height; $y++) { if ($b.GetPixel($x, $y).A -ne 0) { $vus++ } } }
+            Write-Host "  $s px: read back as $($b.Width)x$($b.Height), $vus visible pixels"
+            if ($b.Width -ne $s -or $vus) { throw "The icon is not fully transparent at $s px." }
+          }
+          Remove-Item -LiteralPath $Script:IconeVide -Force
+          # 2. Apply both arrows as the switches do, then undo one: the icon stays while the other still uses it.
+          $avant = Lire '29'
+          Invoke-MoteurDirect @('WA_FlecheRaccourci') | Out-Host
+          Write-Host "Applied: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Apply did not write the value or the icon.' }
+          if (-not $Script:Etat.ContainsKey('WA_FlecheRaccourci')) { throw 'Not recorded in etat.json.' }
+          Invoke-MoteurDirect @('WA_FlechesCompresses') | Out-Host
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne $avant) { throw "Undo left 29 = $(Lire '29')" }
+          if (-not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The icon was deleted while 179 still uses it.' }
+          Undo-MoteurIds @('WA_FlechesCompresses')
+          if ((Lire '179') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo left 179 or the icon file.' }
+          # 3. Applied with Tweakium 1.0 (shell32.dll,-50): moved once to the real icon, and undo still takes it away.
+          Set-ValeurRegistre $cle '29' '%windir%\System32\shell32.dll,-50' 'String'
+          $Script:Etat['WA_FlecheRaccourci'] = [pscustomobject]@{ Date = (Get-Date).ToString('s'); Registre = @([pscustomobject]@{ Chemin = $cle; Nom = '29'; Existait = $false; Type = $null; Valeur = $null }); Donnees = @{} }
+          Save-Etat
+          Update-IconesVides
+          Write-Host "Moved from 1.0: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The 1.0 value was not moved to the real icon.' }
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo after the move left 29 or the icon.' }
+          # 4. Already done by another tool (Winaero's blank.ico): the switch turned off puts Windows back.
+          Set-ValeurRegistre $cle '29' 'C:\Windows\blank.ico' 'String'
+          Reset-MoteurDefaut @('WA_FlecheRaccourci') | Out-Host
+          if ((Lire '29') -ne '') { throw 'The Windows default was not put back.' }
+          Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
+          Write-Host 'Shortcut arrows: icon, apply, undo, move from 1.0 and Windows default all OK.'
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell

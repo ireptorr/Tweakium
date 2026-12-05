@@ -235,12 +235,22 @@ foreach ($e in @(
 }
 
 # ----- Paramètres et explorateur ----------------------------------------------------
+# Flèches des raccourcis et des fichiers compressés : une vraie icône transparente (New-IconeVide, Tweakium.ps1),
+# plus l'icône n° -50 de shell32.dll qui donnait des carrés noirs sur le Bureau ; le cache des icônes est vidé.
 Add-Winaero 'FaireTous' 'explorateur' 'S' 'Case « Faire ceci pour tous les éléments » cochée' 'Lors d''un conflit de copie, la case « Faire ceci pour tous les éléments actuels » est cochée d''office.' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager' 'ConfirmationCheckBoxDoForAll' 1 ) }
 Add-Winaero 'FlecheRaccourci' 'explorateur' 'S' 'Supprimer la flèche des raccourcis' 'Les icônes de raccourcis du bureau n''ont plus la petite flèche.' 'Tu distingues moins bien un raccourci d''un vrai fichier.' @{
-    Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons' '29' '%windir%\System32\shell32.dll,-50' 'String' ); Explorateur = $true }
+    Registre = @( RegVal $Script:CleIconesShell '29' $Script:IconeVideValeur 'String' ); Explorateur = $true
+    Verifier = @( ((RegVal $Script:CleIconesShell '29' 'blank.ico' 'String') + @{ Contient = 'blank.ico' }) )   # le nôtre ou celui de Winaero
+    Appliquer = { param($d) Add-IconeVide 'WA_FlecheRaccourci' }
+    Annuler = { param($d) Remove-IconeVideSiInutile }
+    ApresDefaut = { Remove-IconeVideSiInutile } }
 Add-Winaero 'FlechesCompresses' 'explorateur' 'S' 'Supprimer les flèches bleues des fichiers compressés' 'Les fichiers compressés par NTFS n''ont plus les deux flèches bleues sur leur icône.' 'Aucun.' @{
-    Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons' '179' '%windir%\System32\shell32.dll,-50' 'String' ); Explorateur = $true }
+    Registre = @( RegVal $Script:CleIconesShell '179' $Script:IconeVideValeur 'String' ); Explorateur = $true
+    Verifier = @( ((RegVal $Script:CleIconesShell '179' 'blank.ico' 'String') + @{ Contient = 'blank.ico' }) )
+    Appliquer = { param($d) Add-IconeVide 'WA_FlechesCompresses' }
+    Annuler = { param($d) Remove-IconeVideSiInutile }
+    ApresDefaut = { Remove-IconeVideSiInutile } }
 Add-Winaero 'TexteRaccourci' 'explorateur' 'S' 'Plus de « - Raccourci » dans le nom' 'Un raccourci créé s''appelle « Jeu » et non « Jeu - Raccourci ».' 'Aucun.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\NamingTemplates' 'ShortcutNameTemplate' '%s.lnk' 'String' ) }
 Add-Winaero 'GlisserDeplacer' 'explorateur' 'A' 'Glisser-déposer : toujours déplacer' 'Glisser un fichier vers un autre disque le déplace au lieu de le copier (Winaero « Default Drag-n-Drop Action »).' 'Un glisser vers une clé USB retire le fichier du PC. Maintiens Ctrl pour copier.' @{

@@ -3251,7 +3251,7 @@ Les fichiers audio et vidéo s'ouvrent avec un autre programme, s'il y en a un.	
 Les fichiers chiffrés avec EFS deviennent illisibles tant qu'il est coupé.	Files encrypted with EFS become unreadable while it's off.
 Les fichiers compressés par NTFS n'ont plus les deux flèches bleues sur leur icône.	Files compressed by NTFS no longer have the two blue arrows on their icon.
 Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.	Files and apps are restored in the background (followed in the log at the bottom). The backup folder is the one from step 1.
-Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône.	Files Windows compressed to save space no longer have two blue arrows on their icon.
+Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône. Tweakium les remplace par une icône transparente, sans carrés noirs.	Files Windows compressed to save space no longer have two blue arrows on their icon. Tweakium replaces them with a transparent icon, without black squares.
 Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Text files (.txt, .ini, .log) no longer open without another editor.
 Les films achetés chez Microsoft se regardent ailleurs.	Movies bought from Microsoft are watched elsewhere.
 Les fonctions du moteur ne sont pas chargées.	The engine functions aren't loaded.
@@ -3260,7 +3260,7 @@ Les gros envois ne bousculent plus les paquets du jeu.	Big uploads no longer pus
 Les grosses applis de Microsoft, et Cortana.	Microsoft's big apps, and Cortana.
 Les grosses mises à jour peuvent échouer par manque de place. Réactive-le avant une mise à jour majeure.	Big updates may fail for lack of space. Turn it back on before a major update.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Taskbar icons line up on the left, like on Windows 10, instead of being centered.
-Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Desktop shortcut icons no longer have the small arrow at the bottom left.
+Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche. Tweakium la remplace par une icône transparente, sans les carrés noirs de l'astuce habituelle.	Desktop shortcut icons no longer have the small arrow at the bottom left. Tweakium replaces it with a transparent icon, without the black squares of the usual trick.
 Les icônes de raccourcis du bureau n'ont plus la petite flèche.	Desktop shortcut icons no longer have the small arrow.
 Les icônes à gauche, comme sur Windows 10.	Icons on the left, like on Windows 10.
 Les images .webp ne s'ouvrent plus et n'ont plus d'aperçu.	.webp pictures no longer open and no longer have a preview.
@@ -7861,3 +7861,6 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC only exists in English. Step 3 adds your language: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC only exists in English.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: network adapter latency measurements (interrupt moderation, flow control, receive buffers) and post-install guide. Tips rewritten for the Network adapter page and for several settings (call audio, SSD TRIM, NetBIOS, shader caches, idle tasks), no file copied.
+Cache des icônes vidé : l'explorateur les redessine.	Icon cache cleared: Explorer redraws the icons.
+Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Icon arrows: Windows' old blank icon, which caused black squares, is replaced with a truly transparent icon.
+Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Icon arrows: could not fix ({0}). Undo the setting, then apply it again.

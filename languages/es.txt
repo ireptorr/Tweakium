@@ -2884,7 +2884,7 @@ Les fichiers Ogg et Vorbis ne se liront plus.	Los archivos Ogg y Vorbis ya no se
 Les fichiers audio et vidéo s'ouvrent avec un autre programme, s'il y en a un.	Los archivos de audio y vídeo se abren con otro programa, si lo hay.
 Les fichiers chiffrés avec EFS deviennent illisibles tant qu'il est coupé.	Los archivos cifrados con EFS se vuelven ilegibles mientras esté desactivado.
 Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.	Los archivos y las aplicaciones se restauran en segundo plano (seguimiento en el registro de abajo). La carpeta de copia de seguridad es la del paso 1.
-Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône.	Los archivos que Windows comprimió para ahorrar espacio ya no tienen dos flechas azules en su icono.
+Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône. Tweakium les remplace par une icône transparente, sans carrés noirs.	Los archivos que Windows comprimió para ahorrar espacio ya no tienen dos flechas azules en su icono. Tweakium las cambia por un icono transparente, sin cuadrados negros.
 Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Los archivos de texto (.txt, .ini, .log) ya no se abren sin otro editor.
 Les films achetés chez Microsoft se regardent ailleurs.	Las películas compradas a Microsoft se ven en otro sitio.
 Les fonctions du moteur ne sont pas chargées.	Las funciones del motor no están cargadas.
@@ -2892,7 +2892,7 @@ Les gros dossiers s'ouvrent plus vite.	Las carpetas grandes se abren más rápid
 Les gros envois ne bousculent plus les paquets du jeu.	Los envíos grandes ya no empujan los paquetes del juego.
 Les grosses applis de Microsoft, et Cortana.	Las grandes apps de Microsoft, y Cortana.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Los iconos de la barra de tareas se alinean a la izquierda, como en Windows 10, en lugar de centrados.
-Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Los iconos de los accesos directos del escritorio ya no tienen la flechita abajo a la izquierda.
+Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche. Tweakium la remplace par une icône transparente, sans les carrés noirs de l'astuce habituelle.	Los iconos de los accesos directos del escritorio ya no tienen la flechita abajo a la izquierda. Tweakium la cambia por un icono transparente, sin los cuadrados negros del truco habitual.
 Les icônes à gauche, comme sur Windows 10.	Los iconos a la izquierda, como en Windows 10.
 Les images .webp ne s'ouvrent plus et n'ont plus d'aperçu.	Las imágenes .webp ya no se abren ni tienen vista previa.
 Les images .webp ne s'ouvriront plus.	Las imágenes .webp ya no se abrirán.
@@ -7154,3 +7154,6 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC solo existe en inglés. El paso 3 le añade tu idioma: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC solo existe en inglés.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: mediciones de latencia de las tarjetas de red (moderación de interrupciones, control de flujo, búferes de recepción) y guía posinstalación. Consejos reescritos para la página Adaptador de red y para varios ajustes (sonido en llamadas, TRIM del SSD, NetBIOS, cachés de shaders, tareas en segundo plano), ningún archivo copiado.
+Cache des icônes vidé : l'explorateur les redessine.	Caché de iconos vaciada: el explorador vuelve a dibujarlos.
+Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Flechas de los iconos: el antiguo icono vacío de Windows, que dejaba cuadrados negros, se cambia por un icono realmente transparente.
+Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Flechas de los iconos: no se pudo corregir ({0}). Deshaz el ajuste y vuelve a aplicarlo.

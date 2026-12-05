@@ -2884,7 +2884,7 @@ Les fichiers Ogg et Vorbis ne se liront plus.	Ogg- und Vorbis-Dateien lassen sic
 Les fichiers audio et vidéo s'ouvrent avec un autre programme, s'il y en a un.	Audio- und Videodateien öffnen sich mit einem anderen Programm, falls vorhanden.
 Les fichiers chiffrés avec EFS deviennent illisibles tant qu'il est coupé.	Mit EFS verschlüsselte Dateien sind unlesbar, solange es abgeschaltet ist.
 Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.	Dateien und Apps werden im Hintergrund zurückgespielt (Verlauf im Protokoll unten). Der Sicherungsordner ist der aus Schritt 1.
-Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône.	Dateien, die Windows zum Platzsparen komprimiert hat, zeigen keine zwei blauen Pfeile mehr auf ihrem Symbol.
+Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône. Tweakium les remplace par une icône transparente, sans carrés noirs.	Dateien, die Windows zum Platzsparen komprimiert hat, zeigen keine zwei blauen Pfeile mehr auf ihrem Symbol. Tweakium ersetzt sie durch ein transparentes Symbol, ohne schwarze Quadrate.
 Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Textdateien (.txt, .ini, .log) öffnen sich ohne anderen Editor nicht mehr.
 Les films achetés chez Microsoft se regardent ailleurs.	Bei Microsoft gekaufte Filme schaust du woanders.
 Les fonctions du moteur ne sont pas chargées.	Die Funktionen der Engine sind nicht geladen.
@@ -2892,7 +2892,7 @@ Les gros dossiers s'ouvrent plus vite.	Große Ordner öffnen sich schneller.
 Les gros envois ne bousculent plus les paquets du jeu.	Große Uploads drängen die Spielpakete nicht mehr ab.
 Les grosses applis de Microsoft, et Cortana.	Die großen Microsoft-Apps und Cortana.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Die Taskleistensymbole werden links ausgerichtet, wie unter Windows 10, statt zentriert.
-Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Desktopverknüpfungen haben keinen kleinen Pfeil mehr unten links.
+Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche. Tweakium la remplace par une icône transparente, sans les carrés noirs de l'astuce habituelle.	Desktopverknüpfungen haben keinen kleinen Pfeil mehr unten links. Tweakium ersetzt ihn durch ein transparentes Symbol, ohne die schwarzen Quadrate des üblichen Tricks.
 Les icônes à gauche, comme sur Windows 10.	Symbole links, wie bei Windows 10.
 Les images .webp ne s'ouvrent plus et n'ont plus d'aperçu.	.webp-Bilder öffnen sich nicht mehr und haben keine Vorschau mehr.
 Les images .webp ne s'ouvriront plus.	.webp-Bilder lassen sich nicht mehr öffnen.
@@ -7154,3 +7154,6 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC gibt es nur auf Englisch. Schritt 3 fügt deine Sprache hinzu: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC gibt es nur auf Englisch.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: Latenzmessungen von Netzwerkkarten (Interrupt-Moderation, Flusskontrolle, Empfangspuffer) und Anleitung nach der Installation. Tipps neu geschrieben für die Seite Netzwerkkarte und mehrere Einstellungen (Ton bei Anrufen, SSD-TRIM, NetBIOS, Shader-Caches, Leerlaufaufgaben), keine Datei übernommen.
+Cache des icônes vidé : l'explorateur les redessine.	Symbolcache geleert: Der Explorer zeichnet die Symbole neu.
+Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Pfeile auf Symbolen: Das alte leere Windows-Symbol, das schwarze Quadrate verursachte, wird durch ein wirklich transparentes Symbol ersetzt.
+Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Pfeile auf Symbolen: Korrektur nicht möglich ({0}). Mach die Einstellung rückgängig und wende sie erneut an.
