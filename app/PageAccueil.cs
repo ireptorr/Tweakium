@@ -173,6 +173,7 @@ namespace Tweakium
         // toutMateriel : garder aussi ce qui ne sert pas sur CE PC (profil pour la clé : il sera trié sur le PC installé).
         static bool DansProfil(Reglage t, Profil p, Regles r, bool toutMateriel = false)
         {
+            if (t.AltTab) return false;   // peut casser l'Alt+Tab ou les overlays en jeu : jamais dans un profil de joueur
             if (t.EstService)
             {
                 var us = t.Usages;
