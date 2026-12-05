@@ -7074,3 +7074,34 @@ Stylet	Lápiz
 Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.	Los botones pequeños de la barra de tareas existen a partir de Windows 11 24H2.
 Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.	En un portátil, la hibernación protege tu trabajo cuando la batería está casi vacía: mantenla.
 Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.	En un portátil, este ajuste agota antes la batería y lo calienta.
+Choisir IoT LTSC 2024	Elegir IoT LTSC 2024
+Applis incluses	Apps incluidas
+Store et Game Pass	Store y Game Pass
+Langues de l'ISO	Idiomas de la ISO
+Licence	Licencia
+Jouer, un PC rapide, un PC sans puce TPM	Jugar, un PC rápido, un PC sin chip TPM
+Personne : il n'est plus corrigé	Nadie: ya no recibe correcciones
+Correctifs seulement, jusqu'en octobre 2034	Solo correcciones, hasta octubre de 2034
+Correctifs et une grande mise à jour par an	Correcciones y una gran actualización al año
+Correctifs seulement, jusqu'en octobre 2029	Solo correcciones, hasta octubre de 2029
+Inclus d'office	Incluidos de serie
+Toutes les langues	Todos los idiomas
+Presque toutes les langues	Casi todos los idiomas
+Facultatifs	Opcionales
+Exigés	Obligatorios
+Vendue avec des appareils, par leurs fabricants	Vendida con dispositivos, por sus fabricantes
+En vente partout, souvent déjà liée à ton PC	A la venta en todas partes, a menudo ya vinculada a tu PC
+Vendue aux entreprises (contrat en volume)	Vendida a empresas (contrato por volumen)
+Plus vendue par Microsoft	Microsoft ya no la vende
+Le Game Pass et le Store sans rien ajouter	Game Pass y la Store sin añadir nada
+Une entreprise avec une licence en volume	Una empresa con licencia por volumen
+Ni Store, ni Copilot, ni widgets, ni pubs	Sin Store, sin Copilot, sin widgets, sin anuncios
+Store, Xbox, Copilot, widgets, applis ajoutées	Store, Xbox, Copilot, widgets, apps añadidas
+Les mêmes qu'IoT LTSC	Las mismas que IoT LTSC
+Store, Xbox, applis ajoutées	Store, Xbox, apps añadidas
+Plus aucune depuis octobre 2026	Ninguna desde octubre de 2026
+Absents, remis en un clic (page Outils)	Ausentes, se reinstalan con un clic (página Herramientas)
+Anglais : l'étape 3 ajoute ta langue	Inglés: el paso 3 añade tu idioma
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	En los juegos, las imágenes por segundo cambian poco de una edición a otra: lo que da IoT LTSC es un Windows más ligero y tranquilo.
+Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	Todas son Windows auténticos de Microsoft. Para jugar y para la mayoría de los PC, Tweakium recomienda IoT LTSC 2024.
+TPM, Secure Boot	TPM, Secure Boot
