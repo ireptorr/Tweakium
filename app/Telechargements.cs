@@ -27,6 +27,8 @@ namespace Tweakium
         public const string CleOperation = "iso";
         static Operation op;
         static volatile bool arret;
+        // Ce que dit le journal après « Arrêter » : il dépend de l'étape (téléchargement, suivi du navigateur, empreinte).
+        static string messageArret;
 
         class ProduitMG { public string Page, Motif; }
         static readonly Dictionary<string, ProduitMG> Produits = new Dictionary<string, ProduitMG>
@@ -78,6 +80,7 @@ namespace Tweakium
             op = Progression.Commencer(CleOperation, "Téléchargement de Windows", PageReinstallation.C1, "E896");
             op.Arreter = delegate { arret = true; };
             op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
+            messageArret = "Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.";
             return true;
         }
         static void Liberer()
@@ -100,7 +103,7 @@ namespace Tweakium
                 try { travail(); }
                 catch (OperationCanceledException)
                 {
-                    Journal.Ecrire("Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.", "Attention");
+                    Journal.Ecrire(messageArret ?? "Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.", "Attention");
                     Progression.Finir(op, 3, "Arrêté");
                     Liberer();
                 }
@@ -401,6 +404,9 @@ namespace Tweakium
             // Seuls les fichiers écrits après l'ouverture de la page comptent : un ancien fichier du dossier n'est
             // jamais pris pour le nouveau téléchargement.
             DateTime debut = DateTime.Now.AddSeconds(-5);
+            // « Arrêter » arrête le suivi de Tweakium, pas le navigateur : la question et le journal le disent.
+            op.QuestionArret = L.T("Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.");
+            messageArret = "Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.";
             U.SurUI(delegate { U.Lien(lien); });
             string base_ = Path.GetFileNameWithoutExtension(nom);
             var final = new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase);
@@ -486,7 +492,9 @@ namespace Tweakium
             Journal.Ecrire("   Calcul de l'empreinte SHA-256…");
             Progression.Indetermine(op);
             Progression.Etape(op, "Calcul de l'empreinte SHA-256");
-            op.Arreter = null;
+            // Le bouton « Arrêter » reste pendant le calcul (plusieurs Go à lire) : l'ISO est gardé, rien n'est effacé.
+            op.QuestionArret = L.T("Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.");
+            messageArret = "Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.";
             string h;
             using (var sha = SHA256.Create())
             using (var f = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
@@ -497,6 +505,7 @@ namespace Tweakium
                 int n;
                 while ((n = f.Read(tampon, 0, tampon.Length)) > 0)
                 {
+                    SiArrete();
                     sha.TransformBlock(tampon, 0, n, null, 0);
                     lu += n;
                     Progression.Octets(op, lu, taille);
