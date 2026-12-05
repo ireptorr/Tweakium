@@ -95,8 +95,18 @@ El número de versión sigue siendo 1.0, así que la actualización integrada no
     <td width="50%"><img src="screenshots/es/optimize-my-pc.png" alt="Optimizar mi PC"><br><sub>🚀 <b>Optimizar mi PC</b>: elige para qué usas tu PC, Tweakium hace el resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/es/which-windows.png" alt="Qué versión de Windows elegir"><br><sub>🪟 <b>Qué versión elegir</b>: todas las ediciones lado a lado, por uso.</sub></td>
+    <td width="50%"><img src="screenshots/es/cleanup.png" alt="Limpieza"><br><sub>🧹 <b>Limpieza</b>: cachés, registros y archivos temporales de las aplicaciones de tu PC, con el tamaño y el riesgo de cada línea.</sub></td>
     <td width="50%"><img src="screenshots/es/reinstall.png" alt="Reinstalar Windows"><br><sub>💿 <b>Reinstalación</b>: descargar, hacer la copia, crear tu ISO y la memoria USB, paso a paso.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>Más capturas</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/es/visual-effects.png" alt="Efectos visuales"><br><sub>✨ <b>Efectos visuales</b>: las 17 casillas de las Opciones de rendimiento de Windows, un interruptor cada una, aplicadas al momento.</sub></td>
+    <td width="50%"><img src="screenshots/es/which-windows.png" alt="Qué versión de Windows elegir"><br><sub>🪟 <b>Qué versión elegir</b>: todas las ediciones lado a lado, por uso.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/es/install.png" alt="Instalar programas"><br><sub>📦 <b>Instalar</b>: cientos de aplicaciones con sus logotipos reales, instaladas con winget.</sub></td>
@@ -114,11 +124,9 @@ El número de versión sigue siendo 1.0, así que la actualización integrada no
     <td width="50%"><img src="screenshots/es/update.png" alt="Hay una nueva versión disponible"><br><sub>🔄 <b>Actualizaciones</b>: una nueva versión se instala con un clic.</sub></td>
     <td width="50%"><img src="screenshots/es/home-white.png" alt="Tema Blanco"><br><sub>🌓 <b>Tema Blanco</b>: o Negro, Azul noche, o como Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="screenshots/es/cleanup.png" alt="Limpieza"><br><sub>🧹 <b>Limpieza</b>: cachés, registros y archivos temporales de las aplicaciones de tu PC, con el tamaño y el riesgo de cada línea.</sub></td>
-    <td width="50%"><img src="screenshots/es/visual-effects.png" alt="Efectos visuales"><br><sub>✨ <b>Efectos visuales</b>: las 17 casillas de las Opciones de rendimiento de Windows, un interruptor cada una, aplicadas al momento.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 Qué incluye
 
