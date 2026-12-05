@@ -6928,3 +6928,5 @@ Aucun réglage ne correspond.	Ningún ajuste coincide.
 Documentation	Documentación
 MIT	MIT
 GPLv3	GPLv3
+sources	fuentes
+langues	idiomas

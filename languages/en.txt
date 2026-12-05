@@ -7619,3 +7619,5 @@ Aucun réglage ne correspond.	No setting matches.
 Documentation	Documentation
 MIT	MIT
 GPLv3	GPLv3
+sources	sources
+langues	languages

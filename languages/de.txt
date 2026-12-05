@@ -6928,3 +6928,5 @@ Aucun réglage ne correspond.	Keine Einstellung passt.
 Documentation	Dokumentation
 MIT	MIT
 GPLv3	GPLv3
+sources	Quellen
+langues	Sprachen

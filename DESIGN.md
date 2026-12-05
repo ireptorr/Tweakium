@@ -35,18 +35,17 @@ Tweakium is a WPF app: there is no CSS in it. The tokens below use CSS variable 
 
 Weights in use: Normal and SemiBold only. Sizes are WPF device-independent pixels.
 
-| Token | Size | Weight | Use (examples) |
-| :-- | --: | :-- | :-- |
-| `--text-2xs` | 11.5 | SemiBold | Pills (`U.Pastille`) |
-| `--text-xs` | 12.5 | Normal / SemiBold | Metadata, technical names, risk tag (`U.Risque`, `U.NomTechnique`) |
-| `--text-sm` | 13 | Normal | **Base**: body, buttons, inputs (window `FontSize`) |
-| `--text-md` | 13.5 | SemiBold | Names of settings and apps, dialog text |
-| `--text-lg` | 15 | SemiBold | Card and empty-state titles |
-| `--text-xl` | 18 | SemiBold, display | Section titles (`U.Titre(…, 18)`) |
-| `--text-2xl` | 30 | SemiBold, display | Page title, big percentage |
-| `--text-display` | 34 | SemiBold, display | Home heading "Que veux-tu faire ?" |
+| Token | C# | Size | Weight | Use (examples) |
+| :-- | :-- | --: | :-- | :-- |
+| `--text-xs` | `Police.Petit` | 12 | Normal / SemiBold | Metadata, notes, pills, technical names, risk tag (`U.Pastille`, `U.Risque`, `U.NomTechnique`) |
+| `--text-sm` | `Police.Corps` | 13 | Normal | **Base**: body, buttons, inputs (window `FontSize`) |
+| `--text-md` | `Police.Nom` | 14 | SemiBold (Normal for a sentence put forward) | Names of settings and apps, banner sentence |
+| `--text-lg` | `Police.Carte` | 16 | SemiBold | Card, block and tile titles |
+| `--text-xl` | `Police.Section` | 20 | SemiBold, display | Section, step and dialog titles |
+| `--text-2xl` | `Police.Page` | 30 | SemiBold, display | Page title, big number |
+| `--text-display` | `Police.Accueil` | 34 | SemiBold, display | Home heading "Que veux-tu faire ?" |
 
-Sizes found outside this scale are listed in the [journal](#6-journal).
+Six sizes only (plus the Home heading): every `U.Texte`, `U.Gras`, `U.Titre` and `FontSize` takes a `Police` constant, never a number. Two exceptions: the language code in its 22 × 16 box (9.5) and glyph sizes.
 
 ## 3. Colour
 
@@ -244,7 +243,8 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
   --radius-sm: 6px;    /* pills, checkbox, toast mark, menu chips */
   --radius-md: 8px;    /* buttons, menu items, search, badges */
   --radius-lg: 12px;   /* cards, tiles, dialogs */
-  /* Particular cases in use: toggle track 7, toggle thumb 4 (off) and 5 (on), toast 10, focus outline 10 */
+  /* Particular cases: toggle track 7, toggle thumb 4 (off) and 5 (on), focus outline 10 (8 + its 2 px gap),
+     icon squares proportional to their size (about 0.28 × the side) */
 
   /* Space: a 2 px grid in practice, 4 px steps for layout */
   --space-1: 4px;  --space-2: 6px;  --space-3: 8px;  --space-4: 10px; --space-5: 12px;
@@ -255,20 +255,20 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
   --border-width: 1px;         /* everywhere; checkbox 1.5px, focus outline 2px */
 
   /* Depth: cards have no shadow, only a 1px border. Shadows are for floating layers. */
-  --shadow-overlay: 0 8px 30px rgb(0 0 0 / 0.55);   /* dialogs; Blanc 0.18 */
-  /* also in use: profile panel 0 4px 28px / 0.70 (Blanc 0.16), toast 0 4px 26px / 0.45 (Blanc 0.20) */
+  --shadow-overlay: 0 6px 28px rgb(0 0 0 / 0.55);   /* the only shadow: dialogs, profile panel, toast; Blanc 0.18 */
 
   /* Motion: QuadraticEase EaseOut everywhere */
   --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);  /* = QuadraticEase EaseOut */
   --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1); /* indeterminate progress loop */
   --duration-hover: 120ms;    /* hover overlay on buttons (8 %) and tiles (6 %) */
-  --duration-enter: 160ms;    /* page and toast fade; dialog 170ms slide 10px + fade, veil 150ms */
+  --duration-enter: 160ms;    /* every entrance: page and toast fade, dialog slide 10px + fade, veil */
   --duration-banner: 220ms;   /* update banner */
-  --duration-progress: 240ms; /* progress bar fill */
+  --duration-progress: 240ms; /* progress fill: slides (TranslateTransform) inside the clipped track, never a Width animation */
+  --duration-scroll: 300-500ms; /* step-to-step scroll (Enchainement), by distance */
 
   /* States */
   --hover-overlay: 0.08;      /* text colour over the control (tiles 0.06); pressed adds 0.08 */
-  --disabled-opacity: 0.35;   /* buttons; tiles 0.4, toggles and checkboxes 0.45 */
+  --disabled-opacity: 0.4;    /* buttons, tiles, toggles and checkboxes */
 }
 ```
 
@@ -280,7 +280,8 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `BoutonAccent` | `--accent-solid` fill, `--accent-solid-fg` SemiBold text. One per view. |
 | `BoutonNoir` | Black CTA on a coloured tile, SemiBold 14, padding 22 × 11 |
 | `BoutonDanger` | `--danger-bg`, `--danger-border`, `--danger-fg` |
-| `BoutonLien`, `BoutonIcone` | Transparent, `--text-nav`; icon buttons always carry a tooltip and an automation name |
+| `BoutonLien` | Transparent, `--text-primary` SemiBold, underlined on hover: a link must look clickable |
+| `BoutonIcone` | Transparent, `--text-nav`; always a tooltip and an automation name. "Détails" of a list row = chevron `E70D` / `E70E` (`U.BoutonDetails`) next to the switch; the row's name opens it too |
 | `Tuile` | `--bg-elevated` card, radius 12, padding 18, 6 % hover overlay |
 | Toggle (`CheckBox`) | Track 46 × 26, radius 7. Off: small square thumb 14, radius 4, in `--text-muted`, on a `--border-default` track with a `--border-control` edge (`--border-strong` edge on hover): an off toggle is never louder than an on one. On: category colour (white by default), large thumb 18, radius 5, in `--accent-solid-fg`. Mixed: `--border-control` track, thumb 18 centred in `--text-primary`. |
 | `Case` (checkbox) | 20 × 20, radius 6, `--border-strong` edge, ticked = `--accent-solid` |
@@ -290,7 +291,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | Card (`U.Carte`) | `--bg-elevated`, 1 px `--border-subtle`, radius 12, padding 14 × 10, hover `--bg-hover` |
 | Pill (`U.Pastille`) | Colour at 14 % as background, 6 px square dot, 11.5 SemiBold text in the colour |
 | Mark chip (`U.PastilleRubrique`) | Filled mark colour, glyph in `--mark-ink`, fixed in every theme |
-| Toast | Inverted (text-colour background, canvas-colour text), radius 10, coloured square mark |
+| Toast | Inverted (text-colour background, canvas-colour text), radius 12, coloured square mark |
 | Focus | 2 px outline in `--focus-ring`, 3 px outside the control, radius 10, on every focusable control |
 
 ## 5. Implementation (WPF / C#)
@@ -328,6 +329,21 @@ Legacy names kept for old code, all greys: `Coul.Bleu` `#BDBDBD`, `Coul.Violet` 
 **Checking:** `node contrast.mjs DESIGN.md` measures section 3 (exit code 1 when a check fails). The checker is not in the repository; it is kept with the project files.
 
 ## 6. Journal
+
+### 2026-12-05 · UI audit, P1 and P2 applied
+
+The owner asked for all of the audit's fixes. Before/after screenshots were taken in CI under the same conditions.
+
+- **One colour per page.** Cards (`Cartes.Carte`), step numbers, main buttons and software-type blocks take `Coul.Rubrique` of their page; the pastel per section (rose, lavender, sky, orchid, mint…) is gone. Actions that only open a Windows tool are plain buttons, so a page keeps one filled call to action. Software types keep their own colour only where no page colour is given.
+- **"Détails" without nested cards.** The block has no border (darker `--bg-subtle` only); "Pour qui", "Ce que tu perds" and "Revenir en arrière" are three columns separated by space, title 12 SemiBold in `--text-secondary`, a small glyph (grey; risk colour only for "Ce que tu perds"); "Effet réel" is a line with its icon.
+- **No repeated buttons.** The bordered "Détails" on each row became a chevron; on Uninstall each row shows a bin, the full "Désinstaller" button appears on row hover or keyboard focus (its place is kept, nothing moves).
+- **Six text sizes** (section 2) and **visible links** (`BoutonLien`).
+- **Duplicates.** About: one summary line instead of four tiles that signalled no state, one update button. Diagnostic: "nothing is changed" said once, no warning glyph on a green "Nothing".
+- **App logos.** A logo named after the winget id (`engine/icons/Mozilla.Firefox.png`) wins over the site's favicon; Uninstall uses it when the registry gives no icon.
+- **Depth and motion.** One shadow, one disabled opacity, radii on 2 / 6 / 8 / 12; progress fill slides instead of resizing; scroll capped at 500 ms; one entrance duration.
+- **"Scrollbar in the middle"** was a screenshot artefact (a scaled window saved at its unscaled size), fixed in `Captures.cs`; the app itself always filled the window.
+
+Still open: the left menu (12 filled squares, the owner's choice of 3 December; a quieter version is shown to the owner first), spacing off the 2 px grid, legacy grey aliases.
 
 ### 2026-12-05 · UI audit, first fixes (P0)
 
