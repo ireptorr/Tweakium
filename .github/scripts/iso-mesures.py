@@ -35,7 +35,12 @@ if part == "hashes":
         if n not in pages: continue
         t = get(pages[n]); time.sleep(0.3)
         txt = re.sub(r"<[^>]+>", " ", t); txt = html.unescape(re.sub(r"\s+", " ", txt))
-        s256 = re.search(r"SHA-?256:?\s*([0-9a-fA-F]{64})", txt); s1 = re.search(r"SHA-?1:?\s*([0-9a-fA-F]{40})", txt)
+        if not out:
+            i = txt.upper().find("SHA")
+            print("PAGE TEXT AROUND SHA:", txt[max(0, i - 300):i + 900])
+            j = t.upper().find("SHA")
+            print("PAGE HTML AROUND SHA:", t[max(0, j - 500):j + 1500])
+        s256 = re.search(r"\b([0-9a-fA-F]{64})\b", txt); s1 = re.search(r"\b([0-9a-fA-F]{40})\b", re.sub(r"\b[0-9a-fA-F]{64}\b", " ", txt))
         size = re.search(r"\(([\d ,.]+) bytes\)", txt)
         out.append({"name": n, "size": int(re.sub(r"\D", "", size.group(1))) if size else None,
                     "sha256": s256.group(1).lower() if s256 else None, "sha1": s1.group(1).lower() if s1 else None, "page": pages[n]})

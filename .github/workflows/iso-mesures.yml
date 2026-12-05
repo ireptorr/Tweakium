@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hashes, speed, zerofs]
+        part: [hashes]
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/scripts/iso-mesures.py ${{ matrix.part }}
