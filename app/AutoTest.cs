@@ -36,6 +36,121 @@ Write-Output 'objet-de-sortie'
 exit 3
 ";
 
+        // ----- Suivi d'un désinstalleur jusqu'à sa vraie fin (SuiviDesinstalleur.cs) -----
+        // 1. Faux désinstalleur : « Tweakium -EssaiSuivi 1 » lance une copie de lui-même et se ferme aussitôt, la copie en lance
+        //    une troisième puis se ferme ; la dernière tourne 5 s. Le suivi doit attendre la dernière, pas la première.
+        //    L'entrée de la liste est une clé d'essai à part (HKCU\Software\Tweakium-essai-suivi), retirée à la fin.
+        // 2. Avec TWEAKIUM_ESSAI_DESINSTALLATION (machine de test GitHub seulement, « nom|options;nom|options ») : vraie
+        //    désinstallation silencieuse de ces logiciels, installés avant par le workflow, puis recherche de leurs restes.
+        // Pour comparer, chaque essai note aussi quand l'ancienne attente (programme lancé, puis noms de désinstalleur) se serait arrêtée.
+        static readonly System.Text.RegularExpressions.Regex AncienNom = new System.Text.RegularExpressions.Regex(@"^(au_|un_|_iu|unins|uninst|setup|update|.*uninstall)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static bool AncienActif(DateTime debut)
+        {
+            foreach (var p in System.Diagnostics.Process.GetProcesses())
+            {
+                try { if (AncienNom.IsMatch(p.ProcessName) && p.StartTime >= debut.AddSeconds(-2)) return true; }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return false;
+        }
+
+        class Mesure { public double Premier = -1, Ancien = -1, Fin = -1, Parti = -1; public bool AncienInstalle; public List<string> Vus = new List<string>(); public bool Job; }
+
+        static Mesure Suivre(LogicielInstalle l, System.Diagnostics.ProcessStartInfo psi, double max)
+        {
+            var m = new Mesure();
+            using (var s = new SuiviDesinstalleur(l))
+            {
+                var debut = DateTime.Now;
+                var p = System.Diagnostics.Process.Start(psi);
+                s.Suivre(p);
+                m.Job = s.AvecJob;
+                int ancienCalme = 0;
+                double calmeDepuis = -1;
+                while ((DateTime.Now - debut).TotalSeconds < max)
+                {
+                    Thread.Sleep(300);
+                    double t = (DateTime.Now - debut).TotalSeconds;
+                    if (m.Premier < 0 && p.HasExited) m.Premier = t;
+                    // Ancienne attente : le programme lancé, puis 2 tours de 1,2 s sans programme au nom de désinstalleur.
+                    if (m.Premier >= 0 && m.Ancien < 0)
+                    {
+                        if (AncienActif(debut)) ancienCalme = 0; else ancienCalme++;
+                        if (ancienCalme >= 8) { m.Ancien = t; m.AncienInstalle = Reg.Existe(l.Cle); }
+                    }
+                    var e = s.Lire();
+                    foreach (string n in e.Actifs) if (!m.Vus.Contains(n)) m.Vus.Add(n);
+                    if (!e.Installe && m.Parti < 0) m.Parti = t;
+                    if (e.Occupe) calmeDepuis = -1; else if (calmeDepuis < 0) calmeDepuis = t;
+                    if (calmeDepuis >= 0 && m.Fin < 0) m.Fin = calmeDepuis;
+                    if (e.Occupe) m.Fin = -1;
+                    if (m.Fin >= 0 && m.Ancien >= 0 && (!e.Installe || t - m.Fin > 10) && t - m.Fin >= 1.5) break;
+                }
+            }
+            return m;
+        }
+
+        static string Txt(double s) { return s < 0 ? "jamais" : s.ToString("0.0") + " s"; }
+
+        static void TesterSuiviDesinstalleur()
+        {
+            const string cle = @"HKCU:\Software\Tweakium-essai-suivi";
+            try
+            {
+                using (var k = Reg.Creer(cle)) { if (k != null) k.SetValue("DisplayName", "Tweakium essai"); }
+                var l = new LogicielInstalle { Nom = "Tweakium essai", Cle = cle };
+                var psi = new System.Diagnostics.ProcessStartInfo(Programme.Exe, "-EssaiSuivi 1");
+                psi.UseShellExecute = false;
+                var m = Suivre(l, psi, 25);
+                L("Suivi d'un faux désinstalleur qui se relance : premier programme fermé après " + Txt(m.Premier) + ", ancienne attente arrêtée après " + Txt(m.Ancien)
+                  + ", nouveau suivi fini après " + Txt(m.Fin) + " (job : " + (m.Job ? "oui" : "non") + ", vus : " + string.Join(", ", m.Vus.ToArray()) + ")");
+                Verifier(m.Premier >= 0 && m.Premier < 3 && m.Fin > 5 && m.Fin < 14, "suivi d'un désinstalleur qui se relance : attend le dernier programme (" + Txt(m.Fin) + "), pas le premier (" + Txt(m.Premier) + ")");
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Tweakium-essai-suivi", false);
+                using (var s = new SuiviDesinstalleur(l)) Verifier(!s.Lire().Installe, "suivi : entrée de la liste disparue, vue tout de suite");
+            }
+            catch (Exception x) { Verifier(false, "suivi d'un désinstalleur : " + x.Message); }
+            finally { try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Tweakium-essai-suivi", false); } catch { } }
+
+            string essais = Environment.GetEnvironmentVariable("TWEAKIUM_ESSAI_DESINSTALLATION");
+            if (string.IsNullOrEmpty(essais) || !string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase)) return;
+            foreach (string essai in essais.Split(';'))
+            {
+                string[] e = essai.Split('|');
+                string nom = e[0].Trim(), options = e.Length > 1 ? e[1].Trim() : "";
+                if (nom.Length == 0) continue;
+                try
+                {
+                    var tous = Installes.Lire();
+                    var l = tous.FirstOrDefault(x => x.Nom.StartsWith(nom, StringComparison.OrdinalIgnoreCase));
+                    if (l == null) { Verifier(false, "vraie désinstallation : « " + nom + " » n'est pas installé (" + string.Join(", ", tous.Select(x => x.Nom).Take(40).ToArray()) + ")"); continue; }
+                    string exe, args;
+                    if (!Desinstalleur.Commande(l, out exe, out args)) { Verifier(false, "vraie désinstallation : pas de désinstalleur pour « " + l.Nom + " »"); continue; }
+                    L("Vraie désinstallation de « " + l.Nom + " » (" + (l.Msi ? "MSI" : "exe") + ", dossier : " + (l.Dossier ?? "?") + ") : " + exe + " " + args + " " + options);
+                    var psi = new System.Diagnostics.ProcessStartInfo(exe, (args + " " + options).Trim());
+                    psi.UseShellExecute = true;
+                    var m = Suivre(l, psi, 240);
+                    L("  premier programme fermé après " + Txt(m.Premier) + " ; ancienne attente arrêtée après " + Txt(m.Ancien) + (m.Ancien >= 0 ? (m.AncienInstalle ? " (encore dans la liste : l'ancienne fenêtre disait « toujours dans la liste »)" : " (déjà parti de la liste)") : "")
+                      + " ; entrée de la liste disparue après " + Txt(m.Parti) + " ; nouveau suivi fini après " + Txt(m.Fin) + " (job : " + (m.Job ? "oui" : "non") + ", vus : " + string.Join(", ", m.Vus.ToArray()) + ")");
+                    Verifier(m.Parti >= 0 && m.Fin >= 0, "vraie désinstallation de « " + l.Nom + " » : fin vue par le suivi (" + Txt(m.Fin) + "), logiciel parti de la liste (" + Txt(m.Parti) + ")");
+                    // Restes : même recherche que la fenêtre (fil STA : raccourcis, tâches et pare-feu passent par COM).
+                    string base_ = Restes.SansVersion(l.Nom);
+                    var autres = tous.Where(x => !ReferenceEquals(x, l) && !string.IsNullOrEmpty(x.Dossier) && !string.Equals(Restes.SansVersion(x.Nom), base_, StringComparison.OrdinalIgnoreCase))
+                                     .Select(x => new[] { x.Dossier, x.Nom }).ToList();
+                    List<Reste> r = null;
+                    var t = new Thread(delegate () { try { r = Restes.Chercher(l, autres, false, false); } catch (Exception x) { L("  restes : " + x.Message); } });
+                    t.SetApartmentState(ApartmentState.STA);
+                    t.Start();
+                    t.Join(120000);
+                    r = r ?? new List<Reste>();
+                    L("  " + r.Count + " reste(s) trouvé(s) :");
+                    foreach (var x in r.Take(25)) L("    " + (x.Sur ? "[coché]   " : "[décoché] ") + x.Type + " : " + x.Affiche + "  ·  " + x.Info);
+                    Verifier(r.All(x => x.Type != "Dossier" || Restes.CheminSur(x.Chemin)), "restes de « " + l.Nom + " » : aucun dossier protégé proposé");
+                }
+                catch (Exception x) { Verifier(false, "vraie désinstallation de « " + nom + " » : " + x.Message); }
+            }
+        }
+
         // ----- ISO sans navigateur (Telechargements.cs, FenetreWeb.cs) -----
         // Copies vérifiées : chaque ISO à l'empreinte connue a au moins une copie sur archive.org avec la taille et le SHA-1 de Microsoft.
         static void TesterCopiesIso()
@@ -701,6 +816,7 @@ exit 3
                 TesterCopiesIso();
                 TesterFenetreWeb();
                 TesterNotifications();
+                TesterSuiviDesinstalleur();
                 EssaiIsoComplet();
             }, delegate
             {

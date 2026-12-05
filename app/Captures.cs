@@ -63,6 +63,8 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-ouvert-" + th[1], Deplier = "Jeu" });
                 plan.Add(new Etape { Theme = th[0], Page = "Jeu et performances", Fichier = "jeu-details-" + th[1], Deplier = "Jeu", Details = true });
                 plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-" + th[1], Attente = 2600 });
+                // Petite croix de la recherche (elle n'apparaît que quand il y a du texte).
+                plan.Add(new Etape { Theme = th[0], Page = "Désinstaller", Fichier = "desinstaller-recherche-" + th[1], Recherche = "nv", Attente = 1600 });
                 plan.Add(new Etape { Theme = th[0], Page = "Logiciels", Fichier = "logiciels-" + th[1], Attente = 3000 });
                 plan.Add(new Etape { Theme = th[0], Page = "Menu clic droit", Fichier = "menu-" + th[1], Attente = 2200 });
                 plan.Add(new Etape { Theme = th[0], Page = "Réinstallation", Fichier = "reinstallation-" + th[1] });
@@ -211,6 +213,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Services", Fichier = "menu-ascenseur-ouvert-blanc", Hauteur = 620, Ascenseur = true });
             plan.Add(new Etape { Theme = "Bleu nuit", Page = "Services", Fichier = "menu-ascenseur-reduit-nuit", MenuReduit = true, Hauteur = 620, Ascenseur = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
+            // Fenêtre de désinstallation (exemple, rien n'est lancé) : désinstalleur suivi jusqu'à sa vraie fin, logiciel encore
+            // dans la liste (fini dans un autre programme), puis restes trouvés tout seuls.
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-suivi-noir", Boite = "desinstaller:suivi", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Désinstaller", Fichier = "desinstaller-suivi-blanc", Boite = "desinstaller:suivi", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-encore-noir", Boite = "desinstaller:encore", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-restes-noir", Boite = "desinstaller:restes", Attente = 1400 });
             // Bandeau « Une nouvelle version est disponible » (exemple avec la version suivante), pendant le téléchargement, puis installée.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "nouvelle-version-" + th[1], Boite = "nouvelle-version", Attente = 1400 });
@@ -282,7 +290,7 @@ namespace Tweakium
                 {
                     minuteur.Stop();
                     TextesSimples.Anciens = false;
-                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé" })
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé", "Désinstaller" })
                     {
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
@@ -525,6 +533,10 @@ namespace Tweakium
             else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
             {
                 Notifications.Exemple(e.Boite.Length > 13 ? e.Boite.Substring(13) : "maj");
+            }
+            else if (e.Boite.StartsWith("desinstaller:", StringComparison.Ordinal))
+            {
+                FenetreDesinstallation.Exemple(e.Boite.Substring(13)).Show();
             }
             else if (e.Boite == "demarrage-ajouter")
             {

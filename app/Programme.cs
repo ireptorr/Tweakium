@@ -242,6 +242,26 @@ namespace Tweakium
             // -EssaiMiseAJour <fichier> : essai de la mise à jour sans fenêtre (GitHub Actions, voir NouvelleVersion.cs).
             for (int i = 0; i + 1 < args.Length; i++)
                 if (string.Equals(args[i], "-EssaiMiseAJour", StringComparison.OrdinalIgnoreCase)) return MajExe.Essai(args[i + 1]);
+            // -EssaiSuivi <1|2|3> : faux désinstalleur de l'auto-test (SuiviDesinstalleur.cs), sans fenêtre. 1 lance 2 et se ferme
+            // aussitôt (comme un désinstalleur qui se relance depuis le dossier temporaire), 2 lance 3 et se ferme 1 s après, 3 dure 5 s.
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (string.Equals(args[i], "-EssaiSuivi", StringComparison.OrdinalIgnoreCase))
+                {
+                    int n;
+                    int.TryParse(args[i + 1], out n);
+                    try
+                    {
+                        if (n == 1 || n == 2)
+                        {
+                            var psi = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "-EssaiSuivi " + (n + 1));
+                            psi.UseShellExecute = false;
+                            Process.Start(psi).Dispose();
+                        }
+                    }
+                    catch { }
+                    Thread.Sleep(n == 2 ? 1000 : n == 3 ? 5000 : 0);
+                    return 0;
+                }
             System.Windows.Forms.Application.EnableVisualStyles();
             WebView2Libs.Brancher();   // fenêtre de téléchargement intégrée (FenetreWeb.cs) : bibliothèques lues à la demande
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)

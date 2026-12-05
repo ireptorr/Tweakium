@@ -1,6 +1,8 @@
 ﻿// Tweakium : page « Désinstaller ».
-// 1. Lance le désinstalleur officiel du logiciel et attend qu'il ait fini.
-// 2. Cherche ce qu'il a laissé : dossiers, raccourcis, registre, lancement auto, tâches planifiées, services, règles du pare-feu.
+// 1. Lance le désinstalleur officiel du logiciel et le suit jusqu'à sa vraie fin, même quand il se relance ailleurs ou passe la main
+//    (SuiviDesinstalleur.cs) : dès qu'il a fini, la recherche des restes démarre toute seule.
+// 2. Cherche ce qu'il a laissé : dossiers, raccourcis, registre, lancement auto, types de fichiers et liens, clic droit,
+//    composants COM, tâches planifiées, services, règles du pare-feu.
 // 3. Montre tout (coché = lié à coup sûr) et ne supprime qu'après confirmation :
 //    fichiers et dossiers dans la Corbeille, registre / tâches / services sauvegardés avant dans C:\ProgramData\Tweakium\Desinstallations.
 // Garde-fous : jamais un dossier de Windows, un dossier système connu, une racine de disque, un dossier qui contient un autre logiciel installé.
@@ -195,23 +197,6 @@ namespace Tweakium
             return Separer(l.Commande, out exe, out args);
         }
 
-        // Beaucoup de désinstalleurs se recopient dans le dossier temporaire et relancent cette copie (Au_.exe, _iu*.tmp…) :
-        // on attend aussi les processus de ce genre apparus depuis le lancement.
-        static readonly Regex NomDes = new Regex(@"^(au_|un_|_iu|unins|uninst|setup|update|.*uninstall)", RegexOptions.IgnoreCase);
-        public static bool EncoreActif(DateTime debut)
-        {
-            foreach (var p in Process.GetProcesses())
-            {
-                try
-                {
-                    if (!NomDes.IsMatch(p.ProcessName)) continue;
-                    if (p.StartTime >= debut.AddSeconds(-2)) return true;
-                }
-                catch { }
-                finally { p.Dispose(); }
-            }
-            return false;
-        }
     }
 
     // ----- Un reste trouvé -----
@@ -541,8 +526,10 @@ namespace Tweakium
             // 3. Raccourcis (Bureau, menu Démarrer, barre des tâches).
             Raccourcis(res, K, dossier);
 
-            // 4. Registre : clés au nom du logiciel, lancement automatique, chemins d'applis, entrée de désinstallation.
+            // 4. Registre : clés au nom du logiciel, lancement automatique, chemins d'applis, entrée de désinstallation ;
+            //    puis types de fichiers, liens, clic droit et composants qui lancent un programme de son dossier.
             Registre(res, l, K, KP, dossier, force);
+            if (dossier != null) Classes(res, dossier, autres);
 
             // 5. Tâches planifiées, services, pare-feu (seulement ceux qui pointent vers le dossier du logiciel, ou à son nom).
             Taches(res, K, dossier);
@@ -697,6 +684,139 @@ namespace Tweakium
             // Entrée de la liste des logiciels installés (si le désinstalleur l'a laissée).
             if (!string.IsNullOrEmpty(l.Cle) && Reg.Existe(l.Cle))
                 res.Add(new Reste { Type = "Clé", Chemin = l.Cle, Affiche = Lisible(l.Cle), Sur = force, Info = force ? "Entrée de la liste des logiciels installés" : "Entrée de la liste des logiciels installés (toujours là)" });
+        }
+
+        // ---------- Classes : types de fichiers, liens « xxx: », clic droit, composants COM ----------
+        // Seulement ce qui lance un programme du dossier du logiciel (jamais du dossier d'un autre logiciel installé),
+        // et jamais les types partagés de Windows (http, mailto, Directory, CLSID…) : on n'y retire que l'entrée du logiciel.
+        static readonly Regex ClassesPartagees = new Regex(@"^(\*|CLSID|Interface|TypeLib|AppID|Record|Directory|Drive|Folder|AllFilesystemObjects|DesktopBackground|Applications|SystemFileAssociations|Unknown|Network|Printers|exefile|lnkfile|batfile|cmdfile|comfile|regfile|piffile|scrfile|htmlfile|mhtmlfile|txtfile|InternetShortcut|http|https|ftp|file|mailto|news|nntp|snews|telnet|tel|callto|sms|mms|rtsp|ldap|res|about|javascript|vbscript|search|search-ms|shell|read|microsoft-edge.*|ms-.*|microsoft.*|windows.*|wmp.*|appx.*)$", RegexOptions.IgnoreCase);
+        static readonly string[] TypesClicDroit = { "*", "Directory", @"Directory\Background", "Folder", "Drive", "AllFilesystemObjects", "DesktopBackground" };
+
+        static void Classes(List<Reste> res, string dossier, List<string[]> autres)
+        {
+            var sw = Stopwatch.StartNew();
+            Func<string, bool> chezLui = delegate (string commande)
+            {
+                if (string.IsNullOrEmpty(commande)) return false;
+                string f = Desinstalleur.Fichier(commande);
+                if (string.IsNullOrEmpty(f)) return false;
+                if (f.StartsWith("\\??\\", StringComparison.Ordinal)) f = f.Substring(4);
+                if (!Dans(f, dossier)) return false;
+                foreach (var a in autres) if (Dans(f, a[0])) return false;
+                return true;
+            };
+            var composants = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string rc in new[] { @"HKCU:\Software\Classes", @"HKLM:\SOFTWARE\Classes" })
+            {
+                try
+                {
+                    using (var k = Reg.Ouvrir(rc))
+                    {
+                        if (k == null) continue;
+                        // 1. Types de fichiers et liens (« steam: », « discord: »…) que le logiciel ouvrait.
+                        foreach (string nom in k.GetSubKeyNames())
+                        {
+                            if (nom.StartsWith(".", StringComparison.Ordinal) || ClassesPartagees.IsMatch(nom)) continue;
+                            bool lien;
+                            if (!chezLui(Commande(k, nom, out lien))) continue;
+                            res.Add(new Reste { Type = "Clé", Chemin = rc + "\\" + nom, Affiche = Lisible(rc + "\\" + nom), Sur = true, Info = lien ? "Liens « " + nom + ": » ouverts par le logiciel" : "Type de fichier ouvert par le logiciel" });
+                        }
+                        // 2. « Ouvrir avec » : Applications\programme.exe.
+                        foreach (string nom in Reg.SousCles(rc + @"\Applications"))
+                        {
+                            bool lien;
+                            if (chezLui(Commande(k, @"Applications\" + nom, out lien)))
+                                res.Add(new Reste { Type = "Clé", Chemin = rc + @"\Applications\" + nom, Affiche = Lisible(rc + @"\Applications\" + nom), Sur = true, Info = "« Ouvrir avec » vers le logiciel" });
+                        }
+                        // 3. Entrées du clic droit (« Ouvrir avec Code », « Scanner avec… ») qui lancent le logiciel.
+                        foreach (string type in TypesClicDroit)
+                        {
+                            foreach (string verbe in Reg.SousCles(rc + "\\" + type + @"\shell"))
+                            {
+                                string c = Reg.Chaine(rc + "\\" + type + @"\shell\" + verbe + @"\command", "");
+                                if (!chezLui(c)) continue;
+                                string chemin = rc + "\\" + type + @"\shell\" + verbe;
+                                res.Add(new Reste { Type = "Clé", Chemin = chemin, Affiche = Lisible(chemin), Sur = true, Info = "Entrée du clic droit vers le logiciel" });
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
+            // 4. Composants COM (extensions de l'Explorateur, du clic droit…) dont le fichier est dans le dossier du logiciel.
+            foreach (string rc in new[] { @"HKCU:\Software\Classes\CLSID", @"HKLM:\SOFTWARE\Classes\CLSID", @"HKLM:\SOFTWARE\WOW6432Node\Classes\CLSID" })
+            {
+                try
+                {
+                    using (var k = Reg.Ouvrir(rc))
+                    {
+                        if (k == null) continue;
+                        foreach (string id in k.GetSubKeyNames())
+                        {
+                            string f = null;
+                            foreach (string serveur in new[] { "InprocServer32", "LocalServer32" })
+                            {
+                                try { using (var s = k.OpenSubKey(id + "\\" + serveur)) if (s != null) f = Reg.EnTexte(s.GetValue("")); } catch { }
+                                if (!string.IsNullOrEmpty(f)) break;
+                            }
+                            // InprocServer32 : un chemin seul, souvent avec des espaces et sans guillemets.
+                            string brut = Environment.ExpandEnvironmentVariables(f ?? "").Trim().Trim('"');
+                            if (Regex.IsMatch(brut, @"^[A-Za-z]:\\.*\.(dll|exe|ocx|ax|cpl)$", RegexOptions.IgnoreCase)) f = "\"" + brut + "\"";
+                            if (!chezLui(f)) continue;
+                            composants.Add(id);
+                            string nomC = "";
+                            try { using (var s = k.OpenSubKey(id)) if (s != null) nomC = Reg.EnTexte(s.GetValue("")); } catch { }
+                            res.Add(new Reste { Type = "Clé", Chemin = rc + "\\" + id, Affiche = Lisible(rc + "\\" + id) + (nomC.Length > 0 ? "  (" + nomC + ")" : ""), Sur = true, Info = "Composant du logiciel : " + Path.GetFileName(Desinstalleur.Fichier(f) ?? f) });
+                        }
+                    }
+                }
+                catch { }
+            }
+            // 5. Ce qui appelle ces composants : extensions du clic droit, du glisser-déposer, des propriétés, superpositions d'icônes.
+            if (composants.Count > 0)
+            {
+                foreach (string rc in new[] { @"HKCU:\Software\Classes", @"HKLM:\SOFTWARE\Classes" })
+                    foreach (string type in TypesClicDroit)
+                        foreach (string sorte in new[] { "ContextMenuHandlers", "DragDropHandlers", "PropertySheetHandlers", "CopyHookHandlers" })
+                            Appels(res, rc + "\\" + type + @"\shellex\" + sorte, composants, "Extension du clic droit du logiciel");
+                foreach (string rc in new[] { @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers", @"HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers" })
+                    Appels(res, rc, composants, "Superposition d'icônes du logiciel (Explorateur)");
+            }
+            Programme.Trace("restes, classes : " + sw.ElapsedMilliseconds + " ms, " + composants.Count + " composant(s)");
+        }
+
+        // Commande « ouvrir » (ou du verbe par défaut) d'un type de fichier ou d'un lien.
+        static string Commande(RegistryKey k, string nom, out bool lien)
+        {
+            lien = false;
+            try
+            {
+                using (var t = k.OpenSubKey(nom))
+                {
+                    if (t == null) return null;
+                    lien = t.GetValue("URL Protocol") != null;
+                    string verbe = "open";
+                    using (var sh = t.OpenSubKey("shell"))
+                    {
+                        if (sh == null) return null;
+                        string d = Reg.EnTexte(sh.GetValue(""));
+                        if (d.Length > 0 && d.IndexOf(',') < 0) verbe = d;
+                        using (var c = sh.OpenSubKey(verbe + @"\command") ?? sh.OpenSubKey(@"open\command"))
+                            return c == null ? null : Reg.EnTexte(c.GetValue(""));
+                    }
+                }
+            }
+            catch { return null; }
+        }
+
+        static void Appels(List<Reste> res, string cle, HashSet<string> composants, string info)
+        {
+            foreach (string nom in Reg.SousCles(cle))
+            {
+                string id = Reg.Chaine(cle + "\\" + nom, "") ?? "";
+                if (!composants.Contains(id) && !composants.Contains(nom)) continue;
+                res.Add(new Reste { Type = "Clé", Chemin = cle + "\\" + nom, Affiche = Lisible(cle + "\\" + nom), Sur = true, Info = info });
+            }
         }
 
         static void Taches(List<Reste> res, List<string> K, string dossier)
@@ -1063,6 +1183,7 @@ namespace Tweakium
 
             w = U.NouvelleFenetre((force ? "Retirer " : "Désinstaller ") + l.Nom, 800);
             w.Closing += delegate (object s, System.ComponentModel.CancelEventArgs e) { if (occupe) e.Cancel = true; else ferme = true; };
+            w.Closed += delegate { Liberer(suivi); suivi = null; };
             var racine = new StackPanel();
             racine.Margin = new Thickness(28, 24, 28, 24);
 
@@ -1105,6 +1226,44 @@ namespace Tweakium
 
             if (force) { Etat(0); AccueilForce(); }
             else { Etat(0); Accueil(); }
+        }
+
+        // ----- Captures d'écran (-Captures) : la fenêtre dans un état d'exemple. Rien n'est lancé, lu ni supprimé. -----
+        public static Window Exemple(string quoi)
+        {
+            var l = new LogicielInstalle { Nom = "Contoso Player", Editeur = "Contoso", Version = "4.2.1", Taille = 327155712, Commande = "-",
+                                           Cle = @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ContosoPlayer_is1" };
+            var f = new FenetreDesinstallation(l, new List<LogicielInstalle>(), false);
+            f.debut = DateTime.Now.AddSeconds(-38);
+            f.tour = -1;
+            f.phase = Phase.Aucune;
+            if (quoi == "encore") f.MontrerPhase(Phase.EncoreLa, null, true);
+            else if (quoi == "restes") { f.restes = ExemplesRestes(); f.AfficherRestes(); }
+            else
+            {
+                var e = new SuiviDesinstalleur.Etat();
+                e.Actifs = new[] { "_iu14D2N" };
+                f.MontrerPhase(Phase.Attente, e, false);
+            }
+            return f.w;
+        }
+
+        static List<Reste> ExemplesRestes()
+        {
+            const string prog = @"C:\Program Files\Contoso Player", profil = @"C:\Users\Alex";
+            return new List<Reste>
+            {
+                new Reste { Type = "Dossier", Chemin = prog, Affiche = prog, Sur = true, Info = "Dossier d'installation", Taille = 18874368 },
+                new Reste { Type = "Dossier", Chemin = profil + @"\AppData\Roaming\Contoso Player", Affiche = profil + @"\AppData\Roaming\Contoso Player", Sur = true, Perso = true, Info = "Réglages et données du logiciel", Taille = 5452595 },
+                new Reste { Type = "Dossier", Chemin = profil + @"\Documents\Contoso Player", Affiche = profil + @"\Documents\Contoso Player", Sur = false, Perso = true, Info = "Dans tes documents (réglages, sauvegardes de jeu…)", Taille = 1258291 },
+                new Reste { Type = "Raccourci", Chemin = @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Contoso Player.lnk", Affiche = @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Contoso Player.lnk", Sur = true, Info = "Raccourci cassé au nom du logiciel" },
+                new Reste { Type = "Clé", Chemin = @"HKCU:\Software\Contoso\Contoso Player", Affiche = @"HKCU\Software\Contoso\Contoso Player", Sur = true, Info = "Réglages du logiciel dans le registre" },
+                new Reste { Type = "Clé", Chemin = @"HKCU:\Software\Classes\contosoplayer", Affiche = @"HKCU\Software\Classes\contosoplayer", Sur = true, Info = "Liens « contosoplayer: » ouverts par le logiciel" },
+                new Reste { Type = "Clé", Chemin = @"HKLM:\SOFTWARE\Classes\Directory\shell\ContosoPlayer.Play", Affiche = @"HKLM\SOFTWARE\Classes\Directory\shell\ContosoPlayer.Play", Sur = true, Info = "Entrée du clic droit vers le logiciel" },
+                new Reste { Type = "Clé", Chemin = @"HKLM:\SOFTWARE\Classes\CLSID\{6F2C1E4A-3B7D-4C9E-9A51-2D8E7F4B1C30}", Affiche = @"HKLM\SOFTWARE\Classes\CLSID\{6F2C1E4A-3B7D-4C9E-9A51-2D8E7F4B1C30}  (Contoso Player Shell)", Sur = true, Info = "Composant du logiciel : ContosoShell.dll" },
+                new Reste { Type = "Valeur", Chemin = @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Run", Nom = "Contoso Player Helper", Affiche = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run  ›  Contoso Player Helper", Sur = true, Info = "Se lance avec Windows : \"" + prog + "\\helper.exe\" --tray" },
+                new Reste { Type = "Tâche", Chemin = @"\Contoso Player Update", Affiche = @"\Contoso Player Update", Sur = true, Info = "Lance un programme du dossier du logiciel" }
+            };
         }
 
         Border Etape(int n, string texte)
@@ -1186,13 +1345,13 @@ namespace Tweakium
         void NoteSimulation()
         {
             if (Programme.Simulation)
-                corps.Children.Add(Para("Mode simulation : le désinstalleur ne sera pas lancé et rien ne sera supprimé. Tu verras seulement ce que Tweakium trouverait.", Coul.Orange, 12.5));
+                corps.Children.Add(Para("Mode simulation : le désinstalleur ne sera pas lancé et rien ne sera supprimé. Tu verras seulement ce que Tweakium trouverait.", Coul.Orange, Police.Petit));
         }
 
         void Accueil()
         {
             corps.Children.Clear();
-            corps.Children.Add(Para("Tweakium lance le désinstalleur officiel de ce logiciel : suis ses étapes jusqu'au bout. Ensuite, Tweakium cherche ce qui reste sur le PC (dossiers, raccourcis, registre, lancement avec Windows, tâches planifiées, services, pare-feu) et te montre tout avant de supprimer quoi que ce soit.", Coul.Sous, 13));
+            corps.Children.Add(Para("Tweakium lance le désinstalleur officiel de ce logiciel : suis ses étapes jusqu'au bout. Ensuite, Tweakium cherche ce qui reste sur le PC (dossiers, raccourcis, registre, lancement avec Windows, tâches planifiées, services, pare-feu) et te montre tout avant de supprimer quoi que ce soit.", Coul.Sous, Police.Corps));
             NoteSimulation();
             corps.Children.Add(Boutons(Fermer("Annuler", null), U.Bouton("Lancer le désinstalleur", LancerDesinstalleur, "BoutonAccent", "E768")));
         }
@@ -1202,10 +1361,20 @@ namespace Tweakium
             corps.Children.Clear();
             corps.Children.Add(Para(L.Casse
                 ? "Le désinstalleur de ce logiciel n'existe plus sur le disque : il a sans doute déjà été supprimé à la main. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et retirer le logiciel de la liste."
-                : "Ce logiciel n'a pas de désinstalleur. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et le retirer de la liste.", Coul.Sous, 13));
+                : "Ce logiciel n'a pas de désinstalleur. Tweakium peut chercher ce qui reste (dossiers, registre, raccourcis, tâches, services, pare-feu) et le retirer de la liste.", Coul.Sous, Police.Corps));
             NoteSimulation();
             corps.Children.Add(Boutons(Fermer("Annuler", null), U.Bouton("Chercher les restes", Chercher, "BoutonAccent", "E721")));
         }
+
+        // ----- 1. Le désinstalleur officiel : lancé, puis suivi jusqu'à sa vraie fin (SuiviDesinstalleur.cs) -----
+        // Attente : un de ses programmes tourne encore. Verification : tout est fermé, on regarde quelques secondes si le
+        // logiciel quitte la liste. EncoreLa : il y est toujours (annulé, ou fini ailleurs, dans Steam par exemple) : on continue
+        // de surveiller. Parti : il a quitté la liste et plus rien ne tourne : la recherche des restes démarre toute seule.
+        enum Phase { Aucune, Attente, Verification, EncoreLa, Parti }
+        SuiviDesinstalleur suivi;
+        Phase phase;
+        TextBlock ligneSuivi;
+        readonly List<string> suivis = new List<string>();   // programmes du désinstalleur vus (pour le journal)
 
         void LancerDesinstalleur()
         {
@@ -1219,6 +1388,9 @@ namespace Tweakium
             string exe, args;
             if (!Desinstalleur.Commande(L, out exe, out args)) { force = true; Chercher(); return; }
             debut = DateTime.Now;
+            Liberer(suivi);
+            var s = new SuiviDesinstalleur(L);   // avant le lancement : ce qui tournait déjà n'est jamais attendu
+            suivi = s;
             Process p;
             try
             {
@@ -1226,54 +1398,171 @@ namespace Tweakium
                 psi.UseShellExecute = true;
                 try { string d = Path.GetDirectoryName(exe); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) psi.WorkingDirectory = d; } catch { }
                 p = Process.Start(psi);
+                s.Suivre(p);
                 Journal.Ecrire("Désinstalleur de « " + L.Nom + " » lancé : " + exe + (args.Length > 0 ? " " + args : ""));
             }
             catch (Exception e)
             {
                 Journal.Ecrire("Impossible de lancer le désinstalleur de « " + L.Nom + " » : " + e.Message, "Erreur");
                 corps.Children.Clear();
-                corps.Children.Add(Para("Le désinstalleur n'a pas pu être lancé (" + e.Message + "). Tweakium peut quand même chercher ce qui reste et le retirer.", Coul.Orange, 13));
+                corps.Children.Add(Para("Le désinstalleur n'a pas pu être lancé (" + e.Message + "). Tweakium peut quand même chercher ce qui reste et le retirer.", Coul.Orange, Police.Corps));
                 force = true;
                 corps.Children.Add(Boutons(Fermer("Fermer", null), U.Bouton("Chercher les restes", Chercher, "BoutonAccent", "E721")));
                 return;
             }
             change = true;
             passe = false;
+            suivis.Clear();
+            phase = Phase.Aucune;
             int moi = ++tour;
-            corps.Children.Clear();
-            corps.Children.Add(Para("Le désinstalleur de « " + L.Nom + " » est ouvert. Suis ses étapes ; Tweakium attend qu'il se ferme puis cherche les restes tout seul.", Coul.Texte, 13.5));
-            corps.Children.Add(Para("Sa fenêtre n'apparaît pas ? Regarde dans la barre des tâches, elle est peut-être derrière.", Coul.Discret, 12.5));
-            corps.Children.Add(Boutons(U.Bouton("C'est fini, chercher les restes", delegate { passe = true; Apres(); }, null, "E721")));
-            U.Fond(delegate { Attendre(p, moi); }, delegate { if (moi == tour && !passe && !ferme) Apres(); });
+            MontrerPhase(Phase.Attente, null, false);
+            U.Fond(delegate { Surveiller(s, moi, false); }, null);
         }
 
-        void Attendre(Process p, int moi)
+        // Le suivi d'avant est lâché un peu plus tard : son fil de fond peut être au milieu d'un tour.
+        static void Liberer(SuiviDesinstalleur s)
         {
-            try { if (p != null) p.WaitForExit(); } catch { }
-            int calme = 0;
-            while (moi == tour && !passe && !ferme && calme < 2)
+            if (s != null) U.Fond(delegate { System.Threading.Thread.Sleep(2500); s.Dispose(); }, null);
+        }
+
+        // Fil de fond : un tour toutes les 0,7 s (1,5 s quand on ne fait plus que guetter la liste), jusqu'à la vraie fin,
+        // ou jusqu'à « Relancer », « C'est fini » ou la fermeture de la fenêtre.
+        // guetter = on ne fait plus que guetter la liste (après « C'est fini » alors que le logiciel y est encore).
+        void Surveiller(SuiviDesinstalleur s, int moi, bool guetter)
+        {
+            DateTime calmeDepuis = DateTime.MinValue, partiLe = DateTime.MinValue, premierCalme = DateTime.MinValue;
+            Phase montree = guetter ? Phase.EncoreLa : Phase.Attente;
+            while (moi == tour && !passe && !ferme)
             {
-                System.Threading.Thread.Sleep(1200);
-                if (Desinstalleur.EncoreActif(debut)) calme = 0; else calme++;
+                System.Threading.Thread.Sleep(montree == Phase.EncoreLa ? 1500 : 700);
+                if (moi != tour || passe || ferme) return;
+                SuiviDesinstalleur.Etat e;
+                try { e = s.Lire(); }
+                catch (Exception x)
+                {
+                    Programme.Trace("Suivi du désinstalleur : " + x.Message);
+                    e = new SuiviDesinstalleur.Etat();
+                    e.Installe = Reg.Existe(L.Cle);
+                }
+                DateTime now = DateTime.Now;
+                if (e.Occupe) calmeDepuis = DateTime.MinValue;
+                else if (calmeDepuis == DateTime.MinValue) { calmeDepuis = now; if (premierCalme == DateTime.MinValue) premierCalme = now; }
+                if (e.Installe) partiLe = DateTime.MinValue;
+                else if (partiLe == DateTime.MinValue) partiLe = now;
+                double calme = calmeDepuis == DateTime.MinValue ? 0 : (now - calmeDepuis).TotalSeconds;
+                // Parti de la liste : on laisse 1,5 s de calme au désinstalleur pour finir de retirer ses fichiers.
+                // S'il garde une fenêtre ouverte (« Terminer »), on n'attend pas plus de 45 s : le travail est fait.
+                bool fini = !e.Installe && (calme >= 1.5 || (now - partiLe).TotalSeconds >= 45);
+                Phase ph;
+                if (fini) ph = Phase.Parti;
+                else if (guetter && e.Installe) ph = Phase.EncoreLa;
+                else if (e.Occupe || !e.Installe) ph = Phase.Attente;
+                else if (calme < 8 && montree != Phase.EncoreLa) ph = Phase.Verification;
+                else ph = Phase.EncoreLa;
+                montree = ph;
+                // Fermé en moins de 6 s : il a sans doute passé la main à un autre programme (Steam, Epic…).
+                bool rapide = premierCalme != DateTime.MinValue && (premierCalme - debut).TotalSeconds < 6;
+                var etat = e;
+                U.SurUI(delegate { if (moi == tour && !passe && !ferme) MontrerPhase(ph, etat, rapide); });
+                if (fini) return;
             }
         }
 
+        void MontrerPhase(Phase ph, SuiviDesinstalleur.Etat e, bool rapide)
+        {
+            if (e != null) foreach (string n in e.Actifs) if (!suivis.Contains(n, StringComparer.OrdinalIgnoreCase)) suivis.Add(n);
+            if (ph == Phase.Parti) { Parti(); return; }
+            bool attente = ph == Phase.Attente || ph == Phase.Verification;
+            bool avant = phase == Phase.Attente || phase == Phase.Verification;
+            if (ligneSuivi == null || phase == Phase.Aucune || attente != avant)
+            {
+                Etat(0);
+                corps.Children.Clear();
+                if (attente) ConstruireAttente(); else ConstruireEncoreLa(rapide);
+            }
+            phase = ph;
+            ligneSuivi.Text = TexteSuivi(ph, e);
+        }
+
+        void ConstruireAttente()
+        {
+            corps.Children.Add(Para("Le désinstalleur de « " + L.Nom + " » est ouvert. Suis ses étapes : Tweakium attend qu'il ait vraiment fini, puis cherche les restes tout seul.", Coul.Texte, Police.Nom));
+            corps.Children.Add(LigneSuivi());
+            corps.Children.Add(Para("Sa fenêtre n'apparaît pas ? Regarde dans la barre des tâches, elle est peut-être derrière.", Coul.Discret, Police.Petit));
+            corps.Children.Add(Boutons(U.Bouton("C'est fini, chercher les restes", delegate { passe = true; Apres(); }, null, "E721")));
+        }
+
+        void ConstruireEncoreLa(bool rapide)
+        {
+            corps.Children.Add(Para(rapide
+                ? "Le désinstalleur s'est fermé tout de suite : la désinstallation continue sans doute dans un autre programme (Steam, Epic Games, Battle.net…). Termine-la là-bas."
+                : "« " + L.Nom + " » est toujours dans la liste des logiciels installés : la désinstallation a peut-être été annulée, ou elle n'est pas finie.", Coul.Orange, Police.Nom));
+            corps.Children.Add(LigneSuivi());
+            corps.Children.Add(Para("Si tu cherches maintenant, rien ne sera coché d'office : le logiciel est peut-être encore là.", Coul.Discret, Police.Petit));
+            corps.Children.Add(Boutons(Fermer("Fermer", null),
+                                       U.Bouton("Relancer le désinstalleur", LancerDesinstalleur, null, "E72C"),
+                                       U.Bouton("Chercher quand même", delegate { passe = true; Apres(); }, "BoutonAccent", "E721")));
+        }
+
+        // Ligne vivante : ce que Tweakium attend en ce moment.
+        UIElement LigneSuivi()
+        {
+            var sp = U.Pile(Orientation.Horizontal);
+            sp.Margin = new Thickness(0, 2, 0, 12);
+            var g = U.Glyphe("E916", 13, Coul.Sous);
+            g.Margin = new Thickness(0, 0, 10, 0);
+            g.VerticalAlignment = VerticalAlignment.Center;
+            sp.Children.Add(g);
+            ligneSuivi = U.Texte("", Coul.Sous, Police.Corps);
+            ligneSuivi.VerticalAlignment = VerticalAlignment.Center;
+            sp.Children.Add(ligneSuivi);
+            return sp;
+        }
+
+        string TexteSuivi(Phase ph, SuiviDesinstalleur.Etat e)
+        {
+            string duree = Progression.Duree((DateTime.Now - debut).TotalSeconds);
+            if (ph == Phase.EncoreLa)
+                return Tweakium.L.T("Tweakium surveille la liste : dès que « " + L.Nom + " » en disparaît, la recherche des restes démarre toute seule.");
+            if (ph == Phase.Verification)
+                return Tweakium.L.T("Le désinstalleur s'est fermé. Je vérifie que « " + L.Nom + " » a bien disparu…");
+            string noms = e == null ? "" : string.Join(", ", e.Actifs.Take(3)) + (e.Actifs.Length > 3 ? "…" : "");
+            if (e != null && !e.Installe && noms.Length > 0)
+                return Tweakium.L.T("« " + L.Nom + " » n'est plus dans la liste. J'attends que " + noms + " se ferme…");
+            if (noms.Length > 0)
+                return Tweakium.L.T("En cours : " + noms) + "  ·  " + duree;
+            if (e != null && e.Msi)
+                return Tweakium.L.T("Windows Installer termine la désinstallation…") + "  ·  " + duree;
+            return Tweakium.L.T("Désinstalleur en cours") + "  ·  " + duree;
+        }
+
+        // Désinstallation finie, détectée toute seule : on passe aux restes (la fenêtre revient devant).
+        void Parti()
+        {
+            encoreInstalle = false;
+            double s = (DateTime.Now - debut).TotalSeconds;
+            Journal.Ecrire("« " + L.Nom + " » désinstallé par son désinstalleur (fini au bout de " + Progression.Duree(s) + (suivis.Count > 0 ? ", suivi : " + string.Join(", ", suivis.Take(6)) : "") + "). Recherche des restes…");
+            try { if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal; w.Activate(); } catch { }
+            Chercher();
+        }
+
+        // « C'est fini » ou « Chercher quand même » : l'utilisateur ne veut plus attendre.
         void Apres()
         {
             if (ferme) return;
             encoreInstalle = Reg.Existe(L.Cle);
-            if (encoreInstalle)
+            if (encoreInstalle && phase != Phase.EncoreLa)
             {
-                Etat(0);
-                corps.Children.Clear();
-                corps.Children.Add(Para("« " + L.Nom + " » est toujours dans la liste des logiciels installés : la désinstallation a peut-être été annulée, ou elle n'est pas finie.", Coul.Orange, 13.5));
-                corps.Children.Add(Para("Si tu cherches quand même les restes, rien ne sera coché d'office : le logiciel est peut-être encore là.", Coul.Discret, 12.5));
-                corps.Children.Add(Boutons(Fermer("Fermer", null),
-                                           U.Bouton("Relancer le désinstalleur", LancerDesinstalleur, null, "E72C"),
-                                           U.Bouton("Chercher quand même", Chercher, "BoutonAccent", "E721")));
+                // Toujours installé : on le dit, et on continue de guetter la liste (la recherche partira toute seule).
+                passe = false;
+                int moi = ++tour;
+                var s = suivi;
+                phase = Phase.Aucune;
+                MontrerPhase(Phase.EncoreLa, null, false);
+                if (s != null) U.Fond(delegate { Surveiller(s, moi, true); }, null);
                 return;
             }
-            Journal.Ecrire("« " + L.Nom + " » désinstallé par son désinstalleur. Recherche des restes…");
+            Journal.Ecrire("« " + L.Nom + " » : recherche des restes" + (encoreInstalle ? " alors qu'il est toujours dans la liste des logiciels installés." : " (désinstalleur fini)."));
             Chercher();
         }
 
@@ -1281,8 +1570,8 @@ namespace Tweakium
         {
             Etat(1);
             corps.Children.Clear();
-            corps.Children.Add(Para("Recherche de ce que « " + L.Nom + " » a laissé sur le PC…", Coul.Texte, 13.5));
-            corps.Children.Add(Para("Dossiers, raccourcis, registre, lancement avec Windows, tâches planifiées, services et pare-feu.", Coul.Discret, 12.5));
+            corps.Children.Add(Para("Recherche de ce que « " + L.Nom + " » a laissé sur le PC…", Coul.Texte, Police.Nom));
+            corps.Children.Add(Para("Dossiers, raccourcis, registre, lancement avec Windows, tâches planifiées, services et pare-feu.", Coul.Discret, Police.Petit));
             List<Reste> r = null;
             bool decocher = encoreInstalle && !Programme.Simulation && !force;
             bool cleSure = force;
@@ -1340,20 +1629,20 @@ namespace Tweakium
             }
 
             corps.Children.Add(U.Gras(restes.Count + (restes.Count > 1 ? " restes trouvés" : " reste trouvé"), Coul.Texte, Police.Nom));
-            corps.Children.Add(Para("Coché = sera supprimé. Les fichiers vont dans la Corbeille ; le registre, les tâches et les services sont sauvegardés avant.", Coul.Sous, 12.5));
+            corps.Children.Add(Para("Coché = sera supprimé. Les fichiers vont dans la Corbeille ; le registre, les tâches et les services sont sauvegardés avant.", Coul.Sous, Police.Petit));
             var leg = U.Pile(Orientation.Horizontal);
             leg.Margin = new Thickness(0, 0, 0, 12);
             foreach (var x in new[] { new[] { Coul.Vert, "Lié à coup sûr (coché)" }, new[] { Coul.Orange, "Peut-être lié : vérifie avant de cocher" } })
             {
-                var pt = new System.Windows.Shapes.Ellipse();
-                pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 8, 0); pt.VerticalAlignment = VerticalAlignment.Center;
+                var pt = new Border();
+                pt.Width = 8; pt.Height = 8; pt.CornerRadius = new CornerRadius(2); pt.Background = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 8, 0); pt.VerticalAlignment = VerticalAlignment.Center;
                 leg.Children.Add(pt);
                 var t = U.Texte(x[1], Coul.Discret, Police.Petit, new Thickness(0, 0, 18, 0));
                 leg.Children.Add(t);
             }
             corps.Children.Add(leg);
             if (restes.Any(r => r.Perso))
-                corps.Children.Add(Para("Les dossiers « réglages et données » gardent les réglages du logiciel, et parfois des sauvegardes de jeu. Décoche-les si tu comptes le réinstaller.", Coul.Discret, 12));
+                corps.Children.Add(Para("Les dossiers « réglages et données » gardent les réglages du logiciel, et parfois des sauvegardes de jeu. Décoche-les si tu comptes le réinstaller.", Coul.Discret, Police.Petit));
 
             var liste = new StackPanel();
             foreach (var grp in restes.GroupBy(r => r.Type).OrderBy(g => Restes.Ordre(g.Key)))
@@ -1404,8 +1693,8 @@ namespace Tweakium
             cb.Checked += delegate { MajBouton(); };
             cb.Unchecked += delegate { MajBouton(); };
             r.Case = cb;
-            var pt = new System.Windows.Shapes.Ellipse();
-            pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(r.Sur ? Coul.Vert : Coul.Orange);
+            var pt = new Border();
+            pt.Width = 8; pt.Height = 8; pt.CornerRadius = new CornerRadius(2); pt.Background = Coul.P(r.Sur ? Coul.Vert : Coul.Orange);
             pt.Margin = new Thickness(0, 0, 10, 0); pt.VerticalAlignment = VerticalAlignment.Center;
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
@@ -1460,7 +1749,7 @@ namespace Tweakium
             occupe = true;
             Etat(2);
             corps.Children.Clear();
-            corps.Children.Add(Para("Suppression en cours…", Coul.Texte, 13.5));
+            corps.Children.Add(Para("Suppression en cours…", Coul.Texte, Police.Nom));
             Bilan b = null;
             U.FondSta(delegate { b = Restes.Supprimer(L, choix); }, delegate
             {
@@ -1476,13 +1765,13 @@ namespace Tweakium
             corps.Children.Clear();
             if (b == null)
             {
-                corps.Children.Add(Para("La suppression s'est arrêtée sur une erreur : regarde le journal en bas de la fenêtre principale.", Coul.Rouge, 13));
+                corps.Children.Add(Para("La suppression s'est arrêtée sur une erreur : regarde le journal en bas de la fenêtre principale.", Coul.Rouge, Police.Corps));
                 corps.Children.Add(Boutons(Fermer("Fermer", "BoutonAccent")));
                 return;
             }
             if (b.Simulation)
             {
-                corps.Children.Add(Para("Simulation : rien n'a été supprimé. " + b.Ok + (b.Ok > 1 ? " éléments l'auraient été" : " élément l'aurait été") + " (la liste est dans le journal).", Coul.Orange, 13.5));
+                corps.Children.Add(Para("Simulation : rien n'a été supprimé. " + b.Ok + (b.Ok > 1 ? " éléments l'auraient été" : " élément l'aurait été") + " (la liste est dans le journal).", Coul.Orange, Police.Nom));
                 corps.Children.Add(Boutons(Fermer("Fermer", "BoutonAccent")));
                 return;
             }
@@ -1493,12 +1782,12 @@ namespace Tweakium
             ok.Children.Add(U.Gras("« " + L.Nom + " » est désinstallé et nettoyé.", Coul.Texte, Police.Nom));
             ok.Margin = new Thickness(0, 0, 0, 10);
             corps.Children.Add(ok);
-            corps.Children.Add(Para(b.Ok + (b.Ok > 1 ? " éléments supprimés" : " élément supprimé") + (b.Libere > 0 ? ", " + U.Taille(b.Libere) + " libérés (dans la Corbeille tant que tu ne la vides pas)" : "") + ".", Coul.Sous, 13));
+            corps.Children.Add(Para(b.Ok + (b.Ok > 1 ? " éléments supprimés" : " élément supprimé") + (b.Libere > 0 ? ", " + U.Taille(b.Libere) + " libérés (dans la Corbeille tant que tu ne la vides pas)" : "") + ".", Coul.Sous, Police.Corps));
             if (b.Echecs.Count > 0)
             {
-                corps.Children.Add(Para(b.Echecs.Count + (b.Echecs.Count > 1 ? " éléments n'ont pas pu être supprimés" : " élément n'a pas pu être supprimé") + " (souvent un fichier encore ouvert : redémarre le PC puis relance la désinstallation) :", Coul.Orange, 12.5));
-                foreach (string e in b.Echecs.Take(8)) corps.Children.Add(Para("•  " + e, Coul.Discret, 12));
-                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + U.Pluriel(b.Echecs.Count - 8, "autre", "autres") + ", voir liste.txt dans la sauvegarde.", Coul.Discret, 12));
+                corps.Children.Add(Para(b.Echecs.Count + (b.Echecs.Count > 1 ? " éléments n'ont pas pu être supprimés" : " élément n'a pas pu être supprimé") + " (souvent un fichier encore ouvert : redémarre le PC puis relance la désinstallation) :", Coul.Orange, Police.Petit));
+                foreach (string e in b.Echecs.Take(8)) corps.Children.Add(Para("•  " + e, Coul.Discret, Police.Petit));
+                if (b.Echecs.Count > 8) corps.Children.Add(Para("… et " + U.Pluriel(b.Echecs.Count - 8, "autre", "autres") + ", voir liste.txt dans la sauvegarde.", Coul.Discret, Police.Petit));
             }
             string dossier = b.Sauvegarde;
             corps.Children.Add(Boutons(U.Bouton("Ouvrir la sauvegarde", delegate { if (Directory.Exists(dossier)) U.Explorer(dossier); }, null, "E838"), Fermer("Fermer", "BoutonAccent")));
