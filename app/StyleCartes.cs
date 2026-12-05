@@ -21,7 +21,7 @@ namespace Tweakium
     public static class Cartes
     {
         // Couleurs des cartes d'une page (pas de vert, orange ni rouge : réservés au risque), comme les étapes de Réinstallation.
-        public const string Ciel = "#7DD3FC", Menthe = "#5EEAD4", Pervenche = "#9DB0FF", Rose = "#F9A8D4", Lavande = "#C4B5FD", Orchidee = "#F0ABFC", Ambre = "#FFD43B", Peche = "#FFB38A";
+        public const string Ciel = Teinte.Ciel, Menthe = Teinte.Menthe, Pervenche = Teinte.Pervenche, Rose = Teinte.Rose, Lavande = Teinte.Lavande, Orchidee = Teinte.Orchidee, Ambre = Teinte.Ambre, Peche = Teinte.Peche;
 
         // Carte avec un carré plein de couleur (glyphe foncé), comme les étapes numérotées.
         public static Border Carte(string glyphe, string couleur, string titre, string texte, string details, out StackPanel corps)
@@ -106,7 +106,7 @@ namespace Tweakium
             public void Poser(string couleur, string glyphe, string titre, string texte)
             {
                 Couleur = couleur;
-                string c = Teinte(couleur);
+                string c = TeinteIcone(couleur);
                 Cadre.Background = Coul.PA(c, 0x12);
                 Cadre.BorderBrush = Coul.PA(c, 0x40);
                 Icone.Background = Coul.PA(c, 0x26);
@@ -119,7 +119,7 @@ namespace Tweakium
         }
 
         // Couleur « neutre » (Discret, Sous) : la tuile reste grise, l'icône claire.
-        static string Teinte(string couleur) { return couleur == Coul.Discret || couleur == Coul.Bleu || string.IsNullOrEmpty(couleur) ? Coul.Sous : couleur; }
+        static string TeinteIcone(string couleur) { return couleur == Coul.Discret || couleur == Coul.Bleu || string.IsNullOrEmpty(couleur) ? Coul.Sous : couleur; }
 
         public static Etat NouvelEtat(string couleur, string glyphe, string titre, string texte) { return NouvelEtat(couleur, glyphe, titre, texte, null, null, null); }
 
@@ -133,7 +133,7 @@ namespace Tweakium
             e.Cadre.Padding = new Thickness(12, 10, 10, 10);
             e.Cadre.Margin = new Thickness(0, 0, 0, 8);
             var g = U.Grille("Auto", "*", "Auto");
-            e.Icone = U.Icone(glyphe ?? "E946", Teinte(couleur), 30, 8, 15);
+            e.Icone = U.Icone(glyphe ?? "E946", TeinteIcone(couleur), 30, 8, 15);
             e.Icone.Margin = new Thickness(0, 0, 12, 0);
             e.Icone.VerticalAlignment = VerticalAlignment.Top;
             var sp = new StackPanel();

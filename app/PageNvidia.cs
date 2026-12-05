@@ -56,7 +56,7 @@ namespace Tweakium
             pop.VerticalOffset = 4;
             var cadre = new Border();
             cadre.Background = Coul.P(Coul.Surface);
-            cadre.BorderBrush = Coul.P("#2E2E2E");
+            cadre.BorderBrush = Coul.P(Coul.BordMoyen);
             cadre.BorderThickness = new Thickness(1);
             cadre.CornerRadius = new CornerRadius(8);
             cadre.Padding = new Thickness(4);
