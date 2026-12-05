@@ -39,6 +39,7 @@ namespace Tweakium
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
             public string Barres;           // barres de progression d'exemple (Progression.Exemples) : « Réinstallation », « Accueil », « Logiciels »
+            public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -200,6 +201,11 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
+            // Fin d'une vraie sauvegarde (étape 2 de Réinstallation), journal ouvert : elle copie des dossiers, donc seulement sur
+            // une machine de test de GitHub, et seulement quand on la demande par son nom (-Seulement sauvegarde-journal).
+            if (!string.IsNullOrEmpty(Seulement) && Seulement.IndexOf("sauvegarde-journal", StringComparison.OrdinalIgnoreCase) >= 0
+                && string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase))
+                plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "sauvegarde-journal-noir", Section = "2", Sauvegarde = true, Attente = 1500 });
             if (!string.IsNullOrEmpty(Seulement))
             {
                 var debuts = Seulement.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();   // plusieurs débuts possibles : -Seulement jeu-noir,services
@@ -220,6 +226,9 @@ namespace Tweakium
             Programme.Trace("Captures : " + plan.Count + " image(s) vers " + Dossier);
 
             int i = -1;
+            bool sauvegardeFinie = false;
+            DateTime debutSauvegarde = DateTime.MinValue;
+            Silencieux.Fini += delegate (string titre, int code) { if (titre == PageReinstallation.TitreSauvegarde) sauvegardeFinie = true; };
             var minuteur = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             Action suivante = null;
             suivante = delegate
@@ -334,6 +343,29 @@ namespace Tweakium
             {
                 minuteur.Stop();
                 var e = (Etape)minuteur.Tag;
+                if (e.Sauvegarde && !e.Fait)
+                {
+                    e.Fait = true;
+                    try
+                    {
+                        if (Journal.Boite != null) Journal.Boite.Clear();
+                        if (Journal.SurAlerte != null) Journal.SurAlerte("Info");   // journal du bas ouvert
+                        sauvegardeFinie = false;
+                        debutSauvegarde = DateTime.Now;
+                        Moteur.Appeler("Start-Sauvegarde", Moteur.P("Destination", Path.Combine(Path.GetTempPath(), "Sauvegarde-PC-test"), "Elements", new[] { "JeuxSauv" },
+                                                                    "Applis", true, "Pilotes", false, "Wifi", false));
+                    }
+                    catch (Exception x) { Programme.Trace("Capture sauvegarde : " + x.Message); sauvegardeFinie = true; }
+                    minuteur.Interval = TimeSpan.FromMilliseconds(2000);
+                    minuteur.Start();
+                    return;
+                }
+                if (e.Sauvegarde && !sauvegardeFinie && (DateTime.Now - debutSauvegarde).TotalMinutes < 10)
+                {
+                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Start();
+                    return;
+                }
                 if (e.Boite != null && !e.Fait)
                 {
                     e.Fait = true;
