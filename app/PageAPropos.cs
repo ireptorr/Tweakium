@@ -22,6 +22,7 @@ namespace Tweakium
         const string Bleu = "#46C2FF";   // bleu de « Installer » et du bandeau des mises à jour : un téléchargement
         Cartes.Etat etatMaj;
         WrapPanel boutonsMaj;
+        Border carteNotifications;
         bool abonne;
 
         public PageAPropos()
@@ -64,6 +65,10 @@ namespace Tweakium
             boutonsMaj = new WrapPanel();
             boutonsMaj.Margin = new Thickness(0, 4, 0, 0);
             corps.Children.Add(boutonsMaj);
+
+            // Notifications de Windows quand Tweakium n'est pas devant toi, et ce que fait la croix (Notifications.cs).
+            carteNotifications = Notifications.Carte(Couleur);
+            Liste.Children.Add(carteNotifications);
 
             // Pour quel PC.
             Liste.Children.Add(Cartes.Carte("E7F4", Couleur, "Pour quel PC", "Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.",
@@ -110,6 +115,13 @@ namespace Tweakium
                 BandeauMaj.Change += Actualiser;
             }
             Actualiser();
+        }
+
+        // Captures : hauteur de la carte « Notifications » dans la page.
+        public double PositionNotifications()
+        {
+            if (Liste == null || carteNotifications == null) return -1;
+            try { return Math.Max(0, carteNotifications.TranslatePoint(new Point(0, 0), Liste).Y - 10); } catch { return -1; }
         }
 
         void Rechercher()

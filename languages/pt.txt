@@ -7074,3 +7074,49 @@ Stylet	Caneta
 Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.	Os botões pequenos da barra de tarefas existem a partir do Windows 11 24H2.
 Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.	Em um notebook, a hibernação protege seu trabalho quando a bateria está quase acabando: mantenha-a.
 Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.	Em um notebook, esta configuração gasta a bateria mais rápido e esquenta o aparelho.
+Tweakium {0} est disponible	Tweakium {0} está disponível
+Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.	Você tem a {0}. Clique aqui para atualizar: seus ajustes e tudo o que você fez são mantidos.
+Clique ici pour revenir dans Tweakium.	Clique aqui para voltar ao Tweakium.
+Clique ici pour voir ce qui s'est passé.	Clique aqui para ver o que aconteceu.
+Tweakium a fini	O Tweakium terminou
+Tweakium a besoin de toi	O Tweakium precisa de você
+Les notifications de Tweakium marchent	As notificações do Tweakium funcionam
+Elles arrivent ici quand Tweakium n'est pas devant toi. Clique dessus pour revenir dans Tweakium.	Elas aparecem aqui quando o Tweakium não está na sua frente. Clique em uma para voltar ao Tweakium.
+Windows n'a pas pu afficher la notification.	O Windows não conseguiu mostrar a notificação.
+Un travail de Tweakium	Uma tarefa do Tweakium
+Fermer Tweakium	Fechar o Tweakium
+Garder Tweakium en fond ?	Manter o Tweakium em segundo plano?
+Il reste près de l'horloge, sans fenêtre, pour te prévenir d'une nouvelle version, de la fin d'un téléchargement ou de réglages défaits par Windows. Clique sur son icône pour le rouvrir, clic droit pour le quitter.	Ele fica perto do relógio, sem janela, para avisar você de uma nova versão, do fim de um download ou de ajustes desfeitos pelo Windows. Clique no ícone para reabri-lo, clique com o botão direito para sair.
+Ton choix est gardé : tu peux le changer dans À propos > Notifications.	Sua escolha fica salva: você pode mudá-la em Sobre > Notificações.
+En cours : {0}. Si tu quittes, ça s'arrête.	Em andamento: {0}. Se você sair, ele para.
+Quitter	Sair
+Rester en fond	Ficar em segundo plano
+Une tâche est en cours	Há uma tarefa em andamento
+{0} n'est pas fini. Tweakium peut le finir en fond, près de l'horloge, et te prévenir quand c'est fait.	{0} não terminou. O Tweakium pode terminar em segundo plano, perto do relógio, e avisar você quando estiver pronto.
+Quitter quand même	Sair mesmo assim
+Finir en fond	Terminar em segundo plano
+Tweakium reste en fond	O Tweakium continua em segundo plano
+Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter.	Clique no ícone perto do relógio para reabri-lo, ou clique com o botão direito para sair.
+{0} n'est pas fini. Quitter Tweakium quand même ?	{0} não terminou. Sair do Tweakium mesmo assim?
+Ouvrir Tweakium	Abrir o Tweakium
+Quitter Tweakium	Sair do Tweakium
+Notifications	Notificações
+Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.	O Windows avisa você quando o Tweakium não está na sua frente: nova versão, download concluído, ajustes desfeitos.
+Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.	Somente quando a janela do Tweakium está minimizada, escondida atrás de outra ou em segundo plano perto do relógio: quando ela está na sua frente, a janela basta.
+Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.	Um clique na notificação traz o Tweakium de volta na página certa. Nada é enviado pela Internet: é o Windows que mostra a notificação.
+Nouvelle version de Tweakium	Nova versão do Tweakium
+Une seule fois par version.	Só uma vez por versão.
+Fin d'un téléchargement ou d'une longue tâche	Fim de um download ou de uma tarefa longa
+ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…	ISO do Windows, «Criar sua ISO», pendrive, backup, instalações, driver, reparo do Windows…
+Réglages défaits par Windows	Ajustes desfeitos pelo Windows
+Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.	Verificado a cada 3 horas enquanto o Tweakium fica aberto ou em segundo plano.
+Coupée	Desativada
+Quand tu fermes la fenêtre	Quando você fecha a janela
+Tweakium te demande la prochaine fois.	O Tweakium vai perguntar da próxima vez.
+Tweakium reste près de l'horloge et te prévient. Clic droit sur son icône > Quitter pour le fermer.	O Tweakium fica perto do relógio e avisa você. Clique com o botão direito no ícone > Sair para fechá-lo.
+Tweakium se ferme. Si une tâche tourne encore, il te propose de la finir en fond.	O Tweakium fecha. Se uma tarefa ainda estiver em andamento, ele oferece terminá-la em segundo plano.
+Me demander	Perguntar
+Windows n'affiche aucune notification	O Windows não mostra nenhuma notificação
+Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.	Elas estão desativadas nas configurações do Windows: o Tweakium não pode avisar você enquanto continuarem assim.
+Essayer une notification	Testar uma notificação
+Notifications de Windows	Notificações do Windows

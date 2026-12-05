@@ -89,6 +89,32 @@ namespace Tweakium
             return Regex.IsMatch(texte, "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$", RegexOptions.IgnoreCase);
         }
 
+        // Réglages défaits pas encore signalés ni ignorés (notification toutes les 3 heures, Notifications.cs) : ils sont notés
+        // comme signalés, dans la même liste que la vérification à l'ouverture de session (« -Verifier »).
+        public static List<Reglage> ASignaler(IEnumerable<string> ids)
+        {
+            var ecarts = Ecarts(ids, AppxDuRegistre());
+            var d = LirePrefs();
+            var deja = new HashSet<string>(J.L(d, "Signales"), StringComparer.OrdinalIgnoreCase);
+            var ignores = new HashSet<string>(J.L(d, "Ignores"), StringComparer.OrdinalIgnoreCase);
+            var nouveaux = ecarts.Where(t => !deja.Contains(t.Id) && !ignores.Contains(t.Id)).ToList();
+            d["Signales"] = ecarts.Select(t => t.Id).ToArray();
+            EcrirePrefs(d);
+            return nouveaux;
+        }
+
+        // Vus dans le bandeau de l'Accueil, fenêtre devant toi : pas de notification pour eux ensuite.
+        static void MarquerVus(List<Reglage> l)
+        {
+            if (l == null || l.Count == 0) return;
+            var d = LirePrefs();
+            var deja = J.L(d, "Signales");
+            var tous = deja.Concat(l.Select(t => t.Id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (tous.Length == deja.Count) return;
+            d["Signales"] = tous;
+            EcrirePrefs(d);
+        }
+
         // Applis installées pour la session ouverte, lues dans le registre (rapide, sans PowerShell) : nom du paquet sans version.
         public static HashSet<string> AppxDuRegistre()
         {
@@ -231,7 +257,13 @@ namespace Tweakium
             calcul = true;
             List<Reglage> res = null;
             // Mêmes applis que la vérification sans fenêtre (celles de ta session), pour que les deux disent la même chose.
-            U.Fond(delegate { res = Ecarts(ids, AppxDuRegistre()); }, delegate { calcul = false; derniers = res ?? new List<Reglage>(); Montrer(); });
+            U.Fond(delegate { res = Ecarts(ids, AppxDuRegistre()); }, delegate
+            {
+                calcul = false;
+                derniers = res ?? new List<Reglage>();
+                Montrer();
+                if (Notifications.FenetreDevant) { var vus = derniers; U.Fond(delegate { MarquerVus(vus); }, null); }
+            });
         }
 
         // Réglages « défaits » montrés en exemple pendant les captures (rien n'est lu ni réécrit).

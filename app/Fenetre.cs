@@ -103,6 +103,7 @@ namespace Tweakium
             PanneauProfil.Init(Fenetre);
             Toast.Init((Grid)zonePages.Parent);
             BandeauMaj.Init((Grid)zonePages.Parent);   // « Une nouvelle version est disponible » (NouvelleVersion.cs)
+            Notifications.Init(this);   // notifications de Windows quand tu n'es pas devant, icône près de l'horloge (Notifications.cs)
 
             // Journal en bas : s'ouvre tout seul en cas d'erreur ou d'avertissement.
             Journal.Boite = (TextBox)Fenetre.FindName("Journal");
@@ -1263,6 +1264,8 @@ namespace Tweakium
             minuteur.Stop();
             minuteur.Interval = TimeSpan.FromSeconds(annulation != null ? 8 : 5);
             minuteur.Start();
+            // Tu n'es pas devant Tweakium (fenêtre réduite, derrière une autre, en fond) : Windows te le dit aussi.
+            Notifications.DepuisFenetre(message, ok);
         }
 
         public static void Cacher()

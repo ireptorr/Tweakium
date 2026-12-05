@@ -320,7 +320,7 @@ namespace Tweakium
             exemple = false;
             if (cadre != null) cadre.Visibility = Visibility.Collapsed;
         }
-        static string Suivante(string v)
+        public static string Suivante(string v)
         {
             var m = Regex.Match(v ?? "", @"^(.*?)(\d+)$");
             if (!m.Success) return "1.1";

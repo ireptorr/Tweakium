@@ -1800,6 +1800,7 @@ namespace Tweakium
                     {
                         Journal.Ecrire("Mises à jour : " + (erreur ?? "réponse vide"), "Erreur");
                         Injoignable = true;
+                        Notifications.ApresRecherche();
                         if (Change != null) Change();
                     }
                     return;
@@ -1821,12 +1822,15 @@ namespace Tweakium
                         if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", "Nouveau");
                         BandeauMaj.Montrer(!silencieux);
                     }
+                    // Fenêtre réduite, derrière une autre ou en fond : une notification de Windows, une fois par version.
+                    Notifications.NouvelleVersion(v);
                 }
                 else
                 {
                     Etat = "À jour (" + Programme.Version + ").";
                     if (!silencieux) Journal.Ecrire("Tweakium est à jour (" + Programme.Version + ").", "OK");
                 }
+                Notifications.ApresRecherche();   // recherche lancée depuis l'icône près de l'horloge : la réponse en notification
                 if (Change != null) Change();
             });
         }

@@ -42,7 +42,10 @@ namespace Tweakium
                 catch (AbandonedMutexException) { tenu = true; }
                 if (tenu) return true;
                 Programme.Trace("Tweakium est déjà ouvert : sa fenêtre est ramenée devant.");
-                Ramener();
+                // Celui qui est ouvert se montre lui-même (il peut être caché près de l'horloge, sans fenêtre visible) ;
+                // ce Tweakium-ci, lancé par toi, lui laisse passer devant.
+                try { AllowSetForegroundWindow(-1); } catch { }
+                if (!Notifications.DemanderRamener()) Ramener();
                 return false;
             }
             catch (Exception e) { Programme.Trace("Vérification d'un autre Tweakium ouvert impossible : " + e.Message); return true; }
@@ -74,6 +77,7 @@ namespace Tweakium
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processus);
     }
 
     // Petit écran de démarrage, affiché tout de suite au clic, fermé quand la fenêtre est affichée.

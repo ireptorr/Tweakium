@@ -7781,3 +7781,49 @@ Windows ne bride plus les programmes en arrière-plan pour économiser de l'éne
 Consommation plus haute. Sur un processeur Intel récent, les tâches de fond peuvent prendre les grands cœurs dont le jeu a besoin. Sur un portable, la batterie dure moins.	Higher power use. On a recent Intel processor, background tasks can take the big cores the game needs. On a laptop, the battery lasts less.
 Barre des tâches avec de petits boutons (Windows 11 24H2 de juin 2025 et plus récent).	Taskbar with small buttons (Windows 11 24H2 from June 2025 and later).
 Sans effet sur Windows 11 22H2 et 23H2, sans danger.	No effect on Windows 11 22H2 and 23H2, harmless.
+Tweakium {0} est disponible	Tweakium {0} is available
+Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.	You have {0}. Click here to update: your settings and everything you did are kept.
+Clique ici pour revenir dans Tweakium.	Click here to go back to Tweakium.
+Clique ici pour voir ce qui s'est passé.	Click here to see what happened.
+Tweakium a fini	Tweakium is done
+Tweakium a besoin de toi	Tweakium needs you
+Les notifications de Tweakium marchent	Tweakium's notifications work
+Elles arrivent ici quand Tweakium n'est pas devant toi. Clique dessus pour revenir dans Tweakium.	They show up here when Tweakium isn't in front of you. Click one to go back to Tweakium.
+Windows n'a pas pu afficher la notification.	Windows could not show the notification.
+Un travail de Tweakium	A Tweakium task
+Fermer Tweakium	Close Tweakium
+Garder Tweakium en fond ?	Keep Tweakium running in the background?
+Il reste près de l'horloge, sans fenêtre, pour te prévenir d'une nouvelle version, de la fin d'un téléchargement ou de réglages défaits par Windows. Clique sur son icône pour le rouvrir, clic droit pour le quitter.	It stays next to the clock, with no window, to tell you about a new version, a finished download or settings undone by Windows. Click its icon to open it again, right-click to quit.
+Ton choix est gardé : tu peux le changer dans À propos > Notifications.	Your choice is kept: you can change it in About > Notifications.
+En cours : {0}. Si tu quittes, ça s'arrête.	In progress: {0}. If you quit, it stops.
+Quitter	Quit
+Rester en fond	Stay in the background
+Une tâche est en cours	A task is running
+{0} n'est pas fini. Tweakium peut le finir en fond, près de l'horloge, et te prévenir quand c'est fait.	{0} isn't finished. Tweakium can finish it in the background, next to the clock, and tell you when it's done.
+Quitter quand même	Quit anyway
+Finir en fond	Finish in the background
+Tweakium reste en fond	Tweakium keeps running in the background
+Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter.	Click its icon next to the clock to open it again, or right-click it to quit.
+{0} n'est pas fini. Quitter Tweakium quand même ?	{0} isn't finished. Quit Tweakium anyway?
+Ouvrir Tweakium	Open Tweakium
+Quitter Tweakium	Quit Tweakium
+Notifications	Notifications
+Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.	Windows lets you know when Tweakium isn't in front of you: new version, finished download, undone settings.
+Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.	Only when Tweakium's window is minimized, hidden behind another one or kept in the background next to the clock: when it's in front of you, the window is enough.
+Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.	Clicking the notification brings Tweakium back on the right page. Nothing is sent over the Internet: Windows itself shows the notification.
+Nouvelle version de Tweakium	New version of Tweakium
+Une seule fois par version.	Only once per version.
+Fin d'un téléchargement ou d'une longue tâche	End of a download or a long task
+ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…	Windows ISO, "Create your ISO", USB drive, backup, installs, driver, Windows repair…
+Réglages défaits par Windows	Settings undone by Windows
+Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.	Checked every 3 hours while Tweakium stays open or in the background.
+Coupée	Off
+Quand tu fermes la fenêtre	When you close the window
+Tweakium te demande la prochaine fois.	Tweakium asks you next time.
+Tweakium reste près de l'horloge et te prévient. Clic droit sur son icône > Quitter pour le fermer.	Tweakium stays next to the clock and lets you know. Right-click its icon > Quit to close it.
+Tweakium se ferme. Si une tâche tourne encore, il te propose de la finir en fond.	Tweakium closes. If a task is still running, it offers to finish it in the background.
+Me demander	Ask me
+Windows n'affiche aucune notification	Windows shows no notifications
+Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.	They are turned off in Windows settings: Tweakium can't notify you as long as they stay off.
+Essayer une notification	Try a notification
+Notifications de Windows	Windows notifications

@@ -45,6 +45,7 @@ namespace Tweakium
             public int Image;               // image en cours
             public System.Diagnostics.Stopwatch Debut;
             public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
+            public bool Ecran;              // image de tout l'écran (notification de Windows, menu de l'icône près de l'horloge)
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -96,6 +97,16 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-milieu-noir", Defiler = 620, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-bas-noir", Bas = true, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-milieu-noir", Defiler = 900, Attente = 1600 });
+            // Notifications de Windows : la carte de la page À propos, la question à la première fermeture (avec une tâche en
+            // cours), puis une vraie notification et le menu de l'icône près de l'horloge, pris à l'écran.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "À propos", Fichier = "notifications-" + th[1], Section = "Notifications", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-fermer-noir", Boite = "fermer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "notifications-fermer-blanc", Boite = "fermer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "notifications-fermer-tache-noir", Boite = "fermer-tache", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-maj-noir", Boite = "notification", Ecran = true, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-tache-noir", Boite = "notification:tache", Ecran = true, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
             // (l'aperçu doit rester à l'écran pendant le défilement).
@@ -299,6 +310,7 @@ namespace Tweakium
                 if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 BandeauMaj.FinExemple();
+                Notifications.FinExemple();
                 Surveillance.Exemple(e.Defaits);
                 if (e.Barres != null) Progression.Exemples(e.Barres); else Progression.FinExemples();
                 TextesSimples.Anciens = e.Anciens;
@@ -335,6 +347,13 @@ namespace Tweakium
                     {
                         p.Defile.UpdateLayout();
                         double y = pri.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
+                    var pap = p as PageAPropos;
+                    if (pap != null && e.Section == "Notifications")
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = pap.PositionNotifications();
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                     var prx = p as PageReseau;
@@ -407,8 +426,16 @@ namespace Tweakium
                     e.Fait = true;
                     try { OuvrirBoite(f, e); }
                     catch (Exception x) { Programme.Trace("Capture fenêtre : " + x.Message); }
-                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Interval = TimeSpan.FromMilliseconds(e.Ecran ? 3500 : 1000);   // la notification de Windows glisse depuis le bord
                     minuteur.Start();
+                    return;
+                }
+                if (e.Ecran)
+                {
+                    try { Notifications.ImageEcran(Path.Combine(Dossier, e.Fichier + ".png")); }
+                    catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
+                    Notifications.FinExemple();
+                    suivante();
                     return;
                 }
                 if (e.Details && !e.Fait)
@@ -488,6 +515,14 @@ namespace Tweakium
             else if (e.Boite.StartsWith("nouvelle-version", StringComparison.Ordinal))
             {
                 BandeauMaj.Exemple(e.Boite.Length > 17 ? e.Boite.Substring(17) : "");
+            }
+            else if (e.Boite == "fermer" || e.Boite == "fermer-tache")
+            {
+                Boite.Construire(Notifications.ContenuFermeture(e.Boite == "fermer" ? null : L.T("Téléchargement de Windows") + " (" + L.F("{0} %", 45) + ")", true), null).Show();
+            }
+            else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
+            {
+                Notifications.Exemple(e.Boite.Length > 13 ? e.Boite.Substring(13) : "maj");
             }
             else if (e.Boite == "demarrage-ajouter")
             {

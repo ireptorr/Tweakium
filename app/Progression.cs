@@ -40,6 +40,7 @@ namespace Tweakium
         public Action Arreter;                  // null : pas de bouton « Arrêter »
         public string QuestionArret;            // confirmation avant d'arrêter
         public bool Montree;                    // déjà visible (une opération de moins d'une seconde ne s'affiche jamais)
+        public string Page;                     // page ouverte quand elle a commencé (un clic sur sa notification y ramène)
         public bool Finie { get { return Etat != 0; } }
         // Vitesse : points { secondes, octets } des dernières secondes ; pourcentage : le premier vu, pour l'estimation.
         internal readonly List<double[]> points = new List<double[]>();
@@ -105,6 +106,12 @@ namespace Tweakium
                 o.Titre = titre ?? o.Titre ?? cle;
                 o.Couleur = couleur ?? o.Couleur ?? p[0];
                 o.Glyphe = glyphe ?? o.Glyphe ?? p[1] ?? "E896";
+                if (o.Page == null)
+                {
+                    var f = FenetrePrincipale.Instance;
+                    var page = f != null ? f.Courante : null;
+                    if (page != null) o.Page = page.Cle;
+                }
             }
             Signaler();
             return o;
