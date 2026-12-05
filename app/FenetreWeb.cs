@@ -156,10 +156,12 @@ namespace Tweakium
             var pastille = new Border();
             pastille.Width = 36; pastille.Height = 36;
             pastille.CornerRadius = new CornerRadius(8);
-            pastille.Background = Coul.PA(PageReinstallation.C1, 40);
+            // Couleur de l'opération (celle de l'étape « Télécharger Windows »).
+            string couleur = op != null && !string.IsNullOrEmpty(op.Couleur) ? op.Couleur : Coul.Bleu;
+            pastille.Background = Coul.PA(couleur, 40);
             pastille.VerticalAlignment = VerticalAlignment.Top;
             pastille.Margin = new Thickness(0, 2, 14, 0);
-            var ico = U.Glyphe("E896", 17, PageReinstallation.C1);
+            var ico = U.Glyphe("E896", 17, couleur);
             ico.HorizontalAlignment = HorizontalAlignment.Center;
             ico.VerticalAlignment = VerticalAlignment.Center;
             pastille.Child = ico;
