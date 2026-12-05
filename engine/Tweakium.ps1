@@ -1587,10 +1587,11 @@ function Get-NodeModules([string]$d, [int]$p = 0) {
         elseif ($n -ne '.git') { Get-NodeModules $s ($p + 1) }
     }
 }
-# Message de winget (InstalledPackageNotAvailable) dans chaque langue où il est traduit, sans le nom de l'appli.
+# Message de winget (InstalledPackageNotAvailable) dans chaque langue où il est traduit, sans le nom de l'appli
+# (apostrophes droites : PowerShell prend « ’ » pour la fin d'une chaîne ; elles sont comparées après Get-TexteWingetNormal).
 $Global:MessagesHorsWinget = @(
     'Installed package is not available from any source:'
-    'Le package installé n’est pas disponible à partir d’une source :'
+    'Le package installé n''est pas disponible à partir d''une source :'
     'El paquete instalado no está disponible desde ningún origen:'
     'Pacote instalado não disponível em nenhuma fonte:'
     'Das installierte Paket ist in keiner Quelle verfügbar:'
@@ -1608,7 +1609,7 @@ function Get-LigneWinget([string]$t) {
     if ($m.Count) { $m[-1].Trim() } else { '' }
 }
 function Get-TexteWingetNormal([string]$t) {
-    (((Get-LigneWinget $t) -replace '[‘’]', "'" -replace '：', ':' -replace '[\s  ]+', ' ').Trim()).ToLowerInvariant()
+    (((Get-LigneWinget $t) -replace '[\u2018\u2019]', "'" -replace '\uFF1A', ':' -replace '[\s\u00A0\u202F]+', ' ').Trim()).ToLowerInvariant()
 }
 # Sépare les applis que winget ne connaît pas (Hors) des autres lignes (Autres). Avec une version ou une langue de winget
 # inconnue ici : 3 lignes ou plus qui commencent par le même texte suivi de « : » sont comptées comme ce message.
