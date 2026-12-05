@@ -36,6 +36,175 @@ Write-Output 'objet-de-sortie'
 exit 3
 ";
 
+        // ----- ISO sans navigateur (Telechargements.cs, FenetreWeb.cs) -----
+        // Copies vérifiées : chaque ISO à l'empreinte connue a au moins une copie sur archive.org avec la taille et le SHA-1 de Microsoft.
+        static void TesterCopiesIso()
+        {
+            foreach (var c in Telechargements.Connus)
+            {
+                int bonnes = 0;
+                var notes = new List<string>();
+                // La première copie bonne suffit (38 ISO : l'essai reste court).
+                foreach (string id in c.Copies)
+                {
+                    try { bool ok = Telechargements.CopieArchive(id, c) != null; if (ok) bonnes++; notes.Add(id + (ok ? " ok" : " absente")); }
+                    catch (Exception x) { notes.Add(id + " : " + x.Message); }
+                    if (bonnes > 0) break;
+                }
+                Verifier(bonnes > 0, "Copies vérifiées : une copie archive.org de " + c.Nom + " a la taille et le SHA-1 de Microsoft (" + string.Join(", ", notes.ToArray()) + ")");
+            }
+            Verifier(Telechargements.Connu("en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814 (1).iso") != null && Telechargements.Connu("autre.iso") == null,
+                     "Copies vérifiées : un ISO renommé « (1) » par un navigateur est reconnu, un autre non");
+        }
+
+        // Fenêtre intégrée : WebView2 démarre, un fichier y est téléchargé et posé dans le dossier choisi (sans clic : on ouvre
+        // directement l'adresse d'un fichier). Variable TWEAKIUM_CAPTURE_FENETRE (dossier) : image de la vraie fenêtre sur la
+        // page buzzheavier de l'ISO IoT LTSC, prise à l'écran (WebView2 ne se dessine pas dans les captures internes).
+        static void TesterFenetreWeb()
+        {
+            string dossier = Path.Combine(Path.GetTempPath(), "Tweakium-essai-fenetre");
+            try { if (Directory.Exists(dossier)) Directory.Delete(dossier, true); } catch { }
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            string recu = null, erreur = null;
+            bool ouverte = false, repli = false;
+            var fin = new ManualResetEvent(false);
+            NavigateurIntegre.Essai = true;
+            var op = Progression.Commencer("essai-fenetre", "Essai de la fenêtre intégrée", null, null);
+            U.SurUI(delegate
+            {
+                try
+                {
+                    ouverte = NavigateurIntegre.Telecharger("https://github.com/ireptorr/Tweakium/archive/refs/heads/main.zip", "Tweakium-main.zip", "github.com", dossier, op,
+                        delegate (string f, string e, bool r) { recu = f; erreur = e; repli = r; fin.Set(); });
+                }
+                catch (Exception x) { erreur = x.ToString(); }
+                if (!ouverte) fin.Set();
+            });
+            bool fini = fin.WaitOne(180000);
+            NavigateurIntegre.Essai = false;
+            Progression.Finir(op, 1, "Essai fini");
+            bool zip = false;
+            try { if (recu != null && File.Exists(recu)) using (var f = File.OpenRead(recu)) zip = f.ReadByte() == 'P' && f.ReadByte() == 'K'; } catch { }
+            Verifier(ouverte && fini && zip && recu.StartsWith(dossier, StringComparison.OrdinalIgnoreCase),
+                     "Fenêtre intégrée (WebView2) : fichier reçu par la fenêtre et posé dans le dossier choisi en " + (int)t.Elapsed.TotalSeconds + " s ("
+                     + (ouverte ? "ouverte" : "pas ouverte") + (repli ? ", repli sur le navigateur" : "") + ", " + (recu ?? "rien reçu") + (string.IsNullOrEmpty(erreur) ? "" : ", " + erreur) + ")");
+
+            string captures = Environment.GetEnvironmentVariable("TWEAKIUM_CAPTURE_FENETRE");
+            if (string.IsNullOrEmpty(captures)) return;
+            // Vraies pages des hébergeurs (buzzheavier pour IoT LTSC, zerofs pour Windows 11 grand public) : image et pubs bloquées.
+            foreach (var essai in new[] { new[] { "IOTLTSC", "fenetre-web-noir.png" }, new[] { "W11", "fenetre-web-zerofs-noir.png" } })
+            {
+                string page = null, nom = null;
+                try { page = Telechargements.LienMassgrave(essai[0], "en-us", out nom); } catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
+                if (page == null) { L("INFO    capture de la fenêtre : pas de lien massgrave pour " + essai[0]); continue; }
+                var fin2 = new ManualResetEvent(false);
+                var op2 = Progression.Commencer("essai-fenetre", "Essai de la fenêtre intégrée", null, null);
+                string image = essai[1];
+                U.SurUI(delegate
+                {
+                    try { NavigateurIntegre.Telecharger(page, nom, new Uri(page).Host, Path.Combine(dossier, "iso"), op2, delegate (string f, string e, bool r) { fin2.Set(); }); }
+                    catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); fin2.Set(); }
+                });
+                Thread.Sleep(15000);
+                U.SurUI(delegate
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(captures);
+                        var w = NavigateurIntegre.Fenetre;
+                        if (w != null) { CaptureEcran(w, Path.Combine(captures, image)); if (essai[0] == "IOTLTSC") CaptureEcran(U.Fenetre, Path.Combine(captures, "fenetre-web-derriere-noir.png")); }
+                        string bloques;
+                        lock (NavigateurIntegre.Bloques) bloques = string.Join(", ", NavigateurIntegre.Bloques.ToArray());
+                        L("INFO    capture de la vraie fenêtre sur " + page + (w != null ? "" : " : fenêtre déjà fermée") + " ; pubs bloquées : " + (bloques.Length > 0 ? bloques : "aucune"));
+                    }
+                    catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
+                    try { NavigateurIntegre.Annuler(); } catch { }
+                });
+                fin2.WaitOne(20000);
+                Progression.Finir(op2, 1, "Essai fini");
+            }
+        }
+
+        // Image d'une fenêtre prise à l'écran (avec ce que dessinent les autres processus, comme WebView2).
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        struct Rect { public int G, H, D, B; }
+        public static void CaptureEcran(System.Windows.Window w, string fichier)
+        {
+            var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+            SetForegroundWindow(h);
+            Rect r;
+            if (!GetWindowRect(h, out r) || r.D <= r.G || r.B <= r.H) return;
+            using (var bmp = new System.Drawing.Bitmap(r.D - r.G, r.B - r.H))
+            {
+                using (var g = System.Drawing.Graphics.FromImage(bmp)) g.CopyFromScreen(r.G, r.H, 0, 0, bmp.Size);
+                bmp.Save(fichier, System.Drawing.Imaging.ImageFormat.Png);
+            }
+        }
+
+        // Variable TWEAKIUM_ESSAI_ISO (dossier) : le vrai téléchargement de l'ISO IoT LTSC par Tweakium (massgrave.dev, copie
+        // vérifiée en morceaux, SHA-256), avec une image de la page Réinstallation pendant le téléchargement.
+        static void EssaiIsoComplet()
+        {
+            string dossier = Environment.GetEnvironmentVariable("TWEAKIUM_ESSAI_ISO");
+            if (string.IsNullOrEmpty(dossier)) return;
+            string captures = Environment.GetEnvironmentVariable("TWEAKIUM_CAPTURE_FENETRE");
+            string pret = null;
+            Action<string> quandPret = delegate (string f) { pret = f; };
+            U.SurUI(delegate { Telechargements.IsoPret += quandPret; });
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            U.SurUI(delegate { Telechargements.DepuisMassgrave("IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "English", dossier); });
+            Thread.Sleep(3000);
+            bool image = false;
+            while (Telechargements.EnCours && t.Elapsed.TotalMinutes < 50)
+            {
+                Thread.Sleep(2000);
+                var o = Progression.De(Telechargements.CleOperation);
+                if (!image && captures != null && o != null && o.Total > 0 && o.Fait > o.Total / 5)
+                {
+                    image = true;
+                    U.SurUI(delegate
+                    {
+                        try
+                        {
+                            Directory.CreateDirectory(captures);
+                            if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Montrer("Réinstallation");
+                        }
+                        catch (Exception x) { L("INFO    page Réinstallation : " + x.Message); }
+                    });
+                    Thread.Sleep(3000);
+                    U.SurUI(delegate { try { CaptureEcran(U.Fenetre, Path.Combine(captures, "iso-direct-noir.png")); } catch (Exception x) { L("INFO    capture : " + x.Message); } });
+                    // Pendant le téléchargement de l'étape 1, « Créer l'ISO » et « Créer la clé » sont grisés (demande du 05/12).
+                    U.SurUI(delegate
+                    {
+                        try
+                        {
+                            var grises = Boutons(U.Fenetre).Where(b => System.Windows.Automation.AutomationProperties.GetName(b) == global::Tweakium.L.T("ISO en téléchargement…")).ToList();
+                            Verifier(grises.Count >= 2 && grises.All(b => !b.IsEnabled), "Pendant le téléchargement de l'étape 1, « Créer l'ISO » et « Créer la clé » sont grisés (" + grises.Count + " boutons)");
+                            if (grises.Count > 0) grises[0].BringIntoView();
+                        }
+                        catch (Exception x) { Verifier(false, "Boutons grisés pendant le téléchargement : " + x.Message); }
+                    });
+                    Thread.Sleep(2000);
+                    U.SurUI(delegate { try { CaptureEcran(U.Fenetre, Path.Combine(captures, "iso-grise-noir.png")); } catch (Exception x) { L("INFO    capture : " + x.Message); } });
+                }
+            }
+            Thread.Sleep(1500);
+            string fichier = Path.Combine(dossier, "en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso");
+            Verifier(pret != null && File.Exists(fichier) && File.Exists(fichier + ".sha256.txt"),
+                     "ISO IoT LTSC téléchargé par Tweakium sans navigateur ni clic, SHA-256 vérifié, en " + (int)t.Elapsed.TotalMinutes + " min " + t.Elapsed.Seconds + " s ("
+                     + (File.Exists(fichier) ? U.Taille(new FileInfo(fichier).Length) : "pas de fichier") + ")");
+        }
+
+        static IEnumerable<System.Windows.Controls.Button> Boutons(System.Windows.DependencyObject o)
+        {
+            if (o == null) yield break;
+            var b = o as System.Windows.Controls.Button;
+            if (b != null) yield return b;
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(o); i++)
+                foreach (var x in Boutons(System.Windows.Media.VisualTreeHelper.GetChild(o, i))) yield return x;
+        }
+
         // Sections repliables : l'état se retient et se relit (fenetre.txt), puis on remet celui d'avant.
         static void TesterRepli()
         {
@@ -508,6 +677,9 @@ exit 3
                 TesterRepli();
                 TesterReseau();
                 TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });
+                TesterCopiesIso();
+                TesterFenetreWeb();
+                EssaiIsoComplet();
             }, delegate
             {
                 // Attend la fin des deux scripts (au plus 60 s), puis écrit le rapport et ferme.

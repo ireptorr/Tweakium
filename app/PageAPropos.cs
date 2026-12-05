@@ -245,11 +245,13 @@ namespace Tweakium
             new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },
             new[] { "Fido", "Pete Batard / Akeo. Script lu sur le GitHub officiel pour obtenir les liens Microsoft.", "GPLv3", "https://github.com/pbatard/Fido" },
             new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" },
+            new[] { "archive.org", "Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.", "", "https://archive.org/" },
+            new[] { "WebView2", "Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.", "Licence BSD", "https://www.nuget.org/packages/Microsoft.Web.WebView2" },
             new[] { "PresentMon", "GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mesure des images par seconde (page Mesures). Pas inclus : téléchargé sur le GitHub officiel la première fois, signature d'Intel vérifiée.", "Licence MIT", "https://github.com/GameTechDev/PresentMon" },
             new[] { "Disable Passkeys", "Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.", "Licence MIT", "https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml" }
         };
 
-        // Les trois cartes : titre, phrase, icône, (couleur : celle de la page), sources.
+        // Les cartes : titre, phrase, icône, (couleur : celle de la page), sources.
         static readonly object[][] Groupes =
         {
             new object[] { "Réglages de Windows", "Les projets d'où viennent les réglages, réécrits et expliqués ici.", "E770", null,
@@ -257,7 +259,9 @@ namespace Tweakium
             new object[] { "Carte graphique et réseau", "Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.", "E950", null,
                            new[] { "NVAPI", "Profile Inspector", "RTX Video Tuner", "Cartes réseau", "GamingPCSetup" } },
             new object[] { "Outils pris au besoin", "Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.", "E896", null,
-                           new[] { "Rufus", "Fido", "massgrave.dev", "PresentMon", "Disable Passkeys" } }
+                           new[] { "Rufus", "Fido", "massgrave.dev", "archive.org", "PresentMon", "Disable Passkeys" } },
+            new object[] { "Inclus dans Tweakium", "Bibliothèques livrées dans l'exe, avec leur licence.", "E8F1", null,
+                           new[] { "WebView2" } }
         };
 
         TextBox listeReglages, recherche;
