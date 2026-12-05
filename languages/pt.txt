@@ -7120,3 +7120,34 @@ Windows n'affiche aucune notification	O Windows não mostra nenhuma notificaçã
 Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.	Elas estão desativadas nas configurações do Windows: o Tweakium não pode avisar você enquanto continuarem assim.
 Essayer une notification	Testar uma notificação
 Notifications de Windows	Notificações do Windows
+Choisir IoT LTSC 2024	Escolher IoT LTSC 2024
+Applis incluses	Apps incluídos
+Store et Game Pass	Store e Game Pass
+Langues de l'ISO	Idiomas da ISO
+Licence	Licença
+Jouer, un PC rapide, un PC sans puce TPM	Jogar, um PC rápido, um PC sem chip TPM
+Personne : il n'est plus corrigé	Ninguém: não recebe mais correções
+Correctifs seulement, jusqu'en octobre 2034	Só correções, até outubro de 2034
+Correctifs et une grande mise à jour par an	Correções e uma grande atualização por ano
+Correctifs seulement, jusqu'en octobre 2029	Só correções, até outubro de 2029
+Inclus d'office	Incluídos de fábrica
+Toutes les langues	Todos os idiomas
+Presque toutes les langues	Quase todos os idiomas
+Facultatifs	Opcionais
+Exigés	Obrigatórios
+Vendue avec des appareils, par leurs fabricants	Vendida com dispositivos, pelos fabricantes
+En vente partout, souvent déjà liée à ton PC	À venda em todo lugar, muitas vezes já vinculada ao seu PC
+Vendue aux entreprises (contrat en volume)	Vendida a empresas (contrato por volume)
+Plus vendue par Microsoft	Não é mais vendida pela Microsoft
+Le Game Pass et le Store sans rien ajouter	Game Pass e a Store sem adicionar nada
+Une entreprise avec une licence en volume	Uma empresa com licença por volume
+Ni Store, ni Copilot, ni widgets, ni pubs	Sem Store, sem Copilot, sem widgets, sem anúncios
+Store, Xbox, Copilot, widgets, applis ajoutées	Store, Xbox, Copilot, widgets, apps adicionados
+Les mêmes qu'IoT LTSC	Os mesmos do IoT LTSC
+Store, Xbox, applis ajoutées	Store, Xbox, apps adicionados
+Plus aucune depuis octobre 2026	Nenhuma desde outubro de 2026
+Absents, remis en un clic (page Outils)	Ausentes, reinstalados com um clique (página Ferramentas)
+Anglais : l'étape 3 ajoute ta langue	Inglês: a etapa 3 adiciona o seu idioma
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	Nos jogos, os quadros por segundo mudam pouco de uma edição para outra: o ganho do IoT LTSC é um Windows mais leve e mais calmo.
+Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	Todas são Windows originais da Microsoft. Para jogar e para a maioria dos PCs, o Tweakium recomenda o IoT LTSC 2024.
+TPM, Secure Boot	TPM, Secure Boot
