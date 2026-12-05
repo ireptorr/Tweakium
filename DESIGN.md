@@ -1,6 +1,6 @@
 # DESIGN.md · Tweakium
 
-The source of truth for how Tweakium looks. It documents the app **as it is in the code** (v1.1 plus the fixes listed in the [journal](#6-journal)), measured on 5 December 2026. Read it before you create or change any part of the interface.
+The source of truth for how Tweakium looks. It documents the app **as it is in the code** (version 1.0, with the fixes listed in the [journal](#6-journal)), measured on 5 December 2026. Read it before you create or change any part of the interface.
 
 Tweakium is a WPF app: there is no CSS in it. The tokens below use CSS variable names so that every design tool and audit can read them; [section 5](#5-implementation-wpf--c) maps each one to the C# constant or XAML value that really draws it.
 
