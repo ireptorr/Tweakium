@@ -109,7 +109,7 @@ La première version stable, après deux bêtas.
 | 🔒 **Confidentialité** | Télémétrie, pubs, pistage, Copilot et Recall, suggestions, historique, DNS, listes de blocage du pare-feu. |
 | 🌐 **Navigateurs** | Chrome, Brave, Firefox et Edge allégés par leurs **stratégies officielles** : plus de fond qui tourne, de télémétrie, de pubs ni de gadgets. |
 | 🎨 **Apparence** | Barre des tâches, menu Démarrer, une page **Explorateur Windows** qui regroupe tout, et l'aperçu du vrai menu clic droit pour retirer ce que tu ne veux pas. |
-| ⚙️ **Système** | Applis Windows, services rangés par risque (Tweakium te demande ce que tu utilises avant de couper), mises à jour, sécurité, outils et réparations ponctuelles. |
+| ⚙️ **Système** | Une page **Nettoyage** (caches, journaux et fichiers temporaires des applis de ton PC, chaque ligne dit ce qui part et si c'est risqué), applis Windows, services rangés par risque (Tweakium te demande ce que tu utilises avant de couper), mises à jour, sécurité, outils et réparations ponctuelles. |
 | 🩺 **Diagnostic** | Gels et plantages, santé des disques, températures, test de la mémoire, conseils matériels, et mesures de FPS, de démarrage et de latence. |
 | 📦 **Logiciels** | Installer des centaines d'applis avec winget, les désinstaller proprement avec leurs restes, trier le démarrage, et seulement les pilotes utiles. |
 | 💿 **Réinstaller Windows** | Quelle version choisir, l'ISO téléchargé dans l'appli, la sauvegarde, ton propre ISO avec ta langue et ton profil, la clé USB, et tout remettre en place après. |
@@ -164,6 +164,8 @@ Tweakium n'existerait pas sans ces projets. Merci à leurs auteurs !
 - **[massgrave.dev](https://massgrave.dev/)** : la liste des ISO officielles de Microsoft (téléchargement seulement, aucun script d'activation).
 - **[Internet Archive](https://archive.org/)** : copies publiques des ISO de Windows, prises seulement si leur empreinte est celle de Microsoft.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** de Microsoft, licence BSD : la fenêtre intégrée où s'ouvre la page d'un hébergeur de fichiers.
+- **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, licence CC BY-SA 4.0 : `Winapp2.ini`, la liste des caches, journaux et fichiers temporaires de milliers d'applis, incluse sans changement pour la page Nettoyage (seules ses règles sûres sont montrées).
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** de Builtbybel, licence MIT : l'idée de la page Nettoyage et ses règles du Nettoyage de disque de Windows (`Winsys.ini`, `Winsys2.ini`), incluses sans changement. Le moteur de nettoyage est réécrit dans Tweakium ; le .exe de FluentCleaner n'est ni inclus ni lancé.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** d'Intel, licence MIT : mesure des images par seconde, téléchargé depuis son dépôt officiel, non inclus.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licence MIT : extension installée depuis les boutiques officielles des navigateurs, seulement si tu allumes le réglage qui bloque les clés d'accès.
 
