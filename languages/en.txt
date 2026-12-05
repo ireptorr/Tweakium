@@ -3251,7 +3251,7 @@ Les fichiers audio et vidéo s'ouvrent avec un autre programme, s'il y en a un.	
 Les fichiers chiffrés avec EFS deviennent illisibles tant qu'il est coupé.	Files encrypted with EFS become unreadable while it's off.
 Les fichiers compressés par NTFS n'ont plus les deux flèches bleues sur leur icône.	Files compressed by NTFS no longer have the two blue arrows on their icon.
 Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.	Files and apps are restored in the background (followed in the log at the bottom). The backup folder is the one from step 1.
-Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône.	Files Windows compressed to save space no longer have two blue arrows on their icon.
+Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône. Tweakium les remplace par une icône transparente, sans carrés noirs.	Files Windows compressed to save space no longer have two blue arrows on their icon. Tweakium replaces them with a transparent icon, without black squares.
 Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Text files (.txt, .ini, .log) no longer open without another editor.
 Les films achetés chez Microsoft se regardent ailleurs.	Movies bought from Microsoft are watched elsewhere.
 Les fonctions du moteur ne sont pas chargées.	The engine functions aren't loaded.
@@ -3260,7 +3260,7 @@ Les gros envois ne bousculent plus les paquets du jeu.	Big uploads no longer pus
 Les grosses applis de Microsoft, et Cortana.	Microsoft's big apps, and Cortana.
 Les grosses mises à jour peuvent échouer par manque de place. Réactive-le avant une mise à jour majeure.	Big updates may fail for lack of space. Turn it back on before a major update.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Taskbar icons line up on the left, like on Windows 10, instead of being centered.
-Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Desktop shortcut icons no longer have the small arrow at the bottom left.
+Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche. Tweakium la remplace par une icône transparente, sans les carrés noirs de l'astuce habituelle.	Desktop shortcut icons no longer have the small arrow at the bottom left. Tweakium replaces it with a transparent icon, without the black squares of the usual trick.
 Les icônes de raccourcis du bureau n'ont plus la petite flèche.	Desktop shortcut icons no longer have the small arrow.
 Les icônes à gauche, comme sur Windows 10.	Icons on the left, like on Windows 10.
 Les images .webp ne s'ouvrent plus et n'ont plus d'aperçu.	.webp pictures no longer open and no longer have a preview.
@@ -7861,3 +7861,44 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC only exists in English. Step 3 adds your language: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC only exists in English.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: network adapter latency measurements (interrupt moderation, flow control, receive buffers) and post-install guide. Tips rewritten for the Network adapter page and for several settings (call audio, SSD TRIM, NetBIOS, shader caches, idle tasks), no file copied.
+Cache des icônes vidé : l'explorateur les redessine.	Icon cache cleared: Explorer redraws the icons.
+Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Icon arrows: Windows' old blank icon, which caused black squares, is replaced with a truly transparent icon.
+Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Icon arrows: could not fix ({0}). Undo the setting, then apply it again.
+Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Icon arrows: Tweakium's transparent icon is written again.
+service coupé par Tweakium sur cette page	service turned off by Tweakium on this page
+services coupés par Tweakium sur cette page	services turned off by Tweakium on this page
+Lancer Tweakium avec Windows	Start Tweakium with Windows
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	It starts hidden next to the clock when you sign in, ready to let you know. Click its icon to open it.
+La tâche planifiée n'a pas pu être créée : {*}	The scheduled task couldn't be created: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	The scheduled task couldn't be removed: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium will start with Windows, hidden next to the clock.
+Tweakium ne se lance plus avec Windows.	Tweakium no longer starts with Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(simulation) Tweakium will start with Windows, hidden next to the clock. Nothing is written.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(simulation) Tweakium no longer starts with Windows. Nothing is written.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Starts Tweakium hidden next to the clock when you sign in (About > Notifications).
+Effacer la recherche (Échap)	Clear the search (Esc)
+Effacer la recherche	Clear the search
+Le désinstalleur de « {*} » est ouvert. Suis ses étapes : Tweakium attend qu'il ait vraiment fini, puis cherche les restes tout seul.	The uninstaller of "{0}" is open. Follow its steps: Tweakium waits until it has really finished, then looks for leftovers by itself.
+Le désinstalleur s'est fermé tout de suite : la désinstallation continue sans doute dans un autre programme (Steam, Epic Games, Battle.net…). Termine-la là-bas.	The uninstaller closed right away: the uninstall probably goes on in another program (Steam, Epic Games, Battle.net…). Finish it there.
+Si tu cherches maintenant, rien ne sera coché d'office : le logiciel est peut-être encore là.	If you search now, nothing will be ticked by default: the software may still be there.
+Tweakium surveille la liste : dès que « {*} » en disparaît, la recherche des restes démarre toute seule.	Tweakium is watching the list: as soon as "{0}" leaves it, the leftover search starts by itself.
+Le désinstalleur s'est fermé. Je vérifie que « {*} » a bien disparu…	The uninstaller has closed. Checking that "{0}" is really gone…
+« {*} » n'est plus dans la liste. J'attends que {*} se ferme…	"{0}" is no longer in the list. Waiting for {1} to close…
+En cours : {*}	Running: {0}
+Windows Installer termine la désinstallation…	Windows Installer is finishing the uninstall…
+Désinstalleur en cours	Uninstaller running
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}, suivi : {*}). Recherche des restes…	"{0}" uninstalled by its uninstaller (finished after {1}, followed: {2}). Looking for leftovers…
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}). Recherche des restes…	"{0}" uninstalled by its uninstaller (finished after {1}). Looking for leftovers…
+« {*} » : recherche des restes alors qu'il est toujours dans la liste des logiciels installés.	"{0}": looking for leftovers while it is still in the installed software list.
+« {*} » : recherche des restes (désinstalleur fini).	"{0}": looking for leftovers (uninstaller finished).
+Liens « {*}: » ouverts par le logiciel	"{0}:" links opened by the software
+Type de fichier ouvert par le logiciel	File type opened by the software
+« Ouvrir avec » vers le logiciel	"Open with" entry for the software
+Entrée du clic droit vers le logiciel	Right-click entry that opens the software
+Composant du logiciel : {*}	Software component: {0}
+Extension du clic droit du logiciel	Right-click extension of the software
+Superposition d'icônes du logiciel (Explorateur)	Icon overlay of the software (File Explorer)
+Désinstaller {*}	Uninstall {0}
+Retirer {*}	Remove {0}
+restes trouvés	leftovers found
+reste trouvé	leftover found

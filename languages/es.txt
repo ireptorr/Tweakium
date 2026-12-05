@@ -2884,7 +2884,7 @@ Les fichiers Ogg et Vorbis ne se liront plus.	Los archivos Ogg y Vorbis ya no se
 Les fichiers audio et vidéo s'ouvrent avec un autre programme, s'il y en a un.	Los archivos de audio y vídeo se abren con otro programa, si lo hay.
 Les fichiers chiffrés avec EFS deviennent illisibles tant qu'il est coupé.	Los archivos cifrados con EFS se vuelven ilegibles mientras esté desactivado.
 Les fichiers et les applis se remettent en arrière-plan (suivi dans le journal du bas). Le dossier de sauvegarde est celui de l'étape 1.	Los archivos y las aplicaciones se restauran en segundo plano (seguimiento en el registro de abajo). La carpeta de copia de seguridad es la del paso 1.
-Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône.	Los archivos que Windows comprimió para ahorrar espacio ya no tienen dos flechas azules en su icono.
+Les fichiers que Windows a compressés pour gagner de la place n'ont plus deux flèches bleues sur leur icône. Tweakium les remplace par une icône transparente, sans carrés noirs.	Los archivos que Windows comprimió para ahorrar espacio ya no tienen dos flechas azules en su icono. Tweakium las cambia por un icono transparente, sin cuadrados negros.
 Les fichiers texte (.txt, .ini, .log) ne s'ouvrent plus sans autre éditeur.	Los archivos de texto (.txt, .ini, .log) ya no se abren sin otro editor.
 Les films achetés chez Microsoft se regardent ailleurs.	Las películas compradas a Microsoft se ven en otro sitio.
 Les fonctions du moteur ne sont pas chargées.	Las funciones del motor no están cargadas.
@@ -2892,7 +2892,7 @@ Les gros dossiers s'ouvrent plus vite.	Las carpetas grandes se abren más rápid
 Les gros envois ne bousculent plus les paquets du jeu.	Los envíos grandes ya no empujan los paquetes del juego.
 Les grosses applis de Microsoft, et Cortana.	Las grandes apps de Microsoft, y Cortana.
 Les icônes de la barre des tâches se rangent à gauche, comme sur Windows 10, au lieu d'être centrées.	Los iconos de la barra de tareas se alinean a la izquierda, como en Windows 10, en lugar de centrados.
-Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche.	Los iconos de los accesos directos del escritorio ya no tienen la flechita abajo a la izquierda.
+Les icônes de raccourcis du bureau n'ont plus la petite flèche en bas à gauche. Tweakium la remplace par une icône transparente, sans les carrés noirs de l'astuce habituelle.	Los iconos de los accesos directos del escritorio ya no tienen la flechita abajo a la izquierda. Tweakium la cambia por un icono transparente, sin los cuadrados negros del truco habitual.
 Les icônes à gauche, comme sur Windows 10.	Los iconos a la izquierda, como en Windows 10.
 Les images .webp ne s'ouvrent plus et n'ont plus d'aperçu.	Las imágenes .webp ya no se abren ni tienen vista previa.
 Les images .webp ne s'ouvriront plus.	Las imágenes .webp ya no se abrirán.
@@ -7154,3 +7154,44 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC solo existe en inglés. El paso 3 le añade tu idioma: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC solo existe en inglés.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: mediciones de latencia de las tarjetas de red (moderación de interrupciones, control de flujo, búferes de recepción) y guía posinstalación. Consejos reescritos para la página Adaptador de red y para varios ajustes (sonido en llamadas, TRIM del SSD, NetBIOS, cachés de shaders, tareas en segundo plano), ningún archivo copiado.
+Cache des icônes vidé : l'explorateur les redessine.	Caché de iconos vaciada: el explorador vuelve a dibujarlos.
+Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Flechas de los iconos: el antiguo icono vacío de Windows, que dejaba cuadrados negros, se cambia por un icono realmente transparente.
+Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Flechas de los iconos: no se pudo corregir ({0}). Deshaz el ajuste y vuelve a aplicarlo.
+Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Flechas de los iconos: el icono transparente de Tweakium se vuelve a escribir.
+service coupé par Tweakium sur cette page	servicio desactivado por Tweakium en esta página
+services coupés par Tweakium sur cette page	servicios desactivados por Tweakium en esta página
+Lancer Tweakium avec Windows	Iniciar Tweakium con Windows
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	Se inicia oculto junto al reloj cuando inicias sesión, listo para avisarte. Haz clic en su icono para abrirlo.
+La tâche planifiée n'a pas pu être créée : {*}	No se pudo crear la tarea programada: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	No se pudo eliminar la tarea programada: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium se iniciará con Windows, oculto junto al reloj.
+Tweakium ne se lance plus avec Windows.	Tweakium ya no se inicia con Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(simulación) Tweakium se iniciará con Windows, oculto junto al reloj. No se escribe nada.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(simulación) Tweakium ya no se inicia con Windows. No se escribe nada.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Inicia Tweakium oculto junto al reloj cuando inicias sesión (Acerca de > Notificaciones).
+Effacer la recherche (Échap)	Borrar la búsqueda (Esc)
+Effacer la recherche	Borrar la búsqueda
+Le désinstalleur de « {*} » est ouvert. Suis ses étapes : Tweakium attend qu'il ait vraiment fini, puis cherche les restes tout seul.	El desinstalador de «{0}» está abierto. Sigue sus pasos: Tweakium espera a que termine de verdad y luego busca los restos solo.
+Le désinstalleur s'est fermé tout de suite : la désinstallation continue sans doute dans un autre programme (Steam, Epic Games, Battle.net…). Termine-la là-bas.	El desinstalador se cerró enseguida: la desinstalación seguramente continúa en otro programa (Steam, Epic Games, Battle.net…). Termínala allí.
+Si tu cherches maintenant, rien ne sera coché d'office : le logiciel est peut-être encore là.	Si buscas ahora, no se marcará nada por defecto: puede que el programa siga ahí.
+Tweakium surveille la liste : dès que « {*} » en disparaît, la recherche des restes démarre toute seule.	Tweakium vigila la lista: en cuanto «{0}» desaparezca de ella, la búsqueda de restos empezará sola.
+Le désinstalleur s'est fermé. Je vérifie que « {*} » a bien disparu…	El desinstalador se ha cerrado. Compruebo que «{0}» ha desaparecido de verdad…
+« {*} » n'est plus dans la liste. J'attends que {*} se ferme…	«{0}» ya no está en la lista. Espero a que {1} se cierre…
+En cours : {*}	En curso: {0}
+Windows Installer termine la désinstallation…	Windows Installer está terminando la desinstalación…
+Désinstalleur en cours	Desinstalador en curso
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}, suivi : {*}). Recherche des restes…	«{0}» desinstalado por su desinstalador (terminó tras {1}, seguido: {2}). Buscando restos…
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}). Recherche des restes…	«{0}» desinstalado por su desinstalador (terminó tras {1}). Buscando restos…
+« {*} » : recherche des restes alors qu'il est toujours dans la liste des logiciels installés.	«{0}»: búsqueda de restos aunque sigue en la lista de programas instalados.
+« {*} » : recherche des restes (désinstalleur fini).	«{0}»: búsqueda de restos (desinstalador terminado).
+Liens « {*}: » ouverts par le logiciel	Enlaces «{0}:» abiertos por el programa
+Type de fichier ouvert par le logiciel	Tipo de archivo abierto por el programa
+« Ouvrir avec » vers le logiciel	«Abrir con» hacia el programa
+Entrée du clic droit vers le logiciel	Entrada del clic derecho hacia el programa
+Composant du logiciel : {*}	Componente del programa: {0}
+Extension du clic droit du logiciel	Extensión del clic derecho del programa
+Superposition d'icônes du logiciel (Explorateur)	Superposición de iconos del programa (Explorador)
+Désinstaller {*}	Desinstalar {0}
+Retirer {*}	Quitar {0}
+restes trouvés	restos encontrados
+reste trouvé	resto encontrado

@@ -33,6 +33,9 @@ on:
       backup:
         description: "before-after = run a real backup (Reinstall step 2) with a locked Nvidia shader cache, with the engine of main then of this branch, and print both screenshots of the log"
         default: ""
+      uninstall:
+        description: "yes = install Notepad++ (NSIS), WinMerge (Inno Setup) and PuTTY (MSI) first, then the self-test really uninstalls them, follows each uninstaller to its real end and lists the leftovers"
+        default: "no"
 
 permissions:
   contents: read
@@ -141,6 +144,94 @@ jobs:
           Export-AppliWinget $d
           Get-ChildItem -LiteralPath $d | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
           exit 0
+      - name: Shortcut arrow and compressed-file arrows (really applied, undone and moved from Tweakium 1.0 on this machine)
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          . "$PWD\engine\Tweakium.ps1" -Moteur
+          $ErrorActionPreference = 'Stop'
+          $Script:PointSession = $true   # no restore point on this machine
+          $cle = $Script:CleIconesShell
+          function Lire([string]$n) { $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue; if ($k) { [string]$k.GetValue($n, '', 'DoNotExpandEnvironmentNames') } else { '' } }
+          # 1. The icon file, loaded by Windows itself (LoadImage) at every size: one pixel at alpha 1/255 (so Windows
+          #    sees an alpha layer: an icon whose alpha is 0 everywhere, like shell32.dll,-50 used up to Tweakium 1.0, is
+          #    read as an old icon without one and drawn through its mask) and no pixel the mask keeps (opaque).
+          Add-Type -TypeDefinition @'
+          using System; using System.Runtime.InteropServices;
+          public static class LectureIcone {
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr h, string nom, uint type, int cx, int cy, uint options);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string f, int i, int cx, int cy, IntPtr[] h, uint[] id, uint n, uint options);
+            [DllImport("user32.dll")] static extern bool GetIconInfo(IntPtr h, out ICONINFO ii);
+            [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+            [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+            [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+            [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+            [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int c, out BITMAP bm);
+            [DllImport("gdi32.dll")] static extern int GetDIBits(IntPtr dc, IntPtr bm, uint debut, uint lignes, byte[] octets, ref BIH bi, uint usage);
+            [StructLayout(LayoutKind.Sequential)] struct ICONINFO { public bool fIcon; public int x, y; public IntPtr hbmMask, hbmColor; }
+            [StructLayout(LayoutKind.Sequential)] struct BITMAP { public int bmType, bmWidth, bmHeight, bmWidthBytes; public ushort bmPlanes, bmBitsPixel; public IntPtr bmBits; }
+            [StructLayout(LayoutKind.Sequential)] struct BIH { public int biSize, biWidth, biHeight; public ushort biPlanes, biBitCount; public int biCompression, biSizeImage, biX, biY, biClrUsed, biClrImportant; public int c0, c1; }
+            static byte[] Pixels(IntPtr dc, IntPtr bm, int l, int h) {
+              var bi = new BIH { biSize = 40, biWidth = l, biHeight = -h, biPlanes = 1, biBitCount = 32 };
+              var o = new byte[l * h * 4]; GetDIBits(dc, bm, 0, (uint)h, o, ref bi, 0); return o;
+            }
+            // { size loaded, pixels with alpha, pixels the mask keeps (opaque), highest alpha }
+            static int[] Analyser(IntPtr ic) {
+              if (ic == IntPtr.Zero) return new[] { 0, -1, -1, -1 };
+              ICONINFO ii; GetIconInfo(ic, out ii);
+              BITMAP bm; GetObject(ii.hbmColor, Marshal.SizeOf(typeof(BITMAP)), out bm);
+              IntPtr dc = GetDC(IntPtr.Zero);
+              byte[] c = Pixels(dc, ii.hbmColor, bm.bmWidth, bm.bmHeight), m = Pixels(dc, ii.hbmMask, bm.bmWidth, bm.bmHeight);
+              ReleaseDC(IntPtr.Zero, dc);
+              int alpha = 0, opaques = 0, max = 0;
+              for (int i = 0; i < c.Length; i += 4) { if (c[i + 3] != 0) alpha++; if (c[i + 3] > max) max = c[i + 3]; if (m[i] == 0 && m[i + 1] == 0 && m[i + 2] == 0) opaques++; }
+              DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask); DestroyIcon(ic);
+              return new[] { bm.bmWidth, alpha, opaques, max };
+            }
+            public static int[] Fichier(string f, int n) { return Analyser(LoadImage(IntPtr.Zero, f, 1, n, n, 0x10)); }
+            public static int[] Ressource(string f, int i, int n) { var h = new IntPtr[1]; var id = new uint[1]; return PrivateExtractIcons(f, i, n, n, h, id, 1, 0) == 1 ? Analyser(h[0]) : new[] { 0, -1, -1, -1 }; }
+          }
+          '@
+          [void](New-IconeVide)
+          Write-Host "$($Script:IconeVide): $((Get-Item -LiteralPath $Script:IconeVide).Length) bytes"
+          foreach ($s in 16, 20, 24, 32, 40, 48, 64, 256) {
+            $r = [LectureIcone]::Fichier($Script:IconeVide, $s)
+            $v = [LectureIcone]::Ressource("$env:windir\System32\shell32.dll", -50, $s)
+            Write-Host ("  {0,3} px: Tweakium-blank.ico loaded at {1} px, {2} with alpha (highest {3}), {4} kept by the mask | shell32.dll,-50: {5} px, {6} with alpha (highest {7}), {8} kept by the mask" -f $s, $r[0], $r[1], $r[3], $r[2], $v[0], $v[1], $v[3], $v[2])
+            if ($r[0] -ne $s -or $r[1] -ne 1 -or $r[3] -ne 1 -or $r[2] -ne 0) { throw "The icon is not invisible with an alpha layer at $s px." }
+          }
+          Remove-Item -LiteralPath $Script:IconeVide -Force
+          # 2. Apply both arrows as the switches do, then undo one: the icon stays while the other still uses it.
+          $avant = Lire '29'
+          Invoke-MoteurDirect @('WA_FlecheRaccourci') | Out-Host
+          Write-Host "Applied: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Apply did not write the value or the icon.' }
+          if (-not $Script:Etat.ContainsKey('WA_FlecheRaccourci')) { throw 'Not recorded in etat.json.' }
+          Invoke-MoteurDirect @('WA_FlechesCompresses') | Out-Host
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne $avant) { throw "Undo left 29 = $(Lire '29')" }
+          if (-not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The icon was deleted while 179 still uses it.' }
+          Undo-MoteurIds @('WA_FlechesCompresses')
+          if ((Lire '179') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo left 179 or the icon file.' }
+          # 3. Applied with Tweakium 1.0 (shell32.dll,-50): moved once to the real icon, and undo still takes it away.
+          Set-ValeurRegistre $cle '29' '%windir%\System32\shell32.dll,-50' 'String'
+          $Script:Etat['WA_FlecheRaccourci'] = [pscustomobject]@{ Date = (Get-Date).ToString('s'); Registre = @([pscustomobject]@{ Chemin = $cle; Nom = '29'; Existait = $false; Type = $null; Valeur = $null }); Donnees = @{} }
+          Save-Etat
+          Update-IconesVides
+          Write-Host "Moved from 1.0: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The 1.0 value was not moved to the real icon.' }
+          $bonne = (Get-Item -LiteralPath $Script:IconeVide).Length
+          [IO.File]::WriteAllBytes($Script:IconeVide, [byte[]](0, 0, 1, 0))   # icon from a test build: written again at start-up
+          Update-IconesVides
+          if ((Get-Item -LiteralPath $Script:IconeVide).Length -ne $bonne) { throw 'An old Tweakium icon was not written again.' }
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo after the move left 29 or the icon.' }
+          # 4. Already done by another tool (Winaero's blank.ico): the switch turned off puts Windows back.
+          Set-ValeurRegistre $cle '29' 'C:\Windows\blank.ico' 'String'
+          Reset-MoteurDefaut @('WA_FlecheRaccourci') | Out-Host
+          if ((Lire '29') -ne '') { throw 'The Windows default was not put back.' }
+          Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
+          Write-Host 'Shortcut arrows: icon, apply, undo, move from 1.0 and Windows default all OK.'
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
@@ -189,11 +280,28 @@ jobs:
               default { Write-Host "Unknown: $w" }
             }
           }
+      - name: Apps to really uninstall during the self-test
+        if: inputs.uninstall == 'yes'
+        shell: powershell
+        run: |
+          choco install notepadplusplus.install winmerge putty.install -y --no-progress | Select-Object -Last 12
+          # Opened once, as a user would: they write their settings (leftovers to find after the uninstall).
+          foreach ($e in "$env:ProgramFiles\Notepad++\notepad++.exe", "$env:ProgramFiles\WinMerge\WinMergeU.exe") {
+            if (-not (Test-Path -LiteralPath $e)) { Write-Host "Not found: $e"; continue }
+            $p = Start-Process -FilePath $e -PassThru
+            Start-Sleep 6
+            [void]$p.CloseMainWindow(); Start-Sleep 3
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -match 'Notepad\+\+|WinMerge|PuTTY' } | Format-List DisplayName, UninstallString, InstallLocation
       - name: Self-test in simulation mode
         shell: powershell
         run: |
           $d = 'C:\ProgramData\Tweakium'
           New-Item -ItemType Directory -Force $d | Out-Null
+          # Real uninstalls (inputs.uninstall): the apps installed by the step above, silently, followed to their real end.
+          if ('${{ inputs.uninstall }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_DESINSTALLATION = 'Notepad++|/S;WinMerge|/VERYSILENT /SUPPRESSMSGBOXES /NORESTART;PuTTY|/qn' }
           Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
@@ -209,6 +317,32 @@ jobs:
           if (Test-Path "$env:RUNNER_TEMP\test.txt") { Get-Content "$env:RUNNER_TEMP\test.txt" -Encoding UTF8 }
           Write-Host '===== STARTUP LOG ====='
           Get-Content "$d\dernier-lancement.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+      - name: Start with Windows (real scheduled task, then the hidden start near the clock)
+        shell: powershell
+        run: |
+          # 1. The real task: created, read back (path, normal priority, no time limit, no battery rule), replaced, deleted.
+          $f = "$env:RUNNER_TEMP\lancement.txt"
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-EssaiLancement', $f -PassThru -Wait
+          Get-Content -LiteralPath $f -Encoding UTF8 -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Scheduled task test failed (code $($p.ExitCode))." }
+          # 2. What the task starts (-Fond): no window, the catalogue and pages are prepared, then a 2nd launch shows the window.
+          $journal = 'C:\ProgramData\Tweakium\dernier-lancement.txt'
+          function Lire { try { $s = [IO.File]::Open($journal, 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader($s, [Text.Encoding]::UTF8); $x = $r.ReadToEnd(); $r.Close(); $x } catch { '' } }
+          $t = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Fond' -PassThru
+          for ($i = 0; $i -lt 120; $i++) { Start-Sleep 1; if ((Lire) -match 'pages pr') { break } }
+          Start-Sleep 3
+          $t.Refresh()
+          Write-Host "Hidden start: still running = $(-not $t.HasExited), visible window = $($t.MainWindowHandle -ne 0)"
+          $ok = -not $t.HasExited -and $t.MainWindowHandle -eq 0 -and (Lire) -match 'pages pr'
+          if ($ok) {
+            Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -Wait
+            for ($i = 0; $i -lt 20; $i++) { Start-Sleep 1; $t.Refresh(); if ($t.MainWindowHandle -ne 0) { break } }
+            Write-Host "After a 2nd launch: visible window = $($t.MainWindowHandle -ne 0)"
+            $ok = $t.MainWindowHandle -ne 0
+          }
+          (Lire) -split "`n" | Select-String -Pattern 'Lancé avec Windows|fenêtre|pages prêtes|catalogue chargé|ERREUR|déjà ouvert' | ForEach-Object { Write-Host $_.Line }
+          if (-not $t.HasExited) { Stop-Process -Id $t.Id -Force }
+          if (-not $ok) { throw 'The hidden start near the clock did not work.' }
       - name: What Defender saw
         if: inputs.defender == 'yes'
         shell: powershell

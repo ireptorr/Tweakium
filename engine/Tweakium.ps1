@@ -307,6 +307,125 @@ public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, int[
     [void]$Script:Natif::SystemParametersInfo(0x0004, 0, $valeurs, 3)   # SPI_SETMOUSE
 }
 
+# Petites icônes posées sur les autres (flèche des raccourcis, flèches bleues des fichiers compressés) : pour les
+# retirer, la valeur de « Shell Icons » pointe sur une icône vraiment transparente. L'icône « vide » de Windows
+# (shell32.dll,-50, utilisée jusqu'à Tweakium 1.0) ne l'est pas : l'explorateur finit par la dessiner en carré
+# noir sur les icônes du Bureau, même après un redémarrage de l'explorateur. Le fichier va dans le dossier de
+# Windows (comme chez Winaero) : il ne part pas avec les données de Tweakium, et une valeur qui pointe sur un
+# fichier disparu donne aussi des carrés.
+$Script:CleIconesShell = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+$Script:IconeVide = Join-Path $env:windir 'Tweakium-blank.ico'
+$Script:IconeVideValeur = $Script:IconeVide + ',0'
+$Script:CacheIconesDemande = $false   # mis à $true par ces réglages : Restart-Explorateur vide alors le cache des icônes
+
+# Icône de 16 à 256 pixels en 32 bits, invisible par tous les chemins de dessin de Windows :
+# - un pixel a une transparence de 1 sur 255 (invisible), les autres 0. Une icône dont TOUS les pixels sont à 0
+#   (comme shell32.dll,-50) est prise par Windows pour une vieille icône sans couche de transparence : il passe alors
+#   par le masque, et si le masque se perd (cache des icônes), le noir des pixels s'affiche, d'où les carrés noirs ;
+# - le masque est à 1 (transparent) partout, pour les programmes qui ne lisent pas la transparence.
+# Écrite seulement si elle manque ou a changé ; renvoie $true quand le fichier a été écrit.
+function New-IconeVide {
+    if ($Script:Simulation) { return }
+    $tailles = 16, 20, 24, 32, 40, 48, 64, 256
+    $images = New-Object System.Collections.Generic.List[byte[]]
+    foreach ($n in $tailles) {
+        $pixels = $n * $n * 4                                         # bleu, vert, rouge, alpha
+        $masque = [int][math]::Ceiling($n / 32.0) * 4 * $n            # lignes de 32 bits
+        $b = New-Object byte[] (40 + $pixels + $masque)
+        [BitConverter]::GetBytes([int]40).CopyTo($b, 0)              # en-tête BITMAPINFOHEADER
+        [BitConverter]::GetBytes([int]$n).CopyTo($b, 4)
+        [BitConverter]::GetBytes([int]($n * 2)).CopyTo($b, 8)        # hauteur doublée : image + masque
+        [BitConverter]::GetBytes([int16]1).CopyTo($b, 12)
+        [BitConverter]::GetBytes([int16]32).CopyTo($b, 14)
+        [BitConverter]::GetBytes([int]($pixels + $masque)).CopyTo($b, 20)
+        $b[40 + $pixels - 1] = 1                                      # dernier pixel : alpha 1 sur 255
+        for ($i = 40 + $pixels; $i -lt $b.Length; $i++) { $b[$i] = 0xFF }
+        $images.Add($b)
+    }
+    $ms = New-Object System.IO.MemoryStream
+    $w = New-Object System.IO.BinaryWriter $ms
+    $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$tailles.Count)
+    $position = 6 + 16 * $tailles.Count
+    for ($k = 0; $k -lt $tailles.Count; $k++) {
+        $c = if ($tailles[$k] -ge 256) { 0 } else { $tailles[$k] }   # 0 = 256 pixels
+        $w.Write([byte]$c); $w.Write([byte]$c); $w.Write([byte]0); $w.Write([byte]0)
+        $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$images[$k].Length); $w.Write([uint32]$position)
+        $position += $images[$k].Length
+    }
+    foreach ($b in $images) { $w.Write($b) }
+    $w.Flush()
+    $octets = $ms.ToArray()
+    if (Test-Path -LiteralPath $Script:IconeVide) {
+        $deja = [System.IO.File]::ReadAllBytes($Script:IconeVide)
+        if ($deja.Length -eq $octets.Length -and [Convert]::ToBase64String($deja) -eq [Convert]::ToBase64String($octets)) { return $false }
+    }
+    [System.IO.File]::WriteAllBytes($Script:IconeVide, $octets)
+    return $true
+}
+
+# Appliquer d'un de ces réglages : la valeur vient d'être écrite. Sans le fichier, elle pointerait sur une icône
+# absente (carrés noirs) : elle est alors remise comme avant tout de suite, et le réglage échoue.
+function Add-IconeVide([string]$Id) {
+    try { [void](New-IconeVide) }
+    catch {
+        if ($Script:Etat.ContainsKey($Id)) { foreach ($s in @($Script:Etat[$Id].Registre)) { if ($s) { try { Restore-ValeurRegistre $s } catch { } } } }
+        throw "icône transparente impossible à écrire dans $($Script:IconeVide) : $($_.Exception.Message)"
+    }
+    $Script:CacheIconesDemande = $true
+}
+
+# Annuler ou remettre comme Windows : le fichier part quand plus aucune valeur de « Shell Icons » ne s'en sert.
+function Remove-IconeVideSiInutile {
+    $Script:CacheIconesDemande = $true
+    if ($Script:Simulation) { return }
+    $cle = Get-Item -LiteralPath $Script:CleIconesShell -ErrorAction SilentlyContinue
+    if ($cle) {
+        foreach ($n in $cle.GetValueNames()) {
+            if ([string]$cle.GetValue($n, '', 'DoNotExpandEnvironmentNames') -like '*Tweakium-blank.ico*') { return }
+        }
+    }
+    Remove-Item -LiteralPath $Script:IconeVide -Force -ErrorAction SilentlyContinue
+}
+
+# L'explorateur vient d'être arrêté (Windows le relance tout seul) : ses fichiers de cache d'icônes ne sont plus
+# ouverts. Sans ce ménage, il peut garder les anciennes images (dont les carrés noirs) d'un redémarrage à l'autre.
+function Clear-CacheIcones($Processus) {
+    foreach ($p in @($Processus)) { try { [void]$p.WaitForExit(5000) } catch { } }
+    $fichiers = @(Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Explorer') -Filter 'iconcache_*.db' -Force -ErrorAction SilentlyContinue)
+    $ancien = Join-Path $env:LOCALAPPDATA 'IconCache.db'
+    if (Test-Path -LiteralPath $ancien) { $fichiers += Get-Item -LiteralPath $ancien -Force }
+    $effaces = 0
+    foreach ($f in $fichiers) { try { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $effaces++ } catch { } }
+    try { & "$env:windir\System32\ie4uinit.exe" -show | Out-Null } catch { }
+    if ($effaces) { Write-Journal 'Cache des icônes vidé : l''explorateur les redessine.' }
+}
+
+# Au démarrage, pour ces réglages appliqués par Tweakium :
+# - Tweakium 1.0 et avant les faisait pointer sur shell32.dll,-50 : ils passent une fois sur la vraie icône
+#   transparente ; ce qui était là avant reste sauvé dans etat.json (l'annulation le remet) ;
+# - l'icône de Tweakium manque ou date d'une version d'essai : elle est réécrite.
+function Update-IconesVides {
+    if ($Script:Simulation) { return }
+    $cle = Get-Item -LiteralPath $Script:CleIconesShell -ErrorAction SilentlyContinue
+    if (-not $cle) { return }
+    $anciennes = 0; $refaite = $false
+    foreach ($r in @(@('WA_FlecheRaccourci', '29'), @('WA_FlechesCompresses', '179'))) {
+        if (-not $Script:Etat.ContainsKey($r[0])) { continue }
+        $v = [string]$cle.GetValue($r[1], '', 'DoNotExpandEnvironmentNames')
+        if ($v -like '*shell32.dll,-50') {
+            [void](New-IconeVide)
+            Set-ValeurRegistre $Script:CleIconesShell $r[1] $Script:IconeVideValeur 'String'
+            $anciennes++
+        }
+        elseif ($v -like '*Tweakium-blank.ico*' -and (New-IconeVide)) { $refaite = $true }
+    }
+    if ($anciennes) { Write-Journal 'Flèches des icônes : l''ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.' 'OK' }
+    elseif ($refaite) { Write-Journal 'Flèches des icônes : l''icône transparente de Tweakium est réécrite.' 'OK' }
+    else { return }
+    $Script:CacheIconesDemande = $true
+    Restart-Explorateur
+}
+
 function Get-PlanActif {
     $sortie = (powercfg /getactivescheme) -join ' '
     return [regex]::Match($sortie, $Script:RegexGuid).Value
@@ -940,8 +1059,12 @@ function New-PointRestauration {
 
 function Restart-Explorateur {
     if ($Script:Simulation) { return }
+    $cache = $Script:CacheIconesDemande
+    $Script:CacheIconesDemande = $false
     Write-Journal 'Redémarrage de l''explorateur pour afficher les changements...'
+    $avant = @(Get-Process -Name explorer -ErrorAction SilentlyContinue)
     Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+    if ($cache) { Clear-CacheIcones $avant }
 }
 
 # Texte de la question posée pour chaque élément orange ou rouge.
@@ -1117,6 +1240,7 @@ function Update-EtatLignesGardees {
     }
 }
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
+try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
 
 # ---------------------------------------------------------------------------
 # 8. Mode console

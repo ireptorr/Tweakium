@@ -65,6 +65,9 @@ namespace Tweakium
                 couleurs.Add(h);
                 return m.Groups[1].Value + "=\"{DynamicResource C" + h + "}\"";
             });
+            // Textes écrits dans les modèles du XAML (sans nom pour les retrouver après) : traduits avant la lecture.
+            foreach (string t in new[] { "Effacer la recherche (Échap)", "Effacer la recherche" })
+                xaml = xaml.Replace("\"" + t + "\"", "\"" + System.Security.SecurityElement.Escape(L.T(t)) + "\"");
             Fenetre = (Window)XamlReader.Parse(xaml);
             // Icône de la fenêtre et de la barre des tâches lue dans le .exe : Windows garde sinon en cache l'ancienne icône d'un fichier du même nom.
             try
@@ -168,7 +171,7 @@ namespace Tweakium
                 if (catalogueCharge && !Statuts.Calcul && Direct.EnCours.Count == 0 && (DateTime.Now - Statuts.DernierCalcul).TotalSeconds > 5)
                     Statuts.Rafraichir(true);
             };
-            Fenetre.ContentRendered += delegate { Programme.Ecran.Fermer(); Programme.Trace("fenêtre affichée"); Demarrer(); };
+            Fenetre.ContentRendered += delegate { Programme.Ecran.Fermer(); Programme.Trace("fenêtre affichée"); if (!demarre) Demarrer(); };
             Statuts.Changes += delegate
             {
                 foreach (var p in Pages) if (p.Construite) { try { p.Actualiser(); } catch (Exception e) { Programme.Trace("Actualiser " + p.Cle + " : " + e); } }
@@ -189,8 +192,18 @@ namespace Tweakium
             racine.LayoutTransform = new ScaleTransform(e, e);
         }
 
+        // Lancé avec Windows (-Fond) : tout se prépare sans fenêtre (catalogue, pages, recherche de mise à jour, réglages
+        // défaits) et Tweakium attend près de l'horloge. La fenêtre s'affiche au clic sur l'icône, sans tout refaire.
+        public void DemarrerEnFond()
+        {
+            Notifications.CommencerEnFond();
+            Demarrer();
+        }
+
+        bool demarre;
         void Demarrer()
         {
+            demarre = true;
             Etat.LireFichier();
             ContenuIso.NettoyerAuDemarrage();
             U.Fond(Materiel.Detecter, delegate
@@ -381,7 +394,11 @@ namespace Tweakium
             U.Cellule(g, nb, 2);
             libellesMenu.Add(lib); libellesMenu.Add(nb);
             p.NombreNav = nb;
+            // Infobulle de toute la ligne (le nom, et ce que compte le nombre : MajNombres), à droite du menu
+            // pour ne pas cacher les lignes du dessous.
             rb.ToolTip = L.T(p.Titre);
+            ToolTipService.SetPlacement(rb, PlacementMode.Right);
+            ToolTipService.SetHorizontalOffset(rb, 8);
             System.Windows.Automation.AutomationProperties.SetName(rb, L.T(p.Titre));
             rb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             rb.Content = g;
@@ -535,7 +552,9 @@ namespace Tweakium
             if (oui) barre.Opacity = 1; else barre.ClearValue(UIElement.OpacityProperty);
         }
 
-        // Nombres à droite du menu : réglages appliqués par thème, nombre de logiciels…
+        // Nombres à droite du menu : réglages de la page faits par Tweakium (PageReglages.NombreActuel).
+        // Ce qu'ils comptent est dit dans l'infobulle de toute la ligne : seul le petit chiffre en avait une,
+        // et personne ne tombait dessus.
         public void MajNombres()
         {
             foreach (var p in Pages)
@@ -544,8 +563,22 @@ namespace Tweakium
                 string n = "";
                 try { n = p.NombreActuel() ?? ""; } catch { }
                 p.NombreNav.Text = L.T(n);
-                p.NombreNav.ToolTip = string.IsNullOrEmpty(n) ? null : L.T(p.InfoNombre(n));
+                string info = string.IsNullOrEmpty(n) ? null : p.InfoNombre(n);
+                if (p.Nav == null) continue;
+                p.Nav.ToolTip = BulleMenu(p.Titre, info);
+                System.Windows.Automation.AutomationProperties.SetName(p.Nav, L.T(p.Titre) + (info == null ? "" : " : " + L.T(info)));
             }
+        }
+
+        // Infobulle d'une ligne du menu : le nom de la page, puis ce que compte son nombre quand il y en a un.
+        static object BulleMenu(string titre, string info)
+        {
+            if (string.IsNullOrEmpty(info)) return L.T(titre);
+            var sp = new StackPanel();
+            sp.MaxWidth = 320;
+            sp.Children.Add(U.Gras(titre, Coul.Texte, Police.Nom));
+            sp.Children.Add(U.Texte(info, Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0)));
+            return sp;
         }
 
         public Page PageDe(string cle) { return Pages.FirstOrDefault(x => x.Cle == cle); }
