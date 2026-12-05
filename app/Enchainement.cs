@@ -3,6 +3,7 @@
 // jusqu'à l'étape suivante pas encore faite, et sa carte s'allume un instant de la couleur de l'étape.
 // Rien ne bouge quand l'étape a échoué ou fini avec des erreurs (tu dois voir ce qui n'a pas marché), quand tu es déjà
 // plus bas, ou quand tu lis plus haut. Page cachée ou fenêtre réduite : ça se fait quand tu y reviens.
+// La molette, un clic ou une touche arrêtent le défilement tout de suite.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -136,7 +137,8 @@ namespace Tweakium
             if (arreterDefilement != null) arreterDefilement();
             double depart = sv.VerticalOffset, distance = cible - depart;
             if (Math.Abs(distance) < 1) return;
-            if (!SystemParameters.ClientAreaAnimation) { sv.ScrollToVerticalOffset(cible); return; }
+            // Toujours animé, comme le reste de Tweakium : les réglages « performances » de Windows coupent souvent ses
+            // animations (SystemParameters.ClientAreaAnimation), et la page sauterait alors d'un coup.
             double duree = Math.Min(900, Math.Max(420, 300 + Math.Abs(distance) * 0.3)) * Ralenti;
             double bas = Math.Min(depart, cible) - 4, haut = Math.Max(depart, cible) + 4;
             var horloge = Stopwatch.StartNew();
@@ -206,16 +208,6 @@ namespace Tweakium
             };
             eteindre = remettre;
             double r = Ralenti;
-            if (!SystemParameters.ClientAreaAnimation)
-            {
-                pBord.Color = teinte;
-                pFond.Color = fondTeinte;
-                var m = new System.Windows.Threading.DispatcherTimer();
-                m.Interval = TimeSpan.FromMilliseconds(1600 * r);
-                m.Tick += delegate { m.Stop(); remettre(); };
-                m.Start();
-                return;
-            }
             // Monte vite (0,3 s), reste allumée pendant l'arrivée, puis s'éteint lentement (fin à 2,6 s).
             var aBord = Couleurs(bord, teinte, r);
             aBord.Completed += delegate { remettre(); };
