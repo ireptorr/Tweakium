@@ -6819,3 +6819,86 @@ Pilote installé. Pas besoin de redémarrer.	Treiber installiert. Kein Neustart 
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Treiber installiert. Nvidia verlangt einen Neustart des PCs zum Abschluss.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation vom Nvidia-Installer abgebrochen (Code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	Der Nvidia-Installer ist fehlgeschlagen (Code {0}). Starte den PC neu und versuche es erneut. Sein Protokoll: {1}
+Tweakium se rouvre tout seul dans {0} s, à la même place.	Tweakium öffnet sich in {0} s von selbst wieder, am selben Ort.
+Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	Tweakium öffnet sich von selbst wieder, sobald die laufende Arbeit fertig ist.
+La nouvelle version s'ouvrira au prochain lancement de Tweakium.	Die neue Version öffnet sich beim nächsten Start von Tweakium.
+Tweakium est à jour : version {*}.	Tweakium ist auf dem neuesten Stand: Version {0}.
+Tweakium s'est mis à jour : {*} → {*}.	Tweakium hat sich aktualisiert: {0} → {1}.
+Windows bloque Tweakium dans ce dossier (« Accès contrôlé aux dossiers » de Sécurité Windows). Autorise Tweakium dans Sécurité Windows, ou range-le dans un autre dossier, puis réessaie.	Windows blockiert Tweakium in diesem Ordner („Überwachter Ordnerzugriff“ in der Windows-Sicherheit). Erlaube Tweakium in der Windows-Sicherheit oder verschiebe es in einen anderen Ordner und versuche es dann erneut.
+Windows refuse de modifier le dossier de Tweakium ({0}).	Windows verweigert Änderungen am Ordner von Tweakium ({0}).
+Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	Was Tweakium ist, wie es deinen PC schützt, und seine Updates.
+Des réglages de Windows simples, expliqués et réversibles.	Einfache, erklärte und umkehrbare Windows-Einstellungen.
+Rechercher une mise à jour	Nach Updates suchen
+Version	Version
+Langues	Sprachen
+chacun expliqué	jede erklärt
+voir les crédits	siehe Mitwirkende
+Ouvrir la page Crédits	Seite „Mitwirkende“ öffnen
+Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.	Ein Klick genügt: Tweakium aktualisiert sich selbst, am selben Ort, und öffnet sich von selbst wieder.
+Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.	Tweakium fragt GitHub beim Start nach der neuesten veröffentlichten Version, danach alle 6 Stunden, solange es geöffnet bleibt: eine einzige Adresse, keine Daten über dich oder deinen PC.
+Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher et aucun autre fichier n'apparaît.	Das neue Tweakium wird geprüft (Größe, von GitHub angegebener SHA-256-Fingerabdruck, Produktname) und ersetzt dann das alte unter demselben Namen: Deine Verknüpfungen funktionieren weiter und es erscheint keine andere Datei.
+Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.	Deine Einstellungen und alles, was du gemacht hast (C:\\ProgramData\\Tweakium), bleiben, wie sie sind.
+Pour quel PC	Für welchen PC
+Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.	Windows 10 und 11, alle Editionen (LTSC eingeschlossen), auf Desktop-PC oder Laptop, mit einer Grafikkarte von Nvidia, AMD oder Intel.
+Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.	Tweakium liest deine Hardware aus und blendet aus, was deinen PC nicht betrifft (zum Beispiel Nvidia-Einstellungen ohne Nvidia-Karte). Seine Tipps passen sich an das an, was es erkennt.
+Comment Tweakium protège ton PC	Wie Tweakium deinen PC schützt
+Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.	Jede Einstellung nennt ihr Risiko, und alles, was sich rückgängig machen lässt, geht mit einem Klick zurück.
+Un profil peut le cocher d'avance.	Ein Profil kann sie vorab ankreuzen.
+Jamais coché d'avance : Tweakium te demande.	Nie vorab angekreuzt: Tweakium fragt dich.
+Jamais coché d'avance, avec un avertissement.	Nie vorab angekreuzt, mit einer Warnung.
+Point de restauration	Wiederherstellungspunkt
+Windows en crée un avant chaque série de réglages.	Windows erstellt vor jeder Reihe von Einstellungen einen.
+Retour en arrière	Zurück zum Vorherigen
+La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant.	Der ursprüngliche Wert wird gespeichert: Die Schaltfläche ↶ stellt genau den vorherigen Zustand wieder her.
+Ce qui ne s'annule pas	Was sich nicht rückgängig machen lässt
+Supprimer une appli, par exemple : c'est signalé avant de le faire.	Zum Beispiel eine App entfernen: Das wird vorher angezeigt.
+Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.	Nur aus den offiziellen Quellen der Hersteller, wenn möglich geprüft.
+Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.	Programme: winget (offizielle Quellen der Hersteller). Rufus, PresentMon und die anderen Werkzeuge: bei Bedarf von ihrem offiziellen GitHub geladen, Signatur geprüft.
+Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.	Keine .exe wird vom GitHub von Ultimate oder aus dem CAPET-Paket geladen: Tweakium öffnet die offizielle Website.
+Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).	Einziges ausgelassenes Element: das Skript „Keys“ von Ultimate (illegale Windows-Aktivierung).
+Tes données	Deine Daten
+Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.	Alles, was Tweakium speichert, bleibt auf deinem PC, in einem einzigen Ordner.
+Valeurs d'origine des réglages : {*}	Ursprüngliche Werte der Einstellungen: {0}
+Journal complet : {*}	Vollständiges Protokoll: {0}
+Ouvrir le dossier de Tweakium	Ordner von Tweakium öffnen
+Ouvrir le journal	Protokoll öffnen
+Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.	Tweakium steht unter der MIT-Lizenz. Die Quellen jeder Einstellung und ihre Lizenzen stehen auf der Seite „Mitwirkende“.
+Voir les crédits	Mitwirkende ansehen
+Recherche d'une mise à jour…	Suche nach Updates…
+Tweakium demande à GitHub la dernière version publiée.	Tweakium fragt GitHub nach der neuesten veröffentlichten Version.
+{0} installée	{0} installiert
+{0} disponible	{0} verfügbar
+Tweakium {*} est disponible	Tweakium {0} ist verfügbar
+Tu as la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Du hast {0}. Deine Einstellungen und alles, was du gemacht hast, bleiben erhalten.
+Il s'ouvrira au prochain lancement de Tweakium.	Es öffnet sich beim nächsten Start von Tweakium.
+Pas de dépôt GitHub réglé	Kein GitHub-Repository festgelegt
+Fichier github-repo.txt.	Datei github-repo.txt.
+pas vérifiée	nicht geprüft
+GitHub ne répond pas	GitHub antwortet nicht
+Vérifie ta connexion à Internet, puis réessaie.	Prüfe deine Internetverbindung und versuche es dann erneut.
+à jour	aktuell
+Tweakium est à jour	Tweakium ist auf dem neuesten Stand
+Tu as la {*}, la dernière version publiée.	Du hast {0}, die neueste veröffentlichte Version.
+pas encore vérifiée	noch nicht geprüft
+Pas encore vérifié	Noch nicht geprüft
+Tweakium regarde tout seul au démarrage, s'il a Internet.	Tweakium prüft das beim Start von selbst, wenn Internet da ist.
+Merci à ces projets.	Danke an diese Projekte.
+Leurs réglages sont réécrits et expliqués dans Tweakium, chacun avec sa source.	Ihre Einstellungen sind in Tweakium neu geschrieben und erklärt, jede mit ihrer Quelle.
+Textes des licences	Lizenztexte
+Réglages repris	Übernommene Einstellungen
+Sous licence MIT	Unter MIT-Lizenz
+projets et documentations	Projekte und Dokumentationen
+avec leur source	mit ihrer Quelle
+libres de réutilisation	frei wiederverwendbar
+Réglages de Windows	Windows-Einstellungen
+Les projets d'où viennent les réglages, réécrits et expliqués ici.	Die Projekte, aus denen die Einstellungen stammen, hier neu geschrieben und erklärt.
+Carte graphique et réseau	Grafikkarte und Netzwerk
+Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.	Was die Seiten Nvidia, Nvidia Profile Inspector und Netzwerkadapter nutzen.
+Outils pris au besoin	Werkzeuge, die bei Bedarf geladen werden
+Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.	Nicht in Tweakium enthalten: von ihrer offiziellen Website geladen, nur wenn du sie brauchst.
+La source de chacun des {*} réglages.	Die Quelle jeder der {0} Einstellungen.
+Rechercher un réglage ou une source…	Einstellung oder Quelle suchen…
+Aucun réglage ne correspond.	Keine Einstellung passt.
+Documentation	Dokumentation
+MIT	MIT
+GPLv3	GPLv3

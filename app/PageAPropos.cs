@@ -77,7 +77,7 @@ namespace Tweakium
 
             // Pour quel PC.
             Liste.Children.Add(Cartes.Carte("E7F4", Cartes.Pervenche, "Pour quel PC", "Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.",
-                "Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (bouton « Tout afficher » pour le voir quand même). Ses conseils s'adaptent à ce qu'il détecte.", out corps));
+                "Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.", out corps));
 
             // Comment Tweakium protège ton PC : le risque en couleur, puis ce qui est fait avant chaque changement.
             Liste.Children.Add(Cartes.Carte("EA18", Cartes.Menthe, "Comment Tweakium protège ton PC", "Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.", null, out corps));
