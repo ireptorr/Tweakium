@@ -1,9 +1,13 @@
 ﻿// Tweakium : téléchargement des ISO de Windows dans l'outil, sans aucune fenêtre. La progression va dans le journal
 // du bas et dans le badge « Travail en cours », l'empreinte SHA-256 est calculée à la fin, puis l'ISO est repris tout
 // seul à l'étape « Créer la clé USB ».
-// Hébergeurs protégés par un défi anti-robot (buzzheavier.com, Cloudflare) : ils refusent tout programme. La page du
-// fichier s'ouvre alors dans le navigateur ; après le clic sur « Download », Tweakium suit le fichier dans le dossier
-// Téléchargements et le reprend tout seul. Tweakium ne contourne jamais ces protections.
+// Copies vérifiées : quand l'empreinte officielle d'un ISO est connue (ISO LTSC, figés depuis leur sortie), Tweakium le
+// prend directement sur archive.org, qui accepte les programmes, en plusieurs morceaux à la fois. La copie n'est
+// gardée que si son SHA-256 est celui de l'ISO de Microsoft.
+// Hébergeurs protégés par une vérification humaine (buzzheavier.com : défi Cloudflare ; zerofs.link : CAPTCHA) : leur
+// page s'ouvre dans une fenêtre de Tweakium (FenetreWeb.cs, WebView2), la personne clique elle-même, et le fichier
+// arrive directement dans le bon dossier. Sans WebView2, la page s'ouvre dans le navigateur et Tweakium suit le
+// fichier dans Téléchargements. Tweakium ne résout ni ne contourne jamais ces protections.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -41,8 +45,29 @@ namespace Tweakium
             { "French", "fr-fr" }, { "French Canadian", "fr-ca" }, { "English", "en-us" }, { "English International", "en-gb" }, { "German", "de-de" },
             { "Spanish", "es-es" }, { "Italian", "it-it" }, { "Portuguese", "pt-pt" }, { "Brazilian Portuguese", "pt-br" }, { "Arabic", "ar-sa" }
         };
-        // Hébergeurs qui imposent un défi anti-robot à tout programme : on passe directement par le navigateur.
-        static readonly string[] HotesNavigateur = { "buzzheavier.com" };
+        // Hébergeurs qui imposent une vérification humaine à tout programme : leur page s'ouvre (fenêtre de Tweakium).
+        static readonly string[] HotesNavigateur = { "buzzheavier.com", "zerofs.link" };
+
+        // ----- ISO dont l'empreinte officielle est connue (fichiers figés : ils ne changent jamais) -----
+        // Empreintes : files.rg-adguard.net (liste des fichiers de Microsoft). Copies : archive.org, qui publie le SHA-1 de
+        // chaque fichier ; une copie n'est prise que si ce SHA-1 et la taille sont ceux de Microsoft, puis gardée seulement
+        // si son SHA-256 l'est aussi. Autres copies : cherchées sur archive.org par le nom exact du fichier.
+        public class IsoConnu { public string Nom, Sha256, Sha1; public long Taille; public string[] Copies; }
+        public static readonly IsoConnu[] Connus =
+        {
+            new IsoConnu { Nom = "en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso", Taille = 5144817664L,
+                           Sha256 = "4F59662A96FC1DA48C1B415D6C369D08AF55DDD64E8F1C84E0166D9E50405D7A", Sha1 = "D5DD0A493B6A9C92F7F2A54BB2FB2544587A15FD",
+                           Copies = new[] { "en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814_202411", "windows-11-iot-enterprise-ltsc-2024", "en-us_windows_11_iot_enterprise_ltsc_2024" } }
+        };
+        public static IsoConnu Connu(string nom)
+        {
+            if (string.IsNullOrEmpty(nom)) return null;
+            // « nom (1).iso » : le même fichier, renommé par un navigateur.
+            string n = Regex.Replace(Path.GetFileName(nom), @" \(\d+\)(\.iso)$", "$1", RegexOptions.IgnoreCase);
+            return Connus.FirstOrDefault(c => string.Equals(c.Nom, n, StringComparison.OrdinalIgnoreCase));
+        }
+        // Nombre de morceaux téléchargés à la fois sur les copies (archive.org limite le débit de chaque connexion).
+        const int Morceaux = 6;
 
         // ----- Dossier Téléchargements réel (il peut avoir été déplacé sur un autre disque) -----
         [DllImport("shell32.dll")]
@@ -136,11 +161,84 @@ namespace Tweakium
                 if (lien == null) { Journal.Ecrire("Lien introuvable pour " + nom + " : la page de massgrave.dev a peut-être changé.", "Erreur"); U.SurUI(delegate { U.Lien(p.Page); }); Liberer(); return; }
                 string hote = new Uri(lien).Host.ToLowerInvariant();
                 Journal.Ecrire("   Fichier : " + nom + " (hébergé sur " + hote + ")");
-                if (HotesNavigateur.Any(h => hote == h || hote.EndsWith("." + h))) { ViaNavigateur(lien, nom, hote); return; }
                 string fichier = Path.Combine(dossier, nom);
-                if (Telecharger(lien, fichier)) Finaliser(fichier);
-                else ViaNavigateur(lien, nom, hote);
+                // 1. Copie vérifiée (empreinte officielle connue) : téléchargée directement, sans page ni clic.
+                var connu = Connu(nom);
+                if (connu != null && DepuisCopies(connu, fichier)) return;
+                // 2. Hébergeur protégé : sa page dans une fenêtre de Tweakium, la personne clique elle-même.
+                if (HotesNavigateur.Any(h => hote == h || hote.EndsWith("." + h))) { ViaFenetre(lien, nom, hote, dossier); return; }
+                if (Telecharger(lien, fichier)) { if (!Finaliser(fichier)) Liberer(); }
+                else ViaFenetre(lien, nom, hote, dossier);
             });
+        }
+
+        // ----- Copies vérifiées sur archive.org -----
+        // true : l'ISO est téléchargé, son SHA-256 est celui de Microsoft et il est repris pour la suite. false : aucune
+        // copie utilisable (absente, autre empreinte, serveur indisponible) : on passe à l'hébergeur de massgrave.dev.
+        static bool DepuisCopies(IsoConnu c, string fichier)
+        {
+            Progression.Etape(op, "Recherche d'une copie vérifiée");
+            Badge("ISO : recherche d'une copie vérifiée…");
+            Journal.Ecrire("   Recherche d'une copie identique à l'ISO de Microsoft sur archive.org (empreinte connue)…");
+            var essayes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string id in c.Copies.Concat(ChercherCopies(c.Nom)))
+            {
+                SiArrete();
+                if (!essayes.Add(id)) continue;
+                string url;
+                try { url = CopieArchive(id, c); }
+                catch (Exception e) { Programme.Trace("archive.org " + id + " : " + e.Message); continue; }
+                if (url == null) continue;
+                Journal.Ecrire("   Copie trouvée : archive.org/details/" + id + " (taille et SHA-1 identiques à ceux de Microsoft).");
+                Progression.Etape(op, "Copie vérifiée (archive.org)");
+                try
+                {
+                    if (!TelechargerEnMorceaux(url, fichier, c.Taille)) continue;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception e)
+                {
+                    Journal.Ecrire("   Copie archive.org/details/" + id + " : " + e.Message, "Attention");
+                    continue;
+                }
+                if (Finaliser(fichier)) return true;
+            }
+            Journal.Ecrire("   Aucune copie vérifiée disponible pour l'instant : passage par l'hébergeur de massgrave.dev.", "Attention");
+            return false;
+        }
+
+        // Lien de téléchargement du fichier dans un élément d'archive.org, s'il a la taille et le SHA-1 attendus (sinon null).
+        public static string CopieArchive(string id, IsoConnu c)
+        {
+            if (!Regex.IsMatch(id ?? "", @"^[A-Za-z0-9._-]+$")) return null;
+            object meta = J.Lire(Web.Texte("https://archive.org/metadata/" + id, 30000, "Tweakium"));
+            var fichiers = J.V(meta, "files") as object[];
+            if (fichiers == null) return null;
+            foreach (object f in fichiers)
+            {
+                string nom = J.S(f, "name");
+                if (!string.Equals(nom.Split('/').Last(), c.Nom, StringComparison.OrdinalIgnoreCase)) continue;
+                long taille;
+                if (!long.TryParse(J.S(f, "size"), out taille) || taille != c.Taille) continue;
+                if (!string.Equals(J.S(f, "sha1"), c.Sha1, StringComparison.OrdinalIgnoreCase)) continue;
+                return "https://archive.org/download/" + id + "/" + string.Join("/", nom.Split('/').Select(x => Uri.EscapeDataString(x)).ToArray());
+            }
+            return null;
+        }
+
+        // Autres éléments d'archive.org qui portent ce nom de fichier (recherche plein texte ; vérifiés ensuite un par un).
+        static IEnumerable<string> ChercherCopies(string nom)
+        {
+            var ids = new List<string>();
+            try
+            {
+                string q = Uri.EscapeDataString(Path.GetFileNameWithoutExtension(nom));
+                object r = J.Lire(Web.Texte("https://archive.org/advancedsearch.php?q=" + q + "&fl%5B%5D=identifier&rows=25&output=json", 30000, "Tweakium"));
+                var docs = J.V(J.V(r, "response"), "docs") as object[];
+                if (docs != null) foreach (object d in docs) { string id = J.S(d, "identifier"); if (id.Length > 0) ids.Add(id); }
+            }
+            catch (Exception e) { Programme.Trace("archive.org, recherche : " + e.Message); }
+            return ids;
         }
 
         // Nom et lien de l'ISO d'un produit dans une langue (« fr-fr ») ; nom null = pas dans la liste. Hors du fil de la fenêtre.
@@ -218,7 +316,7 @@ namespace Tweakium
                 string nom = Uri.UnescapeDataString(new Uri(url).Segments.Last());
                 if (!nom.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) || nom.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) nom = "Windows" + win + "-" + langue.Replace(" ", "") + "-x64.iso";
                 string fichier = Path.Combine(dossier, nom);
-                if (Telecharger(url, fichier)) Finaliser(fichier);
+                if (Telecharger(url, fichier)) { if (!Finaliser(fichier)) Liberer(); }
                 else
                 {
                     Journal.Ecrire("Les serveurs de Microsoft ont refusé le téléchargement : la page officielle s'ouvre.", "Erreur");
@@ -351,6 +449,150 @@ namespace Tweakium
             return true;
         }
 
+        // ----- Téléchargement en plusieurs morceaux à la fois (copies vérifiées) -----
+        // Les serveurs comme archive.org limitent le débit de chaque connexion : le fichier est coupé en morceaux reçus en
+        // même temps. « .part.morceaux » garde ce que chaque morceau a reçu : un arrêt (bouton, coupure, Tweakium fermé)
+        // reprend là où il s'était arrêté. false : le serveur ne sert pas ce fichier (taille différente, pas de reprise).
+        static bool TelechargerEnMorceaux(string url, string fichier, long taille)
+        {
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch { }
+            if (ServicePointManager.DefaultConnectionLimit < 4 * Morceaux) ServicePointManager.DefaultConnectionLimit = 4 * Morceaux;
+            Directory.CreateDirectory(Path.GetDirectoryName(fichier));
+            // Adresse finale (archive.org renvoie vers un de ses serveurs) et taille réelle, demandées avec un seul octet.
+            string finale; long total = -1;
+            var req = (HttpWebRequest)WebRequest.Create(url);
+            req.UserAgent = "Tweakium";
+            req.Timeout = 60000;
+            req.AddRange(0L, 0L);
+            using (var rep = (HttpWebResponse)req.GetResponse())
+            {
+                finale = rep.ResponseUri.AbsoluteUri;
+                var m = Regex.Match(rep.Headers["Content-Range"] ?? "", @"/(\d+)\s*$");
+                if (rep.StatusCode != HttpStatusCode.PartialContent || !m.Success || !long.TryParse(m.Groups[1].Value, out total)) total = -1;
+            }
+            if (total <= 0 || (taille > 0 && total != taille))
+            {
+                Journal.Ecrire("   Ce serveur ne sert pas le fichier attendu (" + (total > 0 ? U.Taille(total) : "taille inconnue") + ").", "Attention");
+                return false;
+            }
+            string partiel = fichier + ".part", carnet = fichier + ".part.morceaux";
+            long[][] morceaux = LireCarnet(carnet, total);
+            if (morceaux == null || !File.Exists(partiel) || new FileInfo(partiel).Length != total)
+            {
+                morceaux = new long[Morceaux][];
+                long part = total / Morceaux;
+                for (int i = 0; i < Morceaux; i++) morceaux[i] = new[] { i * part, i == Morceaux - 1 ? total - 1 : (i + 1) * part - 1, 0L };
+                using (var f = new FileStream(partiel, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) f.SetLength(total);
+                EcrireCarnet(carnet, total, morceaux);
+            }
+            long deja = morceaux.Sum(x => x[2]);
+            Journal.Ecrire("   Copie vérifiée : téléchargement depuis " + new Uri(finale).Host + " en " + Morceaux + " morceaux à la fois (" + U.Taille(total) + ") vers " + fichier + (deja > 0 ? ", reprise à " + U.Taille(deja) : "") + ".");
+            string erreur = null;
+            var fils = new List<Thread>();
+            for (int i = 0; i < morceaux.Length; i++)
+            {
+                long[] mc = morceaux[i];
+                if (mc[2] >= mc[1] - mc[0] + 1) continue;
+                var t = new Thread(delegate ()
+                {
+                    int essais = 0;
+                    while (!arret && erreur == null && mc[2] < mc[1] - mc[0] + 1)
+                    {
+                        try
+                        {
+                            var r = (HttpWebRequest)WebRequest.Create(finale);
+                            r.UserAgent = "Tweakium";
+                            r.Timeout = 60000;
+                            r.ReadWriteTimeout = 120000;
+                            r.AddRange(mc[0] + mc[2], mc[1]);
+                            using (var rep = (HttpWebResponse)r.GetResponse())
+                            {
+                                if (rep.StatusCode != HttpStatusCode.PartialContent) throw new IOException("le serveur ne sert plus de morceaux (code " + (int)rep.StatusCode + ")");
+                                using (var s = rep.GetResponseStream())
+                                using (var f = new FileStream(partiel, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 16))
+                                {
+                                    f.Position = mc[0] + mc[2];
+                                    var tampon = new byte[1 << 18];
+                                    int n;
+                                    while (!arret && (n = s.Read(tampon, 0, (int)Math.Min(tampon.Length, mc[1] - mc[0] + 1 - mc[2]))) > 0)
+                                    {
+                                        f.Write(tampon, 0, n);
+                                        Interlocked.Add(ref mc[2], n);
+                                        essais = 0;
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            if (arret) break;
+                            if (++essais > 8) { erreur = e.Message; break; }
+                            Programme.Trace("Morceau " + mc[0] + " : " + e.Message + " (essai " + essais + ")");
+                            Thread.Sleep(Math.Min(30000, 1000 * essais * essais));
+                        }
+                    }
+                });
+                t.IsBackground = true;
+                t.Name = "Morceau ISO " + i;
+                fils.Add(t);
+                t.Start();
+            }
+            var chrono = System.Diagnostics.Stopwatch.StartNew();
+            DateTime dernierCarnet = DateTime.Now, dernierBadge = DateTime.MinValue;
+            int dernierPalier = (int)(deja * 10 / total);
+            while (fils.Any(t => t.IsAlive))
+            {
+                Thread.Sleep(250);
+                long recu = morceaux.Sum(x => Interlocked.Read(ref x[2]));
+                Progression.Octets(op, recu, total);
+                if ((DateTime.Now - dernierBadge).TotalSeconds >= 1) { dernierBadge = DateTime.Now; Badge("ISO : " + (recu * 100 / total) + " % (" + U.Taille(recu) + " / " + U.Taille(total) + ")"); }
+                if ((DateTime.Now - dernierCarnet).TotalSeconds >= 2) { dernierCarnet = DateTime.Now; EcrireCarnet(carnet, total, morceaux); }
+                int palier = (int)(recu * 10 / total);
+                if (palier > dernierPalier)
+                {
+                    dernierPalier = palier;
+                    double debit = (recu - deja) / Math.Max(1, chrono.Elapsed.TotalSeconds);
+                    Journal.Ecrire("   ISO : " + (recu * 100 / total) + " % (" + U.Taille(recu) + " sur " + U.Taille(total) + "), " + U.Taille((long)debit) + "/s" + (debit > 0 ? ", encore environ " + Duree((total - recu) / debit) : "") + ".");
+                }
+            }
+            EcrireCarnet(carnet, total, morceaux);
+            SiArrete();
+            if (erreur != null) throw new IOException("connexion perdue (" + erreur + "). Relance le téléchargement : il reprendra là où il s'est arrêté.");
+            if (morceaux.Any(x => x[2] < x[1] - x[0] + 1)) throw new IOException("téléchargement incomplet. Relance-le : il reprendra là où il s'est arrêté.");
+            try { File.Delete(carnet); } catch { }
+            if (File.Exists(fichier)) File.Delete(fichier);
+            File.Move(partiel, fichier);
+            return true;
+        }
+
+        // Carnet des morceaux : une ligne « total », puis « début fin reçus » par morceau.
+        static long[][] LireCarnet(string carnet, long total)
+        {
+            try
+            {
+                if (!File.Exists(carnet)) return null;
+                var lignes = File.ReadAllLines(carnet);
+                if (lignes.Length < 2 || lignes[0].Trim() != total.ToString()) return null;
+                var r = lignes.Skip(1).Where(l => l.Trim().Length > 0).Select(l => l.Trim().Split(' ').Select(long.Parse).ToArray()).ToArray();
+                if (r.Length == 0 || r.Any(x => x.Length != 3 || x[2] < 0 || x[2] > x[1] - x[0] + 1)) return null;
+                return r;
+            }
+            catch { return null; }
+        }
+        static void EcrireCarnet(string carnet, long total, long[][] morceaux)
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine(total.ToString());
+                foreach (var x in morceaux) sb.AppendLine(x[0] + " " + x[1] + " " + Interlocked.Read(ref x[2]));
+                File.WriteAllText(carnet + ".tmp", sb.ToString());
+                if (File.Exists(carnet)) File.Delete(carnet);
+                File.Move(carnet + ".tmp", carnet);
+            }
+            catch (Exception e) { Programme.Trace("Carnet des morceaux : " + e.Message); }
+        }
+
         static string Duree(double secondes)
         {
             if (secondes < 90) return Math.Max(1, (int)Math.Round(secondes)) + " s";
@@ -358,20 +600,87 @@ namespace Tweakium
             return (secondes / 3600).ToString("0.0") + " h";
         }
 
-        // ----- Hébergeur protégé : la page s'ouvre, Tweakium suit le fichier dans Téléchargements -----
+        // ----- Hébergeur protégé : sa page dans une fenêtre de Tweakium (FenetreWeb.cs) -----
+        // La personne clique elle-même sur le bouton de téléchargement (Tweakium ne fait jamais la vérification à sa place) ;
+        // le fichier va directement dans le dossier choisi. Sans WebView2 sur ce PC : la page s'ouvre dans le navigateur.
+        static void ViaFenetre(string lien, string nom, string hote, string dossier)
+        {
+            var fin = new ManualResetEvent(false);
+            string recu = null, erreur = null;
+            bool ouverte = false, repli = false;
+            palierFenetre = 0;
+            Badge("ISO : clique sur le bouton de téléchargement dans la fenêtre de Tweakium");
+            Progression.Indetermine(op);
+            Progression.Etape(op, "En attente de ton clic dans la fenêtre de Tweakium");
+            op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Il faudra le recommencer.");
+            op.Arreter = delegate { arret = true; U.SurUI(delegate { try { NavigateurIntegre.Annuler(); } catch { } }); };
+            U.SurUI(delegate
+            {
+                try
+                {
+                    ouverte = NavigateurIntegre.Telecharger(lien, nom, hote, dossier, op, delegate (string f, string e, bool r)
+                    {
+                        recu = f; erreur = e; repli = r;
+                        fin.Set();
+                    });
+                }
+                catch (Exception x) { Programme.Trace("Fenêtre intégrée (WebView2) : " + x); }
+                if (!ouverte) fin.Set();
+            });
+            fin.WaitOne();
+            if (!ouverte || repli)
+            {
+                if (erreur != null) Programme.Trace("Fenêtre intégrée : " + erreur);
+                op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
+                op.Arreter = delegate { arret = true; };
+                ViaNavigateur(lien, nom, hote);
+                return;
+            }
+            if (recu != null)
+            {
+                Journal.Ecrire("   ISO reçu par la fenêtre de Tweakium : " + recu, "OK");
+                if (!Finaliser(recu)) Liberer();
+                return;
+            }
+            if (arret)
+            {
+                Journal.Ecrire("Téléchargement de l'ISO arrêté.", "Attention");
+                Progression.Finir(op, 3, "Arrêté");
+            }
+            else if (string.IsNullOrEmpty(erreur)) Journal.Ecrire("Fenêtre fermée avant le téléchargement : rien n'a été téléchargé.", "Attention");
+            else Journal.Ecrire("Téléchargement de l'ISO : " + erreur, "Erreur");
+            Liberer();
+        }
+
+        // Octets reçus par la fenêtre intégrée (sur le fil de la fenêtre) : badge du bas et une ligne de journal par dizaine.
+        static long palierFenetre;
+        public static void AvancerFenetre(long recu, long total)
+        {
+            if (op == null) return;
+            Progression.Octets(op, recu, total);
+            Badge(total > 0 ? "ISO : " + (recu * 100 / total) + " % (" + U.Taille(recu) + " / " + U.Taille(total) + ")" : "ISO : " + U.Taille(recu));
+            long palier = total > 0 ? recu * 10 / total : recu / (500L << 20);
+            if (palier > palierFenetre)
+            {
+                palierFenetre = palier;
+                Journal.Ecrire("   ISO : " + (total > 0 ? (recu * 100 / total) + " % (" + U.Taille(recu) + " sur " + U.Taille(total) + ")" : U.Taille(recu) + " reçus") + ".");
+            }
+        }
+
+        // ----- Sans WebView2 : la page s'ouvre dans le navigateur, Tweakium suit le fichier dans Téléchargements -----
         static void ViaNavigateur(string lien, string nom, string hote)
         {
             string dossier = DossierTelechargements;
-            Journal.Ecrire(hote + " bloque les programmes (défi anti-robot Cloudflare). La page du fichier s'ouvre : clique sur « Download File ». Tweakium suit le téléchargement dans " + dossier + " et reprend l'ISO tout seul.", "Attention");
+            Journal.Ecrire(hote + " bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans " + dossier + " et reprend l'ISO tout seul.", "Attention");
             U.SurUI(delegate { U.Lien(lien); });
             string base_ = Path.GetFileNameWithoutExtension(nom);
             var final = new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase);
             DateTime limite = DateTime.Now.AddHours(4);
             long tailleAvant = -1, dernierPalier = 0;
             int stable = 0;
-            Badge("ISO : en attente du clic sur « Download File »");
+            Badge("ISO : en attente de ton clic dans le navigateur");
             Progression.Indetermine(op);
-            Progression.Etape(op, "En attente du clic sur « Download File » dans ton navigateur");
+            Progression.Etape(op, "En attente de ton clic dans le navigateur");
             while (DateTime.Now < limite)
             {
                 Thread.Sleep(2000);
@@ -400,7 +709,7 @@ namespace Tweakium
                 try { using (new FileStream(fini.FullName, FileMode.Open, FileAccess.Read, FileShare.Read)) { } }
                 catch { stable = 0; continue; }
                 Journal.Ecrire("   ISO reçu par le navigateur : " + fini.FullName, "OK");
-                Finaliser(fini.FullName);
+                if (!Finaliser(fini.FullName)) Liberer();
                 return;
             }
             Journal.Ecrire("Tweakium a arrêté d'attendre l'ISO (4 h). S'il est ailleurs, choisis-le avec « Choisir un autre ISO » à l'étape 3.", "Attention");
@@ -408,12 +717,15 @@ namespace Tweakium
         }
 
         // ----- Fin : empreinte SHA-256, puis l'ISO devient celui de l'étape « Créer ton ISO » -----
-        static void Finaliser(string fichier)
+        // false : l'empreinte officielle de ce fichier est connue et ce n'est pas elle (fichier abîmé ou modifié) ; il est
+        // supprimé et rien n'est libéré (l'appelant essaie une autre copie ou appelle Liberer).
+        static bool Finaliser(string fichier)
         {
             Badge("ISO : calcul de l'empreinte…");
             Journal.Ecrire("   Calcul de l'empreinte SHA-256…");
             Progression.Indetermine(op);
             Progression.Etape(op, "Calcul de l'empreinte SHA-256");
+            var arreter = op.Arreter;
             op.Arreter = null;
             string h;
             using (var sha = SHA256.Create())
@@ -432,15 +744,25 @@ namespace Tweakium
                 sha.TransformFinalBlock(tampon, 0, 0);
                 h = BitConverter.ToString(sha.Hash).Replace("-", "");
             }
+            var connu = Connu(fichier);
+            if (connu != null && !string.Equals(h, connu.Sha256, StringComparison.OrdinalIgnoreCase))
+            {
+                Journal.Ecrire("   Empreinte SHA-256 différente de celle de l'ISO de Microsoft (" + h + " au lieu de " + connu.Sha256 + ") : fichier abîmé ou modifié, il est supprimé.", "Erreur");
+                try { File.Delete(fichier); } catch { }
+                op.Arreter = arreter;
+                return false;
+            }
             try { File.WriteAllText(fichier + ".sha256.txt", h + "  " + Path.GetFileName(fichier) + Environment.NewLine); } catch { }
             try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(PageReinstallation.FichierDernierIso, fichier); } catch { }
             Journal.Ecrire("ISO prêt : " + fichier + " (" + U.Taille(new FileInfo(fichier).Length) + ").", "OK");
-            Journal.Ecrire("   SHA-256 : " + h + ". Compare-la avec une empreinte publique (cherche « " + Path.GetFileName(fichier) + " sha256 ») avant d'installer.");
+            if (connu != null) Journal.Ecrire("   SHA-256 vérifié : identique à l'ISO de Microsoft " + connu.Nom + " (" + h + ").", "OK");
+            else Journal.Ecrire("   SHA-256 : " + h + ". Compare-la avec une empreinte publique (cherche « " + Path.GetFileName(fichier) + " sha256 ») avant d'installer.");
             Journal.Ecrire("   Il est repris tout seul à l'étape 3 « Créer ton ISO ».", "OK");
-            Progression.Etape(op, Path.GetFileName(fichier));
+            Progression.Etape(op, connu != null ? "Empreinte vérifiée : identique à l'ISO de Microsoft" : Path.GetFileName(fichier));
             Progression.Finir(op, 1, "ISO prêt");
             Liberer();
             U.SurUI(delegate { if (IsoPret != null) IsoPret(fichier); });
+            return true;
         }
     }
 }

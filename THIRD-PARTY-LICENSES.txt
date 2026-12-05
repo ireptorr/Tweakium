@@ -166,6 +166,49 @@ Not included: the extension is installed from the official Chrome, Edge and
 Firefox stores, only if you turn on the setting that blocks passkeys.
 
 ------------------------------------------------------------------------
+Microsoft WebView2 SDK 1.0.4370.26  -  https://www.nuget.org/packages/Microsoft.Web.WebView2
+------------------------------------------------------------------------
+Included in Tweakium.exe (build/webview2): Microsoft.Web.WebView2.Core.dll,
+Microsoft.Web.WebView2.Wpf.dll and WebView2Loader.dll, unchanged. They open
+a file host's page inside a Tweakium window (you click its download button
+yourself). The WebView2 engine itself is part of Windows.
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors 
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------
+Internet Archive  -  https://archive.org/
+------------------------------------------------------------------------
+Not included: public copies of Windows ISOs are downloaded from archive.org
+only when their size and SHA-1 match Microsoft's file, and kept only if the
+SHA-256 does too.
+
+------------------------------------------------------------------------
 Software icons (engine/icons)
 ------------------------------------------------------------------------
 The small icons shown next to the apps on the Install and Tools pages are

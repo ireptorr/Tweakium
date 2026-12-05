@@ -7510,3 +7510,43 @@ Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restar
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
+Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…). Quand l'empreinte officielle d'un ISO est connue (Windows 11 IoT Entreprise LTSC 2024), Tweakium le prend directement sur une copie d'archive.org, sans aucun clic, et ne le garde que si son SHA-256 est celui de Microsoft.\nSinon, buzzheavier.com et zerofs.link demandent une vérification humaine : leur page s'ouvre dans une fenêtre de Tweakium, tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier. Son empreinte SHA-256 est calculée à la fin pour que tu la compares.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	The ISOs listed on massgrave.dev are Microsoft files hosted by third parties (buzzheavier.com, zerofs.link…). When an ISO's official hash is known (Windows 11 IoT Enterprise LTSC 2024), Tweakium takes it straight from a copy on archive.org, with no click at all, and keeps it only if its SHA-256 is Microsoft's.\nOtherwise, buzzheavier.com and zerofs.link ask for a human check: their page opens in a Tweakium window, you click the download button and the file goes straight into the right folder. Its SHA-256 hash is computed at the end for you to compare.\nIf a backup disk is chosen in step 2, the ISO goes into its ISO folder; otherwise into Downloads. Progress shows under the button.
+Pour cet ISO, l'empreinte officielle de Microsoft est connue : Tweakium le télécharge directement depuis une copie d'archive.org, sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.	For this ISO, Microsoft's official hash is known: Tweakium downloads it straight from a copy on archive.org, with no click, and deletes it if its SHA-256 isn't Microsoft's.
+Clique sur le bouton de téléchargement de la page	Click the download button on the page
+{*} demande une vérification humaine : c'est toi qui cliques, Tweakium ne la fait pas à ta place. Dès que le téléchargement commence, cette fenêtre se ferme et l'ISO arrive dans {*}, avec la barre de progression de Tweakium.	{0} asks for a human check: you click, Tweakium never does it for you. As soon as the download starts, this window closes and the ISO goes into {1}, with Tweakium's progress bar.
+Ouverture de la page…	Opening the page…
+Revenir à la page	Back to the page
+Page ouverte : {*}. Le fichier attendu : {*}.	Page open: {0}. Expected file: {1}.
+La page n'a pas pu s'ouvrir ({*}). Clique sur « Revenir à la page ».	The page couldn't open ({0}). Click "Back to the page".
+Téléchargement refusé : « {*} » n'est pas un ISO. Clique sur le bouton de téléchargement du fichier.	Download refused: "{0}" isn't an ISO. Click the file's download button.
+Fenêtre de Tweakium : téléchargement refusé, « {*} » n'est pas un ISO.	Tweakium window: download refused, "{0}" isn't an ISO.
+Téléchargement arrêté.	Download stopped.
+téléchargement interrompu ({*}). Relance-le depuis l'étape 1.	download interrupted ({0}). Start it again from step 1.
+Téléchargement commencé dans la fenêtre de Tweakium, vers {*}.	Download started in the Tweakium window, to {0}.
+Connexion coupée ({*}) : reprise dans 5 s ({*}/5)…	Connection lost ({0}): resuming in 5 s ({1}/5)…
+Reçu par la fenêtre de Tweakium	Received by the Tweakium window
+En attente de ton clic dans la fenêtre de Tweakium	Waiting for your click in the Tweakium window
+En attente de ton clic dans le navigateur	Waiting for your click in the browser
+Recherche d'une copie vérifiée	Looking for a verified copy
+Copie vérifiée (archive.org)	Verified copy (archive.org)
+Empreinte vérifiée : identique à l'ISO de Microsoft	Hash checked: identical to Microsoft's ISO
+Recherche d'une copie identique à l'ISO de Microsoft sur archive.org (empreinte connue)…	Looking on archive.org for a copy identical to Microsoft's ISO (known hash)…
+Copie trouvée : archive.org/details/{*} (taille et SHA-1 identiques à ceux de Microsoft).	Copy found: archive.org/details/{0} (same size and SHA-1 as Microsoft's).
+Copie archive.org/details/{*} : {*}	Copy archive.org/details/{0}: {1}
+Aucune copie vérifiée disponible pour l'instant : passage par l'hébergeur de massgrave.dev.	No verified copy available right now: using massgrave.dev's file host.
+Ce serveur ne sert pas le fichier attendu ({*}).	This server doesn't serve the expected file ({0}).
+Copie vérifiée : téléchargement depuis {*} en {*} morceaux à la fois ({*}) vers {*}.	Verified copy: downloading from {0} in {1} parts at once ({2}) to {3}.
+connexion perdue ({*}). Relance le téléchargement : il reprendra là où il s'est arrêté.	connection lost ({0}). Start the download again: it will resume where it stopped.
+téléchargement incomplet. Relance-le : il reprendra là où il s'est arrêté.	incomplete download. Start it again: it will resume where it stopped.
+Empreinte SHA-256 différente de celle de l'ISO de Microsoft ({*} au lieu de {*}) : fichier abîmé ou modifié, il est supprimé.	SHA-256 hash differs from Microsoft's ISO ({0} instead of {1}): damaged or modified file, it is deleted.
+SHA-256 vérifié : identique à l'ISO de Microsoft {*} ({*}).	SHA-256 checked: identical to Microsoft's ISO {0} ({1}).
+Arrêter le téléchargement de Windows ? Il faudra le recommencer.	Stop the Windows download? It will have to start over.
+ISO : clique sur le bouton de téléchargement dans la fenêtre de Tweakium	ISO: click the download button in the Tweakium window
+ISO : recherche d'une copie vérifiée…	ISO: looking for a verified copy…
+ISO : en attente de ton clic dans le navigateur	ISO: waiting for your click in the browser
+ISO reçu par la fenêtre de Tweakium : {*}	ISO received by the Tweakium window: {0}
+Téléchargement de l'ISO arrêté.	ISO download stopped.
+Fenêtre fermée avant le téléchargement : rien n'a été téléchargé.	Window closed before the download: nothing was downloaded.
+{*} bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	{0} blocks programs (human check). The file's page opens in your browser: click the download button. Tweakium follows the download in {1} and picks the ISO up by itself.
+Essai de la fenêtre intégrée	In-app window test
+Essai fini	Test finished

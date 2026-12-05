@@ -1,6 +1,8 @@
 ﻿# Builds Tweakium.exe, the whole app in a single file: the interface is written in C# (WPF), and the tool's files
 # (PowerShell engine, catalogs, scripts, translations) are packed into an archive embedded in the .exe.
 # Only uses the C# compiler that ships with Windows (.NET Framework 4). Nothing is downloaded.
+# build\webview2 holds Microsoft's WebView2 libraries (BSD license, see its LICENSE.txt): the window where a file host's
+# page opens inside Tweakium (app\FenetreWeb.cs). They are embedded in the .exe too.
 # Started by Build-Exe.cmd. The .exe is created in the repository root (parent folder), or where -Sortie says.
 param([string]$Sortie)   # path of the .exe to create (default: repository root)
 $ErrorActionPreference = 'Stop'
@@ -63,9 +65,15 @@ try {
         (Join-Path $net 'System.IO.Compression.dll'), (Join-Path $net 'System.IO.Compression.FileSystem.dll'),
         (Join-Path $net 'System.Windows.Forms.dll'), (Join-Path $net 'System.Drawing.dll'), (Join-Path $net 'Microsoft.CSharp.dll'),
         (Join-Path $net 'System.Xml.dll'), (Join-Path $net 'System.Core.dll'), (Join-Path $net 'System.dll'))
+    $webview2 = Join-Path $ici 'webview2'
+    foreach ($f in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'WebView2Loader.dll') {
+        if (-not (Test-Path -LiteralPath (Join-Path $webview2 $f))) { throw "Missing file: $(Join-Path $webview2 $f)" }
+    }
     $arguments = @('/nologo', '/noconfig', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001', '/warn:1',
         "/out:$sortie", "/win32manifest:$(Join-Path $ici 'Tweakium.manifest')",
-        "/resource:$zip,Tweakium.zip", "/resource:$xaml,Fenetre.xaml")
+        "/resource:$zip,Tweakium.zip", "/resource:$xaml,Fenetre.xaml",
+        "/reference:$(Join-Path $webview2 'Microsoft.Web.WebView2.Core.dll')", "/reference:$(Join-Path $webview2 'Microsoft.Web.WebView2.Wpf.dll')")
+    foreach ($f in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'WebView2Loader.dll') { $arguments += "/resource:$(Join-Path $webview2 $f),WebView2.$f" }
     foreach ($r in $references) {
         if (-not (Test-Path -LiteralPath $r)) {
             # Depending on the Windows version, the WPF libraries are in the framework folder or in WPF\.
