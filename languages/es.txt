@@ -6819,3 +6819,57 @@ Pilote installé. Pas besoin de redémarrer.	Controlador instalado. No hace falt
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Controlador instalado. Nvidia pide reiniciar el PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalación cancelada por el instalador de Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	El instalador de Nvidia ha fallado (código {0}). Reinicia el PC y vuelve a intentarlo. Su registro: {1}
+Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…). Quand l'empreinte officielle d'un ISO est connue (Windows 11 IoT Entreprise LTSC 2024), Tweakium le prend directement sur une copie d'archive.org, sans aucun clic, et ne le garde que si son SHA-256 est celui de Microsoft.\nSinon, buzzheavier.com et zerofs.link demandent une vérification humaine : leur page s'ouvre dans une fenêtre de Tweakium, tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier. Son empreinte SHA-256 est calculée à la fin pour que tu la compares.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	Las ISO listadas en massgrave.dev son archivos de Microsoft alojados por terceros (buzzheavier.com, zerofs.link…). Cuando se conoce la huella oficial de una ISO (Windows 11 IoT Enterprise LTSC 2024), Tweakium la toma directamente de una copia en archive.org, sin ningún clic, y solo la conserva si su SHA-256 es el de Microsoft.\nSi no, buzzheavier.com y zerofs.link piden una verificación humana: su página se abre en una ventana de Tweakium, haces clic en el botón de descarga y el archivo llega directamente a la carpeta correcta. Su huella SHA-256 se calcula al final para que la compares.\nSi eliges un disco de copia en el paso 2, la ISO va a su carpeta ISO; si no, a Descargas. El progreso se muestra bajo el botón.
+Pour cet ISO, l'empreinte officielle de Microsoft est connue : Tweakium le télécharge directement depuis une copie d'archive.org, sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.	Para esta ISO se conoce la huella oficial de Microsoft: Tweakium la descarga directamente de una copia en archive.org, sin clic, y la borra si su SHA-256 no es el de Microsoft.
+Clique sur le bouton de téléchargement de la page	Haz clic en el botón de descarga de la página
+{*} demande une vérification humaine : c'est toi qui cliques, Tweakium ne la fait pas à ta place. Dès que le téléchargement commence, cette fenêtre se ferme et l'ISO arrive dans {*}, avec la barre de progression de Tweakium.	{0} pide una verificación humana: haces clic tú, Tweakium nunca la hace por ti. En cuanto empieza la descarga, esta ventana se cierra y la ISO llega a {1}, con la barra de progreso de Tweakium.
+Ouverture de la page…	Abriendo la página…
+Revenir à la page	Volver a la página
+Page ouverte : {*}. Le fichier attendu : {*}.	Página abierta: {0}. Archivo esperado: {1}.
+La page n'a pas pu s'ouvrir ({*}). Clique sur « Revenir à la page ».	La página no se pudo abrir ({0}). Haz clic en «Volver a la página».
+Téléchargement refusé : « {*} » n'est pas un ISO. Clique sur le bouton de téléchargement du fichier.	Descarga rechazada: «{0}» no es una ISO. Haz clic en el botón de descarga del archivo.
+Fenêtre de Tweakium : téléchargement refusé, « {*} » n'est pas un ISO.	Ventana de Tweakium: descarga rechazada, «{0}» no es una ISO.
+Téléchargement arrêté.	Descarga detenida.
+téléchargement interrompu ({*}). Relance-le depuis l'étape 1.	descarga interrumpida ({0}). Vuelve a lanzarla desde el paso 1.
+Téléchargement commencé dans la fenêtre de Tweakium, vers {*}.	Descarga iniciada en la ventana de Tweakium, hacia {0}.
+Connexion coupée ({*}) : reprise dans 5 s ({*}/5)…	Conexión cortada ({0}): se reanuda en 5 s ({1}/5)…
+Reçu par la fenêtre de Tweakium	Recibido por la ventana de Tweakium
+En attente de ton clic dans la fenêtre de Tweakium	Esperando tu clic en la ventana de Tweakium
+En attente de ton clic dans le navigateur	Esperando tu clic en el navegador
+Recherche d'une copie vérifiée	Buscando una copia verificada
+Copie vérifiée (archive.org)	Copia verificada (archive.org)
+Empreinte vérifiée : identique à l'ISO de Microsoft	Huella verificada: idéntica a la ISO de Microsoft
+Recherche d'une copie identique à l'ISO de Microsoft sur archive.org (empreinte connue)…	Buscando en archive.org una copia idéntica a la ISO de Microsoft (huella conocida)…
+Copie trouvée : archive.org/details/{*} (taille et SHA-1 identiques à ceux de Microsoft).	Copia encontrada: archive.org/details/{0} (mismo tamaño y SHA-1 que los de Microsoft).
+Copie archive.org/details/{*} : {*}	Copia archive.org/details/{0}: {1}
+Aucune copie vérifiée disponible pour l'instant : passage par l'hébergeur de massgrave.dev.	No hay ninguna copia verificada disponible por ahora: se usa el alojamiento de massgrave.dev.
+Ce serveur ne sert pas le fichier attendu ({*}).	Este servidor no sirve el archivo esperado ({0}).
+Copie vérifiée : téléchargement depuis {*} en {*} morceaux à la fois ({*}) vers {*}.	Copia verificada: descargando desde {0} en {1} partes a la vez ({2}) hacia {3}.
+connexion perdue ({*}). Relance le téléchargement : il reprendra là où il s'est arrêté.	conexión perdida ({0}). Vuelve a lanzar la descarga: continuará donde se quedó.
+téléchargement incomplet. Relance-le : il reprendra là où il s'est arrêté.	descarga incompleta. Vuelve a lanzarla: continuará donde se quedó.
+Empreinte SHA-256 différente de celle de l'ISO de Microsoft ({*} au lieu de {*}) : fichier abîmé ou modifié, il est supprimé.	La huella SHA-256 no coincide con la de la ISO de Microsoft ({0} en vez de {1}): archivo dañado o modificado, se borra.
+SHA-256 vérifié : identique à l'ISO de Microsoft {*} ({*}).	SHA-256 verificado: idéntico a la ISO de Microsoft {0} ({1}).
+Arrêter le téléchargement de Windows ? Il faudra le recommencer.	¿Detener la descarga de Windows? Habrá que empezarla de nuevo.
+ISO : clique sur le bouton de téléchargement dans la fenêtre de Tweakium	ISO: haz clic en el botón de descarga en la ventana de Tweakium
+ISO : recherche d'une copie vérifiée…	ISO: buscando una copia verificada…
+ISO : en attente de ton clic dans le navigateur	ISO: esperando tu clic en el navegador
+ISO reçu par la fenêtre de Tweakium : {*}	ISO recibida por la ventana de Tweakium: {0}
+Téléchargement de l'ISO arrêté.	Descarga de la ISO detenida.
+Fenêtre fermée avant le téléchargement : rien n'a été téléchargé.	Ventana cerrada antes de la descarga: no se descargó nada.
+{*} bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	{0} bloquea los programas (verificación humana). La página del archivo se abre en tu navegador: haz clic en el botón de descarga. Tweakium sigue la descarga en {1} y retoma la ISO solo.
+Essai de la fenêtre intégrée	Prueba de la ventana integrada
+Essai fini	Prueba terminada
+Cet ISO est déjà sur ton PC : {*}. Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).	Esta ISO ya está en tu PC: {0}. Se usa tal cual, sin volver a descargarla (bórrala si quieres descargarla de nuevo).
+ISO (navigateur) : {*} reçus, {*}/s.	ISO (navegador): {0} recibidos, {1}/s.
+Téléchargement lent : le débit dépend surtout de {*}, un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.	Descarga lenta: la velocidad depende sobre todo de {0}, un alojamiento gratuito cuya velocidad varía mucho según la hora (de unos cientos de KB/s a varias decenas de MB/s). Déjala seguir: a menudo se acelera sola.
+Ton navigateur a reçu {*} puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).	Tu navegador recibió {0} y luego nada más. Si está esperando tu respuesta, abre sus descargas y haz clic en « Conservar » (o elige la carpeta Descargas).
+Ton navigateur attend peut-être ta réponse (« Conserver »)	Tu navegador quizá espera tu respuesta (« Conservar »)
+Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	¿Dejar de seguir la descarga? Tu navegador sigue por su cuenta: cancélala en sus descargas si ya no la quieres.
+Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium ya no sigue la descarga. Tu navegador sigue por su cuenta: cancélala en sus descargas si ya no la quieres.
+Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	¿Detener el cálculo de la huella? La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
+Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Cálculo de la huella detenido. La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Ventana de Tweakium donde se abre la página de un servicio de alojamiento de archivos (haces clic tú mismo); sus bibliotecas están incluidas en el exe.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Copias públicas de las ISO, usadas solo si su huella es la de Microsoft.
+Licence BSD	Licencia BSD
+Inclus dans Tweakium	Incluido en Tweakium
+Bibliothèques livrées dans l'exe, avec leur licence.	Bibliotecas incluidas en el exe, con su licencia.
