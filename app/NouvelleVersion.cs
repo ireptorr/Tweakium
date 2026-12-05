@@ -454,26 +454,13 @@ namespace Tweakium
 
         public class Resultat { public string Fichier, Ancien; }
 
-        // Message clair quand Windows refuse de toucher au dossier de Tweakium.
+        // Message clair quand Windows refuse de toucher au dossier de Tweakium. Les réglages de Microsoft Defender ne sont
+        // pas lus (« Accès contrôlé aux dossiers ») : le message cite seulement cette cause possible.
         static Exception Refus(Exception e, string dossier)
         {
-            if (AccesControle()) return new Exception(L.T("Windows bloque Tweakium dans ce dossier (« Accès contrôlé aux dossiers » de Sécurité Windows). Autorise Tweakium dans Sécurité Windows, ou range-le dans un autre dossier, puis réessaie."), e);
-            if (e is UnauthorizedAccessException) return new Exception(L.F("Windows refuse de modifier le dossier de Tweakium ({0}).", dossier), e);
+            if (e is UnauthorizedAccessException)
+                return new Exception(L.F("Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.", dossier), e);
             return new Exception(e.Message, e);
-        }
-
-        // « Accès contrôlé aux dossiers » de Microsoft Defender (Bureau, Documents… protégés contre les programmes inconnus).
-        static bool AccesControle()
-        {
-            try
-            {
-                using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access"))
-                {
-                    object o = k != null ? k.GetValue("EnableControlledFolderAccess") : null;
-                    return o is int && (int)o == 1;
-                }
-            }
-            catch { return false; }
         }
 
         // Au démarrage : la version d'avant si Tweakium vient de se mettre à jour (null sinon). Ne répond qu'une fois.

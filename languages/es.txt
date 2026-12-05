@@ -6824,8 +6824,7 @@ Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	Tweakium 
 La nouvelle version s'ouvrira au prochain lancement de Tweakium.	La nueva versión se abrirá la próxima vez que inicies Tweakium.
 Tweakium est à jour : version {*}.	Tweakium está actualizado: versión {0}.
 Tweakium s'est mis à jour : {*} → {*}.	Tweakium se actualizó: {0} → {1}.
-Windows bloque Tweakium dans ce dossier (« Accès contrôlé aux dossiers » de Sécurité Windows). Autorise Tweakium dans Sécurité Windows, ou range-le dans un autre dossier, puis réessaie.	Windows bloquea Tweakium en esta carpeta («Acceso controlado a carpetas» de Seguridad de Windows). Permite Tweakium en Seguridad de Windows, o muévelo a otra carpeta, y vuelve a intentarlo.
-Windows refuse de modifier le dossier de Tweakium ({0}).	Windows no permite modificar la carpeta de Tweakium ({0}).
+Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.	Windows no permite modificar la carpeta de Tweakium ({0}). Si «Acceso controlado a carpetas» está activado en Seguridad de Windows, permite Tweakium o muévelo a otra carpeta, y vuelve a intentarlo.
 Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	Qué es Tweakium, cómo protege tu PC y sus actualizaciones.
 Des réglages de Windows simples, expliqués et réversibles.	Ajustes de Windows simples, explicados y reversibles.
 Rechercher une mise à jour	Buscar actualizaciones
