@@ -6961,3 +6961,5 @@ Anglais : l'étape 3 ajoute ta langue	Inglês: a etapa 3 adiciona o seu idioma
 En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	Nos jogos, os quadros por segundo mudam pouco de uma edição para outra: o ganho do IoT LTSC é um Windows mais leve e mais calmo.
 Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	Todas são Windows originais da Microsoft. Para jogar e para a maioria dos PCs, o Tweakium recomenda o IoT LTSC 2024.
 TPM, Secure Boot	TPM, Secure Boot
+IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	O IoT LTSC só existe em inglês. A etapa 3 adiciona o seu idioma: {0}.
+IoT LTSC n'existe qu'en anglais.	O IoT LTSC só existe em inglês.
