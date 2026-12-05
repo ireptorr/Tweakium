@@ -39,6 +39,7 @@ namespace Tweakium
             public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
+            public string Edition;          // page Réinstallation : édition cochée à l'étape 1 (« IOTLTSC »… ; sinon « W11 », celle d'office)
             public string Barres;           // barres de progression d'exemple (Progression.Exemples) : « Réinstallation », « Accueil », « Logiciels »
             public int Enchainer;           // Réinstallation / Après : cette étape « réussit », la page descend à la suivante (Enchainement.cs)
             public int Images;              // avec Enchainer : nombre d'images prises pendant le mouvement (fichier-00-<ms>.png…)
@@ -140,6 +141,7 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-profil-emporte-blanc", Boite = "profil-emporte", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-noir", Section = "1", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-iot-noir", Section = "1", Edition = "IOTLTSC", ExempleIso = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Section = "3", Attente = 4000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });
@@ -342,6 +344,7 @@ namespace Tweakium
                     }
                     var pri = p as PageReinstallation;
                     if (pri != null) pri.ExempleIso(e.ExempleIso);
+                    if (pri != null) pri.ChoisirEdition(e.Edition ?? "W11");
                     if (pri != null && e.Section != null)
                     {
                         p.Defile.UpdateLayout();

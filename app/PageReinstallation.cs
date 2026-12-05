@@ -276,8 +276,14 @@ namespace Tweakium
             var e1 = Etapes.Etape(1, Couleur, "Télécharger Windows", "Choisis l'édition et la langue. L'ISO se télécharge pendant que tu fais l'étape 2.", "Windows 11 et Windows 10 viennent directement de Microsoft (lien officiel obtenu avec Fido), sans clic ni page à ouvrir.\nLes LTSC 2024 ne sont pas proposés au public par Microsoft : massgrave.dev liste les fichiers Microsoft, hébergés chez des tiers. Leur empreinte officielle est connue pour toutes les langues : Tweakium les prend directement sur des copies d'archive.org, plusieurs serveurs à la fois, et ne les garde que si leur SHA-256 est celui de Microsoft. Si aucune copie ne répond, la page de l'hébergeur s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.", out corps);
             corps.Children.Add(Etapes.Sous("Édition", new Thickness(0, 4, 0, 0)));
             corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "En anglais seulement : l'étape 3 y ajoute ta langue." }, new[] { "W10", "Windows 10 22H2" } }, "W11", null));
+            // Langue de l'ISO : seulement celles où l'édition existe (IoT LTSC : l'anglais seul), celle de ce PC d'office.
+            // Les puces se refont quand l'édition change (MajLanguesIso).
+            var pucesEdition = corps.Children[corps.Children.Count - 1] as Panel;
             corps.Children.Add(Etapes.Sous("Langue", new Thickness(0)));
-            corps.Children.Add(Etapes.Puces("Langue", Langues, langue, null));
+            zoneLangueIso = new StackPanel();
+            corps.Children.Add(zoneLangueIso);
+            MajLanguesIso();
+            if (pucesEdition != null) foreach (var rb in pucesEdition.Children.OfType<RadioButton>()) rb.Checked += delegate { MajLanguesIso(); };
             Etapes.Boutons(corps,
                 Etapes.Principal("Télécharger l'ISO", TelechargerMassgrave, "E896", Couleur),
                 U.Bouton("Quelle version choisir ?", MontrerEditions, null, "E897"),
@@ -762,16 +768,20 @@ namespace Tweakium
         // « Choisir IoT LTSC 2024 » : la puce de l'édition, à l'étape 1, est cochée (comme un clic dessus).
         void MontrerEditions()
         {
-            if (Boite.Montrer(Editions()) != MessageBoxResult.Yes) return;
+            if (Boite.Montrer(Editions()) == MessageBoxResult.Yes) ChoisirEdition("IOTLTSC");
+        }
+        // Coche une édition de l'étape 1 (« W11 », « LTSC », « IOTLTSC », « W10 ») comme un clic sur sa puce (captures aussi).
+        public void ChoisirEdition(string valeur)
+        {
             FrameworkElement e1;
-            if (!cartes.TryGetValue("1", out e1)) return;
+            if (valeur == null || !cartes.TryGetValue("1", out e1)) return;
             var pile = new Stack<object>();
             pile.Push(e1);
             while (pile.Count > 0)
             {
                 var o = pile.Pop();
                 var rb = o as RadioButton;
-                if (rb != null && (rb.GroupName ?? "").StartsWith("PucesProduitMG") && (rb.Tag as string) == "IOTLTSC") { rb.IsChecked = true; return; }
+                if (rb != null && (rb.GroupName ?? "").StartsWith("PucesProduitMG") && (rb.Tag as string) == valeur) { rb.IsChecked = true; return; }
                 var d = o as DependencyObject;
                 if (d == null) continue;
                 foreach (var enfant in LogicalTreeHelper.GetChildren(d)) pile.Push(enfant);
@@ -899,10 +909,57 @@ namespace Tweakium
         }
 
         // ----- 2. ISO -----
-        // Langue proposée d'office : celle de ce Windows (anglais si elle n'est pas dans la liste).
+        // Langues de l'étape 1 selon l'édition. IoT LTSC n'existe qu'en anglais : une seule puce, et la langue que l'étape 3
+        // ajoutera est annoncée dessous. Les autres éditions existent dans toutes les langues de la liste : celle de ce PC
+        // est choisie d'office, ou celle choisie à la main avant (gardée quand on passe par IoT puis revient).
+        StackPanel zoneLangueIso;
+        static string langueIsoMain;   // langue choisie à la main à l'étape 1 (null = celle de ce PC)
+        bool majLangues;
+        void MajLanguesIso()
+        {
+            if (zoneLangueIso == null) return;
+            majLangues = true;
+            zoneLangueIso.Children.Clear();
+            if (Etapes.C("ProduitMG") == "IOTLTSC")
+            {
+                zoneLangueIso.Children.Add(Etapes.Puces("Langue", new[] { new[] { "English", "English (US)" } }, "English", null));
+                Etapes.Choix["Langue"] = "English";
+                string voulue = LangueVoulue();
+                string nom = voulue == null ? "" : ContenuIso.NomLangue(voulue);
+                if (nom.Length > 0) nom = char.ToUpper(nom[0], CultureInfo.CurrentCulture) + nom.Substring(1);
+                var note = Etapes.Note(voulue != null && !voulue.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+                    ? L.F("IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.", nom)
+                    : L.T("IoT LTSC n'existe qu'en anglais."));
+                note.Margin = new Thickness(0, -4, 0, 10);
+                zoneLangueIso.Children.Add(note);
+            }
+            else
+            {
+                string garde = langueIsoMain ?? LangueParDefaut();
+                zoneLangueIso.Children.Add(Etapes.Puces("Langue", Langues, garde, delegate
+                {
+                    if (majLangues) return;
+                    string v = Etapes.C("Langue");
+                    langueIsoMain = v == LangueParDefaut() ? null : v;
+                    LangueEtape3();
+                }));
+                Etapes.Choix["Langue"] = garde;
+            }
+            majLangues = false;
+            LangueEtape3();
+        }
+        // L'étape 3 suit : sa langue d'office est celle de l'ISO téléchargé (ou celle de ce PC pour IoT LTSC).
+        void LangueEtape3()
+        {
+            if (choixLangue == null) return;
+            RemplirLangues();
+            AfficherLangue();
+        }
+
+        // Langue proposée d'office : celle de la personne (ContenuIso.LanguePersonne), anglais si elle n'est pas dans la liste.
         static string LangueParDefaut()
         {
-            var c = ContenuIso.LangueDuPc;
+            var c = ContenuIso.LanguePersonne;
             string n = c == null ? "" : c.Name.ToLowerInvariant(), l = c == null ? "" : c.TwoLetterISOLanguageName.ToLowerInvariant();
             if (n == "fr-ca") return "French Canadian";
             if (l == "fr") return "French";
@@ -1105,7 +1162,13 @@ namespace Tweakium
         {
             string c;
             if (Etapes.Choix.TryGetValue("LangueAjout", out c)) return string.IsNullOrEmpty(c) ? null : c;
-            var pc = ContenuIso.LangueDuPc;
+            // Une autre langue choisie à la main à l'étape 1, pour une édition qui l'a : l'ISO sera déjà dans cette langue.
+            if (langueIsoMain != null && Etapes.C("ProduitMG") != "IOTLTSC")
+            {
+                string code = Telechargements.CodeLangue(langueIsoMain);
+                if (!string.IsNullOrEmpty(code)) return code;
+            }
+            var pc = ContenuIso.LanguePersonne;
             return pc != null && !string.IsNullOrEmpty(pc.Name) ? pc.Name : null;
         }
 
@@ -1114,7 +1177,7 @@ namespace Tweakium
         {
             codesLangue = new List<string>();
             var noms = new List<string>();
-            var pc = ContenuIso.LangueDuPc;
+            var pc = ContenuIso.LanguePersonne;
             var codes = new List<string> { pc != null ? pc.Name : null, LangueVoulue() };
             codes.AddRange(Langues.Select(l => Telechargements.CodeLangue(l[0])));
             foreach (string code in codes)

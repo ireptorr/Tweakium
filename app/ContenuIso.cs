@@ -116,6 +116,30 @@ namespace Tweakium
             }
         }
 
+        // Langue de la personne, pour proposer celle du futur Windows (page Réinstallation) : celle de l'affichage de Windows,
+        // sauf quand Windows s'affiche en anglais avec des formats régionaux d'une autre langue (IoT LTSC n'existe qu'en
+        // anglais, par exemple) : c'est alors la langue de ces formats. LangueDuPc reste la langue affichée.
+        [DllImport("kernel32.dll")]
+        static extern int GetUserDefaultLCID();
+        public static CultureInfo LanguePersonne
+        {
+            get
+            {
+                var ui = LangueDuPc;
+                try
+                {
+                    if (ui == null || ui.TwoLetterISOLanguageName == "en")
+                    {
+                        var region = new CultureInfo(GetUserDefaultLCID());
+                        string l = region.TwoLetterISOLanguageName;
+                        if (!region.IsNeutralCulture && l != "en" && l != "iv") return region;
+                    }
+                }
+                catch { }
+                return ui;
+            }
+        }
+
         // « fr-FR » -> « français (France) » : chaque langue dans sa propre langue, lisible par tous.
         public static string NomLangue(string code)
         {
