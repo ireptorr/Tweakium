@@ -502,12 +502,12 @@ namespace Tweakium
             grilleTuiles = new UniformGrid();
             grilleTuiles.Columns = 3;
             grilleTuiles.Margin = new Thickness(0, 12, -12, 0);
-            grilleTuiles.Children.Add(Tuile("Jeu", "E945", "#B8F33A", true, false, "Optimiser mon PC", "Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.", OptimiserPC));
-            grilleTuiles.Children.Add(Tuile("Nettoyer", "EA99", "#46C2FF", false, false, "Nettoyer le PC", "Fichiers temporaires et caches. Corbeille et Téléchargements intacts.", Nettoyer));
-            grilleTuiles.Children.Add(Tuile("MAJ", "E895", "#FFD43B", false, false, "Mettre à jour mes logiciels", "Tout ce que winget connaît, d'un coup.", MettreAJour));
-            grilleTuiles.Children.Add(Tuile("Reparer", "E90F", "#5EEAD4", false, false, "Réparer Windows", "Vérifie et répare les fichiers système (SFC et DISM).", Reparer));
-            grilleTuiles.Children.Add(Tuile("Point", "EA18", "#9DB0FF", false, false, "Créer un point de restauration", "Une sauvegarde de Windows, au cas où.", CreerPoint));
-            grilleTuiles.Children.Add(Tuile("Desinstaller", "E74D", "#FF8FCF", false, true, "Désinstaller un logiciel", "Ouvre la page : proprement, avec les restes.", delegate { FenetrePrincipale.Instance.Montrer("Désinstaller"); }));
+            grilleTuiles.Children.Add(Tuile("Jeu", "E945", Teinte.Citron, true, false, "Optimiser mon PC", "Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.", OptimiserPC));
+            grilleTuiles.Children.Add(Tuile("Nettoyer", "EA99", Teinte.Azur, false, false, "Nettoyer le PC", "Fichiers temporaires et caches. Corbeille et Téléchargements intacts.", Nettoyer));
+            grilleTuiles.Children.Add(Tuile("MAJ", "E895", Teinte.Ambre, false, false, "Mettre à jour mes logiciels", "Tout ce que winget connaît, d'un coup.", MettreAJour));
+            grilleTuiles.Children.Add(Tuile("Reparer", "E90F", Teinte.Menthe, false, false, "Réparer Windows", "Vérifie et répare les fichiers système (SFC et DISM).", Reparer));
+            grilleTuiles.Children.Add(Tuile("Point", "EA18", Teinte.Pervenche, false, false, "Créer un point de restauration", "Une sauvegarde de Windows, au cas où.", CreerPoint));
+            grilleTuiles.Children.Add(Tuile("Desinstaller", "E74D", Teinte.Fuchsia, false, true, "Désinstaller un logiciel", "Ouvre la page : proprement, avec les restes.", delegate { FenetrePrincipale.Instance.Montrer("Désinstaller"); }));
             // Fenêtre étroite : deux colonnes au lieu de trois.
             grilleTuiles.SizeChanged += delegate { grilleTuiles.Columns = grilleTuiles.ActualWidth < 860 ? 2 : 3; };
             sp.Children.Add(grilleTuiles);
@@ -663,7 +663,7 @@ namespace Tweakium
                 ic.Width = 34; ic.Height = 34;
                 ic.CornerRadius = new CornerRadius(8);
                 ic.BorderThickness = new Thickness(1.5);
-                ic.BorderBrush = Coul.P("#2E2E2E");
+                ic.BorderBrush = Coul.P(Coul.BordMoyen);
                 ic.Margin = new Thickness(0, 0, 14, 0);
                 ic.VerticalAlignment = VerticalAlignment.Center;
                 var gl = U.Glyphe(string.IsNullOrEmpty(p.Glyphe) ? "E713" : p.Glyphe, 15, Coul.Texte);
@@ -900,7 +900,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             barre.Height = 6;
             barre.Margin = new Thickness(0, 7, 0, 0);
             var fond = new Border();
-            fond.Background = Coul.P("#2E2E2E");
+            fond.Background = Coul.P(Coul.BordMoyen);
             fond.CornerRadius = new CornerRadius(2);
             Grid.SetColumnSpan(fond, 2);
             barre.Children.Add(fond);

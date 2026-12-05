@@ -1181,7 +1181,7 @@ namespace Tweakium
         TextBlock texteNvidia, texteNvcp;
         Button boutonInstallerWU;
         // Couleurs des cartes (comme les étapes de Réinstallation ; vert, orange et rouge restent pour l'état).
-        const string CGpu = "#FFD43B", CNvcp = Cartes.Ciel, CWU = Cartes.Pervenche, CInventaire = Cartes.Lavande;
+        const string CGpu = Teinte.Ambre, CNvcp = Cartes.Ciel, CWU = Cartes.Pervenche, CInventaire = Cartes.Lavande;
         string[] dernierNvidia;   // { version, date, lien }
         string typeDernierNvidia; // type (Game Ready / Studio) de dernierNvidia
         int demandeNvidia;        // numéro de la dernière demande : une réponse plus ancienne est ignorée

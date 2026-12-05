@@ -63,17 +63,17 @@ namespace Tweakium
             { PageReinstallation.TitreSauvegarde, new[] { PageReinstallation.C2, "E8F1" } },
             { PageReinstallation.TitreCle, new[] { PageReinstallation.C4, "E88E" } },
             { IsoTweakium.Titre, new[] { PageReinstallation.C3, "E7B8" } },
-            { "Après réinstallation", new[] { "#7DD3FC", "E777" } },
-            { "Installation (winget)", new[] { "#46C2FF", "E896" } },
-            { "Désinstallation (winget)", new[] { "#FF8FCF", "E74D" } },
-            { "Mises à jour (winget)", new[] { "#FFD43B", "E895" } },
-            { "Nettoyage du PC", new[] { "#46C2FF", "EA99" } },
-            { "Pilote Nvidia allégé", new[] { "#76B900", "E7F4" } },
+            { "Après réinstallation", new[] { Teinte.Ciel, "E777" } },
+            { "Installation (winget)", new[] { Teinte.Azur, "E896" } },
+            { "Désinstallation (winget)", new[] { Teinte.Fuchsia, "E74D" } },
+            { "Mises à jour (winget)", new[] { Teinte.Ambre, "E895" } },
+            { "Nettoyage du PC", new[] { Teinte.Azur, "EA99" } },
+            { "Pilote Nvidia allégé", new[] { Teinte.VertNvidia, "E7F4" } },
             { "Pilotes Windows Update", new[] { Cartes.Pervenche, "E895" } },
-            { "Panneau de configuration NVIDIA classique", new[] { "#76B900", "E713" } },
+            { "Panneau de configuration NVIDIA classique", new[] { Teinte.VertNvidia, "E713" } },
             { "Rufus", new[] { PageReinstallation.C4, "E88E" } },
-            { "Mise à jour de Tweakium", new[] { "#46C2FF", "E896" } },
-            { PageAccueil.ActionReparer, new[] { "#5EEAD4", "E90F" } }
+            { "Mise à jour de Tweakium", new[] { Teinte.Azur, "E896" } },
+            { PageAccueil.ActionReparer, new[] { Teinte.Menthe, "E90F" } }
         };
         static readonly Dictionary<string, string[]> prevus = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
 
@@ -603,7 +603,7 @@ namespace Tweakium
                 Cadre.Background = Coul.PA(c, 0x12);
                 Cadre.BorderBrush = Coul.PA(c, 0x4D);
                 var g = U.Grille("Auto", "*", "Auto");
-                icone = U.PastilleRubrique(o.Glyphe ?? "E896", o.Couleur ?? "#C9D1D9", 34, 9, 16);
+                icone = U.PastilleRubrique(o.Glyphe ?? "E896", o.Couleur ?? Teinte.Gris, 34, 9, 16);
                 icone.Margin = new Thickness(0, 0, 14, 0);
                 icone.VerticalAlignment = VerticalAlignment.Top;
                 glypheIcone = o.Glyphe;
@@ -653,7 +653,7 @@ namespace Tweakium
                 Cadre.Margin = new Thickness(0, 0, 0, 8);
                 Cadre.BorderThickness = new Thickness(1);
                 Cadre.Background = Coul.P(Coul.Survol);
-                Cadre.BorderBrush = Coul.P("#2E2E2E");
+                Cadre.BorderBrush = Coul.P(Coul.BordMoyen);
                 var sp = new StackPanel();
                 var haut = U.Grille("*", "Auto");
                 titre = U.Gras("", Coul.Texte, 12.5);

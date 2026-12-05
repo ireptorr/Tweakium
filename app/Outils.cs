@@ -23,7 +23,7 @@ namespace Tweakium
     {
         // Design « Noir et blanc » : l'accent est le blanc. Vert, orange et rouge = état et risque, rien d'autre.
         // Bleu, Violet, Rose, Lilas et Script gardent leur nom (utilisés partout) mais sont des gris.
-        public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F";
+        public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F", BordMoyen = "#2E2E2E", BordFort = "#626262";
         public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B", Bleu = "#BDBDBD";
         public const string Violet = "#E5E5E5", Rose = "#C7C7C7", Lilas = "#E5E5E5", Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
@@ -120,21 +120,34 @@ namespace Tweakium
         public const string Encre = "#111216";      // glyphe et texte posés sur une couleur de rubrique (toujours foncé)
         static readonly Dictionary<string, string> rubriques = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "Accueil", "#F4F5F7" }, { "Diagnostic", "#FF8A8A" },
-            { "Jeu et performances", "#B8F33A" }, { "Graphismes", "#46C2FF" }, { "Alimentation et démarrage", "#FFD43B" },
-            { "Confidentialité et réseau", "#B69CFF" }, { "Confidentialité", "#B69CFF" }, { "Interface", "#FF8FCF" }, { "Explorateur Windows", "#FFC83D" },
-            { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
-            { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
-            { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },
-            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" },
-            { "Navigateurs", "#4F8BFF" }, { "Nvidia", "#76B900" }, { "Nvidia avancé", "#76B900" }, { "Carte réseau", "#C084FC" }
+            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail },
+            { "Jeu et performances", Teinte.Citron }, { "Graphismes", Teinte.Azur }, { "Alimentation et démarrage", Teinte.Ambre },
+            { "Confidentialité et réseau", Teinte.Violet }, { "Confidentialité", Teinte.Violet }, { "Interface", Teinte.Fuchsia }, { "Explorateur Windows", Teinte.Or },
+            { "Mises à jour", Teinte.Pervenche }, { "Sécurité", Teinte.Menthe }, { "Applis Windows", Teinte.Peche }, { "Services", Teinte.Gris },
+            { "Logiciels", Teinte.Azur }, { "Désinstaller", Teinte.Fuchsia }, { "Pilotes", Teinte.Ambre },
+            { "Réinstallation", Teinte.Pervenche }, { "Après réinstallation", Teinte.Ciel }, { "Démarrage", Teinte.Citron }, { "Mesures", Teinte.Menthe },
+            { "Menu clic droit", Teinte.Violet }, { "Outils", Teinte.Peche }, { "Crédits", Teinte.Gris }, { "À propos", Teinte.Gris },
+            { "Navigateurs", Teinte.Bleu }, { "Nvidia", Teinte.VertNvidia }, { "Nvidia avancé", Teinte.VertNvidia }, { "Carte réseau", Teinte.Mauve }
         };
         public static string Rubrique(string cle)
         {
             string c;
-            return cle != null && rubriques.TryGetValue(cle, out c) ? c : "#C9D1D9";
+            return cle != null && rubriques.TryGetValue(cle, out c) ? c : Teinte.Gris;
         }
         public static int OrdreNiveau(string n) { return n == "C" ? 2 : (n == "A" ? 1 : 0); }
+    }
+
+    // ----- Teintes des marques de couleur : rubriques, tuiles de l'Accueil, types de logiciels, cartes, tâches -----
+    // Une seule palette pour tout ce qui est en couleur sans être un état (vert, orange, rouge = Coul.Vert, Coul.Orange,
+    // Coul.Rouge). Pleines (carré, tuile), elles portent Coul.Encre et ne changent pas avec le thème (Coul.Fixe) ;
+    // en texte ou en icône (Coul.P), le thème Blanc garde leur teinte et les fonce.
+    // Voir DESIGN.md (tokens --mark-*).
+    public static class Teinte
+    {
+        public const string Blanc = "#F4F5F7", Corail = "#FF8A8A", Citron = "#B8F33A", Azur = "#46C2FF", Ambre = "#FFD43B", Or = "#FFC83D";
+        public const string Violet = "#B69CFF", Mauve = "#C084FC", Lavande = "#C4B5FD", Fuchsia = "#FF8FCF", Rose = "#F9A8D4", Orchidee = "#F0ABFC";
+        public const string Pervenche = "#9DB0FF", Bleu = "#4F8BFF", Ciel = "#7DD3FC", Menthe = "#5EEAD4", Peche = "#FFB38A", VertNvidia = "#76B900";
+        public const string Gris = "#C9D1D9", Perle = "#E5E5E5", Ardoise = "#94A3B8";
     }
 
     // ----- Constructeurs de contrôles -----

@@ -231,7 +231,7 @@ namespace Tweakium
         Deroulant choixLangue;
         List<string> codesLangue = new List<string>();   // codes des langues du menu (null = garder celle de l'ISO)
         // Couleur de chaque étape (pas de vert, orange ni rouge : ils sont réservés au risque).
-        internal const string C1 = "#7DD3FC", C2 = "#5EEAD4", C3 = "#9DB0FF", C4 = "#F9A8D4", C5 = "#C4B5FD", C6 = "#F0ABFC";
+        internal const string C1 = Teinte.Ciel, C2 = Teinte.Menthe, C3 = Teinte.Pervenche, C4 = Teinte.Rose, C5 = Teinte.Lavande, C6 = Teinte.Orchidee;
         StackPanel zoneSauvegarde;
         TextBlock texteSauvegarde, texteTotal;
         CheckBox caseDansIso;        // « La copier aussi dans l'ISO »

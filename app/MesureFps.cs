@@ -35,7 +35,7 @@ namespace Tweakium
 
         // Carte ajoutée à la page Mesures, au style des pages refaites : carré de couleur, une phrase, le mode d'emploi
         // derrière « Détails », un bouton principal plein, le dernier résultat en grandes tuiles et l'historique en tableau.
-        public const string Couleur = "#5EEAD4";
+        public const string Couleur = Teinte.Menthe;
         public static void Ajouter(StackPanel liste)
         {
             StackPanel corps;

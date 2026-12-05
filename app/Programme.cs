@@ -41,15 +41,15 @@ namespace Tweakium
                 f.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
                 f.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
                 f.Size = new Size(360, 130);
-                f.BackColor = Apparence.Forms("#0A0A0A");
+                f.BackColor = Apparence.Forms(Coul.Barre);
                 f.ShowInTaskbar = true;
                 f.Text = "Tweakium";
                 try { f.Icon = Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath); } catch { }
                 var titre = new System.Windows.Forms.Label();
-                titre.Text = "Tweakium"; titre.ForeColor = Apparence.Forms("#FAFAFA"); titre.Font = new Font("Segoe UI Semibold", 16f);
+                titre.Text = "Tweakium"; titre.ForeColor = Apparence.Forms(Coul.Texte); titre.Font = new Font("Segoe UI Semibold", 16f);
                 titre.AutoSize = true; titre.Location = new Point(24, 26); titre.BackColor = Color.Transparent;
                 var sous = new System.Windows.Forms.Label();
-                sous.Text = L.Fr ? "Chargement…" : L.Code == "es" ? "Cargando…" : L.Code == "pt" ? "Carregando…" : L.Code == "de" ? "Wird geladen…" : "Loading…"; sous.ForeColor = Apparence.Forms("#A3A3A3"); sous.Font = new Font("Segoe UI", 10f);
+                sous.Text = L.Fr ? "Chargement…" : L.Code == "es" ? "Cargando…" : L.Code == "pt" ? "Carregando…" : L.Code == "de" ? "Wird geladen…" : "Loading…"; sous.ForeColor = Apparence.Forms(Coul.Sous); sous.Font = new Font("Segoe UI", 10f);
                 sous.AutoSize = true; sous.Location = new Point(26, 70); sous.BackColor = Color.Transparent;
                 var barre = new System.Windows.Forms.ProgressBar();
                 barre.Style = System.Windows.Forms.ProgressBarStyle.Marquee; barre.MarqueeAnimationSpeed = 25;

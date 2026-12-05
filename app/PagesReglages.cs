@@ -236,7 +236,7 @@ namespace Tweakium
 
         // Une case de « Détails » : une petite icône de couleur et un titre, puis le texte.
         // place : 0, 1 ou 2 (colonne), pour des espaces égaux entre les cases ; -1 = case seule.
-        public const string CoulPour = "#46C2FF", CoulRetour = "#B69CFF", CoulConseil = "#3DDC97";
+        public const string CoulPour = Teinte.Azur, CoulRetour = Teinte.Violet, CoulConseil = Coul.Vert;
 
         // Case « Conseil » : l'avis en gras, puis pourquoi (pages Carte réseau et Nvidia).
         public static TextBlock TexteConseil(string avis, string pourquoi)

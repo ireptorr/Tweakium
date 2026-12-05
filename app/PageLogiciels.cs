@@ -118,16 +118,16 @@ namespace Tweakium
         // Catégories du catalogue : icône, couleur et phrase de chaque bloc (mêmes couleurs que les types de Désinstaller).
         static readonly TypeLogiciel[] Categories =
         {
-            new TypeLogiciel("Navigateurs", "E774", "#4F8BFF", "Pour aller sur internet"),
-            new TypeLogiciel("Communication", "E8BD", "#FF8FCF", "Messagerie, appels, visio et mails"),
-            new TypeLogiciel("Jeux", "E7FC", "#B8F33A", "Lanceurs, boutiques et émulateurs"),
-            new TypeLogiciel("Multimédia", "E8B2", "#FFB38A", "Musique, vidéo, photo, dessin et 3D"),
-            new TypeLogiciel("Documents", "E8A5", "#FFD43B", "Documents, PDF et notes"),
-            new TypeLogiciel("Utilitaires", "E90F", "#E5E5E5", "Petits outils du quotidien : archives, nettoyage, partage…"),
-            new TypeLogiciel("Développement", "E943", "#B69CFF", "Outils pour programmer"),
-            new TypeLogiciel("Outils pro", "E821", "#5EEAD4", "Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…"),
-            new TypeLogiciel("Outils Microsoft", "E713", "#46C2FF", "Outils officiels de Microsoft : PowerShell, .NET, PowerToys…"),
-            new TypeLogiciel("Auto-hébergement", "E968", "#9DB0FF", "Serveurs chez toi : films, fichiers, jeux à distance")
+            new TypeLogiciel("Navigateurs", "E774", Teinte.Bleu, "Pour aller sur internet"),
+            new TypeLogiciel("Communication", "E8BD", Teinte.Fuchsia, "Messagerie, appels, visio et mails"),
+            new TypeLogiciel("Jeux", "E7FC", Teinte.Citron, "Lanceurs, boutiques et émulateurs"),
+            new TypeLogiciel("Multimédia", "E8B2", Teinte.Peche, "Musique, vidéo, photo, dessin et 3D"),
+            new TypeLogiciel("Documents", "E8A5", Teinte.Ambre, "Documents, PDF et notes"),
+            new TypeLogiciel("Utilitaires", "E90F", Teinte.Perle, "Petits outils du quotidien : archives, nettoyage, partage…"),
+            new TypeLogiciel("Développement", "E943", Teinte.Violet, "Outils pour programmer"),
+            new TypeLogiciel("Outils pro", "E821", Teinte.Menthe, "Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…"),
+            new TypeLogiciel("Outils Microsoft", "E713", Teinte.Azur, "Outils officiels de Microsoft : PowerShell, .NET, PowerToys…"),
+            new TypeLogiciel("Auto-hébergement", "E968", Teinte.Pervenche, "Serveurs chez toi : films, fichiers, jeux à distance")
         };
 
         public PageLogiciels()
@@ -153,7 +153,7 @@ namespace Tweakium
             var noms = Cat.Logiciels.Select(a => a.Categorie ?? "").Distinct().ToList();
             var types = Categories.Where(t => noms.Contains(t.Nom)).ToList();
             foreach (string n in noms.Where(x => !Categories.Any(t => t.Nom == x)).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
-                types.Add(new TypeLogiciel(n, "E71D", "#C9D1D9", ""));
+                types.Add(new TypeLogiciel(n, "E71D", Teinte.Gris, ""));
             blocs.Construire(types);
             // Chaque ligne a sa place tout de suite (les blocs montrent leur nombre) ; son contenu est fabriqué par petits paquets.
             var elements = new List<BlocsTypes.Element>();

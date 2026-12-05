@@ -121,7 +121,7 @@ namespace Tweakium
             var pied = badgeSim.Parent as StackPanel;
             badgeOccupe = new Border();
             badgeOccupe.Background = Coul.P(Coul.Survol);
-            badgeOccupe.BorderBrush = Coul.P("#2E2E2E");
+            badgeOccupe.BorderBrush = Coul.P(Coul.BordMoyen);
             badgeOccupe.BorderThickness = new Thickness(1);
             badgeOccupe.CornerRadius = new CornerRadius(8);
             badgeOccupe.Padding = new Thickness(12, 7, 12, 7);
@@ -409,7 +409,7 @@ namespace Tweakium
             ic.Width = 24; ic.Height = 24;
             ic.CornerRadius = new CornerRadius(7);
             ic.BorderThickness = new Thickness(1.5);
-            ic.BorderBrush = Coul.P("#2E2E2E");
+            ic.BorderBrush = Coul.P(Coul.BordMoyen);
             var gl = U.Glyphe(glyphe, 12, Coul.Sous);
             gl.HorizontalAlignment = HorizontalAlignment.Center;
             ic.Child = gl;
@@ -478,7 +478,7 @@ namespace Tweakium
             foreach (var x in groupesMenu)
             {
                 bool ici = Courante != null && Courante.Groupe == x.Nom;
-                x.Icone.BorderBrush = ici ? Coul.Fixe(Coul.Rubrique(Courante.Cle)) : Coul.P("#2E2E2E");
+                x.Icone.BorderBrush = ici ? Coul.Fixe(Coul.Rubrique(Courante.Cle)) : Coul.P(Coul.BordMoyen);
                 var gl = x.Icone.Child as TextBlock;
                 if (gl != null) gl.Foreground = Coul.P(ici ? Coul.Texte : Coul.Sous);
             }
@@ -720,7 +720,7 @@ namespace Tweakium
                 // Code de la langue dans un petit carré (pas de drapeau : une langue n'est pas un pays).
                 var code = new Border();
                 code.Width = 22; code.Height = 16; code.CornerRadius = new CornerRadius(3);
-                code.BorderThickness = new Thickness(1); code.BorderBrush = Coul.P("#5C5C5C");
+                code.BorderThickness = new Thickness(1); code.BorderBrush = Coul.P(Coul.BordFort);
                 code.Margin = new Thickness(7, 0, 11, 0); code.VerticalAlignment = VerticalAlignment.Center;
                 var tc = new TextBlock();
                 tc.Text = l[0].ToUpperInvariant(); tc.FontSize = 9.5; tc.FontWeight = FontWeights.SemiBold;
@@ -766,7 +766,7 @@ namespace Tweakium
             b.VerticalAlignment = VerticalAlignment.Center;
             switch (nom)
             {
-                case "Noir": b.Background = Coul.Fixe("#050505"); b.BorderBrush = Coul.Fixe("#5C5C5C"); break;
+                case "Noir": b.Background = Coul.Fixe("#050505"); b.BorderBrush = Coul.Fixe(Coul.BordFort); break;
                 case "Blanc": b.Background = Coul.Fixe("#FFFFFF"); b.BorderBrush = Coul.Fixe("#A3A3A3"); break;
                 case "Bleu nuit": b.Background = Coul.Fixe("#131D34"); b.BorderBrush = Coul.Fixe("#5A6B91"); break;
                 default:
@@ -1229,7 +1229,7 @@ namespace Tweakium
             texte.Text = L.T(message ?? "");
             surAnnuler = annulation;
             annuler.Visibility = annulation != null ? Visibility.Visible : Visibility.Collapsed;
-            marque.Background = Coul.Fixe(ok ? (couleur ?? "#4ADE80") : "#FBBF24");
+            marque.Background = Coul.Fixe(ok ? (couleur ?? Coul.Vert) : Coul.Orange);
             glyphe.Text = U.Chr(ok ? "E73E" : "E7BA");
             var ombre = cadre.Effect as DropShadowEffect;
             if (ombre != null) ombre.Opacity = Apparence.Clair ? 0.2 : 0.45;

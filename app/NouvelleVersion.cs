@@ -27,7 +27,7 @@ namespace Tweakium
     // ----- Bandeau en haut des pages -----
     public static class BandeauMaj
     {
-        const string Couleur = "#46C2FF";     // bleu de « Installer » : un téléchargement
+        const string Couleur = Teinte.Azur;     // bleu de « Installer » : un téléchargement
         public static bool Relancer;           // nouvelle version en place : Tweakium se rouvre en se fermant (Programme.cs)
         static Border cadre;
         static BarreProgression piste;   // la même barre que partout (Progression.cs)
