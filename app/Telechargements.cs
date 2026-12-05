@@ -31,6 +31,8 @@ namespace Tweakium
         public const string CleOperation = "iso";
         static Operation op;
         static volatile bool arret;
+        // Ce que dit le journal après « Arrêter » : il dépend de l'étape (téléchargement, suivi du navigateur, empreinte).
+        static string messageArret;
 
         class ProduitMG { public string Page, Motif; }
         static readonly Dictionary<string, ProduitMG> Produits = new Dictionary<string, ProduitMG>
@@ -103,6 +105,7 @@ namespace Tweakium
             op = Progression.Commencer(CleOperation, "Téléchargement de Windows", PageReinstallation.C1, "E896");
             op.Arreter = delegate { arret = true; };
             op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
+            messageArret = "Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.";
             return true;
         }
         static void Liberer()
@@ -125,7 +128,7 @@ namespace Tweakium
                 try { travail(); }
                 catch (OperationCanceledException)
                 {
-                    Journal.Ecrire("Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.", "Attention");
+                    Journal.Ecrire(messageArret ?? "Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.", "Attention");
                     Progression.Finir(op, 3, "Arrêté");
                     Liberer();
                 }
@@ -161,6 +164,14 @@ namespace Tweakium
                 if (lien == null) { Journal.Ecrire("Lien introuvable pour " + nom + " : la page de massgrave.dev a peut-être changé.", "Erreur"); U.SurUI(delegate { U.Lien(p.Page); }); Liberer(); return; }
                 string hote = new Uri(lien).Host.ToLowerInvariant();
                 Journal.Ecrire("   Fichier : " + nom + " (hébergé sur " + hote + ")");
+                // Déjà sur le PC (un téléchargement précédent) : repris tel quel, sans retélécharger plusieurs Go.
+                string present = IsoDejaLa(nom, dossier);
+                if (present != null)
+                {
+                    Journal.Ecrire("   Cet ISO est déjà sur ton PC : " + present + ". Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).", "OK");
+                    if (Finaliser(present)) return;
+                    // Empreinte officielle connue et différente : le fichier vient d'être supprimé, il est téléchargé à nouveau.
+                }
                 string fichier = Path.Combine(dossier, nom);
                 // 1. Copie vérifiée (empreinte officielle connue) : téléchargée directement, sans page ni clic.
                 var connu = Connu(nom);
@@ -667,16 +678,51 @@ namespace Tweakium
             }
         }
 
+        // ISO complet du même nom déjà là (dossier choisi, puis Téléchargements) : « nom.iso » ou « nom (1).iso ».
+        // Un navigateur ne donne le nom final qu'à la fin du téléchargement, et Tweakium renomme son .part à la fin :
+        // un fichier à ce nom est donc complet. null = pas trouvé.
+        static string IsoDejaLa(string nom, string dossier)
+        {
+            string base_ = Path.GetFileNameWithoutExtension(nom);
+            var final = new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase);
+            foreach (string d in new[] { dossier, DossierTelechargements }.Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                FileInfo[] fichiers;
+                try { fichiers = new DirectoryInfo(d).GetFiles("*.iso"); } catch { continue; }
+                foreach (var f in fichiers.Where(x => final.IsMatch(x.Name) && x.Length > 1073741824L).OrderByDescending(x => x.LastWriteTime))
+                {
+                    try { using (new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.Read)) { } }
+                    catch { continue; }   // encore ouvert par un programme (copie en cours)
+                    return f.FullName;
+                }
+            }
+            return null;
+        }
+
+        static bool FichierEnCours(FileInfo f)
+        {
+            return f.Extension.Equals(".crdownload", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".part", StringComparison.OrdinalIgnoreCase)
+                || f.Extension.Equals(".download", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".partial", StringComparison.OrdinalIgnoreCase);
+        }
+
         // ----- Sans WebView2 : la page s'ouvre dans le navigateur, Tweakium suit le fichier dans Téléchargements -----
         static void ViaNavigateur(string lien, string nom, string hote)
         {
             string dossier = DossierTelechargements;
             Journal.Ecrire(hote + " bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans " + dossier + " et reprend l'ISO tout seul.", "Attention");
+            // Seuls les fichiers écrits après l'ouverture de la page comptent : un ancien fichier du dossier n'est
+            // jamais pris pour le nouveau téléchargement.
+            DateTime debut = DateTime.Now.AddSeconds(-5);
+            // « Arrêter » arrête le suivi de Tweakium, pas le navigateur : la question et le journal le disent.
+            op.QuestionArret = L.T("Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.");
+            messageArret = "Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.";
             U.SurUI(delegate { U.Lien(lien); });
             string base_ = Path.GetFileNameWithoutExtension(nom);
             var final = new Regex("^" + Regex.Escape(base_) + @"( \(\d+\))?\.iso$", RegexOptions.IgnoreCase);
             DateTime limite = DateTime.Now.AddHours(4);
-            long tailleAvant = -1, dernierPalier = 0;
+            long tailleAvant = -1, dernierPalier = 0, tailleJournal = 0;
+            DateTime heureJournal = DateTime.Now;
+            bool lenteurDite = false, attenteDite = false;
             int stable = 0;
             Badge("ISO : en attente de ton clic dans le navigateur");
             Progression.Indetermine(op);
@@ -687,11 +733,14 @@ namespace Tweakium
                 SiArrete();
                 FileInfo[] fichiers;
                 try { fichiers = new DirectoryInfo(dossier).GetFiles(); } catch { continue; }
-                // En cours : .crdownload (Chrome, Edge), .part (Firefox), .download / .partial (autres).
-                var encours = fichiers.Where(f => (f.Extension.Equals(".crdownload", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".part", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".download", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".partial", StringComparison.OrdinalIgnoreCase))
-                                                    && (f.Name.StartsWith(base_, StringComparison.OrdinalIgnoreCase) || f.Name.StartsWith("Unconfirmed", StringComparison.OrdinalIgnoreCase))
+                // En cours : .crdownload (Chrome, Edge), .part (Firefox), .download / .partial (autres). Le nom du
+                // fichier n'est pas toujours connu : Chrome écrit d'abord « Unconfirmed 123.crdownload », traduit dans la
+                // langue de Windows (« Non confirmé », « Nicht bestätigt »…). Tout fichier en cours créé depuis
+                // l'ouverture de la page compte donc, en plus de ceux qui portent le nom de l'ISO.
+                var encours = fichiers.Where(f => FichierEnCours(f)
+                                                    && (f.Name.StartsWith(base_, StringComparison.OrdinalIgnoreCase) || f.CreationTime > debut)
                                                     && f.LastWriteTime > DateTime.Now.AddMinutes(-2)).OrderByDescending(f => f.Length).FirstOrDefault();
-                var fini = fichiers.Where(f => final.IsMatch(f.Name) && f.Length > 1073741824L).OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
+                var fini = fichiers.Where(f => final.IsMatch(f.Name) && f.Length > 1073741824L && f.LastWriteTime > debut).OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
                 if (encours != null)
                 {
                     stable = 0;
@@ -699,8 +748,37 @@ namespace Tweakium
                     Progression.Etape(op, "Reçu par ton navigateur");
                     Progression.Octets(op, encours.Length, -1);
                     long palier = encours.Length / (500L << 20);
-                    if (palier > dernierPalier) { dernierPalier = palier; Journal.Ecrire("   ISO (navigateur) : " + U.Taille(encours.Length) + " reçus."); }
+                    if (palier > dernierPalier)
+                    {
+                        // Débit depuis la ligne précédente du journal.
+                        double secondes = Math.Max(1, (DateTime.Now - heureJournal).TotalSeconds);
+                        double debit = tailleJournal > 0 ? (encours.Length - tailleJournal) / secondes : -1;
+                        dernierPalier = palier; tailleJournal = encours.Length; heureJournal = DateTime.Now;
+                        if (debit > 0) Journal.Ecrire("   ISO (navigateur) : " + U.Taille(encours.Length) + " reçus, " + U.Taille((long)debit) + "/s.");
+                        else Journal.Ecrire("   ISO (navigateur) : " + U.Taille(encours.Length) + " reçus.");
+                    }
+                    else if (tailleJournal == 0 && encours.Length > 0) { tailleJournal = encours.Length; heureJournal = DateTime.Now; }
+                    // Lent (moins de 2 Mo/s sur au moins une minute) : le débit vient surtout de l'hébergeur, dit une fois.
+                    if (!lenteurDite && tailleJournal > 0 && (DateTime.Now - heureJournal).TotalSeconds >= 60
+                        && (encours.Length - tailleJournal) / (DateTime.Now - heureJournal).TotalSeconds < 2.0 * 1024 * 1024)
+                    {
+                        lenteurDite = true;
+                        Journal.Ecrire("   Téléchargement lent : le débit dépend surtout de " + hote + ", un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.", "Attention");
+                    }
                     continue;
+                }
+                // Le fichier en cours ne bouge plus depuis 2 minutes : souvent, le navigateur a tout reçu mais attend une
+                // réponse (fichier rare à « Conserver », ou dossier à choisir). Dit une fois.
+                if (!attenteDite && fini == null)
+                {
+                    var arrete = fichiers.Where(f => FichierEnCours(f) && f.CreationTime > debut && f.Length > 1073741824L
+                                                     && f.LastWriteTime < DateTime.Now.AddMinutes(-1)).FirstOrDefault();
+                    if (arrete != null)
+                    {
+                        attenteDite = true;
+                        Journal.Ecrire("   Ton navigateur a reçu " + U.Taille(arrete.Length) + " puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).", "Attention");
+                        Progression.Etape(op, "Ton navigateur attend peut-être ta réponse (« Conserver »)");
+                    }
                 }
                 if (fini == null) continue;
                 // Terminé quand la taille ne bouge plus et que le navigateur a lâché le fichier.
@@ -725,8 +803,9 @@ namespace Tweakium
             Journal.Ecrire("   Calcul de l'empreinte SHA-256…");
             Progression.Indetermine(op);
             Progression.Etape(op, "Calcul de l'empreinte SHA-256");
-            var arreter = op.Arreter;
-            op.Arreter = null;
+            // Le bouton « Arrêter » reste pendant le calcul (plusieurs Go à lire) : l'ISO est gardé, rien n'est effacé.
+            op.QuestionArret = L.T("Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.");
+            messageArret = "Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.";
             string h;
             using (var sha = SHA256.Create())
             using (var f = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
@@ -737,6 +816,7 @@ namespace Tweakium
                 int n;
                 while ((n = f.Read(tampon, 0, tampon.Length)) > 0)
                 {
+                    SiArrete();
                     sha.TransformBlock(tampon, 0, n, null, 0);
                     lu += n;
                     Progression.Octets(op, lu, taille);
@@ -749,7 +829,9 @@ namespace Tweakium
             {
                 Journal.Ecrire("   Empreinte SHA-256 différente de celle de l'ISO de Microsoft (" + h + " au lieu de " + connu.Sha256 + ") : fichier abîmé ou modifié, il est supprimé.", "Erreur");
                 try { File.Delete(fichier); } catch { }
-                op.Arreter = arreter;
+                // Le téléchargement qui suit (autre copie, ou à nouveau) reprend les phrases du téléchargement.
+                op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
+                messageArret = "Téléchargement de l'ISO arrêté. Relance-le : il reprendra là où il s'est arrêté.";
                 return false;
             }
             try { File.WriteAllText(fichier + ".sha256.txt", h + "  " + Path.GetFileName(fichier) + Environment.NewLine); } catch { }
