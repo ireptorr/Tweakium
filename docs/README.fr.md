@@ -60,6 +60,7 @@ La première version stable, après deux bêtas.
 
 Le `Tweakium.exe` de la version 1.0 a été remplacé par une nouvelle compilation qui ajoute :
 
+- 🧹 **Une nouvelle page Nettoyage** (*Système*, en premier) : elle lit les règles de Winapp2 et de FluentCleaner et ne montre que les applis trouvées sur ton PC, avec la taille avant de supprimer quoi que ce soit. Chaque ligne dit ce qui part, ce qui se passe après et si c'est risqué. Rien d'orange ou de rouge n'est coché d'office, et les mots de passe, cookies, historique et onglets des navigateurs ne sont jamais touchés. La tuile *Nettoyer le PC* de l'Accueil lance maintenant la sélection sans risque, montre d'abord la taille et ne reste plus bloquée.
 - 🗑️ **Une désinstallation qui attend la vraie fin** : Tweakium suit le désinstalleur même quand il se relance ailleurs ou passe la main à Steam ou Epic Games, puis cherche les restes tout seul, désormais aussi les types de fichiers, les liens, les entrées du clic droit et les extensions de l'Explorateur.
 - 🚀 **Lancer Tweakium avec Windows**, caché près de l'horloge et prêt à te prévenir. Éteint d'office, dans *À propos › Notifications*.
 - 🖼️ **Plus de carrés noirs** sur les icônes du Bureau quand on retire les flèches des raccourcis : Tweakium utilise une vraie icône transparente, et répare les PC où l'ancien réglage les avait laissés.
@@ -111,6 +112,10 @@ Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pa
   <tr>
     <td width="50%"><img src="screenshots/fr/update.png" alt="Une nouvelle version est disponible"><br><sub>🔄 <b>Mises à jour</b> : une nouvelle version s'installe en un clic.</sub></td>
     <td width="50%"><img src="screenshots/fr/home-white.png" alt="Thème Blanc"><br><sub>🌓 <b>Thème Blanc</b> : ou Noir, Bleu nuit, ou comme Windows.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/fr/cleanup.png" alt="Nettoyage"><br><sub>🧹 <b>Nettoyage</b> : caches, journaux et fichiers temporaires des applis de ton PC, avec la taille et le risque de chaque ligne.</sub></td>
+    <td width="50%"><img src="screenshots/fr/uninstall-follow.png" alt="Désinstalleur suivi jusqu'à sa vraie fin"><br><sub>🗑️ <b>Désinstaller jusqu'au bout</b> : Tweakium attend que le désinstalleur ait vraiment fini, puis trouve les restes tout seul.</sub></td>
   </tr>
 </table>
 

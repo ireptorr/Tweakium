@@ -60,6 +60,7 @@ The first stable version, after two betas.
 
 The `Tweakium.exe` of version 1.0 was replaced with a new build that adds:
 
+- 🧹 **A new Cleanup page** (*System*, first entry): it reads the Winapp2 and FluentCleaner rules and only shows the apps found on your PC, with the size before anything is deleted. Every line says what goes, what happens afterwards and how risky it is. Nothing orange or red is checked by default, and browser passwords, cookies, history and tabs are never touched. The *Clean up the PC* tile on the home screen now runs the risk-free selection, shows the size first and no longer gets stuck.
 - 🗑️ **Uninstall that waits for the real end**: Tweakium follows the uninstaller even when it relaunches itself or hands over to Steam or Epic Games, then looks for leftovers on its own, now including file types, links, right-click entries and File Explorer extensions.
 - 🚀 **Start Tweakium with Windows**, hidden next to the clock and ready to notify you. Off by default, in *About › Notifications*.
 - 🖼️ **No more black squares** on desktop icons when the shortcut arrows are removed: Tweakium uses a truly transparent icon, and repairs PCs where the old setting left them.
@@ -111,6 +112,10 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
   <tr>
     <td width="50%"><img src="docs/screenshots/en/update.png" alt="A new version is available"><br><sub>🔄 <b>Updates</b>: a new version installs itself in one click.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="White theme"><br><sub>🌓 <b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/uninstall-follow.png" alt="Uninstaller followed to its real end"><br><sub>🗑️ <b>Uninstall to the very end</b>: Tweakium waits until the uninstaller has really finished, then finds the leftovers by itself.</sub></td>
   </tr>
 </table>
 

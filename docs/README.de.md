@@ -60,6 +60,7 @@ Die erste stabile Version, nach zwei Betas.
 
 Die `Tweakium.exe` von Version 1.0 wurde durch einen neuen Build ersetzt, der Folgendes hinzufügt:
 
+- 🧹 **Eine neue Seite Bereinigung** (*System*, ganz oben): Sie liest die Regeln von Winapp2 und FluentCleaner und zeigt nur die Apps, die auf deinem PC gefunden werden, mit der Größe, bevor etwas gelöscht wird. Jede Zeile sagt, was wegkommt, was danach passiert und wie riskant es ist. Nichts Oranges oder Rotes ist vorab angehakt, und Passwörter, Cookies, Verlauf und Tabs der Browser werden nie angefasst. Die Kachel *PC bereinigen* auf der Startseite nutzt jetzt die risikofreie Auswahl, zeigt zuerst die Größe und bleibt nicht mehr hängen.
 - 🗑️ **Deinstallation bis zum echten Ende**: Tweakium verfolgt das Deinstallationsprogramm auch dann, wenn es sich neu startet oder an Steam oder Epic Games übergibt, und sucht danach selbst nach Resten, jetzt auch nach Dateitypen, Links, Rechtsklick-Einträgen und Explorer-Erweiterungen.
 - 🚀 **Tweakium mit Windows starten**, versteckt neben der Uhr und bereit, dich zu benachrichtigen. Standardmäßig aus, unter *Über › Benachrichtigungen*.
 - 🖼️ **Keine schwarzen Quadrate mehr** auf den Desktopsymbolen, wenn die Verknüpfungspfeile entfernt werden: Tweakium nutzt ein wirklich transparentes Symbol und repariert PCs, auf denen die alte Einstellung sie hinterlassen hat.
@@ -111,6 +112,10 @@ Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build
   <tr>
     <td width="50%"><img src="screenshots/de/update.png" alt="Eine neue Version ist verfügbar"><br><sub>🔄 <b>Updates</b>: Eine neue Version installiert sich mit einem Klick.</sub></td>
     <td width="50%"><img src="screenshots/de/home-white.png" alt="Design Weiß"><br><sub>🌓 <b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/de/cleanup.png" alt="Bereinigung"><br><sub>🧹 <b>Bereinigung</b>: Caches, Protokolle und temporäre Dateien der Apps auf deinem PC, mit Größe und Risiko jeder Zeile.</sub></td>
+    <td width="50%"><img src="screenshots/de/uninstall-follow.png" alt="Deinstallation bis zum echten Ende verfolgt"><br><sub>🗑️ <b>Deinstallieren bis zum Schluss</b>: Tweakium wartet, bis das Deinstallationsprogramm wirklich fertig ist, und findet die Reste danach selbst.</sub></td>
   </tr>
 </table>
 

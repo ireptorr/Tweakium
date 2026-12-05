@@ -60,6 +60,7 @@ A primeira versão estável, depois de duas betas.
 
 O `Tweakium.exe` da versão 1.0 foi substituído por uma nova compilação que adiciona:
 
+- 🧹 **Uma nova página Limpeza** (*Sistema*, a primeira): ela lê as regras do Winapp2 e do FluentCleaner e só mostra os aplicativos encontrados no seu PC, com o tamanho antes de apagar qualquer coisa. Cada linha diz o que sai, o que acontece depois e se é arriscado. Nada laranja ou vermelho vem marcado por padrão, e as senhas, cookies, histórico e abas dos navegadores nunca são tocados. O bloco *Limpar o PC* da tela inicial agora executa a seleção sem risco, mostra primeiro o tamanho e não trava mais.
 - 🗑️ **Uma desinstalação que espera o fim de verdade**: o Tweakium acompanha o desinstalador mesmo quando ele se reinicia ou passa a vez para a Steam ou a Epic Games, e depois procura as sobras sozinho, agora também tipos de arquivo, links, entradas do clique direito e extensões do Explorador de Arquivos.
 - 🚀 **Iniciar o Tweakium com o Windows**, oculto ao lado do relógio e pronto para avisar você. Desligado por padrão, em *Sobre › Notificações*.
 - 🖼️ **Chega de quadrados pretos** nos ícones da área de trabalho ao remover as setas dos atalhos: o Tweakium usa um ícone realmente transparente e corrige os PCs em que o ajuste antigo os deixou.
@@ -111,6 +112,10 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
   <tr>
     <td width="50%"><img src="screenshots/pt/update.png" alt="Uma nova versão está disponível"><br><sub>🔄 <b>Atualizações</b>: uma nova versão se instala com um clique.</sub></td>
     <td width="50%"><img src="screenshots/pt/home-white.png" alt="Tema Branco"><br><sub>🌓 <b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
+    <td width="50%"><img src="screenshots/pt/uninstall-follow.png" alt="Desinstalador acompanhado até o fim"><br><sub>🗑️ <b>Desinstalar até o fim</b>: o Tweakium espera o desinstalador terminar de verdade e depois encontra as sobras sozinho.</sub></td>
   </tr>
 </table>
 
