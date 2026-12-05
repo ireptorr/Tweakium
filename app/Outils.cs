@@ -126,7 +126,7 @@ namespace Tweakium
             { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
             { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
             { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },
-            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" },
+            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#FFD43B" }, { "À propos", "#C4B5FD" },
             { "Navigateurs", "#4F8BFF" }, { "Nvidia", "#76B900" }, { "Nvidia avancé", "#76B900" }, { "Carte réseau", "#C084FC" }
         };
         public static string Rubrique(string cle)
