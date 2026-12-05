@@ -657,6 +657,8 @@ $Script:Tweaks = @(
     }
     @{
         Id = 'NetBIOS'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'; Niveau = 'A'
+        # État réel : chaque carte réseau active a NetBIOS coupé (2).
+        Verifier = @( VerifWmi 'root\cimv2' 'SELECT TcpipNetbiosOptions FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE' 'TcpipNetbiosOptions' 2 )
         Nom = 'Couper NetBIOS sur TCP/IP'
         Description = "NetBIOS est un ancien protocole de partage en réseau local : Windows garde pour lui un service à l'écoute sur chaque carte réseau. Le couper retire ce service inutile sur la plupart des PC. Le partage de fichiers moderne (SMB par nom ou adresse) continue de marcher. Réglé sur chaque carte réseau présente : refais-le après avoir ajouté une carte."
         Risque = "Les très vieux NAS, imprimantes réseau et jeux en réseau local qui cherchent les PC par leur nom NetBIOS ne les trouvent plus. Aucun gain en jeu."
