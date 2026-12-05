@@ -379,15 +379,15 @@ namespace Tweakium
                 foreach (bool apres in new[] { false, true })
                 {
                     var colonne = new StackPanel();
-                    var lib = U.Texte(apres ? "Avec ce réglage" : "Sans ce réglage", apres ? Coul.Lilas : Coul.Discret, 11.5, new Thickness(0, 8, 0, 4));
+                    var lib = U.Texte(apres ? "Avec ce réglage" : "Sans ce réglage", apres ? Coul.Texte : Coul.Discret, Police.Petit, new Thickness(0, 8, 0, 4));
                     lib.FontWeight = FontWeights.SemiBold;
                     colonne.Children.Add(lib);
                     colonne.Children.Add(Vue(a, J.V(a, apres ? "Apres" : "Avant"), apres));
                     U.Cellule(cote, colonne, apres ? 2 : 0);
                 }
                 sp.Children.Add(cote);
-                if (V(a, "Note")) sp.Children.Add(U.Texte(S(a, "Note"), Coul.Sous, 11.5, new Thickness(0, 8, 0, 0)));
-                sp.Children.Add(U.Texte("Dessin simplifié pour montrer la différence, pas une capture de ton écran.", Coul.Discret, 10.5, new Thickness(0, 6, 0, 0)));
+                if (V(a, "Note")) sp.Children.Add(U.Texte(S(a, "Note"), Coul.Sous, Police.Petit, new Thickness(0, 8, 0, 0)));
+                sp.Children.Add(U.Texte("Dessin simplifié pour montrer la différence, pas une capture de ton écran.", Coul.Discret, Police.Petit, new Thickness(0, 6, 0, 0)));
                 return sp;
             }
             catch (Exception e) { Programme.Trace("Aperçu " + id + " : " + e.Message); return null; }

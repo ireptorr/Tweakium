@@ -1080,11 +1080,11 @@ namespace Tweakium
             ((FrameworkElement)ic).Margin = new Thickness(0, 0, 14, 0);
             ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
             var tx = new StackPanel();
-            var titre = U.Titre(l.Nom, 22);
+            var titre = U.Titre(l.Nom, Police.Section);
             titre.TextWrapping = TextWrapping.Wrap;
             tx.Children.Add(titre);
             string sous = string.Join("  ·  ", new[] { l.Editeur, l.Version, l.Taille > 0 ? U.Taille(l.Taille) : "" }.Where(x => !string.IsNullOrEmpty(x)));
-            if (sous.Length > 0) tx.Children.Add(U.Texte(sous, Coul.Discret, 12.5, new Thickness(0, 3, 0, 0)));
+            if (sous.Length > 0) tx.Children.Add(U.Texte(sous, Coul.Discret, Police.Petit, new Thickness(0, 4, 0, 0)));
             U.Cellule(haut, ic, 0); U.Cellule(haut, tx, 1);
             racine.Children.Add(haut);
 
@@ -1111,16 +1111,16 @@ namespace Tweakium
         {
             var b = new Border();
             b.CornerRadius = new CornerRadius(8);
-            b.Padding = new Thickness(14, 7, 16, 7);
+            b.Padding = new Thickness(14, 8, 16, 8);
             b.Margin = new Thickness(0, 0, 8, 0);
             b.BorderThickness = new Thickness(1);
             var sp = U.Pile(Orientation.Horizontal);
             var coche = U.Glyphe("E73E", 11, Coul.Vert);
             coche.Margin = new Thickness(0, 0, 8, 0);
             coche.VerticalAlignment = VerticalAlignment.Center;
-            var num = U.Gras(n.ToString(), Coul.Discret, 12.5);
+            var num = U.Gras(n.ToString(), Coul.Discret, Police.Petit);
             num.Margin = new Thickness(0, 0, 8, 0);
-            var t = U.Texte(texte, Coul.Discret, 12.5);
+            var t = U.Texte(texte, Coul.Discret, Police.Petit);
             sp.Children.Add(coche); sp.Children.Add(num); sp.Children.Add(t);
             b.Child = sp;
             return b;
@@ -1333,22 +1333,22 @@ namespace Tweakium
                 var g = U.Glyphe("E73E", 16, Coul.Vert);
                 g.Margin = new Thickness(0, 0, 10, 0);
                 ok.Children.Add(g);
-                ok.Children.Add(U.Gras("Aucun reste trouvé : « " + L.Nom + " » est parti proprement.", Coul.Texte, 14));
+                ok.Children.Add(U.Gras("Aucun reste trouvé : « " + L.Nom + " » est parti proprement.", Coul.Texte, Police.Nom));
                 corps.Children.Add(ok);
                 corps.Children.Add(Boutons(Fermer("Fermer", "BoutonAccent")));
                 return;
             }
 
-            corps.Children.Add(U.Gras(restes.Count + (restes.Count > 1 ? " restes trouvés" : " reste trouvé"), Coul.Texte, 15));
+            corps.Children.Add(U.Gras(restes.Count + (restes.Count > 1 ? " restes trouvés" : " reste trouvé"), Coul.Texte, Police.Nom));
             corps.Children.Add(Para("Coché = sera supprimé. Les fichiers vont dans la Corbeille ; le registre, les tâches et les services sont sauvegardés avant.", Coul.Sous, 12.5));
             var leg = U.Pile(Orientation.Horizontal);
             leg.Margin = new Thickness(0, 0, 0, 12);
             foreach (var x in new[] { new[] { Coul.Vert, "Lié à coup sûr (coché)" }, new[] { Coul.Orange, "Peut-être lié : vérifie avant de cocher" } })
             {
                 var pt = new System.Windows.Shapes.Ellipse();
-                pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 7, 0); pt.VerticalAlignment = VerticalAlignment.Center;
+                pt.Width = 7; pt.Height = 7; pt.Fill = Coul.P(x[0]); pt.Margin = new Thickness(0, 0, 8, 0); pt.VerticalAlignment = VerticalAlignment.Center;
                 leg.Children.Add(pt);
-                var t = U.Texte(x[1], Coul.Discret, 12, new Thickness(0, 0, 18, 0));
+                var t = U.Texte(x[1], Coul.Discret, Police.Petit, new Thickness(0, 0, 18, 0));
                 leg.Children.Add(t);
             }
             corps.Children.Add(leg);
@@ -1364,7 +1364,7 @@ namespace Tweakium
                 gl.Margin = new Thickness(0, 0, 8, 0);
                 gl.VerticalAlignment = VerticalAlignment.Center;
                 tg.Children.Add(gl);
-                tg.Children.Add(U.Gras(Pluriel(grp.Key, grp.Count()) + "  ·  " + grp.Count(), Coul.Sous, 12.5));
+                tg.Children.Add(U.Gras(Pluriel(grp.Key, grp.Count()) + "  ·  " + grp.Count(), Coul.Sous, Police.Petit));
                 liste.Children.Add(tg);
                 foreach (var r in grp.OrderByDescending(x => x.Sur).ThenBy(x => x.Affiche, StringComparer.CurrentCultureIgnoreCase))
                     liste.Children.Add(LigneReste(r));
@@ -1396,7 +1396,7 @@ namespace Tweakium
         UIElement LigneReste(Reste r)
         {
             var g = U.Grille("Auto", "Auto", "*", "Auto");
-            g.Margin = new Thickness(0, 3, 0, 3);
+            g.Margin = new Thickness(0, 4, 0, 4);
             var cb = new CheckBox();
             cb.IsChecked = r.Sur;
             cb.Margin = new Thickness(0, 0, 12, 0);
@@ -1409,15 +1409,15 @@ namespace Tweakium
             pt.Margin = new Thickness(0, 0, 10, 0); pt.VerticalAlignment = VerticalAlignment.Center;
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
-            var nom = U.Texte(r.Affiche, Coul.Texte, 12.5);
+            var nom = U.Texte(r.Affiche, Coul.Texte, Police.Petit);
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             nom.TextWrapping = TextWrapping.NoWrap;
             tx.Children.Add(nom);
-            var info = U.Texte(r.Info, Coul.Discret, 11.5, new Thickness(0, 1, 0, 0));
+            var info = U.Texte(r.Info, Coul.Discret, Police.Petit, new Thickness(0, 1, 0, 0));
             info.TextTrimming = TextTrimming.CharacterEllipsis;
             info.TextWrapping = TextWrapping.NoWrap;
             tx.Children.Add(info);
-            var taille = U.Texte(r.Taille > 0 ? U.Taille(r.Taille) : "", Coul.Sous, 12, new Thickness(12, 0, 6, 0));
+            var taille = U.Texte(r.Taille > 0 ? U.Taille(r.Taille) : "", Coul.Sous, Police.Petit, new Thickness(12, 0, 6, 0));
             taille.VerticalAlignment = VerticalAlignment.Center;
             g.ToolTip = r.Affiche + "\n" + r.Info;
             g.Background = Brushes.Transparent;
@@ -1490,7 +1490,7 @@ namespace Tweakium
             var g = U.Glyphe("E73E", 16, Coul.Vert);
             g.Margin = new Thickness(0, 0, 10, 0);
             ok.Children.Add(g);
-            ok.Children.Add(U.Gras("« " + L.Nom + " » est désinstallé et nettoyé.", Coul.Texte, 14.5));
+            ok.Children.Add(U.Gras("« " + L.Nom + " » est désinstallé et nettoyé.", Coul.Texte, Police.Nom));
             ok.Margin = new Thickness(0, 0, 0, 10);
             corps.Children.Add(ok);
             corps.Children.Add(Para(b.Ok + (b.Ok > 1 ? " éléments supprimés" : " élément supprimé") + (b.Libere > 0 ? ", " + U.Taille(b.Libere) + " libérés (dans la Corbeille tant que tu ne la vides pas)" : "") + ".", Coul.Sous, 13));
@@ -1533,6 +1533,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             blocs = new BlocsTypes("ouverts");
+            blocs.Couleur = Couleur;
             blocs.Fige = delegate { return Fige; };
             blocs.TexteCompte = delegate (BlocsTypes.Bloc g, bool fige)
             {
@@ -1559,7 +1560,7 @@ namespace Tweakium
             rang.Children.Add(net);
 
             var puces = U.Pile(Orientation.Horizontal);
-            puces.Children.Add(U.Texte("Trier par", Coul.Discret, 12.5, new Thickness(2, 0, 10, 0)));
+            puces.Children.Add(U.Texte("Trier par", Coul.Discret, Police.Petit, new Thickness(2, 0, 10, 0)));
             ((TextBlock)puces.Children[0]).VerticalAlignment = VerticalAlignment.Center;
             string groupe = "Tri" + Guid.NewGuid().ToString("N");
             foreach (var t in new[] { new[] { "Nom", "Nom" }, new[] { "Taille", "Taille" }, new[] { "Date", "Date d'installation" }, new[] { "Editeur", "Éditeur" } })
@@ -1569,7 +1570,7 @@ namespace Tweakium
                 if (st != null) rb.Style = st;
                 rb.GroupName = groupe;
                 rb.Content = L.T(t[1]);
-                rb.FontSize = 12.5;
+                rb.FontSize = Police.Petit;
                 rb.Margin = new Thickness(0, 0, 6, 0);
                 if (t[0] == "Nom") rb.IsChecked = true;
                 string cle = t[0];
@@ -1594,7 +1595,7 @@ namespace Tweakium
             if (lecture) return;
             lecture = true;
             lu = DateTime.Now;
-            if (lignes.Count == 0) blocs.Vider(U.Texte("Lecture des logiciels installés…", Coul.Discret, 12.5));
+            if (lignes.Count == 0) blocs.Vider(U.Texte("Lecture des logiciels installés…", Coul.Discret, Police.Petit));
             List<LogicielInstalle> res = null;
             List<Rangement> rangs = null;
             var sw = Stopwatch.StartNew();
@@ -1620,7 +1621,7 @@ namespace Tweakium
             lignes.Clear();
             if (tous.Count == 0)
             {
-                blocs.Vider(U.Texte("Aucun logiciel trouvé dans la liste de Windows.", Coul.Discret, 12.5));
+                blocs.Vider(U.Texte("Aucun logiciel trouvé dans la liste de Windows.", Coul.Discret, Police.Petit));
                 MajCompteur();
                 return;
             }
@@ -1687,7 +1688,7 @@ namespace Tweakium
             carte.Background = Coul.P(Coul.Carte);
             carte.BorderBrush = Coul.P(Coul.Bord);
             carte.BorderThickness = new Thickness(0, 1, 0, 0);
-            carte.Padding = new Thickness(22, 9, 12, 9);   // l'icône du logiciel tombe sous celle du bloc
+            carte.Padding = new Thickness(22, 10, 12, 10);   // l'icône du logiciel tombe sous celle du bloc
             var g = U.Grille("Auto", "*", "Auto", "Auto", "Auto");
             UIElement ic;
             if (l.Image != null)
@@ -1699,29 +1700,39 @@ namespace Tweakium
             }
             else
             {
-                var b = U.Icone("E71D", Coul.Sous, 26, 13, 12);
-                ic = b;
+                // Pas d'icône dans le registre (Chrome ou Edge installés par MSI, par exemple) : le logo de la page Installer
+                // du logiciel au nom le plus proche (« Google Chrome » → Chrome), sinon le glyphe gris.
+                var a = LogicielDuCatalogue(l.Nom);
+                var logo = a == null ? null : IconesSites.Logo(a.Lien, a.Winget);
+                if (logo != null)
+                {
+                    var img = new Image();
+                    img.Source = logo; img.Width = 24; img.Height = 24;
+                    RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                    ic = img;
+                }
+                else ic = U.Icone("E71D", Coul.Sous, 26, 13, 12);
             }
             ((FrameworkElement)ic).Margin = new Thickness(0, 0, 12, 0);
             ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
 
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
-            var nom = U.Gras(l.Nom, Coul.Texte, 13);
+            var nom = U.Gras(l.Nom, Coul.Texte, Police.Corps);
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             tx.Children.Add(nom);
             string sous = string.Join("  ·  ", new[] { l.Editeur, l.Version }.Where(x => !string.IsNullOrEmpty(x)));
             if (l.Casse) sous = (sous.Length > 0 ? sous + "  ·  " : "") + "désinstalleur introuvable";
             if (sous.Length > 0)
             {
-                var st = U.Texte(sous, l.Casse ? Coul.Orange : Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+                var st = U.Texte(sous, l.Casse ? Coul.Orange : Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0));
                 st.TextTrimming = TextTrimming.CharacterEllipsis;
                 tx.Children.Add(st);
             }
 
-            var taille = U.Texte(l.Taille > 0 ? U.Taille(l.Taille) : "", Coul.Sous, 12.5, new Thickness(12, 0, 0, 0));
+            var taille = U.Texte(l.Taille > 0 ? U.Taille(l.Taille) : "", Coul.Sous, Police.Petit, new Thickness(12, 0, 0, 0));
             taille.Width = 70; taille.TextAlignment = TextAlignment.Right; taille.VerticalAlignment = VerticalAlignment.Center;
-            var date = U.Texte(l.Date.HasValue ? l.Date.Value.ToString("dd/MM/yyyy") : "", Coul.Discret, 12, new Thickness(12, 0, 0, 0));
+            var date = U.Texte(l.Date.HasValue ? l.Date.Value.ToString("dd/MM/yyyy") : "", Coul.Discret, Police.Petit, new Thickness(12, 0, 0, 0));
             date.Width = 76; date.TextAlignment = TextAlignment.Right; date.VerticalAlignment = VerticalAlignment.Center;
 
             bool force = l.SansDesinstalleur;
@@ -1729,6 +1740,26 @@ namespace Tweakium
             bouton.Margin = new Thickness(16, 0, 0, 0);
             bouton.VerticalAlignment = VerticalAlignment.Center;
             bouton.ToolTip = L.T(force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste");
+            if (!force)
+            {
+                // Une corbeille discrète sur chaque ligne ; le bouton complet n'apparaît qu'au survol de la ligne (ou au clavier).
+                // Sa place reste réservée : rien ne bouge quand il apparaît.
+                bouton.Padding = new Thickness(12, 6, 12, 6);
+                var sp = bouton.Content as StackPanel;
+                var libelle = sp != null && sp.Children.Count > 1 ? sp.Children[1] : null;
+                var discret = U.Style("BoutonLien");
+                var plein = U.Style("Bouton");
+                Action<bool> montrer = delegate (bool v)
+                {
+                    if (discret != null && plein != null) bouton.Style = v ? plein : discret;
+                    if (libelle != null) libelle.Opacity = v ? 1 : 0;
+                };
+                montrer(false);
+                carte.MouseEnter += delegate { montrer(true); };
+                carte.MouseLeave += delegate { montrer(bouton.IsKeyboardFocused); };
+                bouton.GotKeyboardFocus += delegate { montrer(true); };
+                bouton.LostKeyboardFocus += delegate { montrer(carte.IsMouseOver); };
+            }
 
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, taille, 2); U.Cellule(g, date, 3); U.Cellule(g, bouton, 4);
             carte.Child = g;
@@ -1739,6 +1770,23 @@ namespace Tweakium
             // Clic droit : le ranger dans un autre type.
             carte.MouseRightButtonUp += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; Ranger(li); };
             return carte;
+        }
+
+        // Logiciel de la page Installer dont le nom est dans celui du logiciel installé, mot pour mot (le plus long gagne :
+        // « Mozilla Firefox ESR » → Firefox ESR plutôt que Firefox).
+        static Logiciel LogicielDuCatalogue(string nom)
+        {
+            var cat = Cat.Logiciels;
+            if (cat == null || string.IsNullOrEmpty(nom)) return null;
+            string n = " " + Regex.Replace(nom.ToLowerInvariant(), @"[()\[\],]", " ") + " ";
+            Logiciel meilleur = null;
+            foreach (var a in cat)
+            {
+                if (string.IsNullOrEmpty(a.Nom) || a.Nom.Length < 4) continue;
+                if (n.IndexOf(" " + a.Nom.ToLowerInvariant() + " ", StringComparison.Ordinal) < 0) continue;
+                if (meilleur == null || a.Nom.Length > meilleur.Nom.Length) meilleur = a;
+            }
+            return meilleur;
         }
 
         UIElement Expliquer(Ligne li)

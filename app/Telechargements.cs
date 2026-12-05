@@ -75,7 +75,7 @@ namespace Tweakium
             }
             Badge(quoi);
             arret = false;
-            op = Progression.Commencer(CleOperation, "Téléchargement de Windows", PageReinstallation.C1, "E896");
+            op = Progression.Commencer(CleOperation, "Téléchargement de Windows", PageReinstallation.CouleurEtapes, "E896");
             op.Arreter = delegate { arret = true; };
             op.QuestionArret = L.T("Arrêter le téléchargement de Windows ? Ce qui est reçu est gardé : il reprendra là où il s'est arrêté.");
             return true;

@@ -148,7 +148,7 @@ namespace Tweakium
                 {
                     var c = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(16, 12, 16, 12));
                     var sp = new StackPanel();
-                    foreach (string l in Cat.WinaeroNonApplicables) sp.Children.Add(U.Texte("•  " + l, Coul.Sous, 12.5, new Thickness(0, 2, 0, 2)));
+                    foreach (string l in Cat.WinaeroNonApplicables) sp.Children.Add(U.Texte("•  " + l, Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 2)));
                     c.Child = sp;
                     return c;
                 });

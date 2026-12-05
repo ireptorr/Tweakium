@@ -38,13 +38,23 @@ namespace Tweakium
             catch { return null; }
         }
 
+        // Logo d'une appli : d'abord celui nommé d'après son identifiant winget (icons\Mozilla.Firefox.png), car plusieurs
+        // applis partagent un site (Firefox sur mozilla.org, Chrome sur google.com, Edge sur microsoft.com) ; sinon celui du site.
+        public static BitmapSource Logo(string url, string winget)
+        {
+            BitmapSource b = string.IsNullOrEmpty(winget) || winget.IndexOf(':') >= 0 ? null : Icone(winget);
+            if (b != null) return b;
+            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
+            return h == null ? null : Icone(h);
+        }
+
         // Petite case d'icône : l'icône officielle si le .exe l'a, sinon le glyphe gris.
-        public static Grid Creer(string url, string glyphe, double taille)
+        public static Grid Creer(string url, string glyphe, double taille) { return Creer(url, glyphe, taille, null); }
+        public static Grid Creer(string url, string glyphe, double taille, string winget)
         {
             var g = new Grid();
             g.Width = taille; g.Height = taille;
-            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
-            BitmapSource b = h == null ? null : Icone(h);
+            BitmapSource b = Logo(url, winget);
             if (b == null)
             {
                 var gl = U.Glyphe(glyphe ?? "E71D", taille * 0.7, Coul.Discret);
@@ -118,16 +128,16 @@ namespace Tweakium
         // Catégories du catalogue : icône, couleur et phrase de chaque bloc (mêmes couleurs que les types de Désinstaller).
         static readonly TypeLogiciel[] Categories =
         {
-            new TypeLogiciel("Navigateurs", "E774", "#4F8BFF", "Pour aller sur internet"),
-            new TypeLogiciel("Communication", "E8BD", "#FF8FCF", "Messagerie, appels, visio et mails"),
-            new TypeLogiciel("Jeux", "E7FC", "#B8F33A", "Lanceurs, boutiques et émulateurs"),
-            new TypeLogiciel("Multimédia", "E8B2", "#FFB38A", "Musique, vidéo, photo, dessin et 3D"),
-            new TypeLogiciel("Documents", "E8A5", "#FFD43B", "Documents, PDF et notes"),
-            new TypeLogiciel("Utilitaires", "E90F", "#E5E5E5", "Petits outils du quotidien : archives, nettoyage, partage…"),
-            new TypeLogiciel("Développement", "E943", "#B69CFF", "Outils pour programmer"),
-            new TypeLogiciel("Outils pro", "E821", "#5EEAD4", "Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…"),
-            new TypeLogiciel("Outils Microsoft", "E713", "#46C2FF", "Outils officiels de Microsoft : PowerShell, .NET, PowerToys…"),
-            new TypeLogiciel("Auto-hébergement", "E968", "#9DB0FF", "Serveurs chez toi : films, fichiers, jeux à distance")
+            new TypeLogiciel("Navigateurs", "E774", Teinte.Bleu, "Pour aller sur internet"),
+            new TypeLogiciel("Communication", "E8BD", Teinte.Fuchsia, "Messagerie, appels, visio et mails"),
+            new TypeLogiciel("Jeux", "E7FC", Teinte.Citron, "Lanceurs, boutiques et émulateurs"),
+            new TypeLogiciel("Multimédia", "E8B2", Teinte.Peche, "Musique, vidéo, photo, dessin et 3D"),
+            new TypeLogiciel("Documents", "E8A5", Teinte.Ambre, "Documents, PDF et notes"),
+            new TypeLogiciel("Utilitaires", "E90F", Teinte.Perle, "Petits outils du quotidien : archives, nettoyage, partage…"),
+            new TypeLogiciel("Développement", "E943", Teinte.Violet, "Outils pour programmer"),
+            new TypeLogiciel("Outils pro", "E821", Teinte.Menthe, "Matériel, réseau et VPN : CPU-Z, HWiNFO, Tailscale…"),
+            new TypeLogiciel("Outils Microsoft", "E713", Teinte.Azur, "Outils officiels de Microsoft : PowerShell, .NET, PowerToys…"),
+            new TypeLogiciel("Auto-hébergement", "E968", Teinte.Pervenche, "Serveurs chez toi : films, fichiers, jeux à distance")
         };
 
         public PageLogiciels()
@@ -142,6 +152,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             blocs = new BlocsTypes("Installer");
+            blocs.Couleur = Couleur;
             blocs.Fige = delegate { return TexteRecherche.Length > 0; };
             blocs.TexteCompte = delegate (BlocsTypes.Bloc b, bool fige)
             {
@@ -153,7 +164,7 @@ namespace Tweakium
             var noms = Cat.Logiciels.Select(a => a.Categorie ?? "").Distinct().ToList();
             var types = Categories.Where(t => noms.Contains(t.Nom)).ToList();
             foreach (string n in noms.Where(x => !Categories.Any(t => t.Nom == x)).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
-                types.Add(new TypeLogiciel(n, "E71D", "#C9D1D9", ""));
+                types.Add(new TypeLogiciel(n, "E71D", Teinte.Gris, ""));
             blocs.Construire(types);
             // Chaque ligne a sa place tout de suite (les blocs montrent leur nombre) ; son contenu est fabriqué par petits paquets.
             var elements = new List<BlocsTypes.Element>();
@@ -181,12 +192,13 @@ namespace Tweakium
                 if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
                 U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
             }, null, "E895"));
-            AjouterBouton(U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D"));
+            boutonDesinstaller = U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D");
+            AjouterBouton(boutonDesinstaller);
             boutonInstaller = Etapes.Principal("Installer", delegate { Lancer("install"); }, "E896", Couleur);
             AjouterBouton(boutonInstaller);
         }
 
-        Button boutonInstaller;
+        Button boutonInstaller, boutonDesinstaller;
         readonly List<Ligne> ordre = new List<Ligne>();
         int prochaine;   // prochaine ligne à fabriquer dans « ordre »
         void FabriquerPaquet()
@@ -221,21 +233,21 @@ namespace Tweakium
             cb.IsChecked = Selection.Logiciels.Contains(a.Winget);
             cb.Checked += delegate { if (maj) return; Selection.Logiciels.Add(a.Winget); Selection.Signaler(); };
             cb.Unchecked += delegate { if (maj) return; Selection.Logiciels.Remove(a.Winget); Selection.Signaler(); };
-            var ic = IconesSites.Creer(a.Lien, "E71D", 22);
+            var ic = IconesSites.Creer(a.Lien, "E71D", 22, a.Winget);
             ic.Margin = new Thickness(0, 0, 12, 0);
             ic.VerticalAlignment = VerticalAlignment.Center;
             // Nom, puis ce que fait le logiciel en une ligne (le texte entier est dans l'infobulle).
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             // Nom et description sont déjà dans la langue choisie (catalogue traduit) : posés tels quels.
-            var nom = U.Gras("", Coul.Texte, 13.5);
+            var nom = U.Gras("", Coul.Texte, Police.Nom);
             nom.Text = a.Nom;
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(nom);
             if (!string.IsNullOrEmpty(a.Description))
             {
-                var d = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+                var d = U.Texte("", Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 0));
                 d.Text = a.Description;
                 d.TextWrapping = TextWrapping.NoWrap;
                 d.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -301,6 +313,9 @@ namespace Tweakium
             int n = lignes.Count(l => Selection.Logiciels.Contains(l.A.Winget));
             Compteur.Text = L.T(n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés"));
             if (boutonInstaller != null) MajLibelle(boutonInstaller, n == 0 ? "Installer" : "Installer (" + n + ")");
+            // Rien de coché : les deux actions sur la sélection sont grisées (un bouton plein invitait à cliquer pour rien).
+            if (boutonInstaller != null) boutonInstaller.IsEnabled = n > 0;
+            if (boutonDesinstaller != null) boutonDesinstaller.IsEnabled = n > 0;
         }
 
         static void MajLibelle(Button b, string texte)

@@ -7510,3 +7510,114 @@ Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restar
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
+Démarrer sur la clé	Start from the USB drive
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	The PC restarts once from the USB drive, and the Windows installation begins.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium asks the PC to start once from the USB drive, like the BIOS boot menu: the usual order comes back by itself afterwards. Leave the drive plugged in.\nIf the PC does not see the drive yet (often when it was plugged in after the PC was turned on), Tweakium offers to open the BIOS/UEFI so you can pick it.
+Redémarrer sur la clé	Restart from the drive
+Ouvrir le BIOS/UEFI	Open the BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Warning: a Tweakium task is still running (see the left menu). It would be cut off.
+Redémarrer dans le BIOS/UEFI ?	Restart into the BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts right away into its motherboard settings: pick the USB drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Aucune clé USB branchée.	No USB drive plugged in.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Plug in the drive created in step 4, then click "Refresh" in step 4.
+Choisis d'abord la clé à l'étape 4.	First choose the drive in step 4.
+Recherche de la clé…	Looking for the drive…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Boot menu of this PC ({0}): press {1} as soon as it turns on.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Boot menu: often F8, F11, F12 or Esc as soon as the PC turns on, depending on its brand.
+Redémarrer maintenant sur la clé « {*} » ?	Restart now from the drive "{0}"?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	The PC starts once from the drive and the Windows installation begins. At the next start, its usual order comes back by itself.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Save your work and close your programs: the PC restarts right away.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulation) The PC does not restart. Planned next start: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Next start: {0}. The PC is restarting.
+Ton PC ne propose pas encore la clé à Windows	Your PC is not offering the drive to Windows yet
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	It was probably plugged in after the PC was turned on. Two ways:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts into its motherboard settings: pick the drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Menu de démarrage	Boot menu
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Restart normally and press the boot menu key as soon as the PC turns on, then pick the drive.
+Ton PC démarre en mode BIOS (ancien)	Your PC starts in (legacy) BIOS mode
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows cannot pick the drive for it: restart and press the boot menu key as soon as the PC turns on, then pick the drive.
+Clé USB	USB drive
+Tweakium se rouvre tout seul dans {0} s, à la même place.	Tweakium reopens by itself in {0} s, in the same place.
+Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	Tweakium will reopen by itself as soon as the current work is done.
+La nouvelle version s'ouvrira au prochain lancement de Tweakium.	The new version will open the next time you start Tweakium.
+Tweakium est à jour : version {*}.	Tweakium is up to date: version {0}.
+Tweakium s'est mis à jour : {*} → {*}.	Tweakium updated itself: {0} → {1}.
+Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.	Windows refuses to change Tweakium's folder ({0}). If "Controlled folder access" is on in Windows Security, allow Tweakium or move it to another folder, then try again.
+Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	What Tweakium is, how it protects your PC, and its updates.
+Des réglages de Windows simples, expliqués et réversibles.	Simple, explained and reversible Windows settings.
+Rechercher une mise à jour	Check for updates
+Version	Version
+Langues	Languages
+chacun expliqué	each one explained
+voir les crédits	see the credits
+Ouvrir la page Crédits	Open the Credits page
+Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.	One click is all it takes: Tweakium updates itself, in the same place, and reopens by itself.
+Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.	Tweakium asks GitHub for the latest published version at startup, then every 6 hours if it stays open: a single address, no data about you or your PC.
+Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.	The new Tweakium is checked (size, SHA-256 fingerprint given by GitHub, product name), then it takes the old one's place, under the same name: your shortcuts keep working, and the old version is deleted as soon as Tweakium has reopened.
+Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.	Your settings and everything you've done (C:\\ProgramData\\Tweakium) stay as they are.
+Pour quel PC	Which PCs
+Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.	Windows 10 and 11, all editions (LTSC included), on desktops or laptops, with an Nvidia, AMD or Intel graphics card.
+Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.	Tweakium reads your hardware and hides what doesn't apply to your PC (Nvidia settings without an Nvidia card, for example). Its advice adapts to what it detects.
+Comment Tweakium protège ton PC	How Tweakium protects your PC
+Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.	Every setting states its risk, and anything that can be undone is undone in one click.
+Un profil peut le cocher d'avance.	A profile can tick it in advance.
+Jamais coché d'avance : Tweakium te demande.	Never ticked in advance: Tweakium asks you.
+Jamais coché d'avance, avec un avertissement.	Never ticked in advance, with a warning.
+Point de restauration	Restore point
+Windows en crée un avant chaque série de réglages.	Windows creates one before each batch of settings.
+Retour en arrière	Going back
+La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant.	The original value is kept: the ↶ button puts back exactly what was there before.
+Ce qui ne s'annule pas	What can't be undone
+Supprimer une appli, par exemple : c'est signalé avant de le faire.	Removing an app, for example: you're told before it's done.
+Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.	Only from the publishers' official sources, checked whenever possible.
+Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.	Software: winget (the publishers' official sources). Rufus, PresentMon and the other tools: taken from their official GitHub when needed, signature checked.
+Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.	No .exe is taken from Ultimate's GitHub or from the CAPET pack: Tweakium opens the official website.
+Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).	Only item left out: Ultimate's "Keys" script (illegal Windows activation).
+Tes données	Your data
+Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.	Everything Tweakium keeps stays on your PC, in a single folder.
+Valeurs d'origine des réglages : {*}	Original values of the settings: {0}
+Journal complet : {*}	Full log: {0}
+Ouvrir le dossier de Tweakium	Open Tweakium's folder
+Ouvrir le journal	Open the log
+Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.	Tweakium is under the MIT license. The sources of each setting and their licenses are on the Credits page.
+Voir les crédits	See the credits
+Recherche d'une mise à jour…	Checking for updates…
+Tweakium demande à GitHub la dernière version publiée.	Tweakium asks GitHub for the latest published version.
+{0} installée	{0} installed
+{0} disponible	{0} available
+Tweakium {*} est disponible	Tweakium {0} is available
+Tu as la {*}. Tes réglages et tout ce que tu as fait sont gardés.	You have {0}. Your settings and everything you've done are kept.
+Il s'ouvrira au prochain lancement de Tweakium.	It will open the next time you start Tweakium.
+Pas de dépôt GitHub réglé	No GitHub repository set
+Fichier github-repo.txt.	File github-repo.txt.
+pas vérifiée	not checked
+GitHub ne répond pas	GitHub isn't answering
+Vérifie ta connexion à Internet, puis réessaie.	Check your Internet connection, then try again.
+à jour	up to date
+Tweakium est à jour	Tweakium is up to date
+Tu as la {*}, la dernière version publiée.	You have {0}, the latest published version.
+pas encore vérifiée	not checked yet
+Pas encore vérifié	Not checked yet
+Tweakium regarde tout seul au démarrage, s'il a Internet.	Tweakium checks by itself at startup, if it has Internet.
+Merci à ces projets.	Thanks to these projects.
+Leurs réglages sont réécrits et expliqués dans Tweakium, chacun avec sa source.	Their settings are rewritten and explained in Tweakium, each one with its source.
+Textes des licences	License texts
+Réglages repris	Settings taken
+Sous licence MIT	Under MIT license
+projets et documentations	projects and documentation
+avec leur source	with their source
+libres de réutilisation	free to reuse
+Réglages de Windows	Windows settings
+Les projets d'où viennent les réglages, réécrits et expliqués ici.	The projects the settings come from, rewritten and explained here.
+Carte graphique et réseau	Graphics card and network
+Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.	What the Nvidia, Nvidia Profile Inspector and Network adapter pages use.
+Outils pris au besoin	Tools fetched when needed
+Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.	Not included in Tweakium: taken from their official website, only when you need them.
+La source de chacun des {*} réglages.	The source of each of the {0} settings.
+Rechercher un réglage ou une source…	Search for a setting or a source…
+Aucun réglage ne correspond.	No setting matches.
+Documentation	Documentation
+MIT	MIT
+GPLv3	GPLv3
+sources	sources
+langues	languages

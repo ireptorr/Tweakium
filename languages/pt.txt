@@ -6819,3 +6819,114 @@ Pilote installé. Pas besoin de redémarrer.	Driver instalado. Não precisa rein
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver instalado. A Nvidia pede para reiniciar o PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalação cancelada pelo instalador da Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	O instalador da Nvidia falhou (código {0}). Reinicie o PC e tente de novo. Registro dele: {1}
+Démarrer sur la clé	Iniciar pelo pendrive
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	O PC reinicia uma única vez pelo pendrive e a instalação do Windows começa.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	O Tweakium pede ao PC para iniciar uma vez pelo pendrive, como o menu de inicialização da BIOS: depois a ordem de sempre volta sozinha. Deixe o pendrive conectado.\nSe o PC ainda não enxerga o pendrive (muitas vezes quando ele foi conectado depois de ligar o PC), o Tweakium propõe abrir a BIOS/UEFI para escolhê-lo.
+Redémarrer sur la clé	Reiniciar pelo pendrive
+Ouvrir le BIOS/UEFI	Abrir a BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Atenção: uma tarefa do Tweakium ainda está em andamento (veja o menu à esquerda). Ela seria interrompida.
+Redémarrer dans le BIOS/UEFI ?	Reiniciar na BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	O PC reinicia na hora nas configurações da placa-mãe: escolha o pendrive no menu de inicialização ("Boot Override", "Boot Menu"…). Salve seu trabalho antes.
+Aucune clé USB branchée.	Nenhum pendrive conectado.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Conecte o pendrive criado na etapa 4 e clique em "Atualizar" na etapa 4.
+Choisis d'abord la clé à l'étape 4.	Escolha primeiro o pendrive na etapa 4.
+Recherche de la clé…	Procurando o pendrive…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Menu de inicialização deste PC ({0}): tecla {1} logo ao ligar.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Menu de inicialização: geralmente F8, F11, F12 ou Esc logo ao ligar, conforme a marca do PC.
+Redémarrer maintenant sur la clé « {*} » ?	Reiniciar agora pelo pendrive "{0}"?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	O PC inicia uma única vez pelo pendrive e a instalação do Windows começa. Na próxima inicialização, a ordem de sempre volta sozinha.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Salve seu trabalho e feche seus programas: o PC reinicia na hora.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulação) O PC não reinicia. Próxima inicialização prevista: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Próxima inicialização: {0}. O PC está reiniciando.
+Ton PC ne propose pas encore la clé à Windows	Seu PC ainda não oferece o pendrive ao Windows
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	Provavelmente ele foi conectado depois de ligar o PC. Duas soluções:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	O PC reinicia nas configurações da placa-mãe: escolha o pendrive no menu de inicialização ("Boot Override", "Boot Menu"…). Salve seu trabalho antes.
+Menu de démarrage	Menu de inicialização
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicie normalmente e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.
+Ton PC démarre en mode BIOS (ancien)	Seu PC inicia no modo BIOS (antigo)
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	O Windows não consegue escolher o pendrive por ele: reinicie e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.
+Clé USB	Pendrive
+Tweakium se rouvre tout seul dans {0} s, à la même place.	O Tweakium reabre sozinho em {0} s, no mesmo lugar.
+Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	O Tweakium vai reabrir sozinho assim que o trabalho em andamento terminar.
+La nouvelle version s'ouvrira au prochain lancement de Tweakium.	A nova versão vai abrir na próxima vez que você iniciar o Tweakium.
+Tweakium est à jour : version {*}.	O Tweakium está atualizado: versão {0}.
+Tweakium s'est mis à jour : {*} → {*}.	O Tweakium se atualizou: {0} → {1}.
+Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.	O Windows não permite alterar a pasta do Tweakium ({0}). Se o "Acesso controlado a pastas" estiver ativado na Segurança do Windows, permita o Tweakium ou mova-o para outra pasta, e tente de novo.
+Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	O que é o Tweakium, como ele protege seu PC e as atualizações dele.
+Des réglages de Windows simples, expliqués et réversibles.	Configurações do Windows simples, explicadas e reversíveis.
+Rechercher une mise à jour	Procurar atualizações
+Version	Versão
+Langues	Idiomas
+chacun expliqué	cada uma explicada
+voir les crédits	ver os créditos
+Ouvrir la page Crédits	Abrir a página Créditos
+Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.	Basta um clique: o Tweakium se atualiza sozinho, no mesmo lugar, e reabre sozinho.
+Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.	O Tweakium pergunta ao GitHub qual é a última versão publicada ao iniciar, e depois a cada 6 horas se continuar aberto: um único endereço, nenhum dado sobre você ou seu PC.
+Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.	O novo Tweakium é verificado (tamanho, impressão digital SHA-256 informada pelo GitHub, nome do produto) e depois ocupa o lugar do antigo, com o mesmo nome: seus atalhos continuam funcionando, e a versão antiga é apagada assim que o Tweakium reabre.
+Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.	Suas configurações e tudo o que você fez (C:\\ProgramData\\Tweakium) não mudam.
+Pour quel PC	Para qual PC
+Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.	Windows 10 e 11, todas as edições (LTSC incluída), em PC de mesa ou notebook, com placa de vídeo Nvidia, AMD ou Intel.
+Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.	O Tweakium lê seu hardware e esconde o que não se aplica ao seu PC (as configurações da Nvidia sem placa Nvidia, por exemplo). As dicas se adaptam ao que ele detecta.
+Comment Tweakium protège ton PC	Como o Tweakium protege seu PC
+Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.	Cada configuração mostra seu risco, e tudo o que pode ser desfeito se desfaz com um clique.
+Un profil peut le cocher d'avance.	Um perfil pode marcá-la de antemão.
+Jamais coché d'avance : Tweakium te demande.	Nunca é marcada de antemão: o Tweakium pergunta a você.
+Jamais coché d'avance, avec un avertissement.	Nunca é marcada de antemão, com um aviso.
+Point de restauration	Ponto de restauração
+Windows en crée un avant chaque série de réglages.	O Windows cria um antes de cada série de configurações.
+Retour en arrière	Voltar atrás
+La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant.	O valor original é guardado: o botão ↶ volta exatamente ao estado anterior.
+Ce qui ne s'annule pas	O que não pode ser desfeito
+Supprimer une appli, par exemple : c'est signalé avant de le faire.	Remover um app, por exemplo: você é avisado antes.
+Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.	Só das fontes oficiais dos desenvolvedores, verificados quando possível.
+Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.	Programas: winget (fontes oficiais dos desenvolvedores). Rufus, PresentMon e as outras ferramentas: baixados do GitHub oficial quando necessário, com a assinatura verificada.
+Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.	Nenhum .exe é baixado do GitHub do Ultimate nem do pacote CAPET: o Tweakium abre o site oficial.
+Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).	Único item excluído: o script "Keys" do Ultimate (ativação ilegal do Windows).
+Tes données	Seus dados
+Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.	Tudo o que o Tweakium guarda fica no seu PC, em uma única pasta.
+Valeurs d'origine des réglages : {*}	Valores originais das configurações: {0}
+Journal complet : {*}	Registro completo: {0}
+Ouvrir le dossier de Tweakium	Abrir a pasta do Tweakium
+Ouvrir le journal	Abrir o registro
+Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.	O Tweakium tem licença MIT. As fontes de cada configuração e as licenças delas estão na página Créditos.
+Voir les crédits	Ver os créditos
+Recherche d'une mise à jour…	Procurando atualizações…
+Tweakium demande à GitHub la dernière version publiée.	O Tweakium pergunta ao GitHub qual é a última versão publicada.
+{0} installée	{0} instalada
+{0} disponible	{0} disponível
+Tweakium {*} est disponible	O Tweakium {0} está disponível
+Tu as la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Você tem a {0}. Suas configurações e tudo o que você fez são mantidos.
+Il s'ouvrira au prochain lancement de Tweakium.	Ele vai abrir na próxima vez que você iniciar o Tweakium.
+Pas de dépôt GitHub réglé	Nenhum repositório do GitHub configurado
+Fichier github-repo.txt.	Arquivo github-repo.txt.
+pas vérifiée	não verificada
+GitHub ne répond pas	O GitHub não responde
+Vérifie ta connexion à Internet, puis réessaie.	Verifique sua conexão com a Internet e tente de novo.
+à jour	atualizado
+Tweakium est à jour	O Tweakium está atualizado
+Tu as la {*}, la dernière version publiée.	Você tem a {0}, a última versão publicada.
+pas encore vérifiée	ainda não verificada
+Pas encore vérifié	Ainda não verificado
+Tweakium regarde tout seul au démarrage, s'il a Internet.	O Tweakium verifica sozinho ao iniciar, se tiver Internet.
+Merci à ces projets.	Obrigado a estes projetos.
+Leurs réglages sont réécrits et expliqués dans Tweakium, chacun avec sa source.	As configurações deles são reescritas e explicadas no Tweakium, cada uma com sua fonte.
+Textes des licences	Textos das licenças
+Réglages repris	Configurações aproveitadas
+Sous licence MIT	Com licença MIT
+projets et documentations	projetos e documentações
+avec leur source	com sua fonte
+libres de réutilisation	livres para reutilizar
+Réglages de Windows	Configurações do Windows
+Les projets d'où viennent les réglages, réécrits et expliqués ici.	Os projetos de onde vêm as configurações, reescritas e explicadas aqui.
+Carte graphique et réseau	Placa de vídeo e rede
+Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.	O que as páginas Nvidia, Nvidia Profile Inspector e Adaptador de rede usam.
+Outils pris au besoin	Ferramentas baixadas quando necessário
+Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.	Não incluídas no Tweakium: baixadas do site oficial, só quando você precisa.
+La source de chacun des {*} réglages.	A fonte de cada uma das {0} configurações.
+Rechercher un réglage ou une source…	Procurar uma configuração ou uma fonte…
+Aucun réglage ne correspond.	Nenhuma configuração corresponde.
+Documentation	Documentação
+MIT	MIT
+GPLv3	GPLv3
+sources	fontes
+langues	idiomas

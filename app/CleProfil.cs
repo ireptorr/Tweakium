@@ -71,7 +71,7 @@ namespace Tweakium
             g.Margin = new Thickness(24, 0, 0, 6);
             g.MaxWidth = 436;
             g.HorizontalAlignment = HorizontalAlignment.Left;
-            var t = U.Texte(Resume(), Coul.Discret, 12, new Thickness(0));
+            var t = U.Texte(Resume(), Coul.Discret, Police.Petit, new Thickness(0));
             t.TextWrapping = TextWrapping.Wrap;
             t.VerticalAlignment = VerticalAlignment.Center;
             var b = U.Bouton("Changer", delegate { Choisir(null, false); }, null, null);
@@ -117,8 +117,8 @@ namespace Tweakium
 
             var sp = new StackPanel();
             sp.Margin = new Thickness(0, 16, 0, 0);
-            sp.Children.Add(U.Gras("Quel profil ?", Coul.Texte, 14));
-            var detail = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 0, 4));
+            sp.Children.Add(U.Gras("Quel profil ?", Coul.Texte, Police.Nom));
+            var detail = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 0, 0, 4));
             detail.TextWrapping = TextWrapping.Wrap;
             Action majDetail = delegate
             {
@@ -175,7 +175,7 @@ namespace Tweakium
             sp.Children.Add(detail);
             majDetail();
 
-            var t2 = U.Gras("Au premier démarrage de Windows", Coul.Texte, 14);
+            var t2 = U.Gras("Au premier démarrage de Windows", Coul.Texte, Police.Nom);
             t2.Margin = new Thickness(0, 12, 0, 0);
             sp.Children.Add(t2);
             sp.Children.Add(Etapes.Puces("ClePremier", new[]
@@ -183,7 +183,7 @@ namespace Tweakium
                 new[] { "Auto", "Tout appliquer tout seul", "Un point de restauration d'abord, puis ce qui est sans risque s'applique sans question. Les réglages orange et rouges attendent ton accord. Tweakium montre ensuite ce qu'il a fait." },
                 new[] { "Apercu", "Me montrer d'abord ce qui va changer", "Tweakium s'ouvre avec la liste et attend ton clic sur « Appliquer »." }
             }, auto ? "Auto" : "Apercu", delegate { auto = Etapes.C("ClePremier") != "Apercu"; }));
-            var note = U.Texte("Pendant l'installation, laisse la clé branchée jusqu'au premier bureau : c'est là que Tweakium se copie sur le PC. Ça marche avec la clé de Tweakium, Rufus, un DVD ou une machine virtuelle, mais pas avec Ventoy.", Coul.Sous, 12.5, new Thickness(0, 4, 0, 0));
+            var note = U.Texte("Pendant l'installation, laisse la clé branchée jusqu'au premier bureau : c'est là que Tweakium se copie sur le PC. Ça marche avec la clé de Tweakium, Rufus, un DVD ou une machine virtuelle, mais pas avec Ventoy.", Coul.Sous, Police.Petit, new Thickness(0, 4, 0, 0));
             note.TextWrapping = TextWrapping.Wrap;
             sp.Children.Add(note);
             pret = true;
