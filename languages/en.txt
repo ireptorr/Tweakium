@@ -7881,3 +7881,7 @@ Entrée du clic droit vers le logiciel	Right-click entry that opens the software
 Composant du logiciel : {*}	Software component: {0}
 Extension du clic droit du logiciel	Right-click extension of the software
 Superposition d'icônes du logiciel (Explorateur)	Icon overlay of the software (File Explorer)
+Désinstaller {*}	Uninstall {0}
+Retirer {*}	Remove {0}
+restes trouvés	leftovers found
+reste trouvé	leftover found

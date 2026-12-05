@@ -7174,3 +7174,7 @@ Entrée du clic droit vers le logiciel	Rechtsklick-Eintrag, der die Software öf
 Composant du logiciel : {*}	Komponente der Software: {0}
 Extension du clic droit du logiciel	Rechtsklick-Erweiterung der Software
 Superposition d'icônes du logiciel (Explorateur)	Symbolüberlagerung der Software (Explorer)
+Désinstaller {*}	{0} deinstallieren
+Retirer {*}	{0} entfernen
+restes trouvés	Reste gefunden
+reste trouvé	Rest gefunden

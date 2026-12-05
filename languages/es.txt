@@ -7174,3 +7174,7 @@ Entrée du clic droit vers le logiciel	Entrada del clic derecho hacia el program
 Composant du logiciel : {*}	Componente del programa: {0}
 Extension du clic droit du logiciel	Extensión del clic derecho del programa
 Superposition d'icônes du logiciel (Explorateur)	Superposición de iconos del programa (Explorador)
+Désinstaller {*}	Desinstalar {0}
+Retirer {*}	Quitar {0}
+restes trouvés	restos encontrados
+reste trouvé	resto encontrado
