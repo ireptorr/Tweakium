@@ -244,7 +244,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
   --radius-sm: 6px;    /* pills, checkbox, toast mark, menu chips */
   --radius-md: 8px;    /* buttons, menu items, search, badges */
   --radius-lg: 12px;   /* cards, tiles, dialogs */
-  /* Particular cases in use: toggle track 7, toggle thumb 5, toast 10, focus outline 10 */
+  /* Particular cases in use: toggle track 7, toggle thumb 4 (off) and 5 (on), toast 10, focus outline 10 */
 
   /* Space: a 2 px grid in practice, 4 px steps for layout */
   --space-1: 4px;  --space-2: 6px;  --space-3: 8px;  --space-4: 10px; --space-5: 12px;
@@ -282,7 +282,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `BoutonDanger` | `--danger-bg`, `--danger-border`, `--danger-fg` |
 | `BoutonLien`, `BoutonIcone` | Transparent, `--text-nav`; icon buttons always carry a tooltip and an automation name |
 | `Tuile` | `--bg-elevated` card, radius 12, padding 18, 6 % hover overlay |
-| Toggle (`CheckBox`) | Track 46 × 26, radius 7; square thumb 18, radius 5. Off: `--border-default` track, `--border-control` edge, `--border-strong` edge on hover. On: category colour (white by default), black thumb. Mixed: `--border-control` track, thumb centred. |
+| Toggle (`CheckBox`) | Track 46 × 26, radius 7. Off: small square thumb 14, radius 4, in `--text-muted`, on a `--border-default` track with a `--border-control` edge (`--border-strong` edge on hover): an off toggle is never louder than an on one. On: category colour (white by default), large thumb 18, radius 5, in `--accent-solid-fg`. Mixed: `--border-control` track, thumb 18 centred in `--text-primary`. |
 | `Case` (checkbox) | 20 × 20, radius 6, `--border-strong` edge, ticked = `--accent-solid` |
 | `Nav` (menu) | Transparent, hover `--bg-hover`, open page `--bg-selected` + SemiBold; colour comes from the category chip |
 | `Puce` (filter chip) | `--bg-elevated`, `--border-default` edge, `--border-strong` on hover, chosen = `--accent-solid` |
@@ -328,6 +328,16 @@ Legacy names kept for old code, all greys: `Coul.Bleu` `#BDBDBD`, `Coul.Violet` 
 **Checking:** `node contrast.mjs DESIGN.md` measures section 3 (exit code 1 when a check fails). The checker is not in the repository; it is kept with the project files.
 
 ## 6. Journal
+
+### 2026-12-05 · UI audit, first fixes (P0)
+
+From the `design-kit-ui-audit` report (score 68/100). Three fixes where the state of a setting or a list was misread:
+
+- **Toggle off state.** The off thumb was `--text-nav` (`#D4D4D4`, size 18). In Blanc that grey becomes near black, so an off toggle showed a solid dark square, louder than an on one. Now the off thumb is `--text-muted`, size 14 (as in Windows 11); it grows to 18 in `--accent-solid-fg` when on. Off thumb against its track: 4.2:1 in Noir, about 3.5:1 in Blanc (3:1 needed).
+- **Bottom action bar.** The counter ("59 logiciels installés · 23,4 Go") was cut by the buttons: a `WrapPanel` in an `Auto` grid column never wraps. The bar is now a `DockPanel`: the counter keeps its text (max 460 px), the buttons take the rest and wrap to a second line when space runs out.
+- **Install page.** "Installer" and "Désinstaller" are disabled (opacity 0.35) while no app is ticked.
+
+Still open from the audit (P1, P2): one colour per page instead of a pastel per section, a quieter left menu (owner to decide), no cards inside cards in "Détails", six text sizes, visible links, duplicates on À propos and Diagnostic, real app icons, progress bar scaled instead of resized.
 
 ### 2026-12-05 · Fixes applied
 

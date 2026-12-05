@@ -1073,17 +1073,22 @@ namespace Tweakium
             Barre.Background = Coul.P(Coul.Carte);
             Barre.BorderBrush = Coul.P(Coul.Bord);
             Barre.BorderThickness = new Thickness(1);
-            var dock = U.Grille("*", "Auto");
+            // Le compteur garde tout son texte (« 59 logiciels installés · 23,4 Go ») : c'est l'information de la barre.
+            // Les boutons prennent la place qui reste et passent à la ligne quand elle manque (dans une colonne Auto,
+            // un WrapPanel ne passe jamais à la ligne et rognait le compteur).
+            var dock = new DockPanel();
+            dock.LastChildFill = true;
             Compteur = U.Texte("", Coul.Sous, 12.5);
             Compteur.VerticalAlignment = VerticalAlignment.Center;
             Compteur.TextWrapping = TextWrapping.NoWrap;
             Compteur.TextTrimming = TextTrimming.CharacterEllipsis;
+            Compteur.MaxWidth = 460;   // garde-fou pour une très longue traduction
             Compteur.Margin = new Thickness(0, 0, 12, 0);
-            // Boutons du bas : toujours avec leur texte ; ils passent à la ligne quand la place manque.
             Boutons = new WrapPanel();
             Boutons.HorizontalAlignment = HorizontalAlignment.Right;
             Boutons.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(dock, Compteur, 0); U.Cellule(dock, Boutons, 1);
+            DockPanel.SetDock(Compteur, Dock.Left);
+            dock.Children.Add(Compteur); dock.Children.Add(Boutons);
             Barre.Child = dock;
             Barre.Visibility = Visibility.Collapsed;
             U.Rang(Grille, Barre, 3);

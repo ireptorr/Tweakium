@@ -181,12 +181,13 @@ namespace Tweakium
                 if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
                 U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
             }, null, "E895"));
-            AjouterBouton(U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D"));
+            boutonDesinstaller = U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D");
+            AjouterBouton(boutonDesinstaller);
             boutonInstaller = Etapes.Principal("Installer", delegate { Lancer("install"); }, "E896", Couleur);
             AjouterBouton(boutonInstaller);
         }
 
-        Button boutonInstaller;
+        Button boutonInstaller, boutonDesinstaller;
         readonly List<Ligne> ordre = new List<Ligne>();
         int prochaine;   // prochaine ligne à fabriquer dans « ordre »
         void FabriquerPaquet()
@@ -301,6 +302,9 @@ namespace Tweakium
             int n = lignes.Count(l => Selection.Logiciels.Contains(l.A.Winget));
             Compteur.Text = L.T(n == 0 ? "Coche les logiciels à installer." : U.Pluriel(n, "logiciel coché", "logiciels cochés"));
             if (boutonInstaller != null) MajLibelle(boutonInstaller, n == 0 ? "Installer" : "Installer (" + n + ")");
+            // Rien de coché : les deux actions sur la sélection sont grisées (un bouton plein invitait à cliquer pour rien).
+            if (boutonInstaller != null) boutonInstaller.IsEnabled = n > 0;
+            if (boutonDesinstaller != null) boutonDesinstaller.IsEnabled = n > 0;
         }
 
         static void MajLibelle(Button b, string texte)

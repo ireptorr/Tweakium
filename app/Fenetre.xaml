@@ -136,7 +136,8 @@
             <Grid Background="Transparent">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border x:Name="piste" Width="46" Height="26" CornerRadius="7" Background="#2E2E2E" BorderBrush="#3D3D3D" BorderThickness="1" VerticalAlignment="Center">
-                <Border x:Name="pouce" Width="18" Height="18" CornerRadius="5" Background="#D4D4D4" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                <!-- Éteint : petit pouce gris (lisible dans tous les thèmes, jamais plus voyant qu'un interrupteur allumé). Allumé : grand pouce sombre. -->
+                <Border x:Name="pouce" Width="14" Height="14" CornerRadius="4" Background="#8F8F8F" HorizontalAlignment="Left" Margin="5,0,0,0"/>
               </Border>
               <ContentPresenter Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </Grid>
@@ -146,12 +147,18 @@
                 <Setter TargetName="piste" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <Setter TargetName="piste" Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <Setter TargetName="pouce" Property="Background" Value="#050505"/>
+                <Setter TargetName="pouce" Property="Width" Value="18"/>
+                <Setter TargetName="pouce" Property="Height" Value="18"/>
+                <Setter TargetName="pouce" Property="CornerRadius" Value="5"/>
                 <Setter TargetName="pouce" Property="HorizontalAlignment" Value="Right"/>
                 <Setter TargetName="pouce" Property="Margin" Value="0,0,3,0"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="{x:Null}">
                 <Setter TargetName="piste" Property="Background" Value="#3D3D3D"/>
                 <Setter TargetName="pouce" Property="Background" Value="#FAFAFA"/>
+                <Setter TargetName="pouce" Property="Width" Value="18"/>
+                <Setter TargetName="pouce" Property="Height" Value="18"/>
+                <Setter TargetName="pouce" Property="CornerRadius" Value="5"/>
                 <Setter TargetName="pouce" Property="HorizontalAlignment" Value="Center"/>
                 <Setter TargetName="pouce" Property="Margin" Value="0"/>
               </Trigger>
