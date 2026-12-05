@@ -193,6 +193,14 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Explorateur Windows", Fichier = "explorateur-blanc", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-gauche-noir", Deplier = "Colonne de gauche", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-affichage-noir", Deplier = "Affichage des fichiers", Attente = 2000 });
+            // Page Interface : la catégorie « Effets visuels » (les cases de Windows, une par interrupteur) sous « Fenêtres et notifications ».
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-interface-noir", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-apparence-noir", Deplier = "Apparence", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-ouvert-noir", Deplier = "Effets visuels", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-ouvert-bas-noir", Deplier = "Effets visuels", Defiler = 560, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Interface", Fichier = "effets-ouvert-blanc", Deplier = "Effets visuels", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-faits-noir", Deplier = "Effets visuels", Faits = new[] { "EV_Peek", "EV_OmbrePointeur", "EV_AnimFenetres", "EV_AnimBarre" }, Attente = 3000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-details-noir", Recherche = "EV_OmbreFenetres", Details = true, Attente = 2000 });
             // Flèche des raccourcis : « Détails » ouvert (icône transparente, plus de carrés noirs).
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "fleche-raccourci-details-noir", Recherche = "WA_FlecheRaccourci", Details = true, Attente = 2000 });
             // Réglages déjà faits hors de Tweakium (Windows, un autre outil) : « Déjà actif » dès le premier lancement.
@@ -404,6 +412,13 @@ namespace Tweakium
                 var pr2 = p as PageReglages;
                 // Grandes pages : catégories fermées d'office, sauf celle demandée (Deplier) ; Replie : tout fermé sauf la première.
                 if (pr2 != null && !(p is PageServices)) { if (e.Replie) pr2.ToutReplier(true, true); else pr2.EtatDOffice(e.Deplier); }
+                // Catégorie ouverte juste au-dessus : la page est plus longue, on descend seulement maintenant.
+                if (pr2 != null && e.Defiler > 0 && p.ListeV != null)
+                {
+                    p.ListeV.UpdateLayout();
+                    var svr = ListeVirtuelle.Defilement(p.ListeV);
+                    if (svr != null) svr.ScrollToVerticalOffset(e.Defiler);
+                }
                 var pth = p as PageTheme;
                 if (pth != null) pth.DeplierSeul(e.Deplier);   // thème repliable (Navigateurs) : tout replié, sauf la section demandée
                 var psv = p as PageServices;

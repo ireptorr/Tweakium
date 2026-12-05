@@ -458,11 +458,32 @@ exit 3
                          && Detection.Egale(-1, Microsoft.Win32.RegistryValueKind.DWord, "0xFFFFFFFF") && !Detection.Egale(1, Microsoft.Win32.RegistryValueKind.DWord, "0"),
                          "Registre : même valeur en DWORD ou en texte, nombres sans signe");
 
-                if (Cat.ParId.TryGetValue("WU_WPFTweaksDisplay", out a))
+                // Effets visuels : « Ajuster afin d'obtenir les meilleures performances » choisi dans Windows (ce qu'il écrit), puis
+                // « Laisser Windows choisir » (tout actif) : chaque case est lue à part, bit par bit pour UserPreferencesMask.
                 {
-                    var r = new RegistreSimule();
-                    r.Ecrire(@"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2, Microsoft.Win32.RegistryValueKind.DWord);
-                    Verifier(Detection.Evaluer(a, Simule(r)) == true, "Effets visuels : « Ajuster afin d'obtenir les meilleures performances » choisi dans Windows -> « Déjà fait »");
+                    const string bureau = @"HKCU:\Control Panel\Desktop", avance = @"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", dwm = @"HKCU:\Software\Microsoft\Windows\DWM";
+                    Func<bool, RegistreSimule> windows = delegate (bool perf)
+                    {
+                        var r = new RegistreSimule();
+                        r.Ecrire(bureau, "UserPreferencesMask", perf ? new byte[] { 0x90, 0x12, 0x03, 0x80, 0x10, 0, 0, 0 } : new byte[] { 0x9E, 0x3E, 0x07, 0x80, 0x12, 0, 0, 0 }, Microsoft.Win32.RegistryValueKind.Binary);
+                        r.Ecrire(bureau, "DragFullWindows", perf ? "0" : "1", Microsoft.Win32.RegistryValueKind.String);
+                        r.Ecrire(bureau + @"\WindowMetrics", "MinAnimate", perf ? "0" : "1", Microsoft.Win32.RegistryValueKind.String);
+                        r.Ecrire(bureau, "FontSmoothing", "2", Microsoft.Win32.RegistryValueKind.String);
+                        foreach (string n in new[] { "ListviewAlphaSelect", "ListviewShadow", "TaskbarAnimations" }) r.Ecrire(avance, n, perf ? 0 : 1, Microsoft.Win32.RegistryValueKind.DWord);
+                        r.Ecrire(avance, "IconsOnly", 0, Microsoft.Win32.RegistryValueKind.DWord);
+                        r.Ecrire(dwm, "EnableAeroPeek", perf ? 0 : 1, Microsoft.Win32.RegistryValueKind.DWord);
+                        r.Ecrire(dwm, "AlwaysHibernateThumbnails", 0, Microsoft.Win32.RegistryValueKind.DWord);
+                        return r;
+                    };
+                    var perfs = Cat.Reglages.Where(t => t.Performances).ToList();
+                    var ratesPerf = perfs.Where(t => Detection.Evaluer(t, Simule(windows(true))) != true).Select(t => t.Id).ToList();
+                    var ratesBase = perfs.Where(t => Detection.Evaluer(t, Simule(windows(false))) != false).Select(t => t.Id).ToList();
+                    Reglage lissage, miniatures;
+                    bool gardes = Cat.ParId.TryGetValue("EV_LissagePolices", out lissage) && Cat.ParId.TryGetValue("EXP_IconesSeules", out miniatures)
+                                  && Detection.Evaluer(lissage, Simule(windows(true))) == false && Detection.Evaluer(miniatures, Simule(windows(true))) == false;
+                    Verifier(perfs.Count == 14 && ratesPerf.Count == 0 && ratesBase.Count == 0 && gardes,
+                             "Effets visuels : « meilleures performances » de Windows -> les " + perfs.Count + " cases « Déjà fait », lissage et miniatures gardés ; Windows de base -> aucune"
+                             + Liste(ratesPerf) + Liste(ratesBase));
                 }
                 if (Cat.ParId.TryGetValue("WU_WPFTweaksTeredo", out a))
                 {
@@ -735,9 +756,31 @@ exit 3
                 var explo = Cat.DePage(PageExplorateur.Nom).ToList();
                 var attendus = new[] { "WA_OuvrirCePC", "WA_MasquerAccueil", "WA_MasquerGalerie", "W11D_Objets3D", "WA_PubsExplorateur", "Extensions", "CAP_MenuClassique", "WA_MenuAlimentation", "EXP_Compact", "EXP_NouveauAllege" };
                 var manquent = attendus.Where(id => !explo.Any(t => t.Id == id)).ToList();
-                var ailleurs = visibles.Where(t => t.Theme != PageExplorateur.Nom && (t.Id.StartsWith("EXP_") || t.Id.StartsWith("WA_Volet") || t.Id.StartsWith("WA_Menu") || t.Id.StartsWith("WA_Retirer") || t.Id.StartsWith("WA_Masquer"))).Select(t => t.Id).ToList();
+                // Sauf « Icônes au lieu des miniatures » : c'est une des cases « Effets visuels » de Windows (page Interface).
+                var ailleurs = visibles.Where(t => t.Theme != PageExplorateur.Nom && t.Id != "EXP_IconesSeules" && (t.Id.StartsWith("EXP_") || t.Id.StartsWith("WA_Volet") || t.Id.StartsWith("WA_Menu") || t.Id.StartsWith("WA_Retirer") || t.Id.StartsWith("WA_Masquer"))).Select(t => t.Id).ToList();
                 Verifier(explo.Count >= 50 && manquent.Count == 0 && ailleurs.Count == 0, "page Explorateur Windows : " + explo.Count + " réglages en " + explo.Select(t => t.Section).Distinct().Count() + " catégories"
                     + (manquent.Count > 0 ? " ; manquent : " + string.Join(", ", manquent.ToArray()) : "") + (ailleurs.Count > 0 ? " ; ailleurs : " + string.Join(", ", ailleurs.ToArray()) : ""));
+            }
+            // 1 ter quater. Page Interface, catégorie « Effets visuels » : les 17 cases de Windows, une ligne chacune ; l'ancien
+            // réglage qui faisait tout d'un coup est masqué ; le profil Minimal coupe les effets mais garde lissage et miniatures.
+            {
+                var cases = new[] { "EV_Peek", "EXP_IconesSeules", "EV_OmbrePointeur", "EV_ContenuDeplacement", "EV_SelectionTranslucide", "EV_ListesDeroulantes",
+                                    "EV_OmbreFenetres", "EV_AnimBarre", "EV_AnimControles", "EV_AnimFenetres", "EV_GarderMiniatures", "EV_DefilementListes",
+                                    "EV_FonduClic", "EV_AnimInfobulles", "EV_AnimMenus", "EV_LissagePolices", "EV_OmbreIcones" };
+                var ev = Cat.DePage(PageInterface.Nom).Where(t => t.Section == PageInterface.SectionEffets).ToList();
+                var absentes = cases.Where(id => !ev.Any(t => t.Id == id)).ToList();
+                Reglage ancien;
+                bool masque = !Cat.ParId.TryGetValue("WU_WPFTweaksDisplay", out ancien) || ancien.Masque;
+                var minimal = Cat.Profils.FirstOrDefault(x => x.Nom == "Minimal");
+                var perf = Cat.Reglages.Where(t => t.Performances).Select(t => t.Id).ToList();
+                bool profil = minimal != null && perf.All(id => minimal.Reglages.Contains(id)) && !minimal.Reglages.Contains("EV_LissagePolices") && !minimal.Reglages.Contains("EXP_IconesSeules")
+                              && !Cat.Profils.Any(x => x.Reglages.Contains("EV_LissagePolices") || x.Reglages.Contains("EXP_IconesSeules") || x.Reglages.Contains("WU_WPFTweaksDisplay"));
+                bool auChoix = ev.All(t => t.AuChoix);
+                var sansDefaut = ev.Where(t => t.Id.StartsWith("EV_") && t.Registre.Count == 0 && !t.DefautScript).Select(t => t.Id).ToList();
+                Verifier(absentes.Count == 0 && masque && profil && auChoix && sansDefaut.Count == 0,
+                         "page Interface, Effets visuels : " + ev.Count + " lignes (17 cases de Windows" + (absentes.Count > 0 ? ", manquent : " + string.Join(", ", absentes.ToArray()) : "") + ")"
+                         + (masque ? "" : " ; l'ancien « tout d'un coup » est encore visible") + (profil ? "" : " ; profils : lissage ou miniatures coupés, ou effets absents de Minimal")
+                         + (auChoix ? "" : " ; pas tous « au choix »") + (sansDefaut.Count > 0 ? " ; sans retour à Windows de base : " + string.Join(", ", sansDefaut.ToArray()) : ""));
             }
             // 1 ter bis. Réglages rendus inutiles par un autre : chaque identifiant existe.
             {
