@@ -495,6 +495,10 @@ if ($Script:TextesCourts) {
 # Garde-fou : un réglage sans niveau valide passe en orange (confirmation demandée).
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if (@('S', 'A', 'C') -notcontains [string]$t.Niveau) { $t.Niveau = 'A' } }
 foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [string]$u.Niveau) { $u.Niveau = 'A' } }
+# Règle pour les joueurs : un réglage qui peut casser l'Alt+Tab ou les overlays en jeu (« AltTab = $true » dans le
+# catalogue) n'est jamais conseillé. Il est rouge (je demande toujours avant, jamais allumé d'office ni par
+# « Activer les réglages sans risque »), et il n'entre dans aucun préréglage ni aucun profil (voir plus bas).
+foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if ($t.AltTab) { $t.Niveau = 'C'; $t.Presets = @() } }
 $Script:ParId = @{}
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { $t.Sources = @($t.Source); $Script:ParId[$t.Id] = $t }
 # Les sources ne s'affichent plus à l'écran (elles sont dans la page Crédits).
@@ -658,7 +662,8 @@ foreach ($k in $Script:Themes.Keys) {
 $Script:Themes = $nouveauxThemes
 foreach ($nomProfil in @($Script:Profils.Keys)) {
     $pr = $Script:Profils[$nomProfil]
-    $pr.Reglages = @(@($pr.Reglages) | ForEach-Object { if ($Script:Doublons.ContainsKey($_)) { $Script:Doublons[$_] } else { $_ } } | Select-Object -Unique)
+    $pr.Reglages = @(@($pr.Reglages) | ForEach-Object { if ($Script:Doublons.ContainsKey($_)) { $Script:Doublons[$_] } else { $_ } } | Select-Object -Unique |
+        Where-Object { -not ($Script:ParId.ContainsKey($_) -and $Script:ParId[$_].AltTab) })   # règle « AltTab » : jamais dans un profil
 }
 function Get-Classement([string]$Id) {
     $c = Get-ClassementBrut $Id
@@ -1315,8 +1320,8 @@ if ($Moteur) {
             $o.Sources = Get-ListeTexte $t.Sources
             $o.Usages = Get-ListeTexte $t.Usages
             $o.Masque = [bool]$t.Masque; $o.Irreversible = [bool]$t.Irreversible; $o.Redemarrage = [bool]$t.Redemarrage
-            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console
-            $o.Script = [bool]($t.Appliquer -or $t.RegistreDynamique -or $t.Fonctions)
+            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab
+            $o.Script =[bool]($t.Appliquer -or $t.RegistreDynamique -or $t.Fonctions)
             $o.Registre = @(foreach ($r in @($t.Registre)) {
                 if (-not $r) { continue }
                 $v = if ($r.Valeur -is [array]) { @($r.Valeur | ForEach-Object { [string]$_ }) } else { [string]$r.Valeur }
