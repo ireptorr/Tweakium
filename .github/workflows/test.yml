@@ -38,7 +38,7 @@ jobs:
   test:
     if: inputs.languagepack == '' && inputs.vm == ''
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.iso == 'yes' && 90 || 30 }}
     steps:
       - uses: actions/checkout@v4
       - name: Build Tweakium.exe
