@@ -603,7 +603,11 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(b, L.T(texte));
         }
 
-        // « Quelle version choisir ? » : les éditions proposées à l'étape 2, pour un débutant.
+        // « Quelle version choisir ? » : les éditions proposées à l'étape 1, pour un débutant, et celle que Tweakium conseille.
+        // Faits vérifiés le 05/12/2026 : TPM et Secure Boot facultatifs sur IoT (configuration minimale de Microsoft) ;
+        // Store remis par wsreset -i (action de la page Outils) ; en jeu, des mesures indépendantes Pro / LTSC donnent
+        // les mêmes images par seconde à quelques pour cent près : le gain vient de ce qui ne tourne plus en fond.
+        // Jamais un mot sur l'activation : la licence de chacun le regarde.
         public static ContenuBoite Editions()
         {
             var c = new ContenuBoite();
@@ -612,17 +616,145 @@ namespace Tweakium
             c.Couleur = Coul.Accent;
             c.Largeur = 680;
             c.Titre = "Quelle version de Windows choisir ?";
-            c.Intro = "Toutes sont de vrais Windows de Microsoft. Elles changent surtout par les applis incluses, le rythme des mises à jour et la durée pendant laquelle Microsoft les corrige.";
-            c.Blocs.Add(new[] { "Windows 11 grand public (Famille, Pro…)", "Le Windows des PC du commerce, le plus simple. Microsoft Store, appli Xbox et Game Pass, toutes les nouveautés. Une grande mise à jour gratuite par an, à installer dans les 2 ans. Toutes les langues. Licence : en vente partout, souvent déjà liée à ton PC. Le bon choix si tu hésites." });
-            c.Blocs.Add(new[] { "Windows 11 Entreprise LTSC 2024", "Un Windows allégé, prévu pour les entreprises : pas de Microsoft Store (donc pas d'appli Xbox ni de Game Pass d'office), pas de Copilot ni d'applis ajoutées. Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2029. Plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume), pas aux particuliers." });
-            c.Blocs.Add(new[] { "Windows 11 IoT Entreprise LTSC 2024", "Le même Windows allégé, prévu pour les appareils spécialisés (caisses, bornes, machines). Corrigé jusqu'en octobre 2034. Configuration minimale plus souple : TPM et Secure Boot facultatifs. L'ISO IoT n'existe qu'en anglais : l'étape « Créer ton ISO » y ajoute ta langue. Licence : vendue avec ces appareils par leurs fabricants." });
-            c.Blocs.Add(new[] { "Windows 10 22H2", "L'ancienne version. Microsoft ne la corrige plus pour les particuliers (fin en octobre 2025, prolongation ESU terminée en octobre 2026). À éviter, sauf pour un vieux PC que Windows 11 refuse." });
-            c.Blocs.Add(new[] { "Pour jouer", "Les jeux tournent pareil sur toutes. Sans Microsoft Store, les LTSC n'ont pas le Game Pass ni les jeux du Store d'office." });
-            c.Choix.Add(new Choix("Fermer", MessageBoxResult.OK) { Principal = true });
-            c.SiFerme = MessageBoxResult.OK;
+            c.Intro = "Toutes sont de vrais Windows de Microsoft. Pour un PC rapide et léger, Tweakium conseille Windows 11 IoT Entreprise LTSC 2024.";
+            var pile = new StackPanel();
+            pile.Margin = new Thickness(0, 16, 0, 0);
+            pile.Children.Add(CarteEdition("Windows 11 IoT Entreprise LTSC 2024", true,
+                "Le meilleur choix pour les performances : Windows arrive déjà allégé.",
+                new[]
+                {
+                    "Sans Microsoft Store, Copilot, widgets, pubs ni applis ajoutées : moins de choses tournent en fond.",
+                    "Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2034.",
+                    "S'installe aussi sur un PC sans puce TPM ni Secure Boot."
+                },
+                new[]
+                {
+                    "En jeu, les images par seconde changent peu d'une version à l'autre : le gain, c'est un Windows plus léger et plus calme.",
+                    "Pas de Microsoft Store d'office : Tweakium le remet en un clic (page Outils), avec l'appli Xbox pour le Game Pass.",
+                    "ISO en anglais seulement : l'étape 3 y ajoute ta langue. Licence : vendue avec des appareils, par leurs fabricants."
+                }));
+            pile.Children.Add(CarteEdition("Windows 11 grand public (Famille, Pro…)", false,
+                "Le plus simple : tout marche d'office, Game Pass compris.", null,
+                new[] { "Microsoft Store, appli Xbox, toutes les nouveautés et toutes les langues. Mais plus d'applis et de services en fond (Tweakium sait les retirer) et une grande mise à jour par an. Licence : en vente partout, souvent déjà liée à ton PC." }));
+            pile.Children.Add(CarteEdition("Windows 11 Entreprise LTSC 2024", false,
+                "Le même Windows allégé, mais corrigé moins longtemps.", null,
+                new[] { "Correctifs jusqu'en octobre 2029, puce TPM 2.0 et Secure Boot exigés. ISO en plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume)." }));
+            pile.Children.Add(CarteEdition("Windows 10 22H2", false,
+                "À éviter : Microsoft ne le corrige plus.", null,
+                new[] { "Fin pour les particuliers en octobre 2025, prolongation ESU terminée en octobre 2026. Sur un PC sans puce TPM, essaie plutôt IoT LTSC 2024, qui s'en passe." }));
+            c.Extra = pile;
+            c.Choix.Add(new Choix("Fermer", MessageBoxResult.Cancel));
+            c.Choix.Add(new Choix("Choisir IoT LTSC 2024", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
+            c.SiFerme = MessageBoxResult.Cancel;
             return c;
         }
-        void MontrerEditions() { Boite.Montrer(Editions()); }
+
+        // Une édition dans « Quelle version choisir ? ». Celle que Tweakium conseille : bord de 2 px et fond teintés
+        // de la couleur de la page (le rembourrage perd 1 px, comme une étape allumée), badge plein « Recommandé »,
+        // ses avantages (coche) puis ce qu'il faut savoir (i). Les autres : nom, verdict, un paragraphe.
+        static Border CarteEdition(string nom, bool conseillee, string verdict, string[] avantages, string[] aSavoir)
+        {
+            string coul = CouleurEtapes;
+            var carte = new Border();
+            carte.CornerRadius = new CornerRadius(12);
+            carte.Margin = new Thickness(0, 0, 0, 8);
+            if (conseillee)
+            {
+                carte.BorderThickness = new Thickness(2);
+                carte.BorderBrush = Coul.P(coul);
+                carte.Background = Coul.PA(coul, Apparence.Clair ? 0x24 : 0x14);
+                carte.Padding = new Thickness(15, 11, 15, 13);
+            }
+            else
+            {
+                carte.BorderThickness = new Thickness(1);
+                carte.BorderBrush = Coul.P(Coul.Bord);
+                carte.Background = Coul.P(Coul.Carte);
+                carte.Padding = new Thickness(16, 12, 16, 14);
+            }
+            var sp = new StackPanel();
+            var haut = U.Grille("*", "Auto");
+            var titre = U.Gras(nom, Coul.Texte, Police.Carte);
+            titre.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(haut, titre, 0);
+            if (conseillee)
+            {
+                // Badge plein de la couleur de la page, texte en encre : le même dans tous les thèmes (comme les carrés de rubrique).
+                var badge = new Border();
+                badge.CornerRadius = new CornerRadius(6);
+                badge.Padding = new Thickness(8, 2, 10, 2);
+                badge.Margin = new Thickness(12, 0, 0, 0);
+                badge.Background = Coul.Fixe(coul);
+                badge.VerticalAlignment = VerticalAlignment.Center;
+                var bl = U.Pile(Orientation.Horizontal);
+                var etoile = U.Glyphe("E735", Police.Petit, null);
+                etoile.Foreground = Coul.Fixe(Coul.Encre);
+                etoile.Margin = new Thickness(0, 0, 6, 0);
+                etoile.VerticalAlignment = VerticalAlignment.Center;
+                var bt = U.Gras("Recommandé", null, Police.Petit);
+                bt.Foreground = Coul.Fixe(Coul.Encre);
+                bt.TextWrapping = TextWrapping.NoWrap;
+                bt.VerticalAlignment = VerticalAlignment.Center;
+                bl.Children.Add(etoile);
+                bl.Children.Add(bt);
+                badge.Child = bl;
+                U.Cellule(haut, badge, 1);
+            }
+            sp.Children.Add(haut);
+            sp.Children.Add(U.Texte(verdict, conseillee ? Coul.Texte : Coul.Neutre, Police.Nom, new Thickness(0, 4, 0, 0)));
+            if (avantages != null)
+            {
+                var z = new StackPanel();
+                z.Margin = new Thickness(0, 6, 0, 0);
+                foreach (string a in avantages) z.Children.Add(LigneEdition("E73E", coul, a, Coul.Neutre));
+                sp.Children.Add(z);
+            }
+            if (aSavoir != null)
+            {
+                var z = new StackPanel();
+                z.Margin = new Thickness(0, avantages != null ? 4 : 6, 0, 0);
+                foreach (string a in aSavoir)
+                {
+                    if (avantages != null) z.Children.Add(LigneEdition("E946", Coul.Discret, a, Coul.Sous));
+                    else { var x = U.Texte(a, Coul.Sous, Police.Corps); x.LineHeight = 19.5; z.Children.Add(x); }
+                }
+                sp.Children.Add(z);
+            }
+            carte.Child = sp;
+            return carte;
+        }
+        static Grid LigneEdition(string glyphe, string couleurGlyphe, string texte, string couleurTexte)
+        {
+            var g = U.Grille("Auto", "*");
+            g.Margin = new Thickness(0, 4, 0, 0);
+            var gl = U.Glyphe(glyphe, Police.Petit, couleurGlyphe);
+            gl.VerticalAlignment = VerticalAlignment.Top;
+            gl.Margin = new Thickness(0, 4, 10, 0);
+            var t = U.Texte(texte, couleurTexte, Police.Corps);
+            t.LineHeight = 19.5;
+            U.Cellule(g, gl, 0);
+            U.Cellule(g, t, 1);
+            return g;
+        }
+
+        // « Choisir IoT LTSC 2024 » : la puce de l'édition, à l'étape 1, est cochée (comme un clic dessus).
+        void MontrerEditions()
+        {
+            if (Boite.Montrer(Editions()) != MessageBoxResult.Yes) return;
+            FrameworkElement e1;
+            if (!cartes.TryGetValue("1", out e1)) return;
+            var pile = new Stack<object>();
+            pile.Push(e1);
+            while (pile.Count > 0)
+            {
+                var o = pile.Pop();
+                var rb = o as RadioButton;
+                if (rb != null && (rb.GroupName ?? "").StartsWith("PucesProduitMG") && (rb.Tag as string) == "IOTLTSC") { rb.IsChecked = true; return; }
+                var d = o as DependencyObject;
+                if (d == null) continue;
+                foreach (var enfant in LogicalTreeHelper.GetChildren(d)) pile.Push(enfant);
+            }
+        }
 
         // En revenant sur la page : disques et clés USB relus sans bruit (rien ne bouge si rien n'a changé).
         bool dejaAffichee;

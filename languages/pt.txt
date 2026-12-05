@@ -6930,3 +6930,18 @@ MIT	MIT
 GPLv3	GPLv3
 sources	fontes
 langues	idiomas
+Toutes sont de vrais Windows de Microsoft. Pour un PC rapide et léger, Tweakium conseille Windows 11 IoT Entreprise LTSC 2024.	Todas são Windows originais da Microsoft. Para um PC rápido e leve, o Tweakium recomenda o Windows 11 IoT Enterprise LTSC 2024.
+Le meilleur choix pour les performances : Windows arrive déjà allégé.	A melhor escolha para desempenho: o Windows já vem enxuto.
+Sans Microsoft Store, Copilot, widgets, pubs ni applis ajoutées : moins de choses tournent en fond.	Sem Microsoft Store, Copilot, widgets, anúncios nem apps adicionados: menos coisas rodam em segundo plano.
+Pas de grande mise à jour annuelle : seulement les correctifs, jusqu'en octobre 2034.	Sem grande atualização anual: só correções, até outubro de 2034.
+S'installe aussi sur un PC sans puce TPM ni Secure Boot.	Também instala em um PC sem chip TPM nem Secure Boot.
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain, c'est un Windows plus léger et plus calme.	Nos jogos, os quadros por segundo mudam pouco de uma edição para outra: o ganho é um Windows mais leve e mais calmo.
+Pas de Microsoft Store d'office : Tweakium le remet en un clic (page Outils), avec l'appli Xbox pour le Game Pass.	Sem Microsoft Store de fábrica: o Tweakium o reinstala com um clique (página Ferramentas), com o app Xbox para o Game Pass.
+ISO en anglais seulement : l'étape 3 y ajoute ta langue. Licence : vendue avec des appareils, par leurs fabricants.	ISO só em inglês: a etapa 3 adiciona o seu idioma. Licença: vendida com dispositivos, pelos fabricantes.
+Le plus simple : tout marche d'office, Game Pass compris.	A mais simples: tudo funciona de fábrica, Game Pass incluído.
+Microsoft Store, appli Xbox, toutes les nouveautés et toutes les langues. Mais plus d'applis et de services en fond (Tweakium sait les retirer) et une grande mise à jour par an. Licence : en vente partout, souvent déjà liée à ton PC.	Microsoft Store, app Xbox, todas as novidades e todos os idiomas. Mas mais apps e serviços em segundo plano (o Tweakium sabe removê-los) e uma grande atualização por ano. Licença: à venda em todo lugar, muitas vezes já vinculada ao seu PC.
+Le même Windows allégé, mais corrigé moins longtemps.	O mesmo Windows enxuto, mas corrigido por menos tempo.
+Correctifs jusqu'en octobre 2029, puce TPM 2.0 et Secure Boot exigés. ISO en plusieurs langues, dont le français. Licence : vendue aux entreprises (contrat en volume).	Correções até outubro de 2029, chip TPM 2.0 e Secure Boot obrigatórios. ISO em vários idiomas, incluindo o português. Licença: vendida a empresas (contrato por volume).
+À éviter : Microsoft ne le corrige plus.	Evite: a Microsoft não o corrige mais.
+Fin pour les particuliers en octobre 2025, prolongation ESU terminée en octobre 2026. Sur un PC sans puce TPM, essaie plutôt IoT LTSC 2024, qui s'en passe.	Fim para usuários domésticos em outubro de 2025, extensão ESU encerrada em outubro de 2026. Em um PC sem chip TPM, experimente o IoT LTSC 2024, que dispensa o chip.
+Choisir IoT LTSC 2024	Escolher IoT LTSC 2024
