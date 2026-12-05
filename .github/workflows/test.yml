@@ -150,16 +150,52 @@ jobs:
           $Script:PointSession = $true   # no restore point on this machine
           $cle = $Script:CleIconesShell
           function Lire([string]$n) { $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue; if ($k) { [string]$k.GetValue($n, '', 'DoNotExpandEnvironmentNames') } else { '' } }
-          # 1. The icon file, read back by Windows at every size: no visible pixel at all.
+          # 1. The icon file, loaded by Windows itself (LoadImage) at every size: no pixel with colour (alpha) and no
+          #    pixel the mask keeps (an opaque mask pixel over black colour is a black square). shell32.dll,-50, used
+          #    up to Tweakium 1.0, is measured the same way for comparison.
+          Add-Type -TypeDefinition @'
+          using System; using System.Runtime.InteropServices;
+          public static class LectureIcone {
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr h, string nom, uint type, int cx, int cy, uint options);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string f, int i, int cx, int cy, IntPtr[] h, uint[] id, uint n, uint options);
+            [DllImport("user32.dll")] static extern bool GetIconInfo(IntPtr h, out ICONINFO ii);
+            [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+            [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+            [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+            [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+            [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int c, out BITMAP bm);
+            [DllImport("gdi32.dll")] static extern int GetDIBits(IntPtr dc, IntPtr bm, uint debut, uint lignes, byte[] octets, ref BIH bi, uint usage);
+            [StructLayout(LayoutKind.Sequential)] struct ICONINFO { public bool fIcon; public int x, y; public IntPtr hbmMask, hbmColor; }
+            [StructLayout(LayoutKind.Sequential)] struct BITMAP { public int bmType, bmWidth, bmHeight, bmWidthBytes; public ushort bmPlanes, bmBitsPixel; public IntPtr bmBits; }
+            [StructLayout(LayoutKind.Sequential)] struct BIH { public int biSize, biWidth, biHeight; public ushort biPlanes, biBitCount; public int biCompression, biSizeImage, biX, biY, biClrUsed, biClrImportant; public int c0, c1; }
+            static byte[] Pixels(IntPtr dc, IntPtr bm, int l, int h) {
+              var bi = new BIH { biSize = 40, biWidth = l, biHeight = -h, biPlanes = 1, biBitCount = 32 };
+              var o = new byte[l * h * 4]; GetDIBits(dc, bm, 0, (uint)h, o, ref bi, 0); return o;
+            }
+            // { size loaded, pixels with alpha, pixels the mask keeps (opaque) }
+            static int[] Analyser(IntPtr ic) {
+              if (ic == IntPtr.Zero) return new[] { 0, -1, -1 };
+              ICONINFO ii; GetIconInfo(ic, out ii);
+              BITMAP bm; GetObject(ii.hbmColor, Marshal.SizeOf(typeof(BITMAP)), out bm);
+              IntPtr dc = GetDC(IntPtr.Zero);
+              byte[] c = Pixels(dc, ii.hbmColor, bm.bmWidth, bm.bmHeight), m = Pixels(dc, ii.hbmMask, bm.bmWidth, bm.bmHeight);
+              ReleaseDC(IntPtr.Zero, dc);
+              int alpha = 0, opaques = 0;
+              for (int i = 0; i < c.Length; i += 4) { if (c[i + 3] != 0) alpha++; if (m[i] == 0 && m[i + 1] == 0 && m[i + 2] == 0) opaques++; }
+              DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask); DestroyIcon(ic);
+              return new[] { bm.bmWidth, alpha, opaques };
+            }
+            public static int[] Fichier(string f, int n) { return Analyser(LoadImage(IntPtr.Zero, f, 1, n, n, 0x10)); }
+            public static int[] Ressource(string f, int i, int n) { var h = new IntPtr[1]; var id = new uint[1]; return PrivateExtractIcons(f, i, n, n, h, id, 1, 0) == 1 ? Analyser(h[0]) : new[] { 0, -1, -1 }; }
+          }
+          '@
           New-IconeVide
-          Add-Type -AssemblyName System.Drawing
           Write-Host "$($Script:IconeVide): $((Get-Item -LiteralPath $Script:IconeVide).Length) bytes"
           foreach ($s in 16, 20, 24, 32, 40, 48, 64, 256) {
-            $b = (New-Object System.Drawing.Icon($Script:IconeVide, $s, $s)).ToBitmap()
-            $vus = 0
-            for ($x = 0; $x -lt $b.Width; $x++) { for ($y = 0; $y -lt $b.Height; $y++) { if ($b.GetPixel($x, $y).A -ne 0) { $vus++ } } }
-            Write-Host "  $s px: read back as $($b.Width)x$($b.Height), $vus visible pixels"
-            if ($b.Width -ne $s -or $vus) { throw "The icon is not fully transparent at $s px." }
+            $r = [LectureIcone]::Fichier($Script:IconeVide, $s)
+            $v = [LectureIcone]::Ressource("$env:windir\System32\shell32.dll", -50, $s)
+            Write-Host ("  {0,3} px: Tweakium-blank.ico loaded at {1} px, {2} coloured, {3} kept by the mask | shell32.dll,-50: {4} px, {5} coloured, {6} kept by the mask" -f $s, $r[0], $r[1], $r[2], $v[0], $v[1], $v[2])
+            if ($r[0] -ne $s -or $r[1] -ne 0 -or $r[2] -ne 0) { throw "The icon is not fully transparent at $s px." }
           }
           Remove-Item -LiteralPath $Script:IconeVide -Force
           # 2. Apply both arrows as the switches do, then undo one: the icon stays while the other still uses it.
