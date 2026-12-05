@@ -227,8 +227,8 @@ namespace Tweakium
 
             int i = -1;
             bool sauvegardeFinie = false;
-            DateTime debutSauvegarde = DateTime.MinValue;
-            Silencieux.Fini += delegate (string titre, int code) { if (titre == PageReinstallation.TitreSauvegarde) sauvegardeFinie = true; };
+            DateTime debutSauvegarde = DateTime.MinValue, finSauvegarde = DateTime.MinValue;
+            Silencieux.Fini += delegate (string titre, int code) { if (titre == PageReinstallation.TitreSauvegarde) { sauvegardeFinie = true; finSauvegarde = DateTime.Now; } };
             var minuteur = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             Action suivante = null;
             suivante = delegate
@@ -349,7 +349,9 @@ namespace Tweakium
                     try
                     {
                         if (Journal.Boite != null) Journal.Boite.Clear();
-                        if (Journal.SurAlerte != null) Journal.SurAlerte("Info");   // journal du bas ouvert
+                        if (Journal.SurAlerte != null) Journal.SurAlerte("Info");   // journal du bas ouvert, plus haut pour lire la fin en entier
+                        var zj = w.FindName("ZoneJournal") as FrameworkElement;
+                        if (zj != null) zj.Height = 330;
                         sauvegardeFinie = false;
                         debutSauvegarde = DateTime.Now;
                         Moteur.Appeler("Start-Sauvegarde", Moteur.P("Destination", Path.Combine(Path.GetTempPath(), "Sauvegarde-PC-test"), "Elements", new[] { "JeuxSauv" },
@@ -360,7 +362,8 @@ namespace Tweakium
                     minuteur.Start();
                     return;
                 }
-                if (e.Sauvegarde && !sauvegardeFinie && (DateTime.Now - debutSauvegarde).TotalMinutes < 10)
+                // Jusqu'à la fin du script, puis 2,5 s pour que sa carte de progression affiche « Terminé ».
+                if (e.Sauvegarde && (!sauvegardeFinie || (DateTime.Now - finSauvegarde).TotalSeconds < 2.5) && (DateTime.Now - debutSauvegarde).TotalMinutes < 10)
                 {
                     minuteur.Interval = TimeSpan.FromMilliseconds(1000);
                     minuteur.Start();
