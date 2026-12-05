@@ -285,7 +285,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `Tuile` | `--bg-elevated` card, radius 12, padding 18, 6 % hover overlay |
 | Toggle (`CheckBox`) | Track 46 × 26, radius 7. Off: small square thumb 14, radius 4, in `--text-muted`, on a `--border-default` track with a `--border-control` edge (`--border-strong` edge on hover): an off toggle is never louder than an on one. On: category colour (white by default), large thumb 18, radius 5, in `--accent-solid-fg`. Mixed: `--border-control` track, thumb 18 centred in `--text-primary`. |
 | `Case` (checkbox) | 20 × 20, radius 6, `--border-strong` edge, ticked = `--accent-solid` |
-| `Nav` (menu) | Transparent, hover `--bg-hover`, open page `--bg-selected` + SemiBold; colour comes from the category chip |
+| `Nav` (menu) | Transparent, hover `--bg-hover`, open page `--bg-selected` + SemiBold. Page icon: glyph in its `--mark-*` colour without a fill; only the open page gets the filled chip with `--mark-ink` (`PoserPastilleNav`). Category headers keep their framed grey icon |
 | `Puce` (filter chip) | `--bg-elevated`, `--border-default` edge, `--border-strong` on hover, chosen = `--accent-solid` |
 | `Recherche` (search box) | `--bg-elevated`, `--border-subtle` edge, `--border-default` on hover, `--text-muted` edge when focused |
 | Card (`U.Carte`) | `--bg-elevated`, 1 px `--border-subtle`, radius 12, padding 14 × 10, hover `--bg-hover` |
@@ -343,7 +343,9 @@ The owner asked for all of the audit's fixes. Before/after screenshots were take
 - **Depth and motion.** One shadow, one disabled opacity, radii on 2 / 6 / 8 / 12; progress fill slides instead of resizing; scroll capped at 500 ms; one entrance duration.
 - **"Scrollbar in the middle"** was a screenshot artefact (a scaled window saved at its unscaled size), fixed in `Captures.cs`; the app itself always filled the window.
 
-Still open: the left menu (12 filled squares, the owner's choice of 3 December; a quieter version is shown to the owner first), spacing off the 2 px grid, legacy grey aliases.
+- **Quieter left menu** (the owner chose it from a before / after on 5 December): up to 12 filled squares were visible at once, so the open page did not stand out. Closed pages show their glyph in their colour, the open page alone has the filled square.
+
+Still open: spacing off the 2 px grid, legacy grey aliases.
 
 ### 2026-12-05 · UI audit, first fixes (P0)
 

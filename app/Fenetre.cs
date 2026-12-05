@@ -364,6 +364,8 @@ namespace Tweakium
                 var ic = U.PastilleRubrique(p.Glyphe, Coul.Rubrique(p.Cle), 24, 7, 13);
                 ic.Margin = new Thickness(0, 0, 10, 0);
                 U.Cellule(g, ic, 0);
+                p.PastilleNav = ic;
+                PoserPastilleNav(p, false);
             }
             var lib = new TextBlock();
             lib.Text = L.T(p.TitreNav ?? p.Titre);
@@ -882,9 +884,22 @@ namespace Tweakium
             else p.Nav.IsChecked = true;
         }
 
+        // Menu calme : glyphe de la couleur de la rubrique sans fond pour les pages fermées, carré plein seulement
+        // pour la page ouverte (avant : jusqu'à 12 carrés pleins de couleur visibles en même temps).
+        static void PoserPastilleNav(Page p, bool ouverte)
+        {
+            var b = p.PastilleNav;
+            if (b == null) return;
+            string c = Coul.Rubrique(p.Cle);
+            b.Background = ouverte ? (Brush)Coul.Fixe(c) : Brushes.Transparent;
+            var gl = b.Child as TextBlock;
+            if (gl != null) gl.Foreground = ouverte ? Coul.Fixe(Coul.Encre) : Coul.P(c);
+        }
+
         void Afficher(Page p)
         {
             foreach (var x in Pages) if (!ReferenceEquals(x, p)) x.Grille.Visibility = Visibility.Collapsed;
+            foreach (var x in Pages) PoserPastilleNav(x, ReferenceEquals(x, p));
             Courante = p;
             GroupeMenu gmp = groupesMenu.FirstOrDefault(x => x.Nom == p.Groupe);
             // Une catégorie ouverte toute seule (en arrivant sur une de ses pages) se replie quand tu vas ailleurs ;
@@ -919,6 +934,7 @@ namespace Tweakium
         public string Groupe, TitreNav;     // groupe du menu de gauche ; libellé du menu s'il diffère du titre
         public bool HorsMenu;               // page sans entrée dans le menu de gauche (ouverte par un bouton d'une autre page)
         public TextBlock NombreNav;
+        public Border PastilleNav;          // carré de la rubrique dans le menu de gauche (plein seulement pour la page ouverte)
         public bool SansDetail = true;      // (ancien panneau de droite, retiré : gardé pour compatibilité)
         public bool SansEntete;             // true = la page fait son propre en-tête (Accueil)
         public bool AvecRecherche, AvecFiltres, Virtuelle;
