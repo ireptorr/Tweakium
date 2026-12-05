@@ -6823,3 +6823,5 @@ Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 
 L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC.	Alt+Tab in Spielen kann den Bildschirm flackern lassen oder ihn 2 bis 3 Sekunden schwarz lassen: Die Windows-Anzeige stürzt ab und startet neu. Wenn dir das passiert, schalte diese Einstellung aus und starte den PC neu.
 Seulement un PC qui ne sert pas à jouer, quand « Corriger les écrans noirs et le scintillement » ne suffit pas.	Nur ein PC, auf dem nicht gespielt wird, wenn „Schwarze Bildschirme und Flackern beheben“ nicht reicht.
 Peut casser l'Alt+Tab dans les jeux : pas pour un PC de jeu.	Kann Alt+Tab in Spielen kaputt machen: nichts für einen Gaming-PC.
+Dans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.	In beide Richtungen musst du den PC neu starten, damit es wirkt.
+La barre des tâches clignote un instant (l'Explorateur redémarre).	Die Taskleiste blinkt kurz (der Explorer startet neu).

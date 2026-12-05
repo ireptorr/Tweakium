@@ -6823,3 +6823,5 @@ Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 
 L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC.	El Alt+Tab en los juegos puede hacer parpadear la pantalla o dejarla en negro de 2 a 3 segundos: la imagen de Windows falla y se reinicia. Si te pasa, apaga este ajuste y reinicia el PC.
 Seulement un PC qui ne sert pas à jouer, quand « Corriger les écrans noirs et le scintillement » ne suffit pas.	Solo un PC que no se usa para jugar, cuando «Corregir las pantallas negras y el parpadeo» no basta.
 Peut casser l'Alt+Tab dans les jeux : pas pour un PC de jeu.	Puede romper el Alt+Tab en los juegos: no es para un PC de juegos.
+Dans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.	En los dos sentidos, hay que reiniciar el PC para que se aplique.
+La barre des tâches clignote un instant (l'Explorateur redémarre).	La barra de tareas parpadea un momento (el Explorador se reinicia).
