@@ -86,6 +86,16 @@ namespace Tweakium
             }
             foreach (var pg in new[] { new[] { "Diagnostic", "diagnostic" }, new[] { "Mesures", "mesures" }, new[] { "Pilotes", "pilotes" }, new[] { "Logiciels", "logiciels" }, new[] { "Menu clic droit", "menu" } })
                 plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
+            // Pages À propos et Crédits refaites en cartes de couleur (haut, milieu et bas).
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+            {
+                plan.Add(new Etape { Theme = th[0], Page = "À propos", Fichier = "apropos-" + th[1], Attente = 2600 });
+                plan.Add(new Etape { Theme = th[0], Page = "Crédits", Fichier = "credits-" + th[1], Attente = 1600 });
+            }
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-milieu-noir", Defiler = 620, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-milieu-noir", Defiler = 900, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
             // (l'aperçu doit rester à l'écran pendant le défilement).
             plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Deplier = "Windows", Attente = 2600 });

@@ -1731,6 +1731,9 @@ namespace Tweakium
         public static long Taille;
         public static event Action Change;
         public static string Etat = "";
+        public static bool Verifiee;      // GitHub a répondu au moins une fois depuis le lancement
+        public static string Derniere;    // dernière version publiée sur GitHub
+        public static bool Injoignable;   // la dernière recherche demandée n'a pas pu joindre GitHub (pas d'Internet…)
 
         public static string Depot()
         {
@@ -1789,11 +1792,19 @@ namespace Tweakium
             {
                 if (erreur != null || string.IsNullOrEmpty(v))
                 {
-                    if (!silencieux) Journal.Ecrire("Mises à jour : " + (erreur ?? "réponse vide"), "Erreur");
+                    if (!silencieux)
+                    {
+                        Journal.Ecrire("Mises à jour : " + (erreur ?? "réponse vide"), "Erreur");
+                        Injoignable = true;
+                        if (Change != null) Change();
+                    }
                     return;
                 }
+                Injoignable = false;
                 // Les versions 3.x publiées sur GitHub sont l'ancien Tweakium (tout en PowerShell) : jamais proposées.
                 if (Regex.IsMatch(v, @"^3(\.|$)")) v = Programme.Version;
+                Verifiee = true;
+                Derniere = v;
                 if (PlusRecente(v, Programme.Version))
                 {
                     Version = v; Page = page; Fichier = fichier; Empreinte = empreinte; Taille = taille;
@@ -1818,128 +1829,5 @@ namespace Tweakium
 
         // Télécharge la nouvelle version dans l'appli, la vérifie et la met à la place de l'ancienne (bandeau, NouvelleVersion.cs).
         public static void Installer() { BandeauMaj.Installer(); }
-    }
-
-    // ----- Page Crédits -----
-    public class PageCredits : Page
-    {
-        static readonly string[][] Infos =
-        {
-            new[] { "Ma sélection", "Réglages écrits pour cet outil.", "", "" },
-            new[] { "WinUtil", "ChrisTitusTech/winutil, Copyright (c) 2022 CT Tech Group LLC.", "Licence MIT", "https://github.com/ChrisTitusTech/winutil" },
-            new[] { "Ultimate", "FR33THYFR33THY/Ultimate, Copyright (c) FR33THY. Réglages repris en interrupteurs ; trois scripts inclus dans le dossier Ultimate.", "Licence MIT", "https://github.com/FR33THYFR33THY/Ultimate" },
-            new[] { "CAPET", "Pack « OPTI W11 » de CAPETLEVRAI. Réglages réécrits, aucun fichier du pack n'est inclus.", "Réglages réécrits", "https://www.youtube.com/user/capetlevrai" },
-            new[] { "ThisIsWin11", "builtbybel/ThisIsWin11, Copyright (c) 2021 Builtbybel. Tous ses réglages (OpenTweaks), plugins et scripts, réécrits ici.", "Licence MIT", "https://github.com/builtbybel/ThisIsWin11" },
-            new[] { "WindowsSpyBlocker", "crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).", "Licence MIT", "https://github.com/crazy-max/WindowsSpyBlocker" },
-            new[] { "Win11Debloat", "Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.", "Licence MIT", "https://github.com/Raphire/Win11Debloat" },
-            new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
-            new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
-            new[] { "Rufus", "Pete Batard / Akeo. Pas inclus : téléchargé sur le GitHub officiel au besoin, signature vérifiée.", "GPLv3", "https://github.com/pbatard/rufus" },
-            new[] { "Fido", "Pete Batard / Akeo. Script lu sur le GitHub officiel pour obtenir les liens Microsoft.", "GPLv3", "https://github.com/pbatard/Fido" },
-            new[] { "massgrave.dev", "Liste des ISO officielles Microsoft (téléchargement seulement, aucun script d'activation).", "", "https://massgrave.dev/" },
-            new[] { "NVAPI", "SDK NVAPI de Nvidia, Copyright (c) 2019-2026 NVIDIA Corporation. Liste des réglages publics du pilote (pages Nvidia).", "Licence MIT", "https://github.com/NVIDIA/nvapi" },
-            new[] { "Profile Inspector", "Orbmu2k/nvidiaProfileInspector, Copyright (c) 2016 Orbmu2k. Noms et valeurs des réglages cachés du pilote, format .nip (page Nvidia Profile Inspector). Son .exe n'est ni inclus ni lancé.", "Licence MIT", "https://github.com/Orbmu2k/nvidiaProfileInspector" },
-            new[] { "Cartes réseau", "Documentation de Microsoft (mots-clés standard des pilotes réseau, TcpAckFrequency) et d'Intel (réglages pour une faible latence). Page Carte réseau : réglages réécrits ici.", "Documentation", "https://learn.microsoft.com/windows-hardware/drivers/network/standardized-inf-keywords-for-network-devices" },
-            new[] { "GamingPCSetup", "djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception). Conseils réécrits pour la page Carte réseau, aucun fichier repris.", "Conseils réécrits", "https://github.com/djdallmann/GamingPCSetup" },
-            new[] { "RTX Video Tuner", "marcmy/RTX-Video-Tuner. Emplacement des réglages vidéo RTX (super résolution, HDR) dans le registre du pilote, réécrit ici.", "Licence MIT", "https://github.com/marcmy/RTX-Video-Tuner" },
-            new[] { "PresentMon", "GameTechDev/PresentMon, Copyright (c) Intel Corporation. Mesure des images par seconde (page Mesures). Pas inclus : téléchargé sur le GitHub officiel la première fois, signature d'Intel vérifiée.", "Licence MIT", "https://github.com/GameTechDev/PresentMon" },
-            new[] { "Disable Passkeys", "Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.", "Licence MIT", "https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml" }
-        };
-
-        public PageCredits()
-        {
-            Cle = "Crédits"; Titre = "Crédits"; Glyphe = "E8D4";
-            SousTitre = "D'où viennent les réglages, et sous quelle licence.";
-        }
-
-        protected override void Remplir()
-        {
-            var compte = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (var t in Cat.Reglages)
-            {
-                if (t.Masque) continue;
-                foreach (string s in t.Sources) { int n; compte.TryGetValue(s, out n); compte[s] = n + 1; }
-            }
-            int u0; compte.TryGetValue("Ultimate", out u0); compte["Ultimate"] = u0 + Cat.Ultimate.Count;
-            foreach (var i in Infos)
-            {
-                var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 18, 14));
-                var g = U.Grille("*", "Auto");
-                var sp = new StackPanel();
-                sp.Children.Add(U.Gras(i[0], Coul.Texte, 14));
-                sp.Children.Add(U.Texte(i[1], Coul.Sous, 12.5, new Thickness(0, 3, 12, 0)));
-                var wp = new WrapPanel();
-                wp.Margin = new Thickness(0, 6, 0, 0);
-                if (i[2].Length > 0) wp.Children.Add(U.Pastille(i[2], Coul.Bleu));
-                int n;
-                if (compte.TryGetValue(i[0], out n) && n > 0) wp.Children.Add(U.Pastille(n + " éléments", Coul.Discret));
-                sp.Children.Add(wp);
-                U.Cellule(g, sp, 0);
-                if (i[3].Length > 0) { string url = i[3]; var b = U.BoutonIcone("E8A7", url, delegate { U.Lien(url); }); b.VerticalAlignment = VerticalAlignment.Top; U.Cellule(g, b, 1); }
-                c.Child = g;
-                Liste.Children.Add(c);
-            }
-            Liste.Children.Add(U.Texte("Les textes complets des licences sont dans THIRD-PARTY-LICENSES.txt (dans le dépôt GitHub de Tweakium).", Coul.Discret, 12, new Thickness(0, 8, 0, 0)));
-            Section("Réglage par réglage", "E8FD");
-            var tb = new TextBox();
-            tb.IsReadOnly = true;
-            tb.TextWrapping = TextWrapping.Wrap;
-            tb.BorderThickness = new Thickness(0);
-            tb.Background = Coul.P(Coul.Carte);
-            tb.Foreground = Coul.P(Coul.Sous);
-            tb.FontSize = 12;
-            tb.Padding = new Thickness(14, 10, 14, 10);
-            tb.MaxHeight = 420;
-            tb.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-            var lignes = Cat.Reglages.Where(t => !t.Masque).OrderBy(t => t.Nom, StringComparer.CurrentCultureIgnoreCase).Select(t => t.Nom + "  :  " + string.Join(", ", t.Sources.ToArray())).ToList();
-            lignes.AddRange(Cat.Ultimate.OrderBy(x => x.Nom, StringComparer.CurrentCultureIgnoreCase).Select(x => x.Nom + "  :  Ultimate (" + x.Fichier + ")"));
-            tb.Text = string.Join("\n", lignes.ToArray());
-            Liste.Children.Add(tb);
-        }
-    }
-
-    // ----- Page À propos -----
-    public class PageAPropos : Page
-    {
-        TextBlock texteMaj;
-
-        public PageAPropos() { Cle = "À propos"; Titre = "À propos"; Glyphe = "E946"; }
-
-        // Vérification discrète des mises à jour, une fois l'outil prêt.
-        public override void PreparerEnAvance() { if (MiseAJour.Depot() != null) MiseAJour.Verifier(true); }
-
-        protected override void Remplir()
-        {
-            var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(22, 18, 22, 18));
-            var t = U.Texte(
-"Tweakium " + Programme.Version + ", pour Windows 10 et 11 (toutes éditions, LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel. Ce qui ne concerne pas ton PC est caché (bouton « Tout afficher » pour le voir quand même).\n\n" +
-"Version 4 : l'interface est réécrite en C# (WPF) pour être fluide. Les pages s'ouvrent tout de suite, les lectures (états, matériel, menu clic droit, démarrage) se font en arrière-plan, et seules les lignes visibles sont dessinées. Le moteur qui applique et annule les réglages reste le même (PowerShell), avec les mêmes fichiers d'état.\n\n" +
-"Comment ça marche\n" +
-"•  Vert = sûr. Orange = attention. Rouge = risqué. Les orange et rouge ne sont jamais cochés d'avance et l'outil demande pour chacun.\n" +
-"•  Avant chaque série, un point de restauration Windows est créé.\n" +
-"•  Avant de modifier une valeur, l'outil enregistre la valeur d'origine dans " + Etat.Fichier + ". Le bouton ↶ remet exactement l'état d'avant.\n" +
-"•  Ce qui ne s'annule pas (suppression d'applis, certaines actions) est signalé avant de le faire.\n" +
-"•  Les trois scripts d'Ultimate de la page Outils tournent sans fenêtre : leurs questions s'affichent dans Tweakium.\n" +
-"•  Journal complet : " + Journal.Fichier + ".\n\n" +
-"Téléchargements\n" +
-"•  Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : l'outil ouvre le site officiel.\n" +
-"•  Logiciels : winget (sources officielles des éditeurs). Actions : adresses officielles uniquement (Microsoft, O&O, christitus.com).\n" +
-"•  Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).\n\n" +
-"Les sources de chaque réglage et les licences sont dans la page Crédits.", Coul.Sous, 13);
-            t.LineHeight = 22;
-            c.Child = t;
-            Liste.Children.Add(c);
-            Section("Mises à jour", "E895");
-            var cm = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(18, 14, 18, 14));
-            var sm = new StackPanel();
-            string depot = MiseAJour.Depot();
-            texteMaj = U.Texte(depot != null ? "Dépôt : github.com/" + depot + ". Version installée : " + Programme.Version + "." : "Pas de dépôt GitHub réglé (fichier github-repo.txt).", Coul.Sous, 12.5, new Thickness(0, 0, 0, 8));
-            if (MiseAJour.Etat.Length > 0) texteMaj.Text = L.T(MiseAJour.Etat);
-            sm.Children.Add(texteMaj);
-            Etapes.Boutons(sm, U.Bouton("Vérifier", delegate { MiseAJour.Verifier(false); }, null, "E72C"), U.Bouton("Mettre à jour", MiseAJour.Installer, "BoutonAccent", "E896"));
-            cm.Child = sm;
-            Liste.Children.Add(cm);
-            MiseAJour.Change += delegate { if (texteMaj != null && MiseAJour.Etat.Length > 0) texteMaj.Text = L.T(MiseAJour.Etat); };
-        }
     }
 }
