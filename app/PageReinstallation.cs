@@ -983,7 +983,7 @@ namespace Tweakium
                     string nom = e != null ? e.Nom : d.Name == "Pilotes" ? "Pilotes sauvegardés" : d.Name == "Wi-Fi" ? "Réseaux Wi-Fi" : d.Name;
                     parts.Add(new PartSauvegarde { Nom = nom, Chemins = new[] { d.FullName }, Taille = TailleDossier(d.FullName) });
                 }
-                var applis = new[] { "applis-winget.json", "applis-installees.txt" }.Select(f => Path.Combine(dossier, f)).Where(File.Exists).ToArray();
+                var applis = new[] { "applis-winget.json", "applis-installees.txt", "applis-hors-winget.txt" }.Select(f => Path.Combine(dossier, f)).Where(File.Exists).ToArray();
                 if (applis.Length > 0) parts.Add(new PartSauvegarde { Nom = "Liste de tes applis, réinstallées avec winget", Chemins = applis, Taille = applis.Sum(f => new FileInfo(f).Length) });
             }
             catch { }
