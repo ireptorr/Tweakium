@@ -3579,7 +3579,7 @@ Mode sombre forcé sur tous les sites dans Chrome (flag)	Forced dark mode on eve
 Mode sombre forcé sur tous les sites dans Edge (flag)	Forced dark mode on every site in Edge (flag)
 Mode sombre pour Windows et les applis	Dark mode for Windows and apps
 Mode sombre pour Windows et les applis.	Dark mode for Windows and apps.
-Mode sombre, effets, couleurs et bureau.	Dark mode, effects, colors and desktop.
+Mode sombre, couleurs, icônes et bureau.	Dark mode, colors, icons and desktop.
 Modifiable par l'utilisateur	User-modifiable
 Modifier	Edit
 Modifier la résolution	Change resolution
@@ -7902,3 +7902,94 @@ Désinstaller {*}	Uninstall {0}
 Retirer {*}	Remove {0}
 restes trouvés	leftovers found
 reste trouvé	leftover found
+Effets visuels	Visual effects
+Animations, ombres et transparence : les cases de Windows, une par interrupteur.	Animations, shadows and transparency: the Windows checkboxes, one switch each.
+Comme « meilleures performances » de Windows	Like Windows' "best performance"
+Tout couper	Turn all off
+{*} effet encore actif	{0} effect still on
+{*} effets encore actifs	{0} effects still on
+Tous ces effets sont coupés.	All these effects are off.
+Le lissage des polices et les miniatures restent.	Font smoothing and thumbnails stay.
+Peu utile : l'animation des fenêtres est coupée.	Not very useful: window animation is turned off.
+L'ombre autour de la fenêtre disparaît.	The shadow around the window disappears.
+Pris en compte à la prochaine ouverture de session.	Takes effect at the next sign-in.
+UserPreferencesMask illisible.	UserPreferencesMask unreadable.
+Couper Peek	Turn off Peek
+Survoler une miniature de la barre des tâches n'affiche plus la fenêtre en grand, avec tout le reste devenu transparent.	Hovering over a taskbar thumbnail no longer shows the window full size with everything else turned transparent.
+Ceux que cet aperçu gêne quand la souris passe sur la barre des tâches.	Those bothered by this preview when the mouse crosses the taskbar.
+L'aperçu en grand au survol. Les miniatures restent.	The full-size preview on hover. Thumbnails stay.
+Plus d'aperçu en grand au survol de la barre des tâches.	No more full-size preview when hovering over the taskbar.
+Couper l'ombre sous le pointeur	Turn off the pointer shadow
+Le pointeur de la souris n'a plus sa petite ombre.	The mouse pointer loses its small shadow.
+Ceux qui préfèrent un pointeur net.	Those who prefer a crisp pointer.
+L'ombre du pointeur, rien d'autre.	The pointer's shadow, nothing else.
+Pointeur de la souris sans ombre.	Mouse pointer without a shadow.
+Déplacer les fenêtres en contour seul	Move windows as an outline only
+Quand tu déplaces ou redimensionnes une fenêtre, seul son contour suit la souris ; son contenu se redessine une fois lâchée.	When you move or resize a window, only its outline follows the mouse; its content is redrawn once you let go.
+Les PC très modestes, le Bureau à distance et les machines virtuelles.	Very modest PCs, Remote Desktop and virtual machines.
+Tu ne vois plus le contenu de la fenêtre pendant que tu la bouges.	You no longer see the window's content while moving it.
+Seul le contour suit la souris quand tu bouges une fenêtre.	Only the outline follows the mouse when you move a window.
+Rectangle de sélection sans transparence	Selection rectangle without transparency
+Le rectangle que tu traces à la souris pour sélectionner des fichiers devient un simple pointillé, au lieu d'un cadre bleu transparent.	The rectangle you draw with the mouse to select files becomes a simple dotted line instead of a transparent blue box.
+Ceux qui préfèrent un affichage sobre.	Those who prefer a plain look.
+Le cadre bleu transparent. La sélection marche pareil.	The transparent blue box. Selecting works the same.
+Un simple pointillé quand tu sélectionnes à la souris.	A simple dotted line when you select with the mouse.
+Couper le glissement des listes déroulantes	Turn off sliding drop-down lists
+Les listes déroulantes (une case avec une petite flèche) s'ouvrent d'un coup au lieu de glisser.	Drop-down lists (a box with a small arrow) open at once instead of sliding.
+Ceux qui veulent des listes qui répondent tout de suite.	Those who want lists that respond right away.
+Le petit glissement à l'ouverture.	The little slide when opening.
+Les listes déroulantes s'ouvrent d'un coup.	Drop-down lists open at once.
+Couper l'ombre sous les fenêtres	Turn off window shadows
+Les fenêtres n'ont plus d'ombre autour d'elles. Quand elles se chevauchent, on distingue moins bien celle de devant.	Windows no longer have a shadow around them. When they overlap, the front one is harder to tell apart.
+Ceux qui préfèrent un affichage plat.	Those who prefer a flat look.
+L'ombre qui détache chaque fenêtre de celles de derrière.	The shadow that sets each window apart from the ones behind it.
+Fenêtres sans ombre autour.	Windows without a shadow around them.
+Couper les animations de la barre des tâches	Turn off taskbar animations
+Les icônes et les miniatures de la barre des tâches apparaissent sans animation.	Taskbar icons and thumbnails appear without animation.
+Ceux qui veulent une barre des tâches qui répond tout de suite.	Those who want a taskbar that responds right away.
+Les petites animations de la barre.	The taskbar's little animations.
+Barre des tâches sans animations.	Taskbar without animations.
+Couper les animations dans les fenêtres	Turn off animations inside windows
+Les boutons, les barres de défilement et les autres éléments des fenêtres changent d'état sans fondu ni animation.	Buttons, scroll bars and other window elements change state without fading or animation.
+Ceux qui veulent un affichage qui répond tout de suite.	Those who want a display that responds right away.
+Les petites transitions des boutons et des listes.	The little transitions of buttons and lists.
+Boutons et listes sans transitions.	Buttons and lists without transitions.
+Couper l'animation des fenêtres (réduire, agrandir)	Turn off window animation (minimize, maximize)
+Réduire, agrandir ou ouvrir une fenêtre se fait d'un coup, sans animation. C'est l'effet le plus visible : tout paraît plus rapide.	Minimizing, maximizing or opening a window happens at once, without animation. This is the most visible effect: everything feels faster.
+Ceux qui veulent un Windows qui répond tout de suite.	Those who want a Windows that responds right away.
+L'animation qui montre où part la fenêtre réduite.	The animation that shows where the minimized window goes.
+Réduire et agrandir les fenêtres d'un coup.	Minimize and maximize windows at once.
+Garder l'aperçu des fenêtres réduites	Keep the preview of minimized windows
+Windows garde en mémoire la dernière image de chaque fenêtre réduite : sa miniature dans la barre des tâches s'affiche aussitôt. C'est la seule case de cette liste que l'interrupteur coche au lieu de la décocher.	Windows keeps the last image of each minimized window in memory: its taskbar thumbnail shows up right away. This is the only box in this list that the switch checks instead of unchecking it.
+Ceux qui réduisent beaucoup de fenêtres et les reconnaissent à leur miniature.	Those who minimize many windows and recognize them by their thumbnail.
+Un peu de mémoire pour ces images, et la miniature montre la fenêtre telle qu'elle était au moment de la réduire.	A little memory for these images, and the thumbnail shows the window as it was when you minimized it.
+Les fenêtres réduites gardent leur image dans la barre des tâches.	Minimized windows keep their image in the taskbar.
+Couper le défilement doux des listes	Turn off smooth scrolling in lists
+Les listes des fenêtres classiques défilent d'un cran à la fois, sans glisser.	Lists in classic windows scroll one notch at a time, without gliding.
+Ceux qui veulent un défilement qui répond tout de suite.	Those who want scrolling that responds right away.
+Le défilement en douceur dans ces listes.	Smooth scrolling in these lists.
+Les listes défilent sans glisser.	Lists scroll without gliding.
+Couper le fondu après un clic dans un menu	Turn off the fade after a menu click
+Le choix que tu cliques dans un menu disparaît d'un coup au lieu de s'effacer doucement.	The item you click in a menu disappears at once instead of fading out.
+Ceux qui veulent des menus qui répondent tout de suite.	Those who want menus that respond right away.
+Le petit fondu à la fermeture du menu.	The little fade when the menu closes.
+Les menus se ferment d'un coup après un clic.	Menus close at once after a click.
+Couper le fondu des infobulles	Turn off tooltip fading
+Les infobulles (le petit texte qui apparaît quand la souris s'arrête sur un bouton) s'affichent d'un coup.	Tooltips (the small text that appears when the mouse rests on a button) show up at once.
+Ceux qui préfèrent un affichage sans effets.	Those who prefer a display without effects.
+Le fondu à l'apparition des infobulles.	The fade-in of tooltips.
+Les infobulles s'affichent d'un coup.	Tooltips show up at once.
+Couper le fondu des menus	Turn off menu fading
+Les menus (clic droit, menus des fenêtres classiques) s'ouvrent d'un coup au lieu d'apparaître en fondu ou en glissant.	Menus (right-click, menus in classic windows) open at once instead of fading or sliding in.
+L'effet d'ouverture des menus.	The opening effect of menus.
+Les menus s'ouvrent d'un coup.	Menus open at once.
+Couper le lissage des polices	Turn off font smoothing
+Le texte de Windows s'affiche sans lissage : les lettres ont des bords en escalier. Sur un PC actuel, ça n'accélère rien de visible.	Windows text is shown without smoothing: letters get jagged edges. On a current PC, it doesn't speed up anything visible.
+Presque personne : seulement ceux qui aiment les lettres en pixels nets.	Almost nobody: only those who like crisp pixel letters.
+Le texte devient pixelisé et plus fatigant à lire, partout dans Windows.	Text becomes pixelated and more tiring to read, everywhere in Windows.
+Lettres en escalier, partout dans Windows.	Jagged letters, everywhere in Windows.
+Couper l'ombre des noms d'icônes du Bureau	Turn off the shadow of desktop icon names
+Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, il devient difficile à lire.	Desktop icon names are shown without a shadow. On a light wallpaper, they become hard to read.
+Ceux qui ont un fond d'écran uni et foncé.	Those with a plain, dark wallpaper.
+L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	The shadow that keeps names readable on any wallpaper.
+Noms des icônes du Bureau sans ombre.	Desktop icon names without a shadow.

@@ -3182,7 +3182,7 @@ Mode sombre forcé sur tous les sites dans Chrome (flag)	Erzwungener Dunkelmodus
 Mode sombre forcé sur tous les sites dans Edge (flag)	Erzwungener Dunkelmodus auf allen Seiten in Edge (Flag)
 Mode sombre pour Windows et les applis	Dunkelmodus für Windows und Apps
 Mode sombre pour Windows et les applis.	Dunkelmodus für Windows und Apps.
-Mode sombre, effets, couleurs et bureau.	Dunkler Modus, Effekte, Farben und Desktop.
+Mode sombre, couleurs, icônes et bureau.	Dunkler Modus, Farben, Symbole und Desktop.
 Modifiable par l'utilisateur	Vom Benutzer änderbar
 Modifier	Ändern
 Modifier la résolution	Auflösung ändern
@@ -7195,3 +7195,94 @@ Désinstaller {*}	{0} deinstallieren
 Retirer {*}	{0} entfernen
 restes trouvés	Reste gefunden
 reste trouvé	Rest gefunden
+Effets visuels	Visuelle Effekte
+Animations, ombres et transparence : les cases de Windows, une par interrupteur.	Animationen, Schatten und Transparenz: die Kästchen von Windows, je ein Schalter.
+Comme « meilleures performances » de Windows	Wie „Optimale Leistung“ von Windows
+Tout couper	Alles abschalten
+{*} effet encore actif	{0} Effekt noch aktiv
+{*} effets encore actifs	{0} Effekte noch aktiv
+Tous ces effets sont coupés.	Alle diese Effekte sind aus.
+Le lissage des polices et les miniatures restent.	Schriftglättung und Miniaturansichten bleiben.
+Peu utile : l'animation des fenêtres est coupée.	Wenig nützlich: Die Fensteranimation ist abgeschaltet.
+L'ombre autour de la fenêtre disparaît.	Der Schatten um das Fenster verschwindet.
+Pris en compte à la prochaine ouverture de session.	Wirkt ab der nächsten Anmeldung.
+UserPreferencesMask illisible.	UserPreferencesMask nicht lesbar.
+Couper Peek	Peek abschalten
+Survoler une miniature de la barre des tâches n'affiche plus la fenêtre en grand, avec tout le reste devenu transparent.	Wenn du mit der Maus über eine Miniaturansicht der Taskleiste fährst, wird das Fenster nicht mehr groß angezeigt, während alles andere durchsichtig wird.
+Ceux que cet aperçu gêne quand la souris passe sur la barre des tâches.	Wen diese Vorschau stört, wenn die Maus über die Taskleiste fährt.
+L'aperçu en grand au survol. Les miniatures restent.	Die große Vorschau beim Darüberfahren. Die Miniaturansichten bleiben.
+Plus d'aperçu en grand au survol de la barre des tâches.	Keine große Vorschau mehr beim Überfahren der Taskleiste.
+Couper l'ombre sous le pointeur	Zeigerschatten abschalten
+Le pointeur de la souris n'a plus sa petite ombre.	Der Mauszeiger verliert seinen kleinen Schatten.
+Ceux qui préfèrent un pointeur net.	Wer einen klaren Zeiger mag.
+L'ombre du pointeur, rien d'autre.	Den Schatten des Zeigers, sonst nichts.
+Pointeur de la souris sans ombre.	Mauszeiger ohne Schatten.
+Déplacer les fenêtres en contour seul	Fenster nur als Umriss verschieben
+Quand tu déplaces ou redimensionnes une fenêtre, seul son contour suit la souris ; son contenu se redessine une fois lâchée.	Wenn du ein Fenster verschiebst oder seine Größe änderst, folgt nur sein Umriss der Maus; der Inhalt wird beim Loslassen neu gezeichnet.
+Les PC très modestes, le Bureau à distance et les machines virtuelles.	Sehr schwache PCs, Remotedesktop und virtuelle Maschinen.
+Tu ne vois plus le contenu de la fenêtre pendant que tu la bouges.	Du siehst den Fensterinhalt beim Verschieben nicht mehr.
+Seul le contour suit la souris quand tu bouges une fenêtre.	Beim Verschieben folgt nur der Umriss der Maus.
+Rectangle de sélection sans transparence	Auswahlrechteck ohne Transparenz
+Le rectangle que tu traces à la souris pour sélectionner des fichiers devient un simple pointillé, au lieu d'un cadre bleu transparent.	Das Rechteck, das du mit der Maus zum Auswählen von Dateien ziehst, wird zu einer einfachen gepunkteten Linie statt eines durchsichtigen blauen Rahmens.
+Ceux qui préfèrent un affichage sobre.	Wer eine schlichte Anzeige mag.
+Le cadre bleu transparent. La sélection marche pareil.	Den durchsichtigen blauen Rahmen. Das Auswählen funktioniert genauso.
+Un simple pointillé quand tu sélectionnes à la souris.	Eine einfache gepunktete Linie beim Auswählen mit der Maus.
+Couper le glissement des listes déroulantes	Gleiten der Dropdown-Listen abschalten
+Les listes déroulantes (une case avec une petite flèche) s'ouvrent d'un coup au lieu de glisser.	Dropdown-Listen (ein Feld mit kleinem Pfeil) öffnen sich sofort, statt herauszugleiten.
+Ceux qui veulent des listes qui répondent tout de suite.	Wer Listen will, die sofort reagieren.
+Le petit glissement à l'ouverture.	Das kleine Gleiten beim Öffnen.
+Les listes déroulantes s'ouvrent d'un coup.	Dropdown-Listen öffnen sich sofort.
+Couper l'ombre sous les fenêtres	Fensterschatten abschalten
+Les fenêtres n'ont plus d'ombre autour d'elles. Quand elles se chevauchent, on distingue moins bien celle de devant.	Fenster haben keinen Schatten mehr. Wenn sie sich überlappen, ist das vordere schwerer zu erkennen.
+Ceux qui préfèrent un affichage plat.	Wer eine flache Anzeige mag.
+L'ombre qui détache chaque fenêtre de celles de derrière.	Den Schatten, der jedes Fenster von denen dahinter abhebt.
+Fenêtres sans ombre autour.	Fenster ohne Schatten.
+Couper les animations de la barre des tâches	Taskleisten-Animationen abschalten
+Les icônes et les miniatures de la barre des tâches apparaissent sans animation.	Symbole und Miniaturansichten der Taskleiste erscheinen ohne Animation.
+Ceux qui veulent une barre des tâches qui répond tout de suite.	Wer eine Taskleiste will, die sofort reagiert.
+Les petites animations de la barre.	Die kleinen Animationen der Leiste.
+Barre des tâches sans animations.	Taskleiste ohne Animationen.
+Couper les animations dans les fenêtres	Animationen in Fenstern abschalten
+Les boutons, les barres de défilement et les autres éléments des fenêtres changent d'état sans fondu ni animation.	Schaltflächen, Bildlaufleisten und andere Fensterelemente wechseln ihren Zustand ohne Überblendung oder Animation.
+Ceux qui veulent un affichage qui répond tout de suite.	Wer eine Anzeige will, die sofort reagiert.
+Les petites transitions des boutons et des listes.	Die kleinen Übergänge von Schaltflächen und Listen.
+Boutons et listes sans transitions.	Schaltflächen und Listen ohne Übergänge.
+Couper l'animation des fenêtres (réduire, agrandir)	Fensteranimation abschalten (minimieren, maximieren)
+Réduire, agrandir ou ouvrir une fenêtre se fait d'un coup, sans animation. C'est l'effet le plus visible : tout paraît plus rapide.	Minimieren, Maximieren oder Öffnen eines Fensters geschieht sofort, ohne Animation. Das ist der sichtbarste Effekt: alles wirkt schneller.
+Ceux qui veulent un Windows qui répond tout de suite.	Wer ein Windows will, das sofort reagiert.
+L'animation qui montre où part la fenêtre réduite.	Die Animation, die zeigt, wohin das minimierte Fenster geht.
+Réduire et agrandir les fenêtres d'un coup.	Fenster sofort minimieren und maximieren.
+Garder l'aperçu des fenêtres réduites	Vorschau minimierter Fenster behalten
+Windows garde en mémoire la dernière image de chaque fenêtre réduite : sa miniature dans la barre des tâches s'affiche aussitôt. C'est la seule case de cette liste que l'interrupteur coche au lieu de la décocher.	Windows behält das letzte Bild jedes minimierten Fensters im Speicher: seine Miniaturansicht in der Taskleiste erscheint sofort. Das ist das einzige Kästchen dieser Liste, das der Schalter aktiviert statt deaktiviert.
+Ceux qui réduisent beaucoup de fenêtres et les reconnaissent à leur miniature.	Wer viele Fenster minimiert und sie an ihrer Miniaturansicht erkennt.
+Un peu de mémoire pour ces images, et la miniature montre la fenêtre telle qu'elle était au moment de la réduire.	Etwas Speicher für diese Bilder, und die Miniaturansicht zeigt das Fenster so, wie es beim Minimieren war.
+Les fenêtres réduites gardent leur image dans la barre des tâches.	Minimierte Fenster behalten ihr Bild in der Taskleiste.
+Couper le défilement doux des listes	Sanften Bildlauf in Listen abschalten
+Les listes des fenêtres classiques défilent d'un cran à la fois, sans glisser.	Listen in klassischen Fenstern scrollen schrittweise, ohne zu gleiten.
+Ceux qui veulent un défilement qui répond tout de suite.	Wer einen Bildlauf will, der sofort reagiert.
+Le défilement en douceur dans ces listes.	Den sanften Bildlauf in diesen Listen.
+Les listes défilent sans glisser.	Listen scrollen ohne zu gleiten.
+Couper le fondu après un clic dans un menu	Ausblenden nach einem Menüklick abschalten
+Le choix que tu cliques dans un menu disparaît d'un coup au lieu de s'effacer doucement.	Der Eintrag, den du in einem Menü anklickst, verschwindet sofort, statt langsam auszublenden.
+Ceux qui veulent des menus qui répondent tout de suite.	Wer Menüs will, die sofort reagieren.
+Le petit fondu à la fermeture du menu.	Das kleine Ausblenden beim Schließen des Menüs.
+Les menus se ferment d'un coup après un clic.	Menüs schließen sich nach einem Klick sofort.
+Couper le fondu des infobulles	Einblenden der QuickInfos abschalten
+Les infobulles (le petit texte qui apparaît quand la souris s'arrête sur un bouton) s'affichent d'un coup.	QuickInfos (der kleine Text, der erscheint, wenn die Maus auf einer Schaltfläche ruht) erscheinen sofort.
+Ceux qui préfèrent un affichage sans effets.	Wer eine Anzeige ohne Effekte mag.
+Le fondu à l'apparition des infobulles.	Das Einblenden der QuickInfos.
+Les infobulles s'affichent d'un coup.	QuickInfos erscheinen sofort.
+Couper le fondu des menus	Einblenden der Menüs abschalten
+Les menus (clic droit, menus des fenêtres classiques) s'ouvrent d'un coup au lieu d'apparaître en fondu ou en glissant.	Menüs (Rechtsklick, Menüs klassischer Fenster) öffnen sich sofort, statt ein- oder herauszugleiten.
+L'effet d'ouverture des menus.	Den Öffnungseffekt der Menüs.
+Les menus s'ouvrent d'un coup.	Menüs öffnen sich sofort.
+Couper le lissage des polices	Schriftglättung abschalten
+Le texte de Windows s'affiche sans lissage : les lettres ont des bords en escalier. Sur un PC actuel, ça n'accélère rien de visible.	Der Text von Windows wird ohne Glättung angezeigt: Buchstaben bekommen treppenförmige Kanten. Auf einem aktuellen PC beschleunigt das nichts Sichtbares.
+Presque personne : seulement ceux qui aiment les lettres en pixels nets.	Fast niemand: nur wer scharfe Pixelbuchstaben mag.
+Le texte devient pixelisé et plus fatigant à lire, partout dans Windows.	Text wird pixelig und anstrengender zu lesen, überall in Windows.
+Lettres en escalier, partout dans Windows.	Treppenförmige Buchstaben, überall in Windows.
+Couper l'ombre des noms d'icônes du Bureau	Schatten der Desktopsymbol-Namen abschalten
+Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, il devient difficile à lire.	Die Namen der Desktopsymbole werden ohne Schatten angezeigt. Auf einem hellen Hintergrundbild sind sie schwer zu lesen.
+Ceux qui ont un fond d'écran uni et foncé.	Wer ein einfarbiges, dunkles Hintergrundbild hat.
+L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	Den Schatten, der Namen auf jedem Hintergrundbild lesbar hält.
+Noms des icônes du Bureau sans ombre.	Desktopsymbol-Namen ohne Schatten.

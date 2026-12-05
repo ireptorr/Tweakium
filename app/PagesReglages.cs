@@ -480,7 +480,7 @@ namespace Tweakium
             string s = Statuts.De(t.Id);
             if (!string.IsNullOrEmpty(t.Appx)) return Definitifs.Contains(t.Id) || s == "Absente" ? "Appli" : null;
             if (Definitifs.Contains(t.Id) || s != "Déjà en place" || t.Irreversible || t.PasDeDefaut) return null;
-            bool ecrit = t.Services.Count > 0 || t.Registre.Any(o => !string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase));
+            bool ecrit = t.Services.Count > 0 || t.DefautScript || t.Registre.Any(o => !string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase));
             return ecrit ? "Défaut" : null;
         }
 
@@ -617,6 +617,25 @@ namespace Tweakium
             c.SiFerme = MessageBoxResult.No;
             if (Boite.Montrer(c) != MessageBoxResult.Yes) return;
             LancerRetour(l, "Défaut", g.Couleur);
+        }
+
+        // ----- Lot d'une catégorie (effets visuels : « Tout couper » / « Tout remettre », comme les choix de Windows) -----
+        public static void AllumerLot(IEnumerable<Reglage> l, string couleur)
+        {
+            var reste = l.Where(t => Materiel.Visible(t) && !Allume(t) && Bloque(t) == null && !EnCours.Contains(t.Id)).ToList();
+            if (reste.Count == 0) return;
+            reste = reste.Where(t => Confirmer(t)).ToList();
+            if (reste.Count > 0) Lancer(reste, true, couleur, "tous");
+        }
+
+        // Ce que Tweakium a fait est remis comme avant ; ce qui était déjà réglé ainsi revient au réglage de base de Windows.
+        public static void EteindreLot(IEnumerable<Reglage> l, string couleur)
+        {
+            var vis = l.Where(t => !EnCours.Contains(t.Id)).ToList();
+            var faits = vis.Where(t => Etat.Contient(t.Id)).ToList();
+            var deBase = vis.Where(t => !Etat.Contient(t.Id) && ModeRetour(t) == "Défaut").ToList();
+            if (faits.Count > 0) Lancer(faits, false, couleur, "tous");
+            if (deBase.Count > 0) LancerRetour(deBase, "Défaut", couleur);
         }
 
         public static void ToutActiver(string cle, string couleur)
@@ -1485,6 +1504,8 @@ namespace Tweakium
                     if (ca != null) { if (ca.Correspond(q, Filtre)) items.Add(ca); continue; }
                     var lp = e as ElemLienPage;
                     if (lp != null) { if (lp.Correspond(q)) items.Add(lp); continue; }
+                    var lo = e as ElemLot;
+                    if (lo != null) { if (lo.Correspond(q)) items.Add(lo); continue; }
                     items.Add(e);
                 }
                 if (items.Count == 0) continue;
@@ -1674,6 +1695,111 @@ namespace Tweakium
         {
             // Après le clic (comme le bouton Nvidia Profile Inspector) : la page change une fois le clic fini.
             U.Fenetre.Dispatcher.BeginInvoke(new Action(delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer("Menu clic droit"); }));
+        }
+    }
+
+    // ----- Page Interface : la catégorie « Effets visuels » commence par « Tout couper », comme le choix de Windows -----
+    // « Ajuster afin d'obtenir les meilleures performances » : les cases marquées Performances (catalogue\EffetsVisuels.ps1).
+    // Le lissage des polices et les miniatures n'en font pas partie.
+    public class PageInterface : PageTheme
+    {
+        public const string Nom = "Interface";
+        public const string SectionEffets = "Effets visuels";
+
+        public PageInterface(ThemeT th) : base(th) { }
+
+        public static List<Reglage> EffetsPerformances()
+        {
+            return Cat.DePage(Nom).Where(t => t.Performances && Materiel.Visible(t)).ToList();
+        }
+
+        protected override void Assembler()
+        {
+            base.Assembler();
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts == null || ts.Texte != SectionEffets) continue;
+                b.Entrees.Insert(0, new ElemLot
+                {
+                    Glyphe = "E945", Couleur = Couleur,
+                    Texte = "Comme « meilleures performances » de Windows",
+                    Liste = EffetsPerformances
+                });
+            }
+        }
+    }
+
+    // ----- Ligne d'un bloc qui fait tout un lot d'un coup : « Tout couper » et « Tout remettre » -----
+    public class ElemLot : Element, ILigneBloc
+    {
+        public string Glyphe, Couleur, Texte;
+        public Func<List<Reglage>> Liste;
+        Border carte;
+        TextBlock phrase;
+        Button couper, remettre;
+        bool joint, derniere;
+        Brush bord;
+
+        public bool Correspond(string q)
+        {
+            return q.Length == 0 || (L.T(Texte) + " " + Texte).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        protected override UIElement Construire()
+        {
+            carte = new Border();
+            carte.Background = Coul.P(Coul.Carte);
+            PoserForme();
+            var g = U.Grille("Auto", "*", "Auto", "Auto");
+            var ic = U.Icone(Glyphe ?? "E945", Couleur ?? Coul.Sous, 32, 8, 15);
+            ic.Margin = new Thickness(0, 0, 12, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 16, 0);
+            var t = U.Gras(Texte, Coul.Texte, Police.Nom);
+            t.TextWrapping = TextWrapping.NoWrap;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(t);
+            phrase = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
+            phrase.TextWrapping = TextWrapping.NoWrap;
+            phrase.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(phrase);
+            remettre = U.Bouton("Tout remettre", delegate { Direct.EteindreLot(Liste(), Couleur); }, "BoutonLien", "E7A7");
+            remettre.Margin = new Thickness(0, 0, 8, 0);
+            remettre.VerticalAlignment = VerticalAlignment.Center;
+            couper = U.Bouton("Tout couper", delegate { Direct.AllumerLot(Liste(), Couleur); }, "BoutonAccent", null);
+            couper.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(g, ic, 0); U.Cellule(g, textes, 1); U.Cellule(g, remettre, 2); U.Cellule(g, couper, 3);
+            carte.Child = g;
+            return carte;
+        }
+
+        public override void Actualiser()
+        {
+            if (phrase == null || Liste == null) return;
+            var l = Liste();
+            int actifs = l.Count(x => !Direct.Allume(x));
+            int coupes = l.Count - actifs;
+            string debut = actifs > 0 ? L.T(U.Pluriel(actifs, "effet encore actif", "effets encore actifs")) + "." : L.T("Tous ces effets sont coupés.");
+            phrase.Text = debut + " " + L.T("Le lissage des polices et les miniatures restent.");
+            bool occupe = l.Any(x => Direct.EnCours.Contains(x.Id));
+            couper.Visibility = actifs > 0 ? Visibility.Visible : Visibility.Collapsed;
+            remettre.Visibility = coupes > 0 ? Visibility.Visible : Visibility.Collapsed;
+            couper.IsEnabled = remettre.IsEnabled = !occupe;
+        }
+
+        public void Placer(bool j, bool d, Brush b) { joint = j; derniere = d; bord = b; PoserForme(); }
+
+        void PoserForme()
+        {
+            if (carte == null) return;
+            carte.BorderBrush = bord ?? Coul.P(Coul.Bord);
+            carte.CornerRadius = joint ? (derniere ? new CornerRadius(0, 0, 12, 12) : new CornerRadius(0)) : new CornerRadius(12);
+            carte.BorderThickness = joint ? new Thickness(1, 1, 1, derniere ? 1 : 0) : new Thickness(1);
+            carte.Margin = new Thickness(0, 0, 0, joint ? (derniere ? 10 : 0) : 8);
+            carte.Padding = joint ? new Thickness(16, 10, 14, 10) : new Thickness(16, 12, 14, 12);
         }
     }
 

@@ -3182,7 +3182,7 @@ Mode sombre forcé sur tous les sites dans Chrome (flag)	Modo escuro forçado em
 Mode sombre forcé sur tous les sites dans Edge (flag)	Modo escuro forçado em todos os sites no Edge (flag)
 Mode sombre pour Windows et les applis	Modo escuro para o Windows e os aplicativos
 Mode sombre pour Windows et les applis.	Modo escuro para o Windows e os aplicativos.
-Mode sombre, effets, couleurs et bureau.	Modo escuro, efeitos, cores e área de trabalho.
+Mode sombre, couleurs, icônes et bureau.	Modo escuro, cores, ícones e área de trabalho.
 Modifiable par l'utilisateur	Modificável pelo usuário
 Modifier	Modificar
 Modifier la résolution	Mudar a resolução
@@ -7195,3 +7195,94 @@ Désinstaller {*}	Desinstalar {0}
 Retirer {*}	Remover {0}
 restes trouvés	restos encontrados
 reste trouvé	resto encontrado
+Effets visuels	Efeitos visuais
+Animations, ombres et transparence : les cases de Windows, une par interrupteur.	Animações, sombras e transparência: as caixas do Windows, um botão para cada.
+Comme « meilleures performances » de Windows	Como "melhor desempenho" do Windows
+Tout couper	Desligar tudo
+{*} effet encore actif	{0} efeito ainda ativo
+{*} effets encore actifs	{0} efeitos ainda ativos
+Tous ces effets sont coupés.	Todos esses efeitos estão desligados.
+Le lissage des polices et les miniatures restent.	A suavização de fontes e as miniaturas continuam.
+Peu utile : l'animation des fenêtres est coupée.	Pouco útil: a animação das janelas está desligada.
+L'ombre autour de la fenêtre disparaît.	A sombra em volta da janela some.
+Pris en compte à la prochaine ouverture de session.	Vale a partir do próximo login.
+UserPreferencesMask illisible.	UserPreferencesMask ilegível.
+Couper Peek	Desligar o Peek
+Survoler une miniature de la barre des tâches n'affiche plus la fenêtre en grand, avec tout le reste devenu transparent.	Passar o mouse sobre uma miniatura da barra de tarefas não mostra mais a janela em tamanho grande com todo o resto transparente.
+Ceux que cet aperçu gêne quand la souris passe sur la barre des tâches.	Quem se incomoda com essa prévia quando o mouse passa pela barra de tarefas.
+L'aperçu en grand au survol. Les miniatures restent.	A prévia em tamanho grande ao passar o mouse. As miniaturas continuam.
+Plus d'aperçu en grand au survol de la barre des tâches.	Sem prévia em tamanho grande ao passar pela barra de tarefas.
+Couper l'ombre sous le pointeur	Desligar a sombra do ponteiro
+Le pointeur de la souris n'a plus sa petite ombre.	O ponteiro do mouse perde sua pequena sombra.
+Ceux qui préfèrent un pointeur net.	Quem prefere um ponteiro nítido.
+L'ombre du pointeur, rien d'autre.	A sombra do ponteiro, nada mais.
+Pointeur de la souris sans ombre.	Ponteiro do mouse sem sombra.
+Déplacer les fenêtres en contour seul	Mover as janelas só pelo contorno
+Quand tu déplaces ou redimensionnes une fenêtre, seul son contour suit la souris ; son contenu se redessine une fois lâchée.	Quando você move ou redimensiona uma janela, só o contorno acompanha o mouse; o conteúdo é redesenhado quando você solta.
+Les PC très modestes, le Bureau à distance et les machines virtuelles.	PCs muito modestos, a Área de Trabalho Remota e máquinas virtuais.
+Tu ne vois plus le contenu de la fenêtre pendant que tu la bouges.	Você não vê mais o conteúdo da janela enquanto a move.
+Seul le contour suit la souris quand tu bouges une fenêtre.	Só o contorno acompanha o mouse ao mover uma janela.
+Rectangle de sélection sans transparence	Retângulo de seleção sem transparência
+Le rectangle que tu traces à la souris pour sélectionner des fichiers devient un simple pointillé, au lieu d'un cadre bleu transparent.	O retângulo que você desenha com o mouse para selecionar arquivos vira uma simples linha pontilhada em vez de um quadro azul transparente.
+Ceux qui préfèrent un affichage sobre.	Quem prefere um visual sóbrio.
+Le cadre bleu transparent. La sélection marche pareil.	O quadro azul transparente. A seleção funciona igual.
+Un simple pointillé quand tu sélectionnes à la souris.	Uma simples linha pontilhada ao selecionar com o mouse.
+Couper le glissement des listes déroulantes	Desligar o deslizamento das listas suspensas
+Les listes déroulantes (une case avec une petite flèche) s'ouvrent d'un coup au lieu de glisser.	As listas suspensas (uma caixa com uma setinha) abrem de uma vez em vez de deslizar.
+Ceux qui veulent des listes qui répondent tout de suite.	Quem quer listas que respondam na hora.
+Le petit glissement à l'ouverture.	O pequeno deslizamento ao abrir.
+Les listes déroulantes s'ouvrent d'un coup.	As listas suspensas abrem de uma vez.
+Couper l'ombre sous les fenêtres	Desligar a sombra das janelas
+Les fenêtres n'ont plus d'ombre autour d'elles. Quand elles se chevauchent, on distingue moins bien celle de devant.	As janelas não têm mais sombra em volta. Quando se sobrepõem, fica mais difícil distinguir a da frente.
+Ceux qui préfèrent un affichage plat.	Quem prefere um visual plano.
+L'ombre qui détache chaque fenêtre de celles de derrière.	A sombra que destaca cada janela das que estão atrás.
+Fenêtres sans ombre autour.	Janelas sem sombra em volta.
+Couper les animations de la barre des tâches	Desligar as animações da barra de tarefas
+Les icônes et les miniatures de la barre des tâches apparaissent sans animation.	Os ícones e as miniaturas da barra de tarefas aparecem sem animação.
+Ceux qui veulent une barre des tâches qui répond tout de suite.	Quem quer uma barra de tarefas que responda na hora.
+Les petites animations de la barre.	As pequenas animações da barra.
+Barre des tâches sans animations.	Barra de tarefas sem animações.
+Couper les animations dans les fenêtres	Desligar as animações dentro das janelas
+Les boutons, les barres de défilement et les autres éléments des fenêtres changent d'état sans fondu ni animation.	Os botões, as barras de rolagem e os outros elementos das janelas mudam de estado sem esmaecimento nem animação.
+Ceux qui veulent un affichage qui répond tout de suite.	Quem quer uma tela que responda na hora.
+Les petites transitions des boutons et des listes.	As pequenas transições de botões e listas.
+Boutons et listes sans transitions.	Botões e listas sem transições.
+Couper l'animation des fenêtres (réduire, agrandir)	Desligar a animação das janelas (minimizar, maximizar)
+Réduire, agrandir ou ouvrir une fenêtre se fait d'un coup, sans animation. C'est l'effet le plus visible : tout paraît plus rapide.	Minimizar, maximizar ou abrir uma janela acontece de uma vez, sem animação. É o efeito mais visível: tudo parece mais rápido.
+Ceux qui veulent un Windows qui répond tout de suite.	Quem quer um Windows que responda na hora.
+L'animation qui montre où part la fenêtre réduite.	A animação que mostra para onde vai a janela minimizada.
+Réduire et agrandir les fenêtres d'un coup.	Minimizar e maximizar as janelas de uma vez.
+Garder l'aperçu des fenêtres réduites	Guardar a prévia das janelas minimizadas
+Windows garde en mémoire la dernière image de chaque fenêtre réduite : sa miniature dans la barre des tâches s'affiche aussitôt. C'est la seule case de cette liste que l'interrupteur coche au lieu de la décocher.	O Windows guarda na memória a última imagem de cada janela minimizada: a miniatura dela na barra de tarefas aparece na hora. É a única caixa desta lista que o botão marca em vez de desmarcar.
+Ceux qui réduisent beaucoup de fenêtres et les reconnaissent à leur miniature.	Quem minimiza muitas janelas e as reconhece pela miniatura.
+Un peu de mémoire pour ces images, et la miniature montre la fenêtre telle qu'elle était au moment de la réduire.	Um pouco de memória para essas imagens, e a miniatura mostra a janela como estava ao ser minimizada.
+Les fenêtres réduites gardent leur image dans la barre des tâches.	As janelas minimizadas mantêm sua imagem na barra de tarefas.
+Couper le défilement doux des listes	Desligar a rolagem suave das listas
+Les listes des fenêtres classiques défilent d'un cran à la fois, sans glisser.	As listas das janelas clássicas rolam um passo por vez, sem deslizar.
+Ceux qui veulent un défilement qui répond tout de suite.	Quem quer uma rolagem que responda na hora.
+Le défilement en douceur dans ces listes.	A rolagem suave nessas listas.
+Les listes défilent sans glisser.	As listas rolam sem deslizar.
+Couper le fondu après un clic dans un menu	Desligar o esmaecimento após um clique em um menu
+Le choix que tu cliques dans un menu disparaît d'un coup au lieu de s'effacer doucement.	A opção que você clica em um menu some de uma vez em vez de esmaecer.
+Ceux qui veulent des menus qui répondent tout de suite.	Quem quer menus que respondam na hora.
+Le petit fondu à la fermeture du menu.	O pequeno esmaecimento ao fechar o menu.
+Les menus se ferment d'un coup après un clic.	Os menus fecham de uma vez após um clique.
+Couper le fondu des infobulles	Desligar o esmaecimento das dicas de ferramenta
+Les infobulles (le petit texte qui apparaît quand la souris s'arrête sur un bouton) s'affichent d'un coup.	As dicas de ferramenta (o textinho que aparece quando o mouse para sobre um botão) aparecem de uma vez.
+Ceux qui préfèrent un affichage sans effets.	Quem prefere uma tela sem efeitos.
+Le fondu à l'apparition des infobulles.	O esmaecimento ao aparecerem as dicas de ferramenta.
+Les infobulles s'affichent d'un coup.	As dicas de ferramenta aparecem de uma vez.
+Couper le fondu des menus	Desligar o esmaecimento dos menus
+Les menus (clic droit, menus des fenêtres classiques) s'ouvrent d'un coup au lieu d'apparaître en fondu ou en glissant.	Os menus (clique direito, menus das janelas clássicas) abrem de uma vez em vez de aparecer esmaecendo ou deslizando.
+L'effet d'ouverture des menus.	O efeito de abertura dos menus.
+Les menus s'ouvrent d'un coup.	Os menus abrem de uma vez.
+Couper le lissage des polices	Desligar a suavização de fontes
+Le texte de Windows s'affiche sans lissage : les lettres ont des bords en escalier. Sur un PC actuel, ça n'accélère rien de visible.	O texto do Windows aparece sem suavização: as letras ficam com bordas serrilhadas. Em um PC atual, não acelera nada visível.
+Presque personne : seulement ceux qui aiment les lettres en pixels nets.	Quase ninguém: só quem gosta de letras em pixels nítidos.
+Le texte devient pixelisé et plus fatigant à lire, partout dans Windows.	O texto fica pixelado e mais cansativo de ler, em todo o Windows.
+Lettres en escalier, partout dans Windows.	Letras serrilhadas, em todo o Windows.
+Couper l'ombre des noms d'icônes du Bureau	Desligar a sombra dos nomes dos ícones da área de trabalho
+Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, il devient difficile à lire.	O nome dos ícones da área de trabalho aparece sem sombra. Em um papel de parede claro, fica difícil de ler.
+Ceux qui ont un fond d'écran uni et foncé.	Quem tem um papel de parede liso e escuro.
+L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	A sombra que mantém o nome legível sobre qualquer papel de parede.
+Noms des icônes du Bureau sans ombre.	Nomes dos ícones da área de trabalho sem sombra.

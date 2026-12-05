@@ -274,7 +274,7 @@ namespace Tweakium
             // Menu rangé en catégories qui se déplient (voir OrdreMenu) ; l'Accueil reste seul en haut.
             Ajouter(new PageAccueil(), null);
             foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
-            foreach (var th in Cat.Themes) Ajouter(th.Nom == PageExplorateur.Nom ? new PageExplorateur(th) : new PageTheme(th), "Réglages");
+            foreach (var th in Cat.Themes) Ajouter(th.Nom == PageExplorateur.Nom ? new PageExplorateur(th) : th.Nom == PageInterface.Nom ? new PageInterface(th) : new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
             Ajouter(new PageNvidia(), "Réglages");
             Ajouter(new PageNvidiaAvance(), "Réglages");
