@@ -1,5 +1,8 @@
 # Tests Tweakium's in-app update on a GitHub Windows machine: on each pull request that changes the updater,
 # or by hand (Actions tab > Test the update).
+# The public release file is never downloaded: GitHub counts every download and the README badge shows that count. The
+# step "Fake GitHub release" builds the latest release's code and serves it as that file through a local proxy, so the
+# app runs its real update code (see .github/scripts/fake-github-release.ps1).
 # Builds Tweakium.exe from the chosen branch, then runs it with -EssaiMiseAJour: with no window, it downloads the
 # Tweakium.exe of the latest release, checks its size, SHA-256 and product name, and swaps it in place of itself
 # at the same path, like a normal app update (the running exe is renamed ".ancien", deleted when the new version starts).
@@ -24,6 +27,7 @@ on:
       - app/NouvelleVersion.cs
       - app/Programme.cs
       - .github/workflows/update-test.yml
+      - .github/scripts/fake-github-release.ps1
 
 permissions:
   contents: read
@@ -34,6 +38,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Fake GitHub release (this test never downloads the public Tweakium.exe)
+        # The latest release's code is built here and served as its Tweakium.exe by a local proxy that the machine's
+        # .NET programs (Tweakium.exe, Windows PowerShell) use for github.com. GitHub's real API answer is kept, with only
+        # the file's size and SHA-256 changed. Stops the job before any test if the proxy is not in place.
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .\.github\scripts\fake-github-release.ps1 -Repo '${{ github.repository }}'
       - name: Build Tweakium.exe
         shell: powershell
         env:
