@@ -141,6 +141,94 @@ jobs:
           Export-AppliWinget $d
           Get-ChildItem -LiteralPath $d | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
           exit 0
+      - name: Shortcut arrow and compressed-file arrows (really applied, undone and moved from Tweakium 1.0 on this machine)
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          . "$PWD\engine\Tweakium.ps1" -Moteur
+          $ErrorActionPreference = 'Stop'
+          $Script:PointSession = $true   # no restore point on this machine
+          $cle = $Script:CleIconesShell
+          function Lire([string]$n) { $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue; if ($k) { [string]$k.GetValue($n, '', 'DoNotExpandEnvironmentNames') } else { '' } }
+          # 1. The icon file, loaded by Windows itself (LoadImage) at every size: one pixel at alpha 1/255 (so Windows
+          #    sees an alpha layer: an icon whose alpha is 0 everywhere, like shell32.dll,-50 used up to Tweakium 1.0, is
+          #    read as an old icon without one and drawn through its mask) and no pixel the mask keeps (opaque).
+          Add-Type -TypeDefinition @'
+          using System; using System.Runtime.InteropServices;
+          public static class LectureIcone {
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr h, string nom, uint type, int cx, int cy, uint options);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string f, int i, int cx, int cy, IntPtr[] h, uint[] id, uint n, uint options);
+            [DllImport("user32.dll")] static extern bool GetIconInfo(IntPtr h, out ICONINFO ii);
+            [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+            [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+            [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+            [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+            [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int c, out BITMAP bm);
+            [DllImport("gdi32.dll")] static extern int GetDIBits(IntPtr dc, IntPtr bm, uint debut, uint lignes, byte[] octets, ref BIH bi, uint usage);
+            [StructLayout(LayoutKind.Sequential)] struct ICONINFO { public bool fIcon; public int x, y; public IntPtr hbmMask, hbmColor; }
+            [StructLayout(LayoutKind.Sequential)] struct BITMAP { public int bmType, bmWidth, bmHeight, bmWidthBytes; public ushort bmPlanes, bmBitsPixel; public IntPtr bmBits; }
+            [StructLayout(LayoutKind.Sequential)] struct BIH { public int biSize, biWidth, biHeight; public ushort biPlanes, biBitCount; public int biCompression, biSizeImage, biX, biY, biClrUsed, biClrImportant; public int c0, c1; }
+            static byte[] Pixels(IntPtr dc, IntPtr bm, int l, int h) {
+              var bi = new BIH { biSize = 40, biWidth = l, biHeight = -h, biPlanes = 1, biBitCount = 32 };
+              var o = new byte[l * h * 4]; GetDIBits(dc, bm, 0, (uint)h, o, ref bi, 0); return o;
+            }
+            // { size loaded, pixels with alpha, pixels the mask keeps (opaque), highest alpha }
+            static int[] Analyser(IntPtr ic) {
+              if (ic == IntPtr.Zero) return new[] { 0, -1, -1, -1 };
+              ICONINFO ii; GetIconInfo(ic, out ii);
+              BITMAP bm; GetObject(ii.hbmColor, Marshal.SizeOf(typeof(BITMAP)), out bm);
+              IntPtr dc = GetDC(IntPtr.Zero);
+              byte[] c = Pixels(dc, ii.hbmColor, bm.bmWidth, bm.bmHeight), m = Pixels(dc, ii.hbmMask, bm.bmWidth, bm.bmHeight);
+              ReleaseDC(IntPtr.Zero, dc);
+              int alpha = 0, opaques = 0, max = 0;
+              for (int i = 0; i < c.Length; i += 4) { if (c[i + 3] != 0) alpha++; if (c[i + 3] > max) max = c[i + 3]; if (m[i] == 0 && m[i + 1] == 0 && m[i + 2] == 0) opaques++; }
+              DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask); DestroyIcon(ic);
+              return new[] { bm.bmWidth, alpha, opaques, max };
+            }
+            public static int[] Fichier(string f, int n) { return Analyser(LoadImage(IntPtr.Zero, f, 1, n, n, 0x10)); }
+            public static int[] Ressource(string f, int i, int n) { var h = new IntPtr[1]; var id = new uint[1]; return PrivateExtractIcons(f, i, n, n, h, id, 1, 0) == 1 ? Analyser(h[0]) : new[] { 0, -1, -1, -1 }; }
+          }
+          '@
+          [void](New-IconeVide)
+          Write-Host "$($Script:IconeVide): $((Get-Item -LiteralPath $Script:IconeVide).Length) bytes"
+          foreach ($s in 16, 20, 24, 32, 40, 48, 64, 256) {
+            $r = [LectureIcone]::Fichier($Script:IconeVide, $s)
+            $v = [LectureIcone]::Ressource("$env:windir\System32\shell32.dll", -50, $s)
+            Write-Host ("  {0,3} px: Tweakium-blank.ico loaded at {1} px, {2} with alpha (highest {3}), {4} kept by the mask | shell32.dll,-50: {5} px, {6} with alpha (highest {7}), {8} kept by the mask" -f $s, $r[0], $r[1], $r[3], $r[2], $v[0], $v[1], $v[3], $v[2])
+            if ($r[0] -ne $s -or $r[1] -ne 1 -or $r[3] -ne 1 -or $r[2] -ne 0) { throw "The icon is not invisible with an alpha layer at $s px." }
+          }
+          Remove-Item -LiteralPath $Script:IconeVide -Force
+          # 2. Apply both arrows as the switches do, then undo one: the icon stays while the other still uses it.
+          $avant = Lire '29'
+          Invoke-MoteurDirect @('WA_FlecheRaccourci') | Out-Host
+          Write-Host "Applied: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Apply did not write the value or the icon.' }
+          if (-not $Script:Etat.ContainsKey('WA_FlecheRaccourci')) { throw 'Not recorded in etat.json.' }
+          Invoke-MoteurDirect @('WA_FlechesCompresses') | Out-Host
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne $avant) { throw "Undo left 29 = $(Lire '29')" }
+          if (-not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The icon was deleted while 179 still uses it.' }
+          Undo-MoteurIds @('WA_FlechesCompresses')
+          if ((Lire '179') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo left 179 or the icon file.' }
+          # 3. Applied with Tweakium 1.0 (shell32.dll,-50): moved once to the real icon, and undo still takes it away.
+          Set-ValeurRegistre $cle '29' '%windir%\System32\shell32.dll,-50' 'String'
+          $Script:Etat['WA_FlecheRaccourci'] = [pscustomobject]@{ Date = (Get-Date).ToString('s'); Registre = @([pscustomobject]@{ Chemin = $cle; Nom = '29'; Existait = $false; Type = $null; Valeur = $null }); Donnees = @{} }
+          Save-Etat
+          Update-IconesVides
+          Write-Host "Moved from 1.0: 29 = $(Lire '29')"
+          if ((Lire '29') -ne $Script:IconeVideValeur -or -not (Test-Path -LiteralPath $Script:IconeVide)) { throw 'The 1.0 value was not moved to the real icon.' }
+          $bonne = (Get-Item -LiteralPath $Script:IconeVide).Length
+          [IO.File]::WriteAllBytes($Script:IconeVide, [byte[]](0, 0, 1, 0))   # icon from a test build: written again at start-up
+          Update-IconesVides
+          if ((Get-Item -LiteralPath $Script:IconeVide).Length -ne $bonne) { throw 'An old Tweakium icon was not written again.' }
+          Undo-MoteurIds @('WA_FlecheRaccourci')
+          if ((Lire '29') -ne '' -or (Test-Path -LiteralPath $Script:IconeVide)) { throw 'Undo after the move left 29 or the icon.' }
+          # 4. Already done by another tool (Winaero's blank.ico): the switch turned off puts Windows back.
+          Set-ValeurRegistre $cle '29' 'C:\Windows\blank.ico' 'String'
+          Reset-MoteurDefaut @('WA_FlecheRaccourci') | Out-Host
+          if ((Lire '29') -ne '') { throw 'The Windows default was not put back.' }
+          Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
+          Write-Host 'Shortcut arrows: icon, apply, undo, move from 1.0 and Windows default all OK.'
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
