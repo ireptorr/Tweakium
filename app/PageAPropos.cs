@@ -167,6 +167,9 @@ namespace Tweakium
                 etatMaj.Poser(Coul.Discret, "E895", "Pas encore vérifié", "Tweakium regarde tout seul au démarrage, s'il a Internet.");
                 Ajouter(U.Bouton("Rechercher une mise à jour", Rechercher, null, "E72C"));
             }
+            // La fenêtre des nouveautés de cette version (Nouveautes.cs), montrée seule après chaque mise à jour.
+            if (!BandeauMaj.Installee && MiseAJour.Version == null && Nouveautes.CetteVersion)
+                Ajouter(U.Bouton("Nouveautés de la " + v, Nouveautes.MontrerCetteVersion, null, "E735"));
             boutonsMaj.Visibility = boutonsMaj.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 

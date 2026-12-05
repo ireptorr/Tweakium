@@ -240,6 +240,29 @@ exit 3
             }
         }
 
+        // Fenêtre des nouveautés : construite sans erreur (pas montrée), avec une carte par nouveauté de cette version.
+        static void TesterNouveautes()
+        {
+            int nouveautes = 0;
+            string erreur = null;
+            var fin = new ManualResetEvent(false);
+            U.SurUI(delegate
+            {
+                try
+                {
+                    var l = Nouveautes.Depuis("", Programme.Version);
+                    nouveautes = l.Count;
+                    var w = Nouveautes.Construire(l, BandeauMaj.Suivante(Programme.Version), Programme.Version, true);
+                    if (w.Content == null) erreur = "fenêtre vide";
+                    try { w.Close(); } catch { }
+                }
+                catch (Exception x) { erreur = x.Message; }
+                finally { fin.Set(); }
+            });
+            fin.WaitOne(10000);
+            Verifier(nouveautes > 0 && erreur == null, "Nouveautés : fenêtre prête (" + nouveautes + " nouveautés pour la " + Programme.Version + ")" + (erreur != null ? " (" + erreur + ")" : ""));
+        }
+
         // Notification de Windows (icône près de l'horloge) envoyée sans erreur, et la fenêtre de la première fermeture.
         static void TesterNotifications()
         {
@@ -854,6 +877,8 @@ exit 3
                 TesterNvidia();
                 TesterDetection();
                 foreach (var v in Nettoyage.Verifications()) Verifier(v.Key, v.Value);
+                foreach (var v in Nouveautes.Verifications()) Verifier(v.Key, v.Value);
+                TesterNouveautes();
                 TesterRepli();
                 TesterReseau();
                 TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });

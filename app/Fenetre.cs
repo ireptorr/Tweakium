@@ -305,6 +305,7 @@ namespace Tweakium
             if (Captures.Dossier != null) Captures.Lancer(this);
             if (AutoTest.Fichier != null) AutoTest.Lancer(this);
             Ameliorations.PagesPretes(this);   // profil donné au lancement, images de pages (Ameliorations.cs)
+            Nouveautes.PagesPretes(this);      // premier lancement après une mise à jour : ce qui a changé (Nouveautes.cs)
             // Une fois tout affiché : lectures longues faites en arrière-plan à l'avance (menu clic droit).
             var m = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             m.Interval = TimeSpan.FromSeconds(2);

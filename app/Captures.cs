@@ -115,6 +115,11 @@ namespace Tweakium
             // (Les notifications elles-mêmes ne se voient pas sur les machines de GitHub : « Ne pas déranger » y est allumé.)
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
+            // Premier lancement après une mise à jour : la fenêtre des nouveautés, dans les trois thèmes (avant : seulement le petit
+            // message en bas, « nouveautes-avant »), et son bouton dans À propos.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "nouveautes-" + th[1], Boite = "nouveautes", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nouveautes-avant-noir", Boite = "nouveautes-avant", Attente = 1600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
             // (l'aperçu doit rester à l'écran pendant le défilement).
             plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Deplier = "Windows", Attente = 2600 });
@@ -624,6 +629,14 @@ namespace Tweakium
             else if (e.Boite == "profil-emporte")
             {
                 Boite.Construire(CleProfil.Contenu(null, false), null).Show();
+            }
+            else if (e.Boite == "nouveautes")
+            {
+                Nouveautes.Exemple();
+            }
+            else if (e.Boite == "nouveautes-avant")
+            {
+                Toast.Montrer("Tweakium est à jour : version " + BandeauMaj.Suivante(Programme.Version) + ".", null, Teinte.Azur, true);   // ce que montrait Tweakium avant la fenêtre
             }
             else if (e.Boite == "editions")
             {

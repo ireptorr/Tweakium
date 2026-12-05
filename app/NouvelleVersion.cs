@@ -92,8 +92,10 @@ namespace Tweakium
             cadre.SizeChanged += delegate { Disposer(false); };
             Disposer(true);
 
-            // Tweakium vient de se mettre à jour : un petit mot, et l'ancienne version est supprimée dès qu'elle est fermée.
+            // Tweakium vient de se mettre à jour : la fenêtre des nouveautés (Nouveautes.cs), sinon un petit mot, et l'ancienne
+            // version est supprimée dès qu'elle est fermée.
             string avant = MajExe.JusteMisAJour();
+            Nouveautes.Preparer(avant);
             if (avant != null && Captures.Dossier == null && AutoTest.Fichier == null)
             {
                 var t = new DispatcherTimer();
@@ -101,7 +103,7 @@ namespace Tweakium
                 t.Tick += delegate
                 {
                     t.Stop();
-                    Toast.Montrer("Tweakium est à jour : version " + Programme.Version + ".", null, Couleur, true);
+                    if (!Nouveautes.Prevue) Toast.Montrer("Tweakium est à jour : version " + Programme.Version + ".", null, Couleur, true);
                     Journal.Ecrire("Tweakium s'est mis à jour : " + avant + " → " + Programme.Version + ".", "OK");
                 };
                 t.Start();
@@ -471,7 +473,8 @@ namespace Tweakium
                 if (!File.Exists(FichierFait)) return null;
                 string[] l = File.ReadAllLines(FichierFait);
                 File.Delete(FichierFait);
-                return l.Length >= 2 && l[1].Trim() == Programme.Version && l[0].Trim() != Programme.Version ? l[0].Trim() : null;
+                // « 1.1 » et « 1.1.0 » (tag de la version) sont la même version.
+                return l.Length >= 2 && MiseAJour.MemeVersion(l[1].Trim(), Programme.Version) && !MiseAJour.MemeVersion(l[0].Trim(), Programme.Version) ? l[0].Trim() : null;
             }
             catch { return null; }
         }

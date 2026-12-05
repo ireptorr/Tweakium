@@ -1552,6 +1552,21 @@ namespace Tweakium
             return true;
         }
 
+        // Fenêtre des nouveautés : ouvre cette catégorie (les autres gardent leur état) et la fait venir en haut de la page.
+        public void OuvrirSection(string texte)
+        {
+            ElemTitreSection cible = null;
+            foreach (var b in blocs)
+            {
+                var ts = b.Titre as ElemTitreSection;
+                if (ts != null && !ts.Repliable && ts.Cle != null && ts.Texte == texte) { cible = ts; break; }
+            }
+            if (cible == null) return;
+            if (cible.Fermee) { Repli.Mettre(cible.Cle, false); cible.ActualiserSiConstruit(); }
+            Filtrer(false);
+            if (ListeV != null) ListeVirtuelle.AllerA(ListeV, Elements.IndexOf(cible));
+        }
+
         // Captures : chaque catégorie dans son état d'office, sauf « ouvrir » (null : aucune) qui est ouverte.
         public void EtatDOffice(string ouvrir)
         {

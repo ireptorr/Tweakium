@@ -7505,3 +7505,27 @@ Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, i
 Ceux qui ont un fond d'écran uni et foncé.	Wer ein einfarbiges, dunkles Hintergrundbild hat.
 L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	Den Schatten, der Namen auf jedem Hintergrundbild lesbar hält.
 Noms des icônes du Bureau sans ombre.	Desktopsymbol-Namen ohne Schatten.
+Tweakium : nouveautés	Tweakium: Neuerungen
+Amélioré	Verbessert
+Corrigé	Behoben
+Une page Nettoyage	Eine Seite Bereinigung
+Les règles de Winapp2 et de FluentCleaner, seulement pour les applis de ton PC, avec la taille avant de supprimer. Rien de risqué n'est coché d'office.	Die Regeln von Winapp2 und FluentCleaner, nur für die Apps auf deinem PC, mit der Größe vor dem Löschen. Nichts Riskantes ist vorab angehakt.
+Effets visuels, un interrupteur par case	Visuelle Effekte, ein Schalter pro Kästchen
+Les 17 cases des Options de performances de Windows, appliquées tout de suite.	Die 17 Kästchen der Leistungsoptionen von Windows, sofort angewendet.
+Désinstallation suivie jusqu'au bout	Deinstallation bis zum Ende verfolgt
+Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	Tweakium wartet auf das echte Ende des Deinstallers und sucht dann selbst nach Resten.
+Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Versteckt neben der Uhr, bereit, dich zu benachrichtigen. Standardmäßig aus.
+Un menu plus clair	Ein klareres Menü
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs vrais logos.	Jede Zahl sagt, was sie zählt, und Browser zeigen ihre echten Logos.
+Plus de carrés noirs sur les icônes du Bureau	Keine schwarzen Quadrate mehr auf den Desktopsymbolen
+quand les flèches des raccourcis sont retirées : les PC touchés sont réparés tout seuls.	wenn die Verknüpfungspfeile entfernt sind: betroffene PCs werden von selbst repariert.
+La tuile « Nettoyer le PC » ne reste plus bloquée	Die Kachel „PC bereinigen“ bleibt nicht mehr hängen
+et montre la taille avant de nettoyer.	und zeigt die Größe vor dem Bereinigen.
+Les nouveautés de Tweakium {*}	Neu in Tweakium {0}
+Voici ce qui change depuis la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Das ist neu seit {0}. Deine Einstellungen und alles, was du gemacht hast, bleiben erhalten.
+Voici ce que cette version apporte. Tes réglages et tout ce que tu as fait sont gardés.	Das bringt diese Version. Deine Einstellungen und alles, was du gemacht hast, bleiben erhalten.
+Voici ce que cette version apporte.	Das bringt diese Version.
+Ouvrir la page {*}	Seite {0} öffnen
+Notes complètes sur GitHub	Vollständige Versionshinweise auf GitHub
+Nouveautés de la {*}	Neu in {0}
+Corrections	Korrekturen

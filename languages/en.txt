@@ -8212,3 +8212,27 @@ Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, i
 Ceux qui ont un fond d'écran uni et foncé.	Those with a plain, dark wallpaper.
 L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	The shadow that keeps names readable on any wallpaper.
 Noms des icônes du Bureau sans ombre.	Desktop icon names without a shadow.
+Tweakium : nouveautés	Tweakium: what's new
+Amélioré	Improved
+Corrigé	Fixed
+Une page Nettoyage	A Cleanup page
+Les règles de Winapp2 et de FluentCleaner, seulement pour les applis de ton PC, avec la taille avant de supprimer. Rien de risqué n'est coché d'office.	Winapp2 and FluentCleaner rules, only for the apps on your PC, with the size before anything is deleted. Nothing risky is checked by default.
+Effets visuels, un interrupteur par case	Visual effects, one switch per box
+Les 17 cases des Options de performances de Windows, appliquées tout de suite.	The 17 boxes of Windows' Performance Options, applied right away.
+Désinstallation suivie jusqu'au bout	Uninstall followed to the end
+Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	Tweakium waits for the uninstaller's real end, then looks for leftovers on its own.
+Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Hidden next to the clock, ready to notify you. Off by default.
+Un menu plus clair	A clearer menu
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs vrais logos.	Each number says what it counts, and browsers show their real logos.
+Plus de carrés noirs sur les icônes du Bureau	No more black squares on desktop icons
+quand les flèches des raccourcis sont retirées : les PC touchés sont réparés tout seuls.	when shortcut arrows are removed: affected PCs are repaired on their own.
+La tuile « Nettoyer le PC » ne reste plus bloquée	The "Clean up the PC" tile no longer gets stuck
+et montre la taille avant de nettoyer.	and shows the size before cleaning.
+Les nouveautés de Tweakium {*}	What's new in Tweakium {0}
+Voici ce qui change depuis la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Here's what changed since {0}. Your settings and everything you've done are kept.
+Voici ce que cette version apporte. Tes réglages et tout ce que tu as fait sont gardés.	Here's what this version brings. Your settings and everything you've done are kept.
+Voici ce que cette version apporte.	Here's what this version brings.
+Ouvrir la page {*}	Open the {0} page
+Notes complètes sur GitHub	Full release notes on GitHub
+Nouveautés de la {*}	What's new in {0}
+Corrections	Fixes
