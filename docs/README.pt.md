@@ -134,7 +134,7 @@ O Tweakium não existiria sem estes projetos. Obrigado aos seus autores!
 - **[Rufus](https://github.com/pbatard/rufus)** e **[Fido](https://github.com/pbatard/Fido)** de Pete Batard: usados a partir dos repositórios oficiais, não incluídos.
 - **[NVAPI](https://github.com/NVIDIA/nvapi)** da Nvidia, licença MIT: a lista oficial de ajustes do driver.
 - **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** de Orbmu2k, licença MIT: nomes e valores dos ajustes escondidos e o formato `.nip`. O .exe dele não é incluído nem executado.
-- A documentação da **Microsoft** e da **Intel** sobre adaptadores de rede, e as medições do **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: dicas reescritas para a página Adaptador de rede.
+- A documentação da **Microsoft** e da **Intel** sobre adaptadores de rede, e as medições do **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: dicas reescritas para a página Adaptador de rede, e o seu guia pós-instalação para o som em chamadas, o TRIM do SSD, NetBIOS, as exclusões de caches de shaders e as tarefas em segundo plano (nenhum arquivo copiado).
 - **[RTX Video Tuner](https://github.com/marcmy/RTX-Video-Tuner)** de marcmy, licença MIT: onde o driver guarda os ajustes do RTX Video.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** da Intel, licença MIT: medição de quadros por segundo, baixado do repositório oficial, não incluído.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licença MIT: extensão instalada pelas lojas oficiais dos navegadores, só se você ligar o ajuste que bloqueia as chaves de acesso.

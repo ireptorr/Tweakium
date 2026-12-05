@@ -499,6 +499,13 @@ foreach ($u in $Script:CatalogueUltimate) { if (@('S', 'A', 'C') -notcontains [s
 # catalogue) n'est jamais conseillé. Il est rouge (je demande toujours avant, jamais allumé d'office ni par
 # « Activer les réglages sans risque »), et il n'entre dans aucun préréglage ni aucun profil (voir plus bas).
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { if ($t.AltTab) { $t.Niveau = 'C'; $t.Presets = @() } }
+# Réglages au choix (goût ou choix personnel, liste dans Themes.ps1) : jamais allumés par « Activer les réglages sans risque ».
+if ($Script:AuChoix) {
+    foreach ($t in $Script:TousReglages) {
+        if (-not $t -or -not $t.Id) { continue }
+        foreach ($m in $Script:AuChoix) { if ([string]$t.Id -like $m) { $t.AuChoix = $true; break } }
+    }
+}
 $Script:ParId = @{}
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { $t.Sources = @($t.Source); $Script:ParId[$t.Id] = $t }
 # Les sources ne s'affichent plus à l'écran (elles sont dans la page Crédits).
@@ -1214,7 +1221,7 @@ if ($Moteur) {
         @{ Cle = 'Hello'; Texte = 'Windows Hello (visage, empreinte, code PIN)'; Aide = 'Garde Windows Hello.'; Usages = @('Windows Hello'); Exclure = @() }
         @{ Cle = 'CastVR'; Texte = 'Caster l''écran (Miracast) ou un casque VR'; Aide = 'Garde le cast et la réalité virtuelle.'; Usages = @('Cast', 'VR'); Exclure = @() }
         @{ Cle = 'Distance'; Texte = 'Le bureau à distance ou des machines virtuelles (WSL, Hyper-V)'; Aide = 'Garde le bureau à distance et la virtualisation.'; Usages = @('Bureau à distance', 'Virtualisation'); Exclure = @('HVCI', '*VBS*', 'WU_WPFFeatureshyperv') }
-        @{ Cle = 'Portable'; Texte = 'C''est un PC portable (sur batterie)'; Aide = 'Ne touche pas à la batterie : pas de plan Performances ultimes, veille prolongée et économies USB gardées.'; Usages = @(); Exclure = @('PlanUltime', 'Hibernation', 'EconomiesUSB', 'CAP_TIW_PowerThrottling', 'CAP_PerfUltimes', 'CAP_VeillePro') }
+        @{ Cle = 'Portable'; Texte = 'C''est un PC portable (sur batterie)'; Aide = 'Ne touche pas à la batterie ni aux capteurs : pas de plan Performances ultimes, veille prolongée, économies USB et capteurs gardés.'; Usages = @('PC portable'); Exclure = @('PlanUltime', 'Hibernation', 'EconomiesUSB', 'CAP_TIW_PowerThrottling', 'CAP_PerfUltimes', 'CAP_VeillePro') }
     )
     $Script:Outils = @(
         @{ Nom = 'OCCT'; Glyphe = 'E9D9'; Info = 'Teste la mémoire vive (RAM) 30 à 60 min, avec l''XMP ou l''EXPO activé s''il l''est. Une seule erreur suffit à expliquer des gels ou des écrans bleus.'; Url = 'https://www.ocbase.com/download' }
@@ -1320,7 +1327,7 @@ if ($Moteur) {
             $o.Sources = Get-ListeTexte $t.Sources
             $o.Usages = Get-ListeTexte $t.Usages
             $o.Masque = [bool]$t.Masque; $o.Irreversible = [bool]$t.Irreversible; $o.Redemarrage = [bool]$t.Redemarrage
-            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab
+            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab; $o.AuChoix = [bool]$t.AuChoix
             $o.Script =[bool]($t.Appliquer -or $t.RegistreDynamique -or $t.Fonctions)
             $o.Registre = @(foreach ($r in @($t.Registre)) {
                 if (-not $r) { continue }

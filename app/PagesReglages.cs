@@ -446,10 +446,11 @@ namespace Tweakium
             return null;
         }
 
-        // « Activer les réglages sans risque » d'une page : sans risque, annulable, utile sur ce PC, sans usage à protéger, pas encore fait.
+        // « Activer les réglages sans risque » d'une page : sans risque, annulable, utile sur ce PC, sans usage à protéger, pas encore fait,
+        // et pas une affaire de goût ou de choix personnel (AuChoix : apparence, clic droit, DNS, permissions…).
         public static List<Reglage> Verts(string cle)
         {
-            return DeLaPage(cle).Where(t => t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
+            return DeLaPage(cle).Where(t => t.Niveau == "S" && !t.AuChoix && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
                                             && t.Incompatible == null && Materiel.Visible(t) && !Allume(t) && !EnCours.Contains(t.Id) && Inutile(t) == null).ToList();
         }
 
@@ -1863,7 +1864,12 @@ namespace Tweakium
             new[] { "Dépannage", "Les outils de dépannage automatique de Windows" },
             new[] { "Assistant vocal", "Un assistant à la voix (Copilot, Cortana)" },
             new[] { "Recherche", "La recherche rapide de fichiers de Windows" },
-            new[] { "Localisation", "La localisation (météo locale, cartes, « Localiser mon appareil »)" }
+            new[] { "Localisation", "La localisation (météo locale, cartes, « Localiser mon appareil »)" },
+            new[] { "Sauvegarde", "Une sauvegarde de Windows (Historique des fichiers, image système, sauvegarde Windows)" },
+            new[] { "Contrôle parental", "Le contrôle parental de Microsoft (Microsoft Family Safety)" },
+            new[] { "Langues", "Ajouter une langue à Windows (affichage ou clavier)" },
+            new[] { "Courrier et calendrier", "Les applis Courrier, Calendrier ou Contacts de Windows" },
+            new[] { "Stylet", "Un stylet ou une tablette graphique" }
         };
         static Dictionary<string, bool> extra;
         static string Fichier { get { return Path.Combine(Programme.Dossier, "reponses-services.json"); } }

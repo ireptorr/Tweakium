@@ -134,7 +134,8 @@ $Script:CatalogueWinUtil += @(
 # DNS : un réglage par fournisseur, avec sauvegarde des DNS actuels de chaque carte réseau.
 foreach ($fournisseur in @($Script:FournisseursDNS.Keys)) {
     $Script:CatalogueWinUtil += @{
-        Id = "WU_DNS_$fournisseur"; Categorie = 'WinUtil : DNS'; Niveau = 'S'; Impact = 'WinUtil'
+        # Orange : un DNS fixe ignore celui du réseau (box, Wi-Fi d'hôtel, réseau du travail) et certains filtrent des sites.
+        Id = "WU_DNS_$fournisseur"; Categorie = 'WinUtil : DNS'; Niveau = 'A'; Impact = 'WinUtil'
         Verifier = @( VerifDns $Script:FournisseursDNS[$fournisseur].Primaire )
         Nom = "DNS : $($fournisseur -replace '_', ' ')"
         Description = "Règle les cartes réseau actives sur les DNS $($fournisseur -replace '_', ' ') ($($Script:FournisseursDNS[$fournisseur].Primaire), $($Script:FournisseursDNS[$fournisseur].Secondaire)). Annuler remet exactement les DNS d'avant. N'en applique qu'un à la fois."

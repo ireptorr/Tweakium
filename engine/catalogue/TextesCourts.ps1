@@ -18,11 +18,11 @@ $Script:TextesCourts = @{
     'WA_Glisser' = @{ C = 'Moins de fichiers déplacés par erreur.' }
     'WA_XMouse' = @{ C = 'Plus besoin de cliquer pour taper dans une fenêtre.'; N = 'La fenêtre sous la souris devient active' }
     'WA_CrashClavier' = @{ C = 'Sert seulement à analyser un PC qui se fige.'; N = 'Pouvoir planter le PC exprès (diagnostic)' }
-    'CAP_MenuRapide' = @{ C = 'Les menus s''ouvrent sans attendre.'; N = 'Menus instantanés et applis figées fermées plus vite' }
-    'AppsArrierePlan' = @{ C = 'Les applis fermées ne tournent plus en fond.' }
+    'CAP_MenuRapide' = @{ C = 'Les menus s''ouvrent sans attendre.'; N = 'Menus instantanés' }
+    'AppsArrierePlan' = @{ C = 'Les applis du Store fermées n''envoient plus de notifications.' }
     'CAP_TIW_PowerThrottling' = @{ C = 'Les programmes en fond gardent toute leur vitesse.' }
     'WA_DemarrageApplis' = @{ C = 'Plus d''attente de 10 secondes après la connexion.' }
-    'CompressionMemoire' = @{ C = 'Utile seulement avec 16 Go de mémoire ou plus.' }
+    'CompressionMemoire' = @{ C = 'Aucun gain mesuré, et le disque travaille plus.' }
     'WU_WPFTweaksSvcHostSplitting' = @{ C = 'Un peu moins de mémoire, pour les PC qui en manquent.' }
     'W11D_RechercheWebView2' = @{ C = 'Moins de processus Edge cachés en mémoire.'; N = 'Recherche de Windows plus légère' }
     'FichiersTemp' = @{ C = 'Supprime les fichiers jetables de Windows.' }
@@ -37,7 +37,7 @@ $Script:TextesCourts = @{
     'HAGS' = @{ C = 'Selon le jeu, ça enlève ou ça crée des saccades.' }
     'JeuxFenetre' = @{ C = 'Moins de latence pour les jeux en fenêtre.' }
     'MPO' = @{ C = 'Seulement si tu as des écrans noirs ou du scintillement.' }
-    'ULT_MsiGpu' = @{ C = 'La carte graphique répond un peu plus vite.' }
+    'ULT_MsiGpu' = @{ C = 'La carte graphique prévient le processeur plus directement.' }
     'ULT_NvidiaHdcp' = @{ C = 'Un peu moins de travail pour le pilote Nvidia.' }
     'ULT_NvidiaP0' = @{ C = 'Moins de petites saccades, plus de consommation.' }
     'VieuxJeux' = @{ C = 'Pour les jeux d''avant 2015 qui ne démarrent pas.' }
@@ -183,7 +183,7 @@ $Script:TextesCourts = @{
     'TIW_BarreEcranPrincipal' = @{ C = 'Le deuxième écran n''a plus de barre des tâches.' }
     'TIW_BoutonChat' = @{ C = 'Seulement sur les premières versions de Windows 11.' }
     'TIW_BoutonWidgets' = @{ C = 'Plus de météo ni d''actualités dans la barre.' }
-    'TIW_PetiteBarre' = @{ C = 'Une barre moins haute, avec de petites icônes.' }
+    'TIW_PetiteBarre' = @{ C = 'De petits boutons dans la barre des tâches.' }
     'TIW_PlusUtilisees' = @{ C = 'Le menu Démarrer ne montre plus tes habitudes.' }
     'W11D_BarreEcranFenetre' = @{ C = 'Chaque écran ne montre que ses propres fenêtres.'; N = 'Plusieurs écrans : chaque fenêtre dans la barre de son écran' }
     'W11D_MobileDemarrage' = @{ C = 'Plus de messages ni de photos du téléphone dedans.' }
@@ -611,6 +611,9 @@ $Script:TextesCourts = @{
     'SVC_Themes' = @{ C = 'Thème, mode sombre et couleur d''accent.' }
     'SVC_BITS' = @{ C = 'Téléchargements en fond pour Windows et le Store.' }
     'SVC_wuauserv' = @{ C = 'Les mises à jour de Windows et des pilotes.' }
+    'SonAppels' = @{ C = 'Le jeu ne devient plus muet quand on te parle sur Discord.' }
+    'TrimSSD' = @{ C = 'Le SSD range sa place libre et reste rapide.' }
+    'NetBIOS' = @{ C = 'Un ancien protocole de réseau local en moins.' }
 }
 
 # Une phrase sous le titre de chaque catégorie des pages de réglages (« Page|Catégorie »).

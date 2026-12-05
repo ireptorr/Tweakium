@@ -60,10 +60,10 @@ $cheminNvme = 'HKLM:\SYSTEM\CurrentControlSet\Policies\Microsoft\FeatureManageme
 
 $Script:ReglagesUltimate = @(
     @{
-        Id = 'ULT_MsiGpu'; Categorie = 'Jeu et performances'; Impact = 'Gain réel'; Niveau = 'S'; Redemarrage = $true
+        Id = 'ULT_MsiGpu'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'; Redemarrage = $true
         Nom = 'Mode MSI pour la carte graphique'
         Description = 'Passe la carte graphique en mode d''interruption MSI (Message Signaled Interrupts) : elle prévient le processeur plus directement, ce qui réduit un peu la latence.'
-        Risque = 'Aucun sur une carte récente. Une mise à jour du pilote peut remettre l''ancien mode.'
+        Risque = 'Les cartes récentes sont souvent déjà dans ce mode, et aucune mesure ne montre de gain en images par seconde. Sur certaines vieilles cartes, le PC peut ne plus afficher d''image au démarrage : il faut alors annuler en mode sans échec. Une mise à jour du pilote peut remettre l''ancien mode.'
         Presets = @(); Masque = ($Script:UltCartesGraphiques.Count -eq 0)
         Registre = @(foreach ($c in $Script:UltCartesGraphiques) { New-OpUltimate "$c\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties" 'MSISupported' 1 })
     }
@@ -183,7 +183,7 @@ Remove-Variable classeGpu, opsReseau, cheminNvme -ErrorAction SilentlyContinue
 # Textes simples de ces réglages (L = ce que ça fait, P = pour qui, R = ce que tu perds).
 if (-not $Script:TextesClairs) { $Script:TextesClairs = @{} }
 $pourUltimate = @{
-    'ULT_MsiGpu'           = 'Les joueurs. Sans danger sur une carte graphique récente.'
+    'ULT_MsiGpu'           = 'Ceux qui veulent essayer, avec une carte graphique récente. Le gain est très faible.'
     'ULT_NvidiaHdcp'       = 'Les joueurs qui ne regardent pas de films ou de séries en streaming sur ce PC.'
     'ULT_NvidiaP0'         = 'Les joueurs qui ont de petites saccades au début des parties ou dans les menus.'
     'ULT_HCIF'             = 'Le fenêtré sans bordure, sans OBS ni overlay (Discord, Steam).'

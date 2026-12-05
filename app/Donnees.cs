@@ -95,6 +95,7 @@ namespace Tweakium
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public bool AltTab;   // peut casser l'Alt+Tab ou les overlays en jeu : jamais conseillé (rouge, hors préréglages et profils)
+        public bool AuChoix;  // goût ou choix personnel (catalogue\Themes.ps1) : jamais allumé par « Activer les réglages sans risque »
         public List<OpRegistre> Registre = new List<OpRegistre>();
         public List<OpService> Services = new List<OpService>();
         // Ce qu'il faut lire sur le PC pour savoir s'il est déjà fait (app\Detection.cs) ; NonVerifiable : rien à lire
@@ -180,7 +181,7 @@ namespace Tweakium
                 t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
                 t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
                 t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
-                t.AltTab = J.B(o, "AltTab");
+                t.AltTab = J.B(o, "AltTab"); t.AuChoix = J.B(o, "AuChoix");
                 if (t.AltTab) { t.Niveau = "C"; t.Presets.Clear(); }   // règle pour les joueurs (le moteur fait déjà pareil)
                 foreach (object r in J.A(o, "Registre"))
                 {
