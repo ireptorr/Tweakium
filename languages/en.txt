@@ -7902,3 +7902,222 @@ Désinstaller {*}	Uninstall {0}
 Retirer {*}	Remove {0}
 restes trouvés	leftovers found
 reste trouvé	leftover found
+Nettoyage	Cleanup
+Windows	Windows
+Fichiers temporaires, journaux et caches de Windows	Windows temporary files, logs and caches
+Nettoyage de disque de Windows	Windows Disk Cleanup
+Les nettoyeurs de Windows, appelés directement	Windows' own cleaners, called directly
+Caches seulement : mots de passe, cookies, historique et onglets ne sont jamais touchés	Caches only: passwords, cookies, history and tabs are never touched
+Lanceurs et jeux : caches, journaux, rapports de plantage	Launchers and games: caches, logs, crash reports
+Internet et messagerie	Internet and messaging
+Messageries, partage et appels	Messaging, sharing and calls
+Musique, vidéo, photo et dessin	Music, video, photo and drawing
+Applications	Applications
+Les autres applis de ce PC	The other apps on this PC
+Petits outils, pilotes et logiciels des fabricants	Small tools, drivers and manufacturer software
+Caches, journaux et fichiers temporaires des applis de ce PC. Chaque ligne dit ce qui part, ce qui se passe après, et si c'est risqué.	Caches, logs and temporary files of the apps on this PC. Each line says what goes, what happens afterwards, and whether it's risky.
+Je regarde ce qui peut partir…	Looking at what can go…
+Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.	Only the apps installed on this PC. Nothing is deleted meanwhile.
+Analyse : {*} sur {*}	Scanning: {0} of {1}
+Coché, à libérer	Checked, to free
+Trouvé en tout	Found in total
+Applis reconnues	Apps recognized
+ligne	line
+lignes	lines
+cochée	checked
+cochées	checked
+ligne cochée	line checked
+lignes cochées	lines checked
+Sélection conseillée	Recommended selection
+Coche seulement les lignes sans risque, comme la tuile « Nettoyer le PC » de l'Accueil.	Checks only the risk-free lines, like the “Clean up the PC” tile on the Home page.
+Analyser à nouveau	Scan again
+Nettoyer ({*})	Clean ({0})
+Ton PC est déjà propre.	Your PC is already clean.
+Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer.	No app on this PC has a cache, log or temporary file to delete.
+{*} peuvent partir sans risque.	{0} can go with no risk.
+Rien de sans risque à supprimer.	Nothing risk-free to delete.
+Coche ou décoche, puis « Nettoyer ». Les lignes orange ou rouges te demandent avant.	Check or uncheck, then “Clean”. Orange or red lines ask you first.
+taille inconnue	unknown size
+Cocher « {*} » ?	Check “{0}”?
+Ce qui se passe après	What happens afterwards
+Cocher	Check
+Comment	How
+Tweakium appelle le nettoyeur « {*} » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers.	Tweakium calls Windows' “{0}” cleaner, the same one Disk Cleanup uses. It finds and deletes its own files.
+fichier	file
+fichiers	files
+• et {*} autres dossiers	• and {0} other folders
+Où ({*})	Where ({0})
+Quelques fichiers	A few files
+Pas tout lu	Not everything could be read
+D'où vient la règle	Where the rule comes from
+Winapp2.ini (projet Winapp2) : « {*} ». Le registre n'est jamais nettoyé.	Winapp2.ini (Winapp2 project): “{0}”. The registry is never cleaned.
+{*}.ini (FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	{0}.ini (FluentCleaner): “{1}”. The registry is never cleaned.
+Note des auteurs de la règle (en anglais)	Note from the rule's authors
+Jamais touché	Never touched
+Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.	Tweakium only keeps the rules that delete caches, logs and temporary files. Rules that touch passwords, cookies, history, sessions, forms, backups, licenses or Defender are never shown, and those files stay protected even if another rule targets them. The registry is never cleaned: there's nothing to gain and the risk is real. Files open in an app are left alone.\n\nThe rules come from Winapp2 (CC BY-SA 4.0 license) and FluentCleaner (MIT license): see the Credits page.
+Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.	Stop the cleanup? What's already deleted stays deleted.
+Le nettoyage n'a pas pu se faire : voir le journal.	The cleanup couldn't run: see the log.
+dont {*} sans risque	{0} of it risk-free
+règle sans rien à nettoyer	rule with nothing to clean
+règles sans rien à nettoyer	rules with nothing to clean
+reconnues sur ce PC	recognized on this PC
+Analyse en cours…	Scanning…
+Coche ce que tu veux supprimer.	Check what you want to delete.
+Ancienne version de Windows (Windows.old)	Previous version of Windows (Windows.old)
+La copie de ton ancien Windows, gardée après une mise à niveau.	The copy of your old Windows, kept after an upgrade.
+Impossible ensuite de revenir à l'ancienne version de Windows.	You can no longer go back to the previous version of Windows.
+Restes d'une mise à niveau de Windows	Leftovers of a Windows upgrade
+Les dossiers $Windows.~BT et $Windows.~WS.	The $Windows.~BT and $Windows.~WS folders.
+À ne pas lancer pendant une mise à niveau de Windows.	Don't run it during a Windows upgrade.
+Anciennes mises à jour de Windows	Old Windows updates
+Les versions remplacées des mises à jour, que Windows garde après en avoir installé de plus récentes.	The replaced versions of updates, which Windows keeps after installing newer ones.
+Les mises à jour déjà installées ne pourront plus être désinstallées. Peut prendre plusieurs minutes.	Updates already installed can no longer be uninstalled. Can take several minutes.
+Anciens pilotes	Old drivers
+Les anciennes versions de tes pilotes, gardées après chaque mise à jour.	The old versions of your drivers, kept after each update.
+Tu ne pourras plus revenir à un ancien pilote si le nouveau pose problème.	You won't be able to roll back to an old driver if the new one causes trouble.
+Journaux des mises à niveau de Windows	Windows upgrade logs
+Le suivi des mises à niveau passées.	The record of past upgrades.
+Seulement utiles si une mise à niveau a échoué.	Only useful if an upgrade failed.
+Fichiers écartés par une mise à niveau	Files discarded by an upgrade
+Ce que Windows a mis de côté pendant une mise à niveau et n'utilise plus.	What Windows set aside during an upgrade and no longer uses.
+Plus utilisés par Windows.	No longer used by Windows.
+Langues et claviers inutilisés	Unused languages and keyboards
+Les fichiers des langues et des claviers que tu n'utilises pas.	The files of the languages and keyboards you don't use.
+Si tu ajoutes une langue plus tard, Windows la retélécharge.	If you add a language later, Windows downloads it again.
+Copie de Windows pour « Réinitialiser ce PC »	Windows copy for “Reset this PC”
+La copie de Windows qui sert à réinitialiser le PC sans internet.	The Windows copy used to reset the PC without internet.
+Une réinitialisation devra retélécharger Windows.	A reset will have to download Windows again.
+Journaux du Hub de commentaires	Feedback Hub logs
+Les journaux gardés pour des commentaires déjà envoyés à Microsoft.	The logs kept for feedback already sent to Microsoft.
+Plus utilisés.	No longer used.
+Données de diagnostic gardées pour la visionneuse	Diagnostic data kept for the viewer
+La copie locale des données de diagnostic que la visionneuse de Windows affiche.	The local copy of the diagnostic data that the Windows viewer shows.
+Plus utilisées.	No longer used.
+Morceaux de fichiers trouvés par chkdsk	File fragments found by chkdsk
+Les fragments rangés dans FOUND.000, FOUND.001… par une vérification du disque.	The fragments stored in FOUND.000, FOUND.001… by a disk check.
+Ils contiennent parfois des morceaux de fichiers abîmés.	They sometimes hold pieces of damaged files.
+Journaux de réinitialisation du PC	PC reset logs
+Le suivi des réinitialisations passées.	The record of past resets.
+Seulement utiles si une réinitialisation a échoué.	Only useful if a reset failed.
+Restes de la synchronisation hors connexion	Offline sync leftovers
+Les restes des fichiers hors connexion. Les fichiers synchronisés ne sont pas touchés.	Leftovers of offline files. Synced files aren't touched.
+Cache réseau BranchCache	BranchCache network cache
+Le cache des fichiers partagés sur les réseaux d'entreprise.	The cache of files shared on company networks.
+Il se remplit à nouveau si besoin.	It fills up again if needed.
+Miniatures de l'Explorateur	File Explorer thumbnails
+Les petites images des photos et vidéos montrées par l'Explorateur.	The small pictures of photos and videos shown by File Explorer.
+Elles se refont quand tu rouvres un dossier.	They're rebuilt when you open a folder again.
+Cache Internet de Windows	Windows Internet cache
+Les pages gardées par les applis qui utilisent le moteur Internet de Windows.	The pages kept by apps that use the Windows Internet engine.
+Ça se refait tout seul.	It rebuilds by itself.
+Image mémoire du dernier écran bleu	Memory dump of the last blue screen
+Le fichier MEMORY.DMP écrit lors d'un écran bleu.	The MEMORY.DMP file written during a blue screen.
+La page Diagnostic ne pourra plus dire pourquoi le PC a planté.	The Diagnostics page will no longer be able to tell why the PC crashed.
+Rapports d'écrans bleus	Blue screen reports
+Les petits rapports du dossier Minidump.	The small reports in the Minidump folder.
+Journaux d'installation de Windows	Windows setup logs
+Le suivi de l'installation de Windows.	The record of the Windows installation.
+Seulement utiles si l'installation a échoué.	Only useful if the installation failed.
+Anciens modules ActiveX téléchargés	Old downloaded ActiveX modules
+Les modules que d'anciens sites faisaient télécharger.	The modules that old websites made you download.
+Fichiers temporaires de Windows	Windows temporary files
+Les fichiers laissés par les programmes dans les dossiers Temp. Ceux des 2 dernières heures sont gardés.	The files programs leave in the Temp folders. Those from the last 2 hours are kept.
+Plus utilisés par personne.	No longer used by anything.
+Journaux de Windows	Windows logs
+Le suivi que Windows écrit (installations, diagnostics, mises à jour).	The records Windows writes (installations, diagnostics, updates).
+Seulement utiles pour chercher une panne. L'Observateur d'événements n'est pas touché.	Only useful to track down a fault. Event Viewer isn't touched.
+Restes de Windows Update	Windows Update leftovers
+Les journaux de Windows Update et les morceaux de mises à jour déjà installées.	Windows Update logs and pieces of updates already installed.
+Ce qui manque se retélécharge si besoin.	Anything missing is downloaded again if needed.
+Rapports d'erreurs de Windows	Windows error reports
+Les rapports écrits quand Windows ou une appli plante.	The reports written when Windows or an app crashes.
+La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté.	The Diagnostics page will no longer be able to tell why the PC or an app crashed.
+Cache des shaders DirectX	DirectX shader cache
+Les shaders compilés par les jeux.	The shaders compiled by games.
+Les jeux peuvent saccader quelques minutes, le temps de les refaire.	Games may stutter for a few minutes while they're rebuilt.
+La liste des polices que Windows garde pour aller plus vite.	The list of fonts Windows keeps to go faster.
+Les fichiers mis à la corbeille, sur tous les disques.	The files put in the Recycle Bin, on all drives.
+Ce qui est dans la corbeille ne pourra plus être récupéré.	What's in the Recycle Bin can no longer be recovered.
+Caches des icônes et de l'Explorateur	Icon and File Explorer caches
+Les caches des icônes, des miniatures et de la barre des tâches.	The caches for icons, thumbnails and the taskbar.
+Les icônes peuvent rester noires ou vides jusqu'au prochain redémarrage.	Icons may stay black or blank until the next restart.
+Restes de Windows Installer	Windows Installer leftovers
+Les fichiers temporaires laissés par les installations.	The temporary files left by installations.
+Dossier C:\\Drivers	C:\\Drivers folder
+Les pilotes décompressés par le fabricant du PC dans C:\\Drivers.	The drivers the PC manufacturer unpacked into C:\\Drivers.
+Pour réinstaller un pilote, il faudra le retélécharger.	To reinstall a driver, you'll have to download it again.
+Notifications reçues	Received notifications
+La liste des notifications reçues et leur cache.	The list of received notifications and their cache.
+Les notifications passées disparaissent. Tes réglages de notifications restent.	Past notifications disappear. Your notification settings stay.
+Cache des certificats	Certificate cache
+Les listes de certificats que Windows a téléchargées.	The certificate lists Windows downloaded.
+Ça se retélécharge tout seul.	It downloads again by itself.
+Corbeille	Recycle Bin
+Les fichiers mis à la corbeille.	The files put in the Recycle Bin.
+Ils ne pourront plus être récupérés.	They can no longer be recovered.
+Shaders	Shaders
+Les shaders compilés par les jeux et la carte graphique.	The shaders compiled by games and the graphics card.
+Miniatures	Thumbnails
+Les petites images des photos et vidéos.	The small pictures of photos and videos.
+Elles se refont toutes seules.	They rebuild by themselves.
+Plantages	Crashes
+Les rapports écrits quand l'appli plante.	The reports written when the app crashes.
+Seulement utiles pour comprendre un plantage.	Only useful to understand a crash.
+Télémétrie	Telemetry
+Les données d'utilisation préparées pour l'éditeur.	The usage data prepared for the publisher.
+Aucun effet sur l'appli.	No effect on the app.
+Historique	History
+La liste des fichiers ou éléments ouverts récemment.	The list of recently opened files or items.
+La liste de l'appli est vidée. Tes fichiers restent.	The app's list is emptied. Your files stay.
+Temporaires	Temporary
+Les fichiers laissés par l'appli et plus utilisés. Ceux des 2 dernières heures sont gardés.	The files left by the app and no longer used. Those from the last 2 hours are kept.
+Journaux	Logs
+Les fichiers où l'appli note ce qu'elle fait.	The files where the app writes down what it does.
+Seulement utiles pour chercher une panne.	Only useful to track down a fault.
+Cache	Cache
+Des copies que l'appli garde pour aller plus vite.	Copies the app keeps to go faster.
+Ça se refait tout seul. L'appli peut être un peu plus lente au prochain lancement.	It rebuilds by itself. The app may be a little slower the next time it starts.
+Restes d'installation	Setup leftovers
+Les fichiers d'installation et de mise à jour déjà utilisés.	Setup and update files already used.
+Déjà installés : plus utiles.	Already installed: no longer needed.
+Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Copies of website pages and pictures, to open them faster. Passwords, cookies, history and tabs are never touched.
+Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.	It rebuilds by itself. Websites open a little slower the first time.
+Les rapports d'utilisation que le navigateur prépare pour son éditeur.	The usage reports the browser prepares for its publisher.
+Aucun effet sur le navigateur.	No effect on the browser.
+Caches et journaux	Caches and logs
+Les caches, journaux et fichiers temporaires de l'appli.	The app's caches, logs and temporary files.
+L'appli les refait si besoin.	The app rebuilds them if needed.
+Fichiers de l'appli	App files
+Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.	Caches, logs and other files the Winapp2 authors consider useless.
+D'autres fichiers de l'appli partent aussi (liste dans Détails) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Other app files go too (list in Details): it may forget a setting or ask you to sign in again. Passwords and cookies stay protected.
+Nettoyer le PC ?	Clean the PC?
+Environ {*} vont partir. Les lignes orange ou rouges, c'est toi qui les as cochées.	About {0} will go. You checked the orange or red lines yourself.
+Environ {*} vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.	About {0} will go, with no risk: everything that goes rebuilds by itself or is no longer used.
+• {*} : {*}	• {0}: {1}
+• et {*} autres petites choses : {*}	• and {0} other small things: {1}
+Ce qui part	What goes
+Pas coché ici	Not checked here
+La corbeille, les rapports de plantage, les anciens pilotes et mises à jour, les caches des shaders : tu peux les choisir sur la page Nettoyage.	The Recycle Bin, crash reports, old drivers and updates, shader caches: you can pick them on the Cleanup page.
+Choisir sur la page	Choose on the page
+Tes documents, images, vidéos, Bureau, téléchargements et OneDrive. Les mots de passe, cookies, historique et onglets des navigateurs. Les réglages, le registre, Defender et l'Observateur d'événements.	Your documents, pictures, videos, Desktop, downloads and OneDrive. Browser passwords, cookies, history and tabs. Settings, the registry, Defender and Event Viewer.
+Simulation : {*} seraient partis, rien n'a été supprimé.	Simulation: {0} would have gone, nothing was deleted.
+{*} libérés.	{0} freed.
+{*} fichiers ouverts par une appli sont restés : ferme-la, puis relance le nettoyage.	{0} files open in an app were left: close it, then run the cleanup again.
+Nettoyage : {*} libérés ({*} fichiers supprimés, {*} en cours d'utilisation laissés).	Cleanup: {0} freed ({1} files deleted, {2} in use left).
+Nettoyage : {*}	Cleanup: {0}
+Un nettoyage est déjà en cours.	A cleanup is already running.
+trop long, laissé de côté	too slow, skipped
+trop long, arrêté	too slow, stopped
+arrêté	stopped
+Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.	A cleanup is already running: follow it on the tile or in the log at the bottom.
+Rien à nettoyer : ton PC est déjà propre.	Nothing to clean: your PC is already clean.
+Rien à nettoyer à {*}.	Nothing to clean at {0}.
+En attente de ta réponse…	Waiting for your answer…
+Annulé : rien n'a été supprimé.	Cancelled: nothing was deleted.
+Pas fait : voir le journal.	Not done: see the log.
+Terminé à {*} : {*}	Finished at {0}: {1}
+Arrêté à {*} : {*}	Stopped at {0}: {1}
+Bibliothèques et listes de règles livrées dans l'exe, avec leur licence.	Libraries and rule lists shipped inside the exe, with their license.
+Licence CC BY-SA 4.0	CC BY-SA 4.0 license
+builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles des nettoyeurs de Windows (Winsys.ini, Winsys2.ini) sont incluses telles quelles ; le moteur de la page Nettoyage est réécrit ici, son .exe n'est ni inclus ni lancé.	builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Its Windows cleaner rules (Winsys.ini, Winsys2.ini) are included as is; the engine of the Cleanup page is rewritten here, and its .exe is neither included nor run.
+Projet Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, la liste des caches, journaux et fichiers temporaires de milliers d'applis, est incluse sans changement (version livrée avec FluentCleaner). Tweakium n'en montre que les règles sûres.	Winapp2 project (MoscaDotTo/Winapp2). Winapp2.ini, the list of caches, logs and temporary files of thousands of apps, is included unchanged (the version shipped with FluentCleaner). Tweakium only shows its safe rules.

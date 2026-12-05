@@ -810,6 +810,7 @@ exit 3
                 catch (Exception x) { L("INFO    Microsoft (Fido) : " + x.Message); }
                 TesterNvidia();
                 TesterDetection();
+                foreach (var v in Nettoyage.Verifications()) Verifier(v.Key, v.Value);
                 TesterRepli();
                 TesterReseau();
                 TypesLogiciels.AutoTest(Verifier, delegate (string texteTypes) { L(texteTypes); });

@@ -14,3 +14,5 @@ engine/catalogue/** linguist-detectable=false
 *.dll binary
 # Microsoft WebView2 libraries (unchanged) do not count in the language stats.
 build/webview2/** linguist-vendored
+# Cleaning rules of Winapp2 (CC BY-SA 4.0) and FluentCleaner (MIT), kept byte for byte as published.
+engine/nettoyage/*.ini -text linguist-vendored

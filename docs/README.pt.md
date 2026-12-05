@@ -129,7 +129,7 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
 | 🔒 **Privacidade** | Telemetria, anúncios, rastreamento, Copilot e Recall, sugestões, histórico, DNS, listas de bloqueio do firewall. |
 | 🌐 **Navegadores** | Chrome, Brave, Firefox e Edge mais leves pelas suas **políticas oficiais**: sem processos em segundo plano, telemetria, anúncios nem penduricalhos. |
 | 🎨 **Aparência** | Barra de tarefas, menu Iniciar, uma página **Explorador de Arquivos** que reúne tudo, e a prévia do menu de contexto real para tirar o que você não quer. |
-| ⚙️ **Sistema** | Aplicativos do Windows, serviços agrupados por risco (o Tweakium pergunta o que você usa antes de desligar), atualizações, segurança, ferramentas e reparos pontuais. |
+| ⚙️ **Sistema** | Uma página de **Limpeza** (caches, logs e arquivos temporários dos aplicativos do seu PC; cada linha diz o que sai e se é arriscado), aplicativos do Windows, serviços agrupados por risco (o Tweakium pergunta o que você usa antes de desligar), atualizações, segurança, ferramentas e reparos pontuais. |
 | 🩺 **Diagnóstico** | Congelamentos e travamentos, saúde dos discos, temperaturas, teste de memória, dicas de hardware, e medições de FPS, inicialização e latência. |
 | 📦 **Programas** | Instale centenas de aplicativos com o winget, desinstale-os de forma limpa com as sobras, organize a inicialização e tenha só os drivers úteis. |
 | 💿 **Reinstalar o Windows** | Qual versão escolher, a ISO baixada no aplicativo, o backup, sua própria ISO com seu idioma e seu perfil, o pendrive, e deixar tudo no lugar depois. |
@@ -184,6 +184,8 @@ O Tweakium não existiria sem estes projetos. Obrigado aos seus autores!
 - **[massgrave.dev](https://massgrave.dev/)**: a lista de ISOs oficiais da Microsoft (só downloads, nenhum script de ativação).
 - **[Internet Archive](https://archive.org/)**: cópias públicas das ISOs do Windows, usadas só quando a soma de verificação é a da Microsoft.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** da Microsoft, licença BSD: a janela integrada onde abre a página de um serviço de hospedagem.
+- **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, licença CC BY-SA 4.0: `Winapp2.ini`, a lista de caches, logs e arquivos temporários de milhares de aplicativos, incluída sem alterações para a página de Limpeza (só as regras seguras aparecem).
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** da Builtbybel, licença MIT: a ideia da página de Limpeza e suas regras da Limpeza de Disco do Windows (`Winsys.ini`, `Winsys2.ini`), incluídas sem alterações. O motor de limpeza foi reescrito no Tweakium; o .exe do FluentCleaner não é incluído nem executado.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** da Intel, licença MIT: medição de quadros por segundo, baixado do repositório oficial, não incluído.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licença MIT: extensão instalada pelas lojas oficiais dos navegadores, só se você ligar o ajuste que bloqueia as chaves de acesso.
 

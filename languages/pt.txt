@@ -7195,3 +7195,222 @@ Désinstaller {*}	Desinstalar {0}
 Retirer {*}	Remover {0}
 restes trouvés	restos encontrados
 reste trouvé	resto encontrado
+Nettoyage	Limpeza
+Windows	Windows
+Fichiers temporaires, journaux et caches de Windows	Arquivos temporários, logs e caches do Windows
+Nettoyage de disque de Windows	Limpeza de Disco do Windows
+Les nettoyeurs de Windows, appelés directement	Os limpadores do próprio Windows, chamados diretamente
+Caches seulement : mots de passe, cookies, historique et onglets ne sont jamais touchés	Só caches: senhas, cookies, histórico e abas nunca são tocados
+Lanceurs et jeux : caches, journaux, rapports de plantage	Launchers e jogos: caches, logs, relatórios de falhas
+Internet et messagerie	Internet e mensagens
+Messageries, partage et appels	Mensagens, compartilhamento e chamadas
+Musique, vidéo, photo et dessin	Música, vídeo, foto e desenho
+Applications	Aplicativos
+Les autres applis de ce PC	Os outros aplicativos deste PC
+Petits outils, pilotes et logiciels des fabricants	Pequenas ferramentas, drivers e programas dos fabricantes
+Caches, journaux et fichiers temporaires des applis de ce PC. Chaque ligne dit ce qui part, ce qui se passe après, et si c'est risqué.	Caches, logs e arquivos temporários dos aplicativos deste PC. Cada linha diz o que é apagado, o que acontece depois e se é arriscado.
+Je regarde ce qui peut partir…	Vendo o que pode ser apagado…
+Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.	Só os aplicativos instalados neste PC. Nada é apagado enquanto isso.
+Analyse : {*} sur {*}	Analisando: {0} de {1}
+Coché, à libérer	Marcado, a liberar
+Trouvé en tout	Encontrado no total
+Applis reconnues	Aplicativos reconhecidos
+ligne	linha
+lignes	linhas
+cochée	marcada
+cochées	marcadas
+ligne cochée	linha marcada
+lignes cochées	linhas marcadas
+Sélection conseillée	Seleção recomendada
+Coche seulement les lignes sans risque, comme la tuile « Nettoyer le PC » de l'Accueil.	Marca só as linhas sem risco, como o bloco «Limpar o PC» do Início.
+Analyser à nouveau	Analisar de novo
+Nettoyer ({*})	Limpar ({0})
+Ton PC est déjà propre.	Seu PC já está limpo.
+Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer.	Nenhum aplicativo deste PC tem cache, log ou arquivo temporário para apagar.
+{*} peuvent partir sans risque.	{0} podem ser apagados sem risco.
+Rien de sans risque à supprimer.	Nada sem risco para apagar.
+Coche ou décoche, puis « Nettoyer ». Les lignes orange ou rouges te demandent avant.	Marque ou desmarque e depois «Limpar». As linhas laranja ou vermelhas perguntam antes.
+taille inconnue	tamanho desconhecido
+Cocher « {*} » ?	Marcar «{0}»?
+Ce qui se passe après	O que acontece depois
+Cocher	Marcar
+Comment	Como
+Tweakium appelle le nettoyeur « {*} » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers.	O Tweakium chama o limpador «{0}» do Windows, o mesmo da Limpeza de Disco. É ele que encontra e apaga os próprios arquivos.
+fichier	arquivo
+fichiers	arquivos
+• et {*} autres dossiers	• e mais {0} pastas
+Où ({*})	Onde ({0})
+Quelques fichiers	Alguns arquivos
+Pas tout lu	Nem tudo pôde ser lido
+D'où vient la règle	De onde vem a regra
+Winapp2.ini (projet Winapp2) : « {*} ». Le registre n'est jamais nettoyé.	Winapp2.ini (projeto Winapp2): «{0}». O registro nunca é limpo.
+{*}.ini (FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	{0}.ini (FluentCleaner): «{1}». O registro nunca é limpo.
+Note des auteurs de la règle (en anglais)	Nota dos autores da regra (em inglês)
+Jamais touché	Nunca é tocado
+Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.	O Tweakium só mantém as regras que apagam caches, logs e arquivos temporários. As que mexem em senhas, cookies, histórico, sessões, formulários, backups, licenças ou no Defender nunca são mostradas, e esses arquivos continuam protegidos mesmo que outra regra os vise. O registro nunca é limpo: não se ganha nada e o risco é real. Arquivos abertos por um aplicativo são deixados.\n\nAs regras vêm do Winapp2 (licença CC BY-SA 4.0) e do FluentCleaner (licença MIT): veja a página Créditos.
+Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.	Parar a limpeza? O que já foi apagado continua apagado.
+Le nettoyage n'a pas pu se faire : voir le journal.	A limpeza não pôde ser feita: veja o log.
+dont {*} sans risque	{0} disso sem risco
+règle sans rien à nettoyer	regra sem nada para limpar
+règles sans rien à nettoyer	regras sem nada para limpar
+reconnues sur ce PC	reconhecidos neste PC
+Analyse en cours…	Analisando…
+Coche ce que tu veux supprimer.	Marque o que quer apagar.
+Ancienne version de Windows (Windows.old)	Versão anterior do Windows (Windows.old)
+La copie de ton ancien Windows, gardée après une mise à niveau.	A cópia do seu Windows antigo, guardada depois de uma atualização de versão.
+Impossible ensuite de revenir à l'ancienne version de Windows.	Não será mais possível voltar à versão anterior do Windows.
+Restes d'une mise à niveau de Windows	Restos de uma atualização de versão do Windows
+Les dossiers $Windows.~BT et $Windows.~WS.	As pastas $Windows.~BT e $Windows.~WS.
+À ne pas lancer pendant une mise à niveau de Windows.	Não execute durante uma atualização de versão do Windows.
+Anciennes mises à jour de Windows	Atualizações antigas do Windows
+Les versions remplacées des mises à jour, que Windows garde après en avoir installé de plus récentes.	As versões substituídas das atualizações, que o Windows guarda depois de instalar outras mais recentes.
+Les mises à jour déjà installées ne pourront plus être désinstallées. Peut prendre plusieurs minutes.	As atualizações já instaladas não poderão mais ser desinstaladas. Pode levar vários minutos.
+Anciens pilotes	Drivers antigos
+Les anciennes versions de tes pilotes, gardées après chaque mise à jour.	As versões antigas dos seus drivers, guardadas depois de cada atualização.
+Tu ne pourras plus revenir à un ancien pilote si le nouveau pose problème.	Você não poderá voltar a um driver antigo se o novo der problema.
+Journaux des mises à niveau de Windows	Logs das atualizações de versão do Windows
+Le suivi des mises à niveau passées.	O registro das atualizações de versão passadas.
+Seulement utiles si une mise à niveau a échoué.	Só são úteis se uma atualização de versão falhou.
+Fichiers écartés par une mise à niveau	Arquivos descartados por uma atualização de versão
+Ce que Windows a mis de côté pendant une mise à niveau et n'utilise plus.	O que o Windows deixou de lado durante uma atualização de versão e não usa mais.
+Plus utilisés par Windows.	Não são mais usados pelo Windows.
+Langues et claviers inutilisés	Idiomas e teclados não usados
+Les fichiers des langues et des claviers que tu n'utilises pas.	Os arquivos dos idiomas e teclados que você não usa.
+Si tu ajoutes une langue plus tard, Windows la retélécharge.	Se você adicionar um idioma depois, o Windows o baixa de novo.
+Copie de Windows pour « Réinitialiser ce PC »	Cópia do Windows para «Restaurar o PC»
+La copie de Windows qui sert à réinitialiser le PC sans internet.	A cópia do Windows usada para restaurar o PC sem internet.
+Une réinitialisation devra retélécharger Windows.	Uma restauração terá de baixar o Windows de novo.
+Journaux du Hub de commentaires	Logs do Hub de Comentários
+Les journaux gardés pour des commentaires déjà envoyés à Microsoft.	Os logs guardados de comentários já enviados à Microsoft.
+Plus utilisés.	Não são mais usados.
+Données de diagnostic gardées pour la visionneuse	Dados de diagnóstico guardados para o visualizador
+La copie locale des données de diagnostic que la visionneuse de Windows affiche.	A cópia local dos dados de diagnóstico que o visualizador do Windows mostra.
+Plus utilisées.	Não são mais usados.
+Morceaux de fichiers trouvés par chkdsk	Fragmentos de arquivos encontrados pelo chkdsk
+Les fragments rangés dans FOUND.000, FOUND.001… par une vérification du disque.	Os fragmentos guardados em FOUND.000, FOUND.001… por uma verificação do disco.
+Ils contiennent parfois des morceaux de fichiers abîmés.	Às vezes contêm pedaços de arquivos danificados.
+Journaux de réinitialisation du PC	Logs de restauração do PC
+Le suivi des réinitialisations passées.	O registro das restaurações passadas.
+Seulement utiles si une réinitialisation a échoué.	Só são úteis se uma restauração falhou.
+Restes de la synchronisation hors connexion	Restos da sincronização offline
+Les restes des fichiers hors connexion. Les fichiers synchronisés ne sont pas touchés.	Os restos dos arquivos offline. Os arquivos sincronizados não são tocados.
+Cache réseau BranchCache	Cache de rede BranchCache
+Le cache des fichiers partagés sur les réseaux d'entreprise.	O cache dos arquivos compartilhados em redes de empresa.
+Il se remplit à nouveau si besoin.	Ele se enche de novo se preciso.
+Miniatures de l'Explorateur	Miniaturas do Explorador
+Les petites images des photos et vidéos montrées par l'Explorateur.	As imagens pequenas de fotos e vídeos mostradas pelo Explorador.
+Elles se refont quand tu rouvres un dossier.	Elas são refeitas quando você reabre uma pasta.
+Cache Internet de Windows	Cache de Internet do Windows
+Les pages gardées par les applis qui utilisent le moteur Internet de Windows.	As páginas guardadas pelos aplicativos que usam o mecanismo de Internet do Windows.
+Ça se refait tout seul.	Isso se refaz sozinho.
+Image mémoire du dernier écran bleu	Despejo de memória da última tela azul
+Le fichier MEMORY.DMP écrit lors d'un écran bleu.	O arquivo MEMORY.DMP gravado durante uma tela azul.
+La page Diagnostic ne pourra plus dire pourquoi le PC a planté.	A página Diagnóstico não poderá mais dizer por que o PC travou.
+Rapports d'écrans bleus	Relatórios de telas azuis
+Les petits rapports du dossier Minidump.	Os pequenos relatórios da pasta Minidump.
+Journaux d'installation de Windows	Logs de instalação do Windows
+Le suivi de l'installation de Windows.	O registro da instalação do Windows.
+Seulement utiles si l'installation a échoué.	Só são úteis se a instalação falhou.
+Anciens modules ActiveX téléchargés	Módulos ActiveX antigos baixados
+Les modules que d'anciens sites faisaient télécharger.	Os módulos que sites antigos faziam baixar.
+Fichiers temporaires de Windows	Arquivos temporários do Windows
+Les fichiers laissés par les programmes dans les dossiers Temp. Ceux des 2 dernières heures sont gardés.	Os arquivos deixados pelos programas nas pastas Temp. Os das últimas 2 horas são mantidos.
+Plus utilisés par personne.	Não são mais usados por ninguém.
+Journaux de Windows	Logs do Windows
+Le suivi que Windows écrit (installations, diagnostics, mises à jour).	Os registros que o Windows grava (instalações, diagnósticos, atualizações).
+Seulement utiles pour chercher une panne. L'Observateur d'événements n'est pas touché.	Só são úteis para procurar uma falha. O Visualizador de Eventos não é tocado.
+Restes de Windows Update	Restos do Windows Update
+Les journaux de Windows Update et les morceaux de mises à jour déjà installées.	Os logs do Windows Update e pedaços de atualizações já instaladas.
+Ce qui manque se retélécharge si besoin.	O que faltar é baixado de novo se preciso.
+Rapports d'erreurs de Windows	Relatórios de erros do Windows
+Les rapports écrits quand Windows ou une appli plante.	Os relatórios gravados quando o Windows ou um aplicativo trava.
+La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté.	A página Diagnóstico não poderá mais dizer por que o PC ou um aplicativo travou.
+Cache des shaders DirectX	Cache de shaders do DirectX
+Les shaders compilés par les jeux.	Os shaders compilados pelos jogos.
+Les jeux peuvent saccader quelques minutes, le temps de les refaire.	Os jogos podem engasgar por alguns minutos, enquanto eles são refeitos.
+La liste des polices que Windows garde pour aller plus vite.	A lista de fontes que o Windows guarda para ir mais rápido.
+Les fichiers mis à la corbeille, sur tous les disques.	Os arquivos colocados na lixeira, em todos os discos.
+Ce qui est dans la corbeille ne pourra plus être récupéré.	O que está na lixeira não poderá mais ser recuperado.
+Caches des icônes et de l'Explorateur	Caches de ícones e do Explorador
+Les caches des icônes, des miniatures et de la barre des tâches.	Os caches de ícones, miniaturas e da barra de tarefas.
+Les icônes peuvent rester noires ou vides jusqu'au prochain redémarrage.	Os ícones podem ficar pretos ou vazios até a próxima reinicialização.
+Restes de Windows Installer	Restos do Windows Installer
+Les fichiers temporaires laissés par les installations.	Os arquivos temporários deixados pelas instalações.
+Dossier C:\\Drivers	Pasta C:\\Drivers
+Les pilotes décompressés par le fabricant du PC dans C:\\Drivers.	Os drivers que o fabricante do PC descompactou em C:\\Drivers.
+Pour réinstaller un pilote, il faudra le retélécharger.	Para reinstalar um driver, será preciso baixá-lo de novo.
+Notifications reçues	Notificações recebidas
+La liste des notifications reçues et leur cache.	A lista de notificações recebidas e o cache delas.
+Les notifications passées disparaissent. Tes réglages de notifications restent.	As notificações passadas somem. Suas configurações de notificações ficam.
+Cache des certificats	Cache de certificados
+Les listes de certificats que Windows a téléchargées.	As listas de certificados que o Windows baixou.
+Ça se retélécharge tout seul.	Isso é baixado de novo sozinho.
+Corbeille	Lixeira
+Les fichiers mis à la corbeille.	Os arquivos colocados na lixeira.
+Ils ne pourront plus être récupérés.	Eles não poderão mais ser recuperados.
+Shaders	Shaders
+Les shaders compilés par les jeux et la carte graphique.	Os shaders compilados pelos jogos e pela placa de vídeo.
+Miniatures	Miniaturas
+Les petites images des photos et vidéos.	As imagens pequenas de fotos e vídeos.
+Elles se refont toutes seules.	Elas se refazem sozinhas.
+Plantages	Falhas
+Les rapports écrits quand l'appli plante.	Os relatórios gravados quando o aplicativo trava.
+Seulement utiles pour comprendre un plantage.	Só são úteis para entender uma falha.
+Télémétrie	Telemetria
+Les données d'utilisation préparées pour l'éditeur.	Os dados de uso preparados para a fabricante.
+Aucun effet sur l'appli.	Nenhum efeito no aplicativo.
+Historique	Histórico
+La liste des fichiers ou éléments ouverts récemment.	A lista de arquivos ou itens abertos recentemente.
+La liste de l'appli est vidée. Tes fichiers restent.	A lista do aplicativo é esvaziada. Seus arquivos ficam.
+Temporaires	Temporários
+Les fichiers laissés par l'appli et plus utilisés. Ceux des 2 dernières heures sont gardés.	Os arquivos deixados pelo aplicativo e não mais usados. Os das últimas 2 horas são mantidos.
+Journaux	Logs
+Les fichiers où l'appli note ce qu'elle fait.	Os arquivos onde o aplicativo anota o que faz.
+Seulement utiles pour chercher une panne.	Só são úteis para procurar uma falha.
+Cache	Cache
+Des copies que l'appli garde pour aller plus vite.	Cópias que o aplicativo guarda para ir mais rápido.
+Ça se refait tout seul. L'appli peut être un peu plus lente au prochain lancement.	Isso se refaz sozinho. O aplicativo pode ficar um pouco mais lento na próxima abertura.
+Restes d'installation	Restos de instalação
+Les fichiers d'installation et de mise à jour déjà utilisés.	Os arquivos de instalação e atualização já usados.
+Déjà installés : plus utiles.	Já instalados: não são mais úteis.
+Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Cópias das páginas e imagens dos sites, para abri-los mais rápido. Senhas, cookies, histórico e abas nunca são tocados.
+Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.	Isso se refaz sozinho. Os sites abrem um pouco mais devagar da primeira vez.
+Les rapports d'utilisation que le navigateur prépare pour son éditeur.	Os relatórios de uso que o navegador prepara para a fabricante.
+Aucun effet sur le navigateur.	Nenhum efeito no navegador.
+Caches et journaux	Caches e logs
+Les caches, journaux et fichiers temporaires de l'appli.	Os caches, logs e arquivos temporários do aplicativo.
+L'appli les refait si besoin.	O aplicativo os refaz se preciso.
+Fichiers de l'appli	Arquivos do aplicativo
+Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.	Caches, logs e outros arquivos que os autores do Winapp2 consideram inúteis.
+D'autres fichiers de l'appli partent aussi (liste dans Détails) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Outros arquivos do aplicativo também são apagados (lista em Detalhes): ele pode esquecer uma configuração ou pedir para você entrar de novo. Senhas e cookies continuam protegidos.
+Nettoyer le PC ?	Limpar o PC?
+Environ {*} vont partir. Les lignes orange ou rouges, c'est toi qui les as cochées.	Cerca de {0} serão apagados. As linhas laranja ou vermelhas foi você que marcou.
+Environ {*} vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.	Cerca de {0} serão apagados, sem risco: tudo o que sai se refaz sozinho ou não serve mais.
+• {*} : {*}	• {0}: {1}
+• et {*} autres petites choses : {*}	• e mais {0} coisas pequenas: {1}
+Ce qui part	O que é apagado
+Pas coché ici	Não marcado aqui
+La corbeille, les rapports de plantage, les anciens pilotes et mises à jour, les caches des shaders : tu peux les choisir sur la page Nettoyage.	A lixeira, os relatórios de falhas, os drivers e atualizações antigos, os caches de shaders: você pode escolhê-los na página Limpeza.
+Choisir sur la page	Escolher na página
+Tes documents, images, vidéos, Bureau, téléchargements et OneDrive. Les mots de passe, cookies, historique et onglets des navigateurs. Les réglages, le registre, Defender et l'Observateur d'événements.	Seus documentos, imagens, vídeos, Área de Trabalho, downloads e OneDrive. As senhas, cookies, histórico e abas dos navegadores. As configurações, o registro, o Defender e o Visualizador de Eventos.
+Simulation : {*} seraient partis, rien n'a été supprimé.	Simulação: {0} teriam sido apagados, nada foi apagado.
+{*} libérés.	{0} liberados.
+{*} fichiers ouverts par une appli sont restés : ferme-la, puis relance le nettoyage.	{0} arquivos abertos por um aplicativo ficaram: feche-o e rode a limpeza de novo.
+Nettoyage : {*} libérés ({*} fichiers supprimés, {*} en cours d'utilisation laissés).	Limpeza: {0} liberados ({1} arquivos apagados, {2} em uso deixados).
+Nettoyage : {*}	Limpeza: {0}
+Un nettoyage est déjà en cours.	Já há uma limpeza em andamento.
+trop long, laissé de côté	demorou demais, deixado de lado
+trop long, arrêté	demorou demais, parado
+arrêté	parado
+Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.	Já há uma limpeza em andamento: acompanhe no bloco ou no log embaixo.
+Rien à nettoyer : ton PC est déjà propre.	Nada para limpar: seu PC já está limpo.
+Rien à nettoyer à {*}.	Nada para limpar às {0}.
+En attente de ta réponse…	Aguardando sua resposta…
+Annulé : rien n'a été supprimé.	Cancelado: nada foi apagado.
+Pas fait : voir le journal.	Não feito: veja o log.
+Terminé à {*} : {*}	Concluído às {0}: {1}
+Arrêté à {*} : {*}	Parado às {0}: {1}
+Bibliothèques et listes de règles livrées dans l'exe, avec leur licence.	Bibliotecas e listas de regras incluídas no exe, com sua licença.
+Licence CC BY-SA 4.0	Licença CC BY-SA 4.0
+builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles des nettoyeurs de Windows (Winsys.ini, Winsys2.ini) sont incluses telles quelles ; le moteur de la page Nettoyage est réécrit ici, son .exe n'est ni inclus ni lancé.	builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Suas regras dos limpadores do Windows (Winsys.ini, Winsys2.ini) estão incluídas como são; o motor da página Limpeza foi reescrito aqui, e o .exe dele não é incluído nem executado.
+Projet Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, la liste des caches, journaux et fichiers temporaires de milliers d'applis, est incluse sans changement (version livrée avec FluentCleaner). Tweakium n'en montre que les règles sûres.	Projeto Winapp2 (MoscaDotTo/Winapp2). O Winapp2.ini, a lista de caches, logs e arquivos temporários de milhares de aplicativos, está incluído sem mudanças (versão que vem com o FluentCleaner). O Tweakium só mostra as regras seguras.

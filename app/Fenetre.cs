@@ -291,6 +291,7 @@ namespace Tweakium
             Ajouter(new PageMesures(), "Windows");
             Ajouter(new PageMenu(), "Windows");
             Ajouter(new PageOutils(), "Windows");
+            Ajouter(new PageNettoyage(), "Windows");
             Ajouter(new PageCredits(), "Tweakium");
             Ajouter(new PageAPropos(), "Tweakium");
             RangerMenu();
@@ -341,7 +342,7 @@ namespace Tweakium
             new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur Windows", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
-            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Nettoyage", "Système" }, new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
             new[] { "Diagnostic", "Diagnostic" }, new[] { "Mesures", "Diagnostic" },
             new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
             new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },

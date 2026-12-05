@@ -47,6 +47,7 @@ namespace Tweakium
             public System.Diagnostics.Stopwatch Debut;
             public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
             public bool Ecran;              // image de tout l'écran (notification de Windows, menu de l'icône près de l'horloge)
+            public int Patience;            // page Nettoyage : secondes déjà attendues la fin de l'analyse
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -141,6 +142,16 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Page Nettoyage (règles de Winapp2 pour les applis de la machine), Détails d'une ligne, question avant de cocher
+            // une ligne orange, et la confirmation de la tuile « Nettoyer le PC » (tailles d'exemple, rien n'est lu).
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Nettoyage", Fichier = "nettoyage-" + th[1], Attente = 2500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-milieu-noir", Defiler = 700, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-details-noir", Boite = "nettoyage:details", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "nettoyage-confirmer-blanc", Boite = "nettoyage:confirmer", Attente = 1400 });
             // Réinstallation : le profil emporté (« Changer »), l'étape 1 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
             // (langue ajoutée dans l'ISO, sauvegarde à remettre, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-profil-emporte-noir", Boite = "profil-emporte", Attente = 1400 });
@@ -439,6 +450,15 @@ namespace Tweakium
                     minuteur.Start();
                     return;
                 }
+                // Page Nettoyage : l'analyse (tailles de chaque règle) finit avant la capture, 2 minutes au plus.
+                var pnt = f.PageDe(e.Page) as PageNettoyage;
+                if (pnt != null && pnt.EnAnalyse && e.Patience < 120)
+                {
+                    e.Patience++;
+                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Start();
+                    return;
+                }
                 if (e.Boite != null && !e.Fait)
                 {
                     e.Fait = true;
@@ -593,6 +613,20 @@ namespace Tweakium
             else if (e.Boite == "editions")
             {
                 Boite.Construire(PageReinstallation.Editions(), null).Show();
+            }
+            else if (e.Boite == "nettoyage:confirmer")
+            {
+                Boite.Construire(Nettoyage.ConfirmationExemple(), null).Show();
+            }
+            else if (e.Boite == "nettoyage:details")
+            {
+                var pnt = f.PageDe("Nettoyage") as PageNettoyage;
+                var c = pnt == null ? null : pnt.DetailsPremier();
+                if (c != null) Boite.Construire(c, null).Show();
+            }
+            else if (e.Boite == "nettoyage:cocher")
+            {
+                Boite.Construire(PageNettoyage.ExempleConfirmer(), null).Show();
             }
             else if (e.Boite == "question")
             {

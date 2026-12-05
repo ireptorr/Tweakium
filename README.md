@@ -129,7 +129,7 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
 | 🔒 **Privacy** | Telemetry, ads, tracking, Copilot and Recall, suggestions, history, DNS, firewall block lists. |
 | 🌐 **Browsers** | Chrome, Brave, Firefox and Edge made lighter through their **official policies**: no background apps, telemetry, ads or gimmicks. |
 | 🎨 **Appearance** | Taskbar, Start menu, a **File Explorer** page with everything about it, and a live preview of the real right-click menu to remove what you don't want. |
-| ⚙️ **System** | Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security, and one-off tools and repairs. |
+| ⚙️ **System** | A **Cleanup** page (caches, logs and temporary files of the apps on your PC, each line saying what goes and whether it is risky), Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security, and one-off tools and repairs. |
 | 🩺 **Diagnostics** | Freezes and crashes, disk health, temperatures, memory test, hardware advice, and FPS, startup and latency measurements. |
 | 📦 **Software** | Install hundreds of apps with winget, uninstall them cleanly with their leftovers, sort startup programs, get only the drivers you need. |
 | 💿 **Reinstall Windows** | Which version to pick, the ISO downloaded in the app, backup, your own ISO with your language and profile, the USB stick, and putting everything back afterwards. |
@@ -184,6 +184,8 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[massgrave.dev](https://massgrave.dev/)**: the list of official Microsoft ISOs (downloads only, no activation script).
 - **[Internet Archive](https://archive.org/)**: public copies of Windows ISOs, used only when their checksum is Microsoft's.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** by Microsoft, BSD license: the in-app window where a file host's page opens.
+- **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, CC BY-SA 4.0 license: `Winapp2.ini`, the list of caches, logs and temporary files of thousands of apps, included unchanged for the Cleanup page (only its safe rules are shown).
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** by Builtbybel, MIT license: the idea of the Cleanup page and its Windows Disk Cleanup rules (`Winsys.ini`, `Winsys2.ini`), included unchanged. The cleaning engine is rewritten in Tweakium; FluentCleaner's exe is neither included nor run.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** by Intel, MIT license: frames per second measurement, downloaded from its official repository, not included.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** by TheConfax, MIT license: extension installed from the official browser stores, only if you turn on the setting that blocks passkeys.
 
