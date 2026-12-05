@@ -7510,3 +7510,8 @@ Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restar
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
+Cet ISO est déjà sur ton PC : {*}. Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).	This ISO is already on your PC: {0}. It is used as is, without downloading it again (delete it if you want to download it again).
+ISO (navigateur) : {*} reçus, {*}/s.	ISO (browser): {0} received, {1}/s.
+Téléchargement lent : le débit dépend surtout de {*}, un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.	Slow download: the speed mostly depends on {0}, a free host whose speed varies a lot with the time of day (from a few hundred KB/s to several tens of MB/s). Let it continue: it often speeds up on its own.
+Ton navigateur a reçu {*} puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).	Your browser received {0}, then nothing more. If it is waiting for your answer, open its downloads and click "Keep" (or choose the Downloads folder).
+Ton navigateur attend peut-être ta réponse (« Conserver »)	Your browser may be waiting for your answer ("Keep")

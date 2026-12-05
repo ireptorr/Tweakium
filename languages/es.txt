@@ -6819,3 +6819,8 @@ Pilote installé. Pas besoin de redémarrer.	Controlador instalado. No hace falt
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Controlador instalado. Nvidia pide reiniciar el PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalación cancelada por el instalador de Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	El instalador de Nvidia ha fallado (código {0}). Reinicia el PC y vuelve a intentarlo. Su registro: {1}
+Cet ISO est déjà sur ton PC : {*}. Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).	Esta ISO ya está en tu PC: {0}. Se usa tal cual, sin volver a descargarla (bórrala si quieres descargarla de nuevo).
+ISO (navigateur) : {*} reçus, {*}/s.	ISO (navegador): {0} recibidos, {1}/s.
+Téléchargement lent : le débit dépend surtout de {*}, un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.	Descarga lenta: la velocidad depende sobre todo de {0}, un alojamiento gratuito cuya velocidad varía mucho según la hora (de unos cientos de KB/s a varias decenas de MB/s). Déjala seguir: a menudo se acelera sola.
+Ton navigateur a reçu {*} puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).	Tu navegador recibió {0} y luego nada más. Si está esperando tu respuesta, abre sus descargas y haz clic en « Conservar » (o elige la carpeta Descargas).
+Ton navigateur attend peut-être ta réponse (« Conserver »)	Tu navegador quizá espera tu respuesta (« Conservar »)
