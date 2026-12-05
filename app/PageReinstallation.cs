@@ -939,10 +939,10 @@ namespace Tweakium
             AfficherLangue();
         }
 
-        // Langue proposée d'office : celle de ce Windows (anglais si elle n'est pas dans la liste).
+        // Langue proposée d'office : celle de la personne (ContenuIso.LanguePersonne), anglais si elle n'est pas dans la liste.
         static string LangueParDefaut()
         {
-            var c = ContenuIso.LangueDuPc;
+            var c = ContenuIso.LanguePersonne;
             string n = c == null ? "" : c.Name.ToLowerInvariant(), l = c == null ? "" : c.TwoLetterISOLanguageName.ToLowerInvariant();
             if (n == "fr-ca") return "French Canadian";
             if (l == "fr") return "French";
@@ -1139,7 +1139,7 @@ namespace Tweakium
                 string code = Telechargements.CodeLangue(langueIsoMain);
                 if (!string.IsNullOrEmpty(code)) return code;
             }
-            var pc = ContenuIso.LangueDuPc;
+            var pc = ContenuIso.LanguePersonne;
             return pc != null && !string.IsNullOrEmpty(pc.Name) ? pc.Name : null;
         }
 
@@ -1148,7 +1148,7 @@ namespace Tweakium
         {
             codesLangue = new List<string>();
             var noms = new List<string>();
-            var pc = ContenuIso.LangueDuPc;
+            var pc = ContenuIso.LanguePersonne;
             var codes = new List<string> { pc != null ? pc.Name : null, LangueVoulue() };
             codes.AddRange(Langues.Select(l => Telechargements.CodeLangue(l[0])));
             foreach (string code in codes)
