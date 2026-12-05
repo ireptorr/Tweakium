@@ -6775,6 +6775,13 @@ Des fichiers n'ont pas été copiés (robocopy, code {*}) : voir les lignes au-d
 Liste des applis	Lista de aplicaciones
 Pilotes (peut prendre quelques minutes)	Drivers (puede tardar unos minutos)
 Applis (winget)	Aplicaciones (winget)
+{*} applis ne viennent pas de winget, à réinstaller toi-même si elles te servent (les parties de Windows et des pilotes reviennent seules) : {*}	{0} aplicaciones no vienen de winget, así que reinstálalas tú mismo si las usas (las partes de Windows y de los drivers vuelven solas): {1}
+1 appli ne vient pas de winget, à réinstaller toi-même si elle te sert (une partie de Windows ou d'un pilote revient seule) : {*}	1 aplicación no viene de winget, así que reinstálala tú mismo si la usas (una parte de Windows o de un driver vuelve sola): {0}
+winget absent : seule la liste texte est faite.	Falta winget: solo se hace la lista de texto.
+Sauvegarde vers {*}	Copia de seguridad en {0}
+Sauvegarde terminée : {*}	Copia de seguridad terminada: {0}
+Pilotes exportés.	Drivers exportados.
+applis-winget.json ou winget absent.	Falta applis-winget.json o winget.
 Remise de ta sauvegarde	Restaurando tu copia de seguridad
 {*} ({*} sur {*})	{0} ({1} de {2})
 Téléchargement chez Nvidia	Descargando desde Nvidia
