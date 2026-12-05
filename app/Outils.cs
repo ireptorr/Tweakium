@@ -205,6 +205,29 @@ namespace Tweakium
         public static void InstallerTypo()
         {
             EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.LoadedEvent, new RoutedEventHandler(TypoCharge));
+            InstallerRecherche();
+        }
+
+        // Champs de recherche (style « Recherche », Fenetre.xaml) : la petite croix et Échap effacent ce qui est écrit,
+        // dans toutes les pages et fenêtres. La recherche se relance d'elle-même (TextChanged).
+        static void InstallerRecherche()
+        {
+            EventManager.RegisterClassHandler(typeof(Button), System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(delegate (object s, RoutedEventArgs e)
+            {
+                var b = s as Button;
+                var tb = b == null || b.Name != "EffacerRecherche" ? null : b.TemplatedParent as TextBox;
+                if (tb == null) return;
+                tb.Clear();
+                tb.Focus();
+                e.Handled = true;
+            }));
+            EventManager.RegisterClassHandler(typeof(TextBox), UIElement.KeyDownEvent, new KeyEventHandler(delegate (object s, KeyEventArgs e)
+            {
+                var tb = s as TextBox;
+                if (e.Key != Key.Escape || tb == null || tb.Text.Length == 0 || tb.Template == null || tb.Template.FindName("EffacerRecherche", tb) == null) return;
+                tb.Clear();
+                e.Handled = true;
+            }));
         }
         static void TypoCharge(object sender, RoutedEventArgs e)
         {

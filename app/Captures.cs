@@ -78,6 +78,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "accueil-haut-blanc", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-propose-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Attente = 2400 });
+            // Menu de gauche : l'infobulle d'une ligne avec un nombre (ici 7 services coupés), dessinée dans l'image.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Services", Fichier = "bulle-menu-" + th[1], Boite = "bulle-menu:Services", Faits = new[] { "SVC_Fax", "SVC_MapsBroker", "SVC_RetailDemo", "SVC_ALG", "SVC_AJRouter", "SVC_WMPNetworkSvc", "SVC_PhoneSvc" }, Attente = 2000 });
+            // Champ de recherche rempli (la petite croix qui l'efface).
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "recherche-croix-noir", Recherche = "nv", Attente = 2600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Navigateurs", Fichier = "recherche-croix-blanc", Recherche = "Copilot", Attente = 2000 });
             // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
@@ -284,7 +290,8 @@ namespace Tweakium
                 {
                     minuteur.Stop();
                     TextesSimples.Anciens = false;
-                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé" })
+                    FermerBulle();
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé", "Désinstaller", "Navigateurs" })
                     {
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
@@ -303,6 +310,7 @@ namespace Tweakium
                 }
                 var e = plan[i];
                 Toast.Cacher();
+                FermerBulle();
                 // Réglages « faits » pour cette capture seulement : ceux de la capture d'avant sont retirés.
                 // Le moteur les fait aussi (simulation) : sinon, quand il relit son état, l'interface les oublierait.
                 bool avait = faitsCapture.Count > 0;
@@ -311,7 +319,7 @@ namespace Tweakium
                 faitsCapture.Clear();
                 if (Programme.Simulation) foreach (string id in e.Faits ?? new string[0]) if (Etat.Ids.Add(id)) faitsCapture.Add(id);
                 if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
-                if (avait || faitsCapture.Count > 0) f.ToutActualiser();
+                if (avait || faitsCapture.Count > 0) { f.ToutActualiser(); f.MajNombres(); }
                 BandeauMaj.FinExemple();
                 Notifications.FinExemple();
                 Surveillance.Exemple(e.Defaits);
@@ -528,6 +536,21 @@ namespace Tweakium
             {
                 Notifications.Exemple(e.Boite.Length > 13 ? e.Boite.Substring(13) : "maj");
             }
+            else if (e.Boite.StartsWith("bulle-menu:", StringComparison.Ordinal))
+            {
+                // Infobulle d'une ligne du menu de gauche, ouverte comme sous la souris (à droite de la ligne).
+                var pg = f.PageDe(e.Boite.Substring(11));
+                if (pg == null || pg.Nav == null || pg.Nav.ToolTip == null) return;
+                var tt = pg.Nav.ToolTip as ToolTip;
+                if (tt == null) { tt = new ToolTip(); tt.Content = pg.Nav.ToolTip; bulleCreee = true; }
+                var st = f.Fenetre.TryFindResource(typeof(ToolTip)) as Style;
+                if (st != null && tt.Style == null) tt.Style = st;
+                tt.PlacementTarget = pg.Nav;
+                tt.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+                tt.HorizontalOffset = 8;
+                tt.IsOpen = true;
+                bulle = tt;
+            }
             else if (e.Boite == "demarrage-ajouter")
             {
                 AjoutDemarrage.Fenetre(null, null).Show();
@@ -567,6 +590,16 @@ namespace Tweakium
             }
         }
 
+        // Infobulle ouverte pour une capture (dessinée dans l'image : c'est une fenêtre à part).
+        static ToolTip bulle;
+        static bool bulleCreee;
+        static void FermerBulle()
+        {
+            if (bulle == null) return;
+            try { bulle.IsOpen = false; if (bulleCreee) bulle.Content = null; } catch { }
+            bulle = null; bulleCreee = false;
+        }
+
         // Image de la fenêtre (sans la barre de titre), deux fois plus fine que l'écran ; dlg = fenêtre de dialogue posée au centre.
         static void Enregistrer(Window w, string fichier, FenetreTweakium dlg) { Enregistrer(w, fichier, dlg, 2); }
         // echelle : 2 = deux fois la taille de la fenêtre (images du README) ; 1 = sa taille (images d'une animation).
@@ -593,6 +626,17 @@ namespace Tweakium
                 vb.Viewport = new Rect(0, 0, l, h);
                 vb.Stretch = Stretch.Fill;
                 dc.DrawRectangle(vb, null, new Rect(0, 0, l, h));
+                if (bulle != null && bulle.IsOpen && bulle.ActualWidth > 0)
+                {
+                    try
+                    {
+                        var src = PresentationSource.FromVisual(racine);
+                        Point a = bulle.PointToScreen(new Point(0, 0)), o = racine.PointToScreen(new Point(0, 0));
+                        Point d = src == null ? new Point(a.X - o.X, a.Y - o.Y) : src.CompositionTarget.TransformFromDevice.Transform(new Point(a.X - o.X, a.Y - o.Y));
+                        dc.DrawRectangle(new VisualBrush(bulle) { Stretch = Stretch.Fill }, null, new Rect(Math.Round(d.X), Math.Round(d.Y), bulle.ActualWidth, bulle.ActualHeight));
+                    }
+                    catch (Exception x) { Programme.Trace("Capture infobulle : " + x.Message); }
+                }
                 var r = dlg != null ? dlg.Racine : null;
                 if (r != null && r.ActualWidth > 0 && r.ActualHeight > 0)
                 {

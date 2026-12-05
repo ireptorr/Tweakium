@@ -7158,3 +7158,16 @@ Cache des icônes vidé : l'explorateur les redessine.	Cache de ícones limpo: o
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Setas dos ícones: o antigo ícone vazio do Windows, que deixava quadrados pretos, foi trocado por um ícone realmente transparente.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Setas dos ícones: não foi possível corrigir ({0}). Desfaça o ajuste e aplique-o de novo.
 Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Setas dos ícones: o ícone transparente do Tweakium foi gravado de novo.
+service coupé par Tweakium sur cette page	serviço desligado pelo Tweakium nesta página
+services coupés par Tweakium sur cette page	serviços desligados pelo Tweakium nesta página
+Lancer Tweakium avec Windows	Iniciar o Tweakium com o Windows
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	Ele inicia escondido perto do relógio quando você entra na sessão, pronto para te avisar. Clique no ícone dele para abri-lo.
+La tâche planifiée n'a pas pu être créée : {*}	Não foi possível criar a tarefa agendada: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	Não foi possível remover a tarefa agendada: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	O Tweakium vai iniciar com o Windows, escondido perto do relógio.
+Tweakium ne se lance plus avec Windows.	O Tweakium não inicia mais com o Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(simulação) O Tweakium vai iniciar com o Windows, escondido perto do relógio. Nada é gravado.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(simulação) O Tweakium não inicia mais com o Windows. Nada é gravado.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Inicia o Tweakium escondido perto do relógio quando você entra na sessão (Sobre > Notificações).
+Effacer la recherche (Échap)	Limpar a pesquisa (Esc)
+Effacer la recherche	Limpar a pesquisa

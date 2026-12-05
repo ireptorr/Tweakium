@@ -297,6 +297,32 @@ jobs:
           if (Test-Path "$env:RUNNER_TEMP\test.txt") { Get-Content "$env:RUNNER_TEMP\test.txt" -Encoding UTF8 }
           Write-Host '===== STARTUP LOG ====='
           Get-Content "$d\dernier-lancement.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+      - name: Start with Windows (real scheduled task, then the hidden start near the clock)
+        shell: powershell
+        run: |
+          # 1. The real task: created, read back (path, normal priority, no time limit, no battery rule), replaced, deleted.
+          $f = "$env:RUNNER_TEMP\lancement.txt"
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-EssaiLancement', $f -PassThru -Wait
+          Get-Content -LiteralPath $f -Encoding UTF8 -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Scheduled task test failed (code $($p.ExitCode))." }
+          # 2. What the task starts (-Fond): no window, the catalogue and pages are prepared, then a 2nd launch shows the window.
+          $journal = 'C:\ProgramData\Tweakium\dernier-lancement.txt'
+          function Lire { try { $s = [IO.File]::Open($journal, 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader($s, [Text.Encoding]::UTF8); $x = $r.ReadToEnd(); $r.Close(); $x } catch { '' } }
+          $t = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Fond' -PassThru
+          for ($i = 0; $i -lt 120; $i++) { Start-Sleep 1; if ((Lire) -match 'pages pr') { break } }
+          Start-Sleep 3
+          $t.Refresh()
+          Write-Host "Hidden start: still running = $(-not $t.HasExited), visible window = $($t.MainWindowHandle -ne 0)"
+          $ok = -not $t.HasExited -and $t.MainWindowHandle -eq 0 -and (Lire) -match 'pages pr'
+          if ($ok) {
+            Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -Wait
+            for ($i = 0; $i -lt 20; $i++) { Start-Sleep 1; $t.Refresh(); if ($t.MainWindowHandle -ne 0) { break } }
+            Write-Host "After a 2nd launch: visible window = $($t.MainWindowHandle -ne 0)"
+            $ok = $t.MainWindowHandle -ne 0
+          }
+          (Lire) -split "`n" | Select-String -Pattern 'Lancé avec Windows|fenêtre|pages prêtes|catalogue chargé|ERREUR|déjà ouvert' | ForEach-Object { Write-Host $_.Line }
+          if (-not $t.HasExited) { Stop-Process -Id $t.Id -Force }
+          if (-not $ok) { throw 'The hidden start near the clock did not work.' }
       - name: What Defender saw
         if: inputs.defender == 'yes'
         shell: powershell

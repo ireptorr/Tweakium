@@ -283,14 +283,18 @@
           <ControlTemplate TargetType="TextBox">
             <Border x:Name="b" Background="#111111" BorderBrush="#1F1F1F" BorderThickness="1" CornerRadius="8" Padding="14,0">
               <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icones}" Foreground="#8F8F8F" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock x:Name="indice" Grid.Column="1" Text="{TemplateBinding Tag}" Foreground="#8F8F8F" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
                 <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center"/>
+                <!-- Petite croix qui efface ce qui est écrit (seulement quand il y a du texte ; Échap aussi). Clic : U.InstallerRecherche. -->
+                <Button x:Name="EffacerRecherche" Grid.Column="2" Style="{StaticResource BoutonIcone}" Content="&#xE711;" FontSize="12" Foreground="#8F8F8F"
+                        Padding="6" Margin="8,0,-8,0" VerticalAlignment="Center" Focusable="False" IsTabStop="False" Cursor="Hand"
+                        ToolTip="Effacer la recherche (Échap)" AutomationProperties.Name="Effacer la recherche"/>
               </Grid>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="Text" Value=""><Setter TargetName="indice" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="Text" Value=""><Setter TargetName="indice" Property="Visibility" Value="Visible"/><Setter TargetName="EffacerRecherche" Property="Visibility" Value="Collapsed"/></Trigger>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#2E2E2E"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#8F8F8F"/></Trigger>
             </ControlTemplate.Triggers>

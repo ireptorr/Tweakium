@@ -7865,3 +7865,16 @@ Cache des icônes vidé : l'explorateur les redessine.	Icon cache cleared: Explo
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Icon arrows: Windows' old blank icon, which caused black squares, is replaced with a truly transparent icon.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Icon arrows: could not fix ({0}). Undo the setting, then apply it again.
 Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Icon arrows: Tweakium's transparent icon is written again.
+service coupé par Tweakium sur cette page	service turned off by Tweakium on this page
+services coupés par Tweakium sur cette page	services turned off by Tweakium on this page
+Lancer Tweakium avec Windows	Start Tweakium with Windows
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	It starts hidden next to the clock when you sign in, ready to let you know. Click its icon to open it.
+La tâche planifiée n'a pas pu être créée : {*}	The scheduled task couldn't be created: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	The scheduled task couldn't be removed: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium will start with Windows, hidden next to the clock.
+Tweakium ne se lance plus avec Windows.	Tweakium no longer starts with Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(simulation) Tweakium will start with Windows, hidden next to the clock. Nothing is written.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(simulation) Tweakium no longer starts with Windows. Nothing is written.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Starts Tweakium hidden next to the clock when you sign in (About > Notifications).
+Effacer la recherche (Échap)	Clear the search (Esc)
+Effacer la recherche	Clear the search

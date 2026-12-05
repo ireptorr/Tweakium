@@ -7158,3 +7158,16 @@ Cache des icônes vidé : l'explorateur les redessine.	Symbolcache geleert: Der 
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Pfeile auf Symbolen: Das alte leere Windows-Symbol, das schwarze Quadrate verursachte, wird durch ein wirklich transparentes Symbol ersetzt.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Pfeile auf Symbolen: Korrektur nicht möglich ({0}). Mach die Einstellung rückgängig und wende sie erneut an.
 Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Pfeile auf Symbolen: Das transparente Tweakium-Symbol wird neu geschrieben.
+service coupé par Tweakium sur cette page	von Tweakium auf dieser Seite abgeschalteter Dienst
+services coupés par Tweakium sur cette page	von Tweakium auf dieser Seite abgeschaltete Dienste
+Lancer Tweakium avec Windows	Tweakium mit Windows starten
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	Es startet versteckt neben der Uhr, wenn du dich anmeldest, und meldet sich bei Bedarf. Klicke auf sein Symbol, um es zu öffnen.
+La tâche planifiée n'a pas pu être créée : {*}	Die geplante Aufgabe konnte nicht erstellt werden: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	Die geplante Aufgabe konnte nicht entfernt werden: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium startet mit Windows, versteckt neben der Uhr.
+Tweakium ne se lance plus avec Windows.	Tweakium startet nicht mehr mit Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(Simulation) Tweakium startet mit Windows, versteckt neben der Uhr. Es wird nichts geschrieben.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(Simulation) Tweakium startet nicht mehr mit Windows. Es wird nichts geschrieben.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Startet Tweakium versteckt neben der Uhr, wenn du dich anmeldest (Über > Benachrichtigungen).
+Effacer la recherche (Échap)	Suche löschen (Esc)
+Effacer la recherche	Suche löschen

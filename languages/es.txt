@@ -7158,3 +7158,16 @@ Cache des icônes vidé : l'explorateur les redessine.	Caché de iconos vaciada:
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Flechas de los iconos: el antiguo icono vacío de Windows, que dejaba cuadrados negros, se cambia por un icono realmente transparente.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Flechas de los iconos: no se pudo corregir ({0}). Deshaz el ajuste y vuelve a aplicarlo.
 Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Flechas de los iconos: el icono transparente de Tweakium se vuelve a escribir.
+service coupé par Tweakium sur cette page	servicio desactivado por Tweakium en esta página
+services coupés par Tweakium sur cette page	servicios desactivados por Tweakium en esta página
+Lancer Tweakium avec Windows	Iniciar Tweakium con Windows
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	Se inicia oculto junto al reloj cuando inicias sesión, listo para avisarte. Haz clic en su icono para abrirlo.
+La tâche planifiée n'a pas pu être créée : {*}	No se pudo crear la tarea programada: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	No se pudo eliminar la tarea programada: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium se iniciará con Windows, oculto junto al reloj.
+Tweakium ne se lance plus avec Windows.	Tweakium ya no se inicia con Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(simulación) Tweakium se iniciará con Windows, oculto junto al reloj. No se escribe nada.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(simulación) Tweakium ya no se inicia con Windows. No se escribe nada.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Inicia Tweakium oculto junto al reloj cuando inicias sesión (Acerca de > Notificaciones).
+Effacer la recherche (Échap)	Borrar la búsqueda (Esc)
+Effacer la recherche	Borrar la búsqueda
