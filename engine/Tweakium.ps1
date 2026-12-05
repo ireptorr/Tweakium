@@ -497,12 +497,15 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur', 'EffetsVisuels'
 # Réglages rendus inutiles par un autre : Id -> @{ Si = Ids qui le rendent inutile ; Note = la phrase affichée }.
 # Rempli par les catalogues (ex. Explorateur.ps1) ; l'interface grise la ligne et affiche la note.
 $Script:Inutiles = [ordered]@{}
+# Lots éclatés : Id du lot -> lignes qui font chacune une partie du lot (ex. EffetsVisuels.ps1). Le lot est masqué,
+# ses sources passent à ces lignes et les profils qui le citaient les prennent à sa place.
+$Script:Eclates = @{}
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur', 'EffetsVisuels')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -757,6 +760,17 @@ foreach ($id in @($Script:Dissous)) {
         if ($svc -and $svc.Sources -notcontains $lot.Source) { $svc.Sources += $lot.Source }
     }
 }
+# 1 bis) Lots éclatés en plusieurs lignes (ex. les effets visuels : une ligne par case de Windows).
+foreach ($id in @($Script:Eclates.Keys)) {
+    $lot = $Script:ParId[$id]
+    if (-not $lot) { continue }
+    $lot.Masque = $true
+    foreach ($cible in @($Script:Eclates[$id])) {
+        $c = $Script:ParId[$cible]
+        if (-not $c) { continue }
+        foreach ($src in @($lot.Sources)) { if ($src -and $c.Sources -notcontains $src) { $c.Sources += $src } }
+    }
+}
 # 2) Une valeur faite par deux réglages : elle reste à celui qui la concerne vraiment.
 foreach ($id in @($Script:RetraitsServices.Keys)) {
     $t = $Script:ParId[$id]
@@ -788,7 +802,8 @@ foreach ($k in $Script:Themes.Keys) {
 $Script:Themes = $nouveauxThemes
 foreach ($nomProfil in @($Script:Profils.Keys)) {
     $pr = $Script:Profils[$nomProfil]
-    $pr.Reglages = @(@($pr.Reglages) | ForEach-Object { if ($Script:Doublons.ContainsKey($_)) { $Script:Doublons[$_] } else { $_ } } | Select-Object -Unique |
+    $pr.Reglages = @(@($pr.Reglages) | ForEach-Object { if ($Script:Doublons.ContainsKey($_)) { $Script:Doublons[$_] } else { $_ } } |
+        ForEach-Object { if ($Script:Eclates.ContainsKey($_)) { $Script:Eclates[$_] } else { $_ } } | Select-Object -Unique |
         Where-Object { -not ($Script:ParId.ContainsKey($_) -and $Script:ParId[$_].AltTab) })   # règle « AltTab » : jamais dans un profil
 }
 function Get-Classement([string]$Id) {
@@ -1463,6 +1478,10 @@ if ($Moteur) {
             $o.Verifier = @(foreach ($v in (Get-Verifier $t)) { ConvertTo-Verif $v })
             $o.NonVerifiable = [bool]($t.Verifier -is [string])
             $o.PasDeDefaut = [bool]$t.PasDeDefaut
+            # Réglage de base remis par un script (ApresDefaut) et non par des valeurs du registre (ex. un bit de UserPreferencesMask).
+            $o.DefautScript = [bool]$t.DefautScript
+            # Fait partie de « Tout couper » des effets visuels (comme « meilleures performances » dans Windows).
+            $o.Performances = [bool]$t.Performances
             $o
         }
         $themes = foreach ($k in $Script:Themes.Keys) {

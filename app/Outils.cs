@@ -120,7 +120,7 @@ namespace Tweakium
         public const string Encre = "#111216";      // glyphe et texte posés sur une couleur de rubrique (toujours foncé)
         static readonly Dictionary<string, string> rubriques = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail },
+            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail }, { "Nettoyage", Teinte.Azur },
             { "Jeu et performances", Teinte.Citron }, { "Graphismes", Teinte.Azur }, { "Alimentation et démarrage", Teinte.Ambre },
             { "Confidentialité et réseau", Teinte.Violet }, { "Confidentialité", Teinte.Violet }, { "Interface", Teinte.Fuchsia }, { "Explorateur Windows", Teinte.Or },
             { "Mises à jour", Teinte.Pervenche }, { "Sécurité", Teinte.Menthe }, { "Applis Windows", Teinte.Peche }, { "Services", Teinte.Gris },

@@ -3182,7 +3182,7 @@ Mode sombre forcé sur tous les sites dans Chrome (flag)	Modo oscuro forzado en 
 Mode sombre forcé sur tous les sites dans Edge (flag)	Modo oscuro forzado en todos los sitios en Edge (flag)
 Mode sombre pour Windows et les applis	Modo oscuro para Windows y las aplicaciones
 Mode sombre pour Windows et les applis.	Modo oscuro para Windows y las aplicaciones.
-Mode sombre, effets, couleurs et bureau.	Modo oscuro, efectos, colores y escritorio.
+Mode sombre, couleurs, icônes et bureau.	Modo oscuro, colores, iconos y escritorio.
 Modifiable par l'utilisateur	Modificable por el usuario
 Modifier	Modificar
 Modifier la résolution	Cambiar la resolución
@@ -7195,3 +7195,313 @@ Désinstaller {*}	Desinstalar {0}
 Retirer {*}	Quitar {0}
 restes trouvés	restos encontrados
 reste trouvé	resto encontrado
+Nettoyage	Limpieza
+Windows	Windows
+Fichiers temporaires, journaux et caches de Windows	Archivos temporales, registros y cachés de Windows
+Nettoyage de disque de Windows	Liberador de espacio en disco de Windows
+Les nettoyeurs de Windows, appelés directement	Los limpiadores de Windows, llamados directamente
+Caches seulement : mots de passe, cookies, historique et onglets ne sont jamais touchés	Solo cachés: contraseñas, cookies, historial y pestañas nunca se tocan
+Lanceurs et jeux : caches, journaux, rapports de plantage	Lanzadores y juegos: cachés, registros, informes de fallos
+Internet et messagerie	Internet y mensajería
+Messageries, partage et appels	Mensajería, uso compartido y llamadas
+Musique, vidéo, photo et dessin	Música, vídeo, foto y dibujo
+Applications	Aplicaciones
+Les autres applis de ce PC	Las demás aplicaciones de este PC
+Petits outils, pilotes et logiciels des fabricants	Pequeñas herramientas, controladores y software de los fabricantes
+Caches, journaux et fichiers temporaires des applis de ce PC. Chaque ligne dit ce qui part, ce qui se passe après, et si c'est risqué.	Cachés, registros y archivos temporales de las aplicaciones de este PC. Cada línea dice qué se borra, qué pasa después y si es arriesgado.
+Je regarde ce qui peut partir…	Miro qué se puede borrar…
+Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.	Solo las aplicaciones instaladas en este PC. No se borra nada mientras tanto.
+Analyse : {*} sur {*}	Analizando: {0} de {1}
+Coché, à libérer	Marcado, a liberar
+Trouvé en tout	Encontrado en total
+Applis reconnues	Aplicaciones reconocidas
+ligne	línea
+lignes	líneas
+cochée	marcada
+cochées	marcadas
+ligne cochée	línea marcada
+lignes cochées	líneas marcadas
+Sélection conseillée	Selección recomendada
+Coche seulement les lignes sans risque, comme la tuile « Nettoyer le PC » de l'Accueil.	Marca solo las líneas sin riesgo, como la tarjeta «Limpiar el PC» del Inicio.
+Analyser à nouveau	Analizar de nuevo
+Nettoyer ({*})	Limpiar ({0})
+Ton PC est déjà propre.	Tu PC ya está limpio.
+Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer.	Ninguna aplicación de este PC tiene caché, registro o archivo temporal que borrar.
+{*} peuvent partir sans risque.	{0} se pueden borrar sin riesgo.
+Rien de sans risque à supprimer.	Nada sin riesgo que borrar.
+Coche ou décoche, puis « Nettoyer ». Les lignes orange ou rouges te demandent avant.	Marca o desmarca y luego «Limpiar». Las líneas naranjas o rojas te preguntan antes.
+taille inconnue	tamaño desconocido
+Cocher « {*} » ?	¿Marcar «{0}»?
+Ce qui se passe après	Qué pasa después
+Cocher	Marcar
+Comment	Cómo
+Tweakium appelle le nettoyeur « {*} » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers.	Tweakium llama al limpiador «{0}» de Windows, el mismo que usa el Liberador de espacio en disco. Es él quien encuentra y borra sus archivos.
+fichier	archivo
+fichiers	archivos
+• et {*} autres dossiers	• y {0} carpetas más
+Où ({*})	Dónde ({0})
+Quelques fichiers	Algunos archivos
+Pas tout lu	No se pudo leer todo
+D'où vient la règle	De dónde viene la regla
+Winapp2.ini (projet Winapp2) : « {*} ». Le registre n'est jamais nettoyé.	Winapp2.ini (proyecto Winapp2): «{0}». El registro nunca se limpia.
+{*}.ini (FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	{0}.ini (FluentCleaner): «{1}». El registro nunca se limpia.
+Note des auteurs de la règle (en anglais)	Nota de los autores de la regla (en inglés)
+Jamais touché	Nunca se toca
+Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.	Tweakium solo conserva las reglas que borran cachés, registros y archivos temporales. Las que tocan contraseñas, cookies, historial, sesiones, formularios, copias de seguridad, licencias o Defender nunca se muestran, y esos archivos siguen protegidos aunque otra regla los apunte. El registro nunca se limpia: no se gana nada y el riesgo es real. Los archivos abiertos por una aplicación se dejan.\n\nLas reglas vienen de Winapp2 (licencia CC BY-SA 4.0) y de FluentCleaner (licencia MIT): ver la página Créditos.
+Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.	¿Detener la limpieza? Lo ya borrado sigue borrado.
+Le nettoyage n'a pas pu se faire : voir le journal.	No se pudo hacer la limpieza: ver el registro.
+dont {*} sans risque	{0} de ello sin riesgo
+règle sans rien à nettoyer	regla sin nada que limpiar
+règles sans rien à nettoyer	reglas sin nada que limpiar
+reconnues sur ce PC	reconocidas en este PC
+Analyse en cours…	Analizando…
+Coche ce que tu veux supprimer.	Marca lo que quieras borrar.
+Ancienne version de Windows (Windows.old)	Versión anterior de Windows (Windows.old)
+La copie de ton ancien Windows, gardée après une mise à niveau.	La copia de tu Windows anterior, guardada tras una actualización de versión.
+Impossible ensuite de revenir à l'ancienne version de Windows.	Ya no podrás volver a la versión anterior de Windows.
+Restes d'une mise à niveau de Windows	Restos de una actualización de versión de Windows
+Les dossiers $Windows.~BT et $Windows.~WS.	Las carpetas $Windows.~BT y $Windows.~WS.
+À ne pas lancer pendant une mise à niveau de Windows.	No lo lances durante una actualización de versión de Windows.
+Anciennes mises à jour de Windows	Actualizaciones antiguas de Windows
+Les versions remplacées des mises à jour, que Windows garde après en avoir installé de plus récentes.	Las versiones sustituidas de las actualizaciones, que Windows guarda tras instalar otras más recientes.
+Les mises à jour déjà installées ne pourront plus être désinstallées. Peut prendre plusieurs minutes.	Las actualizaciones ya instaladas no se podrán desinstalar. Puede tardar varios minutos.
+Anciens pilotes	Controladores antiguos
+Les anciennes versions de tes pilotes, gardées après chaque mise à jour.	Las versiones antiguas de tus controladores, guardadas tras cada actualización.
+Tu ne pourras plus revenir à un ancien pilote si le nouveau pose problème.	No podrás volver a un controlador anterior si el nuevo da problemas.
+Journaux des mises à niveau de Windows	Registros de las actualizaciones de versión de Windows
+Le suivi des mises à niveau passées.	El seguimiento de las actualizaciones de versión pasadas.
+Seulement utiles si une mise à niveau a échoué.	Solo útiles si una actualización de versión falló.
+Fichiers écartés par une mise à niveau	Archivos descartados por una actualización de versión
+Ce que Windows a mis de côté pendant une mise à niveau et n'utilise plus.	Lo que Windows apartó durante una actualización de versión y ya no usa.
+Plus utilisés par Windows.	Windows ya no los usa.
+Langues et claviers inutilisés	Idiomas y teclados sin usar
+Les fichiers des langues et des claviers que tu n'utilises pas.	Los archivos de los idiomas y teclados que no usas.
+Si tu ajoutes une langue plus tard, Windows la retélécharge.	Si añades un idioma más tarde, Windows lo vuelve a descargar.
+Copie de Windows pour « Réinitialiser ce PC »	Copia de Windows para «Restablecer este PC»
+La copie de Windows qui sert à réinitialiser le PC sans internet.	La copia de Windows que sirve para restablecer el PC sin internet.
+Une réinitialisation devra retélécharger Windows.	Un restablecimiento tendrá que volver a descargar Windows.
+Journaux du Hub de commentaires	Registros del Centro de opiniones
+Les journaux gardés pour des commentaires déjà envoyés à Microsoft.	Los registros guardados para opiniones ya enviadas a Microsoft.
+Plus utilisés.	Ya no se usan.
+Données de diagnostic gardées pour la visionneuse	Datos de diagnóstico guardados para el visor
+La copie locale des données de diagnostic que la visionneuse de Windows affiche.	La copia local de los datos de diagnóstico que muestra el visor de Windows.
+Plus utilisées.	Ya no se usan.
+Morceaux de fichiers trouvés par chkdsk	Fragmentos de archivos encontrados por chkdsk
+Les fragments rangés dans FOUND.000, FOUND.001… par une vérification du disque.	Los fragmentos guardados en FOUND.000, FOUND.001… por una comprobación del disco.
+Ils contiennent parfois des morceaux de fichiers abîmés.	A veces contienen trozos de archivos dañados.
+Journaux de réinitialisation du PC	Registros de restablecimiento del PC
+Le suivi des réinitialisations passées.	El seguimiento de los restablecimientos pasados.
+Seulement utiles si une réinitialisation a échoué.	Solo útiles si un restablecimiento falló.
+Restes de la synchronisation hors connexion	Restos de la sincronización sin conexión
+Les restes des fichiers hors connexion. Les fichiers synchronisés ne sont pas touchés.	Los restos de los archivos sin conexión. Los archivos sincronizados no se tocan.
+Cache réseau BranchCache	Caché de red BranchCache
+Le cache des fichiers partagés sur les réseaux d'entreprise.	La caché de los archivos compartidos en redes de empresa.
+Il se remplit à nouveau si besoin.	Se vuelve a llenar si hace falta.
+Miniatures de l'Explorateur	Miniaturas del Explorador
+Les petites images des photos et vidéos montrées par l'Explorateur.	Las imágenes pequeñas de fotos y vídeos que muestra el Explorador.
+Elles se refont quand tu rouvres un dossier.	Se rehacen cuando vuelves a abrir una carpeta.
+Cache Internet de Windows	Caché de Internet de Windows
+Les pages gardées par les applis qui utilisent le moteur Internet de Windows.	Las páginas guardadas por las aplicaciones que usan el motor de Internet de Windows.
+Ça se refait tout seul.	Se rehace solo.
+Image mémoire du dernier écran bleu	Volcado de memoria de la última pantalla azul
+Le fichier MEMORY.DMP écrit lors d'un écran bleu.	El archivo MEMORY.DMP escrito durante una pantalla azul.
+La page Diagnostic ne pourra plus dire pourquoi le PC a planté.	La página Diagnóstico ya no podrá decir por qué falló el PC.
+Rapports d'écrans bleus	Informes de pantallas azules
+Les petits rapports du dossier Minidump.	Los pequeños informes de la carpeta Minidump.
+Journaux d'installation de Windows	Registros de instalación de Windows
+Le suivi de l'installation de Windows.	El seguimiento de la instalación de Windows.
+Seulement utiles si l'installation a échoué.	Solo útiles si la instalación falló.
+Anciens modules ActiveX téléchargés	Módulos ActiveX antiguos descargados
+Les modules que d'anciens sites faisaient télécharger.	Los módulos que hacían descargar sitios antiguos.
+Fichiers temporaires de Windows	Archivos temporales de Windows
+Les fichiers laissés par les programmes dans les dossiers Temp. Ceux des 2 dernières heures sont gardés.	Los archivos que dejan los programas en las carpetas Temp. Se conservan los de las últimas 2 horas.
+Plus utilisés par personne.	Ya no los usa nadie.
+Journaux de Windows	Registros de Windows
+Le suivi que Windows écrit (installations, diagnostics, mises à jour).	El seguimiento que escribe Windows (instalaciones, diagnósticos, actualizaciones).
+Seulement utiles pour chercher une panne. L'Observateur d'événements n'est pas touché.	Solo útiles para buscar una avería. El Visor de eventos no se toca.
+Restes de Windows Update	Restos de Windows Update
+Les journaux de Windows Update et les morceaux de mises à jour déjà installées.	Los registros de Windows Update y los trozos de actualizaciones ya instaladas.
+Ce qui manque se retélécharge si besoin.	Lo que falte se vuelve a descargar si hace falta.
+Rapports d'erreurs de Windows	Informes de errores de Windows
+Les rapports écrits quand Windows ou une appli plante.	Los informes escritos cuando Windows o una aplicación falla.
+La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté.	La página Diagnóstico ya no podrá decir por qué falló el PC o una aplicación.
+Cache des shaders DirectX	Caché de sombreadores de DirectX
+Les shaders compilés par les jeux.	Los sombreadores compilados por los juegos.
+Les jeux peuvent saccader quelques minutes, le temps de les refaire.	Los juegos pueden dar tirones unos minutos, mientras se rehacen.
+La liste des polices que Windows garde pour aller plus vite.	La lista de fuentes que Windows guarda para ir más rápido.
+Les fichiers mis à la corbeille, sur tous les disques.	Los archivos enviados a la papelera, en todos los discos.
+Ce qui est dans la corbeille ne pourra plus être récupéré.	Lo que está en la papelera ya no se podrá recuperar.
+Caches des icônes et de l'Explorateur	Cachés de iconos y del Explorador
+Les caches des icônes, des miniatures et de la barre des tâches.	Las cachés de iconos, miniaturas y barra de tareas.
+Les icônes peuvent rester noires ou vides jusqu'au prochain redémarrage.	Los iconos pueden quedar negros o vacíos hasta el próximo reinicio.
+Restes de Windows Installer	Restos de Windows Installer
+Les fichiers temporaires laissés par les installations.	Los archivos temporales que dejan las instalaciones.
+Dossier C:\\Drivers	Carpeta C:\\Drivers
+Les pilotes décompressés par le fabricant du PC dans C:\\Drivers.	Los controladores que el fabricante del PC descomprimió en C:\\Drivers.
+Pour réinstaller un pilote, il faudra le retélécharger.	Para reinstalar un controlador, habrá que volver a descargarlo.
+Notifications reçues	Notificaciones recibidas
+La liste des notifications reçues et leur cache.	La lista de notificaciones recibidas y su caché.
+Les notifications passées disparaissent. Tes réglages de notifications restent.	Las notificaciones pasadas desaparecen. Tus ajustes de notificaciones se quedan.
+Cache des certificats	Caché de certificados
+Les listes de certificats que Windows a téléchargées.	Las listas de certificados que Windows descargó.
+Ça se retélécharge tout seul.	Se vuelve a descargar solo.
+Corbeille	Papelera
+Les fichiers mis à la corbeille.	Los archivos enviados a la papelera.
+Ils ne pourront plus être récupérés.	Ya no se podrán recuperar.
+Shaders	Sombreadores
+Les shaders compilés par les jeux et la carte graphique.	Los sombreadores compilados por los juegos y la tarjeta gráfica.
+Miniatures	Miniaturas
+Les petites images des photos et vidéos.	Las imágenes pequeñas de fotos y vídeos.
+Elles se refont toutes seules.	Se rehacen solas.
+Plantages	Fallos
+Les rapports écrits quand l'appli plante.	Los informes escritos cuando la aplicación falla.
+Seulement utiles pour comprendre un plantage.	Solo útiles para entender un fallo.
+Télémétrie	Telemetría
+Les données d'utilisation préparées pour l'éditeur.	Los datos de uso preparados para el editor.
+Aucun effet sur l'appli.	Ningún efecto en la aplicación.
+Historique	Historial
+La liste des fichiers ou éléments ouverts récemment.	La lista de archivos o elementos abiertos recientemente.
+La liste de l'appli est vidée. Tes fichiers restent.	La lista de la aplicación se vacía. Tus archivos se quedan.
+Temporaires	Temporales
+Les fichiers laissés par l'appli et plus utilisés. Ceux des 2 dernières heures sont gardés.	Los archivos que dejó la aplicación y ya no se usan. Se conservan los de las últimas 2 horas.
+Journaux	Registros
+Les fichiers où l'appli note ce qu'elle fait.	Los archivos donde la aplicación anota lo que hace.
+Seulement utiles pour chercher une panne.	Solo útiles para buscar una avería.
+Cache	Caché
+Des copies que l'appli garde pour aller plus vite.	Copias que la aplicación guarda para ir más rápido.
+Ça se refait tout seul. L'appli peut être un peu plus lente au prochain lancement.	Se rehace solo. La aplicación puede ir algo más lenta la próxima vez que se abra.
+Restes d'installation	Restos de instalación
+Les fichiers d'installation et de mise à jour déjà utilisés.	Los archivos de instalación y actualización ya usados.
+Déjà installés : plus utiles.	Ya instalados: ya no sirven.
+Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Copias de las páginas e imágenes de los sitios, para abrirlos más rápido. Contraseñas, cookies, historial y pestañas nunca se tocan.
+Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.	Se rehace solo. Los sitios se abren algo más despacio la primera vez.
+Les rapports d'utilisation que le navigateur prépare pour son éditeur.	Los informes de uso que el navegador prepara para su editor.
+Aucun effet sur le navigateur.	Ningún efecto en el navegador.
+Caches et journaux	Cachés y registros
+Les caches, journaux et fichiers temporaires de l'appli.	Las cachés, registros y archivos temporales de la aplicación.
+L'appli les refait si besoin.	La aplicación los rehace si hace falta.
+Fichiers de l'appli	Archivos de la aplicación
+Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.	Cachés, registros y otros archivos que los autores de Winapp2 consideran inútiles.
+D'autres fichiers de l'appli partent aussi (liste dans Détails) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	También se borran otros archivos de la aplicación (lista en Detalles): puede olvidar un ajuste o pedirte que vuelvas a iniciar sesión. Contraseñas y cookies siguen protegidas.
+Nettoyer le PC ?	¿Limpiar el PC?
+Environ {*} vont partir. Les lignes orange ou rouges, c'est toi qui les as cochées.	Se borrarán unos {0}. Las líneas naranjas o rojas las marcaste tú.
+Environ {*} vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.	Se borrarán unos {0}, sin riesgo: todo lo que se borra se rehace solo o ya no sirve.
+• {*} : {*}	• {0}: {1}
+• et {*} autres petites choses : {*}	• y {0} cosas pequeñas más: {1}
+Ce qui part	Qué se borra
+Pas coché ici	No marcado aquí
+La corbeille, les rapports de plantage, les anciens pilotes et mises à jour, les caches des shaders : tu peux les choisir sur la page Nettoyage.	La papelera, los informes de fallos, los controladores y actualizaciones antiguos, las cachés de sombreadores: puedes elegirlos en la página Limpieza.
+Choisir sur la page	Elegir en la página
+Tes documents, images, vidéos, Bureau, téléchargements et OneDrive. Les mots de passe, cookies, historique et onglets des navigateurs. Les réglages, le registre, Defender et l'Observateur d'événements.	Tus documentos, imágenes, vídeos, Escritorio, descargas y OneDrive. Las contraseñas, cookies, historial y pestañas de los navegadores. Los ajustes, el registro, Defender y el Visor de eventos.
+Simulation : {*} seraient partis, rien n'a été supprimé.	Simulación: se habrían borrado {0}, no se borró nada.
+{*} libérés.	{0} liberados.
+{*} fichiers ouverts par une appli sont restés : ferme-la, puis relance le nettoyage.	Quedaron {0} archivos abiertos por una aplicación: ciérrala y vuelve a lanzar la limpieza.
+Nettoyage : {*} libérés ({*} fichiers supprimés, {*} en cours d'utilisation laissés).	Limpieza: {0} liberados ({1} archivos borrados, {2} en uso conservados).
+Nettoyage : {*}	Limpieza: {0}
+Un nettoyage est déjà en cours.	Ya hay una limpieza en curso.
+trop long, laissé de côté	demasiado largo, omitido
+trop long, arrêté	demasiado largo, detenido
+arrêté	detenido
+Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.	Ya hay una limpieza en curso: síguela en la tarjeta o en el registro de abajo.
+Rien à nettoyer : ton PC est déjà propre.	Nada que limpiar: tu PC ya está limpio.
+Rien à nettoyer à {*}.	Nada que limpiar a las {0}.
+En attente de ta réponse…	Esperando tu respuesta…
+Annulé : rien n'a été supprimé.	Cancelado: no se borró nada.
+Pas fait : voir le journal.	No hecho: ver el registro.
+Terminé à {*} : {*}	Terminado a las {0}: {1}
+Arrêté à {*} : {*}	Detenido a las {0}: {1}
+Bibliothèques et listes de règles livrées dans l'exe, avec leur licence.	Bibliotecas y listas de reglas incluidas en el exe, con su licencia.
+Licence CC BY-SA 4.0	Licencia CC BY-SA 4.0
+builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles des nettoyeurs de Windows (Winsys.ini, Winsys2.ini) sont incluses telles quelles ; le moteur de la page Nettoyage est réécrit ici, son .exe n'est ni inclus ni lancé.	builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Sus reglas de los limpiadores de Windows (Winsys.ini, Winsys2.ini) se incluyen tal cual; el motor de la página Limpieza está reescrito aquí, su .exe no se incluye ni se ejecuta.
+Projet Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, la liste des caches, journaux et fichiers temporaires de milliers d'applis, est incluse sans changement (version livrée avec FluentCleaner). Tweakium n'en montre que les règles sûres.	Proyecto Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, la lista de cachés, registros y archivos temporales de miles de aplicaciones, se incluye sin cambios (versión incluida con FluentCleaner). Tweakium solo muestra sus reglas seguras.
+Effets visuels	Efectos visuales
+Animations, ombres et transparence : les cases de Windows, une par interrupteur.	Animaciones, sombras y transparencia: las casillas de Windows, un interruptor cada una.
+Comme « meilleures performances » de Windows	Como «mejor rendimiento» de Windows
+Tout couper	Desactivar todo
+{*} effet encore actif	{0} efecto aún activo
+{*} effets encore actifs	{0} efectos aún activos
+Tous ces effets sont coupés.	Todos estos efectos están desactivados.
+Le lissage des polices et les miniatures restent.	El suavizado de fuentes y las miniaturas se mantienen.
+Peu utile : l'animation des fenêtres est coupée.	Poco útil: la animación de las ventanas está desactivada.
+L'ombre autour de la fenêtre disparaît.	La sombra alrededor de la ventana desaparece.
+Pris en compte à la prochaine ouverture de session.	Se aplicará en el próximo inicio de sesión.
+UserPreferencesMask illisible.	UserPreferencesMask ilegible.
+Couper Peek	Desactivar Peek
+Survoler une miniature de la barre des tâches n'affiche plus la fenêtre en grand, avec tout le reste devenu transparent.	Pasar el ratón sobre una miniatura de la barra de tareas ya no muestra la ventana en grande con todo lo demás transparente.
+Ceux que cet aperçu gêne quand la souris passe sur la barre des tâches.	Quienes se molestan con esta vista previa al pasar el ratón por la barra de tareas.
+L'aperçu en grand au survol. Les miniatures restent.	La vista previa en grande al pasar el ratón. Las miniaturas se mantienen.
+Plus d'aperçu en grand au survol de la barre des tâches.	Sin vista previa en grande al pasar por la barra de tareas.
+Couper l'ombre sous le pointeur	Desactivar la sombra del puntero
+Le pointeur de la souris n'a plus sa petite ombre.	El puntero del ratón pierde su pequeña sombra.
+Ceux qui préfèrent un pointeur net.	Quienes prefieren un puntero nítido.
+L'ombre du pointeur, rien d'autre.	La sombra del puntero, nada más.
+Pointeur de la souris sans ombre.	Puntero del ratón sin sombra.
+Déplacer les fenêtres en contour seul	Mover las ventanas solo con su contorno
+Quand tu déplaces ou redimensionnes une fenêtre, seul son contour suit la souris ; son contenu se redessine une fois lâchée.	Cuando mueves o cambias el tamaño de una ventana, solo su contorno sigue al ratón; su contenido se vuelve a dibujar al soltarla.
+Les PC très modestes, le Bureau à distance et les machines virtuelles.	Los PC muy modestos, el Escritorio remoto y las máquinas virtuales.
+Tu ne vois plus le contenu de la fenêtre pendant que tu la bouges.	Ya no ves el contenido de la ventana mientras la mueves.
+Seul le contour suit la souris quand tu bouges une fenêtre.	Solo el contorno sigue al ratón al mover una ventana.
+Rectangle de sélection sans transparence	Rectángulo de selección sin transparencia
+Le rectangle que tu traces à la souris pour sélectionner des fichiers devient un simple pointillé, au lieu d'un cadre bleu transparent.	El rectángulo que dibujas con el ratón para seleccionar archivos se convierte en una simple línea de puntos en lugar de un marco azul transparente.
+Ceux qui préfèrent un affichage sobre.	Quienes prefieren una apariencia sobria.
+Le cadre bleu transparent. La sélection marche pareil.	El marco azul transparente. La selección funciona igual.
+Un simple pointillé quand tu sélectionnes à la souris.	Una simple línea de puntos al seleccionar con el ratón.
+Couper le glissement des listes déroulantes	Desactivar el deslizamiento de las listas desplegables
+Les listes déroulantes (une case avec une petite flèche) s'ouvrent d'un coup au lieu de glisser.	Las listas desplegables (una casilla con una flechita) se abren de golpe en lugar de deslizarse.
+Ceux qui veulent des listes qui répondent tout de suite.	Quienes quieren listas que respondan al instante.
+Le petit glissement à l'ouverture.	El pequeño deslizamiento al abrir.
+Les listes déroulantes s'ouvrent d'un coup.	Las listas desplegables se abren de golpe.
+Couper l'ombre sous les fenêtres	Desactivar la sombra de las ventanas
+Les fenêtres n'ont plus d'ombre autour d'elles. Quand elles se chevauchent, on distingue moins bien celle de devant.	Las ventanas ya no tienen sombra alrededor. Cuando se superponen, cuesta más distinguir la de delante.
+Ceux qui préfèrent un affichage plat.	Quienes prefieren una apariencia plana.
+L'ombre qui détache chaque fenêtre de celles de derrière.	La sombra que separa cada ventana de las de detrás.
+Fenêtres sans ombre autour.	Ventanas sin sombra alrededor.
+Couper les animations de la barre des tâches	Desactivar las animaciones de la barra de tareas
+Les icônes et les miniatures de la barre des tâches apparaissent sans animation.	Los iconos y las miniaturas de la barra de tareas aparecen sin animación.
+Ceux qui veulent une barre des tâches qui répond tout de suite.	Quienes quieren una barra de tareas que responda al instante.
+Les petites animations de la barre.	Las pequeñas animaciones de la barra.
+Barre des tâches sans animations.	Barra de tareas sin animaciones.
+Couper les animations dans les fenêtres	Desactivar las animaciones dentro de las ventanas
+Les boutons, les barres de défilement et les autres éléments des fenêtres changent d'état sans fondu ni animation.	Los botones, las barras de desplazamiento y los demás elementos de las ventanas cambian de estado sin fundido ni animación.
+Ceux qui veulent un affichage qui répond tout de suite.	Quienes quieren una pantalla que responda al instante.
+Les petites transitions des boutons et des listes.	Las pequeñas transiciones de botones y listas.
+Boutons et listes sans transitions.	Botones y listas sin transiciones.
+Couper l'animation des fenêtres (réduire, agrandir)	Desactivar la animación de las ventanas (minimizar, maximizar)
+Réduire, agrandir ou ouvrir une fenêtre se fait d'un coup, sans animation. C'est l'effet le plus visible : tout paraît plus rapide.	Minimizar, maximizar o abrir una ventana ocurre de golpe, sin animación. Es el efecto más visible: todo parece más rápido.
+Ceux qui veulent un Windows qui répond tout de suite.	Quienes quieren un Windows que responda al instante.
+L'animation qui montre où part la fenêtre réduite.	La animación que muestra adónde va la ventana minimizada.
+Réduire et agrandir les fenêtres d'un coup.	Minimizar y maximizar las ventanas de golpe.
+Garder l'aperçu des fenêtres réduites	Guardar la vista previa de las ventanas minimizadas
+Windows garde en mémoire la dernière image de chaque fenêtre réduite : sa miniature dans la barre des tâches s'affiche aussitôt. C'est la seule case de cette liste que l'interrupteur coche au lieu de la décocher.	Windows guarda en memoria la última imagen de cada ventana minimizada: su miniatura en la barra de tareas aparece al instante. Es la única casilla de esta lista que el interruptor marca en lugar de desmarcarla.
+Ceux qui réduisent beaucoup de fenêtres et les reconnaissent à leur miniature.	Quienes minimizan muchas ventanas y las reconocen por su miniatura.
+Un peu de mémoire pour ces images, et la miniature montre la fenêtre telle qu'elle était au moment de la réduire.	Algo de memoria para esas imágenes, y la miniatura muestra la ventana tal como estaba al minimizarla.
+Les fenêtres réduites gardent leur image dans la barre des tâches.	Las ventanas minimizadas conservan su imagen en la barra de tareas.
+Couper le défilement doux des listes	Desactivar el desplazamiento suave de las listas
+Les listes des fenêtres classiques défilent d'un cran à la fois, sans glisser.	Las listas de las ventanas clásicas se desplazan paso a paso, sin deslizarse.
+Ceux qui veulent un défilement qui répond tout de suite.	Quienes quieren un desplazamiento que responda al instante.
+Le défilement en douceur dans ces listes.	El desplazamiento suave en esas listas.
+Les listes défilent sans glisser.	Las listas se desplazan sin deslizarse.
+Couper le fondu après un clic dans un menu	Desactivar el fundido tras un clic en un menú
+Le choix que tu cliques dans un menu disparaît d'un coup au lieu de s'effacer doucement.	La opción en la que haces clic en un menú desaparece de golpe en lugar de desvanecerse.
+Ceux qui veulent des menus qui répondent tout de suite.	Quienes quieren menús que respondan al instante.
+Le petit fondu à la fermeture du menu.	El pequeño fundido al cerrar el menú.
+Les menus se ferment d'un coup après un clic.	Los menús se cierran de golpe tras un clic.
+Couper le fondu des infobulles	Desactivar el fundido de la información sobre herramientas
+Les infobulles (le petit texte qui apparaît quand la souris s'arrête sur un bouton) s'affichent d'un coup.	La información sobre herramientas (el textito que aparece cuando el ratón se detiene sobre un botón) aparece de golpe.
+Ceux qui préfèrent un affichage sans effets.	Quienes prefieren una pantalla sin efectos.
+Le fondu à l'apparition des infobulles.	El fundido al aparecer la información sobre herramientas.
+Les infobulles s'affichent d'un coup.	La información sobre herramientas aparece de golpe.
+Couper le fondu des menus	Desactivar el fundido de los menús
+Les menus (clic droit, menus des fenêtres classiques) s'ouvrent d'un coup au lieu d'apparaître en fondu ou en glissant.	Los menús (clic derecho, menús de las ventanas clásicas) se abren de golpe en lugar de aparecer con fundido o deslizándose.
+L'effet d'ouverture des menus.	El efecto de apertura de los menús.
+Les menus s'ouvrent d'un coup.	Los menús se abren de golpe.
+Couper le lissage des polices	Desactivar el suavizado de fuentes
+Le texte de Windows s'affiche sans lissage : les lettres ont des bords en escalier. Sur un PC actuel, ça n'accélère rien de visible.	El texto de Windows se muestra sin suavizado: las letras tienen bordes en escalera. En un PC actual, no acelera nada visible.
+Presque personne : seulement ceux qui aiment les lettres en pixels nets.	Casi nadie: solo quienes prefieren letras de píxeles nítidos.
+Le texte devient pixelisé et plus fatigant à lire, partout dans Windows.	El texto se ve pixelado y cansa más leerlo, en todo Windows.
+Lettres en escalier, partout dans Windows.	Letras en escalera, en todo Windows.
+Couper l'ombre des noms d'icônes du Bureau	Desactivar la sombra de los nombres de los iconos del escritorio
+Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, il devient difficile à lire.	El nombre de los iconos del escritorio se muestra sin sombra. Con un fondo de pantalla claro, cuesta leerlo.
+Ceux qui ont un fond d'écran uni et foncé.	Quienes tienen un fondo de pantalla liso y oscuro.
+L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	La sombra que mantiene el nombre legible sobre cualquier fondo de pantalla.
+Noms des icônes du Bureau sans ombre.	Nombres de los iconos del escritorio sin sombra.

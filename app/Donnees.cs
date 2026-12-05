@@ -102,6 +102,8 @@ namespace Tweakium
         // (action ponctuelle) ; PasDeDefaut : pas de réglage de base de Windows à remettre avec l'interrupteur.
         public IList Verifier = new object[0];
         public bool NonVerifiable, PasDeDefaut;
+        public bool DefautScript;   // le réglage de base de Windows est remis par un script du moteur (pas par des valeurs du registre)
+        public bool Performances;   // effets visuels : fait partie de « Tout couper » (comme « meilleures performances » dans Windows)
         public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
         public bool Recommande { get { return Presets.Contains("Recommande"); } }
         // Lot d'applis : plusieurs motifs séparés par des virgules dans Appx.
@@ -190,6 +192,7 @@ namespace Tweakium
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
                 t.Verifier = J.A(o, "Verifier"); t.NonVerifiable = J.B(o, "NonVerifiable"); t.PasDeDefaut = J.B(o, "PasDeDefaut");
+                t.DefautScript = J.B(o, "DefautScript"); t.Performances = J.B(o, "Performances");
                 t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Court + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
                 if (!L.Fr)
                 {

@@ -5,6 +5,7 @@ The source code of the Tweakium window: C# 5 and WPF on .NET Framework 4, which 
 - `Programme.cs` starts the app; `Fenetre.xaml` and `Fenetre.cs` are the main window.
 - `Page*.cs` are the pages (home, settings, services, Nvidia, uninstall, diagnostics…).
 - `Moteur.cs` runs the PowerShell engine ([`../engine`](../engine)) in its own thread; `Silencieux.cs` and `HotePS.cs` run the other scripts inside the app, with no window.
+- `Nettoyage.cs` is the engine of the Cleanup page and of the "Clean up the PC" tile: it reads the Winapp2 rules, keeps only the safe ones for the apps found on the PC, explains each one, and calls the Disk Cleanup handlers of Windows directly (no `cleanmgr.exe`).
 - `Notifications.cs` shows Windows notifications when Tweakium is not in front of you (new version, long task finished, settings undone by Windows), and keeps Tweakium in the background next to the clock when you choose it.
 - `Langue.cs` translates the interface with the files in [`../languages`](../languages).
 - `AutoTest.cs` is the self-test (`Tweakium.exe -Simulation -Test <file>`), run by GitHub Actions.

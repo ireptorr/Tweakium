@@ -706,32 +706,57 @@ namespace Tweakium
             return w;
         }
 
+        // « Nettoyer le PC » : la sélection sans risque de la page Nettoyage (fichiers temporaires de Windows, journaux, caches
+        // des applis et des navigateurs, restes de Windows Update, nettoyeurs de Windows sans risque). D'abord la taille, puis
+        // la confirmation, puis le nettoyage, sans cleanmgr.exe (il restait bloqué sur les rapports d'erreurs de Windows).
         void Nettoyer()
         {
-            if (!U.Oui("Nettoyer le PC ?\n\n• fichiers temporaires (les tiens et ceux de Windows) de plus de 2 heures ;\n• nettoyage de disque de Windows : caches, journaux, restes des mises à jour.\n\nLa Corbeille, ton dossier Téléchargements et l'ancienne installation de Windows ne sont pas touchés.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Quelques minutes.")) return;
-            LancerScript("Nettoyer", "Nettoyage du PC", CodeNettoyage);
+            if (tuilesOccupees.Contains("Nettoyer") || Nettoyage.EnCours) { Journal.Ecrire("Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.", "Attention"); return; }
+            tuilesOccupees.Add("Nettoyer");
+            EtatTuile("Nettoyer", "Je regarde ce qui peut partir…");
+            var o = Progression.Commencer(Nettoyage.CleTuile, null, null, null);
+            Progression.Etape(o, "Je regarde ce qui peut partir…");
+            List<RegleNettoyage> sel = null;
+            U.Fond(delegate
+            {
+                sel = Nettoyage.SelectionSure();
+                Nettoyage.Analyser(sel, delegate (int i, int n, RegleNettoyage r) { if (n > 0) Progression.Pourcent(o, i * 100.0 / n); }, null);
+            }, delegate
+            {
+                long total = sel == null ? 0 : sel.Where(r => r.Analyse != null && r.Analyse.Octets > 0).Sum(r => r.Analyse.Octets);
+                if (total <= 0)
+                {
+                    Progression.Finir(o, 1, "Rien à nettoyer : ton PC est déjà propre.");
+                    tuilesOccupees.Remove("Nettoyer");
+                    EtatTuile("Nettoyer", "Rien à nettoyer à " + DateTime.Now.ToString("HH:mm") + ".");
+                    return;
+                }
+                Progression.Indetermine(o);
+                Progression.Etape(o, "En attente de ta réponse…");
+                var rep = Boite.Montrer(Nettoyage.Confirmation(sel, true));
+                if (rep != MessageBoxResult.Yes)
+                {
+                    Progression.Finir(o, 3, "Annulé : rien n'a été supprimé.");
+                    tuilesOccupees.Remove("Nettoyer");
+                    EtatTuile("Nettoyer", null);
+                    if (rep == MessageBoxResult.No) FenetrePrincipale.Instance.Montrer(Nettoyage.Cle);
+                    return;
+                }
+                EtatTuile("Nettoyer", null);
+                bool stop = false;
+                o.Arreter = delegate { stop = true; };
+                o.QuestionArret = "Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.";
+                BilanNettoyage b = null;
+                U.Fond(delegate { b = Nettoyage.Nettoyer(sel, o, delegate { return stop; }); }, delegate
+                {
+                    tuilesOccupees.Remove("Nettoyer");
+                    if (b == null) { Progression.Finir(o, 2, "Le nettoyage n'a pas pu se faire : voir le journal."); EtatTuile("Nettoyer", "Pas fait : voir le journal."); return; }
+                    string fin = Nettoyage.Fin(b);
+                    Progression.Finir(o, b.Arrete ? 3 : 1, fin);
+                    EtatTuile("Nettoyer", (b.Arrete ? "Arrêté à " : "Terminé à ") + DateTime.Now.ToString("HH:mm") + " : " + fin);
+                });
+            });
         }
-
-        const string CodeNettoyage =
-@"$lettre = $env:SystemDrive.TrimEnd(':')
-$avant = (Get-PSDrive -Name $lettre).Free
-Write-Host 'Fichiers temporaires…'
-$garder = Join-Path $env:TEMP 'Tweakium'
-$limite = (Get-Date).AddHours(-2)
-foreach ($d in @($env:TEMP, (Join-Path $env:SystemRoot 'Temp'))) {
-    Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -ne $garder -and $_.LastWriteTime -lt $limite } |
-        ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
-}
-Write-Host 'Nettoyage de disque de Windows (plusieurs minutes parfois)…'
-$base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
-$exclus = @('Recycle Bin', 'Previous Installations', 'DownloadsFolder', 'Windows ESD installation files')
-Get-ChildItem $base | Where-Object { $exclus -notcontains $_.PSChildName } | ForEach-Object { New-ItemProperty -Path $_.PSPath -Name StateFlags0099 -Value 2 -PropertyType DWord -Force | Out-Null }
-Start-Process ""$env:SystemRoot\System32\cleanmgr.exe"" -ArgumentList '/sagerun:99' -WindowStyle Hidden -Wait
-Get-ChildItem $base | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name StateFlags0099 -ErrorAction SilentlyContinue }
-$gagne = [math]::Max(0, (Get-PSDrive -Name $lettre).Free - $avant)
-Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:SystemDrive) -ForegroundColor Green
-";
 
         void MettreAJour()
         {

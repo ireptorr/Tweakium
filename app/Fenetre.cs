@@ -274,7 +274,7 @@ namespace Tweakium
             // Menu rangé en catégories qui se déplient (voir OrdreMenu) ; l'Accueil reste seul en haut.
             Ajouter(new PageAccueil(), null);
             foreach (var c in Categories) GroupeMenuDe(c[0]);   // catégories dans cet ordre, sous l'Accueil
-            foreach (var th in Cat.Themes) Ajouter(th.Nom == PageExplorateur.Nom ? new PageExplorateur(th) : new PageTheme(th), "Réglages");
+            foreach (var th in Cat.Themes) Ajouter(th.Nom == PageExplorateur.Nom ? new PageExplorateur(th) : th.Nom == PageInterface.Nom ? new PageInterface(th) : new PageTheme(th), "Réglages");
             Ajouter(new PageServices(), "Réglages");
             Ajouter(new PageNvidia(), "Réglages");
             Ajouter(new PageNvidiaAvance(), "Réglages");
@@ -291,6 +291,7 @@ namespace Tweakium
             Ajouter(new PageMesures(), "Windows");
             Ajouter(new PageMenu(), "Windows");
             Ajouter(new PageOutils(), "Windows");
+            Ajouter(new PageNettoyage(), "Windows");
             Ajouter(new PageCredits(), "Tweakium");
             Ajouter(new PageAPropos(), "Tweakium");
             RangerMenu();
@@ -341,7 +342,7 @@ namespace Tweakium
             new[] { "Jeu et performances", "Performances" }, new[] { "Graphismes", "Performances" }, new[] { "Nvidia", "Performances" }, new[] { "Nvidia avancé", "Performances" }, new[] { "Alimentation et démarrage", "Performances" }, new[] { "Carte réseau", "Performances" },
             new[] { "Confidentialité et réseau", "Confidentialité" }, new[] { "Confidentialité", "Confidentialité" }, new[] { "Réseau", "Confidentialité" }, new[] { "Navigateurs", "Confidentialité" },
             new[] { "Interface", "Apparence" }, new[] { "Explorateur Windows", "Apparence" }, new[] { "Menu clic droit", "Apparence" },
-            new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
+            new[] { "Nettoyage", "Système" }, new[] { "Applis Windows", "Système" }, new[] { "Services", "Système" }, new[] { "Mises à jour", "Système" }, new[] { "Sécurité", "Système" }, new[] { "Outils", "Système" },
             new[] { "Diagnostic", "Diagnostic" }, new[] { "Mesures", "Diagnostic" },
             new[] { "Logiciels", "Logiciels" }, new[] { "Désinstaller", "Logiciels" }, new[] { "Démarrage", "Logiciels" }, new[] { "Pilotes", "Logiciels" },
             new[] { "Réinstallation", "Réinstaller Windows" }, new[] { "Après réinstallation", "Réinstaller Windows" },

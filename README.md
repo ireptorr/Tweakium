@@ -54,6 +54,23 @@ The first stable version, after two betas.
 - 🪜 **Reinstall steps that follow each other**: when a step succeeds, the page slides to the next one.
 - 🎨 **A calmer look**: one colour per page, real software logos, clearer details.
 
+<!-- update-1.0 -->
+
+### 📦 Updated on December 5, 2026
+
+The `Tweakium.exe` of version 1.0 was replaced with a new build that adds:
+
+- 🧹 **A new Cleanup page** (*System*, first entry): it reads the Winapp2 and FluentCleaner rules and only shows the apps found on your PC, with the size before anything is deleted. Every line says what goes, what happens afterwards and how risky it is. Nothing orange or red is checked by default, and browser passwords, cookies, history and tabs are never touched. The *Clean up the PC* tile on the home screen now runs the risk-free selection, shows the size first and no longer gets stuck.
+- ✨ **Visual effects, one switch per box**: the *Interface* page gets a *Visual effects* category with the 17 boxes of Windows' Performance Options, each with its own switch, applied right away without signing out. *Turn all off* does what Windows' "Adjust for best performance" does, but keeps font smoothing and thumbnails.
+- 🗑️ **Uninstall that waits for the real end**: Tweakium follows the uninstaller even when it relaunches itself or hands over to Steam or Epic Games, then looks for leftovers on its own, now including file types, links, right-click entries and File Explorer extensions.
+- 🚀 **Start Tweakium with Windows**, hidden next to the clock and ready to notify you. Off by default, in *About › Notifications*.
+- 🖼️ **No more black squares** on desktop icons when the shortcut arrows are removed: Tweakium uses a truly transparent icon, and repairs PCs where the old setting left them.
+- 💬 **A clearer menu**: each line's tooltip says what its number counts, browsers show their real logos, and search boxes get a clear button.
+
+The version number is still 1.0, so the in-app update doesn't offer this build: if you downloaded Tweakium 1.0 earlier, [download it again](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) and put it in place of the old file. Your settings are kept.
+
+<!-- /update-1.0 -->
+
 ## ✨ Highlights
 
 - 🔘 **One switch per setting**, showing the real state of your PC, even what Windows or another tool already did. Turn it on, it's done right away; turn it off, it's undone. A message at the bottom confirms each change, with a button to undo it.
@@ -97,6 +114,10 @@ The first stable version, after two betas.
     <td width="50%"><img src="docs/screenshots/en/update.png" alt="A new version is available"><br><sub>🔄 <b>Updates</b>: a new version installs itself in one click.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="White theme"><br><sub>🌓 <b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
+  </tr>
 </table>
 
 ## 🧰 What's inside
@@ -108,12 +129,12 @@ The first stable version, after two betas.
 | 🔌 **Network adapter** | Your card's hidden settings (power saving, flow control, buffers, interrupt moderation, Nagle), only what your driver offers, with advice for each. |
 | 🔒 **Privacy** | Telemetry, ads, tracking, Copilot and Recall, suggestions, history, DNS, firewall block lists. |
 | 🌐 **Browsers** | Chrome, Brave, Firefox and Edge made lighter through their **official policies**: no background apps, telemetry, ads or gimmicks. |
-| 🎨 **Appearance** | Taskbar, Start menu, a **File Explorer** page with everything about it, and a live preview of the real right-click menu to remove what you don't want. |
-| ⚙️ **System** | Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security, and one-off tools and repairs. |
+| 🎨 **Appearance** | Taskbar, Start menu, Windows' **visual effects** (one switch per box), a **File Explorer** page with everything about it, and a live preview of the real right-click menu to remove what you don't want. |
+| ⚙️ **System** | A **Cleanup** page (caches, logs and temporary files of the apps on your PC, each line saying what goes and whether it is risky), Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security, and one-off tools and repairs. |
 | 🩺 **Diagnostics** | Freezes and crashes, disk health, temperatures, memory test, hardware advice, and FPS, startup and latency measurements. |
 | 📦 **Software** | Install hundreds of apps with winget, uninstall them cleanly with their leftovers, sort startup programs, get only the drivers you need. |
 | 💿 **Reinstall Windows** | Which version to pick, the ISO downloaded in the app, backup, your own ISO with your language and profile, the USB stick, and putting everything back afterwards. |
-| 🔔 **Tweakium** | Updates in one click, Windows notifications, background mode next to the clock, and credits for every source. |
+| 🔔 **Tweakium** | Updates in one click, Windows notifications, background mode next to the clock, starting with Windows, and credits for every source. |
 
 ## 🛡️ Built not to break anything
 
@@ -164,6 +185,8 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[massgrave.dev](https://massgrave.dev/)**: the list of official Microsoft ISOs (downloads only, no activation script).
 - **[Internet Archive](https://archive.org/)**: public copies of Windows ISOs, used only when their checksum is Microsoft's.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** by Microsoft, BSD license: the in-app window where a file host's page opens.
+- **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, CC BY-SA 4.0 license: `Winapp2.ini`, the list of caches, logs and temporary files of thousands of apps, included unchanged for the Cleanup page (only its safe rules are shown).
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** by Builtbybel, MIT license: the idea of the Cleanup page and its Windows Disk Cleanup rules (`Winsys.ini`, `Winsys2.ini`), included unchanged. The cleaning engine is rewritten in Tweakium; FluentCleaner's exe is neither included nor run.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** by Intel, MIT license: frames per second measurement, downloaded from its official repository, not included.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** by TheConfax, MIT license: extension installed from the official browser stores, only if you turn on the setting that blocks passkeys.
 

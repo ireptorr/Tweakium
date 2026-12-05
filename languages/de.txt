@@ -3182,7 +3182,7 @@ Mode sombre forcé sur tous les sites dans Chrome (flag)	Erzwungener Dunkelmodus
 Mode sombre forcé sur tous les sites dans Edge (flag)	Erzwungener Dunkelmodus auf allen Seiten in Edge (Flag)
 Mode sombre pour Windows et les applis	Dunkelmodus für Windows und Apps
 Mode sombre pour Windows et les applis.	Dunkelmodus für Windows und Apps.
-Mode sombre, effets, couleurs et bureau.	Dunkler Modus, Effekte, Farben und Desktop.
+Mode sombre, couleurs, icônes et bureau.	Dunkler Modus, Farben, Symbole und Desktop.
 Modifiable par l'utilisateur	Vom Benutzer änderbar
 Modifier	Ändern
 Modifier la résolution	Auflösung ändern
@@ -7195,3 +7195,313 @@ Désinstaller {*}	{0} deinstallieren
 Retirer {*}	{0} entfernen
 restes trouvés	Reste gefunden
 reste trouvé	Rest gefunden
+Nettoyage	Bereinigung
+Windows	Windows
+Fichiers temporaires, journaux et caches de Windows	Temporäre Dateien, Protokolle und Caches von Windows
+Nettoyage de disque de Windows	Windows-Datenträgerbereinigung
+Les nettoyeurs de Windows, appelés directement	Die Bereiniger von Windows, direkt aufgerufen
+Caches seulement : mots de passe, cookies, historique et onglets ne sont jamais touchés	Nur Caches: Passwörter, Cookies, Verlauf und Tabs werden nie angefasst
+Lanceurs et jeux : caches, journaux, rapports de plantage	Launcher und Spiele: Caches, Protokolle, Absturzberichte
+Internet et messagerie	Internet und Messaging
+Messageries, partage et appels	Messenger, Freigabe und Anrufe
+Musique, vidéo, photo et dessin	Musik, Video, Foto und Zeichnen
+Applications	Anwendungen
+Les autres applis de ce PC	Die anderen Apps auf diesem PC
+Petits outils, pilotes et logiciels des fabricants	Kleine Tools, Treiber und Herstellersoftware
+Caches, journaux et fichiers temporaires des applis de ce PC. Chaque ligne dit ce qui part, ce qui se passe après, et si c'est risqué.	Caches, Protokolle und temporäre Dateien der Apps auf diesem PC. Jede Zeile sagt, was gelöscht wird, was danach passiert und ob es riskant ist.
+Je regarde ce qui peut partir…	Ich schaue, was weg kann…
+Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.	Nur die auf diesem PC installierten Apps. Währenddessen wird nichts gelöscht.
+Analyse : {*} sur {*}	Analyse: {0} von {1}
+Coché, à libérer	Ausgewählt, freizugeben
+Trouvé en tout	Insgesamt gefunden
+Applis reconnues	Erkannte Apps
+ligne	Zeile
+lignes	Zeilen
+cochée	ausgewählt
+cochées	ausgewählt
+ligne cochée	Zeile ausgewählt
+lignes cochées	Zeilen ausgewählt
+Sélection conseillée	Empfohlene Auswahl
+Coche seulement les lignes sans risque, comme la tuile « Nettoyer le PC » de l'Accueil.	Wählt nur die risikofreien Zeilen aus, wie die Kachel „PC bereinigen“ auf der Startseite.
+Analyser à nouveau	Erneut analysieren
+Nettoyer ({*})	Bereinigen ({0})
+Ton PC est déjà propre.	Dein PC ist schon sauber.
+Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer.	Keine App auf diesem PC hat Cache, Protokolle oder temporäre Dateien zum Löschen.
+{*} peuvent partir sans risque.	{0} können ohne Risiko weg.
+Rien de sans risque à supprimer.	Nichts Risikofreies zu löschen.
+Coche ou décoche, puis « Nettoyer ». Les lignes orange ou rouges te demandent avant.	Aus- oder abwählen, dann „Bereinigen“. Orange oder rote Zeilen fragen dich vorher.
+taille inconnue	Größe unbekannt
+Cocher « {*} » ?	„{0}“ auswählen?
+Ce qui se passe après	Was danach passiert
+Cocher	Auswählen
+Comment	Wie
+Tweakium appelle le nettoyeur « {*} » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers.	Tweakium ruft den Windows-Bereiniger „{0}“ auf, denselben wie die Datenträgerbereinigung. Er findet und löscht seine Dateien selbst.
+fichier	Datei
+fichiers	Dateien
+• et {*} autres dossiers	• und {0} weitere Ordner
+Où ({*})	Wo ({0})
+Quelques fichiers	Einige Dateien
+Pas tout lu	Nicht alles lesbar
+D'où vient la règle	Woher die Regel kommt
+Winapp2.ini (projet Winapp2) : « {*} ». Le registre n'est jamais nettoyé.	Winapp2.ini (Projekt Winapp2): „{0}“. Die Registry wird nie bereinigt.
+{*}.ini (FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	{0}.ini (FluentCleaner): „{1}“. Die Registry wird nie bereinigt.
+Note des auteurs de la règle (en anglais)	Hinweis der Autoren der Regel (auf Englisch)
+Jamais touché	Nie angefasst
+Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.	Tweakium behält nur die Regeln, die Caches, Protokolle und temporäre Dateien löschen. Regeln, die Passwörter, Cookies, Verlauf, Sitzungen, Formulare, Sicherungen, Lizenzen oder Defender betreffen, werden nie angezeigt, und diese Dateien bleiben geschützt, auch wenn eine andere Regel sie trifft. Die Registry wird nie bereinigt: Man gewinnt nichts, und das Risiko ist echt. Dateien, die eine App geöffnet hat, bleiben.\n\nDie Regeln stammen von Winapp2 (Lizenz CC BY-SA 4.0) und FluentCleaner (MIT-Lizenz): siehe Seite Mitwirkende.
+Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.	Bereinigung stoppen? Was schon gelöscht ist, bleibt gelöscht.
+Le nettoyage n'a pas pu se faire : voir le journal.	Die Bereinigung konnte nicht laufen: siehe Protokoll.
+dont {*} sans risque	davon {0} risikofrei
+règle sans rien à nettoyer	Regel ohne etwas zu bereinigen
+règles sans rien à nettoyer	Regeln ohne etwas zu bereinigen
+reconnues sur ce PC	auf diesem PC erkannt
+Analyse en cours…	Analyse läuft…
+Coche ce que tu veux supprimer.	Wähle aus, was du löschen willst.
+Ancienne version de Windows (Windows.old)	Vorherige Windows-Version (Windows.old)
+La copie de ton ancien Windows, gardée après une mise à niveau.	Die Kopie deines alten Windows, nach einem Upgrade aufbewahrt.
+Impossible ensuite de revenir à l'ancienne version de Windows.	Danach ist keine Rückkehr zur vorherigen Windows-Version mehr möglich.
+Restes d'une mise à niveau de Windows	Reste eines Windows-Upgrades
+Les dossiers $Windows.~BT et $Windows.~WS.	Die Ordner $Windows.~BT und $Windows.~WS.
+À ne pas lancer pendant une mise à niveau de Windows.	Nicht während eines Windows-Upgrades starten.
+Anciennes mises à jour de Windows	Alte Windows-Updates
+Les versions remplacées des mises à jour, que Windows garde après en avoir installé de plus récentes.	Die ersetzten Versionen von Updates, die Windows nach neueren Updates aufbewahrt.
+Les mises à jour déjà installées ne pourront plus être désinstallées. Peut prendre plusieurs minutes.	Bereits installierte Updates lassen sich nicht mehr deinstallieren. Kann mehrere Minuten dauern.
+Anciens pilotes	Alte Treiber
+Les anciennes versions de tes pilotes, gardées après chaque mise à jour.	Die alten Versionen deiner Treiber, nach jedem Update aufbewahrt.
+Tu ne pourras plus revenir à un ancien pilote si le nouveau pose problème.	Du kannst nicht mehr zu einem alten Treiber zurück, wenn der neue Probleme macht.
+Journaux des mises à niveau de Windows	Protokolle der Windows-Upgrades
+Le suivi des mises à niveau passées.	Die Aufzeichnung vergangener Upgrades.
+Seulement utiles si une mise à niveau a échoué.	Nur nützlich, wenn ein Upgrade fehlgeschlagen ist.
+Fichiers écartés par une mise à niveau	Von einem Upgrade aussortierte Dateien
+Ce que Windows a mis de côté pendant une mise à niveau et n'utilise plus.	Was Windows bei einem Upgrade beiseitegelegt hat und nicht mehr nutzt.
+Plus utilisés par Windows.	Von Windows nicht mehr genutzt.
+Langues et claviers inutilisés	Unbenutzte Sprachen und Tastaturen
+Les fichiers des langues et des claviers que tu n'utilises pas.	Die Dateien der Sprachen und Tastaturen, die du nicht nutzt.
+Si tu ajoutes une langue plus tard, Windows la retélécharge.	Fügst du später eine Sprache hinzu, lädt Windows sie erneut herunter.
+Copie de Windows pour « Réinitialiser ce PC »	Windows-Kopie für „Diesen PC zurücksetzen“
+La copie de Windows qui sert à réinitialiser le PC sans internet.	Die Windows-Kopie zum Zurücksetzen des PCs ohne Internet.
+Une réinitialisation devra retélécharger Windows.	Ein Zurücksetzen muss Windows erneut herunterladen.
+Journaux du Hub de commentaires	Protokolle des Feedback-Hubs
+Les journaux gardés pour des commentaires déjà envoyés à Microsoft.	Die Protokolle zu bereits an Microsoft gesendetem Feedback.
+Plus utilisés.	Nicht mehr genutzt.
+Données de diagnostic gardées pour la visionneuse	Für die Anzeige gespeicherte Diagnosedaten
+La copie locale des données de diagnostic que la visionneuse de Windows affiche.	Die lokale Kopie der Diagnosedaten, die die Windows-Anzeige zeigt.
+Plus utilisées.	Nicht mehr genutzt.
+Morceaux de fichiers trouvés par chkdsk	Von chkdsk gefundene Dateifragmente
+Les fragments rangés dans FOUND.000, FOUND.001… par une vérification du disque.	Die Fragmente, die eine Datenträgerprüfung in FOUND.000, FOUND.001… abgelegt hat.
+Ils contiennent parfois des morceaux de fichiers abîmés.	Sie enthalten manchmal Teile beschädigter Dateien.
+Journaux de réinitialisation du PC	Protokolle zum Zurücksetzen des PCs
+Le suivi des réinitialisations passées.	Die Aufzeichnung vergangener Zurücksetzungen.
+Seulement utiles si une réinitialisation a échoué.	Nur nützlich, wenn ein Zurücksetzen fehlgeschlagen ist.
+Restes de la synchronisation hors connexion	Reste der Offline-Synchronisierung
+Les restes des fichiers hors connexion. Les fichiers synchronisés ne sont pas touchés.	Reste der Offlinedateien. Synchronisierte Dateien werden nicht angefasst.
+Cache réseau BranchCache	BranchCache-Netzwerkcache
+Le cache des fichiers partagés sur les réseaux d'entreprise.	Der Cache für in Firmennetzwerken freigegebene Dateien.
+Il se remplit à nouveau si besoin.	Er füllt sich bei Bedarf wieder.
+Miniatures de l'Explorateur	Miniaturansichten im Explorer
+Les petites images des photos et vidéos montrées par l'Explorateur.	Die kleinen Bilder von Fotos und Videos, die der Explorer zeigt.
+Elles se refont quand tu rouvres un dossier.	Sie werden neu erstellt, wenn du einen Ordner wieder öffnest.
+Cache Internet de Windows	Windows-Internetcache
+Les pages gardées par les applis qui utilisent le moteur Internet de Windows.	Die Seiten, die Apps mit der Windows-Internet-Engine aufbewahren.
+Ça se refait tout seul.	Das baut sich von selbst neu auf.
+Image mémoire du dernier écran bleu	Speicherabbild des letzten Bluescreens
+Le fichier MEMORY.DMP écrit lors d'un écran bleu.	Die Datei MEMORY.DMP, die bei einem Bluescreen geschrieben wird.
+La page Diagnostic ne pourra plus dire pourquoi le PC a planté.	Die Diagnose-Seite kann dann nicht mehr sagen, warum der PC abgestürzt ist.
+Rapports d'écrans bleus	Bluescreen-Berichte
+Les petits rapports du dossier Minidump.	Die kleinen Berichte im Ordner Minidump.
+Journaux d'installation de Windows	Windows-Installationsprotokolle
+Le suivi de l'installation de Windows.	Die Aufzeichnung der Windows-Installation.
+Seulement utiles si l'installation a échoué.	Nur nützlich, wenn die Installation fehlgeschlagen ist.
+Anciens modules ActiveX téléchargés	Alte heruntergeladene ActiveX-Module
+Les modules que d'anciens sites faisaient télécharger.	Die Module, die alte Websites herunterladen ließen.
+Fichiers temporaires de Windows	Temporäre Windows-Dateien
+Les fichiers laissés par les programmes dans les dossiers Temp. Ceux des 2 dernières heures sont gardés.	Die Dateien, die Programme in den Temp-Ordnern lassen. Die der letzten 2 Stunden bleiben.
+Plus utilisés par personne.	Von niemandem mehr genutzt.
+Journaux de Windows	Windows-Protokolle
+Le suivi que Windows écrit (installations, diagnostics, mises à jour).	Die Aufzeichnungen, die Windows schreibt (Installationen, Diagnosen, Updates).
+Seulement utiles pour chercher une panne. L'Observateur d'événements n'est pas touché.	Nur nützlich bei der Fehlersuche. Die Ereignisanzeige wird nicht angefasst.
+Restes de Windows Update	Windows-Update-Reste
+Les journaux de Windows Update et les morceaux de mises à jour déjà installées.	Windows-Update-Protokolle und Teile bereits installierter Updates.
+Ce qui manque se retélécharge si besoin.	Was fehlt, wird bei Bedarf erneut heruntergeladen.
+Rapports d'erreurs de Windows	Windows-Fehlerberichte
+Les rapports écrits quand Windows ou une appli plante.	Die Berichte, die bei einem Absturz von Windows oder einer App geschrieben werden.
+La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté.	Die Diagnose-Seite kann dann nicht mehr sagen, warum der PC oder eine App abgestürzt ist.
+Cache des shaders DirectX	DirectX-Shader-Cache
+Les shaders compilés par les jeux.	Die von Spielen kompilierten Shader.
+Les jeux peuvent saccader quelques minutes, le temps de les refaire.	Spiele können ein paar Minuten ruckeln, bis sie neu erstellt sind.
+La liste des polices que Windows garde pour aller plus vite.	Die Schriftartenliste, die Windows zur Beschleunigung aufbewahrt.
+Les fichiers mis à la corbeille, sur tous les disques.	Die in den Papierkorb gelegten Dateien, auf allen Laufwerken.
+Ce qui est dans la corbeille ne pourra plus être récupéré.	Was im Papierkorb ist, lässt sich nicht mehr wiederherstellen.
+Caches des icônes et de l'Explorateur	Symbol- und Explorer-Caches
+Les caches des icônes, des miniatures et de la barre des tâches.	Die Caches für Symbole, Miniaturansichten und die Taskleiste.
+Les icônes peuvent rester noires ou vides jusqu'au prochain redémarrage.	Symbole können bis zum nächsten Neustart schwarz oder leer bleiben.
+Restes de Windows Installer	Windows-Installer-Reste
+Les fichiers temporaires laissés par les installations.	Die temporären Dateien, die Installationen zurücklassen.
+Dossier C:\\Drivers	Ordner C:\\Drivers
+Les pilotes décompressés par le fabricant du PC dans C:\\Drivers.	Die Treiber, die der PC-Hersteller nach C:\\Drivers entpackt hat.
+Pour réinstaller un pilote, il faudra le retélécharger.	Um einen Treiber neu zu installieren, musst du ihn erneut herunterladen.
+Notifications reçues	Empfangene Benachrichtigungen
+La liste des notifications reçues et leur cache.	Die Liste der empfangenen Benachrichtigungen und ihr Cache.
+Les notifications passées disparaissent. Tes réglages de notifications restent.	Vergangene Benachrichtigungen verschwinden. Deine Benachrichtigungseinstellungen bleiben.
+Cache des certificats	Zertifikatcache
+Les listes de certificats que Windows a téléchargées.	Die Zertifikatlisten, die Windows heruntergeladen hat.
+Ça se retélécharge tout seul.	Das wird von selbst erneut heruntergeladen.
+Corbeille	Papierkorb
+Les fichiers mis à la corbeille.	Die in den Papierkorb gelegten Dateien.
+Ils ne pourront plus être récupérés.	Sie lassen sich nicht mehr wiederherstellen.
+Shaders	Shader
+Les shaders compilés par les jeux et la carte graphique.	Die von Spielen und der Grafikkarte kompilierten Shader.
+Miniatures	Miniaturansichten
+Les petites images des photos et vidéos.	Die kleinen Bilder von Fotos und Videos.
+Elles se refont toutes seules.	Sie bauen sich von selbst neu auf.
+Plantages	Abstürze
+Les rapports écrits quand l'appli plante.	Die Berichte, die bei einem Absturz der App geschrieben werden.
+Seulement utiles pour comprendre un plantage.	Nur nützlich, um einen Absturz zu verstehen.
+Télémétrie	Telemetrie
+Les données d'utilisation préparées pour l'éditeur.	Die für den Hersteller vorbereiteten Nutzungsdaten.
+Aucun effet sur l'appli.	Keine Auswirkung auf die App.
+Historique	Verlauf
+La liste des fichiers ou éléments ouverts récemment.	Die Liste der zuletzt geöffneten Dateien oder Elemente.
+La liste de l'appli est vidée. Tes fichiers restent.	Die Liste der App wird geleert. Deine Dateien bleiben.
+Temporaires	Temporär
+Les fichiers laissés par l'appli et plus utilisés. Ceux des 2 dernières heures sont gardés.	Die von der App zurückgelassenen, nicht mehr genutzten Dateien. Die der letzten 2 Stunden bleiben.
+Journaux	Protokolle
+Les fichiers où l'appli note ce qu'elle fait.	Die Dateien, in denen die App notiert, was sie tut.
+Seulement utiles pour chercher une panne.	Nur nützlich bei der Fehlersuche.
+Cache	Cache
+Des copies que l'appli garde pour aller plus vite.	Kopien, die die App zur Beschleunigung aufbewahrt.
+Ça se refait tout seul. L'appli peut être un peu plus lente au prochain lancement.	Das baut sich von selbst neu auf. Die App startet beim nächsten Mal vielleicht etwas langsamer.
+Restes d'installation	Installationsreste
+Les fichiers d'installation et de mise à jour déjà utilisés.	Bereits genutzte Installations- und Updatedateien.
+Déjà installés : plus utiles.	Schon installiert: nicht mehr nötig.
+Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Kopien von Seiten und Bildern der Websites, damit sie schneller öffnen. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.	Das baut sich von selbst neu auf. Websites öffnen beim ersten Mal etwas langsamer.
+Les rapports d'utilisation que le navigateur prépare pour son éditeur.	Die Nutzungsberichte, die der Browser für seinen Hersteller vorbereitet.
+Aucun effet sur le navigateur.	Keine Auswirkung auf den Browser.
+Caches et journaux	Caches und Protokolle
+Les caches, journaux et fichiers temporaires de l'appli.	Caches, Protokolle und temporäre Dateien der App.
+L'appli les refait si besoin.	Die App erstellt sie bei Bedarf neu.
+Fichiers de l'appli	App-Dateien
+Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.	Caches, Protokolle und andere Dateien, die die Winapp2-Autoren für unnötig halten.
+D'autres fichiers de l'appli partent aussi (liste dans Détails) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Auch andere Dateien der App werden gelöscht (Liste unter Details): Die App kann eine Einstellung vergessen oder dich erneut anmelden lassen. Passwörter und Cookies bleiben geschützt.
+Nettoyer le PC ?	PC bereinigen?
+Environ {*} vont partir. Les lignes orange ou rouges, c'est toi qui les as cochées.	Etwa {0} werden gelöscht. Die orangen oder roten Zeilen hast du selbst ausgewählt.
+Environ {*} vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.	Etwa {0} werden gelöscht, ohne Risiko: Alles, was weg kommt, baut sich selbst neu auf oder wird nicht mehr gebraucht.
+• {*} : {*}	• {0}: {1}
+• et {*} autres petites choses : {*}	• und {0} weitere Kleinigkeiten: {1}
+Ce qui part	Was gelöscht wird
+Pas coché ici	Hier nicht ausgewählt
+La corbeille, les rapports de plantage, les anciens pilotes et mises à jour, les caches des shaders : tu peux les choisir sur la page Nettoyage.	Papierkorb, Absturzberichte, alte Treiber und Updates, Shader-Caches: Du kannst sie auf der Seite Bereinigung auswählen.
+Choisir sur la page	Auf der Seite auswählen
+Tes documents, images, vidéos, Bureau, téléchargements et OneDrive. Les mots de passe, cookies, historique et onglets des navigateurs. Les réglages, le registre, Defender et l'Observateur d'événements.	Deine Dokumente, Bilder, Videos, Desktop, Downloads und OneDrive. Passwörter, Cookies, Verlauf und Tabs der Browser. Einstellungen, Registry, Defender und Ereignisanzeige.
+Simulation : {*} seraient partis, rien n'a été supprimé.	Simulation: {0} wären gelöscht worden, nichts wurde gelöscht.
+{*} libérés.	{0} freigegeben.
+{*} fichiers ouverts par une appli sont restés : ferme-la, puis relance le nettoyage.	{0} von einer App geöffnete Dateien sind geblieben: Schließe sie und starte die Bereinigung erneut.
+Nettoyage : {*} libérés ({*} fichiers supprimés, {*} en cours d'utilisation laissés).	Bereinigung: {0} freigegeben ({1} Dateien gelöscht, {2} in Benutzung gelassen).
+Nettoyage : {*}	Bereinigung: {0}
+Un nettoyage est déjà en cours.	Eine Bereinigung läuft bereits.
+trop long, laissé de côté	zu langsam, übersprungen
+trop long, arrêté	zu langsam, gestoppt
+arrêté	gestoppt
+Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.	Eine Bereinigung läuft bereits: Verfolge sie auf der Kachel oder im Protokoll unten.
+Rien à nettoyer : ton PC est déjà propre.	Nichts zu bereinigen: Dein PC ist schon sauber.
+Rien à nettoyer à {*}.	Um {0} nichts zu bereinigen.
+En attente de ta réponse…	Warte auf deine Antwort…
+Annulé : rien n'a été supprimé.	Abgebrochen: Nichts wurde gelöscht.
+Pas fait : voir le journal.	Nicht erledigt: siehe Protokoll.
+Terminé à {*} : {*}	Fertig um {0}: {1}
+Arrêté à {*} : {*}	Gestoppt um {0}: {1}
+Bibliothèques et listes de règles livrées dans l'exe, avec leur licence.	Bibliotheken und Regellisten, die in der Exe enthalten sind, mit ihrer Lizenz.
+Licence CC BY-SA 4.0	Lizenz CC BY-SA 4.0
+builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles des nettoyeurs de Windows (Winsys.ini, Winsys2.ini) sont incluses telles quelles ; le moteur de la page Nettoyage est réécrit ici, son .exe n'est ni inclus ni lancé.	builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Seine Regeln für die Windows-Bereiniger (Winsys.ini, Winsys2.ini) sind unverändert enthalten; die Engine der Seite Bereinigung ist hier neu geschrieben, seine .exe wird weder mitgeliefert noch gestartet.
+Projet Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, la liste des caches, journaux et fichiers temporaires de milliers d'applis, est incluse sans changement (version livrée avec FluentCleaner). Tweakium n'en montre que les règles sûres.	Projekt Winapp2 (MoscaDotTo/Winapp2). Winapp2.ini, die Liste der Caches, Protokolle und temporären Dateien tausender Apps, ist unverändert enthalten (die mit FluentCleaner gelieferte Version). Tweakium zeigt davon nur die sicheren Regeln.
+Effets visuels	Visuelle Effekte
+Animations, ombres et transparence : les cases de Windows, une par interrupteur.	Animationen, Schatten und Transparenz: die Kästchen von Windows, je ein Schalter.
+Comme « meilleures performances » de Windows	Wie „Optimale Leistung“ von Windows
+Tout couper	Alles abschalten
+{*} effet encore actif	{0} Effekt noch aktiv
+{*} effets encore actifs	{0} Effekte noch aktiv
+Tous ces effets sont coupés.	Alle diese Effekte sind aus.
+Le lissage des polices et les miniatures restent.	Schriftglättung und Miniaturansichten bleiben.
+Peu utile : l'animation des fenêtres est coupée.	Wenig nützlich: Die Fensteranimation ist abgeschaltet.
+L'ombre autour de la fenêtre disparaît.	Der Schatten um das Fenster verschwindet.
+Pris en compte à la prochaine ouverture de session.	Wirkt ab der nächsten Anmeldung.
+UserPreferencesMask illisible.	UserPreferencesMask nicht lesbar.
+Couper Peek	Peek abschalten
+Survoler une miniature de la barre des tâches n'affiche plus la fenêtre en grand, avec tout le reste devenu transparent.	Wenn du mit der Maus über eine Miniaturansicht der Taskleiste fährst, wird das Fenster nicht mehr groß angezeigt, während alles andere durchsichtig wird.
+Ceux que cet aperçu gêne quand la souris passe sur la barre des tâches.	Wen diese Vorschau stört, wenn die Maus über die Taskleiste fährt.
+L'aperçu en grand au survol. Les miniatures restent.	Die große Vorschau beim Darüberfahren. Die Miniaturansichten bleiben.
+Plus d'aperçu en grand au survol de la barre des tâches.	Keine große Vorschau mehr beim Überfahren der Taskleiste.
+Couper l'ombre sous le pointeur	Zeigerschatten abschalten
+Le pointeur de la souris n'a plus sa petite ombre.	Der Mauszeiger verliert seinen kleinen Schatten.
+Ceux qui préfèrent un pointeur net.	Wer einen klaren Zeiger mag.
+L'ombre du pointeur, rien d'autre.	Den Schatten des Zeigers, sonst nichts.
+Pointeur de la souris sans ombre.	Mauszeiger ohne Schatten.
+Déplacer les fenêtres en contour seul	Fenster nur als Umriss verschieben
+Quand tu déplaces ou redimensionnes une fenêtre, seul son contour suit la souris ; son contenu se redessine une fois lâchée.	Wenn du ein Fenster verschiebst oder seine Größe änderst, folgt nur sein Umriss der Maus; der Inhalt wird beim Loslassen neu gezeichnet.
+Les PC très modestes, le Bureau à distance et les machines virtuelles.	Sehr schwache PCs, Remotedesktop und virtuelle Maschinen.
+Tu ne vois plus le contenu de la fenêtre pendant que tu la bouges.	Du siehst den Fensterinhalt beim Verschieben nicht mehr.
+Seul le contour suit la souris quand tu bouges une fenêtre.	Beim Verschieben folgt nur der Umriss der Maus.
+Rectangle de sélection sans transparence	Auswahlrechteck ohne Transparenz
+Le rectangle que tu traces à la souris pour sélectionner des fichiers devient un simple pointillé, au lieu d'un cadre bleu transparent.	Das Rechteck, das du mit der Maus zum Auswählen von Dateien ziehst, wird zu einer einfachen gepunkteten Linie statt eines durchsichtigen blauen Rahmens.
+Ceux qui préfèrent un affichage sobre.	Wer eine schlichte Anzeige mag.
+Le cadre bleu transparent. La sélection marche pareil.	Den durchsichtigen blauen Rahmen. Das Auswählen funktioniert genauso.
+Un simple pointillé quand tu sélectionnes à la souris.	Eine einfache gepunktete Linie beim Auswählen mit der Maus.
+Couper le glissement des listes déroulantes	Gleiten der Dropdown-Listen abschalten
+Les listes déroulantes (une case avec une petite flèche) s'ouvrent d'un coup au lieu de glisser.	Dropdown-Listen (ein Feld mit kleinem Pfeil) öffnen sich sofort, statt herauszugleiten.
+Ceux qui veulent des listes qui répondent tout de suite.	Wer Listen will, die sofort reagieren.
+Le petit glissement à l'ouverture.	Das kleine Gleiten beim Öffnen.
+Les listes déroulantes s'ouvrent d'un coup.	Dropdown-Listen öffnen sich sofort.
+Couper l'ombre sous les fenêtres	Fensterschatten abschalten
+Les fenêtres n'ont plus d'ombre autour d'elles. Quand elles se chevauchent, on distingue moins bien celle de devant.	Fenster haben keinen Schatten mehr. Wenn sie sich überlappen, ist das vordere schwerer zu erkennen.
+Ceux qui préfèrent un affichage plat.	Wer eine flache Anzeige mag.
+L'ombre qui détache chaque fenêtre de celles de derrière.	Den Schatten, der jedes Fenster von denen dahinter abhebt.
+Fenêtres sans ombre autour.	Fenster ohne Schatten.
+Couper les animations de la barre des tâches	Taskleisten-Animationen abschalten
+Les icônes et les miniatures de la barre des tâches apparaissent sans animation.	Symbole und Miniaturansichten der Taskleiste erscheinen ohne Animation.
+Ceux qui veulent une barre des tâches qui répond tout de suite.	Wer eine Taskleiste will, die sofort reagiert.
+Les petites animations de la barre.	Die kleinen Animationen der Leiste.
+Barre des tâches sans animations.	Taskleiste ohne Animationen.
+Couper les animations dans les fenêtres	Animationen in Fenstern abschalten
+Les boutons, les barres de défilement et les autres éléments des fenêtres changent d'état sans fondu ni animation.	Schaltflächen, Bildlaufleisten und andere Fensterelemente wechseln ihren Zustand ohne Überblendung oder Animation.
+Ceux qui veulent un affichage qui répond tout de suite.	Wer eine Anzeige will, die sofort reagiert.
+Les petites transitions des boutons et des listes.	Die kleinen Übergänge von Schaltflächen und Listen.
+Boutons et listes sans transitions.	Schaltflächen und Listen ohne Übergänge.
+Couper l'animation des fenêtres (réduire, agrandir)	Fensteranimation abschalten (minimieren, maximieren)
+Réduire, agrandir ou ouvrir une fenêtre se fait d'un coup, sans animation. C'est l'effet le plus visible : tout paraît plus rapide.	Minimieren, Maximieren oder Öffnen eines Fensters geschieht sofort, ohne Animation. Das ist der sichtbarste Effekt: alles wirkt schneller.
+Ceux qui veulent un Windows qui répond tout de suite.	Wer ein Windows will, das sofort reagiert.
+L'animation qui montre où part la fenêtre réduite.	Die Animation, die zeigt, wohin das minimierte Fenster geht.
+Réduire et agrandir les fenêtres d'un coup.	Fenster sofort minimieren und maximieren.
+Garder l'aperçu des fenêtres réduites	Vorschau minimierter Fenster behalten
+Windows garde en mémoire la dernière image de chaque fenêtre réduite : sa miniature dans la barre des tâches s'affiche aussitôt. C'est la seule case de cette liste que l'interrupteur coche au lieu de la décocher.	Windows behält das letzte Bild jedes minimierten Fensters im Speicher: seine Miniaturansicht in der Taskleiste erscheint sofort. Das ist das einzige Kästchen dieser Liste, das der Schalter aktiviert statt deaktiviert.
+Ceux qui réduisent beaucoup de fenêtres et les reconnaissent à leur miniature.	Wer viele Fenster minimiert und sie an ihrer Miniaturansicht erkennt.
+Un peu de mémoire pour ces images, et la miniature montre la fenêtre telle qu'elle était au moment de la réduire.	Etwas Speicher für diese Bilder, und die Miniaturansicht zeigt das Fenster so, wie es beim Minimieren war.
+Les fenêtres réduites gardent leur image dans la barre des tâches.	Minimierte Fenster behalten ihr Bild in der Taskleiste.
+Couper le défilement doux des listes	Sanften Bildlauf in Listen abschalten
+Les listes des fenêtres classiques défilent d'un cran à la fois, sans glisser.	Listen in klassischen Fenstern scrollen schrittweise, ohne zu gleiten.
+Ceux qui veulent un défilement qui répond tout de suite.	Wer einen Bildlauf will, der sofort reagiert.
+Le défilement en douceur dans ces listes.	Den sanften Bildlauf in diesen Listen.
+Les listes défilent sans glisser.	Listen scrollen ohne zu gleiten.
+Couper le fondu après un clic dans un menu	Ausblenden nach einem Menüklick abschalten
+Le choix que tu cliques dans un menu disparaît d'un coup au lieu de s'effacer doucement.	Der Eintrag, den du in einem Menü anklickst, verschwindet sofort, statt langsam auszublenden.
+Ceux qui veulent des menus qui répondent tout de suite.	Wer Menüs will, die sofort reagieren.
+Le petit fondu à la fermeture du menu.	Das kleine Ausblenden beim Schließen des Menüs.
+Les menus se ferment d'un coup après un clic.	Menüs schließen sich nach einem Klick sofort.
+Couper le fondu des infobulles	Einblenden der QuickInfos abschalten
+Les infobulles (le petit texte qui apparaît quand la souris s'arrête sur un bouton) s'affichent d'un coup.	QuickInfos (der kleine Text, der erscheint, wenn die Maus auf einer Schaltfläche ruht) erscheinen sofort.
+Ceux qui préfèrent un affichage sans effets.	Wer eine Anzeige ohne Effekte mag.
+Le fondu à l'apparition des infobulles.	Das Einblenden der QuickInfos.
+Les infobulles s'affichent d'un coup.	QuickInfos erscheinen sofort.
+Couper le fondu des menus	Einblenden der Menüs abschalten
+Les menus (clic droit, menus des fenêtres classiques) s'ouvrent d'un coup au lieu d'apparaître en fondu ou en glissant.	Menüs (Rechtsklick, Menüs klassischer Fenster) öffnen sich sofort, statt ein- oder herauszugleiten.
+L'effet d'ouverture des menus.	Den Öffnungseffekt der Menüs.
+Les menus s'ouvrent d'un coup.	Menüs öffnen sich sofort.
+Couper le lissage des polices	Schriftglättung abschalten
+Le texte de Windows s'affiche sans lissage : les lettres ont des bords en escalier. Sur un PC actuel, ça n'accélère rien de visible.	Der Text von Windows wird ohne Glättung angezeigt: Buchstaben bekommen treppenförmige Kanten. Auf einem aktuellen PC beschleunigt das nichts Sichtbares.
+Presque personne : seulement ceux qui aiment les lettres en pixels nets.	Fast niemand: nur wer scharfe Pixelbuchstaben mag.
+Le texte devient pixelisé et plus fatigant à lire, partout dans Windows.	Text wird pixelig und anstrengender zu lesen, überall in Windows.
+Lettres en escalier, partout dans Windows.	Treppenförmige Buchstaben, überall in Windows.
+Couper l'ombre des noms d'icônes du Bureau	Schatten der Desktopsymbol-Namen abschalten
+Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, il devient difficile à lire.	Die Namen der Desktopsymbole werden ohne Schatten angezeigt. Auf einem hellen Hintergrundbild sind sie schwer zu lesen.
+Ceux qui ont un fond d'écran uni et foncé.	Wer ein einfarbiges, dunkles Hintergrundbild hat.
+L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	Den Schatten, der Namen auf jedem Hintergrundbild lesbar hält.
+Noms des icônes du Bureau sans ombre.	Desktopsymbol-Namen ohne Schatten.

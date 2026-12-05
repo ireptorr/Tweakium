@@ -70,6 +70,7 @@ namespace Tweakium
             { "Désinstallation (winget)", new[] { Teinte.Fuchsia, "E74D" } },
             { "Mises à jour (winget)", new[] { Teinte.Ambre, "E895" } },
             { "Nettoyage du PC", new[] { Teinte.Azur, "EA99" } },
+            { "Nettoyage", new[] { Teinte.Azur, "EA99" } },
             { "Pilote Nvidia allégé", new[] { Teinte.VertNvidia, "E7F4" } },
             { "Pilotes Windows Update", new[] { Teinte.Ambre, "E895" } },
             { "Panneau de configuration NVIDIA classique", new[] { Teinte.VertNvidia, "E713" } },
@@ -471,7 +472,8 @@ namespace Tweakium
             else
             {
                 o = Commencer("Nettoyage du PC", null, null, null);
-                o.Etape = "Nettoyage de disque de Windows (plusieurs minutes parfois)…";
+                o.Etape = "Google Chrome · Cache";
+                Poser(o, 905969664L, 2469606195L, 0, -1);
                 o = Commencer("Mises à jour (winget)", null, null, null);
                 o.Etape = "Discord (1 sur 3)";
                 Poser(o, 66060288L, 104857600L, 7.6 * 1048576, 5);

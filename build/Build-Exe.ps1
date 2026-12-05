@@ -33,7 +33,7 @@ try {
         if (-not (Test-Path -LiteralPath $p)) { throw "Missing file: $p" }
         Copy-Item -LiteralPath $p -Destination $contenu
     }
-    foreach ($p in (Join-Path $moteur 'catalogue'), (Join-Path $moteur 'Ultimate'), (Join-Path $moteur 'nvidia'), (Join-Path $moteur 'icons'), (Join-Path $racine 'languages')) {
+    foreach ($p in (Join-Path $moteur 'catalogue'), (Join-Path $moteur 'Ultimate'), (Join-Path $moteur 'nvidia'), (Join-Path $moteur 'icons'), (Join-Path $moteur 'nettoyage'), (Join-Path $racine 'languages')) {
         if (-not (Test-Path -LiteralPath $p)) { throw "Missing folder: $p" }
         Copy-Item -LiteralPath $p -Destination $contenu -Recurse
     }

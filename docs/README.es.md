@@ -54,6 +54,23 @@ La primera versión estable, después de dos betas.
 - 🪜 **Los pasos de reinstalación se encadenan**: cuando un paso sale bien, la página se desliza al siguiente.
 - 🎨 **Un aspecto más tranquilo**: un color por página, los logotipos reales de los programas, detalles más claros.
 
+<!-- update-1.0 -->
+
+### 📦 Actualizado el 5 de diciembre de 2026
+
+El `Tweakium.exe` de la versión 1.0 se ha sustituido por una nueva compilación que añade:
+
+- 🧹 **Una nueva página Limpieza** (*Sistema*, la primera): lee las reglas de Winapp2 y FluentCleaner y solo muestra las aplicaciones encontradas en tu PC, con el tamaño antes de borrar nada. Cada línea dice qué se va, qué pasa después y si es arriesgado. Nada naranja ni rojo viene marcado por defecto, y las contraseñas, cookies, historial y pestañas de los navegadores nunca se tocan. El mosaico *Limpiar el PC* de la pantalla de inicio ahora lanza la selección sin riesgo, muestra primero el tamaño y ya no se queda bloqueado.
+- ✨ **Efectos visuales, un interruptor por casilla**: la página *Interface* tiene una categoría *Efectos visuales* con las 17 casillas de las Opciones de rendimiento de Windows, cada una con su interruptor, aplicadas al momento sin cerrar sesión. *Desactivar todo* hace lo mismo que «Ajustar para obtener el mejor rendimiento» de Windows, pero conserva el suavizado de fuentes y las miniaturas.
+- 🗑️ **Una desinstalación que espera al final real**: Tweakium sigue al desinstalador aunque se relance o pase el relevo a Steam o Epic Games, y luego busca los restos por sí solo, ahora también tipos de archivo, enlaces, entradas del clic derecho y extensiones del Explorador de archivos.
+- 🚀 **Iniciar Tweakium con Windows**, oculto junto al reloj y listo para avisarte. Desactivado por defecto, en *Acerca de › Notificaciones*.
+- 🖼️ **Se acabaron los cuadrados negros** en los iconos del escritorio al quitar las flechas de los accesos directos: Tweakium usa un icono realmente transparente y repara los PC en los que el ajuste antiguo los dejó.
+- 💬 **Un menú más claro**: la información de cada línea dice qué cuenta su número, los navegadores muestran sus logotipos reales y los cuadros de búsqueda tienen un botón para borrar.
+
+El número de versión sigue siendo 1.0, así que la actualización integrada no ofrece esta compilación: si descargaste Tweakium 1.0 antes, [vuelve a descargarlo](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) y ponlo en lugar del archivo antiguo. Tus ajustes se conservan.
+
+<!-- /update-1.0 -->
+
 ## ✨ Lo mejor
 
 - 🔘 **Un interruptor por ajuste**, que muestra el estado real de tu PC, incluso lo que Windows u otra herramienta ya hizo. Lo enciendes y queda hecho al momento; lo apagas y se deshace. Un mensaje abajo confirma cada cambio, con un botón para deshacerlo.
@@ -97,6 +114,10 @@ La primera versión estable, después de dos betas.
     <td width="50%"><img src="screenshots/es/update.png" alt="Hay una nueva versión disponible"><br><sub>🔄 <b>Actualizaciones</b>: una nueva versión se instala con un clic.</sub></td>
     <td width="50%"><img src="screenshots/es/home-white.png" alt="Tema Blanco"><br><sub>🌓 <b>Tema Blanco</b>: o Negro, Azul noche, o como Windows.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/es/cleanup.png" alt="Limpieza"><br><sub>🧹 <b>Limpieza</b>: cachés, registros y archivos temporales de las aplicaciones de tu PC, con el tamaño y el riesgo de cada línea.</sub></td>
+    <td width="50%"><img src="screenshots/es/visual-effects.png" alt="Efectos visuales"><br><sub>✨ <b>Efectos visuales</b>: las 17 casillas de las Opciones de rendimiento de Windows, un interruptor cada una, aplicadas al momento.</sub></td>
+  </tr>
 </table>
 
 ## 🧰 Qué incluye
@@ -108,12 +129,12 @@ La primera versión estable, después de dos betas.
 | 🔌 **Adaptador de red** | Los ajustes ocultos de tu tarjeta (ahorro de energía, control de flujo, búferes, moderación de interrupciones, Nagle), solo lo que ofrece tu controlador, con un consejo para cada uno. |
 | 🔒 **Privacidad** | Telemetría, anuncios, rastreo, Copilot y Recall, sugerencias, historial, DNS, listas de bloqueo del cortafuegos. |
 | 🌐 **Navegadores** | Chrome, Brave, Firefox y Edge más ligeros mediante sus **directivas oficiales**: sin procesos en segundo plano, telemetría, anuncios ni artilugios. |
-| 🎨 **Apariencia** | Barra de tareas, menú Inicio, una página **Explorador de archivos** que lo reúne todo, y la vista previa del menú contextual real para quitar lo que no quieras. |
-| ⚙️ **Sistema** | Aplicaciones de Windows, servicios agrupados por riesgo (Tweakium te pregunta qué usas antes de desactivar nada), actualizaciones, seguridad, herramientas y reparaciones puntuales. |
+| 🎨 **Apariencia** | Barra de tareas, menú Inicio, los **efectos visuales** de Windows con un interruptor por casilla, una página **Explorador de archivos** que lo reúne todo, y la vista previa del menú contextual real para quitar lo que no quieras. |
+| ⚙️ **Sistema** | Una página de **Limpieza** (cachés, registros y archivos temporales de las aplicaciones de tu PC; cada línea dice qué se borra y si es arriesgado), aplicaciones de Windows, servicios agrupados por riesgo (Tweakium te pregunta qué usas antes de desactivar nada), actualizaciones, seguridad, herramientas y reparaciones puntuales. |
 | 🩺 **Diagnóstico** | Congelaciones y bloqueos, salud de los discos, temperaturas, prueba de memoria, consejos de hardware, y mediciones de FPS, arranque y latencia. |
 | 📦 **Programas** | Instala cientos de aplicaciones con winget, desinstálalas limpiamente con sus restos, ordena el inicio y obtén solo los controladores útiles. |
 | 💿 **Reinstalar Windows** | Qué versión elegir, la ISO descargada en la aplicación, la copia de seguridad, tu propia ISO con tu idioma y tu perfil, la memoria USB, y volver a dejarlo todo como estaba después. |
-| 🔔 **Tweakium** | Actualizaciones con un clic, notificaciones de Windows, modo en segundo plano junto al reloj, y los créditos de cada fuente. |
+| 🔔 **Tweakium** | Actualizaciones con un clic, notificaciones de Windows, modo en segundo plano junto al reloj, inicio con Windows, y los créditos de cada fuente. |
 
 ## 🛡️ Pensado para no romper nada
 
@@ -164,6 +185,8 @@ Tweakium no existiría sin estos proyectos. ¡Gracias a sus autores!
 - **[massgrave.dev](https://massgrave.dev/)**: la lista de ISO oficiales de Microsoft (solo descargas, ningún script de activación).
 - **[Internet Archive](https://archive.org/)**: copias públicas de las ISO de Windows, usadas solo si su suma de comprobación es la de Microsoft.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** de Microsoft, licencia BSD: la ventana integrada donde se abre la página de un servicio de alojamiento.
+- **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, licencia CC BY-SA 4.0: `Winapp2.ini`, la lista de cachés, registros y archivos temporales de miles de aplicaciones, incluida sin cambios para la página de Limpieza (solo se muestran sus reglas seguras).
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** de Builtbybel, licencia MIT: la idea de la página de Limpieza y sus reglas del Liberador de espacio de Windows (`Winsys.ini`, `Winsys2.ini`), incluidas sin cambios. El motor de limpieza está reescrito en Tweakium; el .exe de FluentCleaner no se incluye ni se ejecuta.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** de Intel, licencia MIT: medición de imágenes por segundo, descargado de su repositorio oficial, no incluido.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licencia MIT: extensión instalada desde las tiendas oficiales de los navegadores, solo si activas el ajuste que bloquea las claves de acceso.
 

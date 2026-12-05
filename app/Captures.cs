@@ -47,6 +47,7 @@ namespace Tweakium
             public System.Diagnostics.Stopwatch Debut;
             public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
             public bool Ecran;              // image de tout l'écran (notification de Windows, menu de l'icône près de l'horloge)
+            public int Patience;            // page Nettoyage : secondes déjà attendues la fin de l'analyse
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -141,6 +142,16 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
+            // Page Nettoyage (règles de Winapp2 pour les applis de la machine), Détails d'une ligne, question avant de cocher
+            // une ligne orange, et la confirmation de la tuile « Nettoyer le PC » (tailles d'exemple, rien n'est lu).
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Nettoyage", Fichier = "nettoyage-" + th[1], Attente = 2500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-milieu-noir", Defiler = 700, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-details-noir", Boite = "nettoyage:details", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "nettoyage-confirmer-blanc", Boite = "nettoyage:confirmer", Attente = 1400 });
             // Réinstallation : le profil emporté (« Changer »), l'étape 1 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
             // (langue ajoutée dans l'ISO, sauvegarde à remettre, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-profil-emporte-noir", Boite = "profil-emporte", Attente = 1400 });
@@ -182,6 +193,14 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Explorateur Windows", Fichier = "explorateur-blanc", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-gauche-noir", Deplier = "Colonne de gauche", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-affichage-noir", Deplier = "Affichage des fichiers", Attente = 2000 });
+            // Page Interface : la catégorie « Effets visuels » (les cases de Windows, une par interrupteur) sous « Fenêtres et notifications ».
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-interface-noir", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-apparence-noir", Deplier = "Apparence", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-ouvert-noir", Deplier = "Effets visuels", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-ouvert-bas-noir", Deplier = "Effets visuels", Defiler = 560, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Interface", Fichier = "effets-ouvert-blanc", Deplier = "Effets visuels", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-faits-noir", Deplier = "Effets visuels", Faits = new[] { "EV_Peek", "EV_OmbrePointeur", "EV_AnimFenetres", "EV_AnimBarre" }, Attente = 3000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "effets-details-noir", Recherche = "EV_OmbreFenetres", Details = true, Attente = 2000 });
             // Flèche des raccourcis : « Détails » ouvert (icône transparente, plus de carrés noirs).
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "fleche-raccourci-details-noir", Recherche = "WA_FlecheRaccourci", Details = true, Attente = 2000 });
             // Réglages déjà faits hors de Tweakium (Windows, un autre outil) : « Déjà actif » dès le premier lancement.
@@ -393,6 +412,13 @@ namespace Tweakium
                 var pr2 = p as PageReglages;
                 // Grandes pages : catégories fermées d'office, sauf celle demandée (Deplier) ; Replie : tout fermé sauf la première.
                 if (pr2 != null && !(p is PageServices)) { if (e.Replie) pr2.ToutReplier(true, true); else pr2.EtatDOffice(e.Deplier); }
+                // Catégorie ouverte juste au-dessus : la page est plus longue, on descend seulement maintenant.
+                if (pr2 != null && e.Defiler > 0 && p.ListeV != null)
+                {
+                    p.ListeV.UpdateLayout();
+                    var svr = ListeVirtuelle.Defilement(p.ListeV);
+                    if (svr != null) svr.ScrollToVerticalOffset(e.Defiler);
+                }
                 var pth = p as PageTheme;
                 if (pth != null) pth.DeplierSeul(e.Deplier);   // thème repliable (Navigateurs) : tout replié, sauf la section demandée
                 var psv = p as PageServices;
@@ -435,6 +461,15 @@ namespace Tweakium
                 // Jusqu'à la fin du script, puis 2,5 s pour que sa carte de progression affiche « Terminé ».
                 if (e.Sauvegarde && (!sauvegardeFinie || (DateTime.Now - finSauvegarde).TotalSeconds < 2.5) && (DateTime.Now - debutSauvegarde).TotalMinutes < 10)
                 {
+                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Start();
+                    return;
+                }
+                // Page Nettoyage : l'analyse (tailles de chaque règle) finit avant la capture, 2 minutes au plus.
+                var pnt = f.PageDe(e.Page) as PageNettoyage;
+                if (pnt != null && pnt.EnAnalyse && e.Patience < 120)
+                {
+                    e.Patience++;
                     minuteur.Interval = TimeSpan.FromMilliseconds(1000);
                     minuteur.Start();
                     return;
@@ -593,6 +628,20 @@ namespace Tweakium
             else if (e.Boite == "editions")
             {
                 Boite.Construire(PageReinstallation.Editions(), null).Show();
+            }
+            else if (e.Boite == "nettoyage:confirmer")
+            {
+                Boite.Construire(Nettoyage.ConfirmationExemple(), null).Show();
+            }
+            else if (e.Boite == "nettoyage:details")
+            {
+                var pnt = f.PageDe("Nettoyage") as PageNettoyage;
+                var c = pnt == null ? null : pnt.DetailsPremier();
+                if (c != null) Boite.Construire(c, null).Show();
+            }
+            else if (e.Boite == "nettoyage:cocher")
+            {
+                Boite.Construire(PageNettoyage.ExempleConfirmer(), null).Show();
             }
             else if (e.Boite == "question")
             {
