@@ -288,7 +288,7 @@ namespace Tweakium
                 {
                     minuteur.Stop();
                     TextesSimples.Anciens = false;
-                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé", "Désinstaller" })
+                    foreach (var pg in new[] { "Confidentialité et réseau", "Graphismes", "Applis Windows", "Services", "Jeu et performances", "Nvidia avancé" })
                     {
                         var pv = f.PageDe(pg);
                         if (pv != null && pv.Recherche != null && pv.Recherche.Text.Length > 0) pv.Recherche.Text = "";
@@ -532,10 +532,6 @@ namespace Tweakium
             {
                 Notifications.Exemple(e.Boite.Length > 13 ? e.Boite.Substring(13) : "maj");
             }
-            else if (e.Boite.StartsWith("desinstaller:", StringComparison.Ordinal))
-            {
-                FenetreDesinstallation.Exemple(e.Boite.Substring(13)).Show();
-            }
             else if (e.Boite == "demarrage-ajouter")
             {
                 AjoutDemarrage.Fenetre(null, null).Show();
@@ -551,6 +547,10 @@ namespace Tweakium
                 // Fenêtre « Un jeu précis… » : la liste des jeux installés se remplit dès que la recherche est finie.
                 var w = PageNvidia.FenetreProfil("Réglages pour un jeu précis", "Cherche le jeu par son nom ou celui de son .exe. Nvidia a déjà un profil pour la plupart des jeux.", false, delegate { });
                 if (w != null) w.Show();
+            }
+            else if (e.Boite.StartsWith("desinstaller:", StringComparison.Ordinal))
+            {
+                FenetreDesinstallation.Exemple(e.Boite.Substring(13)).Show();
             }
             else if (e.Boite == "usage")
             {
