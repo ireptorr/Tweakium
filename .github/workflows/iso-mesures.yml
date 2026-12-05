@@ -1,0 +1,22 @@
+# Temporary: measurements for the ISO download (official hashes, archive.org speed, zerofs page). Removed before merge.
+name: ISO measurements
+
+on:
+  push:
+    branches: [claude/project-thread-d7ngwu]
+    paths: ['.github/workflows/iso-mesures.yml', '.github/scripts/iso-mesures.py']
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [hashes, speed, zerofs]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/iso-mesures.py ${{ matrix.part }}
