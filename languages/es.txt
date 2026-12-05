@@ -7171,3 +7171,27 @@ Tweakium ne se lance plus avec Windows.	Tweakium ya no se inicia con Windows.
 Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Inicia Tweakium oculto junto al reloj cuando inicias sesión (Acerca de > Notificaciones).
 Effacer la recherche (Échap)	Borrar la búsqueda (Esc)
 Effacer la recherche	Borrar la búsqueda
+Le désinstalleur de « {*} » est ouvert. Suis ses étapes : Tweakium attend qu'il ait vraiment fini, puis cherche les restes tout seul.	El desinstalador de «{0}» está abierto. Sigue sus pasos: Tweakium espera a que termine de verdad y luego busca los restos solo.
+Le désinstalleur s'est fermé tout de suite : la désinstallation continue sans doute dans un autre programme (Steam, Epic Games, Battle.net…). Termine-la là-bas.	El desinstalador se cerró enseguida: la desinstalación seguramente continúa en otro programa (Steam, Epic Games, Battle.net…). Termínala allí.
+Si tu cherches maintenant, rien ne sera coché d'office : le logiciel est peut-être encore là.	Si buscas ahora, no se marcará nada por defecto: puede que el programa siga ahí.
+Tweakium surveille la liste : dès que « {*} » en disparaît, la recherche des restes démarre toute seule.	Tweakium vigila la lista: en cuanto «{0}» desaparezca de ella, la búsqueda de restos empezará sola.
+Le désinstalleur s'est fermé. Je vérifie que « {*} » a bien disparu…	El desinstalador se ha cerrado. Compruebo que «{0}» ha desaparecido de verdad…
+« {*} » n'est plus dans la liste. J'attends que {*} se ferme…	«{0}» ya no está en la lista. Espero a que {1} se cierre…
+En cours : {*}	En curso: {0}
+Windows Installer termine la désinstallation…	Windows Installer está terminando la desinstalación…
+Désinstalleur en cours	Desinstalador en curso
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}, suivi : {*}). Recherche des restes…	«{0}» desinstalado por su desinstalador (terminó tras {1}, seguido: {2}). Buscando restos…
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}). Recherche des restes…	«{0}» desinstalado por su desinstalador (terminó tras {1}). Buscando restos…
+« {*} » : recherche des restes alors qu'il est toujours dans la liste des logiciels installés.	«{0}»: búsqueda de restos aunque sigue en la lista de programas instalados.
+« {*} » : recherche des restes (désinstalleur fini).	«{0}»: búsqueda de restos (desinstalador terminado).
+Liens « {*}: » ouverts par le logiciel	Enlaces «{0}:» abiertos por el programa
+Type de fichier ouvert par le logiciel	Tipo de archivo abierto por el programa
+« Ouvrir avec » vers le logiciel	«Abrir con» hacia el programa
+Entrée du clic droit vers le logiciel	Entrada del clic derecho hacia el programa
+Composant du logiciel : {*}	Componente del programa: {0}
+Extension du clic droit du logiciel	Extensión del clic derecho del programa
+Superposition d'icônes du logiciel (Explorateur)	Superposición de iconos del programa (Explorador)
+Désinstaller {*}	Desinstalar {0}
+Retirer {*}	Quitar {0}
+restes trouvés	restos encontrados
+reste trouvé	resto encontrado

@@ -7878,3 +7878,27 @@ Tweakium ne se lance plus avec Windows.	Tweakium no longer starts with Windows.
 Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Starts Tweakium hidden next to the clock when you sign in (About > Notifications).
 Effacer la recherche (Échap)	Clear the search (Esc)
 Effacer la recherche	Clear the search
+Le désinstalleur de « {*} » est ouvert. Suis ses étapes : Tweakium attend qu'il ait vraiment fini, puis cherche les restes tout seul.	The uninstaller of "{0}" is open. Follow its steps: Tweakium waits until it has really finished, then looks for leftovers by itself.
+Le désinstalleur s'est fermé tout de suite : la désinstallation continue sans doute dans un autre programme (Steam, Epic Games, Battle.net…). Termine-la là-bas.	The uninstaller closed right away: the uninstall probably goes on in another program (Steam, Epic Games, Battle.net…). Finish it there.
+Si tu cherches maintenant, rien ne sera coché d'office : le logiciel est peut-être encore là.	If you search now, nothing will be ticked by default: the software may still be there.
+Tweakium surveille la liste : dès que « {*} » en disparaît, la recherche des restes démarre toute seule.	Tweakium is watching the list: as soon as "{0}" leaves it, the leftover search starts by itself.
+Le désinstalleur s'est fermé. Je vérifie que « {*} » a bien disparu…	The uninstaller has closed. Checking that "{0}" is really gone…
+« {*} » n'est plus dans la liste. J'attends que {*} se ferme…	"{0}" is no longer in the list. Waiting for {1} to close…
+En cours : {*}	Running: {0}
+Windows Installer termine la désinstallation…	Windows Installer is finishing the uninstall…
+Désinstalleur en cours	Uninstaller running
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}, suivi : {*}). Recherche des restes…	"{0}" uninstalled by its uninstaller (finished after {1}, followed: {2}). Looking for leftovers…
+« {*} » désinstallé par son désinstalleur (fini au bout de {*}). Recherche des restes…	"{0}" uninstalled by its uninstaller (finished after {1}). Looking for leftovers…
+« {*} » : recherche des restes alors qu'il est toujours dans la liste des logiciels installés.	"{0}": looking for leftovers while it is still in the installed software list.
+« {*} » : recherche des restes (désinstalleur fini).	"{0}": looking for leftovers (uninstaller finished).
+Liens « {*}: » ouverts par le logiciel	"{0}:" links opened by the software
+Type de fichier ouvert par le logiciel	File type opened by the software
+« Ouvrir avec » vers le logiciel	"Open with" entry for the software
+Entrée du clic droit vers le logiciel	Right-click entry that opens the software
+Composant du logiciel : {*}	Software component: {0}
+Extension du clic droit du logiciel	Right-click extension of the software
+Superposition d'icônes du logiciel (Explorateur)	Icon overlay of the software (File Explorer)
+Désinstaller {*}	Uninstall {0}
+Retirer {*}	Remove {0}
+restes trouvés	leftovers found
+reste trouvé	leftover found

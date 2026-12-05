@@ -33,6 +33,9 @@ on:
       backup:
         description: "before-after = run a real backup (Reinstall step 2) with a locked Nvidia shader cache, with the engine of main then of this branch, and print both screenshots of the log"
         default: ""
+      uninstall:
+        description: "yes = install Notepad++ (NSIS), WinMerge (Inno Setup) and PuTTY (MSI) first, then the self-test really uninstalls them, follows each uninstaller to its real end and lists the leftovers"
+        default: "no"
 
 permissions:
   contents: read
@@ -277,11 +280,28 @@ jobs:
               default { Write-Host "Unknown: $w" }
             }
           }
+      - name: Apps to really uninstall during the self-test
+        if: inputs.uninstall == 'yes'
+        shell: powershell
+        run: |
+          choco install notepadplusplus.install winmerge putty.install -y --no-progress | Select-Object -Last 12
+          # Opened once, as a user would: they write their settings (leftovers to find after the uninstall).
+          foreach ($e in "$env:ProgramFiles\Notepad++\notepad++.exe", "$env:ProgramFiles\WinMerge\WinMergeU.exe") {
+            if (-not (Test-Path -LiteralPath $e)) { Write-Host "Not found: $e"; continue }
+            $p = Start-Process -FilePath $e -PassThru
+            Start-Sleep 6
+            [void]$p.CloseMainWindow(); Start-Sleep 3
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -match 'Notepad\+\+|WinMerge|PuTTY' } | Format-List DisplayName, UninstallString, InstallLocation
       - name: Self-test in simulation mode
         shell: powershell
         run: |
           $d = 'C:\ProgramData\Tweakium'
           New-Item -ItemType Directory -Force $d | Out-Null
+          # Real uninstalls (inputs.uninstall): the apps installed by the step above, silently, followed to their real end.
+          if ('${{ inputs.uninstall }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_DESINSTALLATION = 'Notepad++|/S;WinMerge|/VERYSILENT /SUPPRESSMSGBOXES /NORESTART;PuTTY|/qn' }
           Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000

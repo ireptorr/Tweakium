@@ -219,6 +219,12 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Services", Fichier = "menu-ascenseur-ouvert-blanc", Hauteur = 620, Ascenseur = true });
             plan.Add(new Etape { Theme = "Bleu nuit", Page = "Services", Fichier = "menu-ascenseur-reduit-nuit", MenuReduit = true, Hauteur = 620, Ascenseur = true });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-usage-noir", Boite = "usage", Attente = 1400 });
+            // Fenêtre de désinstallation (exemple, rien n'est lancé) : désinstalleur suivi jusqu'à sa vraie fin, logiciel encore
+            // dans la liste (fini dans un autre programme), puis restes trouvés tout seuls.
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-suivi-noir", Boite = "desinstaller:suivi", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Désinstaller", Fichier = "desinstaller-suivi-blanc", Boite = "desinstaller:suivi", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-encore-noir", Boite = "desinstaller:encore", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "desinstaller-restes-noir", Boite = "desinstaller:restes", Attente = 1400 });
             // Bandeau « Une nouvelle version est disponible » (exemple avec la version suivante), pendant le téléchargement, puis installée.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
                 plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "nouvelle-version-" + th[1], Boite = "nouvelle-version", Attente = 1400 });
@@ -566,6 +572,10 @@ namespace Tweakium
                 // Fenêtre « Un jeu précis… » : la liste des jeux installés se remplit dès que la recherche est finie.
                 var w = PageNvidia.FenetreProfil("Réglages pour un jeu précis", "Cherche le jeu par son nom ou celui de son .exe. Nvidia a déjà un profil pour la plupart des jeux.", false, delegate { });
                 if (w != null) w.Show();
+            }
+            else if (e.Boite.StartsWith("desinstaller:", StringComparison.Ordinal))
+            {
+                FenetreDesinstallation.Exemple(e.Boite.Substring(13)).Show();
             }
             else if (e.Boite == "usage")
             {
