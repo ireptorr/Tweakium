@@ -55,6 +55,7 @@ namespace Tweakium
         static volatile bool change;
         static DispatcherTimer minuterie;
         public static event Action Change;       // sur le fil de la fenêtre, 4 fois par seconde au plus
+        public static event Action<Operation> Terminee;   // une opération vient de finir, quel que soit son état (fil de la fenêtre)
         public static bool Exemple;              // captures : opérations d'exemple, aucune n'est retirée toute seule
 
         // Couleur et icône des scripts connus (titre du script = clé de son opération), pour ceux lancés par le moteur.
@@ -225,6 +226,8 @@ namespace Tweakium
                 }
             }
             Signaler();
+            // Ex. : la page Réinstallation descend à l'étape suivante quand une étape réussit (Enchainement.cs).
+            U.SurUI(delegate { if (Terminee != null) { try { Terminee(o); } catch (Exception e) { Programme.Trace("Progression terminée : " + e); } } });
         }
 
         static void Signaler()

@@ -263,21 +263,21 @@ namespace Tweakium
         }
 
         // Coche tout ce que contient le profil. Rien n'est appliqué tant que tu ne cliques pas sur Appliquer.
-        public static void Importer(string fichier)
+        public static bool Importer(string fichier)
         {
             if (string.IsNullOrEmpty(fichier))
             {
                 var d = new Microsoft.Win32.OpenFileDialog();
                 d.Filter = "Profil Tweakium (*.json)|*.json";
                 d.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                if (d.ShowDialog(U.Fenetre) != true) return;
+                if (d.ShowDialog(U.Fenetre) != true) return false;
                 fichier = d.FileName;
             }
             object p;
             try { p = J.Lire(J.LireFichier(fichier)); }
-            catch (Exception e) { U.Question("Fichier illisible : " + e.Message, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-            if (J.S(p, "Outil") != "Tweakium") { U.Question("Ce fichier n'est pas un profil de Tweakium.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
-            if (!ApercuProfil.Confirmer(p)) return;   // ce que le profil changera vraiment sur ce PC (Ameliorations.cs)
+            catch (Exception e) { U.Question("Fichier illisible : " + e.Message, "Tweakium", MessageBoxButton.OK, MessageBoxImage.Error); return false; }
+            if (J.S(p, "Outil") != "Tweakium") { U.Question("Ce fichier n'est pas un profil de Tweakium.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning); return false; }
+            if (!ApercuProfil.Confirmer(p)) return false;   // ce que le profil changera vraiment sur ce PC (Ameliorations.cs)
             var ids = new HashSet<string>(J.L(p, "Reglages"), StringComparer.OrdinalIgnoreCase);
             foreach (var t in Cat.DePage("*")) Selection.Cocher(t.Id, ids.Contains(t.Id) && Materiel.Visible(t));
             Selection.Scripts.Clear();
@@ -301,6 +301,7 @@ namespace Tweakium
                 MenuCD.MasquerDepuisProfil(menu);
             Journal.Ecrire("Profil chargé (" + J.S(p, "Date") + ") : " + U.Pluriel(Selection.Cochees("*").Count, "réglage coché", "réglages cochés") + ". Clique « Appliquer » pour les faire.", "OK");
             PanneauProfil.Montrer();
+            return true;
         }
     }
 
