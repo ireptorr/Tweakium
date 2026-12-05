@@ -34,6 +34,7 @@ namespace Tweakium
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
+            public string[] Defaits;        // Accueil : réglages montrés comme « défaits par Windows » (exemple, rien n'est lu)
             public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
             public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
@@ -66,6 +67,10 @@ namespace Tweakium
             // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
+            // Haut de l'Accueil avec des réglages faits et trois « défaits par Windows » (bandeau de Surveillance.cs).
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "accueil-haut-blanc", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-propose-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Attente = 2400 });
             // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
@@ -258,6 +263,7 @@ namespace Tweakium
                 if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 BandeauMaj.FinExemple();
+                Surveillance.Exemple(e.Defaits);
                 if (e.Barres != null) Progression.Exemples(e.Barres); else Progression.FinExemples();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);

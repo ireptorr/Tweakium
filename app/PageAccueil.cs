@@ -374,16 +374,22 @@ namespace Tweakium
             Actualiser();
         }
 
-        // ----- En-tête : la question, le PC en une ligne, puis la recherche dans tous les réglages, pleine largeur -----
+        // ----- En-tête : la question, puis UNE ligne grise (le PC · les réglages masqués), puis la recherche.
+        // Tout le haut de l'Accueil a la même largeur que les tuiles, pour un seul bord gauche et un seul bord droit. -----
         UIElement Haut()
         {
             var sp = new StackPanel();
-            sp.Margin = new Thickness(0, 0, 0, 18);
             sp.Children.Add(U.Titre("Que veux-tu faire ?", 34));
-            specs = U.Texte("Lecture du matériel…", Coul.Sous, 14, new Thickness(0, 6, 0, 0));
-            sp.Children.Add(specs);
-            ligneMasques = U.Grille("Auto", "Auto");
-            ligneMasques.Margin = new Thickness(0, 6, 0, 0);
+            var infos = new WrapPanel();
+            infos.Margin = new Thickness(0, 8, 0, 0);
+            specs = U.Texte("Lecture du matériel…", Coul.Sous, 13);
+            specs.VerticalAlignment = VerticalAlignment.Center;
+            infos.Children.Add(specs);
+            ligneMasques = U.Grille("Auto", "Auto", "Auto");
+            ligneMasques.VerticalAlignment = VerticalAlignment.Center;
+            var separateur = U.Texte("  ·  ", Coul.Discret, 13);
+            separateur.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(ligneMasques, separateur, 0);
             texteMasques = U.Texte("", Coul.Sous, 13);
             texteMasques.VerticalAlignment = VerticalAlignment.Center;
             lienMasques = U.Bouton("Les afficher", delegate
@@ -392,36 +398,32 @@ namespace Tweakium
                 FenetrePrincipale.Instance.FiltresChanges();
                 MajPC();
             }, "BoutonLien", null);
-            lienMasques.Margin = new Thickness(4, 0, 0, 0);
+            lienMasques.Margin = new Thickness(6, 0, 0, 0);
+            lienMasques.FontWeight = FontWeights.SemiBold;   // un lien se voit : texte principal, demi-gras
+            lienMasques.Foreground = Coul.P(Coul.Texte);
             lienMasques.ToolTip = L.T("Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).");
-            U.Cellule(ligneMasques, texteMasques, 0);
-            U.Cellule(ligneMasques, lienMasques, 1);
+            U.Cellule(ligneMasques, texteMasques, 1);
+            U.Cellule(ligneMasques, lienMasques, 2);
             ligneMasques.Visibility = Visibility.Collapsed;
-            sp.Children.Add(ligneMasques);
+            infos.Children.Add(ligneMasques);
+            sp.Children.Add(infos);
 
-            // La recherche de l'Accueil fouille toutes les pages (Ctrl+F marche ici aussi).
+            // La recherche de l'Accueil fouille toutes les pages (Ctrl+F marche ici aussi). Pleine largeur.
             Recherche = new TextBox();
             var st = U.Style("Recherche");
             if (st != null) Recherche.Style = st;
             Recherche.Tag = L.T("Chercher un réglage dans toutes les pages…  (Ctrl+F)");
-            Recherche.Height = 40;
-            Recherche.MaxWidth = 560;
+            Recherche.Height = 44;
             Recherche.HorizontalAlignment = HorizontalAlignment.Stretch;
-            Recherche.Margin = new Thickness(0, 18, 0, 0);
+            Recherche.Margin = new Thickness(0, 20, 0, 0);
             System.Windows.Automation.AutomationProperties.SetName(Recherche, "Chercher un réglage");
-            var conteneur = new Grid();
-            conteneur.HorizontalAlignment = HorizontalAlignment.Left;
-            conteneur.Width = 560;
-            conteneur.Children.Add(Recherche);
             var minuteur = new System.Windows.Threading.DispatcherTimer();
             minuteur.Interval = TimeSpan.FromMilliseconds(120);
             minuteur.Tick += delegate { minuteur.Stop(); U.Proteger(Chercher); };
             Recherche.TextChanged += delegate { minuteur.Stop(); minuteur.Start(); };
-            sp.Children.Add(conteneur);
+            sp.Children.Add(Recherche);
 
-            cadreResultats = U.Carte(new Thickness(0, 10, 0, 0), new Thickness(8, 8, 8, 8));
-            cadreResultats.MaxWidth = 760;
-            cadreResultats.HorizontalAlignment = HorizontalAlignment.Left;
+            cadreResultats = U.Carte(new Thickness(0, 8, 0, 0), new Thickness(8, 8, 8, 8));
             resultats = new StackPanel();
             cadreResultats.Child = resultats;
             cadreResultats.Visibility = Visibility.Collapsed;
@@ -429,49 +431,59 @@ namespace Tweakium
             return sp;
         }
 
-        // ----- Ce que Tweakium a changé : une ligne, « Voir », un seul « Tout annuler », et le point de restauration -----
+        // ----- Ce que Tweakium a changé : une seule ligne, pleine largeur. À droite, deux boutons au même style :
+        // « Voir » (la liste se déplie dessous) et « Tout annuler » (confirmation demandée). Le point de restauration est
+        // en bas de la liste dépliée, ou seul à droite tant que rien n'est fait. -----
         UIElement BandeauEtat()
         {
-            var c = U.Carte(new Thickness(0, 0, 0, 26), new Thickness(18, 12, 12, 12));
-            c.HorizontalAlignment = HorizontalAlignment.Left;
-            c.MaxWidth = 980;
+            var c = U.Carte(new Thickness(0, 12, 0, 0), new Thickness(16, 8, 8, 8));
             var sp = new StackPanel();
             var g = U.Grille("Auto", "*", "Auto");
-            var ic = U.Glyphe("E81C", 18, Coul.Sous);
+            g.MinHeight = 38;
+            var ic = U.Glyphe("E81C", 16, Coul.Discret);
             ic.Margin = new Thickness(0, 0, 12, 0);
-            texteEtat = U.Gras("", Coul.Texte, 14.5);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            texteEtat = U.Gras("", Coul.Texte, 14);
             texteEtat.VerticalAlignment = VerticalAlignment.Center;
-            var boutons = new WrapPanel();
+            texteEtat.TextTrimming = TextTrimming.CharacterEllipsis;
+            var boutons = U.Pile(Orientation.Horizontal);
             boutons.VerticalAlignment = VerticalAlignment.Center;
-            boutons.Margin = new Thickness(16, 0, 0, 0);
+            boutons.Margin = new Thickness(12, 0, 0, 0);
             voirFaits = U.Bouton("Voir", delegate
             {
                 bool voir = listeFaits.Visibility != Visibility.Visible;
                 listeFaits.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
                 voirFaits.Content = L.T(voir ? "Masquer" : "Voir");
-            }, "BoutonLien", null);
-            toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, "BoutonLien", null);
-            toutAnnuler.Foreground = Coul.P(Coul.Rouge);
+            }, null, null);
+            toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, null, null);
+            toutAnnuler.Margin = new Thickness(8, 0, 0, 0);
             toutAnnuler.ToolTip = L.T("Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).");
-            var point = U.Bouton("Revenir à un point de restauration", delegate { U.Lancer("rstrui.exe", null); }, "BoutonLien", null);
-            point.ToolTip = L.T("Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.");
+            pointSeul = BoutonPoint();
             boutons.Children.Add(voirFaits);
             boutons.Children.Add(toutAnnuler);
-            boutons.Children.Add(point);
+            boutons.Children.Add(pointSeul);
             U.Cellule(g, ic, 0); U.Cellule(g, texteEtat, 1); U.Cellule(g, boutons, 2);
             sp.Children.Add(g);
             listeFaits = new StackPanel();
-            listeFaits.Margin = new Thickness(30, 10, 6, 4);
+            listeFaits.Margin = new Thickness(28, 10, 6, 6);
             listeFaits.Visibility = Visibility.Collapsed;
             sp.Children.Add(listeFaits);
             c.Child = sp;
             return c;
         }
 
+        Button pointSeul;
+        static Button BoutonPoint()
+        {
+            var point = U.Bouton("Revenir à un point de restauration", delegate { U.Lancer("rstrui.exe", null); }, "BoutonLien", null);
+            point.ToolTip = L.T("Ouvre la Restauration du système de Windows : défait aussi les scripts et ce qui a été fait hors de Tweakium.");
+            return point;
+        }
+
         // ----- Bandeau affiché seulement quand des réglages sont cochés (profil choisi ou chargé) -----
         UIElement BarreCochee()
         {
-            barreCochee = U.Carte(new Thickness(0, 0, 0, 22), new Thickness(18, 12, 14, 12));
+            barreCochee = U.Carte(new Thickness(0, 8, 0, 0), new Thickness(16, 8, 8, 8));
             var g = U.Grille("Auto", "*", "Auto");
             var ic = U.Glyphe("E73E", 16, Coul.Texte);
             ic.Margin = new Thickness(0, 0, 12, 0);
@@ -497,7 +509,7 @@ namespace Tweakium
         UIElement Tuiles()
         {
             var sp = new StackPanel();
-            sp.Margin = new Thickness(0, 0, 0, 22);
+            sp.Margin = new Thickness(0, 28, 0, 22);   // l'air au-dessus de « En un clic » sépare le haut (état du PC) des actions
             sp.Children.Add(U.Titre("En un clic", 18));
             grilleTuiles = new UniformGrid();
             grilleTuiles.Columns = 3;
@@ -1134,6 +1146,14 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             for (int i = 0; i < montres.Count; i++) listeFaits.Children.Add(LigneFait(montres[i], i == montres.Count - 1));
             if (faits.Count > montres.Count)
                 listeFaits.Children.Add(U.Texte("… et " + U.Pluriel(faits.Count - montres.Count, "autre, marqué", "autres, marqués") + " « Activé » dans leur page.", Coul.Sous, 12.5, new Thickness(0, 10, 0, 0)));
+            if (n > 0)
+            {
+                var point = BoutonPoint();
+                point.HorizontalAlignment = HorizontalAlignment.Left;
+                point.Margin = new Thickness(-8, 8, 0, 0);
+                listeFaits.Children.Add(point);
+            }
+            pointSeul.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed;
             voirFaits.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             if (n == 0) { listeFaits.Visibility = Visibility.Collapsed; voirFaits.Content = L.T("Voir"); }
             toutAnnuler.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
