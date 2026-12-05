@@ -6938,20 +6938,11 @@ Langues de l'ISO	Sprachen der ISO
 Puce TPM et Secure Boot	TPM-Chip und Secure Boot
 Licence	Lizenz
 Jouer, un PC rapide, un PC sans puce TPM	Spielen, ein schneller PC, ein PC ohne TPM-Chip
-Le Game Pass et le Store sans rien ajouter, les nouveautés dès leur sortie	Game Pass und Store ohne Zusatz, Neuerungen sofort bei Erscheinen
-Une entreprise qui a une licence en volume	Ein Unternehmen mit Volumenlizenz
 Personne : il n'est plus corrigé	Niemand: Es bekommt keine Korrekturen mehr
-Le strict nécessaire : ni Store, ni Copilot, ni widgets, ni pubs	Nur das Nötigste: kein Store, kein Copilot, keine Widgets, keine Werbung
-Store, Xbox, Copilot, widgets et applis ajoutées (Tweakium sait les retirer)	Store, Xbox, Copilot, Widgets und zusätzliche Apps (Tweakium kann sie entfernen)
-Le strict nécessaire, comme IoT LTSC	Nur das Nötigste, wie IoT LTSC
-Store, Xbox et applis ajoutées	Store, Xbox und zusätzliche Apps
 Correctifs seulement, jusqu'en octobre 2034	Nur Korrekturen, bis Oktober 2034
 Correctifs et une grande mise à jour par an	Korrekturen und ein großes Update pro Jahr
 Correctifs seulement, jusqu'en octobre 2029	Nur Korrekturen, bis Oktober 2029
-Plus aucune depuis octobre 2026 (fin de l'ESU)	Keine mehr seit Oktober 2026 (Ende von ESU)
-Absents : Tweakium les remet en un clic (page Outils)	Fehlen: Tweakium installiert sie mit einem Klick nach (Seite Werkzeuge)
 Inclus d'office	Ab Werk dabei
-Anglais : l'étape 3 y ajoute ta langue	Englisch: Schritt 3 fügt deine Sprache hinzu
 Toutes les langues	Alle Sprachen
 Presque toutes les langues	Fast alle Sprachen
 Facultatifs	Optional
@@ -6960,4 +6951,13 @@ Vendue avec des appareils, par leurs fabricants	Wird mit Geräten von deren Hers
 En vente partout, souvent déjà liée à ton PC	Überall erhältlich, oft schon an deinen PC gebunden
 Vendue aux entreprises (contrat en volume)	Wird an Unternehmen verkauft (Volumenlizenz)
 Plus vendue par Microsoft	Wird von Microsoft nicht mehr verkauft
-En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme, qui ne change pas tout seul.	In Spielen ändern sich die Bilder pro Sekunde zwischen den Editionen kaum: IoT LTSC bringt ein schlankeres, ruhigeres Windows, das sich nicht von selbst verändert.
+Le Game Pass et le Store sans rien ajouter	Game Pass und Store ohne Zusatz
+Une entreprise avec une licence en volume	Ein Unternehmen mit Volumenlizenz
+Ni Store, ni Copilot, ni widgets, ni pubs	Kein Store, kein Copilot, keine Widgets, keine Werbung
+Store, Xbox, Copilot, widgets, applis ajoutées	Store, Xbox, Copilot, Widgets, zusätzliche Apps
+Les mêmes qu'IoT LTSC	Wie bei IoT LTSC
+Store, Xbox, applis ajoutées	Store, Xbox, zusätzliche Apps
+Plus aucune depuis octobre 2026	Keine mehr seit Oktober 2026
+Absents, remis en un clic (page Outils)	Fehlen, per Klick nachinstalliert (Seite Werkzeuge)
+Anglais : l'étape 3 ajoute ta langue	Englisch: Schritt 3 fügt deine Sprache hinzu
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	In Spielen ändern sich die Bilder pro Sekunde zwischen den Editionen kaum: IoT LTSC bringt ein schlankeres, ruhigeres Windows.

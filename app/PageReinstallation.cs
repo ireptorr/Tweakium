@@ -614,7 +614,7 @@ namespace Tweakium
             c.Barre = "Tweakium : réinstallation";
             c.Glyphe = "E897";
             c.Couleur = Coul.Accent;
-            c.Largeur = 860;
+            c.Largeur = 900;
             c.Titre = "Quelle version de Windows choisir ?";
             c.Intro = "Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024 : le Windows le plus léger, déjà débarrassé du superflu.";
             c.Extra = TableauEditions();
@@ -628,11 +628,11 @@ namespace Tweakium
         static readonly string[] NomsEditions = { "Windows 11 IoT Entreprise LTSC 2024", "Windows 11 grand public", "Windows 11 Entreprise LTSC 2024", "Windows 10 22H2" };
         static readonly string[][] LignesEditions =
         {
-            new[] { "Pour qui", "Jouer, un PC rapide, un PC sans puce TPM", "Le Game Pass et le Store sans rien ajouter, les nouveautés dès leur sortie", "Une entreprise qui a une licence en volume", "Personne : il n'est plus corrigé" },
-            new[] { "Applis incluses", "Le strict nécessaire : ni Store, ni Copilot, ni widgets, ni pubs", "Store, Xbox, Copilot, widgets et applis ajoutées (Tweakium sait les retirer)", "Le strict nécessaire, comme IoT LTSC", "Store, Xbox et applis ajoutées" },
-            new[] { "Mises à jour", "Correctifs seulement, jusqu'en octobre 2034", "Correctifs et une grande mise à jour par an", "Correctifs seulement, jusqu'en octobre 2029", "Plus aucune depuis octobre 2026 (fin de l'ESU)" },
-            new[] { "Store et Game Pass", "Absents : Tweakium les remet en un clic (page Outils)", "Inclus d'office", "Absents : Tweakium les remet en un clic (page Outils)", "Inclus d'office" },
-            new[] { "Langues de l'ISO", "Anglais : l'étape 3 y ajoute ta langue", "Toutes les langues", "Presque toutes les langues", "Toutes les langues" },
+            new[] { "Pour qui", "Jouer, un PC rapide, un PC sans puce TPM", "Le Game Pass et le Store sans rien ajouter", "Une entreprise avec une licence en volume", "Personne : il n'est plus corrigé" },
+            new[] { "Applis incluses", "Ni Store, ni Copilot, ni widgets, ni pubs", "Store, Xbox, Copilot, widgets, applis ajoutées", "Les mêmes qu'IoT LTSC", "Store, Xbox, applis ajoutées" },
+            new[] { "Mises à jour", "Correctifs seulement, jusqu'en octobre 2034", "Correctifs et une grande mise à jour par an", "Correctifs seulement, jusqu'en octobre 2029", "Plus aucune depuis octobre 2026" },
+            new[] { "Store et Game Pass", "Absents, remis en un clic (page Outils)", "Inclus d'office", "Absents, remis en un clic (page Outils)", "Inclus d'office" },
+            new[] { "Langues de l'ISO", "Anglais : l'étape 3 ajoute ta langue", "Toutes les langues", "Presque toutes les langues", "Toutes les langues" },
             new[] { "Puce TPM et Secure Boot", "Facultatifs", "Exigés", "Exigés", "Facultatifs" },
             new[] { "Licence", "Vendue avec des appareils, par leurs fabricants", "En vente partout, souvent déjà liée à ton PC", "Vendue aux entreprises (contrat en volume)", "Plus vendue par Microsoft" }
         };
@@ -644,7 +644,7 @@ namespace Tweakium
             string coul = CouleurEtapes;
             int n = LignesEditions.Length;
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(124) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
             for (int k = 0; k < NomsEditions.Length; k++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             for (int i = 0; i <= n; i++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
@@ -671,7 +671,7 @@ namespace Tweakium
             for (int k = 0; k < NomsEditions.Length; k++)
             {
                 var tete = new StackPanel();
-                tete.Margin = new Thickness(12, 12, 12, 10);
+                tete.Margin = new Thickness(12, 12, 12, 8);
                 tete.VerticalAlignment = VerticalAlignment.Bottom;
                 var nom = U.Gras(NomsEditions[k], Coul.Texte, Police.Nom);
                 nom.LineHeight = 19;
@@ -685,14 +685,14 @@ namespace Tweakium
             {
                 var l = LignesEditions[i];
                 var q = U.Gras(l[0], Coul.Sous, Police.Petit);
-                q.Margin = new Thickness(0, 10, 8, 10);
+                q.Margin = new Thickness(0, 8, 8, 8);
                 q.LineHeight = 17;
                 Grid.SetRow(q, i + 1);
                 g.Children.Add(q);
                 for (int k = 1; k < l.Length; k++)
                 {
                     var t = U.Texte(l[k], k == 1 ? Coul.Texte : Coul.Neutre, Police.Corps);
-                    t.Margin = new Thickness(12, 9, 12, 9);
+                    t.Margin = new Thickness(12, 7, 12, 7);
                     t.LineHeight = 18;
                     Grid.SetRow(t, i + 1);
                     Grid.SetColumn(t, k);
@@ -708,7 +708,7 @@ namespace Tweakium
             var gl = U.Glyphe("E946", Police.Petit, Coul.Discret);
             gl.VerticalAlignment = VerticalAlignment.Top;
             gl.Margin = new Thickness(0, 4, 10, 0);
-            var nt = U.Texte("En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme, qui ne change pas tout seul.", Coul.Sous, Police.Corps);
+            var nt = U.Texte("En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.", Coul.Sous, Police.Corps);
             nt.LineHeight = 19.5;
             U.Cellule(note, gl, 0);
             U.Cellule(note, nt, 1);
