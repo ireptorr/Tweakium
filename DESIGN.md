@@ -1,6 +1,6 @@
 # DESIGN.md · Tweakium
 
-The source of truth for how Tweakium looks. It documents the app **as it is** in `main` (v1.1, commit `556da27`), measured from the code on 5 December 2026. Read it before you create or change any part of the interface.
+The source of truth for how Tweakium looks. It documents the app **as it is in the code** (v1.1 plus the fixes listed in the [journal](#6-journal)), measured on 5 December 2026. Read it before you create or change any part of the interface.
 
 Tweakium is a WPF app: there is no CSS in it. The tokens below use CSS variable names so that every design tool and audit can read them; [section 5](#5-implementation-wpf--c) maps each one to the C# constant or XAML value that really draws it.
 
@@ -20,7 +20,7 @@ Tweakium is a WPF app: there is no CSS in it. The tokens below use CSS variable 
 - Corners are slightly rounded, from 2 to 12 px. **Never a pill or a circle** (`CornerRadius` 999 draws an oval in WPF). Icons sit in rounded squares.
 - No gradients, no decorative colour. The interface is about 90 % neutral grey.
 - Green, orange and red mean **state and risk** only ("Sans risque", "Prudence", "Risqué", done, error).
-- Each category has one colour. It appears only on that category's marks: home tile, menu chip, page header chip, toggles of that page, progress of a task started there.
+- Every coloured mark that is not a state comes from **one palette**, `Teinte` (tokens `--mark-*`). Each category has one of these colours; it appears only on that category's marks: home tile, menu chip, page header chip, toggles of that page, progress of a task started there.
 - Short texts: a name and one short sentence; the full explanation goes into "Détails".
 - Tweakium's own dialogs (`Boites.cs`), never the Windows message box. French typography: non-breaking space before `: ; ! ?` and inside `« »`, applied to every text by `U.Typo`.
 
@@ -59,31 +59,36 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
 - **Themes:** Système (follows Windows "AppsUseLightTheme"), Noir (dark, reference), Blanc (light), Bleu nuit (dark, navy). Saved in `C:\ProgramData\Tweakium\theme.txt`, switched live.
 - **Neutrals:** pure greys (chroma 0) in Noir and Blanc; tinted towards hue ≈ 265 (navy) in Bleu nuit.
 - **Accent = the text colour** (white on Noir, near black on Blanc). There is no brand hue.
-- **Roles at least 30° apart in hue:** success ≈ 160°, warning ≈ 73°, danger ≈ 23° in the dark themes. Blanc breaks this rule (see the journal).
-- **Fixed colours, never converted:** category fills with their dark ink (`Coul.Fixe`), and the Windows previews of `app/Apercus.cs` (written `=#RRGGBB`), which imitate Windows on purpose.
+- **Roles at least 30° apart in hue:** success ≈ 160°, warning ≈ 73°, danger ≈ 23° in the dark themes; success ≈ 158°, warning ≈ 62°, danger ≈ 27° in Blanc.
+- **Fixed colours, never converted:** mark fills (`Teinte`) with their dark ink (`Coul.Fixe`), the theme swatches of the theme picker, and the Windows previews of `app/Apercus.cs` and of the right-click menu page, which imitate Windows on purpose.
 
 ### 3.2 Tokens
 
 ```css
-/* Fixed in every theme: category colours are always drawn filled, with dark ink (Coul.Fixe). */
+/* Marks: one palette for every coloured mark that is not a state. Filled, they keep these values in every theme (Coul.Fixe). */
 :root {
-  --cat-ink:            oklch(0.183 0.008 274.4);   /* #111216 · Coul.Encre · glyph and text on a category colour */
-  --cat-home:           oklch(0.970 0.003 264.5);   /* #F4F5F7 · Accueil */
-  --cat-diagnostic:     oklch(0.761 0.142 20.9);    /* #FF8A8A · Diagnostic */
-  --cat-gaming:         oklch(0.892 0.210 126.3);   /* #B8F33A · Jeu et performances, Démarrage */
-  --cat-graphics:       oklch(0.771 0.138 234.3);   /* #46C2FF · Graphismes, Logiciels */
-  --cat-power:          oklch(0.883 0.164 92.2);    /* #FFD43B · Alimentation et démarrage, Pilotes */
-  --cat-privacy:        oklch(0.755 0.140 294.9);   /* #B69CFF · Confidentialité (et réseau), Menu clic droit */
-  --cat-interface:      oklch(0.789 0.153 345.9);   /* #FF8FCF · Interface, Désinstaller */
-  --cat-explorer:       oklch(0.859 0.158 85.8);    /* #FFC83D · Explorateur Windows */
-  --cat-updates:        oklch(0.773 0.115 273.1);   /* #9DB0FF · Mises à jour, Réinstallation */
-  --cat-security:       oklch(0.855 0.125 181.1);   /* #5EEAD4 · Sécurité, Mesures */
-  --cat-apps:           oklch(0.830 0.104 49.2);    /* #FFB38A · Applis Windows, Outils */
-  --cat-neutral:        oklch(0.857 0.014 248.0);   /* #C9D1D9 · Services, Crédits, À propos, default */
-  --cat-after-install:  oklch(0.828 0.101 230.3);   /* #7DD3FC · Après réinstallation */
-  --cat-browsers:       oklch(0.655 0.183 262.0);   /* #4F8BFF · Navigateurs */
-  --cat-nvidia:         oklch(0.713 0.194 130.8);   /* #76B900 · Nvidia, Nvidia avancé */
-  --cat-network:        oklch(0.722 0.177 305.5);   /* #C084FC · Carte réseau */
+  --mark-ink:           oklch(0.183 0.008 274.4);   /* #111216 · Coul.Encre · glyph and text on a filled mark */
+  --mark-white:         oklch(0.970 0.003 264.5);   /* #F4F5F7 · Teinte.Blanc */
+  --mark-coral:         oklch(0.761 0.142 20.9);    /* #FF8A8A · Teinte.Corail */
+  --mark-lime:          oklch(0.892 0.210 126.3);   /* #B8F33A · Teinte.Citron */
+  --mark-azure:         oklch(0.771 0.138 234.3);   /* #46C2FF · Teinte.Azur */
+  --mark-amber:         oklch(0.883 0.164 92.2);    /* #FFD43B · Teinte.Ambre */
+  --mark-gold:          oklch(0.859 0.158 85.8);    /* #FFC83D · Teinte.Or */
+  --mark-violet:        oklch(0.755 0.140 294.9);   /* #B69CFF · Teinte.Violet */
+  --mark-mauve:         oklch(0.722 0.177 305.5);   /* #C084FC · Teinte.Mauve */
+  --mark-lavender:      oklch(0.811 0.101 293.6);   /* #C4B5FD · Teinte.Lavande */
+  --mark-fuchsia:       oklch(0.789 0.153 345.9);   /* #FF8FCF · Teinte.Fuchsia */
+  --mark-rose:          oklch(0.823 0.110 346.0);   /* #F9A8D4 · Teinte.Rose */
+  --mark-orchid:        oklch(0.833 0.132 321.4);   /* #F0ABFC · Teinte.Orchidee */
+  --mark-periwinkle:    oklch(0.773 0.115 273.1);   /* #9DB0FF · Teinte.Pervenche */
+  --mark-blue:          oklch(0.655 0.183 262.0);   /* #4F8BFF · Teinte.Bleu */
+  --mark-sky:           oklch(0.828 0.101 230.3);   /* #7DD3FC · Teinte.Ciel */
+  --mark-mint:          oklch(0.855 0.125 181.1);   /* #5EEAD4 · Teinte.Menthe */
+  --mark-peach:         oklch(0.830 0.104 49.2);    /* #FFB38A · Teinte.Peche */
+  --mark-nvidia:        oklch(0.713 0.194 130.8);   /* #76B900 · Teinte.VertNvidia */
+  --mark-grey:          oklch(0.857 0.014 248.0);   /* #C9D1D9 · Teinte.Gris */
+  --mark-pearl:         oklch(0.922 0 0);           /* #E5E5E5 · Teinte.Perle */
+  --mark-slate:         oklch(0.711 0.035 256.8);   /* #94A3B8 · Teinte.Ardoise */
 }
 
 /* Noir: reference values, the ones written in the code */
@@ -97,8 +102,9 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
   --bg-selected:        oklch(0.260 0 0);           /* #242424 · Fenetre.xaml · open page in the menu */
   /* Borders */
   --border-subtle:      oklch(0.239 0 0);           /* #1F1F1F · Coul.Bord · cards, separators */
-  --border-default:     oklch(0.301 0 0);           /* #2E2E2E · Fenetre.xaml/.cs · toggle track (off), menu icon frame */
-  --border-strong:      oklch(0.475 0 0);           /* #5C5C5C · Fenetre.xaml · checkbox border, toggle hover */
+  --border-default:     oklch(0.301 0 0);           /* #2E2E2E · Coul.BordMoyen · button and chip edges, toggle track (off), menu icon frame */
+  --border-control:     oklch(0.360 0 0);           /* #3D3D3D · Fenetre.xaml · toggle edge, mixed toggle track, scrollbar thumb */
+  --border-strong:      oklch(0.496 0 0);           /* #626262 · Coul.BordFort · checkbox edge, hover edges */
   /* Text */
   --text-primary:       oklch(0.985 0 0);           /* #FAFAFA · Coul.Texte · titles, names, values */
   --text-nav:           oklch(0.870 0 0);           /* #D4D4D4 · Coul.Menu / Neutre / Script · menu items, link and icon buttons */
@@ -131,7 +137,8 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
   /* Borders */
   --border-subtle:      oklch(0.916 0 0);           /* #E3E3E3 · from #1F1F1F */
   --border-default:     oklch(0.861 0 0);           /* #D1D1D1 · from #2E2E2E */
-  --border-strong:      oklch(0.699 0 0);           /* #9E9E9E · from #5C5C5C */
+  --border-control:     oklch(0.811 0 0);           /* #C1C1C1 · from #3D3D3D */
+  --border-strong:      oklch(0.663 0 0);           /* #939393 · from #626262 */
   /* Text */
   --text-primary:       oklch(0.145 0 0);           /* #0A0A0A · from #FAFAFA */
   --text-nav:           oklch(0.269 0 0);           /* #262626 · from #D4D4D4 */
@@ -142,8 +149,8 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
   --accent-solid-fg:    oklch(0.967 0 0);           /* #F4F4F4 · from #050505 */
   --focus-ring:         oklch(0.145 0 0);           /* #0A0A0A · from #FAFAFA */
   /* State and risk (the only meaningful colours) */
-  --success:            oklch(0.550 0.126 157.9);   /* #0A8754 · from #3DDC97 */
-  --warning:            oklch(0.512 0.134 49.3);    /* #A14A07 · from #FFB547 */
+  --success:            oklch(0.505 0.117 158.2);   /* #01784A · from #3DDC97 */
+  --warning:            oklch(0.511 0.118 62.0);    /* #955400 · from #FFB547 */
   --danger:             oklch(0.505 0.190 27.5);    /* #B91C1C · from #FF6B6B */
   --danger-fg:          oklch(0.524 0.197 27.4);    /* #C21F1F · from #FF8A8A */
   --danger-bg:          oklch(0.959 0.017 17.5);    /* #FDEDED · from #1F0F10 */
@@ -164,7 +171,8 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
   /* Borders */
   --border-subtle:      oklch(0.313 0.059 264.8);   /* #22304F · from #1F1F1F */
   --border-default:     oklch(0.372 0.067 265.5);   /* #2F3F64 · from #2E2E2E */
-  --border-strong:      oklch(0.529 0.064 265.7);   /* #5A6B91 · from #5C5C5C */
+  --border-control:     oklch(0.423 0.067 265.2);   /* #3C4D73 · from #3D3D3D */
+  --border-strong:      oklch(0.547 0.061 266.3);   /* #607095 · from #626262 */
   /* Text */
   --text-primary:       oklch(0.969 0.008 253.9);   /* #F1F5FA · from #FAFAFA */
   --text-nav:           oklch(0.881 0.022 263.2);   /* #D0D8E7 · from #D4D4D4 */
@@ -186,13 +194,36 @@ Sizes found outside this scale are listed in the [journal](#6-journal).
 }
 ```
 
-When a category colour is used as **text or icon colour** (not filled), it goes through `Coul.P` and follows the theme: in Blanc it becomes the same hue with inverted lightness.
+When a mark colour is used as **text or icon colour** (not filled), it goes through `Coul.P` and follows the theme: in Blanc it becomes the same hue with inverted lightness.
+
+**Which mark each category uses** (`Coul.Rubrique`):
+
+| Mark | Categories (page keys) |
+| :-- | :-- |
+| `--mark-white` | Accueil |
+| `--mark-coral` | Diagnostic |
+| `--mark-lime` | Jeu et performances, Démarrage |
+| `--mark-azure` | Graphismes, Logiciels |
+| `--mark-amber` | Alimentation et démarrage, Pilotes |
+| `--mark-gold` | Explorateur Windows |
+| `--mark-violet` | Confidentialité (et réseau), Menu clic droit |
+| `--mark-fuchsia` | Interface, Désinstaller |
+| `--mark-periwinkle` | Mises à jour, Réinstallation |
+| `--mark-mint` | Sécurité, Mesures |
+| `--mark-peach` | Applis Windows, Outils |
+| `--mark-sky` | Après réinstallation |
+| `--mark-blue` | Navigateurs |
+| `--mark-nvidia` | Nvidia, Nvidia avancé |
+| `--mark-mauve` | Carte réseau |
+| `--mark-grey` | Services, Crédits, À propos, and any unknown key |
+
+Reinstall steps (sky, mint, periwinkle, rose, lavender, orchid), colour cards (`Cartes`), home tiles, software types (pearl, slate and grey included) and task progress pick from the same palette.
 
 ### 3.3 Contrast
 
-Measured with `contrast.mjs` on 5 December 2026. Lowest text contrast on the four surfaces: **5.83:1** in Noir, **4.84:1** in Blanc, **5.86:1** in Bleu nuit. **7 of 174 checks fail**, all listed with a fix in the [journal](#6-journal).
+Measured with `contrast.mjs` on 5 December 2026. Lowest text contrast on the four surfaces: **5.83:1** in Noir, **4.84:1** in Blanc, **5.86:1** in Bleu nuit. **All 189 checks pass.**
 
-Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtle`, `--bg-surface`, `--bg-elevated`). Other checks: button and menu states, accent button, danger button, simulation badge, pills (colour on its own 14 % tint over a card), category ink on every category colour (4.5:1), focus ring and checkbox edge (3:1), sRGB gamut, hue gap between success, warning and danger (30°).
+Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtle`, `--bg-surface`, `--bg-elevated`). Other checks: button and menu states, accent button, danger button, simulation badge, pills (colour on its own 14 % tint over a card), mark ink on every mark colour (4.5:1), focus ring and checkbox edge (3:1), sRGB gamut, hue gap between success, warning and danger (30°).
 
 | Role (lowest of the 4 surfaces) | Noir | Blanc | Bleu nuit |
 | :-- | --: | --: | --: |
@@ -200,8 +231,8 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `--text-nav` | 12.73 | 13.74 | 11.72 |
 | `--text-secondary` | 7.47 | 7.09 | 7.70 |
 | `--text-muted` | 5.83 | 4.84 | 5.86 |
-| `--success` | 10.69 | **4.15** ✗ | 9.50 |
-| `--warning` | 10.72 | 5.46 | 9.53 |
+| `--success` | 10.69 | 5.03 | 9.50 |
+| `--warning` | 10.72 | 5.39 | 9.53 |
 | `--danger` | 6.81 | 5.89 | 6.05 |
 
 ## 4. Shape, space, depth, motion
@@ -245,18 +276,20 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 
 | Component | Look |
 | :-- | :-- |
-| `Bouton` (default) | `--bg-hover` fill, `#2A2A2A` border, `--text-primary`, radius 8, padding 16 × 8 |
+| `Bouton` (default) | `--bg-hover` fill, `--border-default` edge, `--text-primary`, radius 8, padding 16 × 8 |
 | `BoutonAccent` | `--accent-solid` fill, `--accent-solid-fg` SemiBold text. One per view. |
 | `BoutonNoir` | Black CTA on a coloured tile, SemiBold 14, padding 22 × 11 |
 | `BoutonDanger` | `--danger-bg`, `--danger-border`, `--danger-fg` |
 | `BoutonLien`, `BoutonIcone` | Transparent, `--text-nav`; icon buttons always carry a tooltip and an automation name |
 | `Tuile` | `--bg-elevated` card, radius 12, padding 18, 6 % hover overlay |
-| Toggle (`CheckBox`) | Track 46 × 26, radius 7; square thumb 18, radius 5. Off: `--border-default` track. On: category colour (white by default), black thumb. Mixed: thumb centred. |
+| Toggle (`CheckBox`) | Track 46 × 26, radius 7; square thumb 18, radius 5. Off: `--border-default` track, `--border-control` edge, `--border-strong` edge on hover. On: category colour (white by default), black thumb. Mixed: `--border-control` track, thumb centred. |
 | `Case` (checkbox) | 20 × 20, radius 6, `--border-strong` edge, ticked = `--accent-solid` |
-| `Nav` (menu) | Transparent, hover `#161616`, open page `--bg-selected` + SemiBold; colour comes from the category chip |
+| `Nav` (menu) | Transparent, hover `--bg-hover`, open page `--bg-selected` + SemiBold; colour comes from the category chip |
+| `Puce` (filter chip) | `--bg-elevated`, `--border-default` edge, `--border-strong` on hover, chosen = `--accent-solid` |
+| `Recherche` (search box) | `--bg-elevated`, `--border-subtle` edge, `--border-default` on hover, `--text-muted` edge when focused |
 | Card (`U.Carte`) | `--bg-elevated`, 1 px `--border-subtle`, radius 12, padding 14 × 10, hover `--bg-hover` |
 | Pill (`U.Pastille`) | Colour at 14 % as background, 6 px square dot, 11.5 SemiBold text in the colour |
-| Category chip (`U.PastilleRubrique`) | Filled category colour, glyph in `--cat-ink`, fixed in every theme |
+| Mark chip (`U.PastilleRubrique`) | Filled mark colour, glyph in `--mark-ink`, fixed in every theme |
 | Toast | Inverted (text-colour background, canvas-colour text), radius 10, coloured square mark |
 | Focus | 2 px outline in `--focus-ring`, 3 px outside the control, radius 10, on every focusable control |
 
@@ -265,7 +298,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 - **Themed colour:** `Coul.P(Coul.X)` (or `Coul.PA(colour, alpha)` for a tint). One shared brush per colour, recoloured live when the theme changes.
 - **Fixed colour:** `Coul.Fixe(hex)` or a string starting with `=`: category fills, Windows previews, theme swatches.
 - **XAML:** literal hex in `Fenetre.xaml` is rewritten at load into `{DynamicResource C<HEX>}` and recoloured by `PoserCouleursXaml`. Only use hex values that exist in the Noir column below.
-- **Category colour:** always `Coul.Rubrique("<page key>")`, never its hex.
+- **Category colour:** always `Coul.Rubrique("<page key>")`. **Any other coloured mark:** a `Teinte` constant. Never a hex string.
 - **Builders first:** `U.Texte`, `U.Gras`, `U.Titre`, `U.Carte`, `U.Bouton`, `U.Pastille`, `U.Icone`, `U.PastilleRubrique`, `U.Risque`, and `StyleCartes.cs` for colour-card pages.
 
 | Token | Code (Noir value) |
@@ -277,8 +310,9 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `--bg-hover` | `Coul.Survol` `#1A1A1A` |
 | `--bg-selected` | XAML `#242424` |
 | `--border-subtle` | `Coul.Bord` `#1F1F1F` |
-| `--border-default` | XAML / C# `#2E2E2E` |
-| `--border-strong` | XAML / C# `#5C5C5C` |
+| `--border-default` | `Coul.BordMoyen` `#2E2E2E` |
+| `--border-control` | XAML `#3D3D3D` |
+| `--border-strong` | `Coul.BordFort` `#626262` |
 | `--text-primary`, `--accent-solid`, `--focus-ring` | `Coul.Texte` / `Coul.Accent` `#FAFAFA` |
 | `--text-nav` | `Coul.Menu` / `Coul.Neutre` / `Coul.Script` `#D4D4D4` |
 | `--text-secondary` | `Coul.Sous` `#A3A3A3` |
@@ -287,7 +321,7 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | `--success`, `--warning`, `--danger` | `Coul.Vert`, `Coul.Orange`, `Coul.Rouge` (via `Coul.Niveau`) |
 | `--danger-fg`, `--danger-bg`, `--danger-border` | XAML `BoutonDanger` |
 | `--warning-bg`, `--warning-border` | XAML `BadgeSimulation` |
-| `--cat-*`, `--cat-ink` | `Coul.Rubrique(key)`, `Coul.Encre` |
+| `--mark-*`, `--mark-ink` | `Teinte.*` (names in the token comments), `Coul.Encre`; categories through `Coul.Rubrique(key)` |
 
 Legacy names kept for old code, all greys: `Coul.Bleu` `#BDBDBD`, `Coul.Violet` and `Coul.Lilas` `#E5E5E5`, `Coul.Rose` `#C7C7C7`. New code should use the token names above instead.
 
@@ -295,50 +329,37 @@ Legacy names kept for old code, all greys: `Coul.Bleu` `#BDBDBD`, `Coul.Violet` 
 
 ## 6. Journal
 
-### 2026-12-05 · DESIGN.md created from the code (existing project)
+### 2026-12-05 · Fixes applied
 
-Nothing in the app was changed. Values are the ones in `main` `556da27`; the open PRs #29 and #30 were not merged yet.
+**Contrast and hue**, measured before and after:
 
-**Gaps found**
+| Token · theme | Before | After |
+| :-- | :-- | :-- |
+| `--success` · Blanc | `#0A8754`: 4.15:1 on canvas, 3.79:1 in its pill | `#01784A`: 5.04:1 on canvas, 4.53:1 in its pill |
+| `--warning` · Blanc | `#A14A07`: only 21.8° from danger in hue | `#955400`: 34.5° from danger, 5.38:1 on canvas |
+| `--border-strong` · Noir | `#5C5C5C`: 2.82:1 against a card | `#626262`: 3.10:1 |
+| `--border-strong` · Blanc | `#9E9E9E`: 2.68:1 against a card | `#939393`: 3.07:1 |
 
-**1. Contrast** (fix proposed by moving lightness only; chroma trimmed where needed to stay in sRGB). With these three values and the hue fix of point 2, every check passes.
+Code: `TableBlanc` and a `RampeBlanc` point in `Apparence.cs`; `Coul.BordFort` and `Fenetre.xaml`.
 
-| Token · theme | Today | Measured | Proposed | After |
-| :-- | :-- | :-- | :-- | :-- |
-| `--success` · Blanc | `#0A8754` oklch(0.550 0.126 157.9) | 4.15:1 on canvas, 4.37 on subtle, 4.45 on surface, 3.79 on its pill | `#01784A` oklch(0.505 0.117 158.2) | 5.04 on canvas, 4.53 on its pill |
-| `--border-strong` · Noir | `#5C5C5C` oklch(0.475 0 0) | 2.82:1 against a card (checkbox edge) | `#626262` oklch(0.496 0 0) | 3.10:1 |
-| `--border-strong` · Blanc | `#9E9E9E` oklch(0.699 0 0) | 2.68:1 against a card | `#939393` oklch(0.663 0 0) | 3.07:1 |
+**Hard-coded colours** (365 hex values, 115 distinct, before):
+- All coloured marks now come from the new `Teinte` class: category colours (`Coul.Rubrique`), `Cartes`, home tiles, software types (`TypesLogiciels`, `PageLogiciels`), task progress (`Progression`), Reinstall steps, the update banner, the FPS card and the advanced-settings boxes. Same values: nothing changes on screen.
+- `#2E2E2E` and `#5C5C5C` in C# became `Coul.BordMoyen` and `Coul.BordFort`.
+- Toast mark: `Coul.Vert` / `Coul.Orange` instead of a second green `#4ADE80` and amber `#FBBF24`.
+- Splash screen: `Coul.Barre`, `Coul.Texte`, `Coul.Sous`.
+- `Fenetre.xaml`: nine stray greys merged into tokens: `#080808` → `--bg-subtle` (journal), `#141414` → `--bg-elevated` with a `--border-subtle` edge (search box), `#161616` → `--bg-hover` (menu hover, profile panel), `#262626` and `#2A2A2A` → `--border-default`, `#4A4A4A` and `#6B6B6B` → `--border-strong` (hover edges, scrollbar), `#3A3A3A` → `--border-control`, `#BDBDBD` → `--text-nav` (journal text).
 
-Where it lands in the code: `TableBlanc` entry `0x3DDC97` (success) in `Apparence.cs`; `#5C5C5C` in `Fenetre.xaml` and `Fenetre.cs`, plus the `RampeBlanc` point for that grey.
+Hex strings left in C# on purpose: the conversion tables (`Apparence.cs`), the theme swatches (`Fenetre.cs`), the Windows previews (`Apercus.cs`, right-click menu preview in `PageMenu.cs`) and the `#8A93A6` fallback of `Coul.P` for a missing colour.
 
-**2. Hue gap** in Blanc: `--warning` `#A14A07` (hue 49.3°) and `--danger` `#B91C1C` (hue 27.5°) are only 21.8° apart, so "Prudence" and "Risqué" look alike on a white background. Proposed: `--warning` `#955400` oklch(0.511 0.118 62.0), 34.5° from danger and closer to the dark themes' amber (73°); it keeps 5.38:1 on canvas, 4.83:1 on its pill and 5.43:1 on the simulation badge (`TableBlanc` entry `0xFFB547`).
-
-**3. Hard-coded colours** (outside the palette files `Outils.cs` and `Apparence.cs`, and outside the Windows previews of `Apercus.cs`, which are fixed on purpose). 365 hex values, 115 distinct, in the app.
-
-| Value | Uses | Where | Should be |
-| :-- | --: | :-- | :-- |
-| `#FAFAFA` | 26 | `Fenetre.xaml` (25), `Programme.cs` | `--text-primary` / `--accent-solid`: fine in XAML (auto-themed), `Coul.Texte` in C# |
-| `#2E2E2E` | 13 | `Fenetre.xaml`, `Fenetre.cs`, `PageAccueil.cs`, `Progression.cs`, `PageNvidia.cs` | `--border-default`: no `Coul` constant yet, add one |
-| `#050505` | 13 | `Fenetre.xaml` (10), `Fenetre.cs` | `--bg-canvas` / `--accent-solid-fg` (`Coul.Fond`) |
-| `#46C2FF` | 8 | `Progression.cs` (3), `PageAccueil.cs`, `PageLogiciels.cs`, `PagesReglages.cs`, `TypesLogiciels.cs`, `NouvelleVersion.cs` | `--cat-graphics`: `Coul.Rubrique("Logiciels")` |
-| `#8F8F8F` | 7 | `Fenetre.xaml` (5), `Fenetre.cs`, `TypesLogiciels.cs` | `--text-muted` (`Coul.Discret`) |
-| `#5EEAD4` | 7 | `MesureFps.cs`, `StyleCartes.cs`, `Progression.cs`, `PageReinstallation.cs`, `PageLogiciels.cs`, `PageAccueil.cs`, `TypesLogiciels.cs` | `--cat-security`: `Coul.Rubrique("Mesures")` |
-| `#FFD43B` | 6 | `PageAccueil.cs`, `StyleCartes.cs`, `Progression.cs`, `PagesSysteme.cs`, `PageLogiciels.cs`, `TypesLogiciels.cs` | `--cat-power`: `Coul.Rubrique("Pilotes")` |
-| `#D4D4D4` | 6 | `Fenetre.xaml` | `--text-nav` |
-| `#A3A3A3` | 5 | `Fenetre.xaml`, `Programme.cs`, `Fenetre.cs` | `--text-secondary` (`Coul.Sous`) |
-| `#9DB0FF` | 5 | `PageAccueil.cs`, `StyleCartes.cs`, `PageReinstallation.cs`, `PageLogiciels.cs`, `TypesLogiciels.cs` | `--cat-updates`: `Coul.Rubrique("Réinstallation")` |
-
-Colours that are in no token:
-- Toast mark `#4ADE80` and `#FBBF24` (`Fenetre.cs`): a second green and amber. Should be `--success` / `--warning`.
-- Ten extra greys in `Fenetre.xaml`: `#080808` (journal), `#141414` (search box), `#161616` (menu hover, profile panel), `#262626` and `#4A4A4A` (filter chips, style `Puce`), `#2A2A2A` (button border), `#3A3A3A` and `#3D3D3D` (toggle), `#6B6B6B` (menu scrollbar hover), `#BDBDBD` (journal text). Nearest tokens: `--bg-subtle`, `--bg-hover`, `--border-default`, `--border-strong`, `--text-muted`, `--text-nav`.
-- PR #30 (open) adds `#C4B5FD`; nearest token `--cat-privacy` `#B69CFF`.
-
-**4. Values outside the scales**
-- Text sizes: `12` (about 34 uses, nearest `--text-xs` 12.5), `14` (about 34) and `14.5` (13) between `--text-md` and `--text-lg`, `16`, `16.5`, `17`, `19`, `22` (headings, nearest `--text-xl` 18 or `--text-2xl` 30), `9.5` to `11` (nearest `--text-2xs`).
+**Still open**
+- Text sizes outside the scale: `12` (about 34 uses, nearest `--text-xs` 12.5), `14` (about 34) and `14.5` (13) between `--text-md` and `--text-lg`, `16`, `16.5`, `17`, `19`, `22` (headings), `9.5` to `11` (nearest `--text-2xs`).
 - Spacing: odd values `3` (about 22 uses), `5` (21), `7` (23), `9` (40), `11`, `13`, `15`, `17`: off the 2 px grid.
 - Radius: `1.5`, `2.5`, `3`, `4`, `5`, `9`, `10`, `14` (profile panel) besides the four tokens.
-- Shadows: three different ones (dialog, profile panel, toast) for the same job: one `--shadow-overlay` would do.
-- Disabled opacity: three values (0.35, 0.4, 0.45).
-- Motion: 150, 160 and 170 ms for entrances: one `--duration-enter` would do.
+- Three shadows (dialog, profile panel, toast) for one job; three disabled opacities (0.35, 0.4, 0.45); 150, 160 and 170 ms for entrances.
+- Legacy grey aliases `Coul.Bleu`, `Coul.Violet`, `Coul.Lilas`, `Coul.Rose` are still used by old code.
 
-**Suggested next steps:** apply the contrast and hue fixes (section 1 and 2 above), then replace hard-coded colours by batches (category colours first), then run a UI audit (`design-kit-ui-audit`).
+### 2026-12-05 · DESIGN.md created from the code (existing project)
+
+Written from `main` `556da27` without changing the app. First measurement: 7 of 174 checks failed (Blanc success, checkbox edge in Noir and Blanc, Blanc warning/danger hue gap), all fixed above. The first inventory missed the colour-card palette (`Cartes`: rose, lavender, orchid) and two software-type colours (pearl, slate); they are now `--mark-*` tokens.
+
+**Suggested next step:** a UI audit of one or two screens with `design-kit-ui-audit`, then the text sizes and spacing above.
