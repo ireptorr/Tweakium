@@ -84,7 +84,7 @@ $Script:ReglagesUltimate = @(
         Registre = @(foreach ($c in $Script:UltPiloteNvidia) { New-OpUltimate $c 'DisableDynamicPstate' 1 })
     }
     @{
-        Id = 'ULT_HCIF'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'; Redemarrage = $true
+        Id = 'ULT_HCIF'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'C'; AltTab = $true; Redemarrage = $true
         Nom = 'Affichage direct des jeux en fenêtré (Independent Flip)'
         Description = 'Force le mode d''affichage le plus direct (Hardware Composed Independent Flip) pour les jeux en fenêtré sans bordure : l''image passe moins par Windows, donc un peu moins de latence.'
         Risque = 'Des bugs d''affichage avec certains jeux, logiciels de capture ou overlays.'
@@ -92,7 +92,7 @@ $Script:ReglagesUltimate = @(
         Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler' 'ForceFlipTrueImmediateMode' 1 )
     }
     @{
-        Id = 'ULT_FSE'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
+        Id = 'ULT_FSE'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'C'; AltTab = $true
         Nom = 'Désactiver les optimisations plein écran'
         Description = 'Les jeux en plein écran passent en vrai plein écran exclusif, sans la couche que Windows ajoute par-dessus. Certains jeux anciens gagnent en latence.'
         Risque = 'Alt+Tab devient lent (écran noir), et la Game Bar ne s''affiche plus sur ces jeux.'

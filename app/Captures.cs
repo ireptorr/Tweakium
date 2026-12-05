@@ -104,6 +104,10 @@ namespace Tweakium
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
+            // Réglage qui peut casser l'Alt+Tab en jeu (règle « AltTab ») : rouge, avec son avertissement, et la fenêtre qui demande avant.
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-mpo-details-noir", Recherche = "WU_MPOComplet", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-mpo-boite-noir", Boite = "reglage:WU_MPOComplet", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-carte-graphique-noir", Recherche = "MPO", Attente = 2000 });
             // « Détails » en cases avec icônes : un réglage sans risque qui demande un redémarrage, en noir et en blanc.
             plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "details-cases-noir", Recherche = "VieuxJeux", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Graphismes", Fichier = "details-cases-blanc", Recherche = "VieuxJeux", Details = true, Attente = 2000 });

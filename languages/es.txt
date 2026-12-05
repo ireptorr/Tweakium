@@ -6930,3 +6930,9 @@ MIT	MIT
 GPLv3	GPLv3
 sources	fuentes
 langues	idiomas
+Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 et DisableOverlays = 1). Avec DisableOverlays, l'affichage de Windows peut planter à chaque Alt+Tab dans un jeu (scintillement, écran noir de 2 à 3 secondes). À réserver à un PC qui ne sert pas à jouer, quand la version simple de Mes réglages ne suffit pas contre les écrans noirs.	Desactiva el Multiplane Overlay con los dos ajustes conocidos (OverlayTestMode = 5 y DisableOverlays = 1). Con DisableOverlays, la imagen de Windows puede fallar en cada Alt+Tab dentro de un juego (parpadeo, pantalla negra de 2 a 3 segundos). Solo para un PC que no se usa para jugar, cuando la versión sencilla de Mis ajustes no basta contra las pantallas negras.
+L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC.	El Alt+Tab en los juegos puede hacer parpadear la pantalla o dejarla en negro de 2 a 3 segundos: la imagen de Windows falla y se reinicia. Si te pasa, apaga este ajuste y reinicia el PC.
+Seulement un PC qui ne sert pas à jouer, quand « Corriger les écrans noirs et le scintillement » ne suffit pas.	Solo un PC que no se usa para jugar, cuando «Corregir las pantallas negras y el parpadeo» no basta.
+Peut casser l'Alt+Tab dans les jeux : pas pour un PC de jeu.	Puede romper el Alt+Tab en los juegos: no es para un PC de juegos.
+Dans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.	En los dos sentidos, hay que reiniciar el PC para que se aplique.
+La barre des tâches clignote un instant (l'Explorateur redémarre).	La barra de tareas parpadea un momento (el Explorador se reinicia).

@@ -41,7 +41,7 @@ $Script:TextesCourts = @{
     'ULT_NvidiaHdcp' = @{ C = 'Un peu moins de travail pour le pilote Nvidia.' }
     'ULT_NvidiaP0' = @{ C = 'Moins de petites saccades, plus de consommation.' }
     'VieuxJeux' = @{ C = 'Pour les jeux d''avant 2015 qui ne démarrent pas.' }
-    'WU_MPOComplet' = @{ C = 'Pareil, si la méthode simple ne suffit pas.' }
+    'WU_MPOComplet' = @{ C = 'Peut casser l''Alt+Tab dans les jeux : pas pour un PC de jeu.' }
     'WU_WPFFeaturesdotnet' = @{ C = 'Pour les anciens programmes qui ne démarrent pas.' }
     'WU_WPFFeatureslegacymedia' = @{ C = 'Lecteur Windows Media et briques pour vieux jeux.'; N = 'Anciens composants multimédias (Windows Media, DirectPlay)' }
     'WA_SonDemarrage' = @{ C = 'La petite musique à l''ouverture de ta session.' }
