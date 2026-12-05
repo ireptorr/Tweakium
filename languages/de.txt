@@ -6845,3 +6845,4 @@ Menu de démarrage	Bootmenü
 Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Starte normal neu und drücke direkt beim Einschalten die Taste für das Bootmenü, dann wähle den Stick.
 Ton PC démarre en mode BIOS (ancien)	Dein PC startet im (alten) BIOS-Modus
 Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows kann den Stick nicht an seiner Stelle auswählen: Starte neu und drücke direkt beim Einschalten die Taste für das Bootmenü, dann wähle den Stick.
+Clé USB	USB-Stick

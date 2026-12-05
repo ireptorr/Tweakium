@@ -7536,3 +7536,4 @@ Menu de démarrage	Boot menu
 Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Restart normally and press the boot menu key as soon as the PC turns on, then pick the drive.
 Ton PC démarre en mode BIOS (ancien)	Your PC starts in (legacy) BIOS mode
 Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows cannot pick the drive for it: restart and press the boot menu key as soon as the PC turns on, then pick the drive.
+Clé USB	USB drive

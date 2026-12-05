@@ -6845,3 +6845,4 @@ Menu de démarrage	Menú de arranque
 Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicia normalmente y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.
 Ton PC démarre en mode BIOS (ancien)	Tu PC arranca en modo BIOS (antiguo)
 Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows no puede elegir la memoria por él: reinicia y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.
+Clé USB	Memoria USB

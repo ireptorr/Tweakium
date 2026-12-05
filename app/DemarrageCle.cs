@@ -197,27 +197,30 @@ namespace Tweakium
             return null;
         }
 
-        public static string TexteMenu(string[] menu)
+        // En français : les fenêtres et le journal traduisent eux-mêmes (le motif « … ({*}) : touche {*} … » compris).
+        static string MenuFr(string[] menu)
         {
-            return menu != null ? L.F("Menu de démarrage de ce PC ({0}) : touche {1} dès l'allumage.", menu[0], menu[1])
-                                : L.T("Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.");
+            return menu != null ? string.Format("Menu de démarrage de ce PC ({0}) : touche {1} dès l'allumage.", menu[0], menu[1])
+                                : "Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.";
         }
+        public static string TexteMenu(string[] menu) { return L.T(MenuFr(menu)); }
+        public const string Coupure = "Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.";
 
         // Après la recherche (fil de la fenêtre) : redémarrer sur la clé, ou proposer le BIOS/UEFI.
         public static void Proposer(string nomCle, bool uefi, Entree trouvee, string[] menu)
         {
-            string coupe = Progression.Actives ? "\n\n" + L.T("Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.") : "";
+            string coupe = Progression.Actives ? "\n\n" + Coupure : "";
             if (trouvee != null)
             {
-                string msg = L.F("Redémarrer maintenant sur la clé « {0} » ?", nomCle) + "\n\n" +
-                             L.T("Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.") + "\n\n" +
-                             L.T("Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.") + coupe;
+                string msg = string.Format("Redémarrer maintenant sur la clé « {0} » ?", nomCle) + "\n\n" +
+                             "Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.\n\n" +
+                             "Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite." + coupe;
                 if (!U.Oui(msg)) return;
-                if (Programme.Simulation) { Journal.Ecrire(L.F("(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {0}.", trouvee.Description ?? trouvee.Id), "Attention"); return; }
+                if (Programme.Simulation) { Journal.Ecrire(string.Format("(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {0}.", trouvee.Description ?? trouvee.Id), "Attention"); return; }
                 string erreur;
                 if (DemarrerUneFois(trouvee.Id, out erreur))
                 {
-                    Journal.Ecrire(L.F("Démarrage suivant : {0}. Le PC redémarre.", trouvee.Description ?? trouvee.Id), "OK");
+                    Journal.Ecrire(string.Format("Démarrage suivant : {0}. Le PC redémarre.", trouvee.Description ?? trouvee.Id), "OK");
                     Redemarrer(false);
                     return;
                 }
@@ -237,9 +240,9 @@ namespace Tweakium
             c.CouleurPrincipal = PageReinstallation.C5;
             c.Largeur = 620;
             c.Titre = "Ton PC ne propose pas encore la clé à Windows";
-            c.Intro = L.T("Elle a sans doute été branchée après l'allumage du PC. Deux solutions :") + (coupe ?? "");
-            c.Blocs.Add(new[] { L.T("Ouvrir le BIOS/UEFI"), L.T("Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.") });
-            c.Blocs.Add(new[] { L.T("Menu de démarrage"), L.T("Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.") + " " + TexteMenu(menu) });
+            c.Intro = "Elle a sans doute été branchée après l'allumage du PC. Deux solutions :" + (coupe ?? "");
+            c.Blocs.Add(new[] { "Ouvrir le BIOS/UEFI", "Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant." });
+            c.Blocs.Add(new[] { "Menu de démarrage", "Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.\n" + MenuFr(menu) });
             c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Ouvrir le BIOS/UEFI", MessageBoxResult.Yes) { Principal = true });
             c.SiFerme = MessageBoxResult.Cancel;
@@ -255,7 +258,7 @@ namespace Tweakium
             c.CouleurPrincipal = PageReinstallation.C5;
             c.Largeur = 620;
             c.Titre = "Ton PC démarre en mode BIOS (ancien)";
-            c.Intro = L.T("Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.") + "\n\n" + TexteMenu(menu) + (coupe ?? "");
+            c.Intro = "Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.\n\n" + MenuFr(menu) + (coupe ?? "");
             c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Redémarrer", MessageBoxResult.Yes) { Principal = true });
             c.SiFerme = MessageBoxResult.Cancel;

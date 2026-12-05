@@ -6845,3 +6845,4 @@ Menu de démarrage	Menu de inicialização
 Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicie normalmente e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.
 Ton PC démarre en mode BIOS (ancien)	Seu PC inicia no modo BIOS (antigo)
 Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	O Windows não consegue escolher o pendrive por ele: reinicie e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.
+Clé USB	Pendrive

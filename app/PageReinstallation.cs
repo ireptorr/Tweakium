@@ -480,8 +480,8 @@ namespace Tweakium
             boutonDemarrer = Etapes.Principal("Redémarrer sur la clé", RedemarrerSurCle, "E7E8", C5);
             var bios = U.Bouton("Ouvrir le BIOS/UEFI", delegate
             {
-                string coupe = Progression.Actives ? "\n\n" + L.T("Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.") : "";
-                if (!U.Oui(L.T("Redémarrer dans le BIOS/UEFI ?") + "\n\n" + L.T("Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.") + coupe)) return;
+                string coupe = Progression.Actives ? "\n\n" + DemarrageCle.Coupure : "";
+                if (!U.Oui("Redémarrer dans le BIOS/UEFI ?\n\nLe PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant." + coupe)) return;
                 if (Programme.Simulation) { Journal.Ecrire("(simulation) Le PC n'est pas redémarré.", "Attention"); return; }
                 U.Lancer(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /fw /t 0");
             }, null, "E713");
