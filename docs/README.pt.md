@@ -61,6 +61,7 @@ A primeira versão estável, depois de duas betas.
 O `Tweakium.exe` da versão 1.0 foi substituído por uma nova compilação que adiciona:
 
 - 🧹 **Uma nova página Limpeza** (*Sistema*, a primeira): ela lê as regras do Winapp2 e do FluentCleaner e só mostra os aplicativos encontrados no seu PC, com o tamanho antes de apagar qualquer coisa. Cada linha diz o que sai, o que acontece depois e se é arriscado. Nada laranja ou vermelho vem marcado por padrão, e as senhas, cookies, histórico e abas dos navegadores nunca são tocados. O bloco *Limpar o PC* da tela inicial agora executa a seleção sem risco, mostra primeiro o tamanho e não trava mais.
+- ✨ **Efeitos visuais, um interruptor por caixa**: a página *Interface* ganha uma categoria *Efeitos visuais* com as 17 caixas das Opções de desempenho do Windows, cada uma com seu interruptor, aplicadas na hora sem sair da sessão. *Desligar tudo* faz o mesmo que "Ajustar para obter um melhor desempenho" do Windows, mas mantém a suavização de fontes e as miniaturas.
 - 🗑️ **Uma desinstalação que espera o fim de verdade**: o Tweakium acompanha o desinstalador mesmo quando ele se reinicia ou passa a vez para a Steam ou a Epic Games, e depois procura as sobras sozinho, agora também tipos de arquivo, links, entradas do clique direito e extensões do Explorador de Arquivos.
 - 🚀 **Iniciar o Tweakium com o Windows**, oculto ao lado do relógio e pronto para avisar você. Desligado por padrão, em *Sobre › Notificações*.
 - 🖼️ **Chega de quadrados pretos** nos ícones da área de trabalho ao remover as setas dos atalhos: o Tweakium usa um ícone realmente transparente e corrige os PCs em que o ajuste antigo os deixou.
@@ -115,7 +116,7 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
-    <td width="50%"><img src="screenshots/pt/uninstall-follow.png" alt="Desinstalador acompanhado até o fim"><br><sub>🗑️ <b>Desinstalar até o fim</b>: o Tweakium espera o desinstalador terminar de verdade e depois encontra as sobras sozinho.</sub></td>
+    <td width="50%"><img src="screenshots/pt/visual-effects.png" alt="Efeitos visuais"><br><sub>✨ <b>Efeitos visuais</b>: as 17 caixas das Opções de desempenho do Windows, um interruptor cada, aplicadas na hora.</sub></td>
   </tr>
 </table>
 
@@ -128,7 +129,7 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
 | 🔌 **Adaptador de rede** | Os ajustes escondidos da sua placa (economia de energia, controle de fluxo, buffers, moderação de interrupções, Nagle), só o que seu driver oferece, com uma dica para cada um. |
 | 🔒 **Privacidade** | Telemetria, anúncios, rastreamento, Copilot e Recall, sugestões, histórico, DNS, listas de bloqueio do firewall. |
 | 🌐 **Navegadores** | Chrome, Brave, Firefox e Edge mais leves pelas suas **políticas oficiais**: sem processos em segundo plano, telemetria, anúncios nem penduricalhos. |
-| 🎨 **Aparência** | Barra de tarefas, menu Iniciar, uma página **Explorador de Arquivos** que reúne tudo, e a prévia do menu de contexto real para tirar o que você não quer. |
+| 🎨 **Aparência** | Barra de tarefas, menu Iniciar, os **efeitos visuais** do Windows com um interruptor por caixa, uma página **Explorador de Arquivos** que reúne tudo, e a prévia do menu de contexto real para tirar o que você não quer. |
 | ⚙️ **Sistema** | Uma página de **Limpeza** (caches, logs e arquivos temporários dos aplicativos do seu PC; cada linha diz o que sai e se é arriscado), aplicativos do Windows, serviços agrupados por risco (o Tweakium pergunta o que você usa antes de desligar), atualizações, segurança, ferramentas e reparos pontuais. |
 | 🩺 **Diagnóstico** | Congelamentos e travamentos, saúde dos discos, temperaturas, teste de memória, dicas de hardware, e medições de FPS, inicialização e latência. |
 | 📦 **Programas** | Instale centenas de aplicativos com o winget, desinstale-os de forma limpa com as sobras, organize a inicialização e tenha só os drivers úteis. |

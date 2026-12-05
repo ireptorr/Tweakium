@@ -61,6 +61,7 @@ The first stable version, after two betas.
 The `Tweakium.exe` of version 1.0 was replaced with a new build that adds:
 
 - 🧹 **A new Cleanup page** (*System*, first entry): it reads the Winapp2 and FluentCleaner rules and only shows the apps found on your PC, with the size before anything is deleted. Every line says what goes, what happens afterwards and how risky it is. Nothing orange or red is checked by default, and browser passwords, cookies, history and tabs are never touched. The *Clean up the PC* tile on the home screen now runs the risk-free selection, shows the size first and no longer gets stuck.
+- ✨ **Visual effects, one switch per box**: the *Interface* page gets a *Visual effects* category with the 17 boxes of Windows' Performance Options, each with its own switch, applied right away without signing out. *Turn all off* does what Windows' "Adjust for best performance" does, but keeps font smoothing and thumbnails.
 - 🗑️ **Uninstall that waits for the real end**: Tweakium follows the uninstaller even when it relaunches itself or hands over to Steam or Epic Games, then looks for leftovers on its own, now including file types, links, right-click entries and File Explorer extensions.
 - 🚀 **Start Tweakium with Windows**, hidden next to the clock and ready to notify you. Off by default, in *About › Notifications*.
 - 🖼️ **No more black squares** on desktop icons when the shortcut arrows are removed: Tweakium uses a truly transparent icon, and repairs PCs where the old setting left them.
@@ -115,7 +116,7 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/uninstall-follow.png" alt="Uninstaller followed to its real end"><br><sub>🗑️ <b>Uninstall to the very end</b>: Tweakium waits until the uninstaller has really finished, then finds the leftovers by itself.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
   </tr>
 </table>
 
@@ -128,7 +129,7 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
 | 🔌 **Network adapter** | Your card's hidden settings (power saving, flow control, buffers, interrupt moderation, Nagle), only what your driver offers, with advice for each. |
 | 🔒 **Privacy** | Telemetry, ads, tracking, Copilot and Recall, suggestions, history, DNS, firewall block lists. |
 | 🌐 **Browsers** | Chrome, Brave, Firefox and Edge made lighter through their **official policies**: no background apps, telemetry, ads or gimmicks. |
-| 🎨 **Appearance** | Taskbar, Start menu, a **File Explorer** page with everything about it, and a live preview of the real right-click menu to remove what you don't want. |
+| 🎨 **Appearance** | Taskbar, Start menu, Windows' **visual effects** (one switch per box), a **File Explorer** page with everything about it, and a live preview of the real right-click menu to remove what you don't want. |
 | ⚙️ **System** | A **Cleanup** page (caches, logs and temporary files of the apps on your PC, each line saying what goes and whether it is risky), Windows apps, services grouped by risk (Tweakium asks what you use before turning anything off), updates, security, and one-off tools and repairs. |
 | 🩺 **Diagnostics** | Freezes and crashes, disk health, temperatures, memory test, hardware advice, and FPS, startup and latency measurements. |
 | 📦 **Software** | Install hundreds of apps with winget, uninstall them cleanly with their leftovers, sort startup programs, get only the drivers you need. |

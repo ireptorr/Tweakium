@@ -61,6 +61,7 @@ Die erste stabile Version, nach zwei Betas.
 Die `Tweakium.exe` von Version 1.0 wurde durch einen neuen Build ersetzt, der Folgendes hinzufügt:
 
 - 🧹 **Eine neue Seite Bereinigung** (*System*, ganz oben): Sie liest die Regeln von Winapp2 und FluentCleaner und zeigt nur die Apps, die auf deinem PC gefunden werden, mit der Größe, bevor etwas gelöscht wird. Jede Zeile sagt, was wegkommt, was danach passiert und wie riskant es ist. Nichts Oranges oder Rotes ist vorab angehakt, und Passwörter, Cookies, Verlauf und Tabs der Browser werden nie angefasst. Die Kachel *PC bereinigen* auf der Startseite nutzt jetzt die risikofreie Auswahl, zeigt zuerst die Größe und bleibt nicht mehr hängen.
+- ✨ **Visuelle Effekte, ein Schalter pro Kästchen**: Die Seite *Interface* bekommt eine Kategorie *Visuelle Effekte* mit den 17 Kästchen der Leistungsoptionen von Windows, jedes mit eigenem Schalter, sofort übernommen, ohne Abmelden. *Alles abschalten* macht dasselbe wie „Für optimale Leistung anpassen“ von Windows, behält aber Schriftglättung und Miniaturansichten.
 - 🗑️ **Deinstallation bis zum echten Ende**: Tweakium verfolgt das Deinstallationsprogramm auch dann, wenn es sich neu startet oder an Steam oder Epic Games übergibt, und sucht danach selbst nach Resten, jetzt auch nach Dateitypen, Links, Rechtsklick-Einträgen und Explorer-Erweiterungen.
 - 🚀 **Tweakium mit Windows starten**, versteckt neben der Uhr und bereit, dich zu benachrichtigen. Standardmäßig aus, unter *Über › Benachrichtigungen*.
 - 🖼️ **Keine schwarzen Quadrate mehr** auf den Desktopsymbolen, wenn die Verknüpfungspfeile entfernt werden: Tweakium nutzt ein wirklich transparentes Symbol und repariert PCs, auf denen die alte Einstellung sie hinterlassen hat.
@@ -115,7 +116,7 @@ Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/de/cleanup.png" alt="Bereinigung"><br><sub>🧹 <b>Bereinigung</b>: Caches, Protokolle und temporäre Dateien der Apps auf deinem PC, mit Größe und Risiko jeder Zeile.</sub></td>
-    <td width="50%"><img src="screenshots/de/uninstall-follow.png" alt="Deinstallation bis zum echten Ende verfolgt"><br><sub>🗑️ <b>Deinstallieren bis zum Schluss</b>: Tweakium wartet, bis das Deinstallationsprogramm wirklich fertig ist, und findet die Reste danach selbst.</sub></td>
+    <td width="50%"><img src="screenshots/de/visual-effects.png" alt="Visuelle Effekte"><br><sub>✨ <b>Visuelle Effekte</b>: die 17 Kästchen der Leistungsoptionen von Windows, jedes mit eigenem Schalter, sofort übernommen.</sub></td>
   </tr>
 </table>
 
@@ -128,7 +129,7 @@ Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build
 | 🔌 **Netzwerkadapter** | Die versteckten Einstellungen deiner Karte (Energiesparen, Flusssteuerung, Puffer, Interrupt-Moderation, Nagle), nur was dein Treiber anbietet, mit einem Tipp zu jeder. |
 | 🔒 **Datenschutz** | Telemetrie, Werbung, Tracking, Copilot und Recall, Vorschläge, Verlauf, DNS, Firewall-Sperrlisten. |
 | 🌐 **Browser** | Chrome, Brave, Firefox und Edge schlanker über ihre **offiziellen Richtlinien**: keine Hintergrundprozesse, keine Telemetrie, keine Werbung, kein Schnickschnack. |
-| 🎨 **Darstellung** | Taskleiste, Startmenü, eine Seite **Datei-Explorer**, die alles bündelt, und eine Vorschau des echten Kontextmenüs, um zu entfernen, was du nicht willst. |
+| 🎨 **Darstellung** | Taskleiste, Startmenü, die **visuellen Effekte** von Windows mit einem Schalter pro Kästchen, eine Seite **Datei-Explorer**, die alles bündelt, und eine Vorschau des echten Kontextmenüs, um zu entfernen, was du nicht willst. |
 | ⚙️ **System** | Eine Seite **Bereinigung** (Caches, Protokolle und temporäre Dateien der Apps auf deinem PC; jede Zeile sagt, was gelöscht wird und ob es riskant ist), Windows-Apps, Dienste nach Risiko gruppiert (Tweakium fragt, was du nutzt, bevor es etwas abschaltet), Updates, Sicherheit, Tools und einmalige Reparaturen. |
 | 🩺 **Diagnose** | Hänger und Abstürze, Zustand der Laufwerke, Temperaturen, Speichertest, Hardware-Tipps sowie Messungen von FPS, Startzeit und Latenz. |
 | 📦 **Software** | Hunderte Apps mit winget installieren, sauber samt Resten deinstallieren, den Autostart aufräumen und nur die nützlichen Treiber holen. |

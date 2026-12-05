@@ -61,6 +61,7 @@ La première version stable, après deux bêtas.
 Le `Tweakium.exe` de la version 1.0 a été remplacé par une nouvelle compilation qui ajoute :
 
 - 🧹 **Une nouvelle page Nettoyage** (*Système*, en premier) : elle lit les règles de Winapp2 et de FluentCleaner et ne montre que les applis trouvées sur ton PC, avec la taille avant de supprimer quoi que ce soit. Chaque ligne dit ce qui part, ce qui se passe après et si c'est risqué. Rien d'orange ou de rouge n'est coché d'office, et les mots de passe, cookies, historique et onglets des navigateurs ne sont jamais touchés. La tuile *Nettoyer le PC* de l'Accueil lance maintenant la sélection sans risque, montre d'abord la taille et ne reste plus bloquée.
+- ✨ **Effets visuels, un interrupteur par case** : la page *Interface* a une catégorie *Effets visuels* avec les 17 cases des Options de performances de Windows, chacune avec son interrupteur, appliquées tout de suite sans fermer la session. *Tout couper* fait comme « Ajuster afin d'obtenir les meilleures performances » de Windows, mais garde le lissage des polices et les miniatures.
 - 🗑️ **Une désinstallation qui attend la vraie fin** : Tweakium suit le désinstalleur même quand il se relance ailleurs ou passe la main à Steam ou Epic Games, puis cherche les restes tout seul, désormais aussi les types de fichiers, les liens, les entrées du clic droit et les extensions de l'Explorateur.
 - 🚀 **Lancer Tweakium avec Windows**, caché près de l'horloge et prêt à te prévenir. Éteint d'office, dans *À propos › Notifications*.
 - 🖼️ **Plus de carrés noirs** sur les icônes du Bureau quand on retire les flèches des raccourcis : Tweakium utilise une vraie icône transparente, et répare les PC où l'ancien réglage les avait laissés.
@@ -115,7 +116,7 @@ Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pa
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/fr/cleanup.png" alt="Nettoyage"><br><sub>🧹 <b>Nettoyage</b> : caches, journaux et fichiers temporaires des applis de ton PC, avec la taille et le risque de chaque ligne.</sub></td>
-    <td width="50%"><img src="screenshots/fr/uninstall-follow.png" alt="Désinstalleur suivi jusqu'à sa vraie fin"><br><sub>🗑️ <b>Désinstaller jusqu'au bout</b> : Tweakium attend que le désinstalleur ait vraiment fini, puis trouve les restes tout seul.</sub></td>
+    <td width="50%"><img src="screenshots/fr/visual-effects.png" alt="Effets visuels"><br><sub>✨ <b>Effets visuels</b> : les 17 cases des Options de performances de Windows, un interrupteur chacune, appliquées tout de suite.</sub></td>
   </tr>
 </table>
 
@@ -128,7 +129,7 @@ Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pa
 | 🔌 **Carte réseau** | Les réglages cachés de ta carte (économies d'énergie, contrôle de flux, mémoires, modération des interruptions, Nagle), seulement ce que ton pilote propose, avec un conseil pour chacun. |
 | 🔒 **Confidentialité** | Télémétrie, pubs, pistage, Copilot et Recall, suggestions, historique, DNS, listes de blocage du pare-feu. |
 | 🌐 **Navigateurs** | Chrome, Brave, Firefox et Edge allégés par leurs **stratégies officielles** : plus de fond qui tourne, de télémétrie, de pubs ni de gadgets. |
-| 🎨 **Apparence** | Barre des tâches, menu Démarrer, une page **Explorateur Windows** qui regroupe tout, et l'aperçu du vrai menu clic droit pour retirer ce que tu ne veux pas. |
+| 🎨 **Apparence** | Barre des tâches, menu Démarrer, les **effets visuels** de Windows avec un interrupteur par case, une page **Explorateur Windows** qui regroupe tout, et l'aperçu du vrai menu clic droit pour retirer ce que tu ne veux pas. |
 | ⚙️ **Système** | Une page **Nettoyage** (caches, journaux et fichiers temporaires des applis de ton PC, chaque ligne dit ce qui part et si c'est risqué), applis Windows, services rangés par risque (Tweakium te demande ce que tu utilises avant de couper), mises à jour, sécurité, outils et réparations ponctuelles. |
 | 🩺 **Diagnostic** | Gels et plantages, santé des disques, températures, test de la mémoire, conseils matériels, et mesures de FPS, de démarrage et de latence. |
 | 📦 **Logiciels** | Installer des centaines d'applis avec winget, les désinstaller proprement avec leurs restes, trier le démarrage, et seulement les pilotes utiles. |
