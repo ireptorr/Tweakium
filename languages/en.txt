@@ -8222,10 +8222,10 @@ Les 17 cases des Options de performances de Windows, appliquées tout de suite.	
 Désinstallation suivie jusqu'au bout	Uninstall followed to the end
 Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	Tweakium waits for the uninstaller's real end, then looks for leftovers on its own.
 Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Hidden next to the clock, ready to notify you. Off by default.
-Un menu plus clair	A clearer menu
-Chaque nombre dit ce qu'il compte, les navigateurs ont leurs vrais logos.	Each number says what it counts, and browsers show their real logos.
+Menu et recherche plus clairs	Clearer menu and search
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs logos, une croix efface la recherche.	Each number says what it counts, browsers show their logos, and a cross clears the search.
 Plus de carrés noirs sur les icônes du Bureau	No more black squares on desktop icons
-quand les flèches des raccourcis sont retirées : les PC touchés sont réparés tout seuls.	when shortcut arrows are removed: affected PCs are repaired on their own.
+quand les flèches des raccourcis sont retirées.	when shortcut arrows are removed.
 La tuile « Nettoyer le PC » ne reste plus bloquée	The "Clean up the PC" tile no longer gets stuck
 et montre la taille avant de nettoyer.	and shows the size before cleaning.
 Les nouveautés de Tweakium {*}	What's new in Tweakium {0}

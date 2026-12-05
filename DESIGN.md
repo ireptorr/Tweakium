@@ -334,9 +334,9 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 
 ### 2026-12-05 · "What's new" window after an update
 
-A Tweakium dialog (`FenetreTweakium`, 760 px) shown once, on the first launch after an update (`app/Nouveautes.cs`); never on a first launch. Asked by the owner: "well designed, not just text".
+A Tweakium dialog (`FenetreTweakium`, 840 px) shown once, on the first launch after an update (`app/Nouveautes.cs`); never on a first launch. Asked by the owner: "well designed, not just text".
 - **Header:** the update colour (`--mark-azure`, as the update banner) as a 48 px mark chip, a `--text-xl` title, one `--text-secondary` sentence, and the version change drawn as two 6 px boxes: old version bordered (`--border-default`, `--text-secondary`), new version filled (`--mark-azure`, `--mark-ink`).
-- **Cards:** one per new feature, in its page's colour (`Coul.Rubrique`): mark chip with the page's own menu glyph, the kind ("Nouveau", "Amélioré") in that colour at `--text-xs`, a `--text-md` name, one sentence. A card that leads to a page is a `Tuile` button (6 % hover, focus ring, arrow `E72A` as on the home tiles that open a page) and opens it at the right category. The main feature is a wider card tinted with its colour (14 % fill, 35 % border, as the page banners). Two columns; a card alone on its row takes the full width.
+- **Cards:** one per new feature, in its page's colour (`Coul.Rubrique`): mark chip with its own glyph (else its page's menu glyph), the kind ("Nouveau", "Amélioré") in that colour at `--text-xs`, a `--text-md` name, one sentence. A card that leads to a page is a `Tuile` button (6 % hover, focus ring, arrow `E72A` next to the kind, as on the home tiles that open a page) and opens it at the right category. The main feature is a wider card tinted with its colour (14 % fill, 35 % border, as the page banners). Two columns; a card alone on its row takes the full width.
 - **Fixes:** one line each, `--success` tick (it is done), name in `--text-primary`, the rest in `--text-secondary`.
 - **Footer:** "Notes complètes sur GitHub" (`BoutonLien`) and "Continuer" (`BoutonAccent`, the only filled button).
 - **Motion:** cards enter one after the other (8 px slide and fade, 160 ms, 40 ms apart), off when Windows turns animations off.

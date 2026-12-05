@@ -7515,10 +7515,10 @@ Les 17 cases des Options de performances de Windows, appliquées tout de suite.	
 Désinstallation suivie jusqu'au bout	Deinstallation bis zum Ende verfolgt
 Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	Tweakium wartet auf das echte Ende des Deinstallers und sucht dann selbst nach Resten.
 Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Versteckt neben der Uhr, bereit, dich zu benachrichtigen. Standardmäßig aus.
-Un menu plus clair	Ein klareres Menü
-Chaque nombre dit ce qu'il compte, les navigateurs ont leurs vrais logos.	Jede Zahl sagt, was sie zählt, und Browser zeigen ihre echten Logos.
+Menu et recherche plus clairs	Klareres Menü und klarere Suche
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs logos, une croix efface la recherche.	Jede Zahl sagt, was sie zählt, Browser zeigen ihre Logos, und ein Kreuz löscht die Suche.
 Plus de carrés noirs sur les icônes du Bureau	Keine schwarzen Quadrate mehr auf den Desktopsymbolen
-quand les flèches des raccourcis sont retirées : les PC touchés sont réparés tout seuls.	wenn die Verknüpfungspfeile entfernt sind: betroffene PCs werden von selbst repariert.
+quand les flèches des raccourcis sont retirées.	wenn die Verknüpfungspfeile entfernt sind.
 La tuile « Nettoyer le PC » ne reste plus bloquée	Die Kachel „PC bereinigen“ bleibt nicht mehr hängen
 et montre la taille avant de nettoyer.	und zeigt die Größe vor dem Bereinigen.
 Les nouveautés de Tweakium {*}	Neu in Tweakium {0}

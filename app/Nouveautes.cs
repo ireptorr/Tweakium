@@ -28,7 +28,7 @@ namespace Tweakium
     {
         public const string Nouveau = "Nouveau", Ameliore = "Amélioré", Corrige = "Corrigé";
         const string Couleur = Teinte.Azur;   // couleur des mises à jour : bandeau, « Tweakium est à jour », À propos
-        const double Largeur = 760;
+        const double Largeur = 840;
 
         public class Nouveaute
         {
@@ -59,10 +59,10 @@ namespace Tweakium
                     "Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul."),
                 new Nouveaute(Nouveau, "À propos", "E7E8", "Lancer Tweakium avec Windows",
                     "Caché près de l'horloge, prêt à te prévenir. Éteint d'office.") { Section = "Notifications" },
-                new Nouveaute(Ameliore, null, "E700", "Un menu plus clair",
-                    "Chaque nombre dit ce qu'il compte, les navigateurs ont leurs vrais logos."),
+                new Nouveaute(Ameliore, null, "E700", "Menu et recherche plus clairs",
+                    "Chaque nombre dit ce qu'il compte, les navigateurs ont leurs logos, une croix efface la recherche."),
                 new Nouveaute(Corrige, null, null, "Plus de carrés noirs sur les icônes du Bureau",
-                    "quand les flèches des raccourcis sont retirées : les PC touchés sont réparés tout seuls."),
+                    "quand les flèches des raccourcis sont retirées."),
                 new Nouveaute(Corrige, null, null, "La tuile « Nettoyer le PC » ne reste plus bloquée",
                     "et montre la taille avant de nettoyer.")
             } }
@@ -192,7 +192,7 @@ namespace Tweakium
             if (une != null)
             {
                 var c = Carte(une, true, w);
-                c.Margin = new Thickness(0, 20, 0, 0);
+                c.Margin = new Thickness(0, 18, 0, 0);
                 sp.Children.Add(c);
                 aAnimer.Add(c);
             }
@@ -200,7 +200,7 @@ namespace Tweakium
             {
                 // Deux colonnes, chaque rangée à la hauteur de sa plus grande carte ; une carte seule sur sa rangée prend la largeur.
                 var g = U.Grille("*", "12", "*");
-                g.Margin = new Thickness(0, une != null ? 12 : 20, 0, 0);
+                g.Margin = new Thickness(0, une != null ? 12 : 18, 0, 0);
                 int rangees = (cartes.Count + 1) / 2;
                 for (int r = 0; r < rangees; r++) U.Lignes(g, "Auto", r < rangees - 1 ? "12" : "0");
                 for (int i = 0; i < cartes.Count; i++)
@@ -328,25 +328,33 @@ namespace Tweakium
             return b;
         }
 
-        // Une carte par nouveauté : carré plein de la couleur de sa page (son icône du menu), le genre, le titre, la phrase.
-        // Avec une page : toute la carte est un bouton (flèche en haut à droite, comme les tuiles de l'Accueil qui ouvrent
-        // une page). La phare est plus grande et teintée de la couleur de sa page.
+        // Une carte par nouveauté : carré plein de la couleur de sa page (son glyphe, sinon celui de la page dans le menu),
+        // le genre, le titre, la phrase. Avec une page : toute la carte est un bouton. La phare est plus grande et teintée
+        // de la couleur de sa page.
         static FrameworkElement Carte(Nouveaute n, bool une, FenetreTweakium w)
         {
             var f = FenetrePrincipale.Instance;
             var page = f != null && n.Page != null ? f.PageDe(n.Page) : null;
             string c = Coul.Rubrique(n.Page);
-            string glyphe = page != null && !string.IsNullOrEmpty(page.Glyphe) ? page.Glyphe : (n.Glyphe ?? "E735");
+            string glyphe = n.Glyphe ?? (page != null && !string.IsNullOrEmpty(page.Glyphe) ? page.Glyphe : "E735");
 
-            var g = U.Grille("Auto", "*", "Auto");
+            var g = U.Grille("Auto", "*");
             var ic = U.PastilleRubrique(glyphe, c, une ? 48 : 36, une ? 12 : 9, une ? 22 : 17);
             ic.Margin = new Thickness(0, 0, une ? 16 : 14, 0);
             ic.VerticalAlignment = VerticalAlignment.Top;
             U.Cellule(g, ic, 0);
 
+            // Le genre, et la flèche à droite quand la carte ouvre une page (comme les tuiles de l'Accueil).
             var tx = new StackPanel();
-            var genre = U.Gras(n.Genre, c, Police.Petit);
-            tx.Children.Add(genre);
+            var haut = U.Grille("*", "Auto");
+            U.Cellule(haut, U.Gras(n.Genre, c, Police.Petit), 0);
+            if (page != null)
+            {
+                var fl = U.Glyphe("E72A", Police.Nom, Coul.Sous);
+                fl.Margin = new Thickness(12, 0, 0, 0);
+                U.Cellule(haut, fl, 1);
+            }
+            tx.Children.Add(haut);
             var titre = une ? U.Titre(n.Titre, Police.Carte) : U.Gras(n.Titre, Coul.Texte, Police.Nom);
             titre.Margin = new Thickness(0, 2, 0, 0);
             tx.Children.Add(titre);
@@ -363,10 +371,6 @@ namespace Tweakium
             }
 
             string nomPage = page.TitreNav ?? page.Titre ?? n.Page;
-            var fl = U.Glyphe("E72A", Police.Nom, Coul.Sous);
-            fl.VerticalAlignment = VerticalAlignment.Top;
-            fl.Margin = new Thickness(12, 2, 0, 0);
-            U.Cellule(g, fl, 2);
 
             var b = new Button();
             var style = U.Style("Tuile");
@@ -395,7 +399,7 @@ namespace Tweakium
         static FrameworkElement Corrections(List<Nouveaute> liste)
         {
             var sp = new StackPanel();
-            sp.Margin = new Thickness(2, 20, 0, 0);
+            sp.Margin = new Thickness(2, 18, 0, 0);
             var t = U.Gras("Corrections", Coul.Sous, Police.Petit);
             t.Margin = new Thickness(0, 0, 0, 6);
             sp.Children.Add(t);
