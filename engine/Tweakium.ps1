@@ -1569,18 +1569,19 @@ function Copy-AvecProgression([object[]]$Copies, [string]$Activite) {
     Write-Progress -Activity $Activite -Status 'Copie terminée' -PercentComplete 100 -CurrentOperation ('{0}/{1}' -f $total, [Math]::Max(1, $total))
 }
 '@
-    function Start-Sauvegarde([string]$Destination, [string[]]$Elements, [bool]$Applis, [bool]$Pilotes, [bool]$Wifi) {
-        $dest = $Destination
-        $liste = @($Script:ElementsSauvegarde | Where-Object { @($Elements) -contains $_.Cle })
-        $options = @{ Applis = $Applis; Pilotes = $Pilotes; Wifi = $Wifi }
-        $l = New-Object System.Text.StringBuilder
-        [void]$l.AppendLine("`$dest = '$($dest -replace "'", "''")'")
-        [void]$l.AppendLine('New-Item -ItemType Directory -Path $dest -Force | Out-Null')
-        [void]$l.AppendLine('Write-Host "Sauvegarde vers $dest" -ForegroundColor Cyan')
-        # Dossiers node_modules d'un projet JavaScript (un package.json à côté) : des dizaines de milliers de petits fichiers,
-        # refaits par npm install, donc pas copiés. Ceux qui font partie d'un site déjà construit (sans package.json à côté)
-        # sont gardés. Ni node_modules, ni .git, ni les jonctions ne sont parcourus.
-        [void]$l.AppendLine(@'
+    # Code de la sauvegarde (ajouté à son script, et essayé tel quel par le test de GitHub) :
+    # - Dossiers jamais copiés, où qu'ils soient : caches que les applis refont seules (web, Chromium et Electron) et caches
+    #   de shaders des cartes graphiques (Nvidia, AMD, Intel) et de DirectX. Le pilote graphique et les jeux les gardent
+    #   souvent ouverts : copiés, ils donnaient de fausses erreurs (« fichier utilisé par un autre processus », robocopy code 9).
+    # - Dossiers node_modules d'un projet JavaScript (un package.json à côté) : des dizaines de milliers de petits fichiers,
+    #   refaits par npm install, donc pas copiés. Ceux qui font partie d'un site déjà construit (sans package.json à côté)
+    #   sont gardés. Ni node_modules, ni .git, ni les jonctions ne sont parcourus.
+    # - Liste des applis pour winget : winget écrit une ligne par appli installée qu'il ne connaît pas (« Le package installé
+    #   n'est pas disponible à partir d'une source : X », dans la langue de Windows). Ces lignes deviennent une seule ligne,
+    #   et leur liste va dans la sauvegarde (applis-hors-winget.txt), pour l'avoir encore après le formatage.
+    $Script:CodeSauvegarde = @'
+$Global:DossiersExclus = @('Cache', 'Code Cache', 'GPUCache', 'CachedData', 'Temp',
+    'DXCache', 'DxcCache', 'GLCache', 'VkCache', 'NV_Cache', 'ComputeCache', 'OptixCache', 'D3DSCache', '*ShaderCache', '*DawnCache', 'Dawn*Cache')
 function Get-NodeModules([string]$d, [int]$p = 0) {
     if ($p -gt 20) { return }
     try { $sous = [IO.Directory]::GetDirectories($d) } catch { return }
@@ -1591,7 +1592,80 @@ function Get-NodeModules([string]$d, [int]$p = 0) {
         elseif ($n -ne '.git') { Get-NodeModules $s ($p + 1) }
     }
 }
-'@)
+# Message de winget (InstalledPackageNotAvailable) dans chaque langue où il est traduit, sans le nom de l'appli
+# (apostrophes droites : PowerShell prend « ’ » pour la fin d'une chaîne ; elles sont comparées après Get-TexteWingetNormal).
+$Global:MessagesHorsWinget = @(
+    'Installed package is not available from any source:'
+    'Le package installé n''est pas disponible à partir d''une source :'
+    'El paquete instalado no está disponible desde ningún origen:'
+    'Pacote instalado não disponível em nenhuma fonte:'
+    'Das installierte Paket ist in keiner Quelle verfügbar:'
+    'Il pacchetto installato non è disponibile in alcuna origine:'
+    'インストールされているパッケージはどのソースからも利用できません:'
+    '어떤 원본에서도 설치된 패키지를 사용할 수 없음:'
+    'Установленный пакет недоступен из любого источника:'
+    '无法从任何源获得已安装的程序包:'
+    '已安裝套件無法從任何來源取得:'
+)
+# Ligne telle qu'affichée (dernière réécriture après « \r », sans couleurs ANSI), puis la même pour comparer.
+function Get-LigneWinget([string]$t) {
+    $t = $t -replace '\x1B\[[0-9;?]*[A-Za-z]', ''
+    $m = @($t -split "`r" | Where-Object { $_.Trim() })
+    if ($m.Count) { $m[-1].Trim() } else { '' }
+}
+function Get-TexteWingetNormal([string]$t) {
+    (((Get-LigneWinget $t) -replace '[\u2018\u2019]', "'" -replace '\uFF1A', ':' -replace '[\s\u00A0\u202F]+', ' ').Trim()).ToLowerInvariant()
+}
+# Sépare les applis que winget ne connaît pas (Hors) des autres lignes (Autres). Avec une version ou une langue de winget
+# inconnue ici : 3 lignes ou plus qui commencent par le même texte suivi de « : » sont comptées comme ce message.
+function Split-LignesWinget([string[]]$Lignes) {
+    $messages = @($Global:MessagesHorsWinget | ForEach-Object { Get-TexteWingetNormal $_ })
+    $hors = New-Object System.Collections.Generic.List[string]
+    $autres = New-Object System.Collections.Generic.List[object]
+    foreach ($brut in @($Lignes)) {
+        $propre = Get-LigneWinget ([string]$brut)
+        if (-not $propre) { continue }
+        $n = Get-TexteWingetNormal $propre
+        $i = $propre.IndexOfAny([char[]]@([char]':', [char]0xFF1A))
+        $nom = if ($i -ge 0) { $propre.Substring($i + 1).Trim() } else { '' }
+        $connu = $false
+        foreach ($m in $messages) { if ($n.StartsWith($m)) { $connu = $true; break } }
+        if ($connu -and $nom) { $hors.Add($nom); continue }
+        $j = $n.IndexOf(':')
+        $autres.Add([pscustomobject]@{ Ligne = $propre; Debut = $(if ($j -ge 10 -and $nom) { $n.Substring(0, $j) } else { '' }); Nom = $nom })
+    }
+    $repetes = @($autres | Where-Object { $_.Debut } | Group-Object Debut | Where-Object { $_.Count -ge 3 } | ForEach-Object { $_.Name })
+    foreach ($a in $autres) { if ($a.Debut -and $repetes -contains $a.Debut) { $hors.Add($a.Nom) } }
+    [pscustomobject]@{
+        Hors = @($hors | Sort-Object -Unique)
+        Autres = @($autres | Where-Object { -not ($_.Debut -and $repetes -contains $_.Debut) } | ForEach-Object { $_.Ligne })
+    }
+}
+function Write-ResumeHorsWinget([string[]]$Hors) {
+    $Hors = @($Hors)
+    if ($Hors.Count -eq 1) { Write-Host ('1 appli ne vient pas de winget, à réinstaller toi-même si elle te sert (une partie de Windows ou d''un pilote revient seule) : {0}' -f $Hors[0]) -ForegroundColor Cyan }
+    elseif ($Hors.Count -gt 1) { Write-Host ('{0} applis ne viennent pas de winget, à réinstaller toi-même si elles te servent (les parties de Windows et des pilotes reviennent seules) : {1}' -f $Hors.Count, ($Hors -join ', ')) -ForegroundColor Cyan }
+}
+function Export-AppliWinget([string]$Dossier) {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Host 'winget absent : seule la liste texte est faite.' -ForegroundColor DarkYellow; return }
+    $lignes = @(winget export -o (Join-Path $Dossier 'applis-winget.json') --accept-source-agreements | ForEach-Object { [string]$_ })
+    $r = Split-LignesWinget $lignes
+    if ($r.Autres.Count) { $r.Autres | Out-Host }
+    if ($r.Hors.Count) {
+        Set-Content -LiteralPath (Join-Path $Dossier 'applis-hors-winget.txt') -Value $r.Hors -Encoding UTF8
+        Write-ResumeHorsWinget $r.Hors
+    }
+}
+'@
+    function Start-Sauvegarde([string]$Destination, [string[]]$Elements, [bool]$Applis, [bool]$Pilotes, [bool]$Wifi) {
+        $dest = $Destination
+        $liste = @($Script:ElementsSauvegarde | Where-Object { @($Elements) -contains $_.Cle })
+        $options = @{ Applis = $Applis; Pilotes = $Pilotes; Wifi = $Wifi }
+        $l = New-Object System.Text.StringBuilder
+        [void]$l.AppendLine("`$dest = '$($dest -replace "'", "''")'")
+        [void]$l.AppendLine('New-Item -ItemType Directory -Path $dest -Force | Out-Null')
+        [void]$l.AppendLine('Write-Host "Sauvegarde vers $dest" -ForegroundColor Cyan')
+        [void]$l.AppendLine($Script:CodeSauvegarde)
         [void]$l.AppendLine($Script:CodeCopie)
         [void]$l.AppendLine('$copies = @()')
         foreach ($e in $liste) {
@@ -1599,7 +1673,7 @@ function Get-NodeModules([string]$d, [int]$p = 0) {
                 if (-not $src) { continue }
                 $nomDossier = Split-Path $src -Leaf
                 $s = $src -replace "'", "''"
-                [void]$l.AppendLine("if (Test-Path -LiteralPath '$s') { `$copies += @{ Source = '$s'; Cible = (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")'); Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$s'; Options = @(@('/XD', 'Cache', 'Code Cache', 'GPUCache', 'CachedData', 'Temp') + @(Get-NodeModules '$s')) } }")
+                [void]$l.AppendLine("if (Test-Path -LiteralPath '$s') { `$copies += @{ Source = '$s'; Cible = (Join-Path `$dest '$($e.Cle)\$($nomDossier -replace "'", "''")'); Nom = '$($e.Nom -replace "'", "''")'; Chemin = '$s'; Options = @(@('/XD') + `$Global:DossiersExclus + @(Get-NodeModules '$s')) } }")
             }
         }
         [void]$l.AppendLine("if (`$copies.Count) { Copy-AvecProgression `$copies 'Sauvegarde' }")
@@ -1607,7 +1681,7 @@ function Get-NodeModules([string]$d, [int]$p = 0) {
             [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Liste des applis"; Write-Host ""; Write-Host "== Liste des applis" -ForegroundColor Yellow')
             [void]$l.AppendLine('$cles = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"')
             [void]$l.AppendLine('Get-ItemProperty $cles -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | Sort-Object DisplayName -Unique | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize | Out-String -Width 300 | Set-Content (Join-Path $dest "applis-installees.txt") -Encoding UTF8')
-            [void]$l.AppendLine('if (Get-Command winget -ErrorAction SilentlyContinue) { winget export -o (Join-Path $dest "applis-winget.json") --accept-source-agreements | Out-Host } else { Write-Host "winget absent : seule la liste texte est faite." -ForegroundColor DarkYellow }')
+            [void]$l.AppendLine('Export-AppliWinget $dest')
         }
         if ($options.Pilotes) {
             [void]$l.AppendLine('Write-Progress -Activity "Sauvegarde" -Status "Pilotes (peut prendre quelques minutes)"; Write-Host ""; Write-Host "== Pilotes (peut prendre quelques minutes)" -ForegroundColor Yellow')
@@ -1623,7 +1697,8 @@ Comment tout remettre après la réinstallation
 =============================================
 1. Tes dossiers : copie le contenu de chaque dossier de cette sauvegarde à sa place (Bureau, Documents...).
 2. Tes applis : ouvre PowerShell et tape :  winget import -i "<ce dossier>\applis-winget.json"
-   (applis-installees.txt liste aussi celles que winget ne connaît pas.)
+   Celles que winget ne connaît pas sont dans applis-hors-winget.txt : réinstalle-les toi-même si elles te servent.
+   (applis-installees.txt liste toutes les applis qui étaient installées.)
 3. Tes pilotes : PowerShell en administrateur :  pnputil /add-driver "<ce dossier>\Pilotes\*.inf" /subdirs /install
 4. Wi-Fi : netsh wlan add profile filename="<ce dossier>\Wi-Fi\<fichier>.xml"
 "@
@@ -2261,6 +2336,8 @@ if (`$iso) { Start-Process -FilePath (Join-Path `$dossier 'rufus.exe') -Argument
         if ($choix -contains 'Pilotes') { [void]$l.AppendLine('if (Test-Path -LiteralPath (Join-Path $src "Pilotes")) { Write-Progress -Activity "Après réinstallation" -Status "Pilotes"; Write-Host "== Pilotes" -ForegroundColor Yellow; pnputil /add-driver (Join-Path $src "Pilotes\*.inf") /subdirs /install | Out-Host }') }
         if ($choix -contains 'Wifi') { [void]$l.AppendLine('Write-Progress -Activity "Après réinstallation" -Status "Réseaux Wi-Fi"; foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $src "Wi-Fi") -Filter *.xml -ErrorAction SilentlyContinue)) { netsh wlan add profile filename="$($f.FullName)" user=all | Out-Host }') }
         if ($choix -contains 'Applis') { [void]$l.AppendLine('$j = Join-Path $src "applis-winget.json"; if ((Test-Path -LiteralPath $j) -and (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Progress -Activity "Après réinstallation" -Status "Applis (winget)"; Write-Host "== Applis (winget te demandera d''accepter les conditions de chaque éditeur)" -ForegroundColor Yellow; winget import -i $j --accept-source-agreements --ignore-unavailable | Out-Host } else { Write-Host "applis-winget.json ou winget absent." -ForegroundColor DarkYellow }') }
+        # Les applis que winget ne connaissait pas (liste faite par la sauvegarde) : rappelées en une ligne, à réinstaller soi-même.
+        if ($choix -contains 'Applis') { [void]$l.AppendLine($Script:CodeSauvegarde); [void]$l.AppendLine('$h = Join-Path $src "applis-hors-winget.txt"; if (Test-Path -LiteralPath $h) { Write-ResumeHorsWinget @(Get-Content -LiteralPath $h -Encoding UTF8 | Where-Object { $_.Trim() }) }') }
         [void]$l.AppendLine('Write-Host ""; Write-Host "Terminé. Retourne dans Tweakium et clique « Appliquer », puis redémarre le PC." -ForegroundColor Green')
         if (@($choix | Where-Object { $_ -ne 'Profil' }).Count) { Start-FenetrePowerShell 'Après réinstallation' $l.ToString() }
     }
