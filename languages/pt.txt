@@ -6819,3 +6819,29 @@ Pilote installé. Pas besoin de redémarrer.	Driver instalado. Não precisa rein
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver instalado. A Nvidia pede para reiniciar o PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalação cancelada pelo instalador da Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	O instalador da Nvidia falhou (código {0}). Reinicie o PC e tente de novo. Registro dele: {1}
+Démarrer sur la clé	Iniciar pelo pendrive
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	O PC reinicia uma única vez pelo pendrive e a instalação do Windows começa.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	O Tweakium pede ao PC para iniciar uma vez pelo pendrive, como o menu de inicialização da BIOS: depois a ordem de sempre volta sozinha. Deixe o pendrive conectado.\nSe o PC ainda não enxerga o pendrive (muitas vezes quando ele foi conectado depois de ligar o PC), o Tweakium propõe abrir a BIOS/UEFI para escolhê-lo.
+Redémarrer sur la clé	Reiniciar pelo pendrive
+Ouvrir le BIOS/UEFI	Abrir a BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Atenção: uma tarefa do Tweakium ainda está em andamento (veja o menu à esquerda). Ela seria interrompida.
+Redémarrer dans le BIOS/UEFI ?	Reiniciar na BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	O PC reinicia na hora nas configurações da placa-mãe: escolha o pendrive no menu de inicialização ("Boot Override", "Boot Menu"…). Salve seu trabalho antes.
+Aucune clé USB branchée.	Nenhum pendrive conectado.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Conecte o pendrive criado na etapa 4 e clique em "Atualizar" na etapa 4.
+Choisis d'abord la clé à l'étape 4.	Escolha primeiro o pendrive na etapa 4.
+Recherche de la clé…	Procurando o pendrive…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Menu de inicialização deste PC ({0}): tecla {1} logo ao ligar.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Menu de inicialização: geralmente F8, F11, F12 ou Esc logo ao ligar, conforme a marca do PC.
+Redémarrer maintenant sur la clé « {*} » ?	Reiniciar agora pelo pendrive "{0}"?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	O PC inicia uma única vez pelo pendrive e a instalação do Windows começa. Na próxima inicialização, a ordem de sempre volta sozinha.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Salve seu trabalho e feche seus programas: o PC reinicia na hora.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulação) O PC não reinicia. Próxima inicialização prevista: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Próxima inicialização: {0}. O PC está reiniciando.
+Ton PC ne propose pas encore la clé à Windows	Seu PC ainda não oferece o pendrive ao Windows
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	Provavelmente ele foi conectado depois de ligar o PC. Duas soluções:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	O PC reinicia nas configurações da placa-mãe: escolha o pendrive no menu de inicialização ("Boot Override", "Boot Menu"…). Salve seu trabalho antes.
+Menu de démarrage	Menu de inicialização
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicie normalmente e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.
+Ton PC démarre en mode BIOS (ancien)	Seu PC inicia no modo BIOS (antigo)
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	O Windows não consegue escolher o pendrive por ele: reinicie e aperte a tecla do menu de inicialização logo ao ligar, depois escolha o pendrive.

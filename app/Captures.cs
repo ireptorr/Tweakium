@@ -114,6 +114,10 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape4-noir", Section = "4", Attente = 1400 });
+            // Étape 5 « Démarrer sur la clé » et la fenêtre quand le PC ne voit pas encore la clé (BIOS/UEFI ou menu de démarrage).
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape5-noir", Section = "5", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape5-blanc", Section = "5", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-demarrer-cle-noir", Section = "5", Boite = "demarrer-cle", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-editions-noir", Boite = "editions", Attente = 1400 });
             // Les étapes s'enchaînent : la sauvegarde (étape 2) réussit, la page descend jusqu'à l'étape 3, qui s'allume. Images
             // prises pendant le mouvement (ralenti, le nom de chaque image donne son moment réel en ms) pour en faire une animation.
@@ -450,6 +454,10 @@ namespace Tweakium
             {
                 var u = PageAccueil.FenetreUsage(null);
                 if (u != null) u.Show();
+            }
+            else if (e.Boite == "demarrer-cle")
+            {
+                Boite.Construire(DemarrageCle.ContenuBios(DemarrageCle.MenuDemarrage(), null), null).Show();
             }
             else if (e.Boite == "profil-emporte")
             {

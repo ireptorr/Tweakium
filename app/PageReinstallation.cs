@@ -253,6 +253,8 @@ namespace Tweakium
         List<CleUsb> cles = new List<CleUsb>();
         // Une étape réussie fait descendre la page jusqu'à la suivante (Enchainement.cs).
         public Enchainement Enchaine;
+        Button boutonDemarrer;       // étape 5 : « Redémarrer sur la clé »
+        TextBlock texteMenu;         // étape 5 : touche du menu de démarrage de ce PC
 
         public PageReinstallation()
         {
@@ -473,24 +475,43 @@ namespace Tweakium
             Liste.Children.Add(e4);
             cartes["4"] = e4;
 
-            // 5. La suite se fait après l'installation (profil, activation, sauvegarde) : page Après réinstallation.
-            var e5 = Etapes.Etape(5, C5, "Après l'installation", "La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.", null, out corps);
-            Etapes.Boutons(corps, Etapes.Principal("Ouvrir Après réinstallation", delegate { FenetrePrincipale.Instance.Montrer("Après réinstallation"); }, "E72A", C5));
+            // 5. Démarrer sur la clé : le PC redémarre une seule fois dessus (DemarrageCle.cs), sans passer par le BIOS.
+            var e5 = Etapes.Etape(5, C5, "Démarrer sur la clé", "Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.", "Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.", out corps);
+            boutonDemarrer = Etapes.Principal("Redémarrer sur la clé", RedemarrerSurCle, "E7E8", C5);
+            var bios = U.Bouton("Ouvrir le BIOS/UEFI", delegate
+            {
+                string coupe = Progression.Actives ? "\n\n" + L.T("Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.") : "";
+                if (!U.Oui(L.T("Redémarrer dans le BIOS/UEFI ?") + "\n\n" + L.T("Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.") + coupe)) return;
+                if (Programme.Simulation) { Journal.Ecrire("(simulation) Le PC n'est pas redémarré.", "Attention"); return; }
+                U.Lancer(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /fw /t 0");
+            }, null, "E713");
+            bios.Visibility = DemarrageCle.Uefi ? Visibility.Visible : Visibility.Collapsed;   // ancien BIOS : Windows ne sait pas l'ouvrir
+            Etapes.Boutons(corps, boutonDemarrer, bios);
+            texteMenu = Etapes.Note("");
+            corps.Children.Add(texteMenu);
+            string[] menuDemarrage = null;
+            U.Fond(delegate { menuDemarrage = DemarrageCle.MenuDemarrage(); }, delegate { texteMenu.Text = DemarrageCle.TexteMenu(menuDemarrage); });
             Liste.Children.Add(e5);
             cartes["5"] = e5;
+
+            // 6. La suite se fait après l'installation (profil, activation, sauvegarde) : page Après réinstallation.
+            var e6 = Etapes.Etape(6, C6, "Après l'installation", "La page Après réinstallation te guide : ton profil, l'activation, ta sauvegarde.", null, out corps);
+            Etapes.Boutons(corps, Etapes.Principal("Ouvrir Après réinstallation", delegate { FenetrePrincipale.Instance.Montrer("Après réinstallation"); }, "E72A", C6));
+            Liste.Children.Add(e6);
+            cartes["6"] = e6;
 
             // Chaque étape réussie fait descendre la page jusqu'à la suivante, qui s'allume de sa couleur. L'ISO se télécharge
             // pendant que tu sauvegardes : la page descend dès qu'il arrive vraiment, sans attendre la fin.
             Enchaine = new Enchainement(this);
-            Enchaine.Etape(1, e1, C1); Enchaine.Etape(2, e2, C2); Enchaine.Etape(3, e3, C3); Enchaine.Etape(4, e4, C4); Enchaine.Etape(5, e5, C5);
+            Enchaine.Etape(1, e1, C1); Enchaine.Etape(2, e2, C2); Enchaine.Etape(3, e3, C3); Enchaine.Etape(4, e4, C4); Enchaine.Etape(5, e5, C5); Enchaine.Etape(6, e6, C6);
             Enchaine.ApresDebut(Tweakium.Telechargements.CleOperation, 1);
             Enchaine.ApresFin(TitreSauvegarde, 2);
             Enchaine.ApresFin(TitreCle, 4);   // l'étape 3 (l'ISO) : quand le nouvel ISO existe vraiment (IsoTweakium, ci-dessus)
 
             // Réinitialiser sans clé USB
-            var e6 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 2).", "Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud ».", out corps);
+            var e7 = Etapes.Carte("E777", Coul.Rouge, "Autre solution : réinitialiser ce PC", "Windows peut se réinstaller seul, sans clé USB. Sauvegarde d'abord (étape 2).", "Paramètres > Système > Récupération > Réinitialiser ce PC, avec « Téléchargement dans le cloud ».", out corps);
             Etapes.Boutons(corps, U.Bouton("Ouvrir Récupération", delegate { U.Lancer("ms-settings:recovery", null); }, null, "E8A7"));
-            Liste.Children.Add(e6);
+            Liste.Children.Add(e7);
 
             // ISO téléchargé par l'outil : il devient tout de suite celui de l'étape 3 (« Créer ton ISO »), puis de la clé.
             Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; MajIso(); };
@@ -539,6 +560,38 @@ namespace Tweakium
             etatIso.Visibility = ti.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             etatCle.Text = L.T(tc);
             etatCle.Visibility = tc.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // Étape 5 : la clé choisie à l'étape 4 (ou la seule branchée) ; son entrée de démarrage est cherchée en arrière-plan.
+        void RedemarrerSurCle()
+        {
+            string choisi = Etapes.C("Usb");
+            var cle = cles.FirstOrDefault(c => c.Numero.ToString() == choisi) ?? (cles.Count == 1 ? cles[0] : null);
+            if (cle == null)
+            {
+                U.Question(cles.Count == 0 ? "Aucune clé USB branchée.\n\nBranche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4."
+                                           : "Choisis d'abord la clé à l'étape 4.", "Tweakium", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            boutonDemarrer.IsEnabled = false;
+            Libelle(boutonDemarrer, "Recherche de la clé…");
+            bool uefi = false;
+            DemarrageCle.Entree trouvee = null;
+            string[] menu = null;
+            int numero = cle.Numero;
+            string nom = cle.Nom;
+            U.Fond(delegate
+            {
+                uefi = DemarrageCle.Uefi;
+                menu = DemarrageCle.MenuDemarrage();
+                if (uefi) trouvee = DemarrageCle.Trouver(DemarrageCle.Entrees(), nom, DemarrageCle.Volumes(numero));
+            }, delegate
+            {
+                boutonDemarrer.IsEnabled = true;
+                Libelle(boutonDemarrer, "Redémarrer sur la clé");
+                Programme.Trace("Démarrer sur la clé : " + nom + " (disque " + numero + "), " + (uefi ? "UEFI" : "BIOS") + ", entrée " + (trouvee != null ? trouvee.Id + " " + trouvee.Description : "introuvable"));
+                DemarrageCle.Proposer(nom + (cle.Lettres.Length > 0 ? " (" + cle.Lettres + ")" : ""), uefi, trouvee, menu);
+            });
         }
 
         // Change le texte d'un bouton fait par U.Bouton (icône + texte).

@@ -6819,3 +6819,29 @@ Pilote installé. Pas besoin de redémarrer.	Treiber installiert. Kein Neustart 
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Treiber installiert. Nvidia verlangt einen Neustart des PCs zum Abschluss.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation vom Nvidia-Installer abgebrochen (Code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	Der Nvidia-Installer ist fehlgeschlagen (Code {0}). Starte den PC neu und versuche es erneut. Sein Protokoll: {1}
+Démarrer sur la clé	Vom USB-Stick starten
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	Der PC startet einmalig vom USB-Stick neu, und die Windows-Installation beginnt.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium bittet den PC, einmal vom USB-Stick zu starten, wie im Bootmenü des BIOS: Danach gilt von selbst wieder die gewohnte Reihenfolge. Lass den Stick eingesteckt.\nWenn der PC den Stick noch nicht sieht (oft, wenn er nach dem Einschalten eingesteckt wurde), bietet Tweakium an, das BIOS/UEFI zu öffnen, um ihn dort auszuwählen.
+Redémarrer sur la clé	Vom Stick neu starten
+Ouvrir le BIOS/UEFI	BIOS/UEFI öffnen
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Achtung: Eine Tweakium-Aufgabe läuft noch (siehe linkes Menü). Sie würde abgebrochen.
+Redémarrer dans le BIOS/UEFI ?	Im BIOS/UEFI neu starten?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	Der PC startet sofort in die Einstellungen seines Mainboards neu: Wähle den Stick im Bootmenü aus („Boot Override“, „Boot Menu“…). Speichere vorher deine Arbeit.
+Aucune clé USB branchée.	Kein USB-Stick eingesteckt.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Stecke den in Schritt 4 erstellten Stick ein und klicke dann in Schritt 4 auf „Aktualisieren“.
+Choisis d'abord la clé à l'étape 4.	Wähle zuerst in Schritt 4 den Stick aus.
+Recherche de la clé…	Stick wird gesucht…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Bootmenü dieses PCs ({0}): Taste {1} direkt beim Einschalten.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Bootmenü: oft F8, F11, F12 oder Esc direkt beim Einschalten, je nach PC-Marke.
+Redémarrer maintenant sur la clé « {*} » ?	Jetzt vom Stick „{0}“ neu starten?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	Der PC startet einmalig vom Stick und die Windows-Installation beginnt. Beim nächsten Start gilt von selbst wieder die gewohnte Reihenfolge.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Speichere deine Arbeit und schließe deine Programme: Der PC startet sofort neu.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(Simulation) Der PC startet nicht neu. Geplanter nächster Start: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Nächster Start: {0}. Der PC startet neu.
+Ton PC ne propose pas encore la clé à Windows	Dein PC bietet Windows den Stick noch nicht an
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	Er wurde wohl nach dem Einschalten des PCs eingesteckt. Zwei Lösungen:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	Der PC startet in die Einstellungen seines Mainboards neu: Wähle den Stick im Bootmenü aus („Boot Override“, „Boot Menu“…). Speichere vorher deine Arbeit.
+Menu de démarrage	Bootmenü
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Starte normal neu und drücke direkt beim Einschalten die Taste für das Bootmenü, dann wähle den Stick.
+Ton PC démarre en mode BIOS (ancien)	Dein PC startet im (alten) BIOS-Modus
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows kann den Stick nicht an seiner Stelle auswählen: Starte neu und drücke direkt beim Einschalten die Taste für das Bootmenü, dann wähle den Stick.

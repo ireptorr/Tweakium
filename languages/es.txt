@@ -6819,3 +6819,29 @@ Pilote installé. Pas besoin de redémarrer.	Controlador instalado. No hace falt
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Controlador instalado. Nvidia pide reiniciar el PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalación cancelada por el instalador de Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	El instalador de Nvidia ha fallado (código {0}). Reinicia el PC y vuelve a intentarlo. Su registro: {1}
+Démarrer sur la clé	Arrancar desde la memoria USB
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	El PC se reinicia una sola vez desde la memoria USB y empieza la instalación de Windows.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium pide al PC que arranque una vez desde la memoria USB, como el menú de arranque de la BIOS: después vuelve solo el orden habitual. Deja la memoria conectada.\nSi el PC todavía no ve la memoria (a menudo cuando se conectó después de encenderlo), Tweakium te propone abrir la BIOS/UEFI para elegirla.
+Redémarrer sur la clé	Reiniciar desde la memoria
+Ouvrir le BIOS/UEFI	Abrir la BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Atención: una tarea de Tweakium sigue en curso (mira el menú de la izquierda). Se cortaría.
+Redémarrer dans le BIOS/UEFI ?	¿Reiniciar en la BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	El PC se reinicia enseguida en los ajustes de su placa base: elige la memoria en el menú de arranque («Boot Override», «Boot Menu»…). Guarda tu trabajo antes.
+Aucune clé USB branchée.	No hay ninguna memoria USB conectada.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Conecta la memoria creada en el paso 4 y haz clic en «Actualizar» en el paso 4.
+Choisis d'abord la clé à l'étape 4.	Elige primero la memoria en el paso 4.
+Recherche de la clé…	Buscando la memoria…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Menú de arranque de este PC ({0}): tecla {1} nada más encenderlo.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Menú de arranque: a menudo F8, F11, F12 o Esc nada más encender, según la marca del PC.
+Redémarrer maintenant sur la clé « {*} » ?	¿Reiniciar ahora desde la memoria «{0}»?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	El PC arranca una sola vez desde la memoria y empieza la instalación de Windows. En el siguiente arranque vuelve solo su orden habitual.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Guarda tu trabajo y cierra tus programas: el PC se reinicia enseguida.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulación) El PC no se reinicia. Próximo arranque previsto: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Próximo arranque: {0}. El PC se reinicia.
+Ton PC ne propose pas encore la clé à Windows	Tu PC todavía no ofrece la memoria a Windows
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	Seguramente se conectó después de encender el PC. Dos soluciones:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	El PC se reinicia en los ajustes de su placa base: elige la memoria en el menú de arranque («Boot Override», «Boot Menu»…). Guarda tu trabajo antes.
+Menu de démarrage	Menú de arranque
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicia normalmente y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.
+Ton PC démarre en mode BIOS (ancien)	Tu PC arranca en modo BIOS (antiguo)
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows no puede elegir la memoria por él: reinicia y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.

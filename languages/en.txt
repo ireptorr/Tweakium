@@ -7510,3 +7510,29 @@ Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restar
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
+Démarrer sur la clé	Start from the USB drive
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	The PC restarts once from the USB drive, and the Windows installation begins.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium asks the PC to start once from the USB drive, like the BIOS boot menu: the usual order comes back by itself afterwards. Leave the drive plugged in.\nIf the PC does not see the drive yet (often when it was plugged in after the PC was turned on), Tweakium offers to open the BIOS/UEFI so you can pick it.
+Redémarrer sur la clé	Restart from the drive
+Ouvrir le BIOS/UEFI	Open the BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Warning: a Tweakium task is still running (see the left menu). It would be cut off.
+Redémarrer dans le BIOS/UEFI ?	Restart into the BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts right away into its motherboard settings: pick the USB drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Aucune clé USB branchée.	No USB drive plugged in.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Plug in the drive created in step 4, then click "Refresh" in step 4.
+Choisis d'abord la clé à l'étape 4.	First choose the drive in step 4.
+Recherche de la clé…	Looking for the drive…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Boot menu of this PC ({0}): press {1} as soon as it turns on.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Boot menu: often F8, F11, F12 or Esc as soon as the PC turns on, depending on its brand.
+Redémarrer maintenant sur la clé « {*} » ?	Restart now from the drive "{0}"?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	The PC starts once from the drive and the Windows installation begins. At the next start, its usual order comes back by itself.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Save your work and close your programs: the PC restarts right away.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulation) The PC does not restart. Planned next start: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Next start: {0}. The PC is restarting.
+Ton PC ne propose pas encore la clé à Windows	Your PC is not offering the drive to Windows yet
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	It was probably plugged in after the PC was turned on. Two ways:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts into its motherboard settings: pick the drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Menu de démarrage	Boot menu
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Restart normally and press the boot menu key as soon as the PC turns on, then pick the drive.
+Ton PC démarre en mode BIOS (ancien)	Your PC starts in (legacy) BIOS mode
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows cannot pick the drive for it: restart and press the boot menu key as soon as the PC turns on, then pick the drive.

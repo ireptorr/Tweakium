@@ -446,6 +446,7 @@ exit 3
             foreach (var v in ContenuIso.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in PackLangue.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in Progression.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in DemarrageCle.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
