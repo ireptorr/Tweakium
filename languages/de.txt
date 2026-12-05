@@ -7157,3 +7157,4 @@ djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération de
 Cache des icônes vidé : l'explorateur les redessine.	Symbolcache geleert: Der Explorer zeichnet die Symbole neu.
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Pfeile auf Symbolen: Das alte leere Windows-Symbol, das schwarze Quadrate verursachte, wird durch ein wirklich transparentes Symbol ersetzt.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Pfeile auf Symbolen: Korrektur nicht möglich ({0}). Mach die Einstellung rückgängig und wende sie erneut an.
+Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Pfeile auf Symbolen: Das transparente Tweakium-Symbol wird neu geschrieben.

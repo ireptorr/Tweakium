@@ -7157,3 +7157,4 @@ djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération de
 Cache des icônes vidé : l'explorateur les redessine.	Cache de ícones limpo: o explorador os redesenha.
 Flèches des icônes : l'ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.	Setas dos ícones: o antigo ícone vazio do Windows, que deixava quadrados pretos, foi trocado por um ícone realmente transparente.
 Flèches des icônes : correction impossible ({*}). Annule puis réapplique le réglage.	Setas dos ícones: não foi possível corrigir ({0}). Desfaça o ajuste e aplique-o de novo.
+Flèches des icônes : l'icône transparente de Tweakium est réécrite.	Setas dos ícones: o ícone transparente do Tweakium foi gravado de novo.

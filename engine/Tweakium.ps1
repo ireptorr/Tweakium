@@ -318,14 +318,18 @@ $Script:IconeVide = Join-Path $env:windir 'Tweakium-blank.ico'
 $Script:IconeVideValeur = $Script:IconeVide + ',0'
 $Script:CacheIconesDemande = $false   # mis à $true par ces réglages : Restart-Explorateur vide alors le cache des icônes
 
-# Icône de 16 à 256 pixels, en 32 bits avec la transparence (alpha) à 0 partout, et le masque à 1 (transparent)
-# pour les programmes qui ne lisent pas l'alpha. Écrite seulement si elle manque ou a changé.
+# Icône de 16 à 256 pixels en 32 bits, invisible par tous les chemins de dessin de Windows :
+# - un pixel a une transparence de 1 sur 255 (invisible), les autres 0. Une icône dont TOUS les pixels sont à 0
+#   (comme shell32.dll,-50) est prise par Windows pour une vieille icône sans couche de transparence : il passe alors
+#   par le masque, et si le masque se perd (cache des icônes), le noir des pixels s'affiche, d'où les carrés noirs ;
+# - le masque est à 1 (transparent) partout, pour les programmes qui ne lisent pas la transparence.
+# Écrite seulement si elle manque ou a changé ; renvoie $true quand le fichier a été écrit.
 function New-IconeVide {
     if ($Script:Simulation) { return }
     $tailles = 16, 20, 24, 32, 40, 48, 64, 256
     $images = New-Object System.Collections.Generic.List[byte[]]
     foreach ($n in $tailles) {
-        $pixels = $n * $n * 4                                         # bleu, vert, rouge, alpha : tout à 0
+        $pixels = $n * $n * 4                                         # bleu, vert, rouge, alpha
         $masque = [int][math]::Ceiling($n / 32.0) * 4 * $n            # lignes de 32 bits
         $b = New-Object byte[] (40 + $pixels + $masque)
         [BitConverter]::GetBytes([int]40).CopyTo($b, 0)              # en-tête BITMAPINFOHEADER
@@ -334,6 +338,7 @@ function New-IconeVide {
         [BitConverter]::GetBytes([int16]1).CopyTo($b, 12)
         [BitConverter]::GetBytes([int16]32).CopyTo($b, 14)
         [BitConverter]::GetBytes([int]($pixels + $masque)).CopyTo($b, 20)
+        $b[40 + $pixels - 1] = 1                                      # dernier pixel : alpha 1 sur 255
         for ($i = 40 + $pixels; $i -lt $b.Length; $i++) { $b[$i] = 0xFF }
         $images.Add($b)
     }
@@ -352,15 +357,16 @@ function New-IconeVide {
     $octets = $ms.ToArray()
     if (Test-Path -LiteralPath $Script:IconeVide) {
         $deja = [System.IO.File]::ReadAllBytes($Script:IconeVide)
-        if ($deja.Length -eq $octets.Length -and [Convert]::ToBase64String($deja) -eq [Convert]::ToBase64String($octets)) { return }
+        if ($deja.Length -eq $octets.Length -and [Convert]::ToBase64String($deja) -eq [Convert]::ToBase64String($octets)) { return $false }
     }
     [System.IO.File]::WriteAllBytes($Script:IconeVide, $octets)
+    return $true
 }
 
 # Appliquer d'un de ces réglages : la valeur vient d'être écrite. Sans le fichier, elle pointerait sur une icône
 # absente (carrés noirs) : elle est alors remise comme avant tout de suite, et le réglage échoue.
 function Add-IconeVide([string]$Id) {
-    try { New-IconeVide }
+    try { [void](New-IconeVide) }
     catch {
         if ($Script:Etat.ContainsKey($Id)) { foreach ($s in @($Script:Etat[$Id].Registre)) { if ($s) { try { Restore-ValeurRegistre $s } catch { } } } }
         throw "icône transparente impossible à écrire dans $($Script:IconeVide) : $($_.Exception.Message)"
@@ -394,22 +400,28 @@ function Clear-CacheIcones($Processus) {
     if ($effaces) { Write-Journal 'Cache des icônes vidé : l''explorateur les redessine.' }
 }
 
-# Tweakium 1.0 et avant : ces réglages pointaient sur shell32.dll,-50. Ceux qui les ont appliqués passent une fois
-# sur la vraie icône transparente ; ce qui était là avant reste sauvé dans etat.json (l'annulation le remet).
+# Au démarrage, pour ces réglages appliqués par Tweakium :
+# - Tweakium 1.0 et avant les faisait pointer sur shell32.dll,-50 : ils passent une fois sur la vraie icône
+#   transparente ; ce qui était là avant reste sauvé dans etat.json (l'annulation le remet) ;
+# - l'icône de Tweakium manque ou date d'une version d'essai : elle est réécrite.
 function Update-IconesVides {
     if ($Script:Simulation) { return }
     $cle = Get-Item -LiteralPath $Script:CleIconesShell -ErrorAction SilentlyContinue
     if (-not $cle) { return }
-    $faits = 0
+    $anciennes = 0; $refaite = $false
     foreach ($r in @(@('WA_FlecheRaccourci', '29'), @('WA_FlechesCompresses', '179'))) {
         if (-not $Script:Etat.ContainsKey($r[0])) { continue }
-        if ([string]$cle.GetValue($r[1], '', 'DoNotExpandEnvironmentNames') -notlike '*shell32.dll,-50') { continue }
-        New-IconeVide
-        Set-ValeurRegistre $Script:CleIconesShell $r[1] $Script:IconeVideValeur 'String'
-        $faits++
+        $v = [string]$cle.GetValue($r[1], '', 'DoNotExpandEnvironmentNames')
+        if ($v -like '*shell32.dll,-50') {
+            [void](New-IconeVide)
+            Set-ValeurRegistre $Script:CleIconesShell $r[1] $Script:IconeVideValeur 'String'
+            $anciennes++
+        }
+        elseif ($v -like '*Tweakium-blank.ico*' -and (New-IconeVide)) { $refaite = $true }
     }
-    if (-not $faits) { return }
-    Write-Journal 'Flèches des icônes : l''ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.' 'OK'
+    if ($anciennes) { Write-Journal 'Flèches des icônes : l''ancienne icône vide de Windows, qui donnait des carrés noirs, est remplacée par une vraie icône transparente.' 'OK' }
+    elseif ($refaite) { Write-Journal 'Flèches des icônes : l''icône transparente de Tweakium est réécrite.' 'OK' }
+    else { return }
     $Script:CacheIconesDemande = $true
     Restart-Explorateur
 }
