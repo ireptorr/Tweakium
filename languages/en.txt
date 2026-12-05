@@ -7860,3 +7860,4 @@ Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC,
 TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC only exists in English. Step 3 adds your language: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC only exists in English.
+djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: network adapter latency measurements (interrupt moderation, flow control, receive buffers) and post-install guide. Tips rewritten for the Network adapter page and for several settings (call audio, SSD TRIM, NetBIOS, shader caches, idle tasks), no file copied.
