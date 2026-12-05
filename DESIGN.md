@@ -203,7 +203,7 @@ When a mark colour is used as **text or icon colour** (not filled), it goes thro
 | `--mark-coral` | Diagnostic |
 | `--mark-lime` | Jeu et performances, Démarrage |
 | `--mark-azure` | Graphismes, Logiciels |
-| `--mark-amber` | Alimentation et démarrage, Pilotes |
+| `--mark-amber` | Alimentation et démarrage, Pilotes, Crédits |
 | `--mark-gold` | Explorateur Windows |
 | `--mark-violet` | Confidentialité (et réseau), Menu clic droit |
 | `--mark-fuchsia` | Interface, Désinstaller |
@@ -214,7 +214,8 @@ When a mark colour is used as **text or icon colour** (not filled), it goes thro
 | `--mark-blue` | Navigateurs |
 | `--mark-nvidia` | Nvidia, Nvidia avancé |
 | `--mark-mauve` | Carte réseau |
-| `--mark-grey` | Services, Crédits, À propos, and any unknown key |
+| `--mark-lavender` | À propos |
+| `--mark-grey` | Services, and any unknown key |
 
 Reinstall steps (sky, mint, periwinkle, rose, lavender, orchid), colour cards (`Cartes`), home tiles, software types (pearl, slate and grey included) and task progress pick from the same palette.
 
