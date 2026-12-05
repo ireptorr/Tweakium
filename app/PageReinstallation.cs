@@ -247,6 +247,12 @@ namespace Tweakium
         bool langueExemple;          // captures : l'exemple a changé la langue
         TextBox nomVolume, nomCompte;
         string isoChoisi;
+        // ISO choisi à la main avec « Choisir un autre ISO » : il sert même pendant un téléchargement de l'étape 1.
+        bool isoALaMain;
+        // ISO en cours de téléchargement à l'étape 1 (et pas d'ISO choisi à la main) : « Créer l'ISO » et « Créer la clé »
+        // attendent la fin, sinon ils prendraient un autre ISO (ou aucun).
+        bool AttendTelechargement { get { return Telechargements.EnCours && !isoALaMain; } }
+        bool telechargementVu;
         bool calculTaille;
         DispatcherTimer minuteurIso;
         class CleUsb { public int Numero; public string Nom; public long Taille; public string Lettres = ""; }
@@ -263,7 +269,7 @@ namespace Tweakium
             StackPanel corps;
             // 1. ISO : massgrave.dev par défaut (choix de l'auteur) ; la source Microsoft est repliée dessous.
             string langue = LangueParDefaut();
-            var e1 = Etapes.Etape(1, C1, "Télécharger Windows", "Choisis l'édition et la langue. L'ISO se télécharge pendant que tu fais l'étape 2.", "Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…). Quand l'empreinte officielle d'un ISO est connue (Windows 11 IoT Entreprise LTSC 2024), Tweakium le prend directement sur une copie d'archive.org, sans aucun clic, et ne le garde que si son SHA-256 est celui de Microsoft.\nSinon, buzzheavier.com et zerofs.link demandent une vérification humaine : leur page s'ouvre dans une fenêtre de Tweakium, tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier. Son empreinte SHA-256 est calculée à la fin pour que tu la compares.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.", out corps);
+            var e1 = Etapes.Etape(1, C1, "Télécharger Windows", "Choisis l'édition et la langue. L'ISO se télécharge pendant que tu fais l'étape 2.", "Windows 11 et Windows 10 viennent directement de Microsoft (lien officiel obtenu avec Fido), sans clic ni page à ouvrir.\nLes LTSC 2024 ne sont pas proposés au public par Microsoft : massgrave.dev liste les fichiers Microsoft, hébergés chez des tiers. Leur empreinte officielle est connue pour toutes les langues : Tweakium les prend directement sur des copies d'archive.org, plusieurs serveurs à la fois, et ne les garde que si leur SHA-256 est celui de Microsoft. Si aucune copie ne répond, la page de l'hébergeur s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.", out corps);
             corps.Children.Add(Etapes.Sous("Édition", new Thickness(0, 4, 0, 0)));
             corps.Children.Add(Etapes.Puces("ProduitMG", new[] { new[] { "W11", "Windows 11 grand public" }, new[] { "LTSC", "Windows 11 Entreprise LTSC 2024" }, new[] { "IOTLTSC", "Windows 11 IoT Entreprise LTSC 2024", "En anglais seulement : l'étape 3 y ajoute ta langue." }, new[] { "W10", "Windows 10 22H2" } }, "W11", null));
             corps.Children.Add(Etapes.Sous("Langue", new Thickness(0)));
@@ -482,7 +488,15 @@ namespace Tweakium
             Liste.Children.Add(e6);
 
             // ISO téléchargé par l'outil : il devient tout de suite celui de l'étape 3 (« Créer ton ISO »), puis de la clé.
-            Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; MajIso(); };
+            Telechargements.IsoPret += delegate (string chemin) { isoChoisi = chemin; isoALaMain = false; MajIso(); MajBoutons(); };
+            // Début et fin d'un téléchargement : les boutons des étapes 3 et 4 attendent puis reviennent.
+            Telechargements.Avancement += delegate (string texte)
+            {
+                if (Telechargements.EnCours == telechargementVu) return;
+                telechargementVu = Telechargements.EnCours;
+                MajIso();
+                MajBoutons();
+            };
             // Lectures lentes (disques, clés USB, ISO) : en arrière-plan.
             ListerDisques(false);
             ListerClesUsb(false);
@@ -516,14 +530,17 @@ namespace Tweakium
             bool iso = IsoTweakium.EnCours || Silencieux.EnCours(IsoTweakium.Titre);
             bool cle = Silencieux.EnCours(TitreCle);
             bool lecture = ContenuIso.LectureEnCours;
-            boutonCle.IsEnabled = !iso && !cle && !lecture;
-            boutonIso.IsEnabled = !iso && !cle && !lecture;
-            Libelle(boutonCle, cle ? "Clé en cours de création…" : iso ? "ISO en préparation…" : "Créer la clé");
-            Libelle(boutonIso, iso ? "ISO en préparation…" : lecture ? "Lecture de l'ISO…" : "Créer l'ISO");
+            bool attente = AttendTelechargement;
+            boutonCle.IsEnabled = !iso && !cle && !lecture && !attente;
+            boutonIso.IsEnabled = !iso && !cle && !lecture && !attente;
+            Libelle(boutonCle, cle ? "Clé en cours de création…" : iso ? "ISO en préparation…" : attente ? "ISO en téléchargement…" : "Créer la clé");
+            Libelle(boutonIso, iso ? "ISO en préparation…" : lecture ? "Lecture de l'ISO…" : attente ? "ISO en téléchargement…" : "Créer l'ISO");
             string ti = iso ? "L'ISO se prépare : suis-le dans le journal en bas. « Créer la clé » revient tout seul à la fin."
-                      : cle ? "Une clé est en cours de création : attends la fin pour refaire l'ISO." : "";
+                      : cle ? "Une clé est en cours de création : attends la fin pour refaire l'ISO."
+                      : attente ? "L'ISO se télécharge encore (étape 1) : « Créer l'ISO » revient tout seul à la fin. Tu peux aussi choisir un autre ISO." : "";
             string tc = iso ? "L'ISO de l'étape 3 se prépare : la clé le prendra une fois prêt. « Créer la clé » revient tout seul à la fin."
-                      : cle ? "La clé est en cours de création : suis-la dans le journal en bas." : "";
+                      : cle ? "La clé est en cours de création : suis-la dans le journal en bas."
+                      : attente ? "L'ISO se télécharge encore (étape 1) : « Créer la clé » revient tout seul à la fin." : "";
             etatIso.Text = L.T(ti);
             etatIso.Visibility = ti.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             etatCle.Text = L.T(tc);
@@ -705,17 +722,24 @@ namespace Tweakium
             var prod = Cat.Massgrave.FirstOrDefault(m => m.Cle == Etapes.C("ProduitMG"));
             string langue = Etapes.C("Langue");
             if (prod == null || langue == null) return;
-            // Traduit d'un bloc, puis le paragraphe IoT est glissé après la première ligne (il a sa propre traduction).
-            string msg = L.T("ATTENTION (source orange) : " + prod.Nom + ", langue " + langue + ".\n\n" +
-                         "Les liens de massgrave.dev ne mènent pas chez Microsoft mais vers des hébergeurs de fichiers tiers (buzzheavier.com, zerofs.link…), et aucune empreinte officielle n'est publiée avec. Personne ne garantit que le fichier n'a pas été modifié.\n\nÀ la fin, l'outil calcule le SHA-256 : compare-le avec une empreinte publique (Microsoft, MVS, sites de vérification) avant d'installer.\n\nLa source Microsoft (« Autre source », sous l'étape 1) est la plus sûre. Continuer ?");
-            int para = msg.IndexOf("\n\n", StringComparison.Ordinal);
-            if (prod.Cle == "IOTLTSC" && langue != "English" && para > 0)
-                msg = msg.Substring(0, para + 2) + L.T("IoT LTSC n'existe qu'en anglais : Tweakium télécharge la version anglaise, puis l'étape 3 « Créer ton ISO » y ajoute ta langue.") + "\n\n" + msg.Substring(para + 2);
-            // ISO dont l'empreinte de Microsoft est connue : copie vérifiée, sans page ni clic (Telechargements.Connus).
-            para = msg.IndexOf("\n\n", StringComparison.Ordinal);
-            if (prod.Cle == "IOTLTSC" && para > 0)
-                msg = msg.Substring(0, para + 2) + L.T("Pour cet ISO, l'empreinte officielle de Microsoft est connue : Tweakium le télécharge directement depuis une copie d'archive.org, sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.") + "\n\n" + msg.Substring(para + 2);
-            if (U.Question(msg, "Tweakium : ISO depuis massgrave.dev", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            // Windows 11 grand public et Windows 10 : directement chez Microsoft (officiel, rapide, sans clic ni pub) ;
+            // massgrave.dev seulement si Microsoft refuse. Les LTSC n'existent pas en téléchargement public chez Microsoft.
+            if (prod.Cle == "W11" || prod.Cle == "W10")
+            {
+                string win = prod.Cle == "W11" ? "11" : "10", dossier = DossierIso();
+                string texte = "Windows " + win + " (" + langue + ", 64 bits) se télécharge directement chez Microsoft : le fichier officiel, rapide, sans clic ni page à ouvrir.\n\nVers : " + dossier
+                             + "\n\nSi Microsoft refuse la demande (cela arrive), Tweakium prend l'ISO sur massgrave.dev à la place. Continuer ?";
+                if (U.Question(texte, "Tweakium : ISO Windows", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                Telechargements.DepuisMicrosoft(win, langue, dossier, prod.Cle, prod.Nom);
+                return;
+            }
+            // LTSC 2024 (Entreprise et IoT) : empreinte officielle connue pour toutes les langues (Telechargements.Connus),
+            // donc copie vérifiée sans page ni clic ; sinon page de l'hébergeur dans la fenêtre de Tweakium, pubs bloquées.
+            string msg = L.F("{0}, langue {1}.", prod.Nom, langue) + "\n\n";
+            if (prod.Cle == "IOTLTSC" && langue != "English")
+                msg += L.T("IoT LTSC n'existe qu'en anglais : Tweakium télécharge la version anglaise, puis l'étape 3 « Créer ton ISO » y ajoute ta langue.") + "\n\n";
+            msg += L.T("Microsoft ne propose pas les LTSC en téléchargement public, mais leur empreinte officielle est connue : Tweakium télécharge l'ISO depuis des copies d'archive.org (plusieurs serveurs à la fois), sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.\n\nSi aucune copie n'est disponible, la page de l'hébergeur listé par massgrave.dev s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur son bouton de téléchargement. Continuer ?");
+            if (U.Question(msg, "Tweakium : ISO Windows LTSC", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             Telechargements.DepuisMassgrave(prod.Cle, prod.Nom, langue, DossierIso());
         }
 
@@ -803,7 +827,7 @@ namespace Tweakium
             var d = new Microsoft.Win32.OpenFileDialog();
             d.Filter = "Image disque (*.iso)|*.iso";
             d.Title = "Choisir l'ISO de Windows";
-            if (d.ShowDialog(U.Fenetre) == true) { isoChoisi = d.FileName; MajIso(); }
+            if (d.ShowDialog(U.Fenetre) == true) { isoChoisi = d.FileName; isoALaMain = true; MajIso(); MajBoutons(); }
         }
 
         // ISO proposé d'office : celui choisi à la main, sinon le dernier téléchargé par l'outil, sinon le plus récent
@@ -832,7 +856,8 @@ namespace Tweakium
             U.Fond(delegate { i = IsoPourCle(); depart = IsoTweakium.Origine(i); }, delegate
             {
                 if (exemple) return;
-                texteIso.Text = depart != null ? Path.GetFileName(depart) : L.T("Aucun ISO pour l'instant : télécharge-le à l'étape 1, ou choisis-en un.");
+                if (AttendTelechargement) texteIso.Text = L.T("L'ISO se télécharge à l'étape 1 : il sera pris tout seul à la fin.");
+                else texteIso.Text = depart != null ? Path.GetFileName(depart) : L.T("Aucun ISO pour l'instant : télécharge-le à l'étape 1, ou choisis-en un.");
                 texteIso.ToolTip = depart;
                 texteIsoCle.Text = L.T(i != null ? "Avec : " + Path.GetFileName(i) + (Etapes.O("TweakiumSurCle") ? ", Tweakium et ton profil" : "") : "Pas encore d'ISO : télécharge-le à l'étape 1.");
                 LireContenu(depart);

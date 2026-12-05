@@ -44,12 +44,14 @@ exit 3
             {
                 int bonnes = 0;
                 var notes = new List<string>();
+                // La première copie bonne suffit (38 ISO : l'essai reste court).
                 foreach (string id in c.Copies)
                 {
                     try { bool ok = Telechargements.CopieArchive(id, c) != null; if (ok) bonnes++; notes.Add(id + (ok ? " ok" : " absente")); }
                     catch (Exception x) { notes.Add(id + " : " + x.Message); }
+                    if (bonnes > 0) break;
                 }
-                Verifier(bonnes > 0, "Copies vérifiées : " + bonnes + "/" + c.Copies.Length + " copies archive.org de " + c.Nom + " ont la taille et le SHA-1 de Microsoft (" + string.Join(", ", notes.ToArray()) + ")");
+                Verifier(bonnes > 0, "Copies vérifiées : une copie archive.org de " + c.Nom + " a la taille et le SHA-1 de Microsoft (" + string.Join(", ", notes.ToArray()) + ")");
             }
             Verifier(Telechargements.Connu("en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814 (1).iso") != null && Telechargements.Connu("autre.iso") == null,
                      "Copies vérifiées : un ISO renommé « (1) » par un navigateur est reconnu, un autre non");
@@ -89,31 +91,38 @@ exit 3
 
             string captures = Environment.GetEnvironmentVariable("TWEAKIUM_CAPTURE_FENETRE");
             if (string.IsNullOrEmpty(captures)) return;
-            string page = null, nom = null;
-            try { page = Telechargements.LienMassgrave("IOTLTSC", "en-us", out nom); } catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
-            if (page == null) return;
-            var fin2 = new ManualResetEvent(false);
-            var op2 = Progression.Commencer("essai-fenetre", "Essai de la fenêtre intégrée", null, null);
-            U.SurUI(delegate
+            // Vraies pages des hébergeurs (buzzheavier pour IoT LTSC, zerofs pour Windows 11 grand public) : image et pubs bloquées.
+            foreach (var essai in new[] { new[] { "IOTLTSC", "fenetre-web-noir.png" }, new[] { "W11", "fenetre-web-zerofs-noir.png" } })
             {
-                try { NavigateurIntegre.Telecharger(page, nom, new Uri(page).Host, Path.Combine(dossier, "iso"), op2, delegate (string f, string e, bool r) { fin2.Set(); }); }
-                catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); fin2.Set(); }
-            });
-            Thread.Sleep(15000);
-            U.SurUI(delegate
-            {
-                try
+                string page = null, nom = null;
+                try { page = Telechargements.LienMassgrave(essai[0], "en-us", out nom); } catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
+                if (page == null) { L("INFO    capture de la fenêtre : pas de lien massgrave pour " + essai[0]); continue; }
+                var fin2 = new ManualResetEvent(false);
+                var op2 = Progression.Commencer("essai-fenetre", "Essai de la fenêtre intégrée", null, null);
+                string image = essai[1];
+                U.SurUI(delegate
                 {
-                    Directory.CreateDirectory(captures);
-                    var w = NavigateurIntegre.Fenetre;
-                    if (w != null) { CaptureEcran(w, Path.Combine(captures, "fenetre-web-noir.png")); CaptureEcran(U.Fenetre, Path.Combine(captures, "fenetre-web-derriere-noir.png")); }
-                    L("INFO    capture de la vraie fenêtre sur " + page + (w != null ? "" : " : fenêtre déjà fermée"));
-                }
-                catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
-                try { NavigateurIntegre.Annuler(); } catch { }
-            });
-            fin2.WaitOne(20000);
-            Progression.Finir(op2, 1, "Essai fini");
+                    try { NavigateurIntegre.Telecharger(page, nom, new Uri(page).Host, Path.Combine(dossier, "iso"), op2, delegate (string f, string e, bool r) { fin2.Set(); }); }
+                    catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); fin2.Set(); }
+                });
+                Thread.Sleep(15000);
+                U.SurUI(delegate
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(captures);
+                        var w = NavigateurIntegre.Fenetre;
+                        if (w != null) { CaptureEcran(w, Path.Combine(captures, image)); if (essai[0] == "IOTLTSC") CaptureEcran(U.Fenetre, Path.Combine(captures, "fenetre-web-derriere-noir.png")); }
+                        string bloques;
+                        lock (NavigateurIntegre.Bloques) bloques = string.Join(", ", NavigateurIntegre.Bloques.ToArray());
+                        L("INFO    capture de la vraie fenêtre sur " + page + (w != null ? "" : " : fenêtre déjà fermée") + " ; pubs bloquées : " + (bloques.Length > 0 ? bloques : "aucune"));
+                    }
+                    catch (Exception x) { L("INFO    capture de la fenêtre : " + x.Message); }
+                    try { NavigateurIntegre.Annuler(); } catch { }
+                });
+                fin2.WaitOne(20000);
+                Progression.Finir(op2, 1, "Essai fini");
+            }
         }
 
         // Image d'une fenêtre prise à l'écran (avec ce que dessinent les autres processus, comme WebView2).
@@ -165,6 +174,19 @@ exit 3
                     });
                     Thread.Sleep(3000);
                     U.SurUI(delegate { try { CaptureEcran(U.Fenetre, Path.Combine(captures, "iso-direct-noir.png")); } catch (Exception x) { L("INFO    capture : " + x.Message); } });
+                    // Pendant le téléchargement de l'étape 1, « Créer l'ISO » et « Créer la clé » sont grisés (demande du 05/12).
+                    U.SurUI(delegate
+                    {
+                        try
+                        {
+                            var grises = Boutons(U.Fenetre).Where(b => System.Windows.Automation.AutomationProperties.GetName(b) == global::Tweakium.L.T("ISO en téléchargement…")).ToList();
+                            Verifier(grises.Count >= 2 && grises.All(b => !b.IsEnabled), "Pendant le téléchargement de l'étape 1, « Créer l'ISO » et « Créer la clé » sont grisés (" + grises.Count + " boutons)");
+                            if (grises.Count > 0) grises[0].BringIntoView();
+                        }
+                        catch (Exception x) { Verifier(false, "Boutons grisés pendant le téléchargement : " + x.Message); }
+                    });
+                    Thread.Sleep(2000);
+                    U.SurUI(delegate { try { CaptureEcran(U.Fenetre, Path.Combine(captures, "iso-grise-noir.png")); } catch (Exception x) { L("INFO    capture : " + x.Message); } });
                 }
             }
             Thread.Sleep(1500);
@@ -172,6 +194,15 @@ exit 3
             Verifier(pret != null && File.Exists(fichier) && File.Exists(fichier + ".sha256.txt"),
                      "ISO IoT LTSC téléchargé par Tweakium sans navigateur ni clic, SHA-256 vérifié, en " + (int)t.Elapsed.TotalMinutes + " min " + t.Elapsed.Seconds + " s ("
                      + (File.Exists(fichier) ? U.Taille(new FileInfo(fichier).Length) : "pas de fichier") + ")");
+        }
+
+        static IEnumerable<System.Windows.Controls.Button> Boutons(System.Windows.DependencyObject o)
+        {
+            if (o == null) yield break;
+            var b = o as System.Windows.Controls.Button;
+            if (b != null) yield return b;
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(o); i++)
+                foreach (var x in Boutons(System.Windows.Media.VisualTreeHelper.GetChild(o, i))) yield return x;
         }
 
         // Sections repliables : l'état se retient et se relit (fenetre.txt), puis on remet celui d'avant.

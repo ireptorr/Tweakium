@@ -8,6 +8,7 @@
 // où seuls les administrateurs écrivent (Tweakium tourne en administrateur : il ne charge jamais une bibliothèque
 // qu'un autre compte aurait pu poser). Sans le moteur, la page s'ouvre dans le navigateur (Telechargements.ViaNavigateur).
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -109,6 +110,8 @@ namespace Tweakium
         // « Arrêter » sur la barre de progression.
         public static void Annuler() { if (ouverte != null) ouverte.Annuler(); }
         public static Window Fenetre { get { return ouverte; } }   // captures et auto-test
+        // Adresses bloquées dans la dernière fenêtre (pubs) : auto-test et journal.
+        public static readonly List<string> Bloques = new List<string>();
     }
 
     // ----- La fenêtre : un bandeau de Tweakium au-dessus de la page -----
@@ -120,6 +123,13 @@ namespace Tweakium
         readonly WebView2 vue;
         readonly TextBlock etat;
         CoreWebView2DownloadOperation dl;
+        CoreWebView2Environment environnement;
+        // Bloqueur de pubs : seuls le site de l'hébergeur, celui de la page affichée et la vérification de Cloudflare
+        // chargent des scripts, des cadres et le reste. Les régies de pub (scripts d'autres sites) ne se chargent donc
+        // jamais, et ne peuvent ni ouvrir de fenêtre ni changer de page. Les pages elles-mêmes (le serveur du fichier)
+        // ne sont pas bloquées : le téléchargement passe souvent par un autre site.
+        string site, siteActuel;
+        int bloques;
         bool finie, annulee;
         int reprises;
 
@@ -160,7 +170,7 @@ namespace Tweakium
             pastille.Width = 36; pastille.Height = 36;
             pastille.CornerRadius = new CornerRadius(8);
             // Couleur de l'opération (celle de l'étape « Télécharger Windows »).
-            string couleur = op != null && !string.IsNullOrEmpty(op.Couleur) ? op.Couleur : Coul.Bleu;
+            string couleur = op != null && !string.IsNullOrEmpty(op.Couleur) ? op.Couleur : Coul.Sous;
             pastille.Background = Coul.PA(couleur, 40);
             pastille.VerticalAlignment = VerticalAlignment.Top;
             pastille.Margin = new Thickness(0, 2, 14, 0);
@@ -219,7 +229,24 @@ namespace Tweakium
                 var options = new CoreWebView2EnvironmentOptions(null, LangueNavigateur());
                 var env = await CoreWebView2Environment.CreateAsync(null, WebView2Libs.Profil, options);
                 await vue.EnsureCoreWebView2Async(env);
+                environnement = env;
                 var c = vue.CoreWebView2;
+                try { site = Site(new Uri(page).Host); } catch { site = ""; }
+                siteActuel = site;
+                lock (NavigateurIntegre.Bloques) NavigateurIntegre.Bloques.Clear();
+                c.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+                c.WebResourceRequested += Filtrer;
+                c.FrameNavigationStarting += delegate (object s, CoreWebView2NavigationStartingEventArgs e)
+                {
+                    // Cadre d'un autre site (bannière, régie de pub) : bloqué. La case de Cloudflare reste.
+                    Uri u;
+                    if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https") && !Autorise(u.Host)) { e.Cancel = true; Bloquer(u.Host); }
+                };
+                c.NavigationStarting += delegate (object s, CoreWebView2NavigationStartingEventArgs e)
+                {
+                    Uri u;
+                    if (Uri.TryCreate(e.Uri, UriKind.Absolute, out u)) siteActuel = Site(u.Host);
+                };
                 c.Settings.AreDevToolsEnabled = false;
                 c.Settings.IsStatusBarEnabled = false;
                 c.Settings.AreHostObjectsAllowed = false;
@@ -236,6 +263,7 @@ namespace Tweakium
                     int code = 0;
                     try { code = e.HttpStatusCode; } catch { }
                     etat.Text = e.IsSuccess || code > 0 ? L.F("Page ouverte : {0}. Le fichier attendu : {1}.", ici, nomAttendu) : L.F("La page n'a pas pu s'ouvrir ({0}). Clique sur « Revenir à la page ».", e.WebErrorStatus);
+                    if (bloques > 0) etat.Text += " " + L.F("Pubs bloquées : {0}.", bloques);
                 };
                 c.Navigate(page);
             }
@@ -264,8 +292,48 @@ namespace Tweakium
         // au fichier), une fenêtre ouverte toute seule (publicité) est ignorée.
         void NouvelleFenetre(object s, CoreWebView2NewWindowRequestedEventArgs e)
         {
+            // Jamais de nouvelle fenêtre. Un clic qui ouvre l'hébergeur ou un fichier .iso remplace cette page ; une fenêtre
+            // demandée sans clic, ou vers un autre site (pub, page « Télécharger Opera », boutons de partage), est bloquée.
             e.Handled = true;
-            if (e.IsUserInitiated) try { vue.CoreWebView2.Navigate(e.Uri); } catch { }
+            Uri u;
+            if (!e.IsUserInitiated || !Uri.TryCreate(e.Uri, UriKind.Absolute, out u)
+                || !(Autorise(u.Host) || u.AbsolutePath.EndsWith(".iso", StringComparison.OrdinalIgnoreCase))) { Bloquer(e.Uri); return; }
+            try { vue.CoreWebView2.Navigate(e.Uri); } catch { }
+        }
+
+        // Partie « nom.extension » d'un nom d'hôte (dl.zerofs.link et zerofs.link : même site).
+        static string Site(string hote)
+        {
+            if (string.IsNullOrEmpty(hote)) return "";
+            string[] p = hote.ToLowerInvariant().TrimEnd('.').Split('.');
+            return p.Length <= 2 ? string.Join(".", p) : p[p.Length - 2] + "." + p[p.Length - 1];
+        }
+
+        bool Autorise(string hote)
+        {
+            string s = Site(hote);
+            return s.Length > 0 && (s == site || s == siteActuel || string.Equals(hote, "challenges.cloudflare.com", StringComparison.OrdinalIgnoreCase));
+        }
+
+        void Filtrer(object s, CoreWebView2WebResourceRequestedEventArgs e)
+        {
+            try
+            {
+                // Les pages (et les cadres, filtrés à part) passent : le téléchargement va souvent sur le serveur d'un autre site.
+                if (e.ResourceContext == CoreWebView2WebResourceContext.Document) return;
+                Uri u;
+                if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out u) || (u.Scheme != "http" && u.Scheme != "https")) return;
+                if (Autorise(u.Host)) return;
+                e.Response = environnement.CreateWebResourceResponse(null, 403, "Blocked", "");
+                Bloquer(u.Host);
+            }
+            catch { }
+        }
+
+        void Bloquer(string quoi)
+        {
+            bloques++;
+            lock (NavigateurIntegre.Bloques) if (!NavigateurIntegre.Bloques.Contains(quoi ?? "")) NavigateurIntegre.Bloques.Add(quoi ?? "");
         }
 
         void Debut(object s, CoreWebView2DownloadStartingEventArgs e)
