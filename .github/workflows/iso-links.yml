@@ -1,19 +1,15 @@
 # Checks the direct ISO links Tweakium downloads without a browser: the file is still served and its SHA-256 is right.
 name: Test the ISO links
 
+# Started by hand (Actions tab > Test the ISO links). The whole-file check downloads 5 GB.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-d7ngwu]
-    paths: ['.github/workflows/iso-links.yml']
 
 permissions:
   contents: read
 
 jobs:
   links:
-    # On a push, only when the commit message asks for it ([links]): the whole-file check downloads 5 GB.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[links]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
