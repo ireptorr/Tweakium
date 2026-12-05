@@ -600,6 +600,9 @@ namespace Tweakium
                     int m = Correspond(Norm(Path.GetFileNameWithoutExtension(f)), K);
                     bool casse = false;
                     try { casse = cible.Length > 0 && !File.Exists(cible) && !Directory.Exists(cible); } catch { }
+                    // Un raccourci qui marche vers un programme hors du dossier du logiciel n'est pas à lui, même s'il porte
+                    // un nom proche (« Notepad » de Windows pour « Notepad++ », une copie portable…).
+                    if (!dans && !casse && cible.Length > 0) continue;
                     if (dans) res.Add(new Reste { Type = "Raccourci", Chemin = f, Affiche = f, Sur = true, Info = "Raccourci vers le dossier du logiciel" });
                     else if (m == 2 && casse) res.Add(new Reste { Type = "Raccourci", Chemin = f, Affiche = f, Sur = true, Info = "Raccourci cassé au nom du logiciel" });
                     else if (m == 2) res.Add(new Reste { Type = "Raccourci", Chemin = f, Affiche = f, Sur = false, Info = "Raccourci au nom du logiciel" + (cible.Length > 0 ? " (vers " + cible + ")" : "") });
@@ -1687,6 +1690,8 @@ namespace Tweakium
             var g = U.Grille("Auto", "Auto", "*", "Auto");
             g.Margin = new Thickness(0, 4, 0, 4);
             var cb = new CheckBox();
+            var stc = U.Style("Case");   // une vraie case à cocher (« sera supprimé »), pas un interrupteur
+            if (stc != null) cb.Style = stc;
             cb.IsChecked = r.Sur;
             cb.Margin = new Thickness(0, 0, 12, 0);
             cb.VerticalAlignment = VerticalAlignment.Center;
