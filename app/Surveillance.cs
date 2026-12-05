@@ -89,6 +89,32 @@ namespace Tweakium
             return Regex.IsMatch(texte, "^" + Regex.Escape(motif).Replace("\\*", ".*").Replace("\\?", ".") + "$", RegexOptions.IgnoreCase);
         }
 
+        // Réglages défaits pas encore signalés ni ignorés (notification toutes les 3 heures, Notifications.cs) : ils sont notés
+        // comme signalés, dans la même liste que la vérification à l'ouverture de session (« -Verifier »).
+        public static List<Reglage> ASignaler(IEnumerable<string> ids)
+        {
+            var ecarts = Ecarts(ids, AppxDuRegistre());
+            var d = LirePrefs();
+            var deja = new HashSet<string>(J.L(d, "Signales"), StringComparer.OrdinalIgnoreCase);
+            var ignores = new HashSet<string>(J.L(d, "Ignores"), StringComparer.OrdinalIgnoreCase);
+            var nouveaux = ecarts.Where(t => !deja.Contains(t.Id) && !ignores.Contains(t.Id)).ToList();
+            d["Signales"] = ecarts.Select(t => t.Id).ToArray();
+            EcrirePrefs(d);
+            return nouveaux;
+        }
+
+        // Vus dans le bandeau de l'Accueil, fenêtre devant toi : pas de notification pour eux ensuite.
+        static void MarquerVus(List<Reglage> l)
+        {
+            if (l == null || l.Count == 0) return;
+            var d = LirePrefs();
+            var deja = J.L(d, "Signales");
+            var tous = deja.Concat(l.Select(t => t.Id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (tous.Length == deja.Count) return;
+            d["Signales"] = tous;
+            EcrirePrefs(d);
+        }
+
         // Applis installées pour la session ouverte, lues dans le registre (rapide, sans PowerShell) : nom du paquet sans version.
         public static HashSet<string> AppxDuRegistre()
         {
@@ -213,7 +239,7 @@ namespace Tweakium
         static bool abonne;
         public static UIElement Bandeau()
         {
-            bandeau = U.Carte(new Thickness(0, 0, 0, 18), new Thickness(18, 14, 18, 14));
+            bandeau = U.Carte(new Thickness(0, 8, 0, 0), new Thickness(16, 8, 8, 8));
             bandeau.Visibility = Visibility.Collapsed;
             contenu = new StackPanel();
             bandeau.Child = contenu;
@@ -231,54 +257,84 @@ namespace Tweakium
             calcul = true;
             List<Reglage> res = null;
             // Mêmes applis que la vérification sans fenêtre (celles de ta session), pour que les deux disent la même chose.
-            U.Fond(delegate { res = Ecarts(ids, AppxDuRegistre()); }, delegate { calcul = false; derniers = res ?? new List<Reglage>(); Montrer(); });
+            U.Fond(delegate { res = Ecarts(ids, AppxDuRegistre()); }, delegate
+            {
+                calcul = false;
+                derniers = res ?? new List<Reglage>();
+                Montrer();
+                if (Notifications.FenetreDevant) { var vus = derniers; U.Fond(delegate { MarquerVus(vus); }, null); }
+            });
         }
 
+        // Réglages « défaits » montrés en exemple pendant les captures (rien n'est lu ni réécrit).
+        static List<Reglage> exemple;
+        public static void Exemple(string[] ids)
+        {
+            exemple = ids == null || ids.Length == 0 ? null : Cat.Reglages.Where(t => ids.Contains(t.Id)).ToList();
+            if (bandeau != null) Montrer();
+        }
+
+        // Une seule ligne, comme « réglages faits » juste au-dessus : l'icône, le titre, les actions à droite.
+        // L'explication est dans l'infobulle du titre et en tête de la liste dépliée.
         static void Montrer()
         {
             contenu.Children.Clear();
+            bandeau.Background = Coul.P(Coul.Carte);
             var d = LirePrefs();
             var ignores = new HashSet<string>(J.L(d, "Ignores"), StringComparer.OrdinalIgnoreCase);
-            var aMontrer = derniers.Where(t => !ignores.Contains(t.Id)).ToList();
+            var aMontrer = (exemple ?? derniers).Where(t => !ignores.Contains(t.Id)).ToList();
             bool actif = J.B(d, "Active");
             if (aMontrer.Count > 0)
             {
-                bandeau.BorderBrush = Coul.P(Coul.Orange);
+                // Orange = état à surveiller : teinte légère et bord orange discret, pas un cadre qui crie.
+                bandeau.Background = Coul.PA(Coul.Orange, 0x14);
+                bandeau.BorderBrush = Coul.PA(Coul.Orange, 0x66);
                 bandeau.BorderThickness = new Thickness(1);
-                var g = U.Grille("Auto", "*");
-                var gl = U.Glyphe("E7BA", 20, Coul.Orange);
-                gl.Margin = new Thickness(0, 2, 14, 0);
-                gl.VerticalAlignment = VerticalAlignment.Top;
-                var sp = new StackPanel();
-                sp.Children.Add(U.Gras(aMontrer.Count > 1 ? "Windows a défait " + aMontrer.Count + " de tes réglages" : "Windows a défait un de tes réglages", Coul.Texte, 16));
-                sp.Children.Add(U.Texte("Ça arrive surtout après une mise à jour de Windows (valeur remise comme avant, appli réinstallée). Tweakium peut les refaire exactement comme avant ; « Annuler » remettra toujours les valeurs d'origine.", Coul.Sous, 13, new Thickness(0, 4, 0, 6)));
+                const string explication = ("Ça arrive surtout après une mise à jour de Windows (valeur remise comme avant, appli réinstallée). Tweakium peut les refaire exactement comme avant ; « Annuler » remettra toujours les valeurs d'origine.");
+                var g = U.Grille("Auto", "*", "Auto");
+                g.MinHeight = 38;
+                var gl = U.Glyphe("E7BA", 16, Coul.Orange);
+                gl.Margin = new Thickness(0, 0, 12, 0);
+                gl.VerticalAlignment = VerticalAlignment.Center;
+                var titre = U.Gras(aMontrer.Count > 1 ? "Windows a défait " + aMontrer.Count + " de tes réglages" : "Windows a défait un de tes réglages", Coul.Texte, Police.Nom);
+                titre.VerticalAlignment = VerticalAlignment.Center;
+                titre.TextTrimming = TextTrimming.CharacterEllipsis;
+                titre.ToolTip = L.T(explication);
                 var liste = new StackPanel();
+                liste.Margin = new Thickness(28, 8, 6, 6);
                 liste.Visibility = Visibility.Collapsed;
-                foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, 12.5, new Thickness(0, 1, 0, 1)));
+                liste.Children.Add(U.Texte(explication, Coul.Sous, Police.Petit, new Thickness(0, 0, 0, 6)));
+                foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 1)));
+                if (!actif)
+                {
+                    var prevenir = U.Bouton("Me prévenir la prochaine fois", delegate { if (Activer(true)) Montrer(); }, "BoutonLien", "EA8F");
+                    prevenir.HorizontalAlignment = HorizontalAlignment.Left;
+                    prevenir.Margin = new Thickness(-8, 6, 0, 0);
+                    prevenir.ToolTip = L.T("À chaque ouverture de session, Tweakium vérifie (en une seconde, sans rester en mémoire) et une notification te prévient.");
+                    liste.Children.Add(prevenir);
+                }
                 Button voir = null;
                 voir = U.Bouton("Voir lesquels", delegate { bool v = liste.Visibility != Visibility.Visible; liste.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = L.T(v ? "Cacher la liste" : "Voir lesquels"); }, "BoutonLien", null);
-                var remettre = U.Bouton(aMontrer.Count > 1 ? "Les remettre" : "Le remettre", delegate { Reappliquer(aMontrer); }, "BoutonAccent", "E72C");
-                var ignorer = U.Bouton("Ignorer", delegate
+                voir.FontWeight = FontWeights.SemiBold;
+                voir.Foreground = Coul.P(Coul.Texte);
+                var remettre = U.Bouton(aMontrer.Count > 1 ? "Les remettre" : "Le remettre", delegate { Reappliquer(aMontrer); }, null, "E72C");
+                var ignorer = U.BoutonIcone("E711", "Ignorer", delegate
                 {
                     var p = LirePrefs();
                     p["Ignores"] = J.L(p, "Ignores").Concat(aMontrer.Select(t => t.Id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
                     EcrirePrefs(p);
                     Montrer();
-                }, null, "E711");
+                });
                 ignorer.ToolTip = L.T("Ne plus signaler ces réglages-là (tu les as peut-être changés toi-même).");
-                var boutons = new WrapPanel();
-                foreach (var b in new[] { remettre, ignorer, voir }) { b.Margin = new Thickness(0, 4, 8, 0); boutons.Children.Add(b); }
-                if (!actif)
-                {
-                    var prevenir = U.Bouton("Me prévenir la prochaine fois", delegate { if (Activer(true)) Montrer(); }, "BoutonLien", "EA8F");
-                    prevenir.Margin = new Thickness(0, 4, 8, 0);
-                    prevenir.ToolTip = L.T("À chaque ouverture de session, Tweakium vérifie (en une seconde, sans rester en mémoire) et une notification te prévient.");
-                    boutons.Children.Add(prevenir);
-                }
-                sp.Children.Add(boutons);
-                sp.Children.Add(liste);
-                U.Cellule(g, gl, 0); U.Cellule(g, sp, 1);
+                var boutons = U.Pile(Orientation.Horizontal);
+                boutons.VerticalAlignment = VerticalAlignment.Center;
+                boutons.Margin = new Thickness(12, 0, 0, 0);
+                voir.Margin = new Thickness(0, 0, 4, 0);
+                remettre.Margin = new Thickness(0, 0, 4, 0);
+                boutons.Children.Add(voir); boutons.Children.Add(remettre); boutons.Children.Add(ignorer);
+                U.Cellule(g, gl, 0); U.Cellule(g, titre, 1); U.Cellule(g, boutons, 2);
                 contenu.Children.Add(g);
+                contenu.Children.Add(liste);
                 bandeau.Visibility = Visibility.Visible;
                 return;
             }
@@ -288,20 +344,22 @@ namespace Tweakium
                 bandeau.BorderBrush = Coul.P(Coul.Bord);
                 bandeau.BorderThickness = new Thickness(1);
                 var g = U.Grille("Auto", "*", "Auto");
-                var gl = U.Glyphe("EA8F", 18, Coul.Sous);
-                gl.Margin = new Thickness(0, 0, 14, 0);
+                g.MinHeight = 38;
+                var gl = U.Glyphe("EA8F", 16, Coul.Discret);
+                gl.Margin = new Thickness(0, 0, 12, 0);
                 gl.VerticalAlignment = VerticalAlignment.Center;
-                var sp = new StackPanel();
-                sp.VerticalAlignment = VerticalAlignment.Center;
-                sp.Children.Add(U.Gras("Être prévenu si une mise à jour de Windows défait tes réglages ?", Coul.Texte, 14));
-                sp.Children.Add(U.Texte("À chaque ouverture de session, Tweakium vérifie en une seconde, puis se ferme. S'il y a du nouveau, une notification te le dit.", Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                var question = U.Gras("Être prévenu si une mise à jour de Windows défait tes réglages ?", Coul.Texte, Police.Nom);
+                question.VerticalAlignment = VerticalAlignment.Center;
+                question.TextWrapping = TextWrapping.Wrap;
+                question.ToolTip = L.T("À chaque ouverture de session, Tweakium vérifie en une seconde, puis se ferme. S'il y a du nouveau, une notification te le dit.");
                 var boutons = U.Pile(Orientation.Horizontal);
                 boutons.VerticalAlignment = VerticalAlignment.Center;
-                var oui = U.Bouton("Oui, me prévenir", delegate { if (Activer(true)) Montrer(); }, "BoutonAccent", "E73E");
-                var non = U.Bouton("Non merci", delegate { var p = LirePrefs(); p["Refuse"] = true; EcrirePrefs(p); Montrer(); }, null, null);
-                oui.Margin = new Thickness(12, 0, 8, 0); non.Margin = new Thickness(0);
+                boutons.Margin = new Thickness(12, 0, 0, 0);
+                var oui = U.Bouton("Oui, me prévenir", delegate { if (Activer(true)) Montrer(); }, null, "E73E");
+                var non = U.Bouton("Non merci", delegate { var p = LirePrefs(); p["Refuse"] = true; EcrirePrefs(p); Montrer(); }, "BoutonLien", null);
+                oui.Margin = new Thickness(0, 0, 4, 0);
                 boutons.Children.Add(oui); boutons.Children.Add(non);
-                U.Cellule(g, gl, 0); U.Cellule(g, sp, 1); U.Cellule(g, boutons, 2);
+                U.Cellule(g, gl, 0); U.Cellule(g, question, 1); U.Cellule(g, boutons, 2);
                 contenu.Children.Add(g);
                 bandeau.Visibility = Visibility.Visible;
                 return;

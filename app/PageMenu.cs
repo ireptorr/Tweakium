@@ -894,12 +894,12 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             // Nom déjà traduit : posé tel quel.
-            var t = U.Texte("", e.Masque ? Coul.Discret : Coul.Texte, 13.5);
+            var t = U.Texte("", e.Masque ? Coul.Discret : Coul.Texte, Police.Corps);
             t.Text = nom;
             t.TextWrapping = TextWrapping.NoWrap;
             t.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(t);
-            var ph = U.Texte(PhraseEntree(e, classique), Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+            var ph = U.Texte(PhraseEntree(e, classique), Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 0));
             ph.TextWrapping = TextWrapping.NoWrap;
             ph.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(ph);
@@ -1032,7 +1032,7 @@ namespace Tweakium
             g.MinHeight = 26;
             var fe = icone as FrameworkElement;
             if (fe != null) { fe.Margin = new Thickness(8, 0, 10, 0); fe.VerticalAlignment = VerticalAlignment.Center; }
-            var t = U.Texte(texte, "#F2F2F3", 12);
+            var t = U.Texte(texte, "#F2F2F3", Police.Petit);
             t.VerticalAlignment = VerticalAlignment.Center;
             t.TextTrimming = TextTrimming.CharacterEllipsis;
             t.TextWrapping = TextWrapping.NoWrap;
@@ -1041,7 +1041,7 @@ namespace Tweakium
             U.Cellule(g, t, 1);
             if (!string.IsNullOrEmpty(fin))
             {
-                var f = U.Texte(fin, "#BDBDBE", 12);
+                var f = U.Texte(fin, "#BDBDBE", Police.Petit);
                 f.Margin = new Thickness(6, 0, 6, 0);
                 f.VerticalAlignment = VerticalAlignment.Center;
                 U.Cellule(g, f, 2);
@@ -1102,10 +1102,10 @@ namespace Tweakium
             var sp = new StackPanel();
             sp.Width = 250;
             sp.Margin = new Thickness(0, 0, 14, 10);
-            var tt = U.Texte(titre, Coul.Texte, 14);
+            var tt = U.Texte(titre, Coul.Texte, Police.Nom);
             tt.FontWeight = FontWeights.SemiBold;
             sp.Children.Add(tt);
-            sp.Children.Add(U.Texte(sous, Coul.Discret, 11.5, new Thickness(0, 2, 0, 8)));
+            sp.Children.Add(U.Texte(sous, Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 8)));
             var visibles = tout.Where(vis).ToList();
             var bas = Base(tout);
             StackPanel lignes;
@@ -1120,7 +1120,7 @@ namespace Tweakium
             if (lieu == "Fichier" || lieu == "Dossier")
             {
                 var haut = U.Pile(Orientation.Horizontal);
-                haut.Margin = new Thickness(12, 5, 0, 5);
+                haut.Margin = new Thickness(12, 6, 0, 6);
                 foreach (string gl in new[] { "E8C6", "E8C8", "E8AC", "E72D", "E74D" }) { var x = U.Glyphe(gl, 14, "#E0E0E1"); x.Margin = new Thickness(0, 0, 18, 0); haut.Children.Add(x); }
                 lignes.Children.Add(haut);
                 Separateur(lignes);
@@ -1131,7 +1131,7 @@ namespace Tweakium
             Separateur(lignes);
             lignes.Children.Add(LigneRendu(U.Glyphe("E712", 13, "#E0E0E1"), "Afficher plus d'options", "", 0));
             sp.Children.Add(c);
-            sp.Children.Add(U.Texte("« Afficher plus d'options »", Coul.Discret, 11.5, new Thickness(2, 2, 0, 4)));
+            sp.Children.Add(U.Texte("« Afficher plus d'options »", Coul.Discret, Police.Petit, new Thickness(2, 2, 0, 4)));
             StackPanel lignes2;
             var c2 = CadreRendu(out lignes2);
             var anciens = visibles.Where(e => !e.Moderne).ToList();

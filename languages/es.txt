@@ -6775,6 +6775,13 @@ Des fichiers n'ont pas été copiés (robocopy, code {*}) : voir les lignes au-d
 Liste des applis	Lista de aplicaciones
 Pilotes (peut prendre quelques minutes)	Drivers (puede tardar unos minutos)
 Applis (winget)	Aplicaciones (winget)
+{*} applis ne viennent pas de winget, à réinstaller toi-même si elles te servent (les parties de Windows et des pilotes reviennent seules) : {*}	{0} aplicaciones no vienen de winget, así que reinstálalas tú mismo si las usas (las partes de Windows y de los drivers vuelven solas): {1}
+1 appli ne vient pas de winget, à réinstaller toi-même si elle te sert (une partie de Windows ou d'un pilote revient seule) : {*}	1 aplicación no viene de winget, así que reinstálala tú mismo si la usas (una parte de Windows o de un driver vuelve sola): {0}
+winget absent : seule la liste texte est faite.	Falta winget: solo se hace la lista de texto.
+Sauvegarde vers {*}	Copia de seguridad en {0}
+Sauvegarde terminée : {*}	Copia de seguridad terminada: {0}
+Pilotes exportés.	Drivers exportados.
+applis-winget.json ou winget absent.	Falta applis-winget.json o winget.
 Remise de ta sauvegarde	Restaurando tu copia de seguridad
 {*} ({*} sur {*})	{0} ({1} de {2})
 Téléchargement chez Nvidia	Descargando desde Nvidia
@@ -6819,3 +6826,330 @@ Pilote installé. Pas besoin de redémarrer.	Controlador instalado. No hace falt
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Controlador instalado. Nvidia pide reiniciar el PC para terminar.
 Installation annulée par l'installeur de Nvidia (code {*}).	Instalación cancelada por el instalador de Nvidia (código {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	El instalador de Nvidia ha fallado (código {0}). Reinicia el PC y vuelve a intentarlo. Su registro: {1}
+Démarrer sur la clé	Arrancar desde la memoria USB
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	El PC se reinicia una sola vez desde la memoria USB y empieza la instalación de Windows.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium pide al PC que arranque una vez desde la memoria USB, como el menú de arranque de la BIOS: después vuelve solo el orden habitual. Deja la memoria conectada.\nSi el PC todavía no ve la memoria (a menudo cuando se conectó después de encenderlo), Tweakium te propone abrir la BIOS/UEFI para elegirla.
+Redémarrer sur la clé	Reiniciar desde la memoria
+Ouvrir le BIOS/UEFI	Abrir la BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Atención: una tarea de Tweakium sigue en curso (mira el menú de la izquierda). Se cortaría.
+Redémarrer dans le BIOS/UEFI ?	¿Reiniciar en la BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	El PC se reinicia enseguida en los ajustes de su placa base: elige la memoria en el menú de arranque («Boot Override», «Boot Menu»…). Guarda tu trabajo antes.
+Aucune clé USB branchée.	No hay ninguna memoria USB conectada.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Conecta la memoria creada en el paso 4 y haz clic en «Actualizar» en el paso 4.
+Choisis d'abord la clé à l'étape 4.	Elige primero la memoria en el paso 4.
+Recherche de la clé…	Buscando la memoria…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Menú de arranque de este PC ({0}): tecla {1} nada más encenderlo.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Menú de arranque: a menudo F8, F11, F12 o Esc nada más encender, según la marca del PC.
+Redémarrer maintenant sur la clé « {*} » ?	¿Reiniciar ahora desde la memoria «{0}»?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	El PC arranca una sola vez desde la memoria y empieza la instalación de Windows. En el siguiente arranque vuelve solo su orden habitual.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Guarda tu trabajo y cierra tus programas: el PC se reinicia enseguida.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulación) El PC no se reinicia. Próximo arranque previsto: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Próximo arranque: {0}. El PC se reinicia.
+Ton PC ne propose pas encore la clé à Windows	Tu PC todavía no ofrece la memoria a Windows
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	Seguramente se conectó después de encender el PC. Dos soluciones:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	El PC se reinicia en los ajustes de su placa base: elige la memoria en el menú de arranque («Boot Override», «Boot Menu»…). Guarda tu trabajo antes.
+Menu de démarrage	Menú de arranque
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Reinicia normalmente y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.
+Ton PC démarre en mode BIOS (ancien)	Tu PC arranca en modo BIOS (antiguo)
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows no puede elegir la memoria por él: reinicia y pulsa la tecla del menú de arranque nada más encender, y luego elige la memoria.
+Clé USB	Memoria USB
+Tweakium se rouvre tout seul dans {0} s, à la même place.	Tweakium se vuelve a abrir solo en {0} s, en el mismo lugar.
+Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	Tweakium se volverá a abrir solo en cuanto termine el trabajo en curso.
+La nouvelle version s'ouvrira au prochain lancement de Tweakium.	La nueva versión se abrirá la próxima vez que inicies Tweakium.
+Tweakium est à jour : version {*}.	Tweakium está actualizado: versión {0}.
+Tweakium s'est mis à jour : {*} → {*}.	Tweakium se actualizó: {0} → {1}.
+Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.	Windows no permite modificar la carpeta de Tweakium ({0}). Si «Acceso controlado a carpetas» está activado en Seguridad de Windows, permite Tweakium o muévelo a otra carpeta, y vuelve a intentarlo.
+Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	Qué es Tweakium, cómo protege tu PC y sus actualizaciones.
+Des réglages de Windows simples, expliqués et réversibles.	Ajustes de Windows simples, explicados y reversibles.
+Rechercher une mise à jour	Buscar actualizaciones
+Version	Versión
+Langues	Idiomas
+chacun expliqué	cada uno explicado
+voir les crédits	ver los créditos
+Ouvrir la page Crédits	Abrir la página Créditos
+Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.	Basta un clic: Tweakium se actualiza solo, en el mismo lugar, y se vuelve a abrir solo.
+Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.	Tweakium pregunta a GitHub cuál es la última versión publicada al iniciarse, y luego cada 6 horas si sigue abierto: una sola dirección, ningún dato sobre ti ni sobre tu PC.
+Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.	El nuevo Tweakium se comprueba (tamaño, huella SHA-256 que da GitHub, nombre del producto) y luego ocupa el lugar del anterior, con el mismo nombre: tus accesos directos siguen funcionando y la versión anterior se borra en cuanto Tweakium se vuelve a abrir.
+Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.	Tus ajustes y todo lo que hiciste (C:\\ProgramData\\Tweakium) no cambian.
+Pour quel PC	Para qué PC
+Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.	Windows 10 y 11, todas las ediciones (LTSC incluida), en PC de escritorio o portátil, con tarjeta gráfica Nvidia, AMD o Intel.
+Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.	Tweakium lee tu hardware y oculta lo que no afecta a tu PC (los ajustes de Nvidia sin tarjeta Nvidia, por ejemplo). Sus consejos se adaptan a lo que detecta.
+Comment Tweakium protège ton PC	Cómo protege Tweakium tu PC
+Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.	Cada ajuste indica su riesgo, y todo lo que se puede deshacer se deshace con un clic.
+Un profil peut le cocher d'avance.	Un perfil puede marcarlo de antemano.
+Jamais coché d'avance : Tweakium te demande.	Nunca se marca de antemano: Tweakium te pregunta.
+Jamais coché d'avance, avec un avertissement.	Nunca se marca de antemano, con una advertencia.
+Point de restauration	Punto de restauración
+Windows en crée un avant chaque série de réglages.	Windows crea uno antes de cada serie de ajustes.
+Retour en arrière	Volver atrás
+La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant.	Se guarda el valor original: el botón ↶ devuelve exactamente el estado anterior.
+Ce qui ne s'annule pas	Lo que no se puede deshacer
+Supprimer une appli, par exemple : c'est signalé avant de le faire.	Eliminar una app, por ejemplo: se avisa antes de hacerlo.
+Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.	Solo desde las fuentes oficiales de los editores, comprobados cuando es posible.
+Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.	Programas: winget (fuentes oficiales de los editores). Rufus, PresentMon y las demás herramientas: se descargan de su GitHub oficial cuando hacen falta, con la firma comprobada.
+Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.	No se toma ningún .exe del GitHub de Ultimate ni del pack de CAPET: Tweakium abre el sitio oficial.
+Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).	Único elemento excluido: el script «Keys» de Ultimate (activación ilegal de Windows).
+Tes données	Tus datos
+Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.	Todo lo que guarda Tweakium se queda en tu PC, en una sola carpeta.
+Valeurs d'origine des réglages : {*}	Valores originales de los ajustes: {0}
+Journal complet : {*}	Registro completo: {0}
+Ouvrir le dossier de Tweakium	Abrir la carpeta de Tweakium
+Ouvrir le journal	Abrir el registro
+Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.	Tweakium tiene licencia MIT. Las fuentes de cada ajuste y sus licencias están en la página Créditos.
+Voir les crédits	Ver los créditos
+Recherche d'une mise à jour…	Buscando actualizaciones…
+Tweakium demande à GitHub la dernière version publiée.	Tweakium pregunta a GitHub cuál es la última versión publicada.
+{0} installée	{0} instalada
+{0} disponible	{0} disponible
+Tweakium {*} est disponible	Tweakium {0} está disponible
+Tu as la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Tienes la {0}. Tus ajustes y todo lo que hiciste se conservan.
+Il s'ouvrira au prochain lancement de Tweakium.	Se abrirá la próxima vez que inicies Tweakium.
+Pas de dépôt GitHub réglé	No hay repositorio de GitHub configurado
+Fichier github-repo.txt.	Archivo github-repo.txt.
+pas vérifiée	sin comprobar
+GitHub ne répond pas	GitHub no responde
+Vérifie ta connexion à Internet, puis réessaie.	Comprueba tu conexión a Internet y vuelve a intentarlo.
+à jour	actualizado
+Tweakium est à jour	Tweakium está actualizado
+Tu as la {*}, la dernière version publiée.	Tienes la {0}, la última versión publicada.
+pas encore vérifiée	aún sin comprobar
+Pas encore vérifié	Aún sin comprobar
+Tweakium regarde tout seul au démarrage, s'il a Internet.	Tweakium lo mira solo al iniciarse, si hay Internet.
+Merci à ces projets.	Gracias a estos proyectos.
+Leurs réglages sont réécrits et expliqués dans Tweakium, chacun avec sa source.	Sus ajustes se reescriben y se explican en Tweakium, cada uno con su fuente.
+Textes des licences	Textos de las licencias
+Réglages repris	Ajustes tomados
+Sous licence MIT	Con licencia MIT
+projets et documentations	proyectos y documentación
+avec leur source	con su fuente
+libres de réutilisation	libres de reutilizar
+Réglages de Windows	Ajustes de Windows
+Les projets d'où viennent les réglages, réécrits et expliqués ici.	Los proyectos de donde vienen los ajustes, reescritos y explicados aquí.
+Carte graphique et réseau	Tarjeta gráfica y red
+Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.	Lo que usan las páginas Nvidia, Nvidia Profile Inspector y Adaptador de red.
+Outils pris au besoin	Herramientas descargadas cuando hacen falta
+Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.	No incluidas en Tweakium: se descargan de su sitio oficial, solo cuando las necesitas.
+La source de chacun des {*} réglages.	La fuente de cada uno de los {0} ajustes.
+Rechercher un réglage ou une source…	Buscar un ajuste o una fuente…
+Aucun réglage ne correspond.	Ningún ajuste coincide.
+Documentation	Documentación
+MIT	MIT
+GPLv3	GPLv3
+sources	fuentes
+langues	idiomas
+Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 et DisableOverlays = 1). Avec DisableOverlays, l'affichage de Windows peut planter à chaque Alt+Tab dans un jeu (scintillement, écran noir de 2 à 3 secondes). À réserver à un PC qui ne sert pas à jouer, quand la version simple de Mes réglages ne suffit pas contre les écrans noirs.	Desactiva el Multiplane Overlay con los dos ajustes conocidos (OverlayTestMode = 5 y DisableOverlays = 1). Con DisableOverlays, la imagen de Windows puede fallar en cada Alt+Tab dentro de un juego (parpadeo, pantalla negra de 2 a 3 segundos). Solo para un PC que no se usa para jugar, cuando la versión sencilla de Mis ajustes no basta contra las pantallas negras.
+L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC.	El Alt+Tab en los juegos puede hacer parpadear la pantalla o dejarla en negro de 2 a 3 segundos: la imagen de Windows falla y se reinicia. Si te pasa, apaga este ajuste y reinicia el PC.
+Seulement un PC qui ne sert pas à jouer, quand « Corriger les écrans noirs et le scintillement » ne suffit pas.	Solo un PC que no se usa para jugar, cuando «Corregir las pantallas negras y el parpadeo» no basta.
+Peut casser l'Alt+Tab dans les jeux : pas pour un PC de jeu.	Puede romper el Alt+Tab en los juegos: no es para un PC de juegos.
+Dans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.	En los dos sentidos, hay que reiniciar el PC para que se aplique.
+La barre des tâches clignote un instant (l'Explorateur redémarre).	La barra de tareas parpadea un momento (el Explorador se reinicia).
+Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…). Quand l'empreinte officielle d'un ISO est connue (Windows 11 IoT Entreprise LTSC 2024), Tweakium le prend directement sur une copie d'archive.org, sans aucun clic, et ne le garde que si son SHA-256 est celui de Microsoft.\nSinon, buzzheavier.com et zerofs.link demandent une vérification humaine : leur page s'ouvre dans une fenêtre de Tweakium, tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier. Son empreinte SHA-256 est calculée à la fin pour que tu la compares.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	Las ISO listadas en massgrave.dev son archivos de Microsoft alojados por terceros (buzzheavier.com, zerofs.link…). Cuando se conoce la huella oficial de una ISO (Windows 11 IoT Enterprise LTSC 2024), Tweakium la toma directamente de una copia en archive.org, sin ningún clic, y solo la conserva si su SHA-256 es el de Microsoft.\nSi no, buzzheavier.com y zerofs.link piden una verificación humana: su página se abre en una ventana de Tweakium, haces clic en el botón de descarga y el archivo llega directamente a la carpeta correcta. Su huella SHA-256 se calcula al final para que la compares.\nSi eliges un disco de copia en el paso 2, la ISO va a su carpeta ISO; si no, a Descargas. El progreso se muestra bajo el botón.
+Pour cet ISO, l'empreinte officielle de Microsoft est connue : Tweakium le télécharge directement depuis une copie d'archive.org, sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.	Para esta ISO se conoce la huella oficial de Microsoft: Tweakium la descarga directamente de una copia en archive.org, sin clic, y la borra si su SHA-256 no es el de Microsoft.
+Clique sur le bouton de téléchargement de la page	Haz clic en el botón de descarga de la página
+{*} demande une vérification humaine : c'est toi qui cliques, Tweakium ne la fait pas à ta place. Dès que le téléchargement commence, cette fenêtre se ferme et l'ISO arrive dans {*}, avec la barre de progression de Tweakium.	{0} pide una verificación humana: haces clic tú, Tweakium nunca la hace por ti. En cuanto empieza la descarga, esta ventana se cierra y la ISO llega a {1}, con la barra de progreso de Tweakium.
+Ouverture de la page…	Abriendo la página…
+Revenir à la page	Volver a la página
+Page ouverte : {*}. Le fichier attendu : {*}.	Página abierta: {0}. Archivo esperado: {1}.
+La page n'a pas pu s'ouvrir ({*}). Clique sur « Revenir à la page ».	La página no se pudo abrir ({0}). Haz clic en «Volver a la página».
+Téléchargement refusé : « {*} » n'est pas un ISO. Clique sur le bouton de téléchargement du fichier.	Descarga rechazada: «{0}» no es una ISO. Haz clic en el botón de descarga del archivo.
+Fenêtre de Tweakium : téléchargement refusé, « {*} » n'est pas un ISO.	Ventana de Tweakium: descarga rechazada, «{0}» no es una ISO.
+Téléchargement arrêté.	Descarga detenida.
+téléchargement interrompu ({*}). Relance-le depuis l'étape 1.	descarga interrumpida ({0}). Vuelve a lanzarla desde el paso 1.
+Téléchargement commencé dans la fenêtre de Tweakium, vers {*}.	Descarga iniciada en la ventana de Tweakium, hacia {0}.
+Connexion coupée ({*}) : reprise dans 5 s ({*}/5)…	Conexión cortada ({0}): se reanuda en 5 s ({1}/5)…
+Reçu par la fenêtre de Tweakium	Recibido por la ventana de Tweakium
+En attente de ton clic dans la fenêtre de Tweakium	Esperando tu clic en la ventana de Tweakium
+En attente de ton clic dans le navigateur	Esperando tu clic en el navegador
+Recherche d'une copie vérifiée	Buscando una copia verificada
+Copie vérifiée (archive.org)	Copia verificada (archive.org)
+Empreinte vérifiée : identique à l'ISO de Microsoft	Huella verificada: idéntica a la ISO de Microsoft
+Recherche d'une copie identique à l'ISO de Microsoft sur archive.org (empreinte connue)…	Buscando en archive.org una copia idéntica a la ISO de Microsoft (huella conocida)…
+Copie trouvée : archive.org/details/{*} (taille et SHA-1 identiques à ceux de Microsoft).	Copia encontrada: archive.org/details/{0} (mismo tamaño y SHA-1 que los de Microsoft).
+Copie archive.org/details/{*} : {*}	Copia archive.org/details/{0}: {1}
+Aucune copie vérifiée disponible pour l'instant : passage par l'hébergeur de massgrave.dev.	No hay ninguna copia verificada disponible por ahora: se usa el alojamiento de massgrave.dev.
+Ce serveur ne sert pas le fichier attendu ({*}).	Este servidor no sirve el archivo esperado ({0}).
+Copie vérifiée : téléchargement depuis {*} en {*} morceaux à la fois ({*}) vers {*}.	Copia verificada: descargando desde {0} en {1} partes a la vez ({2}) hacia {3}.
+connexion perdue ({*}). Relance le téléchargement : il reprendra là où il s'est arrêté.	conexión perdida ({0}). Vuelve a lanzar la descarga: continuará donde se quedó.
+téléchargement incomplet. Relance-le : il reprendra là où il s'est arrêté.	descarga incompleta. Vuelve a lanzarla: continuará donde se quedó.
+Empreinte SHA-256 différente de celle de l'ISO de Microsoft ({*} au lieu de {*}) : fichier abîmé ou modifié, il est supprimé.	La huella SHA-256 no coincide con la de la ISO de Microsoft ({0} en vez de {1}): archivo dañado o modificado, se borra.
+SHA-256 vérifié : identique à l'ISO de Microsoft {*} ({*}).	SHA-256 verificado: idéntico a la ISO de Microsoft {0} ({1}).
+Arrêter le téléchargement de Windows ? Il faudra le recommencer.	¿Detener la descarga de Windows? Habrá que empezarla de nuevo.
+ISO : clique sur le bouton de téléchargement dans la fenêtre de Tweakium	ISO: haz clic en el botón de descarga en la ventana de Tweakium
+ISO : recherche d'une copie vérifiée…	ISO: buscando una copia verificada…
+ISO : en attente de ton clic dans le navigateur	ISO: esperando tu clic en el navegador
+ISO reçu par la fenêtre de Tweakium : {*}	ISO recibida por la ventana de Tweakium: {0}
+Téléchargement de l'ISO arrêté.	Descarga de la ISO detenida.
+Fenêtre fermée avant le téléchargement : rien n'a été téléchargé.	Ventana cerrada antes de la descarga: no se descargó nada.
+{*} bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	{0} bloquea los programas (verificación humana). La página del archivo se abre en tu navegador: haz clic en el botón de descarga. Tweakium sigue la descarga en {1} y retoma la ISO solo.
+Essai de la fenêtre intégrée	Prueba de la ventana integrada
+Essai fini	Prueba terminada
+Cet ISO est déjà sur ton PC : {*}. Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).	Esta ISO ya está en tu PC: {0}. Se usa tal cual, sin volver a descargarla (bórrala si quieres descargarla de nuevo).
+ISO (navigateur) : {*} reçus, {*}/s.	ISO (navegador): {0} recibidos, {1}/s.
+Téléchargement lent : le débit dépend surtout de {*}, un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.	Descarga lenta: la velocidad depende sobre todo de {0}, un alojamiento gratuito cuya velocidad varía mucho según la hora (de unos cientos de KB/s a varias decenas de MB/s). Déjala seguir: a menudo se acelera sola.
+Ton navigateur a reçu {*} puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).	Tu navegador recibió {0} y luego nada más. Si está esperando tu respuesta, abre sus descargas y haz clic en « Conservar » (o elige la carpeta Descargas).
+Ton navigateur attend peut-être ta réponse (« Conserver »)	Tu navegador quizá espera tu respuesta (« Conservar »)
+Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	¿Dejar de seguir la descarga? Tu navegador sigue por su cuenta: cancélala en sus descargas si ya no la quieres.
+Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium ya no sigue la descarga. Tu navegador sigue por su cuenta: cancélala en sus descargas si ya no la quieres.
+Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	¿Detener el cálculo de la huella? La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
+Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Cálculo de la huella detenido. La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Ventana de Tweakium donde se abre la página de un servicio de alojamiento de archivos (haces clic tú mismo); sus bibliotecas están incluidas en el exe.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Copias públicas de las ISO, usadas solo si su huella es la de Microsoft.
+Licence BSD	Licencia BSD
+Inclus dans Tweakium	Incluido en Tweakium
+Bibliothèques livrées dans l'exe, avec leur licence.	Bibliotecas incluidas en el exe, con su licencia.
+Pubs bloquées : {*}.	Anuncios bloqueados: {0}.
+ISO en téléchargement…	ISO descargándose…
+L'ISO se télécharge encore (étape 1) : « Créer l'ISO » revient tout seul à la fin. Tu peux aussi choisir un autre ISO.	La ISO aún se está descargando (paso 1): «Crear la ISO» vuelve solo al terminar. También puedes elegir otra ISO.
+L'ISO se télécharge encore (étape 1) : « Créer la clé » revient tout seul à la fin.	La ISO aún se está descargando (paso 1): «Crear la memoria» vuelve solo al terminar.
+L'ISO se télécharge à l'étape 1 : il sera pris tout seul à la fin.	La ISO se está descargando en el paso 1: se tomará sola al terminar.
+Windows {*} ({*}, 64 bits) se télécharge directement chez Microsoft : le fichier officiel, rapide, sans clic ni page à ouvrir.\n\nVers : {*}\n\nSi Microsoft refuse la demande (cela arrive), Tweakium prend l'ISO sur massgrave.dev à la place. Continuer ?	Windows {0} ({1}, 64 bits) se descarga directamente de Microsoft: el archivo oficial, rápido, sin clic ni página que abrir.\n\nHacia: {2}\n\nSi Microsoft rechaza la solicitud (pasa), Tweakium toma la ISO de massgrave.dev en su lugar. ¿Continuar?
+Tweakium : ISO Windows LTSC	Tweakium: ISO de Windows LTSC
+{*}, langue {*}.	{0}, idioma {1}.
+Microsoft ne propose pas les LTSC en téléchargement public, mais leur empreinte officielle est connue : Tweakium télécharge l'ISO depuis des copies d'archive.org (plusieurs serveurs à la fois), sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.\n\nSi aucune copie n'est disponible, la page de l'hébergeur listé par massgrave.dev s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur son bouton de téléchargement. Continuer ?	Microsoft no ofrece las LTSC como descarga pública, pero se conoce su huella oficial: Tweakium descarga la ISO desde copias en archive.org (varios servidores a la vez), sin clic, y la borra si su SHA-256 no es el de Microsoft.\n\nSi no hay ninguna copia disponible, la página del alojamiento listado por massgrave.dev se abre en una ventana de Tweakium, con los anuncios bloqueados: haces clic en su botón de descarga. ¿Continuar?
+Recherche de copies identiques à l'ISO de Microsoft sur archive.org (empreinte connue)…	Buscando en archive.org copias idénticas a la ISO de Microsoft (huella conocida)…
+Copies trouvées : {*} sur archive.org (taille et SHA-1 identiques à ceux de Microsoft).	Copias encontradas: {0} en archive.org (mismo tamaño y SHA-1 que los de Microsoft).
+Copies archive.org : {*}	Copias de archive.org: {0}
+Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes) : l'ISO est pris sur massgrave.dev à la place.	Microsoft no dio un enlace directo (a veces bloquea estas solicitudes): la ISO se toma de massgrave.dev en su lugar.
+Aucun serveur d'archive.org ne sert le fichier attendu pour l'instant.	Ningún servidor de archive.org sirve el archivo esperado por ahora.
+Copie vérifiée : téléchargement depuis {*} serveur(s) d'archive.org à la fois ({*} connexions, {*}) vers {*}.	Copia verificada: descargando desde {0} servidor(es) de archive.org a la vez ({1} conexiones, {2}) hacia {3}.
+le serveur ne sert plus de morceaux (code {*})	el servidor ya no sirve partes (código {0})
+morceau incomplet	parte incompleta
+Windows 11 et Windows 10 viennent directement de Microsoft (lien officiel obtenu avec Fido), sans clic ni page à ouvrir.\nLes LTSC 2024 ne sont pas proposés au public par Microsoft : massgrave.dev liste les fichiers Microsoft, hébergés chez des tiers. Leur empreinte officielle est connue pour toutes les langues : Tweakium les prend directement sur des copies d'archive.org, plusieurs serveurs à la fois, et ne les garde que si leur SHA-256 est celui de Microsoft. Si aucune copie ne répond, la page de l'hébergeur s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	Windows 11 y Windows 10 vienen directamente de Microsoft (enlace oficial obtenido con Fido), sin clic ni página que abrir.\nMicrosoft no ofrece las LTSC 2024 al público: massgrave.dev lista los archivos de Microsoft, alojados por terceros. Su huella oficial se conoce para todos los idiomas: Tweakium los toma directamente de copias en archive.org, varios servidores a la vez, y solo los conserva si su SHA-256 es el de Microsoft. Si ninguna copia responde, la página del alojamiento se abre en una ventana de Tweakium, con los anuncios bloqueados: haces clic en el botón de descarga y el archivo llega directamente a la carpeta correcta.\nSi eliges un disco de copia en el paso 2, la ISO va a su carpeta ISO; si no, a Descargas. El progreso se muestra bajo el botón.
+Les serveurs de Microsoft ont refusé le téléchargement : l'ISO est pris sur massgrave.dev à la place.	Los servidores de Microsoft rechazaron la descarga: la ISO se toma de massgrave.dev en su lugar.
+Windows garde moins de processeur pour les tâches de fond pendant que tu joues (10 % au lieu de 20 %).	Windows reserva menos procesador para las tareas en segundo plano mientras juegas (10 % en lugar de 20 %).
+Windows compresse les données peu utilisées de la mémoire vive (RAM) pour faire de la place. Une fois coupé, il ne le fait plus.	Windows comprime los datos poco usados de la memoria (RAM) para hacer sitio. Una vez desactivado, deja de hacerlo.
+Personne en particulier : aucune mesure ne montre de gain en jeu. Seulement pour essayer, avec 16 Go de mémoire ou plus.	Nadie en particular: ninguna medición muestra una mejora en los juegos. Solo para probar, con 16 GB de memoria o más.
+Quand la mémoire se remplit, Windows écrit beaucoup plus sur le disque au lieu de compresser, et le PC peut ralentir.	Cuando la memoria se llena, Windows escribe mucho más en el disco en lugar de comprimir, y el PC puede ir más lento.
+Les PC dédiés au jeu, sans WhatsApp, Teams ni Mobile connecté en version Store. Aucun gain en jeu mesurable.	Los PC dedicados a jugar, sin WhatsApp, Teams ni «Móvil conectado» en versión de la Store. Ninguna mejora medible en los juegos.
+WhatsApp, le nouveau Teams, Mobile connecté et les autres applis du Store n'envoient plus de notifications quand elles sont fermées.	WhatsApp, el nuevo Teams, «Móvil conectado» y las demás aplicaciones de la Store ya no envían notificaciones cuando están cerradas.
+Menus instantanés	Menús instantáneos
+Les menus s'ouvrent sans attendre (8 ms au lieu de 400 ms).	Los menús se abren sin esperar (8 ms en lugar de 400 ms).
+Personne en particulier : aucun gain mesuré en jeu, car le jeu au premier plan n'est jamais bridé.	Nadie en particular: ninguna mejora medida en los juegos, porque el juego en primer plano nunca se limita.
+Le PC consomme plus. Sur un processeur Intel récent, les tâches de fond peuvent prendre les grands cœurs dont le jeu a besoin. Sur un portable, la batterie dure moins.	El PC consume más. En un procesador Intel reciente, las tareas en segundo plano pueden ocupar los núcleos grandes que necesita el juego. En un portátil, la batería dura menos.
+Ceux qui veulent décider quand le PC télécharge, et qui ne jouent pas au Game Pass.	Quienes quieren decidir cuándo descarga el PC y no juegan a Game Pass.
+Les Services de jeux et l'appli Xbox ne se mettent plus à jour seuls non plus : un jeu Game Pass peut refuser de se lancer tant que tu ne les as pas mis à jour (page Outils).	Los Servicios de juego y la aplicación Xbox tampoco se actualizan solos: un juego de Game Pass puede negarse a arrancar hasta que los actualices (página Herramientas).
+Allume l'hyperviseur de Windows : quelques jeux perdent un peu d'images par seconde, et d'anciennes versions de VirtualBox ou d'émulateurs Android ne démarrent plus. Un peu de place disque, et un redémarrage.	Activa el hipervisor de Windows: algunos juegos pierden algunas imágenes por segundo, y las versiones antiguas de VirtualBox o de emuladores de Android ya no arrancan. Un poco de espacio en disco y un reinicio.
+Allume l'hyperviseur de Windows : quelques jeux perdent un peu d'images par seconde, et d'anciennes versions de VirtualBox ou d'émulateurs Android ne démarrent plus. Un peu de place disque, et un redémarrage. Pas disponible sur les éditions Famille.	Activa el hipervisor de Windows: algunos juegos pierden algunas imágenes por segundo, y las versiones antiguas de VirtualBox o de emuladores de Android ya no arrancan. Un poco de espacio en disco y un reinicio. No disponible en las ediciones Home.
+La barre des tâches affiche de petits boutons, pour laisser plus de place aux fenêtres.	La barra de tareas muestra botones pequeños, para dejar más espacio a las ventanas.
+Ceux qui veulent plus de place à l'écran. Il faut Windows 11 24H2 à jour (juin 2025 ou plus récent).	Quienes quieren más espacio en pantalla. Hace falta Windows 11 24H2 actualizado (junio de 2025 o posterior).
+Un nouvel appareil (carte Wi-Fi, carte réseau, manette…) peut ne pas marcher tant que tu n'as pas installé son pilote toi-même.	Un dispositivo nuevo (tarjeta Wi-Fi, tarjeta de red, mando…) puede no funcionar hasta que instales tú mismo su controlador.
+Tu mets tes pilotes à jour toi-même. Sur un Windows tout neuf, la carte Wi-Fi ou réseau peut rester sans pilote.	Actualizas tú mismo tus controladores. En un Windows recién instalado, la tarjeta Wi-Fi o de red puede quedarse sin controlador.
+Les joueurs exigeants qui veulent exactement le même mouvement dans tous les jeux, même les vieux qui utilisent la souris de Windows. Écran réglé à 100 % seulement.	Los jugadores exigentes que quieren exactamente el mismo movimiento en todos los juegos, incluso los antiguos que usan el ratón de Windows. Solo con la pantalla al 100 %.
+La souris paraît plus lente au début : règle la sensibilité dans le logiciel de ta souris ou dans le jeu. Les courbes sont faites pour un affichage à 100 % : à 125 % ou 150 %, le curseur ne va plus à la même vitesse.	El ratón parece más lento al principio: ajusta la sensibilidad en el programa de tu ratón o en el juego. Las curvas están hechas para una pantalla al 100 %: al 125 % o 150 %, el cursor ya no va a la misma velocidad.
+L'antivirus de Windows (Defender) n'analyse plus les dossiers de jeux trouvés sur ce PC (Steam, Epic, GOG, Ubisoft, EA, Xbox, Riot) ni les caches de shaders des pilotes Nvidia et AMD. Les chargements et les mises à jour de jeux sont moins freinés.	El antivirus de Windows (Defender) ya no analiza las carpetas de juegos encontradas en este PC (Steam, Epic, GOG, Ubisoft, EA, Xbox, Riot) ni las cachés de shaders de los controladores Nvidia y AMD. Las cargas y las actualizaciones de los juegos se frenan menos.
+Un fichier piégé caché dans un dossier de jeux ou un cache de shaders ne serait pas repéré. Sans effet avec un autre antivirus.	Un archivo malicioso escondido en una carpeta de juegos o en una caché de shaders no se detectaría. Sin efecto con otro antivirus.
+Ne plus baisser le son pendant les appels	No bajar más el sonido durante las llamadas
+Pendant un appel (Discord, Teams…), Windows baisse de 80 % le son de tout le reste, et le jeu devient presque muet dès que quelqu'un parle. Ce réglage choisit « Ne rien faire » dans les options de son de Windows.	Durante una llamada (Discord, Teams…), Windows baja un 80 % el sonido de todo lo demás, y el juego se queda casi mudo en cuanto alguien habla. Este ajuste elige «No hacer nada» en las opciones de sonido de Windows.
+Les joueurs qui parlent sur Discord en jouant.	Los jugadores que hablan por Discord mientras juegan.
+Rien. La musique ou le jeu ne baissent plus tout seuls pendant un appel : règle le volume toi-même.	Nada. La música o el juego ya no bajan solos durante una llamada: ajusta tú el volumen.
+TRIM activé pour les SSD	TRIM activado para los SSD
+Le TRIM prévient le SSD des fichiers supprimés, pour qu'il range sa place libre et reste rapide. Windows l'active de lui-même, mais de vieux outils d'optimisation le coupent : ce réglage le remet.	El TRIM avisa al SSD de los archivos borrados, para que ordene su espacio libre y siga siendo rápido. Windows lo activa por sí solo, pero algunas herramientas de optimización antiguas lo desactivan: este ajuste lo vuelve a poner.
+Tous les PC avec un SSD. Sans effet sur un disque dur.	Todos los PC con un SSD. Sin efecto en un disco duro.
+Couper NetBIOS sur TCP/IP	Desactivar NetBIOS sobre TCP/IP
+NetBIOS est un ancien protocole de réseau local : Windows garde pour lui un service à l'écoute sur chaque carte réseau. Ce réglage le coupe sur chaque carte présente. Le partage de fichiers moderne continue de marcher.	NetBIOS es un protocolo antiguo de red local: Windows mantiene un servicio a la escucha para él en cada tarjeta de red. Este ajuste lo desactiva en cada tarjeta presente. El uso compartido de archivos moderno sigue funcionando.
+Ceux qui n'ont ni vieux NAS ni vieille imprimante réseau. C'est du ménage : aucun gain en jeu.	Quienes no tienen ni un NAS antiguo ni una impresora de red antigua. Es limpieza: ninguna mejora en los juegos.
+Les très vieux NAS, imprimantes réseau et jeux en réseau local qui cherchent les PC par leur nom NetBIOS ne les trouvent plus. Une carte réseau ajoutée plus tard n'est pas réglée : annule puis réapplique.	Los NAS, impresoras de red y juegos en red local muy antiguos que buscan los PC por su nombre NetBIOS ya no los encuentran. Una tarjeta de red añadida más tarde no queda ajustada: deshaz y vuelve a aplicar.
+Aucun gain mesuré, et le disque travaille plus.	Ninguna mejora medida, y el disco trabaja más.
+De petits boutons dans la barre des tâches.	Botones pequeños en la barra de tareas.
+La carte graphique prévient le processeur plus directement.	La tarjeta gráfica avisa al procesador de forma más directa.
+Les applis du Store fermées n'envoient plus de notifications.	Las aplicaciones de la Store cerradas ya no envían notificaciones.
+Le jeu ne devient plus muet quand on te parle sur Discord.	El juego ya no se queda mudo cuando te hablan por Discord.
+Le SSD range sa place libre et reste rapide.	El SSD ordena su espacio libre y sigue siendo rápido.
+Un ancien protocole de réseau local en moins.	Un protocolo antiguo de red local menos.
+Ceux qui veulent essayer, avec une carte graphique récente. Le gain est très faible.	Quienes quieren probarlo, con una tarjeta gráfica reciente. La mejora es muy pequeña.
+Les cartes récentes sont souvent déjà dans ce mode, et aucune mesure ne montre de gain en images par seconde. Sur certaines vieilles cartes, le PC peut ne plus afficher d'image au démarrage : il faut alors annuler en mode sans échec. Une mise à jour du pilote peut remettre l'ancien mode.	Las tarjetas recientes suelen estar ya en este modo, y ninguna medición muestra una mejora en imágenes por segundo. En algunas tarjetas antiguas, el PC puede dejar de mostrar imagen al arrancar: entonces hay que deshacerlo en modo seguro. Una actualización del controlador puede volver a poner el modo antiguo.
+Finir maintenant les tâches de fond de Windows	Terminar ahora las tareas en segundo plano de Windows
+Windows garde des tâches pour les moments où le PC ne fait rien (maintenance, optimisation, préparation des applis). Cette action les lance tout de suite, ce qui est utile après une installation : elles ne viendront plus ralentir une partie ou fausser une mesure de FPS. Le processeur et le disque travaillent quelques minutes : suis-les dans le Gestionnaire des tâches.	Windows guarda tareas para los momentos en que el PC no hace nada (mantenimiento, optimización, preparación de las aplicaciones). Esta acción las lanza enseguida, algo útil tras una instalación: ya no vendrán a ralentizar una partida ni a falsear una medición de FPS. El procesador y el disco trabajan unos minutos: síguelos en el Administrador de tareas.
+Recommandé + moins de latence en jeu. Xbox, manettes, Store, notifications et anti-triche intacts.	Recomendado + menos latencia en los juegos. Xbox, mandos, Store, notificaciones y antitrampas intactos.
+Ne touche pas à la batterie ni aux capteurs : pas de plan Performances ultimes, veille prolongée, économies USB et capteurs gardés.	No toca la batería ni los sensores: sin plan Máximo rendimiento; se mantienen la hibernación, el ahorro de energía USB y los sensores.
+Une sauvegarde de Windows (Historique des fichiers, image système, sauvegarde Windows)	Una copia de seguridad de Windows (Historial de archivos, imagen del sistema, Copias de seguridad de Windows)
+Le contrôle parental de Microsoft (Microsoft Family Safety)	El control parental de Microsoft (Microsoft Family Safety)
+Ajouter une langue à Windows (affichage ou clavier)	Añadir un idioma a Windows (pantalla o teclado)
+Les applis Courrier, Calendrier ou Contacts de Windows	Las aplicaciones Correo, Calendario o Contactos de Windows
+Un stylet ou une tablette graphique	Un lápiz o una tableta gráfica
+Sauvegarde	Copia de seguridad
+Langues	Idiomas
+Courrier et calendrier	Correo y calendario
+Stylet	Lápiz
+Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.	Los botones pequeños de la barra de tareas existen a partir de Windows 11 24H2.
+Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.	En un portátil, la hibernación protege tu trabajo cuando la batería está casi vacía: mantenla.
+Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.	En un portátil, este ajuste agota antes la batería y lo calienta.
+Tweakium {0} est disponible	Tweakium {0} está disponible
+Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.	Tienes la {0}. Haz clic aquí para actualizar: tus ajustes y todo lo que hiciste se conservan.
+Clique ici pour revenir dans Tweakium.	Haz clic aquí para volver a Tweakium.
+Clique ici pour voir ce qui s'est passé.	Haz clic aquí para ver qué pasó.
+Tweakium a fini	Tweakium ha terminado
+Tweakium a besoin de toi	Tweakium te necesita
+Les notifications de Tweakium marchent	Las notificaciones de Tweakium funcionan
+Elles arrivent ici quand Tweakium n'est pas devant toi. Clique dessus pour revenir dans Tweakium.	Aparecen aquí cuando Tweakium no está delante de ti. Haz clic en una para volver a Tweakium.
+Windows n'a pas pu afficher la notification.	Windows no pudo mostrar la notificación.
+Un travail de Tweakium	Una tarea de Tweakium
+Fermer Tweakium	Cerrar Tweakium
+Garder Tweakium en fond ?	¿Mantener Tweakium en segundo plano?
+Il reste près de l'horloge, sans fenêtre, pour te prévenir d'une nouvelle version, de la fin d'un téléchargement ou de réglages défaits par Windows. Clique sur son icône pour le rouvrir, clic droit pour le quitter.	Se queda junto al reloj, sin ventana, para avisarte de una nueva versión, del final de una descarga o de ajustes deshechos por Windows. Haz clic en su icono para volver a abrirlo, clic derecho para salir.
+Ton choix est gardé : tu peux le changer dans À propos > Notifications.	Tu elección se guarda: puedes cambiarla en Acerca de > Notificaciones.
+En cours : {0}. Si tu quittes, ça s'arrête.	En curso: {0}. Si sales, se detiene.
+Quitter	Salir
+Rester en fond	Quedarse en segundo plano
+Une tâche est en cours	Hay una tarea en curso
+{0} n'est pas fini. Tweakium peut le finir en fond, près de l'horloge, et te prévenir quand c'est fait.	{0} no ha terminado. Tweakium puede terminarlo en segundo plano, junto al reloj, y avisarte cuando esté listo.
+Quitter quand même	Salir de todos modos
+Finir en fond	Terminar en segundo plano
+Tweakium reste en fond	Tweakium sigue en segundo plano
+Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter.	Haz clic en su icono junto al reloj para volver a abrirlo, o clic derecho para salir.
+{0} n'est pas fini. Quitter Tweakium quand même ?	{0} no ha terminado. ¿Salir de Tweakium de todos modos?
+Ouvrir Tweakium	Abrir Tweakium
+Quitter Tweakium	Salir de Tweakium
+Notifications	Notificaciones
+Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.	Windows te avisa cuando Tweakium no está delante de ti: nueva versión, descarga terminada, ajustes deshechos.
+Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.	Solo cuando la ventana de Tweakium está minimizada, oculta detrás de otra o en segundo plano junto al reloj: si la tienes delante, basta con la ventana.
+Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.	Un clic en la notificación vuelve a mostrar Tweakium en la página correcta. No se envía nada por Internet: es Windows quien muestra la notificación.
+Nouvelle version de Tweakium	Nueva versión de Tweakium
+Une seule fois par version.	Solo una vez por versión.
+Fin d'un téléchargement ou d'une longue tâche	Fin de una descarga o de una tarea larga
+ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…	ISO de Windows, «Crear tu ISO», memoria USB, copia de seguridad, instalaciones, controlador, reparación de Windows…
+Réglages défaits par Windows	Ajustes deshechos por Windows
+Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.	Se comprueba cada 3 horas mientras Tweakium sigue abierto o en segundo plano.
+Coupée	Desactivada
+Quand tu fermes la fenêtre	Cuando cierras la ventana
+Tweakium te demande la prochaine fois.	Tweakium te preguntará la próxima vez.
+Tweakium reste près de l'horloge et te prévient. Clic droit sur son icône > Quitter pour le fermer.	Tweakium se queda junto al reloj y te avisa. Clic derecho en su icono > Salir para cerrarlo.
+Tweakium se ferme. Si une tâche tourne encore, il te propose de la finir en fond.	Tweakium se cierra. Si una tarea sigue en curso, te propone terminarla en segundo plano.
+Me demander	Preguntarme
+Windows n'affiche aucune notification	Windows no muestra ninguna notificación
+Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.	Están desactivadas en la configuración de Windows: Tweakium no puede avisarte mientras sigan así.
+Essayer une notification	Probar una notificación
+Notifications de Windows	Notificaciones de Windows
+Choisir IoT LTSC 2024	Elegir IoT LTSC 2024
+Applis incluses	Apps incluidas
+Store et Game Pass	Store y Game Pass
+Langues de l'ISO	Idiomas de la ISO
+Licence	Licencia
+Jouer, un PC rapide, un PC sans puce TPM	Jugar, un PC rápido, un PC sin chip TPM
+Personne : il n'est plus corrigé	Nadie: ya no recibe correcciones
+Correctifs seulement, jusqu'en octobre 2034	Solo correcciones, hasta octubre de 2034
+Correctifs et une grande mise à jour par an	Correcciones y una gran actualización al año
+Correctifs seulement, jusqu'en octobre 2029	Solo correcciones, hasta octubre de 2029
+Inclus d'office	Incluidos de serie
+Toutes les langues	Todos los idiomas
+Presque toutes les langues	Casi todos los idiomas
+Facultatifs	Opcionales
+Exigés	Obligatorios
+Vendue avec des appareils, par leurs fabricants	Vendida con dispositivos, por sus fabricantes
+En vente partout, souvent déjà liée à ton PC	A la venta en todas partes, a menudo ya vinculada a tu PC
+Vendue aux entreprises (contrat en volume)	Vendida a empresas (contrato por volumen)
+Plus vendue par Microsoft	Microsoft ya no la vende
+Le Game Pass et le Store sans rien ajouter	Game Pass y la Store sin añadir nada
+Une entreprise avec une licence en volume	Una empresa con licencia por volumen
+Ni Store, ni Copilot, ni widgets, ni pubs	Sin Store, sin Copilot, sin widgets, sin anuncios
+Store, Xbox, Copilot, widgets, applis ajoutées	Store, Xbox, Copilot, widgets, apps añadidas
+Les mêmes qu'IoT LTSC	Las mismas que IoT LTSC
+Store, Xbox, applis ajoutées	Store, Xbox, apps añadidas
+Plus aucune depuis octobre 2026	Ninguna desde octubre de 2026
+Absents, remis en un clic (page Outils)	Ausentes, se reinstalan con un clic (página Herramientas)
+Anglais : l'étape 3 ajoute ta langue	Inglés: el paso 3 añade tu idioma
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	En los juegos, las imágenes por segundo cambian poco de una edición a otra: lo que da IoT LTSC es un Windows más ligero y tranquilo.
+Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	Todas son Windows auténticos de Microsoft. Para jugar y para la mayoría de los PC, Tweakium recomienda IoT LTSC 2024.
+TPM, Secure Boot	TPM, Secure Boot
+IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC solo existe en inglés. El paso 3 le añade tu idioma: {0}.
+IoT LTSC n'existe qu'en anglais.	IoT LTSC solo existe en inglés.

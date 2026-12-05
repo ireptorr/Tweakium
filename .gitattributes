@@ -11,3 +11,6 @@ engine/nvidia/** linguist-vendored
 engine/Ultimate/** linguist-vendored
 # The tweak catalogue (lists of settings and their texts) is data, not app code: it does not count either.
 engine/catalogue/** linguist-detectable=false
+*.dll binary
+# Microsoft WebView2 libraries (unchanged) do not count in the language stats.
+build/webview2/** linguist-vendored

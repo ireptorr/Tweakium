@@ -40,6 +40,7 @@ namespace Tweakium
         public Action Arreter;                  // null : pas de bouton « Arrêter »
         public string QuestionArret;            // confirmation avant d'arrêter
         public bool Montree;                    // déjà visible (une opération de moins d'une seconde ne s'affiche jamais)
+        public string Page;                     // page ouverte quand elle a commencé (un clic sur sa notification y ramène)
         public bool Finie { get { return Etat != 0; } }
         // Vitesse : points { secondes, octets } des dernières secondes ; pourcentage : le premier vu, pour l'estimation.
         internal readonly List<double[]> points = new List<double[]>();
@@ -55,25 +56,26 @@ namespace Tweakium
         static volatile bool change;
         static DispatcherTimer minuterie;
         public static event Action Change;       // sur le fil de la fenêtre, 4 fois par seconde au plus
+        public static event Action<Operation> Terminee;   // une opération vient de finir, quel que soit son état (fil de la fenêtre)
         public static bool Exemple;              // captures : opérations d'exemple, aucune n'est retirée toute seule
 
         // Couleur et icône des scripts connus (titre du script = clé de son opération), pour ceux lancés par le moteur.
         static readonly Dictionary<string, string[]> connus = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            { PageReinstallation.TitreSauvegarde, new[] { PageReinstallation.C2, "E8F1" } },
-            { PageReinstallation.TitreCle, new[] { PageReinstallation.C4, "E88E" } },
-            { IsoTweakium.Titre, new[] { PageReinstallation.C3, "E7B8" } },
-            { "Après réinstallation", new[] { "#7DD3FC", "E777" } },
-            { "Installation (winget)", new[] { "#46C2FF", "E896" } },
-            { "Désinstallation (winget)", new[] { "#FF8FCF", "E74D" } },
-            { "Mises à jour (winget)", new[] { "#FFD43B", "E895" } },
-            { "Nettoyage du PC", new[] { "#46C2FF", "EA99" } },
-            { "Pilote Nvidia allégé", new[] { "#76B900", "E7F4" } },
-            { "Pilotes Windows Update", new[] { Cartes.Pervenche, "E895" } },
-            { "Panneau de configuration NVIDIA classique", new[] { "#76B900", "E713" } },
-            { "Rufus", new[] { PageReinstallation.C4, "E88E" } },
-            { "Mise à jour de Tweakium", new[] { "#46C2FF", "E896" } },
-            { PageAccueil.ActionReparer, new[] { "#5EEAD4", "E90F" } }
+            { PageReinstallation.TitreSauvegarde, new[] { PageReinstallation.CouleurEtapes, "E8F1" } },
+            { PageReinstallation.TitreCle, new[] { PageReinstallation.CouleurEtapes, "E88E" } },
+            { IsoTweakium.Titre, new[] { PageReinstallation.CouleurEtapes, "E7B8" } },
+            { "Après réinstallation", new[] { Teinte.Ciel, "E777" } },
+            { "Installation (winget)", new[] { Teinte.Azur, "E896" } },
+            { "Désinstallation (winget)", new[] { Teinte.Fuchsia, "E74D" } },
+            { "Mises à jour (winget)", new[] { Teinte.Ambre, "E895" } },
+            { "Nettoyage du PC", new[] { Teinte.Azur, "EA99" } },
+            { "Pilote Nvidia allégé", new[] { Teinte.VertNvidia, "E7F4" } },
+            { "Pilotes Windows Update", new[] { Teinte.Ambre, "E895" } },
+            { "Panneau de configuration NVIDIA classique", new[] { Teinte.VertNvidia, "E713" } },
+            { "Rufus", new[] { PageReinstallation.CouleurEtapes, "E88E" } },
+            { "Mise à jour de Tweakium", new[] { Teinte.Azur, "E896" } },
+            { PageAccueil.ActionReparer, new[] { Teinte.Menthe, "E90F" } }
         };
         static readonly Dictionary<string, string[]> prevus = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
 
@@ -104,6 +106,12 @@ namespace Tweakium
                 o.Titre = titre ?? o.Titre ?? cle;
                 o.Couleur = couleur ?? o.Couleur ?? p[0];
                 o.Glyphe = glyphe ?? o.Glyphe ?? p[1] ?? "E896";
+                if (o.Page == null)
+                {
+                    var f = FenetrePrincipale.Instance;
+                    var page = f != null ? f.Courante : null;
+                    if (page != null) o.Page = page.Cle;
+                }
             }
             Signaler();
             return o;
@@ -225,6 +233,8 @@ namespace Tweakium
                 }
             }
             Signaler();
+            // Ex. : la page Réinstallation descend à l'étape suivante quand une étape réussit (Enchainement.cs).
+            U.SurUI(delegate { if (Terminee != null) { try { Terminee(o); } catch (Exception e) { Programme.Trace("Progression terminée : " + e); } } });
         }
 
         static void Signaler()
@@ -438,14 +448,14 @@ namespace Tweakium
             Operation o;
             if (page == "Réinstallation")
             {
-                o = Commencer("iso", "Téléchargement de Windows", PageReinstallation.C1, "E896");
+                o = Commencer("iso", "Téléchargement de Windows", PageReinstallation.CouleurEtapes, "E896");
                 o.Etape = "Windows 11 IoT Enterprise LTSC 2024 (en-us)";
                 Poser(o, 2126008811L, 5060722688L, 9.4 * 1048576, 312);
                 o.Arreter = delegate { };
                 o = Commencer(PageReinstallation.TitreSauvegarde, null, null, null);
                 o.Etape = "Documents";
                 Poser(o, 14388903936L, 38654705664L, 61.5 * 1048576, 395);
-                o = Commencer(IsoTweakium.Titre, "Créer ton ISO", PageReinstallation.C3, "E7B8");
+                o = Commencer(IsoTweakium.Titre, "Créer ton ISO", PageReinstallation.CouleurEtapes, "E7B8");
                 o.Etape = "Écriture de Windows-11-IoT-Tweakium.iso";
                 Poser(o, 3435973837L, 5368709120L, 212.0 * 1048576, 8);
                 o = Commencer(PageReinstallation.TitreCle, null, null, null);
@@ -510,6 +520,8 @@ namespace Tweakium
     }
 
     // ----- La barre : une piste teintée de la couleur de la page, remplie de cette couleur ; sans pourcentage, un bloc défile -----
+    // Le remplissage garde toute la largeur et glisse (TranslateTransform) : aucune animation de largeur, donc pas de
+    // nouveau calcul de la mise en page à chaque image. La piste coupe ce qui dépasse, en gardant ses coins arrondis.
     public class BarreProgression : Border
     {
         readonly Border plein;
@@ -554,10 +566,10 @@ namespace Tweakium
         {
             double l = ActualWidth;
             if (l <= 0) return;
+            Clip = new RectangleGeometry(new Rect(0, 0, l, ActualHeight), CornerRadius.TopLeft, CornerRadius.TopLeft);
             if (defile)
             {
                 double w = Math.Max(24, l * 0.28);
-                plein.BeginAnimation(WidthProperty, null);
                 plein.Width = w;
                 var a = new DoubleAnimation(-w, l, new Duration(TimeSpan.FromSeconds(1.5)));
                 a.RepeatBehavior = RepeatBehavior.Forever;
@@ -566,12 +578,18 @@ namespace Tweakium
                 else glisse.BeginAnimation(TranslateTransform.XProperty, a);
                 return;
             }
-            if (changement || glisse.HasAnimatedProperties) { glisse.BeginAnimation(TranslateTransform.XProperty, null); glisse.X = 0; }
-            double cible = Math.Max(0, Math.Min(1, valeur)) * l;
-            if (changement || Progression.Exemple || cible < plein.ActualWidth - 1) { plein.BeginAnimation(WidthProperty, null); plein.Width = cible; return; }
+            double cible = (Math.Max(0, Math.Min(1, valeur)) - 1) * l;
+            bool autreLargeur = Math.Abs(plein.Width - l) > 0.5;
+            plein.Width = l;
+            if (changement || autreLargeur || Progression.Exemple || cible < glisse.X - 1)
+            {
+                glisse.BeginAnimation(TranslateTransform.XProperty, null);
+                glisse.X = cible;
+                return;
+            }
             var d = new DoubleAnimation(cible, new Duration(TimeSpan.FromMilliseconds(240)));
             d.EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-            plein.BeginAnimation(WidthProperty, d);
+            glisse.BeginAnimation(TranslateTransform.XProperty, d);
         }
     }
 
@@ -603,21 +621,21 @@ namespace Tweakium
                 Cadre.Background = Coul.PA(c, 0x12);
                 Cadre.BorderBrush = Coul.PA(c, 0x4D);
                 var g = U.Grille("Auto", "*", "Auto");
-                icone = U.PastilleRubrique(o.Glyphe ?? "E896", o.Couleur ?? "#C9D1D9", 34, 9, 16);
+                icone = U.PastilleRubrique(o.Glyphe ?? "E896", o.Couleur ?? Teinte.Gris, 34, 9, 16);
                 icone.Margin = new Thickness(0, 0, 14, 0);
                 icone.VerticalAlignment = VerticalAlignment.Top;
                 glypheIcone = o.Glyphe;
                 U.Cellule(g, icone, 0);
                 var sp = new StackPanel();
                 var haut = U.Grille("*", "Auto");
-                titre = U.Gras("", Coul.Texte, 14.5);
+                titre = U.Gras("", Coul.Texte, Police.Nom);
                 titre.TextWrapping = TextWrapping.NoWrap;
                 titre.TextTrimming = TextTrimming.CharacterEllipsis;
                 titre.VerticalAlignment = VerticalAlignment.Bottom;
                 U.Cellule(haut, titre, 0);
                 pourcent = new TextBlock();
                 pourcent.FontFamily = U.Titres;
-                pourcent.FontSize = 22;
+                pourcent.FontSize = Police.Section;
                 pourcent.FontWeight = FontWeight.FromOpenTypeWeight(350);
                 pourcent.Foreground = Coul.P(Coul.Texte);
                 pourcent.Margin = new Thickness(12, -6, 0, 0);
@@ -628,12 +646,12 @@ namespace Tweakium
                 barre.Margin = new Thickness(0, 8, 0, 0);
                 sp.Children.Add(barre);
                 var bas = U.Grille("*", "Auto");
-                bas.Margin = new Thickness(0, 7, 0, 0);
-                etape = U.Texte("", Coul.Sous, 12.5);
+                bas.Margin = new Thickness(0, 8, 0, 0);
+                etape = U.Texte("", Coul.Sous, Police.Petit);
                 etape.TextWrapping = TextWrapping.NoWrap;
                 etape.TextTrimming = TextTrimming.CharacterEllipsis;
                 U.Cellule(bas, etape, 0);
-                detail = U.Texte("", Coul.Sous, 12.5);
+                detail = U.Texte("", Coul.Sous, Police.Petit);
                 detail.TextWrapping = TextWrapping.NoWrap;
                 detail.Margin = new Thickness(14, 0, 0, 0);
                 U.Cellule(bas, detail, 1);
@@ -649,29 +667,29 @@ namespace Tweakium
             else if (t == Taille.Menu)
             {
                 Cadre.CornerRadius = new CornerRadius(8);
-                Cadre.Padding = new Thickness(12, 8, 12, 9);
+                Cadre.Padding = new Thickness(12, 8, 12, 8);
                 Cadre.Margin = new Thickness(0, 0, 0, 8);
                 Cadre.BorderThickness = new Thickness(1);
                 Cadre.Background = Coul.P(Coul.Survol);
-                Cadre.BorderBrush = Coul.P("#2E2E2E");
+                Cadre.BorderBrush = Coul.P(Coul.BordMoyen);
                 var sp = new StackPanel();
                 var haut = U.Grille("*", "Auto");
-                titre = U.Gras("", Coul.Texte, 12.5);
+                titre = U.Gras("", Coul.Texte, Police.Petit);
                 titre.TextWrapping = TextWrapping.NoWrap;
                 titre.TextTrimming = TextTrimming.CharacterEllipsis;
                 U.Cellule(haut, titre, 0);
                 textes.Add(titre);
-                pourcent = U.Gras("", Coul.Texte, 12.5);
+                pourcent = U.Gras("", Coul.Texte, Police.Petit);
                 pourcent.Margin = new Thickness(8, 0, 0, 0);
                 U.Cellule(haut, pourcent, 1);
                 sp.Children.Add(haut);
                 barre = new BarreProgression(6, 2);
                 barre.Margin = new Thickness(0, 6, 0, 0);
                 sp.Children.Add(barre);
-                detail = U.Texte("", Coul.Discret, 11.5);
+                detail = U.Texte("", Coul.Discret, Police.Petit);
                 detail.TextWrapping = TextWrapping.NoWrap;
                 detail.TextTrimming = TextTrimming.CharacterEllipsis;
-                detail.Margin = new Thickness(0, 5, 0, 0);
+                detail.Margin = new Thickness(0, 6, 0, 0);
                 sp.Children.Add(detail);
                 textes.Add(detail);
                 Cadre.Child = sp;
@@ -683,7 +701,7 @@ namespace Tweakium
                 barre = new BarreProgression(6, 2);
                 sp.Children.Add(barre);
                 detail = new TextBlock();
-                detail.FontSize = 12.5;
+                detail.FontSize = Police.Petit;
                 detail.FontWeight = FontWeights.SemiBold;
                 detail.Margin = new Thickness(0, 6, 0, 0);
                 detail.TextWrapping = TextWrapping.NoWrap;
@@ -707,7 +725,7 @@ namespace Tweakium
         {
             if (taille != Taille.Menu) return;
             foreach (var e in textes) e.Visibility = r ? Visibility.Collapsed : Visibility.Visible;
-            Cadre.Padding = r ? new Thickness(5, 6, 5, 7) : new Thickness(12, 8, 12, 9);
+            Cadre.Padding = r ? new Thickness(6, 6, 6, 6) : new Thickness(12, 8, 12, 8);
             pourcent.Margin = new Thickness(r ? 0 : 8, 0, 0, 0);
             pourcent.HorizontalAlignment = r ? HorizontalAlignment.Center : HorizontalAlignment.Right;
             pourcent.FontSize = r ? 11 : 12.5;

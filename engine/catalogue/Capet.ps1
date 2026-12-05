@@ -79,13 +79,12 @@ $Script:CatalogueCapet = @(
     }
     @{
         Id = 'CAP_MenuRapide'; Categorie = 'CAPET : optimisations globales'; Niveau = 'S'; Impact = 'CAPET'
-        Nom = 'Menus et fermeture des applis bloquées plus rapides'
-        Description = 'Menus qui s''ouvrent sans délai (MenuShowDelay 8 ms au lieu de 400) et appli bloquée considérée comme « ne répond pas » après 1 s (HungAppTimeout).'
+        Nom = 'Menus instantanés'
+        Description = 'Menus qui s''ouvrent sans délai (MenuShowDelay 8 ms au lieu de 400). La valeur HungAppTimeout de CAPET (appli « ne répond pas » après 1 s au lieu de 5) n''est plus écrite : un jeu qui charge une seconde de trop était grisé « Ne répond pas » et ses commandes figées.'
         Risque = 'Aucun.'
         Presets = @()
         Registre = @(
             RegVal 'HKCU:\Control Panel\Desktop' 'MenuShowDelay' '8' 'String'
-            RegVal 'HKCU:\Control Panel\Desktop' 'HungAppTimeout' '1000' 'String'
         )
     }
     @{
@@ -110,7 +109,7 @@ $Script:CatalogueCapet = @(
         Explorateur = $true
     }
     @{
-        Id = 'CAP_PilotesAuto'; Categorie = 'CAPET : optimisations globales'; Niveau = 'S'; Impact = 'CAPET'
+        Id = 'CAP_PilotesAuto'; Categorie = 'CAPET : optimisations globales'; Niveau = 'A'; Impact = 'CAPET'   # sans pilote, un nouveau matériel (Wi-Fi, carte réseau) peut ne pas marcher
         Nom = 'Ne pas chercher les pilotes automatiquement'
         Description = 'Windows ne télécharge plus de lui-même les pilotes d''un nouveau périphérique (SearchOrderConfig 0). Évite qu''il remplace ton pilote graphique par une vieille version.'
         Risque = 'Un nouveau périphérique peut demander que tu installes son pilote toi-même.'
@@ -154,7 +153,7 @@ $Script:CatalogueCapet = @(
         )
     }
     @{
-        Id = 'CAP_SourisMarkC'; Categorie = 'CAPET : gaming'; Niveau = 'S'; Impact = 'CAPET'
+        Id = 'CAP_SourisMarkC'; Categorie = 'CAPET : gaming'; Niveau = 'A'; Impact = 'CAPET'   # courbes faites pour un affichage à 100 % : la vitesse change sur un écran à 125 ou 150 %
         PasDeDefaut = $true   # déjà fait sans Tweakium : les courbes d'avant sont inconnues, on n'y touche pas
         Nom = 'Souris sans accélération (correctif MarkC)'
         Description = 'Remplace les courbes d''accélération de Windows par des courbes linéaires (correctif MarkC) et coupe l''accélération de l''écran de connexion : 1 cm de souris = toujours la même distance à l''écran.'
@@ -338,10 +337,10 @@ $Script:CatalogueCapet = @(
         )
     }
     @{
-        Id = 'CAP_TIW_PowerThrottling'; Categorie = 'CAPET : ThisIsWin11'; Niveau = 'S'; Impact = 'CAPET'
+        Id = 'CAP_TIW_PowerThrottling'; Categorie = 'CAPET : ThisIsWin11'; Niveau = 'A'; Impact = 'CAPET'
         Nom = 'Couper la limitation de puissance (Power Throttling)'
-        Description = 'Windows ne bride plus les programmes en arrière-plan pour économiser de l''énergie. Utile si un jeu en fenêtre ou un enregistrement OBS perd des FPS quand il n''a pas le focus.'
-        Risque = 'Consommation un peu plus haute (négligeable sur un PC fixe).'
+        Description = 'Windows ne bride plus les programmes en arrière-plan pour économiser de l''énergie. Aucun gain mesuré en jeu : le jeu au premier plan n''est jamais bridé, et OBS se retire lui-même de ce bridage. Sur un processeur à deux sortes de cœurs (Intel 12e génération et plus), les tâches de fond ne sont plus envoyées sur les petits cœurs. Dans aucun profil.'
+        Risque = 'Consommation plus haute. Sur un processeur Intel récent, les tâches de fond peuvent prendre les grands cœurs dont le jeu a besoin. Sur un portable, la batterie dure moins.'
         Presets = @()
         Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling' 'PowerThrottlingOff' 1 )
         Redemarrage = $true

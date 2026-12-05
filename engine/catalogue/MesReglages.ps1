@@ -85,7 +85,7 @@ $Script:Tweaks = @(
         )
     }
     @{
-        Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Correctif'
+        Id = 'MPO'; Categorie = 'Jeu et performances'; Impact = 'Correctif'; Niveau = 'A'   # corrige un problème précis : jamais par « Activer les réglages sans risque »
         Nom = 'Désactiver le Multiplane Overlay (MPO)'
         Description = "Le MPO est une fonction d'affichage qui provoque, chez beaucoup d'utilisateurs Nvidia avec 2 écrans, des écrans noirs, du scintillement et des Alt+Tab lents. C'est le correctif le plus connu de ces soucis. Version « compatibilité » (OverlayTestMode = 5), la même que la case de WinUtil, qui ne touche qu'au MPO."
         Risque = 'Un peu plus de latence en fenêtré sans bordure. Sans effet sur certains Windows 11 récents.'
@@ -99,7 +99,7 @@ $Script:Tweaks = @(
         Nom = 'Plan d''alimentation « Performances ultimes »'
         Description = "Crée et active le plan caché « Performances ultimes » de Microsoft : le processeur réagit plus vite et les économies d'énergie sont réduites. Effet surtout sur les 1 % low (moins de micro-saccades), pas sur les FPS moyens. Plus propre que le plan d'Ultimate, qui bloque le CPU à 100 % en permanence."
         Risque = 'Consommation au repos un peu plus élevée.'
-        Presets = @('Recommande', 'Agressif')
+        Presets = @('Agressif')   # pas dans Recommandé : consomme plus pour un gain faible ; Gamer, Stream et Minimal le gardent
         Appliquer = {
             param($d)
             $d.AncienPlan = Get-PlanActif
@@ -125,7 +125,7 @@ $Script:Tweaks = @(
         Nom = 'Couper les économies d''énergie USB et PCI Express'
         Description = "Empêche Windows de mettre en veille les ports USB (souris, clavier, casque) et de réduire l'alimentation du lien PCI Express (carte graphique, SSD NVMe). Évite de petites latences et des micro-coupures USB. Réglé sur le plan d'alimentation actif et sur chaque périphérique USB/HID branché. Applique-le après le plan « Performances ultimes »."
         Risque = 'Quelques watts de plus au repos. Le réveil par souris/clavier n''est pas touché.'
-        Presets = @('Recommande', 'Agressif')
+        Presets = @('Agressif')   # pas dans Recommandé : utile contre des coupures USB, pas pour tout le monde ; Gamer, Stream et Minimal le gardent
         RegistreDynamique = {
             foreach ($bus in 'USB', 'HID') {
                 Get-ChildItem -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Enum\$bus" -Recurse -ErrorAction SilentlyContinue |
@@ -205,26 +205,21 @@ $Script:Tweaks = @(
     @{
         Id = 'ProfilMultimedia'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
         Nom = 'Profil multimédia orienté jeu'
-        Description = "Réduit la part de CPU réservée aux tâches de fond par le planificateur multimédia (20 % → 10 %), retire la limite réseau pendant la lecture audio/vidéo et donne la priorité « Haute » aux jeux qui s'enregistrent comme tels. Classique de tous les tweakers ; en pratique le gain est rarement mesurable sur un processeur de 6 cœurs ou plus. Inclus parce que sans risque."
+        Description = "Réduit la part de processeur que le planificateur multimédia de Windows (MMCSS) garde pour les tâches de fond (20 % → 10 %). Le gain est rarement mesurable sur un processeur de 6 cœurs ou plus ; inclus parce que sans risque. Les autres valeurs des tweakers ne sont plus écrites : aucun jeu, ancien ou récent, n'utilise les priorités de la tâche « Games », et couper NetworkThrottlingIndex augmente la latence de la carte réseau au lieu de la baisser (mesures de latence du pilote réseau)."
         Risque = 'Aucun.'
         Presets = @('Agressif')
         Registre = @(
             RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'SystemResponsiveness' 10
-            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'NetworkThrottlingIndex' -1
-            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'GPU Priority' 8
-            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'Priority' 6
-            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'Scheduling Category' 'High' 'String'
-            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' 'SFIO Priority' 'High' 'String'
         )
         Redemarrage = $true
     }
     @{
-        Id = 'CompressionMemoire'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'
+        Id = 'CompressionMemoire'; Categorie = 'Jeu et performances'; Impact = 'Propreté (0 FPS)'; Niveau = 'A'
         Verifier = @( VerifProcessus 'Memory Compression' $false )   # le processus « Memory Compression » n'existe que si elle est active
         Nom = 'Désactiver la compression de la mémoire'
-        Description = "Windows compresse la RAM peu utilisée pour en libérer. Avec 16 Go ou plus, ça arrive rarement : la couper économise un peu de CPU dans de rares cas. Gain négligeable. Avec 8 Go ou moins, garde-la : elle évite que le PC rame quand la mémoire est pleine (Tweakium cache ce réglage sur ces PC). Repris du script « Memory Compression » d'Ultimate."
-        Risque = 'Aucun avec 16 Go ou plus. Avec peu de mémoire, le PC peut ralentir quand la mémoire se remplit.'
-        Presets = @('Agressif')
+        Description = "Windows compresse la RAM peu utilisée pour en libérer. Les mesures ne montrent aucun gain en jeu à la couper : quand la mémoire se remplit, Windows écrit alors beaucoup plus sur le disque (fichier d'échange) au lieu de compresser. Avec 8 Go ou moins, Tweakium cache ce réglage. Repris du script « Memory Compression » d'Ultimate. Dans aucun profil."
+        Risque = "Aucun gain mesuré. Quand la mémoire se remplit, le PC écrit beaucoup plus sur le disque et peut ralentir, surtout avec peu de mémoire."
+        Presets = @()   # aucun gain mesuré : dans aucun profil
         Appliquer = {
             param($d)
             $d.EtaitActive = [bool](Get-MMAgent).MemoryCompression
@@ -243,7 +238,7 @@ $Script:Tweaks = @(
         Redemarrage = $true
     }
     @{
-        Id = 'HAGS'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'
+        Id = 'HAGS'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'   # la génération d'images DLSS en a besoin : jamais par « Activer les réglages sans risque »
         Nom = 'Désactiver la planification GPU accélérée (HAGS)'
         Description = "Le HAGS laisse la carte graphique gérer elle-même sa file d'attente. Selon les jeux et les pilotes, il aide ou crée des saccades, surtout avec 2 écrans. Teste ton jeu principal avec et sans, et garde ce qui saccade le moins. Pas coché par défaut : c'est un test."
         Risque = 'Nécessaire pour la génération d''images DLSS 3 (cartes RTX 40 et plus).'
@@ -344,11 +339,11 @@ $Script:Tweaks = @(
         Explorateur = $true
     }
     @{
-        Id = 'AppsArrierePlan'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Id = 'AppsArrierePlan'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'; Niveau = 'A'
         Nom = 'Bloquer les applis modernes en arrière-plan'
-        Description = "Les applis du type Store (Météo, Photos...) ne tournent plus en tâche de fond. Les programmes classiques (Steam, Discord, launchers) ne sont pas concernés."
-        Risque = 'Les applis modernes n''envoient plus de notifications quand elles sont fermées.'
-        Presets = @('Recommande', 'Agressif')
+        Description = "Les applis du type Store (Météo, Photos, mais aussi WhatsApp, le nouveau Teams, Mobile connecté ou l'appli Xbox) ne tournent plus en tâche de fond. Les programmes classiques (Steam, Discord, launchers) ne sont pas concernés. Aucun gain en jeu mesurable : seulement dans le profil Minimal."
+        Risque = 'WhatsApp, le nouveau Teams, Mobile connecté et les autres applis du Store n''envoient plus de notifications quand elles sont fermées.'
+        Presets = @('Agressif')   # casse les notifications des applis du Store : seulement Minimal
         Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' 'GlobalUserDisabled' 1 )
     }
     @{
@@ -429,7 +424,7 @@ $Script:Tweaks = @(
         }
     }
     @{
-        Id = 'Indexation'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
+        Id = 'Indexation'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'; Niveau = 'A'
         Nom = 'Désactiver l''indexation de la recherche'
         Description = "Arrête le service Windows Search qui indexe le contenu de tes disques en tâche de fond. Sur SSD, le gain est faible, mais c'est un processus de moins qui lit les disques pendant que tu joues."
         Risque = "La recherche de fichiers dans l'explorateur devient lente (elle parcourt les dossiers au lieu de l'index). La recherche d'applis dans le menu Démarrer continue de marcher."
@@ -597,8 +592,8 @@ $Script:Tweaks = @(
         Id = 'ExclusionsJeux'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
         Verifier = 'Aucun'   # la liste des dossiers de jeux change d'un PC à l'autre, et Defender cache ses exclusions
         Nom = 'Ne plus analyser les dossiers de jeux avec l''antivirus de Windows'
-        Description = "Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique."
-        Risque = "Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Sans effet si tu utilises un autre antivirus que Defender."
+        Description = "Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) et pour les caches de shaders des pilotes Nvidia et AMD : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique."
+        Risque = "Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Les caches de shaders sont des dossiers où n'importe quel programme peut écrire. Sans effet si tu utilises un autre antivirus que Defender."
         Presets = @('Agressif')
         Appliquer = {
             param($d)
@@ -625,6 +620,10 @@ $Script:Tweaks = @(
             & $ajouter (Join-Path $env:ProgramFiles 'EA Games')
             # Xbox (Game Pass) et Riot : un dossier à la racine d'un disque.
             foreach ($r in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) { foreach ($n in 'XboxGames', 'Riot Games') { & $ajouter (Join-Path $r.Root $n) } }
+            # Caches de shaders des pilotes, écrits pendant les parties (liste de GamingPCSetup, plus le dossier des pilotes Nvidia récents).
+            foreach ($c in "$env:LOCALAPPDATA\NVIDIA\DXCache", "$env:LOCALAPPDATA\NVIDIA\GLCache",
+                           "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\DXCache", "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\GLCache",
+                           "$env:LOCALAPPDATA\AMD\DX9Cache", "$env:LOCALAPPDATA\AMD\DxCache", "$env:LOCALAPPDATA\AMD\DxcCache", "$env:LOCALAPPDATA\AMD\OglCache") { & $ajouter $c }
             $d.Ajoutes = @()
             if ($dossiers.Count -eq 0) { Write-Journal '  Aucun dossier de jeux trouvé : rien n''est exclu.' 'Attention'; return }
             $deja = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
@@ -638,10 +637,50 @@ $Script:Tweaks = @(
             if ($a.Count) { Remove-MpPreference -ExclusionPath $a -ErrorAction SilentlyContinue }
         }
     }
+    @{
+        Id = 'SonAppels'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        Nom = 'Ne plus baisser le son pendant les appels'
+        Description = "Quand Windows détecte un appel (Discord, Teams, Skype…), il baisse de 80 % le son de tout le reste : le jeu devient presque muet dès que quelqu'un parle. Ce réglage choisit « Ne rien faire » dans Son > Communications."
+        Risque = 'Aucun. La musique ou le jeu ne baissent plus tout seuls pendant un appel : règle le volume toi-même.'
+        Presets = @('Agressif')
+        # 0 = couper les autres sons, 1 = les baisser de 80 % (Windows de base), 2 = de 50 %, 3 = ne rien faire.
+        Registre = @( RegVal 'HKCU:\Software\Microsoft\Multimedia\Audio' 'UserDuckingPreference' 3 )
+    }
+    @{
+        Id = 'TrimSSD'; Categorie = 'Jeu et performances'; Impact = 'Confort'
+        Nom = 'TRIM activé pour les SSD'
+        Description = "Le TRIM prévient le SSD des fichiers supprimés, pour qu'il range sa place libre et reste rapide. Windows l'active de lui-même, mais de vieux outils d'optimisation le coupent (DisableDeleteNotification = 1). Ce réglage le remet. Sans effet sur un disque dur."
+        Risque = 'Aucun.'
+        Presets = @('Recommande', 'Agressif')
+        Registre = @( RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' 'DisableDeleteNotification' 0 )
+        Redemarrage = $true
+    }
+    @{
+        Id = 'NetBIOS'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'; Niveau = 'A'
+        # État réel : chaque carte réseau active a NetBIOS coupé (2).
+        Verifier = @( VerifWmi 'root\cimv2' 'SELECT TcpipNetbiosOptions FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE' 'TcpipNetbiosOptions' 2 )
+        Nom = 'Couper NetBIOS sur TCP/IP'
+        Description = "NetBIOS est un ancien protocole de partage en réseau local : Windows garde pour lui un service à l'écoute sur chaque carte réseau. Le couper retire ce service inutile sur la plupart des PC. Le partage de fichiers moderne (SMB par nom ou adresse) continue de marcher. Réglé sur chaque carte réseau présente : refais-le après avoir ajouté une carte."
+        Risque = "Les très vieux NAS, imprimantes réseau et jeux en réseau local qui cherchent les PC par leur nom NetBIOS ne les trouvent plus. Aucun gain en jeu."
+        Presets = @()
+        # 0 = selon le serveur DHCP (Windows de base), 1 = activé, 2 = désactivé.
+        RegistreDynamique = {
+            foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces' -ErrorAction SilentlyContinue)) {
+                if ($k.PSChildName -like 'Tcpip_*') { RegVal "Registry::$($k.Name)" 'NetbiosOptions' 2 }
+            }
+        }
+    }
 )
 
 # Actions ponctuelles ajoutées par Tweakium (page Outils).
 $Script:ActionsTweakium = @(
+    @{ Nom = 'Finir maintenant les tâches de fond de Windows'; Niveau = 'S'
+       Info = 'Windows garde des tâches pour les moments où le PC ne fait rien (maintenance, optimisation, préparation des applis). Cette action les lance tout de suite, ce qui est utile après une installation : elles ne viendront plus ralentir une partie ou fausser une mesure de FPS. Le processeur et le disque travaillent quelques minutes : suis-les dans le Gestionnaire des tâches.'
+       Code = @'
+Write-Host 'Windows lance ses tâches en attente...'
+& "$env:SystemRoot\System32\rundll32.exe" advapi32.dll,ProcessIdleTasks
+Write-Host 'Demande envoyée. Laisse le PC tourner quelques minutes, sans jouer, jusqu''à ce que le processeur et le disque se calment (Gestionnaire des tâches > Performances).' -ForegroundColor Green
+'@ }
     @{ Nom = 'Vider les caches de shaders'; Niveau = 'S'
        Info = 'Vide les caches de shaders de DirectX, Nvidia, AMD et Intel. Utile après une mise à jour du pilote graphique, si un jeu saccade ou plante au chargement. Le premier lancement de chaque jeu sera un peu plus long, le temps que le cache se refasse.'
        Code = @'

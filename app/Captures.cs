@@ -34,11 +34,19 @@ namespace Tweakium
             public string Section;          // page Nvidia : descendre jusqu'à cette section
             public bool Replie;             // page Nvidia avancé : toutes les sections repliées
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
+            public string[] Defaits;        // Accueil : réglages montrés comme « défaits par Windows » (exemple, rien n'est lu)
             public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
             public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
+            public string Edition;          // page Réinstallation : édition cochée à l'étape 1 (« IOTLTSC »… ; sinon « W11 », celle d'office)
             public string Barres;           // barres de progression d'exemple (Progression.Exemples) : « Réinstallation », « Accueil », « Logiciels »
+            public int Enchainer;           // Réinstallation / Après : cette étape « réussit », la page descend à la suivante (Enchainement.cs)
+            public int Images;              // avec Enchainer : nombre d'images prises pendant le mouvement (fichier-00-<ms>.png…)
+            public int Image;               // image en cours
+            public System.Diagnostics.Stopwatch Debut;
+            public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
+            public bool Ecran;              // image de tout l'écran (notification de Windows, menu de l'icône près de l'horloge)
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -66,6 +74,10 @@ namespace Tweakium
             // Permissions des applis (l'ancienne rubrique « Divers ») et page Mesures.
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "permissions-noir", Recherche = "bloquer les applis du Store", Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Mesures", Fichier = "mesures-noir" });
+            // Haut de l'Accueil avec des réglages faits et trois « défaits par Windows » (bandeau de Surveillance.cs).
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "accueil-haut-blanc", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Defaits = new[] { "GameDVR", "WA_MasquerAccueil", "W11D_TachesTelemetrie" }, Attente = 2400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "accueil-haut-propose-noir", Faits = new[] { "FinDeTache", "Hibernation", "WPBT", "AppsCompagnons", "EcranBleuDetaille", "ModeJeu", "GameDVR", "WA_MasquerAccueil", "WA_DefilementFin", "VieuxJeux", "NAV_Edge_Copilot", "W11D_TachesTelemetrie" }, Attente = 2400 });
             // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
@@ -77,6 +89,25 @@ namespace Tweakium
             }
             foreach (var pg in new[] { new[] { "Diagnostic", "diagnostic" }, new[] { "Mesures", "mesures" }, new[] { "Pilotes", "pilotes" }, new[] { "Logiciels", "logiciels" }, new[] { "Menu clic droit", "menu" } })
                 plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
+            // Pages À propos et Crédits refaites en cartes de couleur (haut, milieu et bas).
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+            {
+                plan.Add(new Etape { Theme = th[0], Page = "À propos", Fichier = "apropos-" + th[1], Attente = 2600 });
+                plan.Add(new Etape { Theme = th[0], Page = "Crédits", Fichier = "credits-" + th[1], Attente = 1600 });
+            }
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-milieu-noir", Defiler = 620, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "apropos-bas-noir", Bas = true, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-milieu-noir", Defiler = 900, Attente = 1600 });
+            // Notifications de Windows : la carte de la page À propos, la question à la première fermeture (avec une tâche en
+            // cours), puis le vrai menu de l'icône près de l'horloge, pris à l'écran.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "À propos", Fichier = "notifications-" + th[1], Section = "Notifications", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-fermer-noir", Boite = "fermer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "notifications-fermer-blanc", Boite = "fermer", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "notifications-fermer-tache-noir", Boite = "fermer-tache", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            // (Les notifications elles-mêmes ne se voient pas sur les machines de GitHub : « Ne pas déranger » y est allumé.)
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Menu clic droit comme sur un écran large (l'avant / après passe à droite) : en haut, au milieu puis en bas de la liste
             // (l'aperçu doit rester à l'écran pendant le défilement).
             plan.Add(new Etape { Theme = "Noir", Page = "Menu clic droit", Fichier = "page-menu-large-noir", Echelle = 0.7, Deplier = "Windows", Attente = 2600 });
@@ -85,6 +116,10 @@ namespace Tweakium
             // Rubrique Navigateurs : une ligne avec « Détails » ouvert (Edge est présent sur tous les Windows 11).
             plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "navigateurs-details-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "plein-ecran-details-noir", Recherche = "ULT_FSE", Details = true, Attente = 2000 });   // « Pour qui » d'un réglage qui ne convient pas à tous les joueurs
+            // Réglage qui peut casser l'Alt+Tab en jeu (règle « AltTab ») : rouge, avec son avertissement, et la fenêtre qui demande avant.
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-mpo-details-noir", Recherche = "WU_MPOComplet", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-mpo-boite-noir", Boite = "reglage:WU_MPOComplet", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "alttab-carte-graphique-noir", Recherche = "MPO", Attente = 2000 });
             // « Détails » en cases avec icônes : un réglage sans risque qui demande un redémarrage, en noir et en blanc.
             plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "details-cases-noir", Recherche = "VieuxJeux", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Graphismes", Fichier = "details-cases-blanc", Recherche = "VieuxJeux", Details = true, Attente = 2000 });
@@ -106,11 +141,21 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "boite-profil-emporte-blanc", Boite = "profil-emporte", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-bas-noir", Bas = true, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-noir", Section = "1", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape1-iot-noir", Section = "1", Edition = "IOTLTSC", ExempleIso = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-noir", Section = "3", Attente = 4000 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape3-blanc", Section = "3", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape3-iso-noir", Section = "3", ExempleIso = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape4-noir", Section = "4", Attente = 1400 });
+            // Étape 5 « Démarrer sur la clé » et la fenêtre quand le PC ne voit pas encore la clé (BIOS/UEFI ou menu de démarrage).
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "reinstallation-etape5-noir", Section = "5", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "reinstallation-etape5-blanc", Section = "5", Attente = 1800 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-demarrer-cle-noir", Section = "5", Boite = "demarrer-cle", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "boite-editions-noir", Boite = "editions", Attente = 1400 });
+            // Les étapes s'enchaînent : la sauvegarde (étape 2) réussit, la page descend jusqu'à l'étape 3, qui s'allume. Images
+            // prises pendant le mouvement (ralenti, le nom de chaque image donne son moment réel en ms) pour en faire une animation.
+            plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "enchainement-etape3-noir", Section = "2", Enchainer = 2, Images = 30, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Réinstallation", Fichier = "enchainement-etape4-blanc", Section = "3", Enchainer = 3, Images = 30, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Après réinstallation", Fichier = "enchainement-apres-noir", Enchainer = 1, Images = 30, Attente = 1600 });
             // Ultimate : réglages repris en interrupteurs (plus de « Scripts à lancer »), page Outils (BIOS, pour un jeu précis).
             // Détails avec dessin : « Sans ce réglage » à gauche, « Avec ce réglage » à droite.
             plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "apercu-cote-noir", Recherche = "WA_DefilementFin", Details = true, Attente = 2000 });
@@ -200,6 +245,11 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-dlss-noir", Recherche = "dlss", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nvidia avancé", Fichier = "nvidia-avance-replie-noir", Replie = true, Attente = 1500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "sections-repliees-noir", Replie = true, Attente = 1500 });
+            // Fin d'une vraie sauvegarde (étape 2 de Réinstallation), journal ouvert : elle copie des dossiers, donc seulement sur
+            // une machine de test de GitHub, et seulement quand on la demande par son nom (-Seulement sauvegarde-journal).
+            if (!string.IsNullOrEmpty(Seulement) && Seulement.IndexOf("sauvegarde-journal", StringComparison.OrdinalIgnoreCase) >= 0
+                && string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase))
+                plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "sauvegarde-journal-noir", Section = "2", Sauvegarde = true, Attente = 1500 });
             if (!string.IsNullOrEmpty(Seulement))
             {
                 var debuts = Seulement.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();   // plusieurs débuts possibles : -Seulement jeu-noir,services
@@ -220,6 +270,9 @@ namespace Tweakium
             Programme.Trace("Captures : " + plan.Count + " image(s) vers " + Dossier);
 
             int i = -1;
+            bool sauvegardeFinie = false;
+            DateTime debutSauvegarde = DateTime.MinValue, finSauvegarde = DateTime.MinValue;
+            Silencieux.Fini += delegate (string titre, int code) { if (titre == PageReinstallation.TitreSauvegarde) { sauvegardeFinie = true; finSauvegarde = DateTime.Now; } };
             var minuteur = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
             Action suivante = null;
             suivante = delegate
@@ -258,6 +311,8 @@ namespace Tweakium
                 if (faitsCapture.Count > 0) Moteur.Appeler("Invoke-MoteurDirect", Moteur.P("Ids", faitsCapture.ToArray()), null, true);
                 if (avait || faitsCapture.Count > 0) f.ToutActualiser();
                 BandeauMaj.FinExemple();
+                Notifications.FinExemple();
+                Surveillance.Exemple(e.Defaits);
                 if (e.Barres != null) Progression.Exemples(e.Barres); else Progression.FinExemples();
                 TextesSimples.Anciens = e.Anciens;
                 f.ChoisirTheme(e.Theme);
@@ -289,10 +344,18 @@ namespace Tweakium
                     }
                     var pri = p as PageReinstallation;
                     if (pri != null) pri.ExempleIso(e.ExempleIso);
+                    if (pri != null) pri.ChoisirEdition(e.Edition ?? "W11");
                     if (pri != null && e.Section != null)
                     {
                         p.Defile.UpdateLayout();
                         double y = pri.PositionSection(e.Section);
+                        if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
+                    }
+                    var pap = p as PageAPropos;
+                    if (pap != null && e.Section == "Notifications")
+                    {
+                        p.Defile.UpdateLayout();
+                        double y = pap.PositionNotifications();
                         if (y >= 0) p.Defile.ScrollToVerticalOffset(y);
                     }
                     var prx = p as PageReseau;
@@ -334,13 +397,47 @@ namespace Tweakium
             {
                 minuteur.Stop();
                 var e = (Etape)minuteur.Tag;
+                if (e.Sauvegarde && !e.Fait)
+                {
+                    e.Fait = true;
+                    try
+                    {
+                        if (Journal.Boite != null) Journal.Boite.Clear();
+                        if (Journal.SurAlerte != null) Journal.SurAlerte("Info");   // journal du bas ouvert, plus haut pour lire la fin en entier
+                        var zj = w.FindName("ZoneJournal") as FrameworkElement;
+                        if (zj != null) zj.Height = 330;
+                        sauvegardeFinie = false;
+                        debutSauvegarde = DateTime.Now;
+                        Moteur.Appeler("Start-Sauvegarde", Moteur.P("Destination", Path.Combine(Path.GetTempPath(), "Sauvegarde-PC-test"), "Elements", new[] { "JeuxSauv" },
+                                                                    "Applis", true, "Pilotes", false, "Wifi", false));
+                    }
+                    catch (Exception x) { Programme.Trace("Capture sauvegarde : " + x.Message); sauvegardeFinie = true; }
+                    minuteur.Interval = TimeSpan.FromMilliseconds(2000);
+                    minuteur.Start();
+                    return;
+                }
+                // Jusqu'à la fin du script, puis 2,5 s pour que sa carte de progression affiche « Terminé ».
+                if (e.Sauvegarde && (!sauvegardeFinie || (DateTime.Now - finSauvegarde).TotalSeconds < 2.5) && (DateTime.Now - debutSauvegarde).TotalMinutes < 10)
+                {
+                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Start();
+                    return;
+                }
                 if (e.Boite != null && !e.Fait)
                 {
                     e.Fait = true;
                     try { OuvrirBoite(f, e); }
                     catch (Exception x) { Programme.Trace("Capture fenêtre : " + x.Message); }
-                    minuteur.Interval = TimeSpan.FromMilliseconds(1000);
+                    minuteur.Interval = TimeSpan.FromMilliseconds(e.Ecran ? 3500 : 1000);   // la notification de Windows glisse depuis le bord
                     minuteur.Start();
+                    return;
+                }
+                if (e.Ecran)
+                {
+                    try { Notifications.ImageEcran(Path.Combine(Dossier, e.Fichier + ".png")); }
+                    catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
+                    Notifications.FinExemple();
+                    suivante();
                     return;
                 }
                 if (e.Details && !e.Fait)
@@ -368,6 +465,34 @@ namespace Tweakium
                     minuteur.Start();
                     return;
                 }
+                if (e.Enchainer > 0)
+                {
+                    // 1re fois : l'étape « réussit ». Puis une image toutes les 120 ms pendant le défilement, puis toutes les 1,2 s
+                    // pendant que la carte s'éteint (tout est ralenti 6 fois : le nom garde le moment réel).
+                    if (e.Debut == null)
+                    {
+                        Enchainement.Ralenti = 6;
+                        var en = f.PageDe(e.Page) is PageReinstallation ? ((PageReinstallation)f.PageDe(e.Page)).Enchaine : f.PageDe(e.Page) is PageApres ? ((PageApres)f.PageDe(e.Page)).Enchaine : null;
+                        if (en != null) en.Faite(e.Enchainer);
+                        e.Debut = System.Diagnostics.Stopwatch.StartNew();
+                        minuteur.Interval = TimeSpan.FromMilliseconds(30);
+                        minuteur.Start();
+                        return;
+                    }
+                    long ms = (long)(e.Debut.Elapsed.TotalMilliseconds / Enchainement.Ralenti);
+                    try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + "-" + e.Image.ToString("00") + "-" + ms + ".png"), null, 1); }
+                    catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
+                    e.Image++;
+                    if (e.Image < e.Images)
+                    {
+                        minuteur.Interval = TimeSpan.FromMilliseconds(e.Image < 20 ? 120 : 1200);
+                        minuteur.Start();
+                        return;
+                    }
+                    Enchainement.Ralenti = 1;
+                    suivante();
+                    return;
+                }
                 var dlg = FenetreTweakium.Ouverte;
                 try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + ".png"), e.Boite != null ? dlg : null); }
                 catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
@@ -393,6 +518,14 @@ namespace Tweakium
             {
                 BandeauMaj.Exemple(e.Boite.Length > 17 ? e.Boite.Substring(17) : "");
             }
+            else if (e.Boite == "fermer" || e.Boite == "fermer-tache")
+            {
+                Boite.Construire(Notifications.ContenuFermeture(e.Boite == "fermer" ? null : L.T("Téléchargement de Windows") + " (" + L.F("{0} %", 45) + ")", true), null).Show();
+            }
+            else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
+            {
+                Notifications.Exemple(e.Boite.Length > 13 ? e.Boite.Substring(13) : "maj");
+            }
             else if (e.Boite == "demarrage-ajouter")
             {
                 AjoutDemarrage.Fenetre(null, null).Show();
@@ -414,6 +547,10 @@ namespace Tweakium
                 var u = PageAccueil.FenetreUsage(null);
                 if (u != null) u.Show();
             }
+            else if (e.Boite == "demarrer-cle")
+            {
+                Boite.Construire(DemarrageCle.ContenuBios(DemarrageCle.MenuDemarrage(), null), null).Show();
+            }
             else if (e.Boite == "profil-emporte")
             {
                 Boite.Construire(CleProfil.Contenu(null, false), null).Show();
@@ -429,13 +566,20 @@ namespace Tweakium
         }
 
         // Image de la fenêtre (sans la barre de titre), deux fois plus fine que l'écran ; dlg = fenêtre de dialogue posée au centre.
-        static void Enregistrer(Window w, string fichier, FenetreTweakium dlg)
+        static void Enregistrer(Window w, string fichier, FenetreTweakium dlg) { Enregistrer(w, fichier, dlg, 2); }
+        // echelle : 2 = deux fois la taille de la fenêtre (images du README) ; 1 = sa taille (images d'une animation).
+        static void Enregistrer(Window w, string fichier, FenetreTweakium dlg, int echelle)
         {
             var racine = w.Content as FrameworkElement;
             if (racine == null) return;
             double l = racine.ActualWidth, h = racine.ActualHeight;
             if (l <= 0 || h <= 0) return;
-            var rtb = new RenderTargetBitmap((int)Math.Ceiling(l * 2), (int)Math.Ceiling(h * 2), 192, 192, PixelFormats.Pbgra32);
+            // La racine peut être réduite (LayoutTransform des fenêtres étroites, Echelle des captures) : l'image prend
+            // sa taille à l'écran. Avant, elle gardait la taille non réduite, d'où une bande vide à droite et en bas
+            // (l'ascenseur semblait flotter au milieu de la fenêtre).
+            var reduction = racine.LayoutTransform as ScaleTransform;
+            if (reduction != null && reduction.ScaleX > 0 && reduction.ScaleX < 1) { l *= reduction.ScaleX; h *= reduction.ScaleY; }
+            var rtb = new RenderTargetBitmap((int)Math.Ceiling(l * echelle), (int)Math.Ceiling(h * echelle), 96 * echelle, 96 * echelle, PixelFormats.Pbgra32);
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {

@@ -7,23 +7,30 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ireptorr/Tweakium/releases/latest"><img src="https://img.shields.io/github/v/release/ireptorr/Tweakium?label=versi%C3%B3n&display_name=tag&color=3b6cf0" alt="Última versión"></a>
+  <a href="https://github.com/ireptorr/Tweakium/releases/latest"><img src="https://img.shields.io/github/v/release/ireptorr/Tweakium?label=versi%C3%B3n&display_name=tag&color=3b6cf0&cacheSeconds=1800" alt="Última versión"></a>
   <a href="https://github.com/ireptorr/Tweakium/releases"><img src="https://img.shields.io/github/downloads/ireptorr/Tweakium/total?label=descargas&color=2ea44f" alt="Descargas"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 y 11">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 y 11">
   <img src="https://img.shields.io/badge/idiomas-ES%20%7C%20EN%20%7C%20FR%20%7C%20PT%20%7C%20DE-6a4fd8" alt="5 idiomas">
+  <img src="https://img.shields.io/badge/instalaci%C3%B3n-ninguna%2C%20un%20solo%20.exe-8957e5" alt="Nada que instalar">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-f0883e" alt="Licencia MIT"></a>
 </p>
 
-<h3 align="center">Los mejores ajustes de Windows en una sola aplicación. Cada interruptor muestra tu PC tal como está, y cada cambio se deshace con un clic.</h3>
+<h3 align="center">Los mejores ajustes de Windows en una sola aplicación, explicados con palabras sencillas.<br>Cada interruptor muestra tu PC tal como está, y cada cambio se deshace con un clic.</h3>
 
-**Tweakium** reúne los mejores ajustes de los optimizadores de Windows más conocidos: juego, rendimiento, privacidad, interfaz, servicios, menú contextual, Nvidia, adaptador de red, controladores, programas, diagnóstico y una reinstalación limpia de Windows. Todo se explica con palabras sencillas, para principiantes y expertos.
+<p align="center">
+  <a href="https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe"><img src="https://img.shields.io/badge/Descargar-Tweakium.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Tweakium.exe"></a>
+</p>
+
+**Tweakium** reúne los mejores ajustes de los optimizadores de Windows más conocidos en una sola aplicación rápida: juego, rendimiento, privacidad, interfaz, Explorador de archivos, servicios, menú contextual, Nvidia, adaptador de red, navegadores, controladores, programas, diagnóstico y una reinstalación limpia de Windows. Cada ajuste dice qué hace y qué pierdes, así que principiantes y expertos saben siempre lo que activan.
 
 ## ⬇️ Descargar
 
-1. Descarga **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)** (un solo archivo, nada que instalar).
+1. Descarga **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)**: un solo archivo, nada que instalar.
 2. Haz doble clic y acepta la solicitud de administrador.
 
-Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre en el idioma de tu Windows (español, inglés, francés, portugués o alemán), que puedes cambiar en cualquier momento abajo del menú.
+Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre en el idioma de tu Windows (español, inglés, francés, portugués o alemán). El idioma y el tema se cambian en cualquier momento abajo del menú.
+
+🔄 **Tweakium se actualiza solo.** Cuando sale una nueva versión, un aviso (y una notificación de Windows) te propone instalarla. Tweakium se reemplaza y se vuelve a abrir solo, y todo lo que hiciste se conserva.
 
 > [!TIP]
 > **¿Quieres verlo todo sin cambiar nada?** Ejecuta `Tweakium.exe -Simulation`. Puedes hacer clic en todo: no se escribe nada en tu PC.
@@ -35,77 +42,94 @@ Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre e
   <img src="screenshots/es/home-black.png" alt="Pantalla de inicio de Tweakium" width="100%">
 </p>
 
+## 🎉 Novedades de Tweakium 1.0
+
+La primera versión estable, después de dos betas.
+
+- 🪟 **¿Qué versión de Windows elegir?** Una tabla clara por uso y por ISO, con Windows 11 IoT Enterprise LTSC 2024 recomendado para un PC ligero y tranquilo, y una nota honesta sobre lo que cambia en FPS.
+- ⚡ **La ISO de Windows se descarga dentro de Tweakium**, sin abrir el navegador: Windows 11 y 10 directamente de Microsoft, las ediciones LTSC desde copias verificadas en varios servidores a la vez, cada archivo comparado con el SHA-256 de Microsoft.
+- 🔔 **Notificaciones de Windows** cuando termina una tarea larga, cuando sale una nueva versión o cuando Windows deshace uno de tus ajustes. Tweakium también puede seguir trabajando en segundo plano, junto al reloj.
+- 🔄 **Se actualiza como una aplicación normal**: un clic, Tweakium se reemplaza y vuelve unos segundos después.
+- 🎯 **Cada ajuste comprobado con mediciones independientes**: todo lo que tiene un inconveniente real es naranja y queda fuera de los perfiles para jugadores, y nunca se aconseja a los jugadores nada que rompa Alt+Tab, Discord o los overlays.
+- 🪜 **Los pasos de reinstalación se encadenan**: cuando un paso sale bien, la página se desliza al siguiente.
+- 🎨 **Un aspecto más tranquilo**: un color por página, los logotipos reales de los programas, detalles más claros.
+
 ## ✨ Lo mejor
 
-- 🔘 **Un interruptor por ajuste**, que muestra el estado real de tu PC. Lo enciendes y queda hecho al momento; lo apagas y se deshace. Un mensaje abajo confirma cada cambio, con un botón para deshacerlo.
+- 🔘 **Un interruptor por ajuste**, que muestra el estado real de tu PC, incluso lo que Windows u otra herramienta ya hizo. Lo enciendes y queda hecho al momento; lo apagas y se deshace. Un mensaje abajo confirma cada cambio, con un botón para deshacerlo.
 - 🟢 **El riesgo con todas sus letras**: *Sin riesgo*, *Precaución*, *Arriesgado*. Los ajustes naranjas y rojos nunca se activan sin preguntarte.
-- 🚀 **Optimizar mi PC**: dile a Tweakium para qué usas tu PC (juego, streaming, oficina o lo más ligero posible) y aplica el perfil adecuado.
-- 📖 **Pensado para principiantes**: cada ajuste dice qué hace, para quién es útil y qué pierdes. Cada sigla está explicada.
+- 🚀 **Optimizar mi PC**: dile a Tweakium para qué usas tu PC (juego, streaming, oficina o lo más ligero posible). Primero ves la lista, luego aplica el perfil adecuado.
+- 📖 **Pensado para principiantes**: una frase corta bajo cada ajuste, y toda la explicación (para quién, qué pierdes) en *Detalles*. Cada sigla está explicada.
 - 🧩 **Todos los optimizadores reunidos, una sola línea por cosa**: un ajuste presente en varias herramientas solo aparece una vez, con el mismo estado en todas partes.
 - 🤖 **Copilot, Recall y la IA de Windows** en su propia sección, y lotes de aplicaciones para eliminar de una vez: aplicaciones antiguas de Microsoft, juegos preinstalados, aplicaciones patrocinadas, utilidades del fabricante.
-- 🩺 **Menú Diagnóstico**: por qué tu PC se congela o se bloquea (registros de Windows, pantallas azules, errores de hardware), salud de los discos, temperaturas de la tarjeta gráfica, prueba de memoria, qué frena tu hardware, y las imágenes por segundo en tus juegos antes y después de tus ajustes.
-- 🔁 **Ajustes vigilados**: cuando una actualización de Windows devuelve algo, Tweakium te avisa en la pantalla de inicio y lo rehace con un clic.
-- 💿 **Reinstalar Windows sin complicaciones**: copia de seguridad, ISO de Windows descargada en la aplicación, memoria USB con todas las opciones de Rufus, e incluso **tu perfil y Tweakium dentro de la ISO** para que tu nuevo Windows esté ajustado desde el primer arranque.
+- 🩺 **Diagnóstico**: por qué tu PC se congela o se bloquea (registros de Windows, pantallas azules, errores de hardware), salud de los discos, temperaturas de la tarjeta gráfica, prueba de memoria, qué frena tu hardware, y las imágenes por segundo en tus juegos antes y después de tus ajustes.
+- 🔁 **Ajustes vigilados**: cuando una actualización de Windows devuelve algo, Tweakium te avisa y lo rehace con un clic.
+- 💿 **Reinstalar Windows sin complicaciones**: copia de seguridad, elección y descarga de la ISO, memoria USB con todas las opciones de Rufus, e incluso **tu perfil y Tweakium dentro de la ISO** para que tu nuevo Windows esté ajustado desde el primer arranque.
+- 📊 **Barras de progreso de verdad** en todas partes: porcentaje, tamaño, velocidad y tiempo restante.
 - ⚡ **Interfaz nativa y rápida** (C# y WPF): las páginas se abren al instante y nunca aparece ninguna ventana de PowerShell.
 - 🌓 **4 temas** (Sistema, Negro, Blanco, Azul noche) y **5 idiomas**, que cambian al instante.
-- ♿ **Usable con el teclado**: foco siempre visible, botones con nombre, contrastes WCAG en el tema Blanco.
+- ♿ **Usable con el teclado**: foco siempre visible, botones con nombre, contrastes WCAG en todos los temas.
 
 ## 🖼️ Capturas
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/es/gaming.png" alt="Juego y rendimiento"><br><sub><b>Juego y rendimiento</b>: un interruptor por ajuste, y todos los ajustes sin riesgo de la página con un clic.</sub></td>
-    <td width="50%"><img src="screenshots/es/optimize-my-pc.png" alt="Optimizar mi PC"><br><sub><b>Optimizar mi PC</b>: elige para qué usas tu PC, Tweakium hace el resto.</sub></td>
+    <td width="50%"><img src="screenshots/es/gaming.png" alt="Juego y rendimiento"><br><sub>🎮 <b>Juego y rendimiento</b>: un interruptor por ajuste, y todos los ajustes sin riesgo de la página con un clic.</sub></td>
+    <td width="50%"><img src="screenshots/es/optimize-my-pc.png" alt="Optimizar mi PC"><br><sub>🚀 <b>Optimizar mi PC</b>: elige para qué usas tu PC, Tweakium hace el resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/es/interface-preview.png" alt="Ajustes de interfaz con vista previa antes y después"><br><sub><b>Interfaz</b>: una vista previa antes y después para los ajustes visuales.</sub></td>
-    <td width="50%"><img src="screenshots/es/home-white.png" alt="Tema Blanco"><br><sub><b>Tema Blanco</b>: o Negro, Azul noche, o como Windows.</sub></td>
+    <td width="50%"><img src="screenshots/es/which-windows.png" alt="Qué versión de Windows elegir"><br><sub>🪟 <b>Qué versión elegir</b>: todas las ediciones lado a lado, por uso.</sub></td>
+    <td width="50%"><img src="screenshots/es/reinstall.png" alt="Reinstalar Windows"><br><sub>💿 <b>Reinstalación</b>: descargar, hacer la copia, crear tu ISO y la memoria USB, paso a paso.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/es/startup.png" alt="Programas al inicio"><br><sub><b>Programas al inicio</b>: un consejo de una línea bajo los programas que Tweakium conoce.</sub></td>
-    <td width="50%"><img src="screenshots/es/uninstall.png" alt="Desinstalar programas"><br><sub><b>Desinstalar</b>: el desinstalador oficial y luego todo lo que deja atrás.</sub></td>
+    <td width="50%"><img src="screenshots/es/install.png" alt="Instalar programas"><br><sub>📦 <b>Instalar</b>: cientos de aplicaciones con sus logotipos reales, instaladas con winget.</sub></td>
+    <td width="50%"><img src="screenshots/es/file-explorer.png" alt="Ajustes del Explorador de archivos"><br><sub>📁 <b>Explorador de archivos</b>: todo lo que le concierne en una sola página.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/es/network-adapter.png" alt="Adaptador de red"><br><sub><b>Adaptador de red</b>: los ajustes ocultos de tu tarjeta, para un ping más estable.</sub></td>
-    <td width="50%"><img src="screenshots/es/measurements.png" alt="Mediciones"><br><sub><b>Mediciones</b>: FPS en tus juegos, arranque, memoria y latencia, antes y después.</sub></td>
+    <td width="50%"><img src="screenshots/es/diagnostics.png" alt="Diagnóstico"><br><sub>🩺 <b>Diagnóstico</b>: congelaciones, bloqueos, discos y temperaturas, explicados.</sub></td>
+    <td width="50%"><img src="screenshots/es/browsers.png" alt="Ajustes de los navegadores"><br><sub>🌐 <b>Navegadores</b>: Chrome, Brave, Firefox y Edge más ligeros mediante sus directivas oficiales.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/es/tools.png" alt="Herramientas"><br><sub><b>Herramientas</b>: reparaciones puntuales y sitios oficiales, sin ventanas emergentes.</sub></td>
-    <td width="50%"><img src="screenshots/es/services-collapsed-menu.png" alt="Servicios con el menú reducido"><br><sub><b>Servicios</b>: agrupados por riesgo, con el menú reducido a iconos (Ctrl+B).</sub></td>
+    <td width="50%"><img src="screenshots/es/uninstall.png" alt="Desinstalar programas"><br><sub>🗑️ <b>Desinstalar</b>: el desinstalador oficial y luego todo lo que deja atrás.</sub></td>
+    <td width="50%"><img src="screenshots/es/startup.png" alt="Programas al inicio"><br><sub>▶️ <b>Inicio</b>: un consejo de una línea bajo los programas que Tweakium conoce.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/es/update.png" alt="Hay una nueva versión disponible"><br><sub>🔄 <b>Actualizaciones</b>: una nueva versión se instala con un clic.</sub></td>
+    <td width="50%"><img src="screenshots/es/home-white.png" alt="Tema Blanco"><br><sub>🌓 <b>Tema Blanco</b>: o Negro, Azul noche, o como Windows.</sub></td>
   </tr>
 </table>
-
-<sub>Capturas en inglés: la aplicación se muestra en español en tu PC.</sub>
 
 ## 🧰 Qué incluye
 
 | | |
 |---|---|
-| 🎮 **Rendimiento** | Juego y rendimiento, gráficos, plan de energía, ratón, latencia, Modo de juego, ajustes de GPU. |
+| 🎮 **Rendimiento** | Juego y rendimiento, gráficos, energía y arranque, ratón, latencia, Modo de juego, ajustes de GPU. |
 | 🟩 **Nvidia** | Todo el Panel de control de Nvidia (ajustes 3D, G-SYNC, pantallas, colores, escalado, RTX Video) y un Profile Inspector integrado, directo al controlador, sin instalar nada más. |
 | 🔌 **Adaptador de red** | Los ajustes ocultos de tu tarjeta (ahorro de energía, control de flujo, búferes, moderación de interrupciones, Nagle), solo lo que ofrece tu controlador, con un consejo para cada uno. |
-| 🔒 **Privacidad** | Telemetría, anuncios, rastreo, Copilot, sugerencias, historial, DNS, listas de bloqueo del cortafuegos. |
+| 🔒 **Privacidad** | Telemetría, anuncios, rastreo, Copilot y Recall, sugerencias, historial, DNS, listas de bloqueo del cortafuegos. |
 | 🌐 **Navegadores** | Chrome, Brave, Firefox y Edge más ligeros mediante sus **directivas oficiales**: sin procesos en segundo plano, telemetría, anuncios ni artilugios. |
-| 🎨 **Apariencia** | Barra de tareas, menú Inicio, Explorador, y la vista previa del menú contextual real para quitar lo que no quieras. |
-| ⚙️ **Sistema** | Aplicaciones de Windows, servicios agrupados por riesgo (Tweakium te pregunta qué usas antes de desactivar nada), actualizaciones, seguridad y herramientas. |
+| 🎨 **Apariencia** | Barra de tareas, menú Inicio, una página **Explorador de archivos** que lo reúne todo, y la vista previa del menú contextual real para quitar lo que no quieras. |
+| ⚙️ **Sistema** | Aplicaciones de Windows, servicios agrupados por riesgo (Tweakium te pregunta qué usas antes de desactivar nada), actualizaciones, seguridad, herramientas y reparaciones puntuales. |
 | 🩺 **Diagnóstico** | Congelaciones y bloqueos, salud de los discos, temperaturas, prueba de memoria, consejos de hardware, y mediciones de FPS, arranque y latencia. |
-| 📦 **Programas** | Instala cientos de aplicaciones con winget, desinstálalas limpiamente con sus restos, controla el inicio y obtén solo los controladores útiles. |
-| 💿 **Reinstalar Windows** | Copia de seguridad, ISO de Windows, memoria USB, tu perfil dentro de la ISO, y volver a dejarlo todo como estaba tras la reinstalación. |
+| 📦 **Programas** | Instala cientos de aplicaciones con winget, desinstálalas limpiamente con sus restos, ordena el inicio y obtén solo los controladores útiles. |
+| 💿 **Reinstalar Windows** | Qué versión elegir, la ISO descargada en la aplicación, la copia de seguridad, tu propia ISO con tu idioma y tu perfil, la memoria USB, y volver a dejarlo todo como estaba después. |
+| 🔔 **Tweakium** | Actualizaciones con un clic, notificaciones de Windows, modo en segundo plano junto al reloj, y los créditos de cada fuente. |
 
 ## 🛡️ Pensado para no romper nada
 
-- ↩️ Antes de escribir nada, Tweakium guarda el valor anterior: apagar un interruptor devuelve exactamente lo que había, y **Deshacer todo** en la pantalla de inicio revierte todos sus cambios (salvo las aplicaciones de Windows eliminadas).
+- ↩️ Antes de escribir nada, Tweakium guarda el valor anterior: apagar un interruptor devuelve exactamente lo que había, y **Deshacer todo** en la pantalla de inicio revierte todos sus cambios. Todo lo marcado como *Ya hecho* puede volver al valor de Windows.
 - 🛟 Se crea un punto de restauración de Windows antes de tu primer cambio de la sesión.
-- 🔍 Se detecta tu hardware: lo que no afecta a tu PC se oculta, y no se proponen los ajustes que perjudicarían a tu hardware.
-- ✅ Los programas solo se descargan del **sitio oficial** de su editor, y se comprueban las firmas (Rufus, PresentMon, controladores).
+- 🔍 Se detecta tu hardware: lo que no afecta a tu PC se oculta, y no se proponen los ajustes que lo perjudicarían (portátiles incluidos).
+- ✅ Los programas solo se descargan del **sitio oficial** de su editor, y se comprueban sus firmas o su SHA-256 (Rufus, PresentMon, controladores, ISO de Windows, actualizaciones de Tweakium).
 - 🚫 No se incluye ninguna activación pirata de Windows.
 
 ## 📂 ¿Dónde están mis datos?
 
 Tweakium funciona por completo desde su .exe y solo escribe en:
 
-- `C:\ProgramData\Tweakium`: el estado anterior a tus ajustes (para poder deshacerlos), tus perfiles, tu tema y tu idioma, el registro `dernier-lancement.txt`, las herramientas oficiales descargadas a petición tuya y las copias de seguridad hechas antes de una desinstalación;
-- `%TEMP%`: archivos temporales (una ISO en preparación, los scripts de Ultimate mientras se ejecutan), borrados después.
+- `C:\ProgramData\Tweakium`: el estado anterior a tus ajustes (para poder deshacerlos), tus perfiles, tu tema, tu idioma y tus preferencias de notificaciones, el registro `dernier-lancement.txt`, las herramientas oficiales descargadas a petición tuya y las copias de seguridad hechas antes de una desinstalación;
+- `C:\Program Files\Tweakium\WebView2`: las bibliotecas de la ventana web integrada, copiadas ahí la primera vez que se abre la página de un servicio de alojamiento;
+- `%TEMP%`: archivos temporales (una ISO en preparación, por ejemplo), borrados después.
 
 ## 🔨 Compilar el .exe
 
@@ -114,7 +138,7 @@ Todo usa el compilador de C# ya incluido en Windows (.NET Framework 4), sin desc
 1. Clona o descarga este repositorio.
 2. Haz doble clic en `build\Build-Exe.cmd`.
 
-`Tweakium.exe` aparece en la raíz del repositorio. La interfaz está en `app\` (C# y WPF); el motor (`engine\Tweakium.ps1`), los catálogos (`engine\catalogue\`), las traducciones (`languages\`) y los scripts de Ultimate (`engine\Ultimate\`) van dentro del .exe y se ejecutan en memoria con el PowerShell de Windows.
+`Tweakium.exe` aparece en la raíz del repositorio. La interfaz está en `app\` (C# y WPF); el motor (`engine\Tweakium.ps1`), los catálogos (`engine\catalogue\`), los scripts de Ultimate (`engine\Ultimate\`) y las traducciones (`languages\`) van dentro del .exe y se ejecutan en memoria con el PowerShell de Windows. GitHub Actions compila y prueba cada cambio.
 
 ## ⚠️ Advertencia
 
@@ -131,11 +155,15 @@ Tweakium no existiría sin estos proyectos. ¡Gracias a sus autores!
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licencia MIT: sus listas de bloqueo (cortafuegos y archivo hosts).
 - **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** de Raphire, licencia MIT: sus ajustes, listas de aplicaciones y tareas de telemetría están reescritos en Tweakium, y su plantilla de menú Inicio vacío se usa tal cual.
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko: solo se retoman y reescriben las ideas. No se incluye ningún archivo de Winaero.
-- **[Rufus](https://github.com/pbatard/rufus)** y **[Fido](https://github.com/pbatard/Fido)** de Pete Batard: usados desde sus repositorios oficiales, no incluidos.
+- **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: las mediciones independientes detrás de los consejos de la página Adaptador de red y de varios ajustes (sonido en llamadas, TRIM del SSD, NetBIOS, cachés de shaders, tareas en segundo plano). Ningún archivo copiado.
+- La documentación de **Microsoft** e **Intel** sobre adaptadores de red: consejos reescritos para la página Adaptador de red.
 - **[NVAPI](https://github.com/NVIDIA/nvapi)** de Nvidia, licencia MIT: la lista oficial de ajustes del controlador.
 - **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** de Orbmu2k, licencia MIT: nombres y valores de los ajustes ocultos y el formato `.nip`. Su .exe no se incluye ni se ejecuta.
-- La documentación de **Microsoft** e **Intel** sobre adaptadores de red, y las mediciones de **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: consejos reescritos para la página Adaptador de red.
 - **[RTX Video Tuner](https://github.com/marcmy/RTX-Video-Tuner)** de marcmy, licencia MIT: dónde guarda el controlador los ajustes de RTX Video.
+- **[Rufus](https://github.com/pbatard/rufus)** y **[Fido](https://github.com/pbatard/Fido)** de Pete Batard, GPLv3: usados desde sus repositorios oficiales, no incluidos.
+- **[massgrave.dev](https://massgrave.dev/)**: la lista de ISO oficiales de Microsoft (solo descargas, ningún script de activación).
+- **[Internet Archive](https://archive.org/)**: copias públicas de las ISO de Windows, usadas solo si su suma de comprobación es la de Microsoft.
+- **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** de Microsoft, licencia BSD: la ventana integrada donde se abre la página de un servicio de alojamiento.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** de Intel, licencia MIT: medición de imágenes por segundo, descargado de su repositorio oficial, no incluido.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licencia MIT: extensión instalada desde las tiendas oficiales de los navegadores, solo si activas el ajuste que bloquea las claves de acceso.
 

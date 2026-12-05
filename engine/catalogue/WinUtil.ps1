@@ -435,11 +435,11 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
         Description = 'Coupe animations, ombres et transparences de Windows.'
         Risque = 'Windows devient moche, aucun FPS gagné en jeu.'
         Presets = @()
+        # Pas de MenuShowDelay (c'est « Menus instantanés », qui écrit 8 : les deux se contredisaient) ni de KeyboardDelay
+        # (la répétition du clavier n'est pas un effet visuel).
         Registre = @(
             RegVal 'HKCU:\Control Panel\Desktop' 'DragFullWindows' '0' 'String'
-            RegVal 'HKCU:\Control Panel\Desktop' 'MenuShowDelay' '200' 'String'
             RegVal 'HKCU:\Control Panel\Desktop\WindowMetrics' 'MinAnimate' '0' 'String'
-            RegVal 'HKCU:\Control Panel\Keyboard' 'KeyboardDelay' '0' 'String'
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ListviewAlphaSelect' 0 'DWord'
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ListviewShadow' 0 'DWord'
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarAnimations' 0 'DWord'
@@ -447,13 +447,19 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
             RegVal 'HKCU:\Software\Microsoft\Windows\DWM' 'EnableAeroPeek' 0 'DWord'
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarMn' 0 'DWord'
         )
+        # UserPreferencesMask porte aussi d'autres réglages de Windows : on garde l'ancienne valeur pour la remettre telle quelle.
+        # Ne jamais la supprimer (l'ancienne version le faisait) : Windows perdait alors ces réglages.
         Appliquer = {
             param($d)
-Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "UserPreferencesMask" -Type Binary -Value ([byte[]](144,18,3,128,16,0,0,0))
+            $avant = (Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name UserPreferencesMask -ErrorAction SilentlyContinue).UserPreferencesMask
+            if ($avant) { $d.Masque = @($avant | ForEach-Object { [int]$_ }) }
+            Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name UserPreferencesMask -Type Binary -Value ([byte[]](144,18,3,128,16,0,0,0))
         }
         Annuler = {
             param($d)
-Remove-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "UserPreferencesMask"
+            # Sans valeur gardée (réglage appliqué par une ancienne version) : la valeur de base de Windows, effets activés.
+            $masque = if ($d.Masque) { [byte[]]@($d.Masque | ForEach-Object { [byte][int]$_ }) } else { [byte[]](158,30,7,128,18,0,0,0) }
+            Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name UserPreferencesMask -Type Binary -Value $masque
         }
     }
     @{
@@ -1173,7 +1179,7 @@ Enable-NetAdapterBinding -Name * -ComponentID ms_tcpip6
         Redemarrage = $true
     }
     @{
-        Id = 'WU_WPFFeaturewsl'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'S'; Impact = 'WinUtil'
+        Id = 'WU_WPFFeaturewsl'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'A'; Impact = 'WinUtil'   # allume l'hyperviseur : un peu moins de FPS, et certains émulateurs ou anti-triche n'aiment pas
         Nom = 'Activer : Sous-système Linux (WSL)'
         Description = 'Faire tourner Linux dans Windows. Active la plateforme de machine virtuelle. Téléchargé depuis Windows Update si besoin (source Microsoft).'
         Risque = 'Un peu de place disque. Redémarrage nécessaire.'
@@ -1234,7 +1240,7 @@ bcdedit /set bootmenupolicy legacy
         Annuler = { param($d) bcdedit /set bootmenupolicy standard | Out-Null }
     }
     @{
-        Id = 'WU_WPFFeaturesSandbox'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'S'; Impact = 'WinUtil'
+        Id = 'WU_WPFFeaturesSandbox'; Categorie = 'WinUtil : fonctions Windows'; Niveau = 'A'; Impact = 'WinUtil'   # allume l'hyperviseur, comme WSL
         Nom = 'Activer : Bac à sable Windows'
         Description = 'Un Windows jetable pour tester un programme douteux en sécurité. Téléchargé depuis Windows Update si besoin (source Microsoft).'
         Risque = 'Un peu de place disque. Redémarrage nécessaire.'

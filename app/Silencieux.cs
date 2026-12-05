@@ -377,7 +377,7 @@ function global:Write-Progress {
             var w = U.NouvelleFenetre(titre, 600);
             var sp = new StackPanel();
             sp.Margin = new Thickness(22, 18, 22, 18);
-            sp.Children.Add(U.Texte("Le script attend une réponse.", Coul.Sous, 13, new Thickness(0, 0, 0, 10)));
+            sp.Children.Add(U.Texte("Le script attend une réponse.", Coul.Sous, Police.Corps, new Thickness(0, 0, 0, 10)));
             if (contexte.Count > 0)
             {
                 var cadre = new Border();
@@ -389,14 +389,14 @@ function global:Write-Progress {
                 cadre.Margin = new Thickness(0, 0, 0, 12);
                 var tb = new TextBlock();
                 tb.FontFamily = U.Mono;
-                tb.FontSize = 12;
+                tb.FontSize = Police.Petit;
                 tb.Foreground = Coul.P(Coul.Texte);
                 tb.TextWrapping = TextWrapping.Wrap;
                 tb.Text = string.Join("\n", contexte.Skip(Math.Max(0, contexte.Count - 12)).ToArray());
                 cadre.Child = tb;
                 sp.Children.Add(cadre);
             }
-            if (!string.IsNullOrWhiteSpace(invite)) sp.Children.Add(U.Gras(invite.Trim(), Coul.Texte, 13.5));
+            if (!string.IsNullOrWhiteSpace(invite)) sp.Children.Add(U.Gras(invite.Trim(), Coul.Texte, Police.Nom));
             var saisie = new TextBox();
             saisie.Margin = new Thickness(0, 8, 0, 0);
             saisie.Padding = new Thickness(8, 6, 8, 6);

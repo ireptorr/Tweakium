@@ -22,10 +22,10 @@ namespace Tweakium
     public static class Coul
     {
         // Design « Noir et blanc » : l'accent est le blanc. Vert, orange et rouge = état et risque, rien d'autre.
-        // Bleu, Violet, Rose, Lilas et Script gardent leur nom (utilisés partout) mais sont des gris.
-        public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F";
-        public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B", Bleu = "#BDBDBD";
-        public const string Violet = "#E5E5E5", Rose = "#C7C7C7", Lilas = "#E5E5E5", Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
+        // Gris : uniquement les jetons de DESIGN.md (Script, Menu et Neutre = --text-nav). Les anciens noms Bleu, Violet, Rose et Lilas sont retirés.
+        public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F", BordMoyen = "#2E2E2E", BordFort = "#626262";
+        public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B";
+        public const string Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
         static readonly Dictionary<string, SolidColorBrush> fixes = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
 
@@ -120,21 +120,47 @@ namespace Tweakium
         public const string Encre = "#111216";      // glyphe et texte posés sur une couleur de rubrique (toujours foncé)
         static readonly Dictionary<string, string> rubriques = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "Accueil", "#F4F5F7" }, { "Diagnostic", "#FF8A8A" },
-            { "Jeu et performances", "#B8F33A" }, { "Graphismes", "#46C2FF" }, { "Alimentation et démarrage", "#FFD43B" },
-            { "Confidentialité et réseau", "#B69CFF" }, { "Confidentialité", "#B69CFF" }, { "Interface", "#FF8FCF" }, { "Explorateur Windows", "#FFC83D" },
-            { "Mises à jour", "#9DB0FF" }, { "Sécurité", "#5EEAD4" }, { "Applis Windows", "#FFB38A" }, { "Services", "#C9D1D9" },
-            { "Logiciels", "#46C2FF" }, { "Désinstaller", "#FF8FCF" }, { "Pilotes", "#FFD43B" },
-            { "Réinstallation", "#9DB0FF" }, { "Après réinstallation", "#7DD3FC" }, { "Démarrage", "#B8F33A" }, { "Mesures", "#5EEAD4" },
-            { "Menu clic droit", "#B69CFF" }, { "Outils", "#FFB38A" }, { "Crédits", "#C9D1D9" }, { "À propos", "#C9D1D9" },
-            { "Navigateurs", "#4F8BFF" }, { "Nvidia", "#76B900" }, { "Nvidia avancé", "#76B900" }, { "Carte réseau", "#C084FC" }
+            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail },
+            { "Jeu et performances", Teinte.Citron }, { "Graphismes", Teinte.Azur }, { "Alimentation et démarrage", Teinte.Ambre },
+            { "Confidentialité et réseau", Teinte.Violet }, { "Confidentialité", Teinte.Violet }, { "Interface", Teinte.Fuchsia }, { "Explorateur Windows", Teinte.Or },
+            { "Mises à jour", Teinte.Pervenche }, { "Sécurité", Teinte.Menthe }, { "Applis Windows", Teinte.Peche }, { "Services", Teinte.Gris },
+            { "Logiciels", Teinte.Azur }, { "Désinstaller", Teinte.Fuchsia }, { "Pilotes", Teinte.Ambre },
+            { "Réinstallation", Teinte.Pervenche }, { "Après réinstallation", Teinte.Ciel }, { "Démarrage", Teinte.Citron }, { "Mesures", Teinte.Menthe },
+            { "Menu clic droit", Teinte.Violet }, { "Outils", Teinte.Peche }, { "Crédits", Teinte.Ambre }, { "À propos", Teinte.Lavande },
+            { "Navigateurs", Teinte.Bleu }, { "Nvidia", Teinte.VertNvidia }, { "Nvidia avancé", Teinte.VertNvidia }, { "Carte réseau", Teinte.Mauve }
         };
         public static string Rubrique(string cle)
         {
             string c;
-            return cle != null && rubriques.TryGetValue(cle, out c) ? c : "#C9D1D9";
+            return cle != null && rubriques.TryGetValue(cle, out c) ? c : Teinte.Gris;
         }
         public static int OrdreNiveau(string n) { return n == "C" ? 2 : (n == "A" ? 1 : 0); }
+    }
+
+    // ----- Tailles de texte : six tailles seulement (DESIGN.md, section 2), plus le grand titre de l'Accueil -----
+    // Un demi-pixel d'écart ne se voit pas : chaque niveau se distingue par sa taille, pas seulement par sa couleur.
+    public static class Police
+    {
+        public const double Petit = 12;     // métadonnées, notes, pastilles, nom technique, risque
+        public const double Corps = 13;     // texte courant, boutons, champs (taille de la fenêtre)
+        public const double Nom = 14;       // noms de réglages et d'applis (SemiBold), phrases mises en avant
+        public const double Carte = 16;     // titres de carte et de bloc
+        public const double Section = 20;   // titres de section, d'étape et de fenêtre
+        public const double Page = 30;      // titre de page, grand chiffre
+        public const double Accueil = 34;   // « Que veux-tu faire ? »
+    }
+
+    // ----- Teintes des marques de couleur : rubriques, tuiles de l'Accueil, types de logiciels, cartes, tâches -----
+    // Une seule palette pour tout ce qui est en couleur sans être un état (vert, orange, rouge = Coul.Vert, Coul.Orange,
+    // Coul.Rouge). Pleines (carré, tuile), elles portent Coul.Encre et ne changent pas avec le thème (Coul.Fixe) ;
+    // en texte ou en icône (Coul.P), le thème Blanc garde leur teinte et les fonce.
+    // Voir DESIGN.md (tokens --mark-*).
+    public static class Teinte
+    {
+        public const string Blanc = "#F4F5F7", Corail = "#FF8A8A", Citron = "#B8F33A", Azur = "#46C2FF", Ambre = "#FFD43B", Or = "#FFC83D";
+        public const string Violet = "#B69CFF", Mauve = "#C084FC", Lavande = "#C4B5FD", Fuchsia = "#FF8FCF", Rose = "#F9A8D4", Orchidee = "#F0ABFC";
+        public const string Pervenche = "#9DB0FF", Bleu = "#4F8BFF", Ciel = "#7DD3FC", Menthe = "#5EEAD4", Peche = "#FFB38A", VertNvidia = "#76B900";
+        public const string Gris = "#C9D1D9", Perle = "#E5E5E5", Ardoise = "#94A3B8";
     }
 
     // ----- Constructeurs de contrôles -----
@@ -213,7 +239,7 @@ namespace Tweakium
             return tb;
         }
         public static TextBlock Texte(string texte, string couleur, double taille) { return Texte(texte, couleur, taille, new Thickness(0)); }
-        public static TextBlock Texte(string texte) { return Texte(texte, Coul.Sous, 13, new Thickness(0)); }
+        public static TextBlock Texte(string texte) { return Texte(texte, Coul.Sous, Police.Corps, new Thickness(0)); }
         public static TextBlock Gras(string texte, string couleur, double taille)
         {
             var t = Texte(texte, couleur, taille);
@@ -225,7 +251,7 @@ namespace Tweakium
         {
             var r = new System.Windows.Documents.Run("   " + nom);
             r.FontWeight = FontWeights.Normal;
-            r.FontSize = 12.5;
+            r.FontSize = Police.Petit;
             r.Foreground = Coul.P(Coul.Discret);
             return r;
         }
@@ -252,7 +278,7 @@ namespace Tweakium
         {
             var b = new Border();
             b.CornerRadius = new CornerRadius(6);
-            b.Padding = new Thickness(8, 2, 9, 2);
+            b.Padding = new Thickness(8, 2, 8, 2);
             b.Margin = new Thickness(0, 0, 6, 4);
             b.VerticalAlignment = VerticalAlignment.Center;
             b.HorizontalAlignment = HorizontalAlignment.Left;
@@ -260,10 +286,10 @@ namespace Tweakium
             sp.Orientation = Orientation.Horizontal;
             var point = new Border();
             point.Width = 6; point.Height = 6;
-            point.CornerRadius = new CornerRadius(1.5);
+            point.CornerRadius = new CornerRadius(2);
             point.Margin = new Thickness(0, 0, 6, 0);
             point.VerticalAlignment = VerticalAlignment.Center;
-            var tb = Texte(texte, couleur, 11.5);
+            var tb = Texte(texte, couleur, Police.Petit);
             tb.FontWeight = FontWeights.SemiBold;
             tb.TextWrapping = TextWrapping.NoWrap;
             sp.Children.Add(point);
@@ -297,7 +323,7 @@ namespace Tweakium
                 g.Margin = new Thickness(0, 0, 8, 0);
                 var t = new TextBlock();
                 t.Text = L.T(texte);
-                t.FontSize = 13;
+                t.FontSize = Police.Corps;
                 t.VerticalAlignment = VerticalAlignment.Center;
                 sp.Children.Add(g);
                 sp.Children.Add(t);
@@ -306,9 +332,25 @@ namespace Tweakium
             else b.Content = L.T(texte);
             if (texte != null) System.Windows.Automation.AutomationProperties.SetName(b, L.T(texte));
             if (clic != null) b.Click += delegate { Proteger(clic); };
+            if (style == "BoutonLien")
+            {
+                // Un lien se souligne au survol (son texte peut changer : on le cherche à chaque fois).
+                b.MouseEnter += delegate { Souligner(b, true); };
+                b.MouseLeave += delegate { Souligner(b, false); };
+            }
             return b;
         }
         public static Button Bouton(string texte, Action clic) { return Bouton(texte, clic, null, null); }
+
+        static void Souligner(Button b, bool oui)
+        {
+            var s = b.Content as string;
+            if (s != null) { var tb = new TextBlock(); tb.Text = s; b.Content = tb; }
+            var t = b.Content as TextBlock;
+            var sp = b.Content as StackPanel;
+            if (t == null && sp != null && sp.Children.Count > 1) t = sp.Children[sp.Children.Count - 1] as TextBlock;
+            if (t != null) t.TextDecorations = oui ? TextDecorations.Underline : null;
+        }
 
         public static Button BoutonIcone(string glyphe, string infobulle, Action clic)
         {
@@ -320,6 +362,29 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(b, L.T(infobulle ?? ""));   // lu par le lecteur d'écran
             if (clic != null) b.Click += delegate { Proteger(clic); };
             return b;
+        }
+
+        // « Détails » d'une ligne de liste : un chevron discret (infobulle « Détails »), collé à l'interrupteur ou au bouton.
+        // Un seul bouton bordé répété sur chaque ligne faisait du bruit ; le nom de la ligne déplie aussi.
+        public static Button BoutonDetails(string nom, Action clic)
+        {
+            var b = BoutonIcone("E70D", "Détails", clic);
+            b.Margin = new Thickness(0, 0, 6, 0);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T("Détails") + " : " + L.T(nom ?? ""));
+            return b;
+        }
+        public static void MajDetails(Button b, bool ouvert)
+        {
+            if (b == null) return;
+            b.Content = Chr(ouvert ? "E70E" : "E70D");
+            b.ToolTip = L.T(ouvert ? "Moins" : "Détails");
+        }
+        // Le nom et la phrase d'une ligne déplient aussi « Détails ».
+        public static void DeplieAuClic(FrameworkElement zone, Action clic)
+        {
+            zone.Cursor = System.Windows.Input.Cursors.Hand;
+            zone.MouseLeftButtonUp += delegate (object o, System.Windows.Input.MouseButtonEventArgs e) { e.Handled = true; Proteger(clic); };
         }
 
         public static Border Carte(Thickness marge, Thickness rembourrage)
@@ -423,7 +488,7 @@ namespace Tweakium
             carre.Background = Coul.P(Coul.Niveau(niveau));
             carre.Margin = new Thickness(0, 1, 6, 0);
             carre.VerticalAlignment = VerticalAlignment.Center;
-            var t = Texte(Coul.NomNiveau(niveau), Coul.Niveau(niveau), 12.5);
+            var t = Texte(Coul.NomNiveau(niveau), Coul.Niveau(niveau), Police.Petit);
             t.FontWeight = FontWeights.SemiBold;
             t.TextWrapping = TextWrapping.NoWrap;
             sp.Children.Add(carre);
@@ -557,7 +622,7 @@ namespace Tweakium
             var w = NouvelleFenetre(titre, 480);
             var sp = new StackPanel();
             sp.Margin = new Thickness(22, 18, 22, 18);
-            sp.Children.Add(Texte(question, Coul.Sous, 13, new Thickness(0, 0, 0, 10)));
+            sp.Children.Add(Texte(question, Coul.Sous, Police.Corps, new Thickness(0, 0, 0, 10)));
             var tb = new TextBox();
             tb.Text = defaut ?? "";
             tb.Padding = new Thickness(8, 6, 8, 6);

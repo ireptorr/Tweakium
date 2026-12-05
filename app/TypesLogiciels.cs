@@ -37,24 +37,24 @@ namespace Tweakium
         // Ordre des blocs sur la page. Couleurs pastel de la palette des rubriques (jamais vert, orange ou rouge : ils disent l'état et le risque).
         public static readonly List<TypeLogiciel> Liste = new List<TypeLogiciel>
         {
-            new TypeLogiciel(Jeux, "E7FC", "#B8F33A", "Jeux et lanceurs : Steam, Epic, GOG, EA, Ubisoft…"),
-            new TypeLogiciel(Navigateurs, "E774", "#4F8BFF", "Pour aller sur internet"),
-            new TypeLogiciel(Communication, "E8F2", "#FF8FCF", "Messagerie, appels, visio et mails"),
-            new TypeLogiciel(Multimedia, "E714", "#FFB38A", "Musique, vidéo, photo, dessin et 3D"),
-            new TypeLogiciel(Bureautique, "E8A5", "#FFD43B", "Documents, PDF et notes"),
-            new TypeLogiciel(Developpement, "E943", "#B69CFF", "Outils pour programmer"),
-            new TypeLogiciel(Utilitaires, "E90F", "#E5E5E5", "Petits outils du quotidien : archives, nettoyage, partage…"),
-            new TypeLogiciel(Securite, "EA18", "#5EEAD4", "Antivirus, VPN et mots de passe"),
-            new TypeLogiciel(Pilotes, "E964", "#9DB0FF", "Pilotes et logiciels de ton matériel : carte graphique, son, souris, PC…"),
-            new TypeLogiciel(Composants, "E950", "#94A3B8", "Visual C++, .NET, Java… D'autres logiciels en ont besoin : garde-les."),
-            new TypeLogiciel(Windows, "E770", "#46C2FF", "Livrés avec Windows ou par Microsoft"),
-            new TypeLogiciel(Autres, "E712", "#8F8F8F", "Type inconnu. Clic droit sur un logiciel pour le ranger.")
+            new TypeLogiciel(Jeux, "E7FC", Teinte.Citron, "Jeux et lanceurs : Steam, Epic, GOG, EA, Ubisoft…"),
+            new TypeLogiciel(Navigateurs, "E774", Teinte.Bleu, "Pour aller sur internet"),
+            new TypeLogiciel(Communication, "E8F2", Teinte.Fuchsia, "Messagerie, appels, visio et mails"),
+            new TypeLogiciel(Multimedia, "E714", Teinte.Peche, "Musique, vidéo, photo, dessin et 3D"),
+            new TypeLogiciel(Bureautique, "E8A5", Teinte.Ambre, "Documents, PDF et notes"),
+            new TypeLogiciel(Developpement, "E943", Teinte.Violet, "Outils pour programmer"),
+            new TypeLogiciel(Utilitaires, "E90F", Teinte.Perle, "Petits outils du quotidien : archives, nettoyage, partage…"),
+            new TypeLogiciel(Securite, "EA18", Teinte.Menthe, "Antivirus, VPN et mots de passe"),
+            new TypeLogiciel(Pilotes, "E964", Teinte.Pervenche, "Pilotes et logiciels de ton matériel : carte graphique, son, souris, PC…"),
+            new TypeLogiciel(Composants, "E950", Teinte.Ardoise, "Visual C++, .NET, Java… D'autres logiciels en ont besoin : garde-les."),
+            new TypeLogiciel(Windows, "E770", Teinte.Azur, "Livrés avec Windows ou par Microsoft"),
+            new TypeLogiciel(Autres, "E712", Coul.Discret, "Type inconnu. Clic droit sur un logiciel pour le ranger.")
         };
 
         // Page Démarrage : les mêmes types, plus « Mises à jour » (ce qui tourne au démarrage pour mettre un logiciel à jour).
         public const string MisesAJour = "Mises à jour";
         public static readonly List<TypeLogiciel> ListeDemarrage = Liste.Take(2)
-            .Concat(new[] { new TypeLogiciel(MisesAJour, "E895", "#F0ABFC", "Ils mettent tes logiciels à jour en arrière-plan") })
+            .Concat(new[] { new TypeLogiciel(MisesAJour, "E895", Teinte.Orchidee, "Ils mettent tes logiciels à jour en arrière-plan") })
             .Concat(Liste.Skip(2)).ToList();
 
         public static TypeLogiciel De(string nom) { return De(nom, ListeDemarrage); }

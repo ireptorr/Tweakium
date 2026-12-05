@@ -71,8 +71,10 @@ Add-Tiw 'BoutonChat' 'barre des tâches' 'S' 'Masquer le bouton Conversation (Te
     Registre = @( RegValTolerante $advTiw 'TaskbarMn' 0 ); Explorateur = $true }
 Add-Tiw 'BarreEcranPrincipal' 'barre des tâches' 'S' 'Barre des tâches seulement sur l''écran principal' 'Avec deux écrans, le second n''a plus de barre des tâches : plus de place pour un jeu ou une vidéo.' 'Aucun.' @{
     Registre = @( RegVal $advTiw 'MMTaskbarEnabled' 0 ); Explorateur = $true }
-Add-Tiw 'PetiteBarre' 'barre des tâches' 'S' 'Petite barre des tâches et petites icônes' 'Réduit la hauteur de la barre des tâches.' 'Sans effet depuis Windows 11 22H2 (Microsoft a retiré ce réglage), sans danger.' @{
-    Registre = @( RegVal $advTiw 'TaskbarSi' 0 ); Explorateur = $true }
+# L'ancienne valeur TaskbarSi ne marche plus depuis Windows 11 22H2. Depuis la 24H2 (build 26100.4484), Windows a de nouveau
+# des petits boutons : IconSizePreference (0 = toujours petits, 1 = jamais, 2 = quand la barre est pleine).
+Add-Tiw 'PetiteBarre' 'barre des tâches' 'S' 'Petite barre des tâches et petites icônes' 'Barre des tâches avec de petits boutons (Windows 11 24H2 de juin 2025 et plus récent).' 'Sans effet sur Windows 11 22H2 et 23H2, sans danger.' @{
+    Registre = @( RegVal $advTiw 'IconSizePreference' 0 ); Explorateur = $true }
 Add-Tiw 'PlusUtilisees' 'menu Démarrer' 'S' 'Masquer les applis les plus utilisées du menu Démarrer' 'Le menu Démarrer n''affiche plus la liste de tes applis les plus utilisées.' 'Aucun.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'ShowOrHideMostUsedApps' 2 ) }
 

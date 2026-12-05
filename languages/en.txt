@@ -7466,6 +7466,13 @@ Des fichiers n'ont pas été copiés (robocopy, code {*}) : voir les lignes au-d
 Liste des applis	App list
 Pilotes (peut prendre quelques minutes)	Drivers (may take a few minutes)
 Applis (winget)	Apps (winget)
+{*} applis ne viennent pas de winget, à réinstaller toi-même si elles te servent (les parties de Windows et des pilotes reviennent seules) : {*}	{0} apps don't come from winget, so reinstall them yourself if you use them (parts of Windows and drivers come back on their own): {1}
+1 appli ne vient pas de winget, à réinstaller toi-même si elle te sert (une partie de Windows ou d'un pilote revient seule) : {*}	1 app doesn't come from winget, so reinstall it yourself if you use it (a part of Windows or of a driver comes back on its own): {0}
+winget absent : seule la liste texte est faite.	winget is missing: only the text list is made.
+Sauvegarde vers {*}	Backing up to {0}
+Sauvegarde terminée : {*}	Backup finished: {0}
+Pilotes exportés.	Drivers exported.
+applis-winget.json ou winget absent.	applis-winget.json or winget is missing.
 Remise de ta sauvegarde	Restoring your backup
 {*} ({*} sur {*})	{0} ({1} of {2})
 Téléchargement chez Nvidia	Downloading from Nvidia
@@ -7510,3 +7517,346 @@ Pilote installé. Pas besoin de redémarrer.	Driver installed. No need to restar
 Pilote installé. Nvidia demande de redémarrer le PC pour finir.	Driver installed. Nvidia asks to restart the PC to finish.
 Installation annulée par l'installeur de Nvidia (code {*}).	Installation cancelled by the Nvidia installer (code {0}).
 L'installeur de Nvidia a échoué (code {*}). Redémarre le PC puis réessaie. Son journal : {*}	The Nvidia installer failed (code {0}). Restart the PC and try again. Its log: {1}
+Démarrer sur la clé	Start from the USB drive
+Le PC redémarre une seule fois sur la clé, et l'installation de Windows commence.	The PC restarts once from the USB drive, and the Windows installation begins.
+Tweakium demande au PC de démarrer une fois sur la clé, comme le menu de démarrage du BIOS : l'ordre habituel revient tout seul ensuite. Laisse la clé branchée.\nSi le PC ne voit pas encore la clé (souvent quand elle a été branchée après l'allumage), Tweakium te propose d'ouvrir le BIOS/UEFI pour la choisir.	Tweakium asks the PC to start once from the USB drive, like the BIOS boot menu: the usual order comes back by itself afterwards. Leave the drive plugged in.\nIf the PC does not see the drive yet (often when it was plugged in after the PC was turned on), Tweakium offers to open the BIOS/UEFI so you can pick it.
+Redémarrer sur la clé	Restart from the drive
+Ouvrir le BIOS/UEFI	Open the BIOS/UEFI
+Attention : une opération de Tweakium est encore en cours (voir le menu de gauche). Elle serait coupée.	Warning: a Tweakium task is still running (see the left menu). It would be cut off.
+Redémarrer dans le BIOS/UEFI ?	Restart into the BIOS/UEFI?
+Le PC redémarre tout de suite dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts right away into its motherboard settings: pick the USB drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Aucune clé USB branchée.	No USB drive plugged in.
+Branche la clé créée à l'étape 4, puis clique « Actualiser » dans l'étape 4.	Plug in the drive created in step 4, then click "Refresh" in step 4.
+Choisis d'abord la clé à l'étape 4.	First choose the drive in step 4.
+Recherche de la clé…	Looking for the drive…
+Menu de démarrage de ce PC ({*}) : touche {*} dès l'allumage.	Boot menu of this PC ({0}): press {1} as soon as it turns on.
+Menu de démarrage : souvent F8, F11, F12 ou Échap dès l'allumage, selon la marque du PC.	Boot menu: often F8, F11, F12 or Esc as soon as the PC turns on, depending on its brand.
+Redémarrer maintenant sur la clé « {*} » ?	Restart now from the drive "{0}"?
+Le PC démarre une seule fois sur la clé et l'installation de Windows commence. Au démarrage suivant, son ordre habituel revient tout seul.	The PC starts once from the drive and the Windows installation begins. At the next start, its usual order comes back by itself.
+Enregistre ton travail et ferme tes programmes : le PC redémarre tout de suite.	Save your work and close your programs: the PC restarts right away.
+(simulation) Le PC ne redémarre pas. Démarrage suivant prévu : {*}.	(simulation) The PC does not restart. Planned next start: {0}.
+Démarrage suivant : {*}. Le PC redémarre.	Next start: {0}. The PC is restarting.
+Ton PC ne propose pas encore la clé à Windows	Your PC is not offering the drive to Windows yet
+Elle a sans doute été branchée après l'allumage du PC. Deux solutions :	It was probably plugged in after the PC was turned on. Two ways:
+Le PC redémarre dans les réglages de sa carte mère : choisis la clé dans le menu de démarrage (« Boot Override », « Boot Menu »…). Enregistre ton travail avant.	The PC restarts into its motherboard settings: pick the drive in the boot menu ("Boot Override", "Boot Menu"…). Save your work first.
+Menu de démarrage	Boot menu
+Redémarre normalement et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Restart normally and press the boot menu key as soon as the PC turns on, then pick the drive.
+Ton PC démarre en mode BIOS (ancien)	Your PC starts in (legacy) BIOS mode
+Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.	Windows cannot pick the drive for it: restart and press the boot menu key as soon as the PC turns on, then pick the drive.
+Clé USB	USB drive
+Tweakium se rouvre tout seul dans {0} s, à la même place.	Tweakium reopens by itself in {0} s, in the same place.
+Tweakium se rouvrira tout seul dès que le travail en cours sera fini.	Tweakium will reopen by itself as soon as the current work is done.
+La nouvelle version s'ouvrira au prochain lancement de Tweakium.	The new version will open the next time you start Tweakium.
+Tweakium est à jour : version {*}.	Tweakium is up to date: version {0}.
+Tweakium s'est mis à jour : {*} → {*}.	Tweakium updated itself: {0} → {1}.
+Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.	Windows refuses to change Tweakium's folder ({0}). If "Controlled folder access" is on in Windows Security, allow Tweakium or move it to another folder, then try again.
+Ce qu'est Tweakium, comment il protège ton PC, et ses mises à jour.	What Tweakium is, how it protects your PC, and its updates.
+Des réglages de Windows simples, expliqués et réversibles.	Simple, explained and reversible Windows settings.
+Rechercher une mise à jour	Check for updates
+Version	Version
+Langues	Languages
+chacun expliqué	each one explained
+voir les crédits	see the credits
+Ouvrir la page Crédits	Open the Credits page
+Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.	One click is all it takes: Tweakium updates itself, in the same place, and reopens by itself.
+Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.	Tweakium asks GitHub for the latest published version at startup, then every 6 hours if it stays open: a single address, no data about you or your PC.
+Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.	The new Tweakium is checked (size, SHA-256 fingerprint given by GitHub, product name), then it takes the old one's place, under the same name: your shortcuts keep working, and the old version is deleted as soon as Tweakium has reopened.
+Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.	Your settings and everything you've done (C:\\ProgramData\\Tweakium) stay as they are.
+Pour quel PC	Which PCs
+Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.	Windows 10 and 11, all editions (LTSC included), on desktops or laptops, with an Nvidia, AMD or Intel graphics card.
+Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.	Tweakium reads your hardware and hides what doesn't apply to your PC (Nvidia settings without an Nvidia card, for example). Its advice adapts to what it detects.
+Comment Tweakium protège ton PC	How Tweakium protects your PC
+Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.	Every setting states its risk, and anything that can be undone is undone in one click.
+Un profil peut le cocher d'avance.	A profile can tick it in advance.
+Jamais coché d'avance : Tweakium te demande.	Never ticked in advance: Tweakium asks you.
+Jamais coché d'avance, avec un avertissement.	Never ticked in advance, with a warning.
+Point de restauration	Restore point
+Windows en crée un avant chaque série de réglages.	Windows creates one before each batch of settings.
+Retour en arrière	Going back
+La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant.	The original value is kept: the ↶ button puts back exactly what was there before.
+Ce qui ne s'annule pas	What can't be undone
+Supprimer une appli, par exemple : c'est signalé avant de le faire.	Removing an app, for example: you're told before it's done.
+Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.	Only from the publishers' official sources, checked whenever possible.
+Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.	Software: winget (the publishers' official sources). Rufus, PresentMon and the other tools: taken from their official GitHub when needed, signature checked.
+Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.	No .exe is taken from Ultimate's GitHub or from the CAPET pack: Tweakium opens the official website.
+Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).	Only item left out: Ultimate's "Keys" script (illegal Windows activation).
+Tes données	Your data
+Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.	Everything Tweakium keeps stays on your PC, in a single folder.
+Valeurs d'origine des réglages : {*}	Original values of the settings: {0}
+Journal complet : {*}	Full log: {0}
+Ouvrir le dossier de Tweakium	Open Tweakium's folder
+Ouvrir le journal	Open the log
+Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.	Tweakium is under the MIT license. The sources of each setting and their licenses are on the Credits page.
+Voir les crédits	See the credits
+Recherche d'une mise à jour…	Checking for updates…
+Tweakium demande à GitHub la dernière version publiée.	Tweakium asks GitHub for the latest published version.
+{0} installée	{0} installed
+{0} disponible	{0} available
+Tweakium {*} est disponible	Tweakium {0} is available
+Tu as la {*}. Tes réglages et tout ce que tu as fait sont gardés.	You have {0}. Your settings and everything you've done are kept.
+Il s'ouvrira au prochain lancement de Tweakium.	It will open the next time you start Tweakium.
+Pas de dépôt GitHub réglé	No GitHub repository set
+Fichier github-repo.txt.	File github-repo.txt.
+pas vérifiée	not checked
+GitHub ne répond pas	GitHub isn't answering
+Vérifie ta connexion à Internet, puis réessaie.	Check your Internet connection, then try again.
+à jour	up to date
+Tweakium est à jour	Tweakium is up to date
+Tu as la {*}, la dernière version publiée.	You have {0}, the latest published version.
+pas encore vérifiée	not checked yet
+Pas encore vérifié	Not checked yet
+Tweakium regarde tout seul au démarrage, s'il a Internet.	Tweakium checks by itself at startup, if it has Internet.
+Merci à ces projets.	Thanks to these projects.
+Leurs réglages sont réécrits et expliqués dans Tweakium, chacun avec sa source.	Their settings are rewritten and explained in Tweakium, each one with its source.
+Textes des licences	License texts
+Réglages repris	Settings taken
+Sous licence MIT	Under MIT license
+projets et documentations	projects and documentation
+avec leur source	with their source
+libres de réutilisation	free to reuse
+Réglages de Windows	Windows settings
+Les projets d'où viennent les réglages, réécrits et expliqués ici.	The projects the settings come from, rewritten and explained here.
+Carte graphique et réseau	Graphics card and network
+Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.	What the Nvidia, Nvidia Profile Inspector and Network adapter pages use.
+Outils pris au besoin	Tools fetched when needed
+Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.	Not included in Tweakium: taken from their official website, only when you need them.
+La source de chacun des {*} réglages.	The source of each of the {0} settings.
+Rechercher un réglage ou une source…	Search for a setting or a source…
+Aucun réglage ne correspond.	No setting matches.
+Documentation	Documentation
+MIT	MIT
+GPLv3	GPLv3
+sources	sources
+langues	languages
+Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 et DisableOverlays = 1). Avec DisableOverlays, l'affichage de Windows peut planter à chaque Alt+Tab dans un jeu (scintillement, écran noir de 2 à 3 secondes). À réserver à un PC qui ne sert pas à jouer, quand la version simple de Mes réglages ne suffit pas contre les écrans noirs.	Turns off Multiplane Overlay with the two known settings (OverlayTestMode = 5 and DisableOverlays = 1). With DisableOverlays, the Windows display can crash at every Alt+Tab in a game (flickering, a black screen for 2 to 3 seconds). Only for a PC that isn't used for gaming, when the simple version in My settings isn't enough against black screens.
+L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC.	Alt+Tab in games can make the screen flicker or leave it black for 2 to 3 seconds: the Windows display crashes and restarts. If that happens to you, turn this setting off and restart the PC.
+Seulement un PC qui ne sert pas à jouer, quand « Corriger les écrans noirs et le scintillement » ne suffit pas.	Only a PC that isn't used for gaming, when “Fix black screens and flickering” isn't enough.
+Peut casser l'Alt+Tab dans les jeux : pas pour un PC de jeu.	Can break Alt+Tab in games: not for a gaming PC.
+Dans les deux sens, il faut redémarrer le PC pour que ce soit pris en compte.	Either way, restart the PC for it to take effect.
+La barre des tâches clignote un instant (l'Explorateur redémarre).	The taskbar flickers for a moment (File Explorer restarts).
+Les ISO listés sur massgrave.dev sont des fichiers Microsoft hébergés chez des tiers (buzzheavier.com, zerofs.link…). Quand l'empreinte officielle d'un ISO est connue (Windows 11 IoT Entreprise LTSC 2024), Tweakium le prend directement sur une copie d'archive.org, sans aucun clic, et ne le garde que si son SHA-256 est celui de Microsoft.\nSinon, buzzheavier.com et zerofs.link demandent une vérification humaine : leur page s'ouvre dans une fenêtre de Tweakium, tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier. Son empreinte SHA-256 est calculée à la fin pour que tu la compares.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	The ISOs listed on massgrave.dev are Microsoft files hosted by third parties (buzzheavier.com, zerofs.link…). When an ISO's official hash is known (Windows 11 IoT Enterprise LTSC 2024), Tweakium takes it straight from a copy on archive.org, with no click at all, and keeps it only if its SHA-256 is Microsoft's.\nOtherwise, buzzheavier.com and zerofs.link ask for a human check: their page opens in a Tweakium window, you click the download button and the file goes straight into the right folder. Its SHA-256 hash is computed at the end for you to compare.\nIf a backup disk is chosen in step 2, the ISO goes into its ISO folder; otherwise into Downloads. Progress shows under the button.
+Pour cet ISO, l'empreinte officielle de Microsoft est connue : Tweakium le télécharge directement depuis une copie d'archive.org, sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.	For this ISO, Microsoft's official hash is known: Tweakium downloads it straight from a copy on archive.org, with no click, and deletes it if its SHA-256 isn't Microsoft's.
+Clique sur le bouton de téléchargement de la page	Click the download button on the page
+{*} demande une vérification humaine : c'est toi qui cliques, Tweakium ne la fait pas à ta place. Dès que le téléchargement commence, cette fenêtre se ferme et l'ISO arrive dans {*}, avec la barre de progression de Tweakium.	{0} asks for a human check: you click, Tweakium never does it for you. As soon as the download starts, this window closes and the ISO goes into {1}, with Tweakium's progress bar.
+Ouverture de la page…	Opening the page…
+Revenir à la page	Back to the page
+Page ouverte : {*}. Le fichier attendu : {*}.	Page open: {0}. Expected file: {1}.
+La page n'a pas pu s'ouvrir ({*}). Clique sur « Revenir à la page ».	The page couldn't open ({0}). Click "Back to the page".
+Téléchargement refusé : « {*} » n'est pas un ISO. Clique sur le bouton de téléchargement du fichier.	Download refused: "{0}" isn't an ISO. Click the file's download button.
+Fenêtre de Tweakium : téléchargement refusé, « {*} » n'est pas un ISO.	Tweakium window: download refused, "{0}" isn't an ISO.
+Téléchargement arrêté.	Download stopped.
+téléchargement interrompu ({*}). Relance-le depuis l'étape 1.	download interrupted ({0}). Start it again from step 1.
+Téléchargement commencé dans la fenêtre de Tweakium, vers {*}.	Download started in the Tweakium window, to {0}.
+Connexion coupée ({*}) : reprise dans 5 s ({*}/5)…	Connection lost ({0}): resuming in 5 s ({1}/5)…
+Reçu par la fenêtre de Tweakium	Received by the Tweakium window
+En attente de ton clic dans la fenêtre de Tweakium	Waiting for your click in the Tweakium window
+En attente de ton clic dans le navigateur	Waiting for your click in the browser
+Recherche d'une copie vérifiée	Looking for a verified copy
+Copie vérifiée (archive.org)	Verified copy (archive.org)
+Empreinte vérifiée : identique à l'ISO de Microsoft	Hash checked: identical to Microsoft's ISO
+Recherche d'une copie identique à l'ISO de Microsoft sur archive.org (empreinte connue)…	Looking on archive.org for a copy identical to Microsoft's ISO (known hash)…
+Copie trouvée : archive.org/details/{*} (taille et SHA-1 identiques à ceux de Microsoft).	Copy found: archive.org/details/{0} (same size and SHA-1 as Microsoft's).
+Copie archive.org/details/{*} : {*}	Copy archive.org/details/{0}: {1}
+Aucune copie vérifiée disponible pour l'instant : passage par l'hébergeur de massgrave.dev.	No verified copy available right now: using massgrave.dev's file host.
+Ce serveur ne sert pas le fichier attendu ({*}).	This server doesn't serve the expected file ({0}).
+Copie vérifiée : téléchargement depuis {*} en {*} morceaux à la fois ({*}) vers {*}.	Verified copy: downloading from {0} in {1} parts at once ({2}) to {3}.
+connexion perdue ({*}). Relance le téléchargement : il reprendra là où il s'est arrêté.	connection lost ({0}). Start the download again: it will resume where it stopped.
+téléchargement incomplet. Relance-le : il reprendra là où il s'est arrêté.	incomplete download. Start it again: it will resume where it stopped.
+Empreinte SHA-256 différente de celle de l'ISO de Microsoft ({*} au lieu de {*}) : fichier abîmé ou modifié, il est supprimé.	SHA-256 hash differs from Microsoft's ISO ({0} instead of {1}): damaged or modified file, it is deleted.
+SHA-256 vérifié : identique à l'ISO de Microsoft {*} ({*}).	SHA-256 checked: identical to Microsoft's ISO {0} ({1}).
+Arrêter le téléchargement de Windows ? Il faudra le recommencer.	Stop the Windows download? It will have to start over.
+ISO : clique sur le bouton de téléchargement dans la fenêtre de Tweakium	ISO: click the download button in the Tweakium window
+ISO : recherche d'une copie vérifiée…	ISO: looking for a verified copy…
+ISO : en attente de ton clic dans le navigateur	ISO: waiting for your click in the browser
+ISO reçu par la fenêtre de Tweakium : {*}	ISO received by the Tweakium window: {0}
+Téléchargement de l'ISO arrêté.	ISO download stopped.
+Fenêtre fermée avant le téléchargement : rien n'a été téléchargé.	Window closed before the download: nothing was downloaded.
+{*} bloque les programmes (vérification humaine). La page du fichier s'ouvre dans ton navigateur : clique sur le bouton de téléchargement. Tweakium suit le téléchargement dans {*} et reprend l'ISO tout seul.	{0} blocks programs (human check). The file's page opens in your browser: click the download button. Tweakium follows the download in {1} and picks the ISO up by itself.
+Essai de la fenêtre intégrée	In-app window test
+Essai fini	Test finished
+Cet ISO est déjà sur ton PC : {*}. Il est repris sans être téléchargé à nouveau (supprime-le si tu veux le retélécharger).	This ISO is already on your PC: {0}. It is used as is, without downloading it again (delete it if you want to download it again).
+ISO (navigateur) : {*} reçus, {*}/s.	ISO (browser): {0} received, {1}/s.
+Téléchargement lent : le débit dépend surtout de {*}, un hébergeur gratuit qui varie beaucoup selon l'heure (de quelques centaines de Ko/s à plusieurs dizaines de Mo/s). Laisse-le continuer : il accélère souvent tout seul.	Slow download: the speed mostly depends on {0}, a free host whose speed varies a lot with the time of day (from a few hundred KB/s to several tens of MB/s). Let it continue: it often speeds up on its own.
+Ton navigateur a reçu {*} puis plus rien. S'il attend ta réponse, ouvre ses téléchargements et clique sur « Conserver » (ou choisis le dossier Téléchargements).	Your browser received {0}, then nothing more. If it is waiting for your answer, open its downloads and click "Keep" (or choose the Downloads folder).
+Ton navigateur attend peut-être ta réponse (« Conserver »)	Your browser may be waiting for your answer ("Keep")
+Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Stop following the download? Your browser keeps going on its own: cancel it in its downloads if you don't want it anymore.
+Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium no longer follows the download. Your browser keeps going on its own: cancel it in its downloads if you don't want it anymore.
+Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Stop computing the hash? The ISO is kept: click "Download the ISO" again to pick it up.
+Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Hash computation stopped. The ISO is kept: click "Download the ISO" again to pick it up.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Tweakium window where a file host's page opens (you click there yourself); its libraries are included in the exe.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Public copies of the ISOs, used only if their hash is Microsoft's.
+Licence BSD	BSD license
+Inclus dans Tweakium	Included in Tweakium
+Bibliothèques livrées dans l'exe, avec leur licence.	Libraries shipped inside the exe, with their license.
+Pubs bloquées : {*}.	Ads blocked: {0}.
+ISO en téléchargement…	ISO downloading…
+L'ISO se télécharge encore (étape 1) : « Créer l'ISO » revient tout seul à la fin. Tu peux aussi choisir un autre ISO.	The ISO is still downloading (step 1): "Create the ISO" comes back by itself at the end. You can also choose another ISO.
+L'ISO se télécharge encore (étape 1) : « Créer la clé » revient tout seul à la fin.	The ISO is still downloading (step 1): "Create the drive" comes back by itself at the end.
+L'ISO se télécharge à l'étape 1 : il sera pris tout seul à la fin.	The ISO is downloading in step 1: it will be picked up by itself at the end.
+Windows {*} ({*}, 64 bits) se télécharge directement chez Microsoft : le fichier officiel, rapide, sans clic ni page à ouvrir.\n\nVers : {*}\n\nSi Microsoft refuse la demande (cela arrive), Tweakium prend l'ISO sur massgrave.dev à la place. Continuer ?	Windows {0} ({1}, 64-bit) downloads straight from Microsoft: the official file, fast, with no click and no page to open.\n\nTo: {2}\n\nIf Microsoft refuses the request (it happens), Tweakium takes the ISO from massgrave.dev instead. Continue?
+Tweakium : ISO Windows LTSC	Tweakium: Windows LTSC ISO
+{*}, langue {*}.	{0}, language {1}.
+Microsoft ne propose pas les LTSC en téléchargement public, mais leur empreinte officielle est connue : Tweakium télécharge l'ISO depuis des copies d'archive.org (plusieurs serveurs à la fois), sans clic, et le supprime si son SHA-256 n'est pas celui de Microsoft.\n\nSi aucune copie n'est disponible, la page de l'hébergeur listé par massgrave.dev s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur son bouton de téléchargement. Continuer ?	Microsoft doesn't offer LTSC as a public download, but its official hash is known: Tweakium downloads the ISO from copies on archive.org (several servers at once), with no click, and deletes it if its SHA-256 isn't Microsoft's.\n\nIf no copy is available, the page of the file host listed by massgrave.dev opens in a Tweakium window, with ads blocked: you click its download button. Continue?
+Recherche de copies identiques à l'ISO de Microsoft sur archive.org (empreinte connue)…	Looking on archive.org for copies identical to Microsoft's ISO (known hash)…
+Copies trouvées : {*} sur archive.org (taille et SHA-1 identiques à ceux de Microsoft).	Copies found: {0} on archive.org (same size and SHA-1 as Microsoft's).
+Copies archive.org : {*}	archive.org copies: {0}
+Microsoft n'a pas donné de lien direct (il bloque parfois ces demandes) : l'ISO est pris sur massgrave.dev à la place.	Microsoft didn't give a direct link (it sometimes blocks these requests): the ISO is taken from massgrave.dev instead.
+Aucun serveur d'archive.org ne sert le fichier attendu pour l'instant.	No archive.org server serves the expected file right now.
+Copie vérifiée : téléchargement depuis {*} serveur(s) d'archive.org à la fois ({*} connexions, {*}) vers {*}.	Verified copy: downloading from {0} archive.org server(s) at once ({1} connections, {2}) to {3}.
+le serveur ne sert plus de morceaux (code {*})	the server no longer serves parts (code {0})
+morceau incomplet	incomplete part
+Windows 11 et Windows 10 viennent directement de Microsoft (lien officiel obtenu avec Fido), sans clic ni page à ouvrir.\nLes LTSC 2024 ne sont pas proposés au public par Microsoft : massgrave.dev liste les fichiers Microsoft, hébergés chez des tiers. Leur empreinte officielle est connue pour toutes les langues : Tweakium les prend directement sur des copies d'archive.org, plusieurs serveurs à la fois, et ne les garde que si leur SHA-256 est celui de Microsoft. Si aucune copie ne répond, la page de l'hébergeur s'ouvre dans une fenêtre de Tweakium, pubs bloquées : tu cliques sur le bouton de téléchargement et le fichier arrive directement dans le bon dossier.\nSi un disque de sauvegarde est choisi à l'étape 2, l'ISO va dans son dossier ISO ; sinon dans Téléchargements. La progression s'affiche sous le bouton.	Windows 11 and Windows 10 come straight from Microsoft (official link obtained with Fido), with no click and no page to open.\nMicrosoft doesn't offer LTSC 2024 to the public: massgrave.dev lists the Microsoft files, hosted by third parties. Their official hash is known for every language: Tweakium takes them straight from copies on archive.org, several servers at once, and keeps them only if their SHA-256 is Microsoft's. If no copy answers, the file host's page opens in a Tweakium window, with ads blocked: you click the download button and the file goes straight into the right folder.\nIf a backup disk is chosen in step 2, the ISO goes into its ISO folder; otherwise into Downloads. Progress shows under the button.
+Les serveurs de Microsoft ont refusé le téléchargement : l'ISO est pris sur massgrave.dev à la place.	Microsoft's servers refused the download: the ISO is taken from massgrave.dev instead.
+Windows garde moins de processeur pour les tâches de fond pendant que tu joues (10 % au lieu de 20 %).	Windows keeps less processor time for background tasks while you play (10% instead of 20%).
+Windows compresse les données peu utilisées de la mémoire vive (RAM) pour faire de la place. Une fois coupé, il ne le fait plus.	Windows compresses rarely used data in memory (RAM) to make room. Once turned off, it no longer does.
+Personne en particulier : aucune mesure ne montre de gain en jeu. Seulement pour essayer, avec 16 Go de mémoire ou plus.	Nobody in particular: no measurement shows a gain in games. Only to try it, with 16 GB of memory or more.
+Quand la mémoire se remplit, Windows écrit beaucoup plus sur le disque au lieu de compresser, et le PC peut ralentir.	When memory fills up, Windows writes much more to the disk instead of compressing, and the PC can slow down.
+Les PC dédiés au jeu, sans WhatsApp, Teams ni Mobile connecté en version Store. Aucun gain en jeu mesurable.	PCs used only for gaming, without the Store versions of WhatsApp, Teams or Phone Link. No measurable gain in games.
+WhatsApp, le nouveau Teams, Mobile connecté et les autres applis du Store n'envoient plus de notifications quand elles sont fermées.	WhatsApp, the new Teams, Phone Link and other Store apps no longer send notifications when they are closed.
+Menus instantanés	Instant menus
+Les menus s'ouvrent sans attendre (8 ms au lieu de 400 ms).	Menus open without waiting (8 ms instead of 400 ms).
+Personne en particulier : aucun gain mesuré en jeu, car le jeu au premier plan n'est jamais bridé.	Nobody in particular: no measured gain in games, because the game in the foreground is never throttled.
+Le PC consomme plus. Sur un processeur Intel récent, les tâches de fond peuvent prendre les grands cœurs dont le jeu a besoin. Sur un portable, la batterie dure moins.	The PC uses more power. On a recent Intel processor, background tasks can take the big cores the game needs. On a laptop, the battery lasts less.
+Ceux qui veulent décider quand le PC télécharge, et qui ne jouent pas au Game Pass.	Those who want to decide when the PC downloads, and who don't play Game Pass.
+Les Services de jeux et l'appli Xbox ne se mettent plus à jour seuls non plus : un jeu Game Pass peut refuser de se lancer tant que tu ne les as pas mis à jour (page Outils).	Gaming Services and the Xbox app no longer update by themselves either: a Game Pass game may refuse to start until you update them (Tools page).
+Allume l'hyperviseur de Windows : quelques jeux perdent un peu d'images par seconde, et d'anciennes versions de VirtualBox ou d'émulateurs Android ne démarrent plus. Un peu de place disque, et un redémarrage.	Turns on the Windows hypervisor: a few games lose some frames per second, and old versions of VirtualBox or Android emulators no longer start. A little disk space, and a restart.
+Allume l'hyperviseur de Windows : quelques jeux perdent un peu d'images par seconde, et d'anciennes versions de VirtualBox ou d'émulateurs Android ne démarrent plus. Un peu de place disque, et un redémarrage. Pas disponible sur les éditions Famille.	Turns on the Windows hypervisor: a few games lose some frames per second, and old versions of VirtualBox or Android emulators no longer start. A little disk space, and a restart. Not available on Home editions.
+La barre des tâches affiche de petits boutons, pour laisser plus de place aux fenêtres.	The taskbar shows small buttons, to leave more room for windows.
+Ceux qui veulent plus de place à l'écran. Il faut Windows 11 24H2 à jour (juin 2025 ou plus récent).	Those who want more room on screen. Requires an up-to-date Windows 11 24H2 (June 2025 or later).
+Un nouvel appareil (carte Wi-Fi, carte réseau, manette…) peut ne pas marcher tant que tu n'as pas installé son pilote toi-même.	A new device (Wi-Fi card, network card, controller…) may not work until you install its driver yourself.
+Tu mets tes pilotes à jour toi-même. Sur un Windows tout neuf, la carte Wi-Fi ou réseau peut rester sans pilote.	You update your drivers yourself. On a brand-new Windows, the Wi-Fi or network card may stay without a driver.
+Les joueurs exigeants qui veulent exactement le même mouvement dans tous les jeux, même les vieux qui utilisent la souris de Windows. Écran réglé à 100 % seulement.	Demanding gamers who want exactly the same movement in every game, even old ones that use the Windows mouse. Only with the display set to 100%.
+La souris paraît plus lente au début : règle la sensibilité dans le logiciel de ta souris ou dans le jeu. Les courbes sont faites pour un affichage à 100 % : à 125 % ou 150 %, le curseur ne va plus à la même vitesse.	The mouse feels slower at first: adjust the sensitivity in your mouse software or in the game. The curves are made for a 100% display: at 125% or 150%, the cursor no longer moves at the same speed.
+L'antivirus de Windows (Defender) n'analyse plus les dossiers de jeux trouvés sur ce PC (Steam, Epic, GOG, Ubisoft, EA, Xbox, Riot) ni les caches de shaders des pilotes Nvidia et AMD. Les chargements et les mises à jour de jeux sont moins freinés.	The Windows antivirus (Defender) no longer scans the game folders found on this PC (Steam, Epic, GOG, Ubisoft, EA, Xbox, Riot) or the Nvidia and AMD driver shader caches. Game loading and updates are slowed down less.
+Un fichier piégé caché dans un dossier de jeux ou un cache de shaders ne serait pas repéré. Sans effet avec un autre antivirus.	A malicious file hidden in a game folder or a shader cache would not be detected. No effect with another antivirus.
+Ne plus baisser le son pendant les appels	Stop lowering the sound during calls
+Pendant un appel (Discord, Teams…), Windows baisse de 80 % le son de tout le reste, et le jeu devient presque muet dès que quelqu'un parle. Ce réglage choisit « Ne rien faire » dans les options de son de Windows.	During a call (Discord, Teams…), Windows lowers all other sound by 80%, and the game goes almost silent as soon as someone speaks. This setting picks “Do nothing” in the Windows sound options.
+Les joueurs qui parlent sur Discord en jouant.	Gamers who talk on Discord while playing.
+Rien. La musique ou le jeu ne baissent plus tout seuls pendant un appel : règle le volume toi-même.	Nothing. Music or the game no longer gets quieter by itself during a call: set the volume yourself.
+TRIM activé pour les SSD	TRIM turned on for SSDs
+Le TRIM prévient le SSD des fichiers supprimés, pour qu'il range sa place libre et reste rapide. Windows l'active de lui-même, mais de vieux outils d'optimisation le coupent : ce réglage le remet.	TRIM tells the SSD which files were deleted, so it can tidy up its free space and stay fast. Windows turns it on by itself, but old optimization tools turn it off: this setting puts it back.
+Tous les PC avec un SSD. Sans effet sur un disque dur.	Every PC with an SSD. No effect on a hard drive.
+Couper NetBIOS sur TCP/IP	Turn off NetBIOS over TCP/IP
+NetBIOS est un ancien protocole de réseau local : Windows garde pour lui un service à l'écoute sur chaque carte réseau. Ce réglage le coupe sur chaque carte présente. Le partage de fichiers moderne continue de marcher.	NetBIOS is an old local network protocol: Windows keeps a service listening for it on every network card. This setting turns it off on every card present. Modern file sharing keeps working.
+Ceux qui n'ont ni vieux NAS ni vieille imprimante réseau. C'est du ménage : aucun gain en jeu.	Those with no old NAS or old network printer. It's a cleanup: no gain in games.
+Les très vieux NAS, imprimantes réseau et jeux en réseau local qui cherchent les PC par leur nom NetBIOS ne les trouvent plus. Une carte réseau ajoutée plus tard n'est pas réglée : annule puis réapplique.	Very old NAS boxes, network printers and LAN games that look for PCs by their NetBIOS name no longer find them. A network card added later is not set: undo, then apply again.
+Aucun gain mesuré, et le disque travaille plus.	No measured gain, and the disk works harder.
+De petits boutons dans la barre des tâches.	Small buttons in the taskbar.
+La carte graphique prévient le processeur plus directement.	The graphics card signals the processor more directly.
+Les applis du Store fermées n'envoient plus de notifications.	Closed Store apps no longer send notifications.
+Le jeu ne devient plus muet quand on te parle sur Discord.	The game no longer goes silent when someone talks to you on Discord.
+Le SSD range sa place libre et reste rapide.	The SSD tidies up its free space and stays fast.
+Un ancien protocole de réseau local en moins.	One less old local network protocol.
+Ceux qui veulent essayer, avec une carte graphique récente. Le gain est très faible.	Those who want to try it, with a recent graphics card. The gain is very small.
+Les cartes récentes sont souvent déjà dans ce mode, et aucune mesure ne montre de gain en images par seconde. Sur certaines vieilles cartes, le PC peut ne plus afficher d'image au démarrage : il faut alors annuler en mode sans échec. Une mise à jour du pilote peut remettre l'ancien mode.	Recent cards are often already in this mode, and no measurement shows a gain in frames per second. On some old cards, the PC may show no picture at startup: you then have to undo it in safe mode. A driver update can bring back the old mode.
+Finir maintenant les tâches de fond de Windows	Finish Windows background tasks now
+Windows garde des tâches pour les moments où le PC ne fait rien (maintenance, optimisation, préparation des applis). Cette action les lance tout de suite, ce qui est utile après une installation : elles ne viendront plus ralentir une partie ou fausser une mesure de FPS. Le processeur et le disque travaillent quelques minutes : suis-les dans le Gestionnaire des tâches.	Windows keeps some tasks for when the PC is idle (maintenance, optimization, app preparation). This action runs them right away, which is useful after an installation: they won't slow down a game or skew an FPS measurement later. The processor and disk work for a few minutes: watch them in Task Manager.
+Recommandé + moins de latence en jeu. Xbox, manettes, Store, notifications et anti-triche intacts.	Recommended + less latency in games. Xbox, controllers, Store, notifications and anti-cheat intact.
+Ne touche pas à la batterie ni aux capteurs : pas de plan Performances ultimes, veille prolongée, économies USB et capteurs gardés.	Leaves the battery and sensors alone: no Ultimate Performance plan; hibernation, USB power saving and sensors kept.
+Une sauvegarde de Windows (Historique des fichiers, image système, sauvegarde Windows)	A Windows backup (File History, system image, Windows Backup)
+Le contrôle parental de Microsoft (Microsoft Family Safety)	Microsoft parental controls (Microsoft Family Safety)
+Ajouter une langue à Windows (affichage ou clavier)	Adding a language to Windows (display or keyboard)
+Les applis Courrier, Calendrier ou Contacts de Windows	The Windows Mail, Calendar or People apps
+Un stylet ou une tablette graphique	A pen or a graphics tablet
+Sauvegarde	Backup
+Langues	Languages
+Courrier et calendrier	Mail and calendar
+Stylet	Pen
+Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.	Small taskbar buttons exist from Windows 11 24H2 onward.
+Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.	On a laptop, hibernation protects your work when the battery is almost empty: keep it.
+Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.	On a laptop, this setting drains the battery faster and makes it run hot.
+Réduit la part de processeur que le planificateur multimédia de Windows (MMCSS) garde pour les tâches de fond (20 % → 10 %). Le gain est rarement mesurable sur un processeur de 6 cœurs ou plus ; inclus parce que sans risque. Les autres valeurs des tweakers ne sont plus écrites : aucun jeu, ancien ou récent, n'utilise les priorités de la tâche « Games », et couper NetworkThrottlingIndex augmente la latence de la carte réseau au lieu de la baisser (mesures de latence du pilote réseau).	Lowers the share of processor time that the Windows multimedia scheduler (MMCSS) keeps for background tasks (20% → 10%). The gain is rarely measurable on a processor with 6 cores or more; included because it is safe. The other values from tweakers are no longer written: no game, old or new, uses the priorities of the “Games” task, and turning off NetworkThrottlingIndex raises network card latency instead of lowering it (network driver latency measurements).
+Windows compresse la RAM peu utilisée pour en libérer. Les mesures ne montrent aucun gain en jeu à la couper : quand la mémoire se remplit, Windows écrit alors beaucoup plus sur le disque (fichier d'échange) au lieu de compresser. Avec 8 Go ou moins, Tweakium cache ce réglage. Repris du script « Memory Compression » d'Ultimate. Dans aucun profil.	Windows compresses rarely used RAM to free some up. Measurements show no gain in games from turning it off: when memory fills up, Windows then writes much more to the disk (page file) instead of compressing. With 8 GB or less, Tweakium hides this setting. Taken from Ultimate's “Memory Compression” script. In no profile.
+Aucun gain mesuré. Quand la mémoire se remplit, le PC écrit beaucoup plus sur le disque et peut ralentir, surtout avec peu de mémoire.	No measured gain. When memory fills up, the PC writes much more to the disk and can slow down, especially with little memory.
+Les applis du type Store (Météo, Photos, mais aussi WhatsApp, le nouveau Teams, Mobile connecté ou l'appli Xbox) ne tournent plus en tâche de fond. Les programmes classiques (Steam, Discord, launchers) ne sont pas concernés. Aucun gain en jeu mesurable : seulement dans le profil Minimal.	Store-type apps (Weather, Photos, but also WhatsApp, the new Teams, Phone Link or the Xbox app) no longer run in the background. Classic programs (Steam, Discord, launchers) are not affected. No measurable gain in games: only in the Minimal profile.
+Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) et pour les caches de shaders des pilotes Nvidia et AMD : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique.	Adds a Microsoft Defender exclusion for the game folders found on this PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) and for the Nvidia and AMD driver shader caches: loading, shader compilation and game updates are no longer slowed down by scanning every file. The folders are looked up when you apply: after adding a game library, undo then apply again.
+Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Les caches de shaders sont des dossiers où n'importe quel programme peut écrire. Sans effet si tu utilises un autre antivirus que Defender.	What's in these folders is no longer scanned: only put games from trusted sources there. Shader caches are folders any program can write to. No effect if you use an antivirus other than Defender.
+Quand Windows détecte un appel (Discord, Teams, Skype…), il baisse de 80 % le son de tout le reste : le jeu devient presque muet dès que quelqu'un parle. Ce réglage choisit « Ne rien faire » dans Son > Communications.	When Windows detects a call (Discord, Teams, Skype…), it lowers all other sound by 80%: the game goes almost silent as soon as someone speaks. This setting picks “Do nothing” in Sound > Communications.
+Aucun. La musique ou le jeu ne baissent plus tout seuls pendant un appel : règle le volume toi-même.	None. Music or the game no longer gets quieter by itself during a call: set the volume yourself.
+Le TRIM prévient le SSD des fichiers supprimés, pour qu'il range sa place libre et reste rapide. Windows l'active de lui-même, mais de vieux outils d'optimisation le coupent (DisableDeleteNotification = 1). Ce réglage le remet. Sans effet sur un disque dur.	TRIM tells the SSD which files were deleted, so it can tidy up its free space and stay fast. Windows turns it on by itself, but old optimization tools turn it off (DisableDeleteNotification = 1). This setting puts it back. No effect on a hard drive.
+NetBIOS est un ancien protocole de partage en réseau local : Windows garde pour lui un service à l'écoute sur chaque carte réseau. Le couper retire ce service inutile sur la plupart des PC. Le partage de fichiers moderne (SMB par nom ou adresse) continue de marcher. Réglé sur chaque carte réseau présente : refais-le après avoir ajouté une carte.	NetBIOS is an old local network sharing protocol: Windows keeps a service listening for it on every network card. Turning it off removes this service, useless on most PCs. Modern file sharing (SMB by name or address) keeps working. Set on every network card present: do it again after adding a card.
+Les très vieux NAS, imprimantes réseau et jeux en réseau local qui cherchent les PC par leur nom NetBIOS ne les trouvent plus. Aucun gain en jeu.	Very old NAS boxes, network printers and LAN games that look for PCs by their NetBIOS name no longer find them. No gain in games.
+Menus qui s'ouvrent sans délai (MenuShowDelay 8 ms au lieu de 400). La valeur HungAppTimeout de CAPET (appli « ne répond pas » après 1 s au lieu de 5) n'est plus écrite : un jeu qui charge une seconde de trop était grisé « Ne répond pas » et ses commandes figées.	Menus that open with no delay (MenuShowDelay 8 ms instead of 400). CAPET's HungAppTimeout value (app “not responding” after 1 s instead of 5) is no longer written: a game that took one second too long to load was greyed out as “Not responding” with frozen controls.
+Windows ne bride plus les programmes en arrière-plan pour économiser de l'énergie. Aucun gain mesuré en jeu : le jeu au premier plan n'est jamais bridé, et OBS se retire lui-même de ce bridage. Sur un processeur à deux sortes de cœurs (Intel 12e génération et plus), les tâches de fond ne sont plus envoyées sur les petits cœurs. Dans aucun profil.	Windows no longer throttles background programs to save power. No measured gain in games: the game in the foreground is never throttled, and OBS removes itself from this throttling. On a processor with two kinds of cores (Intel 12th gen and later), background tasks are no longer sent to the small cores. In no profile.
+Consommation plus haute. Sur un processeur Intel récent, les tâches de fond peuvent prendre les grands cœurs dont le jeu a besoin. Sur un portable, la batterie dure moins.	Higher power use. On a recent Intel processor, background tasks can take the big cores the game needs. On a laptop, the battery lasts less.
+Barre des tâches avec de petits boutons (Windows 11 24H2 de juin 2025 et plus récent).	Taskbar with small buttons (Windows 11 24H2 from June 2025 and later).
+Sans effet sur Windows 11 22H2 et 23H2, sans danger.	No effect on Windows 11 22H2 and 23H2, harmless.
+Tweakium {0} est disponible	Tweakium {0} is available
+Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.	You have {0}. Click here to update: your settings and everything you did are kept.
+Clique ici pour revenir dans Tweakium.	Click here to go back to Tweakium.
+Clique ici pour voir ce qui s'est passé.	Click here to see what happened.
+Tweakium a fini	Tweakium is done
+Tweakium a besoin de toi	Tweakium needs you
+Les notifications de Tweakium marchent	Tweakium's notifications work
+Elles arrivent ici quand Tweakium n'est pas devant toi. Clique dessus pour revenir dans Tweakium.	They show up here when Tweakium isn't in front of you. Click one to go back to Tweakium.
+Windows n'a pas pu afficher la notification.	Windows could not show the notification.
+Un travail de Tweakium	A Tweakium task
+Fermer Tweakium	Close Tweakium
+Garder Tweakium en fond ?	Keep Tweakium running in the background?
+Il reste près de l'horloge, sans fenêtre, pour te prévenir d'une nouvelle version, de la fin d'un téléchargement ou de réglages défaits par Windows. Clique sur son icône pour le rouvrir, clic droit pour le quitter.	It stays next to the clock, with no window, to tell you about a new version, a finished download or settings undone by Windows. Click its icon to open it again, right-click to quit.
+Ton choix est gardé : tu peux le changer dans À propos > Notifications.	Your choice is kept: you can change it in About > Notifications.
+En cours : {0}. Si tu quittes, ça s'arrête.	In progress: {0}. If you quit, it stops.
+Quitter	Quit
+Rester en fond	Stay in the background
+Une tâche est en cours	A task is running
+{0} n'est pas fini. Tweakium peut le finir en fond, près de l'horloge, et te prévenir quand c'est fait.	{0} isn't finished. Tweakium can finish it in the background, next to the clock, and tell you when it's done.
+Quitter quand même	Quit anyway
+Finir en fond	Finish in the background
+Tweakium reste en fond	Tweakium keeps running in the background
+Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter.	Click its icon next to the clock to open it again, or right-click it to quit.
+{0} n'est pas fini. Quitter Tweakium quand même ?	{0} isn't finished. Quit Tweakium anyway?
+Ouvrir Tweakium	Open Tweakium
+Quitter Tweakium	Quit Tweakium
+Notifications	Notifications
+Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.	Windows lets you know when Tweakium isn't in front of you: new version, finished download, undone settings.
+Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.	Only when Tweakium's window is minimized, hidden behind another one or kept in the background next to the clock: when it's in front of you, the window is enough.
+Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.	Clicking the notification brings Tweakium back on the right page. Nothing is sent over the Internet: Windows itself shows the notification.
+Nouvelle version de Tweakium	New version of Tweakium
+Une seule fois par version.	Only once per version.
+Fin d'un téléchargement ou d'une longue tâche	End of a download or a long task
+ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…	Windows ISO, "Create your ISO", USB drive, backup, installs, driver, Windows repair…
+Réglages défaits par Windows	Settings undone by Windows
+Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.	Checked every 3 hours while Tweakium stays open or in the background.
+Coupée	Off
+Quand tu fermes la fenêtre	When you close the window
+Tweakium te demande la prochaine fois.	Tweakium asks you next time.
+Tweakium reste près de l'horloge et te prévient. Clic droit sur son icône > Quitter pour le fermer.	Tweakium stays next to the clock and lets you know. Right-click its icon > Quit to close it.
+Tweakium se ferme. Si une tâche tourne encore, il te propose de la finir en fond.	Tweakium closes. If a task is still running, it offers to finish it in the background.
+Me demander	Ask me
+Windows n'affiche aucune notification	Windows shows no notifications
+Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.	They are turned off in Windows settings: Tweakium can't notify you as long as they stay off.
+Essayer une notification	Try a notification
+Notifications de Windows	Windows notifications
+Choisir IoT LTSC 2024	Pick IoT LTSC 2024
+Applis incluses	Included apps
+Store et Game Pass	Store and Game Pass
+Langues de l'ISO	ISO languages
+Licence	Licence
+Jouer, un PC rapide, un PC sans puce TPM	Gaming, a fast PC, a PC without a TPM chip
+Personne : il n'est plus corrigé	Nobody: it no longer gets fixes
+Correctifs seulement, jusqu'en octobre 2034	Fixes only, until October 2034
+Correctifs et une grande mise à jour par an	Fixes and one big update a year
+Correctifs seulement, jusqu'en octobre 2029	Fixes only, until October 2029
+Inclus d'office	Included out of the box
+Toutes les langues	Every language
+Presque toutes les langues	Almost every language
+Facultatifs	Optional
+Exigés	Required
+Vendue avec des appareils, par leurs fabricants	Sold with devices, by their manufacturers
+En vente partout, souvent déjà liée à ton PC	Sold everywhere, often already tied to your PC
+Vendue aux entreprises (contrat en volume)	Sold to businesses (volume licensing)
+Plus vendue par Microsoft	No longer sold by Microsoft
+Le Game Pass et le Store sans rien ajouter	Game Pass and the Store without adding anything
+Une entreprise avec une licence en volume	A business with a volume licence
+Ni Store, ni Copilot, ni widgets, ni pubs	No Store, no Copilot, no widgets, no ads
+Store, Xbox, Copilot, widgets, applis ajoutées	Store, Xbox, Copilot, widgets, added apps
+Les mêmes qu'IoT LTSC	Same as IoT LTSC
+Store, Xbox, applis ajoutées	Store, Xbox, added apps
+Plus aucune depuis octobre 2026	None since October 2026
+Absents, remis en un clic (page Outils)	Missing, added back in one click (Tools page)
+Anglais : l'étape 3 ajoute ta langue	English: step 3 adds your language
+En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	In games, frames per second barely change from one edition to another: what IoT LTSC gives you is a lighter, quieter Windows.
+Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	All of them are genuine Windows from Microsoft. For gaming and for most PCs, Tweakium recommends IoT LTSC 2024.
+TPM, Secure Boot	TPM, Secure Boot
+IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC only exists in English. Step 3 adds your language: {0}.
+IoT LTSC n'existe qu'en anglais.	IoT LTSC only exists in English.

@@ -30,7 +30,7 @@ namespace Tweakium
                     catch (Exception e)
                     {
                         Programme.Trace("Ligne non construite : " + e);
-                        visuel = U.Texte("(ligne illisible : " + e.Message + ")", Coul.Rouge, 12);
+                        visuel = U.Texte("(ligne illisible : " + e.Message + ")", Coul.Rouge, Police.Petit);
                     }
                     try { Actualiser(); } catch { }
                 }
@@ -289,7 +289,7 @@ namespace Tweakium
             var sp = U.Pile(Orientation.Horizontal);
             sp.Margin = new Thickness(2, 24, 0, 10);
             if (!string.IsNullOrEmpty(Glyphe)) { var g = U.Glyphe(Glyphe, 14, Coul.Discret); g.Margin = new Thickness(0, 0, 10, 0); sp.Children.Add(g); }
-            titre = U.Titre(Texte, 18);   // échelle : page 30, section 18, corps 13,5-15
+            titre = U.Titre(Texte, Police.Section);   // échelle : page 30, section 18, corps 13,5-15
             titre.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(titre);
             if (Cle == null) return sp;
@@ -319,7 +319,7 @@ namespace Tweakium
             var gl = U.Glyphe("E946", 15, Coul.Discret);
             gl.Margin = new Thickness(0, 1, 12, 0);
             gl.VerticalAlignment = VerticalAlignment.Top;
-            var tb = U.Texte(texte, Coul.Sous, 12.5);
+            var tb = U.Texte(texte, Coul.Sous, Police.Petit);
             tb.LineHeight = 19;
             U.Cellule(g, gl, 0); U.Cellule(g, tb, 1);
             c.Child = g;

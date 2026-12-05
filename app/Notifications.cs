@@ -1,0 +1,603 @@
+﻿// Tweakium : notifications de Windows (en bas à droite de l'écran, puis dans le centre de notifications).
+// Seulement quand Tweakium n'est pas devant toi : fenêtre réduite, cachée derrière une autre, ou gardée en fond près de
+// l'horloge. Devant toi, la barre de progression et les petits messages de la fenêtre suffisent.
+// - une nouvelle version de Tweakium est sortie (une seule fois par version) ;
+// - une longue tâche est finie : téléchargement de Windows, « Créer ton ISO », clé USB, sauvegarde, installations winget,
+//   pilote, réparation de Windows… (Progression.Terminee), ou ce que la fenêtre aurait affiché en bas (Toast) ;
+// - Windows a défait des réglages (vérifié toutes les 3 heures, comme le bandeau de l'Accueil, Surveillance.cs).
+// Un clic sur la notification ramène Tweakium devant, sur la bonne page.
+// Fermer la fenêtre : la première fois, Tweakium demande s'il doit rester en fond (icône près de l'horloge) ou quitter,
+// et garde la réponse (À propos > Notifications). Une tâche en cours peut toujours finir en fond.
+// Les notifications passent par l'icône de Tweakium près de l'horloge (Shell_NotifyIcon) : Windows 10 et 11 les montrent
+// comme les autres, et le clic revient bien à Tweakium, qui tourne en administrateur (une notification « WinRT » ne
+// pourrait pas lui renvoyer le clic). Rien n'est envoyé sur Internet : c'est Windows qui les affiche.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using SD = System.Drawing;
+using WF = System.Windows.Forms;
+
+namespace Tweakium
+{
+    public static class Notifications
+    {
+        // Les trois sortes de notifications, allumées d'office.
+        public const string Maj = "MiseAJour", Taches = "Taches", Defaits = "Defaits";
+        public const string NomRamener = @"Global\Tweakium.Ramener";   // un 2e Tweakium lancé ramène celui qui est ouvert
+        const int DureeMinTache = 15;   // secondes : en dessous, la tâche finit pendant que tu regardes encore
+
+        static FenetrePrincipale fp;
+        static WF.NotifyIcon icone;
+        static bool enFond;              // fenêtre cachée : Tweakium reste près de l'horloge
+        static bool quitter;             // vraie fermeture (menu de l'icône, Windows qui s'éteint)
+        static string pageAuClic;
+        static Action actionAuClic;
+        static DateTime derniereTache = DateTime.MinValue;
+        static WindowState dernierEtat = WindowState.Normal;
+        static bool rechercheDepuisMenu, exemple;
+        public static event Action Change;
+
+        public static bool EnFond { get { return enFond; } }
+
+        // Captures et auto-test : pas de vraie notification, et la croix ferme vraiment.
+        static bool Essais { get { return Captures.Dossier != null || AutoTest.Fichier != null || CapturesPages.Dossier != null; } }
+
+        // ----- Préférences (C:\ProgramData\Tweakium\notifications.json) -----
+        static Dictionary<string, object> prefs;
+        static string Fichier { get { return Path.Combine(Programme.Dossier, "notifications.json"); } }
+        static Dictionary<string, object> Prefs
+        {
+            get
+            {
+                if (prefs == null)
+                {
+                    try { if (File.Exists(Fichier)) prefs = J.D(J.Lire(J.LireFichier(Fichier))); } catch { }
+                    if (prefs == null) prefs = new Dictionary<string, object>();
+                }
+                return prefs;
+            }
+        }
+        static void Enregistrer()
+        {
+            try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(Fichier, J.Ecrire(Prefs), new UTF8Encoding(true)); }
+            catch (Exception e) { Programme.Trace("Notifications : préférences non enregistrées : " + e.Message); }
+        }
+        public static bool Voulue(string sorte) { return J.V(Prefs, sorte) == null || J.B(Prefs, sorte); }
+        public static void Vouloir(string sorte, bool oui) { Prefs[sorte] = oui; Enregistrer(); }
+
+        // Quand on ferme la fenêtre : "" = demander (la première fois), "fond" = rester près de l'horloge, "quitter".
+        public static string Fermeture
+        {
+            get { string f = J.S(Prefs, "Fermeture"); return f == "fond" || f == "quitter" ? f : ""; }
+            set { Prefs["Fermeture"] = value ?? ""; Enregistrer(); if (Change != null) Change(); }
+        }
+
+        // ----- Branchement sur la fenêtre -----
+        public static void Init(FenetrePrincipale f)
+        {
+            fp = f;
+            var w = f.Fenetre;
+            w.Closing += QuandFermeture;
+            w.StateChanged += delegate { if (w.WindowState != WindowState.Minimized) dernierEtat = w.WindowState; };
+            // De retour devant la fenêtre : les notifications de Tweakium n'ont plus lieu d'être (l'icône part avec elles).
+            w.Activated += delegate { if (!enFond && !exemple) RetirerIcone(); };
+            if (Application.Current != null)
+            {
+                Application.Current.SessionEnding += delegate { quitter = true; };   // Windows s'éteint : on ne retient rien
+                Application.Current.Exit += delegate { Fin(); };
+            }
+            Progression.Terminee += TacheFinie;
+            var t = new DispatcherTimer();
+            t.Interval = TimeSpan.FromHours(3);
+            t.Tick += delegate { VerifierDefaits(); };
+            t.Start();
+            EcouterRamener();
+        }
+
+        // La fenêtre (ou une de ses fenêtres de dialogue) est devant toi.
+        public static bool FenetreDevant
+        {
+            get
+            {
+                if (fp == null || enFond) return false;
+                var w = fp.Fenetre;
+                if (!w.IsVisible || w.WindowState == WindowState.Minimized) return false;
+                if (Application.Current == null) return w.IsActive;
+                foreach (Window x in Application.Current.Windows) if (x.IsActive) return true;
+                return false;
+            }
+        }
+
+        // ----- Envoyer -----
+        // true = la notification est partie. forcer : même devant la fenêtre et quel que soit le réglage (bouton « Essayer »).
+        public static bool Envoyer(string sorte, string titre, string texte, bool ok, string page, Action action, bool forcer)
+        {
+            if (!forcer && (Essais || !Voulue(sorte) || FenetreDevant)) return false;
+            try
+            {
+                MontrerIcone();
+                pageAuClic = page;
+                actionAuClic = action;
+                icone.ShowBalloonTip(10000, Couper(titre, 63), Couper(string.IsNullOrEmpty(texte) ? " " : texte, 255), ok ? WF.ToolTipIcon.None : WF.ToolTipIcon.Warning);
+                Programme.Trace("Notification : " + titre);
+                return true;
+            }
+            catch (Exception e) { Programme.Trace("Notification impossible : " + e.Message); return false; }
+        }
+
+        static string Couper(string s, int max)
+        {
+            s = s ?? "";
+            return s.Length <= max ? s : s.Substring(0, max - 1) + "…";
+        }
+
+        // Une nouvelle version est sortie (MiseAJour.Verifier) : une seule notification par version, jamais pour une version ignorée.
+        public static void NouvelleVersion(string v)
+        {
+            if (string.IsNullOrEmpty(v)) return;
+            bool demandee = rechercheDepuisMenu;
+            rechercheDepuisMenu = false;
+            if (!demandee && (BandeauMaj.Ignoree(v) || J.S(Prefs, "VersionSignalee") == v)) return;
+            if (Envoyer(Maj, L.F("Tweakium {0} est disponible", v),
+                        L.F("Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.", Programme.Version),
+                        true, null, delegate { BandeauMaj.Montrer(true); }, demandee))
+            {
+                Prefs["VersionSignalee"] = v;
+                Enregistrer();
+            }
+        }
+
+        // Recherche lancée depuis le menu de l'icône : la réponse arrive aussi en notification (à jour, ou GitHub injoignable).
+        public static void ApresRecherche()
+        {
+            if (!rechercheDepuisMenu || MiseAJour.Version != null) return;
+            rechercheDepuisMenu = false;
+            if (MiseAJour.Injoignable) Envoyer(Maj, L.T("GitHub ne répond pas"), L.T("Vérifie ta connexion à Internet, puis réessaie."), false, "À propos", null, true);
+            else if (MiseAJour.Verifiee) Envoyer(Maj, L.T("Tweakium est à jour"), L.T("Tu as la " + Programme.Version + ", la dernière version publiée."), true, "À propos", null, true);
+        }
+
+        // Une opération avec une barre de progression vient de finir (fil de la fenêtre).
+        static void TacheFinie(Operation o)
+        {
+            if (o == null || !o.Montree || Progression.Exemple) return;
+            if (o.Cle == "maj" || o.Cle == "essai-fenetre") return;   // mise à jour de Tweakium : son bandeau s'en charge
+            if ((o.FinLe - o.Debut).TotalSeconds < DureeMinTache) return;
+            string suite = o.Etat == 1 ? L.T("Clique ici pour revenir dans Tweakium.") : L.T("Clique ici pour voir ce qui s'est passé.");
+            if (Envoyer(Taches, L.T(o.Titre ?? o.Cle ?? "Tweakium"), Progression.TexteFin(o) + "\n" + suite, o.Etat == 1, o.Page, null, false))
+                derniereTache = DateTime.Now;
+        }
+
+        // Ce que la fenêtre affiche en bas (« 12 réglages faits », « Carte réseau : appliqué »…) quand tu n'es pas devant.
+        public static void DepuisFenetre(string message, bool ok)
+        {
+            if (string.IsNullOrEmpty(message) || fp == null || FenetreDevant || Essais) return;
+            if ((DateTime.Now - derniereTache).TotalSeconds < 5) return;   // la fin de la même tâche vient d'être annoncée
+            Envoyer(Taches, ok ? L.T("Tweakium a fini") : L.T("Tweakium a besoin de toi"), L.T(message), ok, null, null, false);
+        }
+
+        // Réglages défaits par Windows (une mise à jour, souvent) : vérifiés toutes les 3 heures quand tu n'es pas devant.
+        static void VerifierDefaits()
+        {
+            if (Essais || !Voulue(Defaits) || FenetreDevant || Cat.Reglages.Count == 0 || Etat.Ids.Count == 0) return;
+            var ids = Etat.Ids.ToList();
+            List<Reglage> nouveaux = null;
+            U.Fond(delegate { nouveaux = Surveillance.ASignaler(ids); }, delegate
+            {
+                if (nouveaux == null || nouveaux.Count == 0 || FenetreDevant) return;
+                int n = nouveaux.Count;
+                string titre = L.T(n > 1 ? "Windows a défait " + n + " de tes réglages" : "Windows a défait un de tes réglages");
+                string texte = string.Join(", ", nouveaux.Take(3).Select(t => t.Nom).ToArray()) + (n > 3 ? "…" : "") + "\n" + L.T("Clique ici pour les remettre en un clic.");
+                Envoyer(Defaits, titre, texte, false, "Accueil", delegate { Statuts.Rafraichir(true); }, false);
+            });
+        }
+
+        // Bouton « Essayer une notification » (À propos).
+        public static void Essai()
+        {
+            if (!Envoyer(Taches, L.T("Les notifications de Tweakium marchent"), L.T("Elles arrivent ici quand Tweakium n'est pas devant toi. Clique dessus pour revenir dans Tweakium."), true, "À propos", null, true))
+                Toast.Montrer("Windows n'a pas pu afficher la notification.", null, null, false);
+        }
+
+        // ----- Ramener la fenêtre devant -----
+        public static void Ramener(string page, Action action)
+        {
+            if (fp == null) return;
+            var w = fp.Fenetre;
+            enFond = false;
+            try
+            {
+                if (!w.IsVisible) w.Show();
+                if (w.WindowState == WindowState.Minimized) w.WindowState = dernierEtat;
+                w.Activate();
+                // Windows ne laisse pas toujours une fenêtre passer devant d'elle-même : un instant au premier plan.
+                w.Topmost = true;
+                w.Topmost = false;
+                w.Focus();
+            }
+            catch (Exception e) { Programme.Trace("Ramener la fenêtre : " + e.Message); }
+            RetirerIcone();
+            if (!string.IsNullOrEmpty(page) && fp.PageDe(page) != null) fp.Montrer(page);
+            if (action != null) U.Plus_tard(action);
+        }
+
+        // Un 2e Tweakium lancé (raccourci, Bureau) prévient celui qui est ouvert, même caché près de l'horloge.
+        static void EcouterRamener()
+        {
+            if (Essais) return;
+            try
+            {
+                bool cree;
+                var signal = new EventWaitHandle(false, EventResetMode.AutoReset, NomRamener, out cree);
+                var t = new Thread(delegate ()
+                {
+                    while (true)
+                    {
+                        try { signal.WaitOne(); } catch { return; }
+                        U.SurUI(delegate { Ramener(null, null); });
+                    }
+                });
+                t.IsBackground = true;
+                t.Name = "Ramener Tweakium";
+                t.Start();
+            }
+            catch (Exception e) { Programme.Trace("Notifications : signal pour ramener la fenêtre indisponible : " + e.Message); }
+        }
+
+        // Appelé par le 2e Tweakium (SeuleFenetre) : true si celui qui est ouvert a été prévenu.
+        public static bool DemanderRamener()
+        {
+            try
+            {
+                EventWaitHandle e;
+                if (!EventWaitHandle.TryOpenExisting(NomRamener, out e)) return false;
+                using (e) e.Set();
+                return true;
+            }
+            catch { return false; }
+        }
+
+        // ----- Fermer la fenêtre -----
+        static void QuandFermeture(object s, System.ComponentModel.CancelEventArgs e)
+        {
+            if (e.Cancel || quitter || Essais || L.Relancer || BandeauMaj.Relancer) return;
+            string choix = Fermeture;
+            string tache = TacheEnCours();
+            // Fermée depuis la barre des tâches alors qu'elle est réduite : la question doit se voir.
+            if ((choix == "" || (choix == "quitter" && tache != null)) && fp != null && fp.Fenetre.WindowState == WindowState.Minimized)
+                fp.Fenetre.WindowState = dernierEtat;
+            if (choix == "")
+            {
+                // Première fermeture : la question, une seule fois (la réponse est gardée).
+                var r = Boite.Montrer(ContenuFermeture(tache, true));
+                if (r == MessageBoxResult.Cancel) { e.Cancel = true; return; }   // croix ou Échap : rien ne se ferme
+                choix = r == MessageBoxResult.Yes ? "fond" : "quitter";
+                Fermeture = choix;
+            }
+            else if (choix == "quitter" && tache != null)
+            {
+                // Tu as choisi de quitter, mais quelque chose tourne : le finir en fond, cette fois seulement ?
+                var r = Boite.Montrer(ContenuFermeture(tache, false));
+                if (r == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+                if (r == MessageBoxResult.Yes) choix = "fond";
+            }
+            if (choix == "fond") { e.Cancel = true; PasserEnFond(); }
+        }
+
+        // Ce qui tourne encore (null = rien) : « Téléchargement de Windows (45 %) ».
+        static string TacheEnCours()
+        {
+            var o = Progression.Liste().FirstOrDefault(x => !x.Finie);
+            if (o != null) return L.T(o.Titre ?? o.Cle ?? "") + (o.Pourcent >= 0 ? " (" + L.F("{0} %", (int)Math.Floor(o.Pourcent)) + ")" : "");
+            if (fp != null && fp.Occupe) return L.T("Un travail de Tweakium");
+            return null;
+        }
+
+        // Fenêtre de la fermeture : la première fois (question gardée), ou quand une tâche tourne alors que tu as choisi de quitter.
+        public static ContenuBoite ContenuFermeture(string tache, bool premiereFois)
+        {
+            var c = new ContenuBoite();
+            c.Barre = "Fermer Tweakium";
+            c.Glyphe = "EA8F";
+            c.Couleur = Coul.Rubrique("À propos");
+            c.CouleurPrincipal = c.Couleur;
+            c.SiFerme = MessageBoxResult.Cancel;
+            if (premiereFois)
+            {
+                c.Titre = "Garder Tweakium en fond ?";
+                c.Intro = "Il reste près de l'horloge, sans fenêtre, pour te prévenir d'une nouvelle version, de la fin d'un téléchargement ou de réglages défaits par Windows. Clique sur son icône pour le rouvrir, clic droit pour le quitter.\n\nTon choix est gardé : tu peux le changer dans À propos > Notifications.";
+                if (tache != null) c.Alerte = L.F("En cours : {0}. Si tu quittes, ça s'arrête.", tache);
+                c.Choix.Add(new Choix("Quitter", MessageBoxResult.No) { Glyphe = "E711" });
+                c.Choix.Add(new Choix("Rester en fond", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
+            }
+            else
+            {
+                c.Titre = "Une tâche est en cours";
+                c.Intro = L.F("{0} n'est pas fini. Tweakium peut le finir en fond, près de l'horloge, et te prévenir quand c'est fait.", tache ?? L.T("Un travail de Tweakium"));
+                c.Choix.Add(new Choix("Quitter quand même", MessageBoxResult.No) { Glyphe = "E711" });
+                c.Choix.Add(new Choix("Finir en fond", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
+            }
+            c.Largeur = 560;
+            return c;
+        }
+
+        static void PasserEnFond()
+        {
+            if (fp == null) return;
+            enFond = true;
+            MontrerIcone();
+            fp.Fenetre.Hide();
+            Programme.Trace("Tweakium reste en fond, près de l'horloge.");
+            if (!J.B(Prefs, "FondExplique"))
+            {
+                Prefs["FondExplique"] = true;
+                Enregistrer();
+                Envoyer(Taches, L.T("Tweakium reste en fond"), L.T("Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter."), true, null, null, true);
+            }
+            GC.Collect();   // l'interface n'est plus dessinée : la mémoire qu'elle tenait est rendue
+        }
+
+        // « Quitter Tweakium » (menu de l'icône) : vraie fermeture, même si une tâche tourne encore (on demande d'abord).
+        static void Quitter()
+        {
+            if (fp == null) return;
+            string tache = TacheEnCours();
+            if (tache != null)
+            {
+                Ramener(null, null);
+                if (!U.Oui(L.F("{0} n'est pas fini. Quitter Tweakium quand même ?", tache), MessageBoxImage.Warning)) return;
+            }
+            quitter = true;
+            fp.Fenetre.Close();
+        }
+
+        // ----- Icône près de l'horloge -----
+        static void MontrerIcone()
+        {
+            if (icone == null)
+            {
+                icone = new WF.NotifyIcon();
+                try
+                {
+                    using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tweakium.ico"))
+                        if (flux != null) icone.Icon = new SD.Icon(flux, WF.SystemInformation.SmallIconSize);
+                }
+                catch { }
+                if (icone.Icon == null) { try { icone.Icon = SD.Icon.ExtractAssociatedIcon(Programme.Exe); } catch { icone.Icon = SD.SystemIcons.Application; } }
+                icone.Text = "Tweakium";
+                icone.MouseClick += delegate (object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Left) U.Plus_tard(delegate { Ramener(null, null); }); };
+                icone.BalloonTipClicked += delegate
+                {
+                    string p = pageAuClic; Action a = actionAuClic;
+                    pageAuClic = null; actionAuClic = null;
+                    U.Plus_tard(delegate { Ramener(p, a); });
+                };
+                icone.ContextMenuStrip = MenuIcone();
+            }
+            icone.Visible = true;
+        }
+
+        static void RetirerIcone()
+        {
+            if (icone != null && !enFond) icone.Visible = false;
+        }
+
+        static void Fin()
+        {
+            if (icone == null) return;
+            try { icone.Visible = false; icone.Dispose(); } catch { }
+            icone = null;
+        }
+
+        static WF.ContextMenuStrip MenuIcone()
+        {
+            var m = new WF.ContextMenuStrip();
+            m.ShowImageMargin = false;
+            m.Renderer = new Rendu();
+            m.Font = new SD.Font("Segoe UI", 9.75f);
+            m.Padding = new WF.Padding(2, 4, 2, 4);
+            var ouvrir = Element(L.T("Ouvrir Tweakium"), delegate { Ramener(null, null); });
+            ouvrir.Font = new SD.Font(m.Font, SD.FontStyle.Bold);
+            m.Items.Add(ouvrir);
+            m.Items.Add(Element(L.T("Rechercher une mise à jour"), delegate
+            {
+                if (MiseAJour.Depot() == null) { Ramener("À propos", null); return; }
+                rechercheDepuisMenu = true;
+                MiseAJour.Verifier(false);
+            }));
+            m.Items.Add(new WF.ToolStripSeparator());
+            m.Items.Add(Element(L.T("Quitter Tweakium"), Quitter));
+            m.Opening += delegate { m.BackColor = Apparence.Forms(Coul.Surface); m.Invalidate(); };
+            return m;
+        }
+
+        static WF.ToolStripMenuItem Element(string texte, Action clic)
+        {
+            var e = new WF.ToolStripMenuItem(texte);
+            e.Padding = new WF.Padding(8, 5, 18, 5);
+            e.Click += delegate { U.Plus_tard(clic); };
+            return e;
+        }
+
+        // Menu aux couleurs du thème de Tweakium (lues à chaque ouverture : il suit le thème choisi).
+        class Rendu : WF.ToolStripProfessionalRenderer
+        {
+            public Rendu() : base(new Couleurs()) { RoundedEdges = false; }
+            protected override void OnRenderItemText(WF.ToolStripItemTextRenderEventArgs e)
+            {
+                e.TextColor = Apparence.Forms(Coul.Texte);
+                base.OnRenderItemText(e);
+            }
+        }
+        class Couleurs : WF.ProfessionalColorTable
+        {
+            public override SD.Color ToolStripDropDownBackground { get { return Apparence.Forms(Coul.Surface); } }
+            public override SD.Color ImageMarginGradientBegin { get { return Apparence.Forms(Coul.Surface); } }
+            public override SD.Color ImageMarginGradientMiddle { get { return Apparence.Forms(Coul.Surface); } }
+            public override SD.Color ImageMarginGradientEnd { get { return Apparence.Forms(Coul.Surface); } }
+            public override SD.Color MenuBorder { get { return Apparence.Forms(Coul.BordMoyen); } }
+            public override SD.Color MenuItemBorder { get { return Apparence.Forms(Coul.Survol); } }
+            public override SD.Color MenuItemSelected { get { return Apparence.Forms(Coul.Survol); } }
+            public override SD.Color MenuItemSelectedGradientBegin { get { return Apparence.Forms(Coul.Survol); } }
+            public override SD.Color MenuItemSelectedGradientEnd { get { return Apparence.Forms(Coul.Survol); } }
+            public override SD.Color SeparatorDark { get { return Apparence.Forms(Coul.Bord); } }
+            public override SD.Color SeparatorLight { get { return Apparence.Forms(Coul.Bord); } }
+        }
+
+        // ----- Carte « Notifications » de la page À propos -----
+        public static Border Carte(string couleur)
+        {
+            StackPanel corps;
+            var carte = Cartes.Carte("EA8F", couleur, "Notifications", "Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.",
+                "Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.\n" +
+                "Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.", out corps);
+            var lignes = new StackPanel();
+            lignes.Margin = new Thickness(0, 2, 0, 10);
+            lignes.Children.Add(Ligne("E895", "Nouvelle version de Tweakium", "Une seule fois par version.", Maj, true));
+            lignes.Children.Add(Ligne("E896", "Fin d'un téléchargement ou d'une longue tâche", "ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…", Taches, false));
+            lignes.Children.Add(Ligne("E7BA", "Réglages défaits par Windows", "Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.", Defaits, false));
+            lignes.Children.Add(LigneFermeture());
+            corps.Children.Add(lignes);
+            // Toutes les notifications coupées dans Windows (réglage de Windows, ou « Désactiver toutes les notifications ») : on le dit.
+            if (CoupeesDansWindows())
+            {
+                var note = Cartes.NouvelEtat(Coul.Orange, "E7BA", "Windows n'affiche aucune notification", "Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.");
+                note.Cadre.Margin = new Thickness(0, 0, 0, 10);
+                corps.Children.Add(note.Cadre);
+            }
+            Etapes.Boutons(corps,
+                U.Bouton("Essayer une notification", Essai, null, "EA8F"),
+                U.Bouton("Notifications de Windows", delegate { U.Lancer("ms-settings:notifications", null); }, null, "E713"));
+            return carte;
+        }
+
+        static FrameworkElement Ligne(string glyphe, string titre, string texte, string sorte, bool premiere)
+        {
+            var g = U.Grille("Auto", "*", "Auto");
+            g.Margin = new Thickness(0, 10, 0, 10);
+            var ic = U.Glyphe(glyphe, 16, Coul.Sous);
+            ic.Margin = new Thickness(2, 2, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            var tx = new StackPanel();
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            tx.Children.Add(U.Gras(titre, Coul.Texte, Police.Nom));
+            var ph = U.Texte(texte, Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
+            ph.TextWrapping = TextWrapping.Wrap;
+            tx.Children.Add(ph);
+            var cb = Interrupteur.Creer("Coupée", "Activée");
+            cb.Margin = new Thickness(16, 0, 0, 0);
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.IsChecked = Voulue(sorte);
+            System.Windows.Automation.AutomationProperties.SetName(cb, L.T(titre));
+            cb.Click += delegate { Vouloir(sorte, cb.IsChecked == true); };
+            U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, cb, 2);
+            return Separer(g, premiere);
+        }
+
+        static FrameworkElement LigneFermeture()
+        {
+            var g = U.Grille("Auto", "*", "Auto");
+            g.Margin = new Thickness(0, 10, 0, 10);
+            var ic = U.Glyphe("E8BB", 16, Coul.Sous);
+            ic.Margin = new Thickness(2, 2, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            var tx = new StackPanel();
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            tx.Children.Add(U.Gras("Quand tu fermes la fenêtre", Coul.Texte, Police.Nom));
+            var ph = U.Texte("", Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
+            ph.TextWrapping = TextWrapping.Wrap;
+            tx.Children.Add(ph);
+            var choix = new[] { "", "fond", "quitter" };
+            var phrases = new[]
+            {
+                "Tweakium te demande la prochaine fois.",
+                "Tweakium reste près de l'horloge et te prévient. Clic droit sur son icône > Quitter pour le fermer.",
+                "Tweakium se ferme. Si une tâche tourne encore, il te propose de la finir en fond."
+            };
+            var d = new Deroulant(250);
+            d.Options(new[] { "Me demander", "Rester en fond", "Quitter Tweakium" }, Array.IndexOf(choix, Fermeture));
+            ph.Text = L.T(phrases[Math.Max(0, Array.IndexOf(choix, Fermeture))]);
+            d.Choisi = delegate (int i) { Fermeture = choix[i]; d.Poser(i, null); ph.Text = L.T(phrases[i]); };
+            d.Bouton.Margin = new Thickness(16, 0, 0, 0);
+            d.Bouton.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(d.Bouton, L.T("Quand tu fermes la fenêtre"));
+            U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, d.Bouton, 2);
+            return Separer(g, false);
+        }
+
+        // Un filet entre deux lignes (pas au-dessus de la première).
+        static FrameworkElement Separer(FrameworkElement ligne, bool premiere)
+        {
+            var b = new Border();
+            b.BorderBrush = Coul.P(Coul.Bord);
+            b.BorderThickness = new Thickness(0, premiere ? 0 : 1, 0, 0);
+            b.Child = ligne;
+            return b;
+        }
+
+        // Toutes les notifications de Windows coupées (Paramètres > Notifications, ou un outil de réglages).
+        static bool CoupeesDansWindows()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\PushNotifications"))
+                {
+                    object v = k != null ? k.GetValue("ToastEnabled") : null;
+                    return v is int && (int)v == 0;
+                }
+            }
+            catch { return false; }
+        }
+
+        // ----- Captures (README, avant / après) : une vraie notification ou le menu de l'icône, pris à l'écran -----
+        public static void Exemple(string quoi)
+        {
+            exemple = true;
+            if (quoi == "menu")
+            {
+                MontrerIcone();
+                var zone = WF.Screen.PrimaryScreen.WorkingArea;
+                icone.ContextMenuStrip.Show(new SD.Point(zone.Right - 260, zone.Bottom - 150));
+                return;
+            }
+            if (quoi == "tache")
+            {
+                Envoyer(Taches, L.T("Téléchargement de Windows"), L.F("{0} en {1}", L.T("ISO prêt"), Progression.Duree(8 * 60)) + "\n" + L.T("Clique ici pour revenir dans Tweakium."), true, null, null, true);
+                return;
+            }
+            string v = BandeauMaj.Suivante(Programme.Version);
+            Envoyer(Maj, L.F("Tweakium {0} est disponible", v),
+                    L.F("Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.", Programme.Version), true, null, null, true);
+        }
+
+        public static void FinExemple()
+        {
+            bool etait = exemple;
+            exemple = false;
+            try
+            {
+                if (icone == null) return;
+                if (etait) icone.ContextMenuStrip.Close();
+                if (!enFond) icone.Visible = false;
+            }
+            catch { }
+        }
+
+        // Image de tout l'écran principal (la notification et le menu sont dessinés par Windows, pas dans la fenêtre).
+        public static void ImageEcran(string fichier)
+        {
+            var b = WF.Screen.PrimaryScreen.Bounds;
+            using (var bmp = new SD.Bitmap(b.Width, b.Height))
+            {
+                using (var g = SD.Graphics.FromImage(bmp)) g.CopyFromScreen(b.Left, b.Top, 0, 0, bmp.Size);
+                bmp.Save(fichier, SD.Imaging.ImageFormat.Png);
+            }
+        }
+    }
+}

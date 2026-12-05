@@ -2,11 +2,11 @@
 // Au démarrage, Tweakium demande à GitHub quelle est la dernière version publiée (MiseAJour, PagesSysteme.cs) : une seule
 // adresse, aucune donnée sur toi ni sur ton PC, et rien ne s'affiche si tu n'as pas Internet. Si elle est plus récente,
 // un bandeau apparaît en haut de toutes les pages :
-// - « Mettre à jour » télécharge le nouveau Tweakium.exe dans l'appli, vérifie sa taille, son empreinte SHA-256 (celle que
-//   GitHub donne pour le fichier) et que c'est bien Tweakium, puis le met à la place de l'ancien. Un redémarrage suffit ;
-//   tes réglages et ce que tu as fait (C:\ProgramData\Tweakium) ne bougent pas.
+// - « Mettre à jour » fait une mise à jour comme celle de n'importe quelle appli : Tweakium télécharge sa nouvelle version
+//   et vérifie sa taille, son empreinte SHA-256 (celle que GitHub donne pour le fichier) et que c'est bien Tweakium, se met
+//   à jour lui-même au même endroit, sous le même nom, puis se rouvre tout seul et supprime l'ancienne version. Rien ne va
+//   dans Téléchargements ; tes réglages et ce que tu as fait (C:\ProgramData\Tweakium) ne bougent pas.
 // - la croix cache le bandeau jusqu'au prochain lancement, « Ignorer cette version » jusqu'à la version suivante.
-// Si le dossier de Tweakium ne peut pas être modifié, le nouveau fichier est posé dans Téléchargements.
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -27,7 +27,7 @@ namespace Tweakium
     // ----- Bandeau en haut des pages -----
     public static class BandeauMaj
     {
-        const string Couleur = "#46C2FF";     // bleu de « Installer » : un téléchargement
+        const string Couleur = Teinte.Azur;     // bleu de « Installer » : un téléchargement
         public static bool Relancer;           // nouvelle version en place : Tweakium se rouvre en se fermant (Programme.cs)
         static Border cadre;
         static BarreProgression piste;   // la même barre que partout (Progression.cs)
@@ -38,7 +38,10 @@ namespace Tweakium
         static WrapPanel boutons;
         static Button fermer;
         static bool exemple, enCours, installee, plusTard, etroit;
-        static string versionInstallee, fichierSecours;
+        static string versionInstallee;
+        static DispatcherTimer compteARebours;   // nouvelle version en place : Tweakium se rouvre tout seul quelques secondes après
+        static int secondes;
+        const int Delai = 5;
 
         static string FichierIgnoree { get { return Path.Combine(Programme.Dossier, "version-ignoree.txt"); } }
 
@@ -66,10 +69,10 @@ namespace Tweakium
 
             var sp = new StackPanel();
             sp.VerticalAlignment = VerticalAlignment.Center;
-            titre = U.Gras("", Coul.Texte, 14.5);
-            texte = U.Texte("", Coul.Sous, 13, new Thickness(0, 2, 0, 0));
+            titre = U.Gras("", Coul.Texte, Police.Nom);
+            texte = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             piste = new BarreProgression(8, 3);
-            piste.Margin = new Thickness(0, 9, 12, 2);
+            piste.Margin = new Thickness(0, 10, 12, 2);
             piste.Visibility = Visibility.Collapsed;
             sp.Children.Add(titre); sp.Children.Add(texte); sp.Children.Add(piste);
             U.Cellule(grille, sp, 1);
@@ -89,11 +92,21 @@ namespace Tweakium
             cadre.SizeChanged += delegate { Disposer(false); };
             Disposer(true);
 
-            // Ancien Tweakium.exe gardé par la dernière mise à jour : supprimé une fois l'ancienne fenêtre bien fermée.
-            var m = new DispatcherTimer();
-            m.Interval = TimeSpan.FromSeconds(20);
-            m.Tick += delegate { m.Stop(); U.Fond(MajExe.Nettoyer, null); };
-            m.Start();
+            // Tweakium vient de se mettre à jour : un petit mot, et l'ancienne version est supprimée dès qu'elle est fermée.
+            string avant = MajExe.JusteMisAJour();
+            if (avant != null && Captures.Dossier == null && AutoTest.Fichier == null)
+            {
+                var t = new DispatcherTimer();
+                t.Interval = TimeSpan.FromSeconds(2.5);
+                t.Tick += delegate
+                {
+                    t.Stop();
+                    Toast.Montrer("Tweakium est à jour : version " + Programme.Version + ".", null, Couleur, true);
+                    Journal.Ecrire("Tweakium s'est mis à jour : " + avant + " → " + Programme.Version + ".", "OK");
+                };
+                t.Start();
+            }
+            U.Fond(MajExe.Nettoyer, null);
             // Tweakium resté ouvert : nouvelle vérification discrète toutes les 6 heures.
             var v = new DispatcherTimer();
             v.Interval = TimeSpan.FromHours(6);
@@ -170,14 +183,48 @@ namespace Tweakium
             }
         }
 
+        // Nouvelle version en place : Tweakium se rouvre tout seul après quelques secondes (« Plus tard » pour attendre).
         static void Prete(string v)
         {
-            Poser("Tweakium " + v + " est installé", "Redémarre Tweakium pour l'utiliser. Sinon, il sera là au prochain lancement.");
+            Poser("Tweakium " + v + " est installé", "");
             Barre(-1);
+            boutons.Children.Clear();
+            boutons.Children.Add(Lien("Plus tard", PlusTard, null));
+            boutons.Children.Add(Plein("Redémarrer maintenant", Redemarrer, "E72C"));
+            fermer.Visibility = Visibility.Collapsed;
+            Afficher();
+            if (exemple) { texte.Text = L.F("Tweakium se rouvre tout seul dans {0} s, à la même place.", Delai); return; }
+            secondes = Delai;
+            Decompte();
+            if (compteARebours == null)
+            {
+                compteARebours = new DispatcherTimer();
+                compteARebours.Interval = TimeSpan.FromSeconds(1);
+                compteARebours.Tick += delegate { secondes--; Decompte(); };
+            }
+            compteARebours.Start();
+        }
+
+        static void Decompte()
+        {
+            var f = FenetrePrincipale.Instance;
+            if (f != null && f.Occupe)
+            {
+                secondes = Math.Max(secondes, 2);   // le travail en cours d'abord, puis encore 2 secondes
+                texte.Text = L.T("Tweakium se rouvrira tout seul dès que le travail en cours sera fini.");
+                return;
+            }
+            if (secondes <= 0) { compteARebours.Stop(); Redemarrer(); return; }
+            texte.Text = L.F("Tweakium se rouvre tout seul dans {0} s, à la même place.", secondes);
+        }
+
+        static void PlusTard()
+        {
+            if (compteARebours != null) compteARebours.Stop();
+            texte.Text = L.T("La nouvelle version s'ouvrira au prochain lancement de Tweakium.");
             boutons.Children.Clear();
             boutons.Children.Add(Plein("Redémarrer maintenant", Redemarrer, "E72C"));
             fermer.Visibility = Visibility.Visible;
-            Afficher();
         }
 
         static void Echec(string erreur, string page)
@@ -191,28 +238,12 @@ namespace Tweakium
             Afficher();
         }
 
-        static void Secours(string v, string fichier)
-        {
-            Poser("Tweakium " + v + " est dans tes Téléchargements",
-                  "Le dossier de ton Tweakium ne peut pas être modifié : ferme Tweakium et remplace l'ancien Tweakium.exe par celui-ci.");
-            Barre(-1);
-            boutons.Children.Clear();
-            boutons.Children.Add(Plein("Ouvrir le dossier", delegate
-            {
-                try { Process.Start("explorer.exe", "/select,\"" + fichier + "\""); }
-                catch (Exception e) { Journal.Ecrire("Impossible d'ouvrir le dossier : " + e.Message, "Erreur"); }
-            }, "E838"));
-            fermer.Visibility = Visibility.Visible;
-            Afficher();
-        }
-
         // « Mettre à jour » (bandeau ou page À propos).
         public static void Installer()
         {
             if (MiseAJour.Version == null) { MiseAJour.Verifier(false); return; }
             if (enCours || cadre == null) return;
-            if (installee) { Prete(versionInstallee); Redemarrer(); return; }
-            if (fichierSecours != null && File.Exists(fichierSecours)) { Secours(MiseAJour.Version, fichierSecours); return; }
+            if (installee) { Redemarrer(); return; }
             if (Programme.Simulation)
             {
                 Journal.Ecrire("(simulation) La mise à jour n'est pas installée : relance Tweakium sans simulation pour la faire.", "Attention");
@@ -240,19 +271,12 @@ namespace Tweakium
                     Echec(erreur ?? "?", infos.Page);
                     return;
                 }
-                if (r.EnPlace)
-                {
-                    installee = true;
-                    versionInstallee = infos.Version;
-                    Journal.Ecrire("Tweakium " + infos.Version + " est installé : il sera utilisé au prochain lancement.", "OK");
-                    Prete(infos.Version);
-                }
-                else
-                {
-                    fichierSecours = r.Fichier;
-                    Journal.Ecrire("Tweakium " + infos.Version + " téléchargé : " + r.Fichier, "OK");
-                    Secours(infos.Version, r.Fichier);
-                }
+                installee = true;
+                versionInstallee = infos.Version;
+                if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", null);
+                Journal.Ecrire("Tweakium " + infos.Version + " est installé : il sera utilisé au prochain lancement.", "OK");
+                Prete(infos.Version);
+                if (Change != null) Change();
             });
         }
 
@@ -270,9 +294,15 @@ namespace Tweakium
         {
             var f = FenetrePrincipale.Instance;
             if (f != null && f.Occupe) { Toast.Montrer("Attends la fin du travail en cours, puis redémarre Tweakium.", null, null, false); return; }
+            if (compteARebours != null) compteARebours.Stop();
             Relancer = true;
             if (f != null) f.Fenetre.Close();
         }
+
+        // Pour la page À propos : la nouvelle version est déjà en place (il ne manque que le redémarrage).
+        public static bool Installee { get { return installee; } }
+        public static string VersionInstallee { get { return versionInstallee; } }
+        public static event Action Change;
 
         // ----- Captures (README, essais) : le bandeau avec la version suivante, sans rien télécharger -----
         public static void Exemple(string etat)
@@ -290,7 +320,7 @@ namespace Tweakium
             exemple = false;
             if (cadre != null) cadre.Visibility = Visibility.Collapsed;
         }
-        static string Suivante(string v)
+        public static string Suivante(string v)
         {
             var m = Regex.Match(v ?? "", @"^(.*?)(\d+)$");
             if (!m.Success) return "1.1";
@@ -341,12 +371,12 @@ namespace Tweakium
             b.Background = Coul.Fixe(Couleur);
             b.BorderBrush = Coul.Fixe(Couleur);
             b.Foreground = Coul.Fixe(Coul.Encre);
-            b.Padding = new Thickness(18, 9, 20, 9);
+            b.Padding = new Thickness(18, 8, 20, 8);
             b.Margin = new Thickness(0);
             b.VerticalAlignment = VerticalAlignment.Center;
             var sp = b.Content as StackPanel;
             var tb = sp != null && sp.Children.Count > 1 ? sp.Children[1] as TextBlock : null;
-            if (tb != null) { tb.FontSize = 14; tb.FontWeight = FontWeights.SemiBold; }
+            if (tb != null) { tb.FontSize = Police.Nom; tb.FontWeight = FontWeights.SemiBold; }
             return b;
         }
 
@@ -360,7 +390,6 @@ namespace Tweakium
     public static class MajExe
     {
         public class Infos { public string Version, Page, Url, Sha256; public long Taille; }
-        public class Resultat { public string Fichier; public bool EnPlace; }
 
         // Dernière version publiée (les versions « pré-publication » et les brouillons ne sont jamais proposés par GitHub ici).
         public static Infos Lire(string depot)
@@ -381,8 +410,13 @@ namespace Tweakium
             return i;
         }
 
-        // Télécharge le nouveau .exe à côté de l'ancien, le vérifie, puis échange les deux fichiers : l'ancien (celui qui tourne)
-        // est renommé « .ancien », ce que Windows permet même pendant qu'il tourne, et le nouveau prend son nom.
+        static string FichierFait { get { return Path.Combine(Programme.Dossier, "mise-a-jour-faite.txt"); } }
+
+        // Mise à jour comme une appli normale : Tweakium reçoit sa nouvelle version, la vérifie, puis se remplace lui-même au
+        // même endroit, sous le même nom (raccourcis, épingles et menu Démarrer continuent de marcher). Windows permet de
+        // renommer un .exe pendant qu'il tourne : l'ancien devient « Tweakium.exe.ancien » le temps que Tweakium se rouvre,
+        // puis la nouvelle version le supprime dès son démarrage. Rien n'est caché ni déplacé ailleurs (c'est ce que font les
+        // logiciels malveillants, et les antivirus le surveillent).
         public static Resultat Telecharger(Infos i, Action<long, long> avance)
         {
             if (string.IsNullOrEmpty(i.Url) || !Regex.IsMatch(i.Url, @"^https://github\.com/[\w.-]+/[\w.-]+/releases/download/", RegexOptions.IgnoreCase))
@@ -391,45 +425,55 @@ namespace Tweakium
             string exe = Programme.Exe;
             string dossier = Path.GetDirectoryName(exe);
             string part = Path.Combine(dossier, Path.GetFileNameWithoutExtension(exe) + "-" + v + ".part");
-            bool secours = false;
             try { using (new FileStream(part, FileMode.Create, FileAccess.Write)) { } }
-            catch (Exception)
-            {
-                secours = true;
-                part = Path.Combine(Telechargements.DossierTelechargements, "Tweakium-" + v + ".part");
-            }
+            catch (Exception e) { throw Refus(e, dossier); }
             try
             {
                 Recevoir(i, part, avance);
-                if (!secours)
+                string ancien = exe + ".ancien";
+                try { if (File.Exists(ancien)) File.Delete(ancien); }
+                catch { ancien = exe + "." + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".ancien"; }
+                try { Deplacer(exe, ancien); }
+                catch (Exception e) { throw Refus(e, dossier); }
+                try { Deplacer(part, exe); }
+                catch (Exception e)
                 {
-                    string ancien = exe + ".ancien";
-                    try { if (File.Exists(ancien)) File.Delete(ancien); }
-                    catch { ancien = exe + "." + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".ancien"; }
-                    bool deplace = false;
-                    try { Deplacer(exe, ancien); deplace = true; }
-                    catch (Exception e) { Programme.Trace("Mise à jour : l'ancien .exe ne peut pas être renommé (" + e.Message + ") : nouveau fichier dans Téléchargements."); }
-                    if (deplace)
-                    {
-                        try { Deplacer(part, exe); }
-                        catch { try { Deplacer(ancien, exe); } catch { } throw; }
-                        return new Resultat { Fichier = exe, EnPlace = true };
-                    }
-                    string ailleurs = Path.Combine(Telechargements.DossierTelechargements, "Tweakium-" + v + ".part");
-                    if (File.Exists(ailleurs)) File.Delete(ailleurs);
-                    Deplacer(part, ailleurs);
-                    part = ailleurs;
+                    try { if (!File.Exists(exe)) Deplacer(ancien, exe); } catch { }
+                    throw Refus(e, dossier);
                 }
-                string final = Path.Combine(Path.GetDirectoryName(part), "Tweakium-" + v + ".exe");
-                if (File.Exists(final)) File.Delete(final);
-                Deplacer(part, final);
-                return new Resultat { Fichier = final, EnPlace = false };
+                try { File.WriteAllText(FichierFait, Programme.Version + "\r\n" + v, new UTF8Encoding(false)); } catch { }
+                Programme.Trace("Mise à jour : " + exe + " remplacé par la version " + v + " (ancienne version : " + ancien + ")");
+                return new Resultat { Fichier = exe, Ancien = ancien };
             }
             catch
             {
                 try { if (File.Exists(part)) File.Delete(part); } catch { }
                 throw;
             }
+        }
+
+        public class Resultat { public string Fichier, Ancien; }
+
+        // Message clair quand Windows refuse de toucher au dossier de Tweakium. Les réglages de Microsoft Defender ne sont
+        // pas lus (« Accès contrôlé aux dossiers ») : le message cite seulement cette cause possible.
+        static Exception Refus(Exception e, string dossier)
+        {
+            if (e is UnauthorizedAccessException)
+                return new Exception(L.F("Windows refuse de modifier le dossier de Tweakium ({0}). Si « Accès contrôlé aux dossiers » est activé dans Sécurité Windows, autorise Tweakium ou range-le dans un autre dossier, puis réessaie.", dossier), e);
+            return new Exception(e.Message, e);
+        }
+
+        // Au démarrage : la version d'avant si Tweakium vient de se mettre à jour (null sinon). Ne répond qu'une fois.
+        public static string JusteMisAJour()
+        {
+            try
+            {
+                if (!File.Exists(FichierFait)) return null;
+                string[] l = File.ReadAllLines(FichierFait);
+                File.Delete(FichierFait);
+                return l.Length >= 2 && l[1].Trim() == Programme.Version && l[0].Trim() != Programme.Version ? l[0].Trim() : null;
+            }
+            catch { return null; }
         }
 
         // Réception dans le fichier .part, empreinte calculée au fil de l'eau, puis les trois vérifications.
@@ -481,7 +525,8 @@ namespace Tweakium
             }
         }
 
-        // Au lancement suivant : l'ancien .exe et un téléchargement interrompu sont supprimés.
+        // Au démarrage (fil d'arrière-plan) : l'ancienne version et un téléchargement interrompu sont supprimés. L'ancienne
+        // fenêtre met une seconde ou deux à se fermer : quelques essais, une fois par seconde.
         public static void Nettoyer()
         {
             try
@@ -490,10 +535,20 @@ namespace Tweakium
                 if (string.IsNullOrEmpty(exe)) return;
                 string dossier = Path.GetDirectoryName(exe);
                 string nom = Path.GetFileName(exe), base0 = Path.GetFileNameWithoutExtension(exe);
-                foreach (string f in Directory.GetFiles(dossier, nom + "*.ancien"))
-                    try { File.Delete(f); Programme.Trace("Mise à jour : ancien .exe supprimé (" + Path.GetFileName(f) + ")"); } catch { }
-                foreach (string f in Directory.GetFiles(dossier, base0 + "-*.part"))
-                    try { File.Delete(f); } catch { }
+                for (int essai = 0; essai < 20; essai++)
+                {
+                    bool reste = false;
+                    foreach (string f in Directory.GetFiles(dossier, nom + "*.ancien"))
+                    {
+                        try { File.Delete(f); Programme.Trace("Mise à jour : ancienne version supprimée (" + Path.GetFileName(f) + ")"); }
+                        catch { reste = true; }
+                    }
+                    if (essai == 0)
+                        foreach (string f in Directory.GetFiles(dossier, base0 + "-*.part"))
+                            try { File.Delete(f); } catch { }
+                    if (!reste) return;
+                    System.Threading.Thread.Sleep(1000);
+                }
             }
             catch { }
         }
@@ -529,10 +584,15 @@ namespace Tweakium
                 var chrono = Stopwatch.StartNew();
                 long etapes = 0;
                 var r = Telecharger(i, delegate (long recu, long total) { etapes++; });
-                sb.AppendLine("Téléchargé et vérifié en " + chrono.ElapsedMilliseconds + " ms (" + etapes + " avancées). Mis en place : " + r.EnPlace + " (" + r.Fichier + ")");
+                sb.AppendLine("Téléchargé et vérifié en " + chrono.ElapsedMilliseconds + " ms (" + etapes + " avancées). Mis à jour sur place : " + r.Fichier);
                 string apres = Empreinte(Programme.Exe);
-                sb.AppendLine("Exe après : SHA-256 " + apres + "  ·  ancien gardé : " + File.Exists(Programme.Exe + ".ancien"));
-                bool ok = r.EnPlace && (string.IsNullOrEmpty(i.Sha256) || apres == i.Sha256) && File.Exists(Programme.Exe + ".ancien");
+                string[] voisins = Directory.GetFiles(Path.GetDirectoryName(Programme.Exe));
+                sb.AppendLine("Exe après : SHA-256 " + apres);
+                sb.AppendLine("ANCIEN=" + r.Ancien);
+                sb.AppendLine("Fichiers à côté de l'exe : " + string.Join(", ", Array.ConvertAll(voisins, Path.GetFileName)));
+                // Seuls l'exe et l'ancienne version (supprimée au démarrage suivant) : ni .part, ni autre fichier.
+                bool seul = Array.TrueForAll(voisins, f => string.Equals(f, Programme.Exe, StringComparison.OrdinalIgnoreCase) || string.Equals(f, r.Ancien, StringComparison.OrdinalIgnoreCase));
+                bool ok = (string.IsNullOrEmpty(i.Sha256) || apres == i.Sha256) && File.Exists(r.Ancien) && seul;
                 sb.AppendLine(ok ? "RÉSULTAT : OK" : "RÉSULTAT : ÉCHEC");
                 code = ok ? 0 : 1;
             }

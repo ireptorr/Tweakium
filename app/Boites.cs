@@ -34,7 +34,7 @@ namespace Tweakium
             SizeToContent = SizeToContent.Height;
             UseLayoutRounding = true;
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
-            FontSize = 13;
+            FontSize = Police.Corps;
             Foreground = Coul.P(Coul.Texte);
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -61,7 +61,7 @@ namespace Tweakium
             ombre.CornerRadius = new CornerRadius(12);
             ombre.Background = Coul.P(Coul.Surface);
             var fx = new DropShadowEffect();
-            fx.BlurRadius = 30; fx.ShadowDepth = 8; fx.Direction = 270; fx.Color = Colors.Black;
+            fx.BlurRadius = 28; fx.ShadowDepth = 6; fx.Direction = 270; fx.Color = Colors.Black;   // la seule ombre de Tweakium (boîtes, panneau du profil, toast)
             fx.Opacity = Apparence.Clair ? 0.18 : 0.55;
             ombre.Effect = fx;
             racine.Children.Add(ombre);
@@ -77,7 +77,7 @@ namespace Tweakium
             var barre = U.Grille("*", "Auto");
             barre.Background = Brushes.Transparent;
             barre.Margin = new Thickness(22, 8, 8, 0);
-            titreBarre = U.Texte("Tweakium", Coul.Discret, 12);
+            titreBarre = U.Texte("Tweakium", Coul.Discret, Police.Petit);
             titreBarre.VerticalAlignment = VerticalAlignment.Center;
             titreBarre.TextWrapping = TextWrapping.NoWrap;
             titreBarre.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -129,7 +129,7 @@ namespace Tweakium
         // Entrée douce : 10 px de glissement et fondu, 170 ms.
         void Apparaitre()
         {
-            var d = new Duration(TimeSpan.FromMilliseconds(170));
+            var d = new Duration(TimeSpan.FromMilliseconds(160));   // une seule durée d'entrée : 160 ms
             var tt = new TranslateTransform(0, 10);
             carte.RenderTransform = tt;
             ombre.RenderTransform = tt;
@@ -165,7 +165,7 @@ namespace Tweakium
             voile.Background = new SolidColorBrush(Color.FromArgb(Apparence.Clair ? (byte)0x59 : (byte)0xA0, 0, 0, 0));
             if (voile.Parent == null) g.Children.Add(voile);
             voile.Visibility = Visibility.Visible;
-            voile.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(150))));
+            voile.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(160))));
         }
 
         public static void Cacher()
@@ -240,7 +240,7 @@ namespace Tweakium
             ic.VerticalAlignment = VerticalAlignment.Top;
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
-            var titre = U.Titre(c.Titre ?? "", 19);
+            var titre = U.Titre(c.Titre ?? "", Police.Section);
             titre.TextWrapping = TextWrapping.Wrap;
             titre.LineHeight = 25;
             tx.Children.Add(titre);
@@ -257,7 +257,7 @@ namespace Tweakium
 
             if (!string.IsNullOrEmpty(c.Intro))
             {
-                var intro = U.Texte(c.Intro.Trim(), Coul.Neutre, 14, new Thickness(0, 16, 0, 0));
+                var intro = U.Texte(c.Intro.Trim(), Coul.Neutre, Police.Nom, new Thickness(0, 16, 0, 0));
                 intro.LineHeight = 21;
                 sp.Children.Add(intro);
             }
@@ -267,17 +267,17 @@ namespace Tweakium
                 var cadre = new Border();
                 cadre.Margin = new Thickness(0, 16, 0, 0);
                 cadre.Padding = new Thickness(16, 2, 16, 14);
-                cadre.CornerRadius = new CornerRadius(10);
+                cadre.CornerRadius = new CornerRadius(12);
                 cadre.Background = Coul.P(Coul.Carte);
                 cadre.BorderBrush = Coul.P(Coul.Bord);
                 cadre.BorderThickness = new Thickness(1);
                 var pile = new StackPanel();
                 foreach (var b in blocs)
                 {
-                    var t = U.Gras(b[0], Coul.Sous, 12);
-                    t.Margin = new Thickness(0, 12, 0, 3);
+                    var t = U.Gras(b[0], Coul.Sous, Police.Petit);
+                    t.Margin = new Thickness(0, 12, 0, 4);
                     pile.Children.Add(t);
-                    var x = U.Texte(b[1].Trim(), Coul.Neutre, 13.5);
+                    var x = U.Texte(b[1].Trim(), Coul.Neutre, Police.Corps);
                     x.LineHeight = 19.5;
                     pile.Children.Add(x);
                 }
@@ -289,8 +289,8 @@ namespace Tweakium
                 string ca = c.CouleurAlerte ?? Coul.Orange;
                 var al = new Border();
                 al.Margin = new Thickness(0, 12, 0, 0);
-                al.Padding = new Thickness(14, 11, 14, 11);
-                al.CornerRadius = new CornerRadius(10);
+                al.Padding = new Thickness(14, 12, 14, 12);
+                al.CornerRadius = new CornerRadius(12);
                 al.Background = Coul.PA(ca, 0x1A);
                 al.BorderBrush = Coul.PA(ca, 0x55);
                 al.BorderThickness = new Thickness(1);
@@ -298,7 +298,7 @@ namespace Tweakium
                 var gl = U.Glyphe("E7BA", 14, ca);
                 gl.VerticalAlignment = VerticalAlignment.Top;
                 gl.Margin = new Thickness(0, 2, 10, 0);
-                var at = U.Texte(c.Alerte.Trim(), Coul.Texte, 13.5);
+                var at = U.Texte(c.Alerte.Trim(), Coul.Texte, Police.Corps);
                 at.LineHeight = 19.5;
                 U.Cellule(ag, gl, 0);
                 U.Cellule(ag, at, 1);
@@ -323,7 +323,7 @@ namespace Tweakium
             {
                 var ch0 = ch;
                 var b = U.Bouton(ch.Texte, delegate { resultat = ch0.R; choisi = true; w.Close(); }, "BoutonLien", ch.Glyphe);
-                b.Padding = new Thickness(14, 9, 14, 9);
+                b.Padding = new Thickness(14, 8, 14, 8);
                 DockPanel.SetDock(b, Dock.Left);
                 bas.Children.Add(b);
             }
@@ -334,7 +334,7 @@ namespace Tweakium
             {
                 var ch0 = ch;
                 var b = U.Bouton(ch.Texte, delegate { resultat = ch0.R; choisi = true; w.Close(); }, ch.Principal ? "BoutonAccent" : null, ch.Glyphe);
-                b.Padding = new Thickness(18, 9, 18, 9);
+                b.Padding = new Thickness(18, 8, 18, 8);
                 if (ch.Principal)
                 {
                     principal = b;

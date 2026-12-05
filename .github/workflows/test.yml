@@ -27,6 +27,12 @@ on:
       windows:
         description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings"
         default: ""
+      iso:
+        description: "yes = the self-test also downloads the Windows 11 IoT LTSC ISO with Tweakium's own code (verified archive.org copy, in parts, SHA-256 checked). Screenshots fenetre-web / iso-direct: real screen images of the in-app download window and of the download"
+        default: "no"
+      backup:
+        description: "before-after = run a real backup (Reinstall step 2) with a locked Nvidia shader cache, with the engine of main then of this branch, and print both screenshots of the log"
+        default: ""
 
 permissions:
   contents: read
@@ -35,7 +41,7 @@ jobs:
   test:
     if: inputs.languagepack == '' && inputs.vm == ''
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.iso == 'yes' && 90 || 30 }}
     steps:
       - uses: actions/checkout@v4
       - name: Build Tweakium.exe
@@ -76,6 +82,65 @@ jobs:
           if ($copies[0].Octets -ne $total) { throw "The size counted first ($($copies[0].Octets)) is not the real size ($total)." }
           if (($avecOctets | Select-Object -Last 1) -notlike "100|$total/$total|*") { throw 'The progress bar did not end at 100 % of the bytes.' }
           exit 0   # robocopy leaves 1 (files copied) in LASTEXITCODE
+      - name: Backup code (shader caches skipped, apps that winget doesn't know summed up in one line)
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $t = [IO.File]::ReadAllText("$PWD\engine\Tweakium.ps1")
+          foreach ($nom in 'CodeSauvegarde', 'CodeCopie') {
+            $a = $t.IndexOf("`$Script:$nom = @'"); $a = $t.IndexOf("`n", $a) + 1; $b = $t.IndexOf("`n'@", $a)
+            . ([ScriptBlock]::Create($t.Substring($a, $b - $a)))
+          }
+          # 1. Shader caches kept open (as the graphics driver and games do) next to a game save.
+          $src = Join-Path $env:RUNNER_TEMP 'backup-src'; $dst = Join-Path $env:RUNNER_TEMP 'backup-dst'
+          $ouverts = @()
+          foreach ($d in 'NVIDIA\DXCache', 'NVIDIA\PerDriverVersion\DXCache', 'NVIDIA\GLCache', 'AMD\DxCache', 'AMD\DxcCache', 'AMD\VkCache', 'Intel\ShaderCache', 'D3DSCache\0123', 'NVIDIA\ComputeCache', 'discord\GrShaderCache', 'discord\DawnGraphiteCache', 'discord\DawnWebGPUCache', 'Chrome\GraphiteDawnCache') {
+            $p = Join-Path $src $d
+            New-Item -ItemType Directory -Force $p | Out-Null
+            $ouverts += [IO.File]::Open((Join-Path $p 'locked.bin'), 'Create', 'ReadWrite', 'None')
+          }
+          New-Item -ItemType Directory -Force "$src\Studio\Game" | Out-Null
+          [IO.File]::WriteAllText("$src\Studio\Game\save.dat", 'game save')
+          $avant = @(@{ Source = $src; Cible = "$dst-before"; Nom = 'Before'; Chemin = $src; Options = @('/XD', 'Cache', 'Code Cache', 'GPUCache', 'CachedData', 'Temp') })
+          Copy-AvecProgression $avant 'Test'
+          Write-Host "Folders skipped before this change: robocopy code $($avant[0].Code)"
+          if ($avant[0].Code -lt 8) { throw 'The open files should make robocopy fail with the old list (the error users saw).' }
+          $copies = @(@{ Source = $src; Cible = $dst; Nom = 'Test'; Chemin = $src; Options = @(@('/XD') + $Global:DossiersExclus) })
+          Copy-AvecProgression $copies 'Test'
+          Write-Host "Folders skipped now: robocopy code $($copies[0].Code)"
+          if ($copies[0].Code -ge 8) { throw 'Shader caches still make the backup fail.' }
+          if (-not (Test-Path -LiteralPath "$dst\Studio\Game\save.dat")) { throw 'The game save was not copied.' }
+          $restes = @(Get-ChildItem -LiteralPath $dst -Recurse -Filter 'locked.bin')
+          if ($restes.Count) { throw "Shader cache files were copied: $($restes.FullName -join ', ')" }
+          $ouverts | ForEach-Object { $_.Close() }
+          # 2. winget's line for each app it doesn't know, in every language listed, as winget writes it (curly apostrophes,
+          # non-breaking space before the colon, colours, spinner before the text), plus an unknown language (3 lines).
+          $lignes = @('   - ', 'Some other line from winget', 'Source: written only once')
+          $attendus = @()
+          $n = 0
+          foreach ($m in $Global:MessagesHorsWinget) {
+            $n++
+            $lignes += "$m App $n"
+            $attendus += "App $n"
+            $variante = ($m -replace "'", [string][char]0x2019) -replace ' :$', ([string][char]0xA0 + ':')
+            $lignes += "`r-`r\`r$([char]0x1B)[33m$variante Other $n$([char]0x1B)[0m"
+            $attendus += "Other $n"
+          }
+          foreach ($x in 'A', 'B', 'C') { $lignes += "Words in a language that is not listed: Unknown $x"; $attendus += "Unknown $x" }
+          $r = Split-LignesWinget $lignes
+          Write-Host "Apps winget doesn't know: $($r.Hors.Count) ($($r.Hors -join ', '))"
+          Write-Host "Other lines: $($r.Autres -join ' | ')"
+          $manque = @($attendus | Where-Object { $r.Hors -notcontains $_ })
+          if ($manque.Count) { throw "Not recognised: $($manque -join ', ')" }
+          if ($r.Hors.Count -ne $attendus.Count) { throw "$($r.Hors.Count) apps found, $($attendus.Count) expected." }
+          foreach ($l in 'Some other line from winget', 'Source: written only once') { if ($r.Autres -notcontains $l) { throw "Line lost: $l" } }
+          Write-ResumeHorsWinget $r.Hors
+          # 3. The real winget of this machine, when it has one.
+          $d = Join-Path $env:RUNNER_TEMP 'backup-winget'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Export-AppliWinget $d
+          Get-ChildItem -LiteralPath $d | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+          exit 0
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
@@ -130,8 +195,16 @@ jobs:
           $d = 'C:\ProgramData\Tweakium'
           New-Item -ItemType Directory -Force $d | Out-Null
           Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
+          # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
+          $attente = 900000
+          if ('${{ inputs.iso }}' -eq 'yes') {
+            $disque = (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free } | Sort-Object Free -Descending | Select-Object -First 1).Name + ':'
+            $env:TWEAKIUM_ESSAI_ISO = "$disque\iso-essai"
+            $attente = 3600000
+          }
+          if ('${{ inputs.iso }}' -eq 'yes' -or '${{ inputs.screenshots }}' -match 'fenetre|iso-direct') { $env:TWEAKIUM_CAPTURE_FENETRE = "$env:RUNNER_TEMP\captures" }
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-Simulation', '-Test', "$env:RUNNER_TEMP\test.txt", '-TextesManquants', "$env:RUNNER_TEMP\manquants-test.txt" -PassThru
-          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
+          if (-not $p.WaitForExit($attente)) { $p.Kill(); Write-Host 'Timed out.' }
           Write-Host '===== SELF-TEST ====='
           if (Test-Path "$env:RUNNER_TEMP\test.txt") { Get-Content "$env:RUNNER_TEMP\test.txt" -Encoding UTF8 }
           Write-Host '===== STARTUP LOG ====='
@@ -186,6 +259,51 @@ jobs:
             $g = New-Object IO.Compression.GZipStream($o, [IO.Compression.CompressionMode]::Compress)
             $b = [IO.File]::ReadAllBytes($c.FullName); $g.Write($b, 0, $b.Length); $g.Close()
             Write-Host "CATALOGUE|$([Convert]::ToBase64String($o.ToArray()))"
+          }
+
+  backup:
+    if: inputs.backup == 'before-after'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Tweakium.exe (this branch) and the same exe with the engine of main (before)
+        shell: powershell
+        run: |
+          .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+          git fetch --quiet --depth 1 origin main
+          git checkout FETCH_HEAD -- engine/Tweakium.ps1
+          .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Before.exe"
+          git checkout HEAD -- engine/Tweakium.ps1
+      - name: A game save and an Nvidia shader cache kept open, as on a gamer's PC
+        shell: powershell
+        run: |
+          $ll = Join-Path $env:USERPROFILE 'AppData\LocalLow'
+          New-Item -ItemType Directory -Force "$ll\NVIDIA\DXCache", "$ll\Studio\Game" | Out-Null
+          [IO.File]::WriteAllText("$ll\Studio\Game\save.dat", 'game save')
+          1..6 | ForEach-Object { [IO.File]::WriteAllBytes("$ll\NVIDIA\DXCache\shader-$_.toc", (New-Object byte[] 4096)) }
+          $code = "`$f = foreach (`$i in 1..6) { [IO.File]::Open('$ll\NVIDIA\DXCache\shader-' + `$i + '.toc', 'Open', 'ReadWrite', 'None') }; Start-Sleep 3600"
+          Start-Process powershell -ArgumentList '-NoProfile', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))) -WindowStyle Hidden
+          Start-Sleep 5
+          try { [IO.File]::OpenRead("$ll\NVIDIA\DXCache\shader-1.toc").Close(); throw 'The shader cache is not kept open.' } catch [IO.IOException] { Write-Host 'Shader cache kept open by another process.' }
+          $d = 'C:\ProgramData\Tweakium'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
+      - name: Real backup, before then after this change (log screenshots)
+        shell: powershell
+        run: |
+          foreach ($v in 'before', 'after') {
+            $exe = if ($v -eq 'before') { "$env:RUNNER_TEMP\Before.exe" } else { "$env:RUNNER_TEMP\Tweakium.exe" }
+            Remove-Item -LiteralPath (Join-Path $env:TEMP 'Sauvegarde-PC-test') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath 'C:\ProgramData\Tweakium\journal.txt' -Force -ErrorAction SilentlyContinue
+            $p = Start-Process -FilePath $exe -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures-$v", '-Seulement', 'sauvegarde-journal' -PassThru
+            if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
+            Write-Host "===== LOG ($v) ====="
+            Get-Content -LiteralPath 'C:\ProgramData\Tweakium\journal.txt' -Encoding UTF8 -ErrorAction SilentlyContinue | Select-Object -Last 60
+            Get-ChildItem -LiteralPath (Join-Path $env:TEMP 'Sauvegarde-PC-test') -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
+            foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures-$v" -Filter 'sauvegarde-journal*.png' -ErrorAction SilentlyContinue) {
+              Write-Host "IMAGE|$v-$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
+            }
           }
 
   language-pack:

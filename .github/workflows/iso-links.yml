@@ -1,0 +1,70 @@
+# Checks the direct ISO links Tweakium downloads without a browser: the file is still served and its SHA-256 is right.
+name: Test the ISO links
+
+# Started by hand (Actions tab > Test the ISO links). The whole-file check downloads 5 GB.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Official Microsoft OEM link of IoT Enterprise LTSC 2024 en-us (headers; 403 since at least 12/2026)
+        continue-on-error: true
+        run: |
+          url='https://oemsoc.download.prss.microsoft.com/dbazure/X23-81951_26100.1742.240906-0331.ge_release_svc_refresh_CLIENT_ENTERPRISES_OEM_x64FRE_en-us.iso_640de540-87c4-427f-be87-e6d53a3a60b4?t=2c3b664b-b119-4088-9db1-ccff72c6d22e&P1=102816950270&P2=601&P3=2&P4=OC448onxqdmdUsBUApAiE8pj1FZ%2bEPTU3%2bC6Quq29MVwMyyDUtR%2fsbiy7RdVoZOHaZRndvzeOOnIwJZ2x3%2bmP6YK9cjJSP41Lvs0SulF4SVyL5C0DdDmiWqh2QW%2bcDPj2Xp%2bMrI9NOeElSBS5kkOWP8Eiyf2VkkQFM3g5vIk3HJVvu5sWo6pFKpFv4lML%2bHaIiTSuwbPMs5xwEQTfScuTKfigNlUZPdHRMp1B3uKLgIA3r0IbRpZgHYMXEwXQ%2fSLMdDNQthpqQvz1PThVkx7ObD55CXgt0GNSAWRfjdURWb8ywWk1gT7ozAgpP%2fKNm56U5nh33WZSuMZIuO1SBM2vw%3d%3d'
+          curl -sS -I -L -A Tweakium "$url" | sed 's/\r//' | grep -iv '^set-cookie' | head -40
+          echo "--- 1 MB range:"
+          curl -sS -L -A Tweakium -r 0-1048575 -o /tmp/debut.bin -w '%{http_code} %{size_download} %{content_type}\n' "$url"
+          head -c 64 /tmp/debut.bin | xxd | head -4
+      - name: archive.org copies of en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso, whole file, SHA-256
+        run: |
+          for id in en-us_windows_11_iot_enterprise_ltsc_2024 en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814_202411 windows-11-iot-enterprise-ltsc-2024; do
+            echo "===== $id"
+            curl -sS -m 60 "https://archive.org/metadata/$id" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f['name'], f.get('size'), f.get('sha1'), f.get('md5')) for f in d.get('files',[]) if f['name'].endswith('.iso')]"
+            curl -sS -I -L -A Tweakium -r 0-1048575 "https://archive.org/download/$id/en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso" | sed 's/\r//' | grep -iE '^(HTTP|content-type|content-range|location|accept-ranges)' || true
+          done
+          url="https://archive.org/download/en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814_202411/en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso"
+          start=$(date +%s)
+          curl -sS -L -A Tweakium "$url" | tee >(wc -c > /tmp/taille) | sha256sum | tee /tmp/sha
+          sleep 2
+          echo "bytes: $(cat /tmp/taille), seconds: $(( $(date +%s) - start ))"
+          grep -q '^4f59662a96fc1da48c1b415d6c369d08af55ddd64e8f1c84e0166d9e50405d7a' /tmp/sha && echo "SHA-256 MATCHES en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814.iso" || { echo "SHA-256 DIFFERS"; exit 1; }
+      - name: archive.org search by file name (can Tweakium find other ISOs there?)
+        if: always()
+        run: |
+          for q in 'en-us_windows_11_iot_enterprise_ltsc_2024_x64_dvd_f6b14814' 'fr-fr_windows_11_enterprise_ltsc_2024_x64_dvd_d66e386e' 'windows_11_enterprise_ltsc_2024' 'de-de_windows_11_enterprise_ltsc_2024_x64_dvd_4f136f69'; do
+            echo "===== $q"
+            curl -sS -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=40" --data-urlencode "output=json" | python3 -c "import json,sys; d=json.load(sys.stdin)['response']; print('found', d['numFound']); [print(' ', x.get('identifier'), '|', str(x.get('title'))[:80]) for x in d['docs']]"
+          done
+      - name: What the other hosts send to a program (no challenge is solved or bypassed)
+        if: always()
+        run: |
+          for u in https://zerofs.link/f/hgwtupD/ https://buzzheavier.com/2gtemvaqgfm3 https://massgrave.dev/windows_ltsc_links; do
+            echo "===== $u"
+            curl -sS -I -A Tweakium -m 30 "$u" | sed 's/\r//' | grep -iE '^(HTTP|content-type|content-length|location|server|cf-mitigated|accept-ranges)' || true
+          done
+
+  browser:
+    # What people saw before Tweakium had its own download window: the host's page in their browser.
+    # Only a screenshot of the page as it opens; nothing is clicked.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Host page in Microsoft Edge (screenshot, base64)
+        shell: powershell
+        run: |
+          $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $profil = "$env:RUNNER_TEMP\edge"
+          Start-Process $edge -ArgumentList '--no-first-run', '--no-default-browser-check', '--disable-features=msEdgeWelcomePage', "--user-data-dir=$profil", '--window-size=1000,700', '--window-position=0,0', 'https://buzzheavier.com/2gtemvaqgfm3'
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object Drawing.Bitmap $r.Width, $r.Height
+          $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size)
+          $f = "$env:RUNNER_TEMP\navigateur.png"; $b.Save($f, [Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "IMAGE|navigateur.png|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f)))"

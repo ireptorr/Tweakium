@@ -91,10 +91,12 @@ $Script:CatalogueWinUtil += @(
         Appliquer = { param($d) Invoke-MAJParDefaut }
     }
     @{
-        Id = 'WU_MPOComplet'; Categorie = 'WinUtil : préférences'; Niveau = 'S'; Impact = 'WinUtil'
+        # AltTab : DisableOverlays a fait planter l'affichage de Windows (DWM) à chaque Alt+Tab dans League of Legends
+        # en plein écran fenêtré (Nvidia, 2 écrans, 05/12/2026). Jamais conseillé à un joueur.
+        Id = 'WU_MPOComplet'; Categorie = 'WinUtil : préférences'; Niveau = 'C'; Impact = 'WinUtil'; AltTab = $true
         Nom = 'MPO complètement désactivé (méthode forte)'
-        Description = "Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 et DisableOverlays = 1). À essayer si la version simple de Mes réglages ne suffit pas contre les écrans noirs."
-        Risque = 'Aucun connu.'
+        Description = "Coupe le Multiplane Overlay avec les deux réglages connus (OverlayTestMode = 5 et DisableOverlays = 1). Avec DisableOverlays, l'affichage de Windows peut planter à chaque Alt+Tab dans un jeu (scintillement, écran noir de 2 à 3 secondes). À réserver à un PC qui ne sert pas à jouer, quand la version simple de Mes réglages ne suffit pas contre les écrans noirs."
+        Risque = "L'Alt+Tab dans les jeux peut faire scintiller l'écran ou le laisser noir 2 à 3 secondes : l'affichage de Windows plante et redémarre. Si ça t'arrive, éteins ce réglage et redémarre le PC."
         Presets = @(); Redemarrage = $true
         Registre = @(
             RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5 'DWord'
@@ -132,7 +134,8 @@ $Script:CatalogueWinUtil += @(
 # DNS : un réglage par fournisseur, avec sauvegarde des DNS actuels de chaque carte réseau.
 foreach ($fournisseur in @($Script:FournisseursDNS.Keys)) {
     $Script:CatalogueWinUtil += @{
-        Id = "WU_DNS_$fournisseur"; Categorie = 'WinUtil : DNS'; Niveau = 'S'; Impact = 'WinUtil'
+        # Orange : un DNS fixe ignore celui du réseau (box, Wi-Fi d'hôtel, réseau du travail) et certains filtrent des sites.
+        Id = "WU_DNS_$fournisseur"; Categorie = 'WinUtil : DNS'; Niveau = 'A'; Impact = 'WinUtil'
         Verifier = @( VerifDns $Script:FournisseursDNS[$fournisseur].Primaire )
         Nom = "DNS : $($fournisseur -replace '_', ' ')"
         Description = "Règle les cartes réseau actives sur les DNS $($fournisseur -replace '_', ' ') ($($Script:FournisseursDNS[$fournisseur].Primaire), $($Script:FournisseursDNS[$fournisseur].Secondaire)). Annuler remet exactement les DNS d'avant. N'en applique qu'un à la fois."

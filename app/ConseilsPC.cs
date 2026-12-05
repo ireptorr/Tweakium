@@ -269,6 +269,16 @@ namespace Tweakium
             }
             if (id == "JeuxFenetre" && PC.Build > 0 && PC.Build < 22621)
                 return "Ce réglage existe à partir de Windows 11 22H2.";
+            if (id == "TIW_PetiteBarre" && PC.Build > 0 && PC.Build < 26100)
+                return "Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.";
+            // Portable : la batterie et la veille prolongée comptent (les profils les laissent déjà de côté).
+            if (Materiel.Portable)
+            {
+                if (id == "Hibernation" || id == "CAP_VeillePro")
+                    return "Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.";
+                if (id == "PlanUltime" || id == "CAP_PerfUltimes" || id == "EconomiesUSB" || id == "CAP_TIW_PowerThrottling")
+                    return "Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.";
+            }
             double go = PC.MemoireGo;
             if (go > 0)
             {
@@ -315,15 +325,15 @@ namespace Tweakium
                 l.Add(C(Coul.Orange, "EDA2", "Windows est sur un disque dur",
                     "C'est le plus gros frein possible : démarrage, chargements et petites saccades. Un SSD, même d'entrée de gamme, change tout. En attendant, garde le service SysMain : il précharge tes applis."));
             if (PC.X3DDeuxBlocs)
-                l.Add(C(Coul.Bleu, "E950", "Ryzen 9 X3D : aide Windows à mettre les jeux sur les bons cœurs",
+                l.Add(C(Coul.Sous, "E950", "Ryzen 9 X3D : aide Windows à mettre les jeux sur les bons cœurs",
                     "Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. Installe le pilote chipset d'AMD (il contient « 3D V-Cache Performance Optimizer »), garde le plan d'alimentation Équilibré, et laisse la Game Bar et le Mode Jeu activés : c'est ainsi que Windows reconnaît un jeu. Tweakium cache les réglages qui l'en empêcheraient.",
                     "Pilotes chipset d'AMD", delegate { U.Lien("https://www.amd.com/fr/support/download/drivers.html"); }));
             if (PC.CpuHybride)
-                l.Add(C(Coul.Bleu, "E950", "Processeur à deux sortes de cœurs (performance et économie)",
+                l.Add(C(Coul.Sous, "E950", "Processeur à deux sortes de cœurs (performance et économie)",
                     (PC.Windows10 ? "Windows 10 répartit mal le travail sur ce type de processeur : Windows 11 est nettement mieux adapté. " : "") +
                     "Laisse le Mode Jeu activé et ne force pas l'affinité ni la priorité des jeux : Windows met déjà le jeu sur les bons cœurs. Sur certains Intel de 12e à 14e génération, Intel APO (Application Optimization) ajoute des images par seconde dans quelques jeux pris en charge."));
             if (portable)
-                l.Add(C(Coul.Bleu, "E83F", PC.SurBatterie ? "Portable sur batterie en ce moment" : "PC portable",
+                l.Add(C(Coul.Sous, "E83F", PC.SurBatterie ? "Portable sur batterie en ce moment" : "PC portable",
                     "Pour jouer, branche le chargeur : sur batterie, le processeur et la carte graphique sont bridés. Choisis le mode d'alimentation « Performances optimales » dans Paramètres > Système > Alimentation. Si ton portable a deux cartes graphiques, vérifie que le jeu utilise la plus puissante (Paramètres > Affichage > Graphiques).",
                     "Ouvrir les paramètres graphiques", delegate { U.Lancer("ms-settings:display-advancedgraphics", null); }));
             return l;
