@@ -1761,7 +1761,7 @@ namespace Tweakium
             var ligne = U.Pile(Orientation.Horizontal);
             var carre = new Border();
             carre.Width = 10; carre.Height = 10;
-            carre.CornerRadius = new CornerRadius(2.5);
+            carre.CornerRadius = new CornerRadius(2);
             carre.Background = Coul.P(c);
             carre.Margin = new Thickness(0, 2, 10, 0);
             carre.VerticalAlignment = VerticalAlignment.Center;

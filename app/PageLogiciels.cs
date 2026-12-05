@@ -38,13 +38,23 @@ namespace Tweakium
             catch { return null; }
         }
 
+        // Logo d'une appli : d'abord celui nommé d'après son identifiant winget (icons\Mozilla.Firefox.png), car plusieurs
+        // applis partagent un site (Firefox sur mozilla.org, Chrome sur google.com, Edge sur microsoft.com) ; sinon celui du site.
+        public static BitmapSource Logo(string url, string winget)
+        {
+            BitmapSource b = string.IsNullOrEmpty(winget) || winget.IndexOf(':') >= 0 ? null : Icone(winget);
+            if (b != null) return b;
+            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
+            return h == null ? null : Icone(h);
+        }
+
         // Petite case d'icône : l'icône officielle si le .exe l'a, sinon le glyphe gris.
-        public static Grid Creer(string url, string glyphe, double taille)
+        public static Grid Creer(string url, string glyphe, double taille) { return Creer(url, glyphe, taille, null); }
+        public static Grid Creer(string url, string glyphe, double taille, string winget)
         {
             var g = new Grid();
             g.Width = taille; g.Height = taille;
-            string h = string.IsNullOrEmpty(url) ? null : Hote(url);
-            BitmapSource b = h == null ? null : Icone(h);
+            BitmapSource b = Logo(url, winget);
             if (b == null)
             {
                 var gl = U.Glyphe(glyphe ?? "E71D", taille * 0.7, Coul.Discret);
@@ -223,7 +233,7 @@ namespace Tweakium
             cb.IsChecked = Selection.Logiciels.Contains(a.Winget);
             cb.Checked += delegate { if (maj) return; Selection.Logiciels.Add(a.Winget); Selection.Signaler(); };
             cb.Unchecked += delegate { if (maj) return; Selection.Logiciels.Remove(a.Winget); Selection.Signaler(); };
-            var ic = IconesSites.Creer(a.Lien, "E71D", 22);
+            var ic = IconesSites.Creer(a.Lien, "E71D", 22, a.Winget);
             ic.Margin = new Thickness(0, 0, 12, 0);
             ic.VerticalAlignment = VerticalAlignment.Center;
             // Nom, puis ce que fait le logiciel en une ligne (le texte entier est dans l'infobulle).

@@ -719,7 +719,7 @@ namespace Tweakium
                 var c = U.Pile(Orientation.Horizontal);
                 // Code de la langue dans un petit carré (pas de drapeau : une langue n'est pas un pays).
                 var code = new Border();
-                code.Width = 22; code.Height = 16; code.CornerRadius = new CornerRadius(3);
+                code.Width = 22; code.Height = 16; code.CornerRadius = new CornerRadius(2);
                 code.BorderThickness = new Thickness(1); code.BorderBrush = Coul.P(Coul.BordFort);
                 code.Margin = new Thickness(7, 0, 11, 0); code.VerticalAlignment = VerticalAlignment.Center;
                 var tc = new TextBlock();
@@ -761,7 +761,7 @@ namespace Tweakium
         {
             var b = new Border();
             b.Width = 14; b.Height = 14;
-            b.CornerRadius = new CornerRadius(3);
+            b.CornerRadius = new CornerRadius(2);
             b.BorderThickness = new Thickness(1);
             b.VerticalAlignment = VerticalAlignment.Center;
             switch (nom)
@@ -802,7 +802,7 @@ namespace Tweakium
             PoserCouleursXaml();
             var pp = Fenetre.FindName("PanneauProfil") as Border;
             var ombre = pp != null ? pp.Effect as DropShadowEffect : null;
-            if (ombre != null) ombre.Opacity = Apparence.Clair ? 0.16 : 0.7;
+            if (ombre != null) ombre.Opacity = Apparence.Clair ? 0.18 : 0.55;
         }
 
         // ----- Taille, place de la fenêtre et dernière page : retenues d'un lancement à l'autre -----
@@ -1183,10 +1183,10 @@ namespace Tweakium
             cadre.HorizontalAlignment = HorizontalAlignment.Center;
             cadre.Margin = new Thickness(20, 0, 20, 24);
             cadre.Padding = new Thickness(14, 10, 10, 10);
-            cadre.CornerRadius = new CornerRadius(10);
+            cadre.CornerRadius = new CornerRadius(12);
             cadre.Background = Coul.P(Coul.Texte);
             var ombre = new DropShadowEffect();
-            ombre.BlurRadius = 26; ombre.ShadowDepth = 4; ombre.Opacity = 0.45; ombre.Color = Colors.Black;
+            ombre.BlurRadius = 28; ombre.ShadowDepth = 6; ombre.Direction = 270; ombre.Opacity = 0.55; ombre.Color = Colors.Black;
             cadre.Effect = ombre;
             cadre.Visibility = Visibility.Collapsed;
             var g = U.Grille("Auto", "*", "Auto");
@@ -1237,7 +1237,7 @@ namespace Tweakium
             marque.Background = Coul.Fixe(ok ? (couleur ?? Coul.Vert) : Coul.Orange);
             glyphe.Text = U.Chr(ok ? "E73E" : "E7BA");
             var ombre = cadre.Effect as DropShadowEffect;
-            if (ombre != null) ombre.Opacity = Apparence.Clair ? 0.2 : 0.45;
+            if (ombre != null) ombre.Opacity = Apparence.Clair ? 0.18 : 0.55;
             var pp = U.Fenetre != null ? U.Fenetre.FindName("PanneauProfil") as FrameworkElement : null;
             cadre.Margin = new Thickness(20, 0, 20, pp != null && pp.Visibility == Visibility.Visible ? 112 : 24);
             cadre.Visibility = Visibility.Visible;

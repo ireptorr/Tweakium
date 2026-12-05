@@ -46,7 +46,7 @@
                 <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions>
               </Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="p" Property="Opacity" Value="0.08"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -164,7 +164,7 @@
                 <Setter TargetName="pouce" Property="HorizontalAlignment" Value="Center"/>
                 <Setter TargetName="pouce" Property="Margin" Value="0"/>
               </Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -194,7 +194,7 @@
                 <Setter TargetName="boite" Property="BorderBrush" Value="#FAFAFA"/>
                 <Setter TargetName="coche" Property="Visibility" Value="Visible"/>
               </Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -492,8 +492,8 @@
       </Grid.RowDefinitions>
       <Grid x:Name="ZonePages" Grid.Row="1" Margin="44,30,28,18"/>
       <Border x:Name="PanneauProfil" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,22" Padding="20,14"
-              Background="#1A1A1A" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="14" Visibility="Collapsed">
-        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.7" Color="Black"/></Border.Effect>
+              Background="#1A1A1A" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Visibility="Collapsed">
+        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/></Border.Effect>
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBlock Text="&#xE716;" FontFamily="{StaticResource Icones}" FontSize="18" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="0,0,14,0"/>

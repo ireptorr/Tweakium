@@ -1700,8 +1700,18 @@ namespace Tweakium
             }
             else
             {
-                var b = U.Icone("E71D", Coul.Sous, 26, 13, 12);
-                ic = b;
+                // Pas d'icône dans le registre (Chrome ou Edge installés par MSI, par exemple) : le logo de la page Installer
+                // du logiciel au nom le plus proche (« Google Chrome » → Chrome), sinon le glyphe gris.
+                var a = LogicielDuCatalogue(l.Nom);
+                var logo = a == null ? null : IconesSites.Logo(a.Lien, a.Winget);
+                if (logo != null)
+                {
+                    var img = new Image();
+                    img.Source = logo; img.Width = 24; img.Height = 24;
+                    RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                    ic = img;
+                }
+                else ic = U.Icone("E71D", Coul.Sous, 26, 13, 12);
             }
             ((FrameworkElement)ic).Margin = new Thickness(0, 0, 12, 0);
             ((FrameworkElement)ic).VerticalAlignment = VerticalAlignment.Center;
@@ -1760,6 +1770,23 @@ namespace Tweakium
             // Clic droit : le ranger dans un autre type.
             carte.MouseRightButtonUp += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; Ranger(li); };
             return carte;
+        }
+
+        // Logiciel de la page Installer dont le nom est dans celui du logiciel installé, mot pour mot (le plus long gagne :
+        // « Mozilla Firefox ESR » → Firefox ESR plutôt que Firefox).
+        static Logiciel LogicielDuCatalogue(string nom)
+        {
+            var cat = Cat.Logiciels;
+            if (cat == null || string.IsNullOrEmpty(nom)) return null;
+            string n = " " + Regex.Replace(nom.ToLowerInvariant(), @"[()\[\],]", " ") + " ";
+            Logiciel meilleur = null;
+            foreach (var a in cat)
+            {
+                if (string.IsNullOrEmpty(a.Nom) || a.Nom.Length < 4) continue;
+                if (n.IndexOf(" " + a.Nom.ToLowerInvariant() + " ", StringComparison.Ordinal) < 0) continue;
+                if (meilleur == null || a.Nom.Length > meilleur.Nom.Length) meilleur = a;
+            }
+            return meilleur;
         }
 
         UIElement Expliquer(Ligne li)

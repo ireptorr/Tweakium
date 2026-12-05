@@ -111,7 +111,7 @@ namespace Tweakium
         static Border TuileOutil(string glyphe, string nom, string info, Action clic)
         {
             var b = new Border();
-            b.CornerRadius = new CornerRadius(10);
+            b.CornerRadius = new CornerRadius(12);
             b.BorderThickness = new Thickness(1);
             b.BorderBrush = Coul.P(Coul.Bord);
             b.Background = Coul.P(Coul.Surface);

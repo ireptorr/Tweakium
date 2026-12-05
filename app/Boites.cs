@@ -61,7 +61,7 @@ namespace Tweakium
             ombre.CornerRadius = new CornerRadius(12);
             ombre.Background = Coul.P(Coul.Surface);
             var fx = new DropShadowEffect();
-            fx.BlurRadius = 30; fx.ShadowDepth = 8; fx.Direction = 270; fx.Color = Colors.Black;
+            fx.BlurRadius = 28; fx.ShadowDepth = 6; fx.Direction = 270; fx.Color = Colors.Black;   // la seule ombre de Tweakium (boîtes, panneau du profil, toast)
             fx.Opacity = Apparence.Clair ? 0.18 : 0.55;
             ombre.Effect = fx;
             racine.Children.Add(ombre);
@@ -129,7 +129,7 @@ namespace Tweakium
         // Entrée douce : 10 px de glissement et fondu, 170 ms.
         void Apparaitre()
         {
-            var d = new Duration(TimeSpan.FromMilliseconds(170));
+            var d = new Duration(TimeSpan.FromMilliseconds(160));   // une seule durée d'entrée : 160 ms
             var tt = new TranslateTransform(0, 10);
             carte.RenderTransform = tt;
             ombre.RenderTransform = tt;
@@ -165,7 +165,7 @@ namespace Tweakium
             voile.Background = new SolidColorBrush(Color.FromArgb(Apparence.Clair ? (byte)0x59 : (byte)0xA0, 0, 0, 0));
             if (voile.Parent == null) g.Children.Add(voile);
             voile.Visibility = Visibility.Visible;
-            voile.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(150))));
+            voile.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(160))));
         }
 
         public static void Cacher()
@@ -267,7 +267,7 @@ namespace Tweakium
                 var cadre = new Border();
                 cadre.Margin = new Thickness(0, 16, 0, 0);
                 cadre.Padding = new Thickness(16, 2, 16, 14);
-                cadre.CornerRadius = new CornerRadius(10);
+                cadre.CornerRadius = new CornerRadius(12);
                 cadre.Background = Coul.P(Coul.Carte);
                 cadre.BorderBrush = Coul.P(Coul.Bord);
                 cadre.BorderThickness = new Thickness(1);
@@ -290,7 +290,7 @@ namespace Tweakium
                 var al = new Border();
                 al.Margin = new Thickness(0, 12, 0, 0);
                 al.Padding = new Thickness(14, 11, 14, 11);
-                al.CornerRadius = new CornerRadius(10);
+                al.CornerRadius = new CornerRadius(12);
                 al.Background = Coul.PA(ca, 0x1A);
                 al.BorderBrush = Coul.PA(ca, 0x55);
                 al.BorderThickness = new Thickness(1);

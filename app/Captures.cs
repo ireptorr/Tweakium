@@ -498,6 +498,11 @@ namespace Tweakium
             if (racine == null) return;
             double l = racine.ActualWidth, h = racine.ActualHeight;
             if (l <= 0 || h <= 0) return;
+            // La racine peut être réduite (LayoutTransform des fenêtres étroites, Echelle des captures) : l'image prend
+            // sa taille à l'écran. Avant, elle gardait la taille non réduite, d'où une bande vide à droite et en bas
+            // (l'ascenseur semblait flotter au milieu de la fenêtre).
+            var reduction = racine.LayoutTransform as ScaleTransform;
+            if (reduction != null && reduction.ScaleX > 0 && reduction.ScaleX < 1) { l *= reduction.ScaleX; h *= reduction.ScaleY; }
             var rtb = new RenderTargetBitmap((int)Math.Ceiling(l * echelle), (int)Math.Ceiling(h * echelle), 96 * echelle, 96 * echelle, PixelFormats.Pbgra32);
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())

@@ -139,7 +139,8 @@ namespace Tweakium
             if (Math.Abs(distance) < 1) return;
             // Toujours animé, comme le reste de Tweakium : les réglages « performances » de Windows coupent souvent ses
             // animations (SystemParameters.ClientAreaAnimation), et la page sauterait alors d'un coup.
-            double duree = Math.Min(900, Math.Max(420, 300 + Math.Abs(distance) * 0.3)) * Ralenti;
+            // Court : 300 à 500 ms selon la distance ; au-delà, on attend la page au lieu de la lire.
+            double duree = Math.Min(500, Math.Max(300, 200 + Math.Abs(distance) * 0.2)) * Ralenti;
             double bas = Math.Min(depart, cible) - 4, haut = Math.Max(depart, cible) + 4;
             var horloge = Stopwatch.StartNew();
             EventHandler image = null;

@@ -372,7 +372,7 @@ namespace Tweakium
         static Border Tuile(string[] i, string couleur, int n)
         {
             var b = new Border();
-            b.CornerRadius = new CornerRadius(10);
+            b.CornerRadius = new CornerRadius(12);
             b.BorderThickness = new Thickness(1);
             b.BorderBrush = Coul.P(Coul.Bord);
             b.Background = Coul.P(Coul.Surface);

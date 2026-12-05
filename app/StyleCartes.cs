@@ -128,7 +128,7 @@ namespace Tweakium
         {
             var e = new Etat();
             e.Cadre = new Border();
-            e.Cadre.CornerRadius = new CornerRadius(10);
+            e.Cadre.CornerRadius = new CornerRadius(12);
             e.Cadre.BorderThickness = new Thickness(1);
             e.Cadre.Padding = new Thickness(12, 10, 10, 10);
             e.Cadre.Margin = new Thickness(0, 0, 0, 8);
@@ -335,7 +335,7 @@ namespace Tweakium
                 }
             }
             var cadre = new Border();
-            cadre.CornerRadius = new CornerRadius(10);
+            cadre.CornerRadius = new CornerRadius(12);
             cadre.BorderBrush = Coul.P(Coul.Bord);
             cadre.BorderThickness = new Thickness(1);
             cadre.Background = Coul.P(Coul.Surface);

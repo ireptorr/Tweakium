@@ -1487,7 +1487,7 @@ namespace Tweakium
                 zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Orange, "E896", U.Pluriel(vrais.Count, "pilote plus récent", "pilotes plus récents"), "Coche ceux à installer, puis « Installer la sélection ».").Cadre);
                 // Une ligne par pilote : case, nom, date et taille à droite, dans un cadre arrondi.
                 var cadre = new Border();
-                cadre.CornerRadius = new CornerRadius(10);
+                cadre.CornerRadius = new CornerRadius(12);
                 cadre.BorderBrush = Coul.P(Coul.Bord);
                 cadre.BorderThickness = new Thickness(1);
                 cadre.Background = Coul.P(Coul.Surface);

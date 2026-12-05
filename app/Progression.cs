@@ -513,6 +513,8 @@ namespace Tweakium
     }
 
     // ----- La barre : une piste teintée de la couleur de la page, remplie de cette couleur ; sans pourcentage, un bloc défile -----
+    // Le remplissage garde toute la largeur et glisse (TranslateTransform) : aucune animation de largeur, donc pas de
+    // nouveau calcul de la mise en page à chaque image. La piste coupe ce qui dépasse, en gardant ses coins arrondis.
     public class BarreProgression : Border
     {
         readonly Border plein;
@@ -557,10 +559,10 @@ namespace Tweakium
         {
             double l = ActualWidth;
             if (l <= 0) return;
+            Clip = new RectangleGeometry(new Rect(0, 0, l, ActualHeight), CornerRadius.TopLeft, CornerRadius.TopLeft);
             if (defile)
             {
                 double w = Math.Max(24, l * 0.28);
-                plein.BeginAnimation(WidthProperty, null);
                 plein.Width = w;
                 var a = new DoubleAnimation(-w, l, new Duration(TimeSpan.FromSeconds(1.5)));
                 a.RepeatBehavior = RepeatBehavior.Forever;
@@ -569,12 +571,18 @@ namespace Tweakium
                 else glisse.BeginAnimation(TranslateTransform.XProperty, a);
                 return;
             }
-            if (changement || glisse.HasAnimatedProperties) { glisse.BeginAnimation(TranslateTransform.XProperty, null); glisse.X = 0; }
-            double cible = Math.Max(0, Math.Min(1, valeur)) * l;
-            if (changement || Progression.Exemple || cible < plein.ActualWidth - 1) { plein.BeginAnimation(WidthProperty, null); plein.Width = cible; return; }
+            double cible = (Math.Max(0, Math.Min(1, valeur)) - 1) * l;
+            bool autreLargeur = Math.Abs(plein.Width - l) > 0.5;
+            plein.Width = l;
+            if (changement || autreLargeur || Progression.Exemple || cible < glisse.X - 1)
+            {
+                glisse.BeginAnimation(TranslateTransform.XProperty, null);
+                glisse.X = cible;
+                return;
+            }
             var d = new DoubleAnimation(cible, new Duration(TimeSpan.FromMilliseconds(240)));
             d.EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-            plein.BeginAnimation(WidthProperty, d);
+            glisse.BeginAnimation(TranslateTransform.XProperty, d);
         }
     }
 

@@ -286,7 +286,7 @@ namespace Tweakium
             sp.Orientation = Orientation.Horizontal;
             var point = new Border();
             point.Width = 6; point.Height = 6;
-            point.CornerRadius = new CornerRadius(1.5);
+            point.CornerRadius = new CornerRadius(2);
             point.Margin = new Thickness(0, 0, 6, 0);
             point.VerticalAlignment = VerticalAlignment.Center;
             var tb = Texte(texte, couleur, Police.Petit);
