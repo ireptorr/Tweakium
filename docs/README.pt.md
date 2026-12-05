@@ -54,23 +54,6 @@ A primeira versão estável, depois de duas betas.
 - 🪜 **As etapas de reinstalação se encadeiam**: quando uma etapa dá certo, a página desliza para a próxima.
 - 🎨 **Um visual mais tranquilo**: uma cor por página, os logotipos reais dos programas, detalhes mais claros.
 
-<!-- update-1.0 -->
-
-### 📦 Atualizado em 5 de dezembro de 2026
-
-O `Tweakium.exe` da versão 1.0 foi substituído por uma nova compilação que adiciona:
-
-- 🧹 **Uma nova página Limpeza** (*Sistema*, a primeira): ela lê as regras do Winapp2 e do FluentCleaner e só mostra os aplicativos encontrados no seu PC, com o tamanho antes de apagar qualquer coisa. Cada linha diz o que sai, o que acontece depois e se é arriscado. Nada laranja ou vermelho vem marcado por padrão, e as senhas, cookies, histórico e abas dos navegadores nunca são tocados. O bloco *Limpar o PC* da tela inicial agora executa a seleção sem risco, mostra primeiro o tamanho e não trava mais.
-- ✨ **Efeitos visuais, um interruptor por caixa**: a página *Interface* ganha uma categoria *Efeitos visuais* com as 17 caixas das Opções de desempenho do Windows, cada uma com seu interruptor, aplicadas na hora sem sair da sessão. *Desligar tudo* faz o mesmo que "Ajustar para obter um melhor desempenho" do Windows, mas mantém a suavização de fontes e as miniaturas.
-- 🗑️ **Uma desinstalação que espera o fim de verdade**: o Tweakium acompanha o desinstalador mesmo quando ele se reinicia ou passa a vez para a Steam ou a Epic Games, e depois procura as sobras sozinho, agora também tipos de arquivo, links, entradas do clique direito e extensões do Explorador de Arquivos.
-- 🚀 **Iniciar o Tweakium com o Windows**, oculto ao lado do relógio e pronto para avisar você. Desligado por padrão, em *Sobre › Notificações*.
-- 🖼️ **Chega de quadrados pretos** nos ícones da área de trabalho ao remover as setas dos atalhos: o Tweakium usa um ícone realmente transparente e corrige os PCs em que o ajuste antigo os deixou.
-- 💬 **Um menu mais claro**: a dica de cada linha diz o que o número conta, os navegadores mostram seus logotipos reais e as caixas de pesquisa ganham um botão para limpar.
-
-O número da versão continua 1.0, então a atualização dentro do app não oferece esta compilação: se você baixou o Tweakium 1.0 antes, [baixe de novo](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) e coloque no lugar do arquivo antigo. Seus ajustes são mantidos.
-
-<!-- /update-1.0 -->
-
 ## ✨ Destaques
 
 - 🔘 **Um interruptor por ajuste**, que mostra o estado real do seu PC, até o que o Windows ou outra ferramenta já fez. Ligou, está feito na hora; desligou, está desfeito. Uma mensagem embaixo confirma cada mudança, com um botão para desfazê-la.
@@ -95,8 +78,18 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
     <td width="50%"><img src="screenshots/pt/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub>🚀 <b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/pt/which-windows.png" alt="Qual versão do Windows escolher"><br><sub>🪟 <b>Qual versão escolher</b>: todas as edições lado a lado, por uso.</sub></td>
+    <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
     <td width="50%"><img src="screenshots/pt/reinstall.png" alt="Reinstalar o Windows"><br><sub>💿 <b>Reinstalação</b>: baixar, fazer o backup, criar sua ISO e o pendrive, passo a passo.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>Mais capturas de tela</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/pt/visual-effects.png" alt="Efeitos visuais"><br><sub>✨ <b>Efeitos visuais</b>: as 17 caixas das Opções de desempenho do Windows, um interruptor cada, aplicadas na hora.</sub></td>
+    <td width="50%"><img src="screenshots/pt/which-windows.png" alt="Qual versão do Windows escolher"><br><sub>🪟 <b>Qual versão escolher</b>: todas as edições lado a lado, por uso.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/pt/install.png" alt="Instalar programas"><br><sub>📦 <b>Instalar</b>: centenas de aplicativos com seus logotipos reais, instalados pelo winget.</sub></td>
@@ -114,11 +107,9 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
     <td width="50%"><img src="screenshots/pt/update.png" alt="Uma nova versão está disponível"><br><sub>🔄 <b>Atualizações</b>: uma nova versão se instala com um clique.</sub></td>
     <td width="50%"><img src="screenshots/pt/home-white.png" alt="Tema Branco"><br><sub>🌓 <b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
-    <td width="50%"><img src="screenshots/pt/visual-effects.png" alt="Efeitos visuais"><br><sub>✨ <b>Efeitos visuais</b>: as 17 caixas das Opções de desempenho do Windows, um interruptor cada, aplicadas na hora.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 O que tem dentro
 

@@ -54,23 +54,6 @@ The first stable version, after two betas.
 - 🪜 **Reinstall steps that follow each other**: when a step succeeds, the page slides to the next one.
 - 🎨 **A calmer look**: one colour per page, real software logos, clearer details.
 
-<!-- update-1.0 -->
-
-### 📦 Updated on December 5, 2026
-
-The `Tweakium.exe` of version 1.0 was replaced with a new build that adds:
-
-- 🧹 **A new Cleanup page** (*System*, first entry): it reads the Winapp2 and FluentCleaner rules and only shows the apps found on your PC, with the size before anything is deleted. Every line says what goes, what happens afterwards and how risky it is. Nothing orange or red is checked by default, and browser passwords, cookies, history and tabs are never touched. The *Clean up the PC* tile on the home screen now runs the risk-free selection, shows the size first and no longer gets stuck.
-- ✨ **Visual effects, one switch per box**: the *Interface* page gets a *Visual effects* category with the 17 boxes of Windows' Performance Options, each with its own switch, applied right away without signing out. *Turn all off* does what Windows' "Adjust for best performance" does, but keeps font smoothing and thumbnails.
-- 🗑️ **Uninstall that waits for the real end**: Tweakium follows the uninstaller even when it relaunches itself or hands over to Steam or Epic Games, then looks for leftovers on its own, now including file types, links, right-click entries and File Explorer extensions.
-- 🚀 **Start Tweakium with Windows**, hidden next to the clock and ready to notify you. Off by default, in *About › Notifications*.
-- 🖼️ **No more black squares** on desktop icons when the shortcut arrows are removed: Tweakium uses a truly transparent icon, and repairs PCs where the old setting left them.
-- 💬 **A clearer menu**: each line's tooltip says what its number counts, browsers show their real logos, and search boxes get a clear button.
-
-The version number is still 1.0, so the in-app update doesn't offer this build: if you downloaded Tweakium 1.0 earlier, [download it again](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) and put it in place of the old file. Your settings are kept.
-
-<!-- /update-1.0 -->
-
 ## ✨ Highlights
 
 - 🔘 **One switch per setting**, showing the real state of your PC, even what Windows or another tool already did. Turn it on, it's done right away; turn it off, it's undone. A message at the bottom confirms each change, with a button to undo it.
@@ -95,8 +78,18 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
     <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Optimize my PC"><br><sub>🚀 <b>Optimize my PC</b>: pick what your PC is for, Tweakium does the rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/which-windows.png" alt="Which version of Windows to pick"><br><sub>🪟 <b>Which Windows to pick</b>: every edition side by side, by use.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/reinstall.png" alt="Reinstall Windows"><br><sub>💿 <b>Reinstall</b>: download, back up, build your ISO and the USB stick, step by step.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>More screenshots</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/which-windows.png" alt="Which version of Windows to pick"><br><sub>🪟 <b>Which Windows to pick</b>: every edition side by side, by use.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/install.png" alt="Install software"><br><sub>📦 <b>Install</b>: hundreds of apps with their real logos, installed with winget.</sub></td>
@@ -114,11 +107,9 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
     <td width="50%"><img src="docs/screenshots/en/update.png" alt="A new version is available"><br><sub>🔄 <b>Updates</b>: a new version installs itself in one click.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="White theme"><br><sub>🌓 <b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 What's inside
 
