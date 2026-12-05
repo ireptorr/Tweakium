@@ -95,8 +95,18 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
     <td width="50%"><img src="docs/screenshots/en/optimize-my-pc.png" alt="Optimize my PC"><br><sub>🚀 <b>Optimize my PC</b>: pick what your PC is for, Tweakium does the rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/which-windows.png" alt="Which version of Windows to pick"><br><sub>🪟 <b>Which Windows to pick</b>: every edition side by side, by use.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/reinstall.png" alt="Reinstall Windows"><br><sub>💿 <b>Reinstall</b>: download, back up, build your ISO and the USB stick, step by step.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>More screenshots</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/which-windows.png" alt="Which version of Windows to pick"><br><sub>🪟 <b>Which Windows to pick</b>: every edition side by side, by use.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/install.png" alt="Install software"><br><sub>📦 <b>Install</b>: hundreds of apps with their real logos, installed with winget.</sub></td>
@@ -114,11 +124,9 @@ The version number is still 1.0, so the in-app update doesn't offer this build: 
     <td width="50%"><img src="docs/screenshots/en/update.png" alt="A new version is available"><br><sub>🔄 <b>Updates</b>: a new version installs itself in one click.</sub></td>
     <td width="50%"><img src="docs/screenshots/en/home-white.png" alt="White theme"><br><sub>🌓 <b>White theme</b>: or Black, Midnight blue, or follow Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/en/cleanup.png" alt="Cleanup"><br><sub>🧹 <b>Cleanup</b>: caches, logs and temporary files of the apps on your PC, with the size and the risk of each line.</sub></td>
-    <td width="50%"><img src="docs/screenshots/en/visual-effects.png" alt="Visual effects"><br><sub>✨ <b>Visual effects</b>: the 17 boxes of Windows' Performance Options, one switch each, applied right away.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 What's inside
 

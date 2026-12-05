@@ -95,8 +95,18 @@ Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pa
     <td width="50%"><img src="screenshots/fr/optimize-my-pc.png" alt="Optimiser mon PC"><br><sub>🚀 <b>Optimiser mon PC</b> : choisis à quoi sert ton PC, Tweakium fait le reste.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/fr/which-windows.png" alt="Quelle version de Windows choisir"><br><sub>🪟 <b>Quelle version choisir</b> : toutes les éditions côte à côte, par usage.</sub></td>
+    <td width="50%"><img src="screenshots/fr/cleanup.png" alt="Nettoyage"><br><sub>🧹 <b>Nettoyage</b> : caches, journaux et fichiers temporaires des applis de ton PC, avec la taille et le risque de chaque ligne.</sub></td>
     <td width="50%"><img src="screenshots/fr/reinstall.png" alt="Réinstaller Windows"><br><sub>💿 <b>Réinstallation</b> : télécharger, sauvegarder, créer ton ISO et la clé USB, étape par étape.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>Plus de captures</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/fr/visual-effects.png" alt="Effets visuels"><br><sub>✨ <b>Effets visuels</b> : les 17 cases des Options de performances de Windows, un interrupteur chacune, appliquées tout de suite.</sub></td>
+    <td width="50%"><img src="screenshots/fr/which-windows.png" alt="Quelle version de Windows choisir"><br><sub>🪟 <b>Quelle version choisir</b> : toutes les éditions côte à côte, par usage.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/fr/install.png" alt="Installer des logiciels"><br><sub>📦 <b>Installer</b> : des centaines d'applis avec leurs vrais logos, installées par winget.</sub></td>
@@ -114,11 +124,9 @@ Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pa
     <td width="50%"><img src="screenshots/fr/update.png" alt="Une nouvelle version est disponible"><br><sub>🔄 <b>Mises à jour</b> : une nouvelle version s'installe en un clic.</sub></td>
     <td width="50%"><img src="screenshots/fr/home-white.png" alt="Thème Blanc"><br><sub>🌓 <b>Thème Blanc</b> : ou Noir, Bleu nuit, ou comme Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="screenshots/fr/cleanup.png" alt="Nettoyage"><br><sub>🧹 <b>Nettoyage</b> : caches, journaux et fichiers temporaires des applis de ton PC, avec la taille et le risque de chaque ligne.</sub></td>
-    <td width="50%"><img src="screenshots/fr/visual-effects.png" alt="Effets visuels"><br><sub>✨ <b>Effets visuels</b> : les 17 cases des Options de performances de Windows, un interrupteur chacune, appliquées tout de suite.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 Ce qu'il y a dedans
 

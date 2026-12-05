@@ -95,8 +95,18 @@ Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build
     <td width="50%"><img src="screenshots/de/optimize-my-pc.png" alt="Meinen PC optimieren"><br><sub>🚀 <b>Meinen PC optimieren</b>: Wähle, wofür dein PC da ist, Tweakium macht den Rest.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/de/which-windows.png" alt="Welche Windows-Version wählen"><br><sub>🪟 <b>Welche Version wählen</b>: alle Editionen nebeneinander, nach Einsatz.</sub></td>
+    <td width="50%"><img src="screenshots/de/cleanup.png" alt="Bereinigung"><br><sub>🧹 <b>Bereinigung</b>: Caches, Protokolle und temporäre Dateien der Apps auf deinem PC, mit Größe und Risiko jeder Zeile.</sub></td>
     <td width="50%"><img src="screenshots/de/reinstall.png" alt="Windows neu installieren"><br><sub>💿 <b>Neuinstallation</b>: herunterladen, sichern, deine ISO und den USB-Stick erstellen, Schritt für Schritt.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>Weitere Screenshots</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/de/visual-effects.png" alt="Visuelle Effekte"><br><sub>✨ <b>Visuelle Effekte</b>: die 17 Kästchen der Leistungsoptionen von Windows, jedes mit eigenem Schalter, sofort übernommen.</sub></td>
+    <td width="50%"><img src="screenshots/de/which-windows.png" alt="Welche Windows-Version wählen"><br><sub>🪟 <b>Welche Version wählen</b>: alle Editionen nebeneinander, nach Einsatz.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/de/install.png" alt="Software installieren"><br><sub>📦 <b>Installieren</b>: Hunderte Apps mit ihren echten Logos, per winget installiert.</sub></td>
@@ -114,11 +124,9 @@ Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build
     <td width="50%"><img src="screenshots/de/update.png" alt="Eine neue Version ist verfügbar"><br><sub>🔄 <b>Updates</b>: Eine neue Version installiert sich mit einem Klick.</sub></td>
     <td width="50%"><img src="screenshots/de/home-white.png" alt="Design Weiß"><br><sub>🌓 <b>Design Weiß</b>: oder Schwarz, Nachtblau oder wie Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="screenshots/de/cleanup.png" alt="Bereinigung"><br><sub>🧹 <b>Bereinigung</b>: Caches, Protokolle und temporäre Dateien der Apps auf deinem PC, mit Größe und Risiko jeder Zeile.</sub></td>
-    <td width="50%"><img src="screenshots/de/visual-effects.png" alt="Visuelle Effekte"><br><sub>✨ <b>Visuelle Effekte</b>: die 17 Kästchen der Leistungsoptionen von Windows, jedes mit eigenem Schalter, sofort übernommen.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 Was drin ist
 

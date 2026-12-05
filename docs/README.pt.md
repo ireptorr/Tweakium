@@ -95,8 +95,18 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
     <td width="50%"><img src="screenshots/pt/optimize-my-pc.png" alt="Otimizar meu PC"><br><sub>🚀 <b>Otimizar meu PC</b>: escolha para que serve seu PC, o Tweakium faz o resto.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/pt/which-windows.png" alt="Qual versão do Windows escolher"><br><sub>🪟 <b>Qual versão escolher</b>: todas as edições lado a lado, por uso.</sub></td>
+    <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
     <td width="50%"><img src="screenshots/pt/reinstall.png" alt="Reinstalar o Windows"><br><sub>💿 <b>Reinstalação</b>: baixar, fazer o backup, criar sua ISO e o pendrive, passo a passo.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>📸 <b>Mais capturas de tela</b> (10)</summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/pt/visual-effects.png" alt="Efeitos visuais"><br><sub>✨ <b>Efeitos visuais</b>: as 17 caixas das Opções de desempenho do Windows, um interruptor cada, aplicadas na hora.</sub></td>
+    <td width="50%"><img src="screenshots/pt/which-windows.png" alt="Qual versão do Windows escolher"><br><sub>🪟 <b>Qual versão escolher</b>: todas as edições lado a lado, por uso.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/pt/install.png" alt="Instalar programas"><br><sub>📦 <b>Instalar</b>: centenas de aplicativos com seus logotipos reais, instalados pelo winget.</sub></td>
@@ -114,11 +124,9 @@ O número da versão continua 1.0, então a atualização dentro do app não ofe
     <td width="50%"><img src="screenshots/pt/update.png" alt="Uma nova versão está disponível"><br><sub>🔄 <b>Atualizações</b>: uma nova versão se instala com um clique.</sub></td>
     <td width="50%"><img src="screenshots/pt/home-white.png" alt="Tema Branco"><br><sub>🌓 <b>Tema Branco</b>: ou Preto, Azul-noite, ou igual ao Windows.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="screenshots/pt/cleanup.png" alt="Limpeza"><br><sub>🧹 <b>Limpeza</b>: caches, logs e arquivos temporários dos aplicativos do seu PC, com o tamanho e o risco de cada linha.</sub></td>
-    <td width="50%"><img src="screenshots/pt/visual-effects.png" alt="Efeitos visuais"><br><sub>✨ <b>Efeitos visuais</b>: as 17 caixas das Opções de desempenho do Windows, um interruptor cada, aplicadas na hora.</sub></td>
-  </tr>
 </table>
+
+</details>
 
 ## 🧰 O que tem dentro
 
