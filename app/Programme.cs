@@ -25,6 +25,57 @@ using System.Threading;
 
 namespace Tweakium
 {
+    // ----- Un seul Tweakium ouvert à la fois -----
+    public static class SeuleFenetre
+    {
+        static Mutex verrou;
+        static bool tenu;
+
+        // true = cette fenêtre est la seule ; false = une autre est déjà ouverte (elle est ramenée devant).
+        // relance : Tweakium vient de se fermer pour se rouvrir (mise à jour, langue), on attend qu'il ait fini de se fermer.
+        public static bool Prendre(bool relance)
+        {
+            try
+            {
+                verrou = new Mutex(false, @"Global\Tweakium.Fenetre");
+                try { tenu = verrou.WaitOne(relance ? 30000 : 0); }
+                catch (AbandonedMutexException) { tenu = true; }
+                if (tenu) return true;
+                Programme.Trace("Tweakium est déjà ouvert : sa fenêtre est ramenée devant.");
+                Ramener();
+                return false;
+            }
+            catch (Exception e) { Programme.Trace("Vérification d'un autre Tweakium ouvert impossible : " + e.Message); return true; }
+        }
+
+        public static void Rendre()
+        {
+            try { if (tenu && verrou != null) { tenu = false; verrou.ReleaseMutex(); } } catch { }
+        }
+
+        static void Ramener()
+        {
+            int moi = Process.GetCurrentProcess().Id;
+            foreach (var p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.Id == moi || p.MainWindowHandle == IntPtr.Zero || p.MainWindowTitle != "Tweakium") continue;
+                    IntPtr h = p.MainWindowHandle;
+                    ShowWindow(h, IsIconic(h) ? 9 : 5);   // SW_RESTORE si réduite, sinon SW_SHOW
+                    SetForegroundWindow(h);
+                    return;
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    }
+
     // Petit écran de démarrage, affiché tout de suite au clic, fermé quand la fenêtre est affichée.
     public class EcranDemarrage
     {
@@ -194,6 +245,7 @@ namespace Tweakium
             Ecran = new EcranDemarrage();
             Ecran.Lancer();
             Exe = Assembly.GetExecutingAssembly().Location;
+            bool relance = false;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
@@ -220,8 +272,17 @@ namespace Tweakium
                         Captures.Dossier = Directory.Exists(sources) ? Path.Combine(sources, "captures") : Path.Combine(Dossier, "captures");
                     }
                 }
+                // -Relance : Tweakium se rouvre lui-même (mise à jour, langue) ; il attend que l'ancienne fenêtre soit fermée.
+                else if (string.Equals(a, "-Relance", StringComparison.OrdinalIgnoreCase)) relance = true;
                 // -Profil, -CapturesPages : voir Ameliorations.cs.
                 else if (Ameliorations.Argument(args, ref i)) { }
+            }
+            // Un seul Tweakium ouvert à la fois : le relancer (raccourci, Bureau, menu Démarrer) ramène la fenêtre déjà ouverte
+            // au lieu d'en ouvrir une deuxième. Les captures et l'auto-test (GitHub) ne sont pas concernés.
+            if (Captures.Dossier == null && AutoTest.Fichier == null && CapturesPages.Dossier == null && !SeuleFenetre.Prendre(relance))
+            {
+                Ecran.Fermer();
+                return 0;
             }
 
             // L'outil s'appelait « Tweaker Abel » : ses données sont reprises (dossier renommé), et l'ancien raccourci retiré.
@@ -274,7 +335,8 @@ namespace Tweakium
                 // Langue changée, ou nouvelle version mise en place : Tweakium se rouvre tout seul (mêmes droits, même mode).
                 if (L.Relancer || BandeauMaj.Relancer)
                 {
-                    try { Process.Start(new ProcessStartInfo(Exe, Simulation ? "-Simulation" : "") { UseShellExecute = true }); }
+                    SeuleFenetre.Rendre();
+                    try { Process.Start(new ProcessStartInfo(Exe, (Simulation ? "-Simulation " : "") + "-Relance") { UseShellExecute = true }); }
                     catch (Exception e) { Trace("Relance de Tweakium impossible : " + e.Message); }
                 }
             }
@@ -288,6 +350,7 @@ namespace Tweakium
             }
             finally
             {
+                SeuleFenetre.Rendre();
                 Ecran.Fermer();
                 try { if (trace != null) trace.Dispose(); } catch { }
             }
