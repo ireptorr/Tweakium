@@ -6868,3 +6868,8 @@ Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : 
 Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium verfolgt den Download nicht mehr. Dein Browser lädt selbst weiter: Brich ihn in seinen Downloads ab, wenn du ihn nicht mehr willst.
 Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Berechnung der Prüfsumme abbrechen? Die ISO bleibt erhalten: Klicke erneut auf „ISO herunterladen“, damit sie übernommen wird.
 Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Berechnung der Prüfsumme abgebrochen. Die ISO bleibt erhalten: Klicke erneut auf „ISO herunterladen“, damit sie übernommen wird.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Tweakium-Fenster, in dem die Seite eines Datei-Hosters geöffnet wird (du klickst dort selbst); seine Bibliotheken sind in der exe enthalten.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Öffentliche Kopien der ISOs, nur verwendet, wenn ihr Hash der von Microsoft ist.
+Licence BSD	BSD-Lizenz
+Inclus dans Tweakium	In Tweakium enthalten
+Bibliothèques livrées dans l'exe, avec leur licence.	Bibliotheken, die in der exe mitgeliefert werden, mit ihrer Lizenz.

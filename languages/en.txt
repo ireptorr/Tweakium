@@ -7559,3 +7559,8 @@ Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : 
 Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium no longer follows the download. Your browser keeps going on its own: cancel it in its downloads if you don't want it anymore.
 Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Stop computing the hash? The ISO is kept: click "Download the ISO" again to pick it up.
 Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Hash computation stopped. The ISO is kept: click "Download the ISO" again to pick it up.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Tweakium window where a file host's page opens (you click there yourself); its libraries are included in the exe.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Public copies of the ISOs, used only if their hash is Microsoft's.
+Licence BSD	BSD license
+Inclus dans Tweakium	Included in Tweakium
+Bibliothèques livrées dans l'exe, avec leur licence.	Libraries shipped inside the exe, with their license.

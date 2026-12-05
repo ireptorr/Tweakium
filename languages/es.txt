@@ -6868,3 +6868,8 @@ Arrêter le suivi du téléchargement ? Ton navigateur continue de son côté : 
 Tweakium ne suit plus le téléchargement. Ton navigateur continue de son côté : annule-le dans ses téléchargements si tu n'en veux plus.	Tweakium ya no sigue la descarga. Tu navegador sigue por su cuenta: cancélala en sus descargas si ya no la quieres.
 Arrêter le calcul de l'empreinte ? L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	¿Detener el cálculo de la huella? La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
 Calcul de l'empreinte arrêté. L'ISO est gardé : relance « Télécharger l'ISO » pour qu'il soit repris.	Cálculo de la huella detenido. La ISO se conserva: vuelve a pulsar « Descargar la ISO » para recuperarla.
+Microsoft. Fenêtre de Tweakium où s'ouvre la page d'un hébergeur de fichiers (tu y cliques toi-même) ; ses bibliothèques sont incluses dans l'exe.	Microsoft. Ventana de Tweakium donde se abre la página de un servicio de alojamiento de archivos (haces clic tú mismo); sus bibliotecas están incluidas en el exe.
+Internet Archive. Copies publiques des ISO, prises seulement si leur empreinte est celle de Microsoft.	Internet Archive. Copias públicas de las ISO, usadas solo si su huella es la de Microsoft.
+Licence BSD	Licencia BSD
+Inclus dans Tweakium	Incluido en Tweakium
+Bibliothèques livrées dans l'exe, avec leur licence.	Bibliotecas incluidas en el exe, con su licencia.
