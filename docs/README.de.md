@@ -54,6 +54,21 @@ Die erste stabile Version, nach zwei Betas.
 - 🪜 **Die Schritte der Neuinstallation greifen ineinander**: Klappt ein Schritt, gleitet die Seite zum nächsten.
 - 🎨 **Ein ruhigerer Look**: eine Farbe pro Seite, die echten Logos der Programme, klarere Details.
 
+<!-- update-1.0 -->
+
+### 📦 Aktualisiert am 5. Dezember 2026
+
+Die `Tweakium.exe` von Version 1.0 wurde durch einen neuen Build ersetzt, der Folgendes hinzufügt:
+
+- 🗑️ **Deinstallation bis zum echten Ende**: Tweakium verfolgt das Deinstallationsprogramm auch dann, wenn es sich neu startet oder an Steam oder Epic Games übergibt, und sucht danach selbst nach Resten, jetzt auch nach Dateitypen, Links, Rechtsklick-Einträgen und Explorer-Erweiterungen.
+- 🚀 **Tweakium mit Windows starten**, versteckt neben der Uhr und bereit, dich zu benachrichtigen. Standardmäßig aus, unter *Über › Benachrichtigungen*.
+- 🖼️ **Keine schwarzen Quadrate mehr** auf den Desktopsymbolen, wenn die Verknüpfungspfeile entfernt werden: Tweakium nutzt ein wirklich transparentes Symbol und repariert PCs, auf denen die alte Einstellung sie hinterlassen hat.
+- 💬 **Ein klareres Menü**: Der Tooltip jeder Zeile sagt, was ihre Zahl zählt, Browser zeigen ihre echten Logos, und Suchfelder haben eine Schaltfläche zum Leeren.
+
+Die Versionsnummer bleibt 1.0, deshalb bietet das Update in der App diesen Build nicht an: Wenn du Tweakium 1.0 schon früher heruntergeladen hast, [lade es erneut herunter](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) und ersetze die alte Datei. Deine Einstellungen bleiben erhalten.
+
+<!-- /update-1.0 -->
+
 ## ✨ Highlights
 
 - 🔘 **Ein Schalter pro Einstellung**, der den echten Zustand deines PCs zeigt, auch was Windows oder ein anderes Tool schon erledigt hat. Einschalten, und es ist sofort erledigt; ausschalten, und es ist rückgängig gemacht. Eine Meldung unten bestätigt jede Änderung, mit einer Schaltfläche zum Rückgängigmachen.
@@ -113,7 +128,7 @@ Die erste stabile Version, nach zwei Betas.
 | 🩺 **Diagnose** | Hänger und Abstürze, Zustand der Laufwerke, Temperaturen, Speichertest, Hardware-Tipps sowie Messungen von FPS, Startzeit und Latenz. |
 | 📦 **Software** | Hunderte Apps mit winget installieren, sauber samt Resten deinstallieren, den Autostart aufräumen und nur die nützlichen Treiber holen. |
 | 💿 **Windows neu installieren** | Welche Version wählen, die ISO direkt in der App, die Sicherung, deine eigene ISO mit deiner Sprache und deinem Profil, der USB-Stick, und danach alles wieder einrichten. |
-| 🔔 **Tweakium** | Updates mit einem Klick, Windows-Benachrichtigungen, Hintergrundmodus neben der Uhr und die Nennung jeder Quelle. |
+| 🔔 **Tweakium** | Updates mit einem Klick, Windows-Benachrichtigungen, Hintergrundmodus neben der Uhr, Start mit Windows und die Nennung jeder Quelle. |
 
 ## 🛡️ Gebaut, um nichts kaputtzumachen
 
