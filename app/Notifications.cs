@@ -16,6 +16,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using System.Windows;
@@ -94,6 +96,7 @@ namespace Tweakium
                 Application.Current.Exit += delegate { Fin(); };
             }
             Progression.Terminee += TacheFinie;
+            if (!Essais && !Programme.Simulation) U.FondSta(VerifierLancement, null);   // Tweakium.exe déplacé : la tâche suit
             var t = new DispatcherTimer();
             t.Interval = TimeSpan.FromHours(3);
             t.Tick += delegate { VerifierDefaits(); };
@@ -327,6 +330,14 @@ namespace Tweakium
             return c;
         }
 
+        // Lancé avec Windows (-Fond, Programme.cs) : pas de fenêtre, seulement l'icône près de l'horloge.
+        public static void CommencerEnFond()
+        {
+            enFond = true;
+            MontrerIcone();
+            Programme.Trace("Lancé avec Windows : Tweakium attend en fond, près de l'horloge.");
+        }
+
         static void PasserEnFond()
         {
             if (fp == null) return;
@@ -463,6 +474,7 @@ namespace Tweakium
             lignes.Children.Add(Ligne("E896", "Fin d'un téléchargement ou d'une longue tâche", "ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…", Taches, false));
             lignes.Children.Add(Ligne("E7BA", "Réglages défaits par Windows", "Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.", Defaits, false));
             lignes.Children.Add(LigneFermeture());
+            lignes.Children.Add(LigneLancement());
             corps.Children.Add(lignes);
             // Toutes les notifications coupées dans Windows (réglage de Windows, ou « Désactiver toutes les notifications ») : on le dit.
             if (CoupeesDansWindows())
@@ -529,6 +541,168 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(d.Bouton, L.T("Quand tu fermes la fenêtre"));
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, d.Bouton, 2);
             return Separer(g, false);
+        }
+
+        // Interrupteur « Lancer Tweakium avec Windows » (éteint d'office) : l'état vient du Planificateur de tâches lui-même.
+        static FrameworkElement LigneLancement()
+        {
+            var g = U.Grille("Auto", "*", "Auto");
+            g.Margin = new Thickness(0, 10, 0, 10);
+            var ic = U.Glyphe("E7E8", 16, Coul.Sous);
+            ic.Margin = new Thickness(2, 2, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            var tx = new StackPanel();
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            tx.Children.Add(U.Gras("Lancer Tweakium avec Windows", Coul.Texte, Police.Nom));
+            var ph = U.Texte("Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.", Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
+            ph.TextWrapping = TextWrapping.Wrap;
+            tx.Children.Add(ph);
+            var cb = Interrupteur.Creer("Coupé", "Activé");
+            cb.Margin = new Thickness(16, 0, 0, 0);
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.IsChecked = false;
+            cb.IsEnabled = false;   // le temps de lire la tâche
+            System.Windows.Automation.AutomationProperties.SetName(cb, L.T("Lancer Tweakium avec Windows"));
+            bool actif = false;
+            U.FondSta(delegate { actif = LanceAvecWindows; }, delegate { cb.IsChecked = actif; cb.IsEnabled = true; });
+            cb.Click += delegate
+            {
+                bool oui = cb.IsChecked == true;
+                cb.IsEnabled = false;
+                string erreur = null;
+                U.FondSta(delegate { erreur = LancerAvecWindows(oui); }, delegate
+                {
+                    cb.IsEnabled = true;
+                    if (erreur != null)
+                    {
+                        cb.IsChecked = !oui;
+                        Journal.Ecrire("La tâche planifiée n'a pas pu être " + (oui ? "créée" : "supprimée") + " : " + erreur, "Erreur");
+                        return;
+                    }
+                    string m = oui ? "Tweakium se lancera avec Windows, caché près de l'horloge." : "Tweakium ne se lance plus avec Windows.";
+                    Journal.Ecrire(Programme.Simulation ? "(simulation) " + m + " Rien n'est écrit." : m, Programme.Simulation ? "Attention" : "OK");
+                    Toast.Montrer(m, null, Coul.Rubrique("À propos"), true);
+                });
+            };
+            U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, cb, 2);
+            return Separer(g, false);
+        }
+
+        // ----- Lancer Tweakium avec Windows -----
+        // Tâche planifiée « \Tweakium\Lancement », à l'ouverture de ta session et 30 secondes après : Tweakium tourne en
+        // administrateur, et Windows ne lance jamais un programme administrateur depuis la clé Run sans le demander.
+        // Elle est faite par le Planificateur de tâches lui-même (Schedule.Service), sans console ni script, avec ce que
+        // schtasks ne sait pas régler : priorité normale (celle d'une tâche planifiée est basse d'office, l'appli serait
+        // moins fluide), pas d'arrêt au bout de 3 jours, ni sur batterie. Tweakium démarre caché près de l'horloge (-Fond).
+        const string DossierTache = "\\Tweakium", NomLancement = "Lancement";
+
+        static dynamic Planificateur()
+        {
+            dynamic ts = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+            ts.Connect();
+            return ts;
+        }
+
+        // Le .exe que lance la tâche (null : pas de tâche).
+        static string ExeDuLancement()
+        {
+            try
+            {
+                dynamic t = Planificateur().GetFolder(DossierTache).GetTask(NomLancement);
+                string xml = Convert.ToString((object)t.Xml) ?? "";
+                var m = System.Text.RegularExpressions.Regex.Match(xml, "<Command>([^<]*)</Command>");
+                return m.Success ? System.Net.WebUtility.HtmlDecode(m.Groups[1].Value).Trim('"') : "";
+            }
+            catch { return null; }
+        }
+
+        public static bool LanceAvecWindows { get { return ExeDuLancement() != null; } }
+
+        // null = fait ; sinon le message d'erreur. En simulation, rien n'est écrit.
+        public static string LancerAvecWindows(bool oui)
+        {
+            if (Programme.Simulation) return null;
+            try
+            {
+                dynamic ts = Planificateur();
+                if (oui)
+                {
+                    dynamic dossier;
+                    try { dossier = ts.GetFolder(DossierTache); }
+                    catch { dossier = ts.GetFolder("\\").CreateFolder(DossierTache.TrimStart('\\'), null); }
+                    dossier.RegisterTask(NomLancement, XmlLancement(), 6, null, null, 3, null);   // 6 : créer ou remplacer ; 3 : ta session ouverte
+                    Programme.Trace("Tâche de lancement avec Windows enregistrée : " + Programme.Exe);
+                }
+                else if (ExeDuLancement() != null)
+                {
+                    ts.GetFolder(DossierTache).DeleteTask(NomLancement, 0);
+                    Programme.Trace("Tâche de lancement avec Windows supprimée.");
+                }
+                return null;
+            }
+            catch (Exception e) { Programme.Trace("Lancement avec Windows : " + e); return e.Message; }
+        }
+
+        // Tweakium.exe déplacé depuis : la tâche est refaite avec le nouveau chemin (au lancement, en arrière-plan).
+        static void VerifierLancement()
+        {
+            string exe = ExeDuLancement();
+            if (string.IsNullOrEmpty(exe) || string.IsNullOrEmpty(Programme.Exe) || string.Equals(exe, Programme.Exe, StringComparison.OrdinalIgnoreCase)) return;
+            LancerAvecWindows(true);
+        }
+
+        // Essai sur une machine de GitHub (-EssaiLancement) : la vraie tâche est créée, relue (chemin, réglages) puis supprimée.
+        public static int EssaiLancement(string fichier)
+        {
+            var r = new List<string>();
+            bool ok = true;
+            try
+            {
+                string err = LancerAvecWindows(true);
+                r.Add("Create: " + (err ?? "ok"));
+                string exe = ExeDuLancement();
+                r.Add("Exe in the task: " + (exe ?? "(no task)"));
+                ok &= err == null && string.Equals(exe, Programme.Exe, StringComparison.OrdinalIgnoreCase);
+                try
+                {
+                    dynamic t = Planificateur().GetFolder(DossierTache).GetTask(NomLancement);
+                    dynamic s = t.Definition.Settings;
+                    string prio = Convert.ToString((object)s.Priority), limite = Convert.ToString((object)s.ExecutionTimeLimit);
+                    bool batterie = (bool)s.DisallowStartIfOnBatteries || (bool)s.StopIfGoingOnBatteries;
+                    r.Add("Priority: " + prio + ", time limit: " + limite + ", battery rules: " + batterie + ", run level: " + Convert.ToString((object)t.Definition.Principal.RunLevel));
+                    ok &= prio == "4" && limite == "PT0S" && !batterie;
+                    r.Add(Convert.ToString((object)t.Xml));
+                }
+                catch (Exception e) { r.Add("Read: " + e.Message); ok = false; }
+                err = LancerAvecWindows(true);   // une 2e fois (case rallumée, ou exe déplacé) : remplace sans erreur
+                r.Add("Create again: " + (err ?? "ok"));
+                ok &= err == null;
+                err = LancerAvecWindows(false);
+                r.Add("Delete: " + (err ?? "ok") + ", task " + (ExeDuLancement() == null ? "gone" : "STILL THERE"));
+                ok &= err == null && ExeDuLancement() == null;
+                err = LancerAvecWindows(false);
+                r.Add("Delete when there is none: " + (err ?? "ok"));
+                ok &= err == null;
+            }
+            catch (Exception e) { r.Add("ERROR: " + e); ok = false; }
+            r.Add(ok ? "RESULT: OK" : "RESULT: FAILED");
+            try { File.WriteAllLines(fichier, r.ToArray(), new UTF8Encoding(false)); } catch { }
+            return ok ? 0 : 1;
+        }
+
+        static string XmlLancement()
+        {
+            string u = SecurityElement.Escape(WindowsIdentity.GetCurrent().Name);
+            return "<?xml version=\"1.0\" encoding=\"UTF-16\"?>"
+                + "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
+                + "<RegistrationInfo><Author>Tweakium</Author><Description>" + SecurityElement.Escape(L.T("Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).")) + "</Description></RegistrationInfo>"
+                + "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + u + "</UserId><Delay>PT30S</Delay></LogonTrigger></Triggers>"
+                + "<Principals><Principal id=\"Author\"><UserId>" + u + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
+                + "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"
+                + "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><AllowHardTerminate>true</AllowHardTerminate><StartWhenAvailable>false</StartWhenAvailable>"
+                + "<IdleSettings><StopOnIdleEnd>false</StopOnIdleEnd><RestartOnIdle>false</RestartOnIdle></IdleSettings>"
+                + "<AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><Hidden>false</Hidden><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>4</Priority></Settings>"
+                + "<Actions Context=\"Author\"><Exec><Command>" + SecurityElement.Escape(Programme.Exe) + "</Command><Arguments>-Fond</Arguments></Exec></Actions></Task>";
         }
 
         // Un filet entre deux lignes (pas au-dessus de la première).

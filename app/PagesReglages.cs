@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Tweakium
 {
@@ -951,6 +952,14 @@ namespace Tweakium
         public Action QuandBascule;             // la page se refiltre
         public static readonly Dictionary<string, bool> Replis = new Dictionary<string, bool>();   // gardé pendant la session
         public static bool EstReplie(string cle) { bool v; return !Replis.TryGetValue(cle, out v) || v; }
+        // Section repliable -> site et identifiant winget de son logo (IconesSites.Logo).
+        static readonly Dictionary<string, string[]> LogosSections = new Dictionary<string, string[]>
+        {
+            { "Google Chrome", new[] { "https://www.google.com/chrome/", "Google.Chrome" } },
+            { "Brave", new[] { "https://brave.com/", "Brave.Brave" } },
+            { "Firefox", new[] { "https://www.mozilla.org/firefox/", "Mozilla.Firefox" } },
+            { "Microsoft Edge", new[] { "https://www.microsoft.com/edge", "Microsoft.Edge" } },
+        };
         // Catégorie d'une page de réglages : un bloc (Phrase sous le titre). FermeeDOffice : fermée tant qu'on ne l'a pas ouverte.
         public bool Bloc, FermeeDOffice;
         public string Phrase;
@@ -1100,6 +1109,19 @@ namespace Tweakium
             chevron.Margin = new Thickness(0, 0, 8, 0);
             chevron.VerticalAlignment = VerticalAlignment.Center;
             var ic = U.Icone(string.IsNullOrEmpty(Glyphe) ? "E713" : Glyphe, c, 34, 9, 17);
+            // Navigateurs : le vrai logo (embarqué dans l'exe, engine\icons) dans le même carré ; « Tous les navigateurs » garde son glyphe.
+            string[] logo;
+            BitmapSource b = LogosSections.TryGetValue(Texte ?? "", out logo) ? IconesSites.Logo(logo[0], logo[1]) : null;
+            if (b != null)
+            {
+                var img = new Image();
+                img.Width = 22; img.Height = 22;
+                img.Source = b;
+                img.HorizontalAlignment = HorizontalAlignment.Center;
+                img.VerticalAlignment = VerticalAlignment.Center;
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                ic.Child = img;
+            }
             ic.Margin = new Thickness(0, 0, 12, 0);
             ic.VerticalAlignment = VerticalAlignment.Center;
             var t = U.Titre(Texte, Police.Section);

@@ -7154,3 +7154,16 @@ TPM, Secure Boot	TPM, Secure Boot
 IoT LTSC n'existe qu'en anglais. L'étape 3 y ajoute ta langue : {0}.	IoT LTSC gibt es nur auf Englisch. Schritt 3 fügt deine Sprache hinzu: {0}.
 IoT LTSC n'existe qu'en anglais.	IoT LTSC gibt es nur auf Englisch.
 djdallmann/GamingPCSetup : mesures de latence des cartes réseau (modération des interruptions, contrôle de flux, mémoires de réception) et guide d'après-installation. Conseils réécrits pour la page Carte réseau et pour plusieurs réglages (son pendant les appels, TRIM du SSD, NetBIOS, caches de shaders, tâches de fond), aucun fichier repris.	djdallmann/GamingPCSetup: Latenzmessungen von Netzwerkkarten (Interrupt-Moderation, Flusskontrolle, Empfangspuffer) und Anleitung nach der Installation. Tipps neu geschrieben für die Seite Netzwerkkarte und mehrere Einstellungen (Ton bei Anrufen, SSD-TRIM, NetBIOS, Shader-Caches, Leerlaufaufgaben), keine Datei übernommen.
+service coupé par Tweakium sur cette page	von Tweakium auf dieser Seite abgeschalteter Dienst
+services coupés par Tweakium sur cette page	von Tweakium auf dieser Seite abgeschaltete Dienste
+Lancer Tweakium avec Windows	Tweakium mit Windows starten
+Il démarre caché près de l'horloge quand tu ouvres ta session, prêt à te prévenir. Clique sur son icône pour l'ouvrir.	Es startet versteckt neben der Uhr, wenn du dich anmeldest, und meldet sich bei Bedarf. Klicke auf sein Symbol, um es zu öffnen.
+La tâche planifiée n'a pas pu être créée : {*}	Die geplante Aufgabe konnte nicht erstellt werden: {0}
+La tâche planifiée n'a pas pu être supprimée : {*}	Die geplante Aufgabe konnte nicht entfernt werden: {0}
+Tweakium se lancera avec Windows, caché près de l'horloge.	Tweakium startet mit Windows, versteckt neben der Uhr.
+Tweakium ne se lance plus avec Windows.	Tweakium startet nicht mehr mit Windows.
+(simulation) Tweakium se lancera avec Windows, caché près de l'horloge. Rien n'est écrit.	(Simulation) Tweakium startet mit Windows, versteckt neben der Uhr. Es wird nichts geschrieben.
+(simulation) Tweakium ne se lance plus avec Windows. Rien n'est écrit.	(Simulation) Tweakium startet nicht mehr mit Windows. Es wird nichts geschrieben.
+Lance Tweakium caché près de l'horloge quand tu ouvres ta session (À propos > Notifications).	Startet Tweakium versteckt neben der Uhr, wenn du dich anmeldest (Über > Benachrichtigungen).
+Effacer la recherche (Échap)	Suche löschen (Esc)
+Effacer la recherche	Suche löschen

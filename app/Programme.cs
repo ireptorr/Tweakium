@@ -41,6 +41,8 @@ namespace Tweakium
                 try { tenu = verrou.WaitOne(relance ? 30000 : 0); }
                 catch (AbandonedMutexException) { tenu = true; }
                 if (tenu) return true;
+                // Lancé avec Windows alors que Tweakium est déjà ouvert : rien à faire, et surtout pas ramener sa fenêtre devant.
+                if (Programme.Fond) { Programme.Trace("Tweakium est déjà ouvert : le lancement avec Windows s'arrête là."); return false; }
                 Programme.Trace("Tweakium est déjà ouvert : sa fenêtre est ramenée devant.");
                 // Celui qui est ouvert se montre lui-même (il peut être caché près de l'horloge, sans fenêtre visible) ;
                 // ce Tweakium-ci, lancé par toi, lui laisse passer devant.
@@ -135,6 +137,7 @@ namespace Tweakium
         public const string Version = "1.0";
         public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Tweakium");
         public static bool Simulation;
+        public static bool Fond;                   // -Fond : lancé avec Windows (À propos > Notifications), caché près de l'horloge
         public static Hashtable Fichiers;          // fichiers de l'outil (archive intégrée) : chemin relatif -> octets
         public static string Empreinte = "";       // empreinte de l'archive : le catalogue en cache est refait quand elle change
         public static string Exe;
@@ -242,13 +245,23 @@ namespace Tweakium
             // -EssaiMiseAJour <fichier> : essai de la mise à jour sans fenêtre (GitHub Actions, voir NouvelleVersion.cs).
             for (int i = 0; i + 1 < args.Length; i++)
                 if (string.Equals(args[i], "-EssaiMiseAJour", StringComparison.OrdinalIgnoreCase)) return MajExe.Essai(args[i + 1]);
+            // -EssaiLancement <fichier> : crée, relit puis supprime la vraie tâche « Lancer Tweakium avec Windows » (GitHub Actions).
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (string.Equals(args[i], "-EssaiLancement", StringComparison.OrdinalIgnoreCase))
+                {
+                    Exe = Assembly.GetExecutingAssembly().Location;
+                    return Notifications.EssaiLancement(args[i + 1]);
+                }
             System.Windows.Forms.Application.EnableVisualStyles();
             WebView2Libs.Brancher();   // fenêtre de téléchargement intégrée (FenetreWeb.cs) : bibliothèques lues à la demande
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
             Apparence.Charger();
             L.Choisir();   // langue de l'interface (Langue.cs)
+            // -Fond : lancé avec Windows par sa tâche planifiée (Notifications.cs) : ni écran de démarrage ni fenêtre,
+            // seulement l'icône près de l'horloge.
+            foreach (string a in args) if (string.Equals(a, "-Fond", StringComparison.OrdinalIgnoreCase)) Fond = true;
             Ecran = new EcranDemarrage();
-            Ecran.Lancer();
+            if (!Fond) Ecran.Lancer();
             Exe = Assembly.GetExecutingAssembly().Location;
             bool relance = false;
             for (int i = 0; i < args.Length; i++)
@@ -279,6 +292,7 @@ namespace Tweakium
                 }
                 // -Relance : Tweakium se rouvre lui-même (mise à jour, langue) ; il attend que l'ancienne fenêtre soit fermée.
                 else if (string.Equals(a, "-Relance", StringComparison.OrdinalIgnoreCase)) relance = true;
+                else if (string.Equals(a, "-Fond", StringComparison.OrdinalIgnoreCase)) { }   // lu plus haut
                 // -Profil, -CapturesPages : voir Ameliorations.cs.
                 else if (Ameliorations.Argument(args, ref i)) { }
             }
@@ -333,7 +347,14 @@ namespace Tweakium
                 AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { Trace("ERREUR fatale : " + e.ExceptionObject); };
                 var fenetre = new FenetrePrincipale();
                 Trace("fenêtre créée");
-                app.Run(fenetre.Fenetre);
+                if (Fond)
+                {
+                    // Lancé avec Windows : tout se prépare sans montrer la fenêtre ; un clic sur l'icône près de l'horloge l'ouvre.
+                    app.MainWindow = fenetre.Fenetre;
+                    fenetre.DemarrerEnFond();
+                    app.Run();
+                }
+                else app.Run(fenetre.Fenetre);
                 L.EcrireManquants();
                 Moteur.Arreter();
                 Trace("Tweakium fermé normalement.");
