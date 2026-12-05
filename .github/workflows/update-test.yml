@@ -2,9 +2,9 @@
 # or by hand (Actions tab > Test the update).
 # Builds Tweakium.exe from the chosen branch, then runs it with -EssaiMiseAJour: with no window, it downloads the
 # Tweakium.exe of the latest release, checks its size, SHA-256 and product name, and swaps it in place of itself
-# at the same path, like a normal app update (the old version goes to C:\ProgramData\Tweakium\maj, or stays hidden in place
-# on another drive, until the next start). Tested with the exe on another drive and on the Desktop. The job fails if the exe
-# on disk is not the release's file afterwards, or if any other file appears next to it.
+# at the same path, like a normal app update (the running exe is renamed ".ancien", deleted when the new version starts).
+# Tested with the exe on another drive than ProgramData and on the Desktop. The job fails if the exe on disk is not the
+# release's file afterwards, if any other file is left next to it, or if Defender blocks the built exe afterwards.
 name: Test the update
 
 on:
@@ -76,12 +76,12 @@ jobs:
             $hashOld = if ($old -and (Test-Path -LiteralPath $old)) { (Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash.ToLower() } else { '(missing)' }
             Write-Host "Exe now:      sha256:$now"
             Write-Host "Old version:  sha256:$hashOld  ($old)"
-            $visible = @(Get-ChildItem (Split-Path $exe) | Where-Object { $_.FullName -ne $exe })
+            $others = @(Get-ChildItem (Split-Path $exe) -Force | Where-Object { $_.FullName -ne $exe -and $_.FullName -ne $old })
             if ($p.ExitCode -ne 0) { Write-Host 'FAIL: the app reported a failure.'; $failed = $true }
             elseif ("sha256:$now" -ne $asset.digest) { Write-Host 'FAIL: the exe on disk is not the release file.'; $failed = $true }
             elseif ($hashOld -ne $hashBuilt) { Write-Host 'FAIL: the old version was not kept until the next start.'; $failed = $true }
-            elseif ($visible.Count -gt 0) { Write-Host "FAIL: other files appeared next to the exe: $($visible.Name -join ', ')"; $failed = $true }
-            else { Write-Host 'OK: the release file replaced the running exe at the same path, with nothing else visible next to it.' }
+            elseif ($others.Count -gt 0) { Write-Host "FAIL: other files were left next to the exe: $($others.Name -join ', ')"; $failed = $true }
+            else { Write-Host 'OK: the release file replaced the running exe at the same path; only the old version (deleted at the next start) is left next to it.' }
           }
           if ($failed) { throw 'The update test failed.' }
       - name: What Defender saw
@@ -92,15 +92,24 @@ jobs:
           Write-Host '===== DETECTIONS ====='
           Get-MpThreatDetection | Format-List *
           Get-MpThreat | Format-List *
-          Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117, 1015 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
+          Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1006, 1007, 1015, 1116, 1117 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
           Write-Host "Exe still there? $(Test-Path "$env:RUNNER_TEMP\app\Tweakium.exe")"
           Write-Host "Desktop exe still there? $(Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Tweakium\Tweakium.exe'))"
       - name: Screenshots of the update banner
         if: always() && inputs.screenshots != 'no'
         shell: powershell
         run: |
+          # The built exe (same file as the one that just updated itself) must still start with Defender on.
           foreach ($l in 'fr', 'en') {
-            $p = Start-Process -FilePath "$env:RUNNER_TEMP\branch.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures-$l", '-Seulement', 'nouvelle-version,apropos,credits', '-Langue', $l -PassThru
+            try { $p = Start-Process -FilePath "$env:RUNNER_TEMP\branch.exe" -ArgumentList '-Simulation', '-Captures', "$env:RUNNER_TEMP\captures-$l", '-Seulement', 'nouvelle-version,apropos,credits', '-Langue', $l -PassThru -ErrorAction Stop }
+            catch {
+              Write-Host "FAIL: the built exe can't start anymore: $_"
+              Start-Sleep 5
+              Get-MpThreatDetection | Format-List *
+              Get-MpThreat | Format-List *
+              Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1006, 1007, 1015, 1116, 1117 } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, Id, Message
+              throw
+            }
             if (-not $p.WaitForExit(600000)) { $p.Kill(); Write-Host 'Timed out.' }
             foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures-$l" -Filter '*.png' -ErrorAction SilentlyContinue) {
               Write-Host "IMAGE|$l-$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"

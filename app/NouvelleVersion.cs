@@ -3,10 +3,9 @@
 // adresse, aucune donnée sur toi ni sur ton PC, et rien ne s'affiche si tu n'as pas Internet. Si elle est plus récente,
 // un bandeau apparaît en haut de toutes les pages :
 // - « Mettre à jour » fait une mise à jour comme celle de n'importe quelle appli : Tweakium télécharge sa nouvelle version
-//   dans son dossier de travail (C:\ProgramData\Tweakium\maj), vérifie sa taille, son empreinte SHA-256 (celle que GitHub
-//   donne pour le fichier) et que c'est bien Tweakium, se met à jour lui-même au même endroit, sous le même nom, puis se
-//   rouvre tout seul. Aucun autre fichier n'apparaît à côté de ton Tweakium ni dans Téléchargements ; tes réglages et ce
-//   que tu as fait (C:\ProgramData\Tweakium) ne bougent pas.
+//   et vérifie sa taille, son empreinte SHA-256 (celle que GitHub donne pour le fichier) et que c'est bien Tweakium, se met
+//   à jour lui-même au même endroit, sous le même nom, puis se rouvre tout seul et supprime l'ancienne version. Rien ne va
+//   dans Téléchargements ; tes réglages et ce que tu as fait (C:\ProgramData\Tweakium) ne bougent pas.
 // - la croix cache le bandeau jusqu'au prochain lancement, « Ignorer cette version » jusqu'à la version suivante.
 using System;
 using System.Diagnostics;
@@ -93,7 +92,7 @@ namespace Tweakium
             cadre.SizeChanged += delegate { Disposer(false); };
             Disposer(true);
 
-            // Tweakium vient de se mettre à jour : un petit mot, puis l'ancienne version est supprimée une fois bien fermée.
+            // Tweakium vient de se mettre à jour : un petit mot, et l'ancienne version est supprimée dès qu'elle est fermée.
             string avant = MajExe.JusteMisAJour();
             if (avant != null && Captures.Dossier == null && AutoTest.Fichier == null)
             {
@@ -107,10 +106,7 @@ namespace Tweakium
                 };
                 t.Start();
             }
-            var m = new DispatcherTimer();
-            m.Interval = TimeSpan.FromSeconds(20);
-            m.Tick += delegate { m.Stop(); U.Fond(MajExe.Nettoyer, null); };
-            m.Start();
+            U.Fond(MajExe.Nettoyer, null);
             // Tweakium resté ouvert : nouvelle vérification discrète toutes les 6 heures.
             var v = new DispatcherTimer();
             v.Interval = TimeSpan.FromHours(6);
@@ -414,27 +410,40 @@ namespace Tweakium
             return i;
         }
 
-        // Dossier de travail des mises à jour (jamais à côté de ton Tweakium : rien n'apparaît sur ton Bureau ni ailleurs).
-        public static string DossierMaj { get { return Path.Combine(Programme.Dossier, "maj"); } }
-        static string FichierFait { get { return Path.Combine(DossierMaj, "fait.txt"); } }
+        static string FichierFait { get { return Path.Combine(Programme.Dossier, "mise-a-jour-faite.txt"); } }
 
-        // Mise à jour comme une appli normale : le nouveau Tweakium est reçu et vérifié dans le dossier de travail, puis Tweakium
-        // se remplace lui-même au même endroit, sous le même nom (raccourcis, épingles et menu Démarrer continuent de marcher).
-        // Windows permet de déplacer un .exe pendant qu'il tourne : l'ancien part dans le dossier de travail (ou, sur un autre
-        // disque, reste caché à sa place) et il est supprimé au lancement suivant.
+        // Mise à jour comme une appli normale : Tweakium reçoit sa nouvelle version, la vérifie, puis se remplace lui-même au
+        // même endroit, sous le même nom (raccourcis, épingles et menu Démarrer continuent de marcher). Windows permet de
+        // renommer un .exe pendant qu'il tourne : l'ancien devient « Tweakium.exe.ancien » le temps que Tweakium se rouvre,
+        // puis la nouvelle version le supprime dès son démarrage. Rien n'est caché ni déplacé ailleurs (c'est ce que font les
+        // logiciels malveillants, et les antivirus le surveillent).
         public static Resultat Telecharger(Infos i, Action<long, long> avance)
         {
             if (string.IsNullOrEmpty(i.Url) || !Regex.IsMatch(i.Url, @"^https://github\.com/[\w.-]+/[\w.-]+/releases/download/", RegexOptions.IgnoreCase))
                 throw new Exception(L.T("Cette version n'a pas de Tweakium.exe sur GitHub."));
             string v = Regex.Replace(i.Version ?? "", @"[^\w.-]", "");
-            Directory.CreateDirectory(DossierMaj);
-            string part = Path.Combine(DossierMaj, "Tweakium-" + v + ".part");
+            string exe = Programme.Exe;
+            string dossier = Path.GetDirectoryName(exe);
+            string part = Path.Combine(dossier, Path.GetFileNameWithoutExtension(exe) + "-" + v + ".part");
+            try { using (new FileStream(part, FileMode.Create, FileAccess.Write)) { } }
+            catch (Exception e) { throw Refus(e, dossier); }
             try
             {
                 Recevoir(i, part, avance);
-                var r = Remplacer(Programme.Exe, part);
+                string ancien = exe + ".ancien";
+                try { if (File.Exists(ancien)) File.Delete(ancien); }
+                catch { ancien = exe + "." + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".ancien"; }
+                try { Deplacer(exe, ancien); }
+                catch (Exception e) { throw Refus(e, dossier); }
+                try { Deplacer(part, exe); }
+                catch (Exception e)
+                {
+                    try { if (!File.Exists(exe)) Deplacer(ancien, exe); } catch { }
+                    throw Refus(e, dossier);
+                }
                 try { File.WriteAllText(FichierFait, Programme.Version + "\r\n" + v, new UTF8Encoding(false)); } catch { }
-                return r;
+                Programme.Trace("Mise à jour : " + exe + " remplacé par la version " + v + " (ancienne version : " + ancien + ")");
+                return new Resultat { Fichier = exe, Ancien = ancien };
             }
             catch
             {
@@ -444,35 +453,6 @@ namespace Tweakium
         }
 
         public class Resultat { public string Fichier, Ancien; }
-
-        static Resultat Remplacer(string exe, string nouveau)
-        {
-            string stamp = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
-            string dossierExe = Path.GetDirectoryName(exe);
-            bool memeDisque = string.Equals(Path.GetPathRoot(Path.GetFullPath(exe)), Path.GetPathRoot(Path.GetFullPath(DossierMaj)), StringComparison.OrdinalIgnoreCase);
-            string ancien = memeDisque ? Path.Combine(DossierMaj, "ancien-" + stamp + ".exe") : Path.Combine(dossierExe, "." + Path.GetFileName(exe) + "." + stamp + ".ancien");
-            try { Deplacer(exe, ancien); }
-            catch (Exception e)
-            {
-                if (!memeDisque || e is UnauthorizedAccessException) throw Refus(e, dossierExe);
-                // Déplacement refusé vers le dossier de travail : l'ancien reste caché à sa place jusqu'au lancement suivant.
-                ancien = Path.Combine(dossierExe, "." + Path.GetFileName(exe) + "." + stamp + ".ancien");
-                try { Deplacer(exe, ancien); }
-                catch (Exception e2) { throw Refus(e2, dossierExe); }
-            }
-            if (Path.GetDirectoryName(ancien) == dossierExe)
-                try { File.SetAttributes(ancien, File.GetAttributes(ancien) | FileAttributes.Hidden); } catch { }
-            try { Deplacer(nouveau, exe); }
-            catch (Exception e)
-            {
-                try { if (!File.Exists(exe)) Deplacer(ancien, exe); } catch { }
-                throw Refus(e, dossierExe);
-            }
-            // Le nouveau fichier garde l'apparence de l'ancien (pas caché, pas en lecture seule).
-            try { File.SetAttributes(exe, File.GetAttributes(exe) & ~(FileAttributes.Hidden | FileAttributes.ReadOnly)); } catch { }
-            Programme.Trace("Mise à jour : " + exe + " remplacé (ancienne version : " + ancien + ")");
-            return new Resultat { Fichier = exe, Ancien = ancien };
-        }
 
         // Message clair quand Windows refuse de toucher au dossier de Tweakium.
         static Exception Refus(Exception e, string dossier)
@@ -558,28 +538,30 @@ namespace Tweakium
             }
         }
 
-        // Au lancement suivant : l'ancienne version et un téléchargement interrompu sont supprimés (dossier de travail, et
-        // restes des versions 1.1 et d'avant à côté de l'exe : « .ancien », « -1.2.part »).
+        // Au démarrage (fil d'arrière-plan) : l'ancienne version et un téléchargement interrompu sont supprimés. L'ancienne
+        // fenêtre met une seconde ou deux à se fermer : quelques essais, une fois par seconde.
         public static void Nettoyer()
         {
             try
             {
-                if (Directory.Exists(DossierMaj))
-                {
-                    foreach (string f in Directory.GetFiles(DossierMaj, "ancien-*.exe"))
-                        try { File.Delete(f); Programme.Trace("Mise à jour : ancienne version supprimée (" + Path.GetFileName(f) + ")"); } catch { }
-                    foreach (string f in Directory.GetFiles(DossierMaj, "*.part"))
-                        try { File.Delete(f); } catch { }
-                }
                 string exe = Programme.Exe;
                 if (string.IsNullOrEmpty(exe)) return;
                 string dossier = Path.GetDirectoryName(exe);
                 string nom = Path.GetFileName(exe), base0 = Path.GetFileNameWithoutExtension(exe);
-                foreach (string motif in new[] { nom + "*.ancien", "." + nom + "*.ancien" })
-                    foreach (string f in Directory.GetFiles(dossier, motif))
-                        try { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); Programme.Trace("Mise à jour : ancien .exe supprimé (" + Path.GetFileName(f) + ")"); } catch { }
-                foreach (string f in Directory.GetFiles(dossier, base0 + "-*.part"))
-                    try { File.Delete(f); } catch { }
+                for (int essai = 0; essai < 20; essai++)
+                {
+                    bool reste = false;
+                    foreach (string f in Directory.GetFiles(dossier, nom + "*.ancien"))
+                    {
+                        try { File.Delete(f); Programme.Trace("Mise à jour : ancienne version supprimée (" + Path.GetFileName(f) + ")"); }
+                        catch { reste = true; }
+                    }
+                    if (essai == 0)
+                        foreach (string f in Directory.GetFiles(dossier, base0 + "-*.part"))
+                            try { File.Delete(f); } catch { }
+                    if (!reste) return;
+                    System.Threading.Thread.Sleep(1000);
+                }
             }
             catch { }
         }
@@ -621,7 +603,8 @@ namespace Tweakium
                 sb.AppendLine("Exe après : SHA-256 " + apres);
                 sb.AppendLine("ANCIEN=" + r.Ancien);
                 sb.AppendLine("Fichiers à côté de l'exe : " + string.Join(", ", Array.ConvertAll(voisins, Path.GetFileName)));
-                bool seul = Array.TrueForAll(voisins, f => string.Equals(f, Programme.Exe, StringComparison.OrdinalIgnoreCase) || (File.GetAttributes(f) & FileAttributes.Hidden) != 0);
+                // Seuls l'exe et l'ancienne version (supprimée au démarrage suivant) : ni .part, ni autre fichier.
+                bool seul = Array.TrueForAll(voisins, f => string.Equals(f, Programme.Exe, StringComparison.OrdinalIgnoreCase) || string.Equals(f, r.Ancien, StringComparison.OrdinalIgnoreCase));
                 bool ok = (string.IsNullOrEmpty(i.Sha256) || apres == i.Sha256) && File.Exists(r.Ancien) && seul;
                 sb.AppendLine(ok ? "RÉSULTAT : OK" : "RÉSULTAT : ÉCHEC");
                 code = ok ? 0 : 1;

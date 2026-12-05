@@ -66,7 +66,7 @@ namespace Tweakium
             // Mises à jour : un clic, Tweakium se met à jour lui-même, au même endroit, et se rouvre.
             var cMaj = Cartes.Carte("E895", Cartes.Ciel, "Mises à jour", "Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.",
                 "Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.\n" +
-                "Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher et aucun autre fichier n'apparaît.\n" +
+                "Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.\n" +
                 "Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.", out corps);
             Liste.Children.Add(cMaj);
             etatMaj = Cartes.NouvelEtat(Coul.Discret, "E895", "", "");
@@ -85,7 +85,7 @@ namespace Tweakium
             var eOrange = Cartes.NouvelEtat(Coul.Orange, "E7BA", "Prudence", "Jamais coché d'avance : Tweakium te demande.");
             var eRouge = Cartes.NouvelEtat(Coul.Rouge, "E783", "Risqué", "Jamais coché d'avance, avec un avertissement.");
             foreach (var e in new[] { eVert, eOrange, eRouge }) e.Cadre.Margin = new Thickness(0, 0, 8, 8);
-            corps.Children.Add(Colonnes(new List<FrameworkElement> { eVert.Cadre, eOrange.Cadre, eRouge.Cadre }, 3, 250, 8));
+            corps.Children.Add(Colonnes(new List<FrameworkElement> { eVert.Cadre, eOrange.Cadre, eRouge.Cadre }, 3, 200, 8));
             corps.Children.Add(Point("E777", "Point de restauration", "Windows en crée un avant chaque série de réglages."));
             corps.Children.Add(Point("E7A7", "Retour en arrière", "La valeur d'origine est gardée : le bouton ↶ remet exactement l'état d'avant."));
             corps.Children.Add(Point("E7BA", "Ce qui ne s'annule pas", "Supprimer une appli, par exemple : c'est signalé avant de le faire."));
@@ -217,6 +217,7 @@ namespace Tweakium
             {
                 int n = maxColonnes;
                 if (g.ActualWidth > 0) n = Math.Max(1, Math.Min(maxColonnes, (int)Math.Floor(g.ActualWidth / largeurMin)));
+                if (n == 2 && tuiles.Count == 3) n = 1;   // 3 tuiles : jamais 2 + 1
                 if (n == actuel) return;
                 actuel = n;
                 g.ColumnDefinitions.Clear();
