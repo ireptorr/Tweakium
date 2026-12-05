@@ -142,6 +142,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             blocs = new BlocsTypes("Installer");
+            blocs.Couleur = Couleur;
             blocs.Fige = delegate { return TexteRecherche.Length > 0; };
             blocs.TexteCompte = delegate (BlocsTypes.Bloc b, bool fige)
             {

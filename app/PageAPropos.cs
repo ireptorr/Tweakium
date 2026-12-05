@@ -1,11 +1,12 @@
 ﻿// Tweakium : pages « À propos » et « Crédits », au style des pages en cartes de couleur (StyleCartes.cs).
-// - À propos : un bandeau, quatre grandes tuiles (version, réglages, sources, langues), puis une carte par sujet : mises à
+// - À propos : un bandeau, un résumé en une ligne (réglages, sources, langues), puis une carte par sujet : mises à
 //   jour (un clic, Tweakium se met à jour lui-même et se rouvre), pour quel PC, comment Tweakium protège ton PC,
 //   téléchargements, et tes données.
 // - Crédits : un bandeau, trois tuiles, les sources rangées en trois cartes (réglages de Windows, carte graphique et réseau,
 //   outils téléchargés au besoin), une tuile par source (licence, nombre de réglages, lien), puis la source de chaque
 //   réglage dans un bloc repliable avec une recherche.
-// Formes : coins de 6 à 12 px, jamais de pilule ni de rond. Vert, orange et rouge = état et risque seulement.
+// Une seule couleur par page, celle de sa rubrique. Formes : coins de 6 à 12 px, jamais de pilule ni de rond.
+// Vert, orange et rouge = état et risque seulement.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +20,6 @@ namespace Tweakium
     public class PageAPropos : Page
     {
         const string Bleu = "#46C2FF";   // bleu de « Installer » et du bandeau des mises à jour : un téléchargement
-        Cartes.Chiffre tuileVersion;
         Cartes.Etat etatMaj;
         WrapPanel boutonsMaj;
         bool abonne;
@@ -44,27 +44,17 @@ namespace Tweakium
             bandeau.Gras.Text = "Tweakium " + Programme.Version;   // un nom et un numéro : rien à traduire
             bandeau.Gras.Visibility = Visibility.Visible;
             if (depot != null) bandeau.Boutons.Children.Add(Cartes.Lien("Page GitHub", delegate { U.Lien("https://github.com/" + depot); }, "E8A7"));
-            bandeau.Boutons.Children.Add(Cartes.Plein("Rechercher une mise à jour", Rechercher, "E72C", Couleur));
             Liste.Children.Add(bandeau.Cadre);
 
-            // Résumé en grandes tuiles.
-            tuileVersion = Cartes.NouveauChiffre("Version", "E946");
-            var tuileReglages = Cartes.NouveauChiffre("Réglages", "E713");
-            var tuileSources = Cartes.NouveauChiffre("Sources", "E8D4");
-            var tuileLangues = Cartes.NouveauChiffre("Langues", "E774");
+            // Résumé en une ligne (plus de tuiles : ces chiffres ne signalent aucun état). La recherche de mise à jour
+            // n'a qu'un bouton, dans la carte « Mises à jour » juste dessous.
             int reglages = Cat.Reglages.Count(t => !t.Masque);
-            Cartes.PoserBrut(tuileReglages, reglages.ToString("N0", L.Culture), L.T("chacun expliqué"), Cartes.Menthe);
-            tuileSources.Poser(PageCredits.Infos.Length.ToString(L.Culture), "voir les crédits", Cartes.Ambre);
-            Cartes.PoserBrut(tuileLangues, "5", "FR · EN · ES · PT · DE", Cartes.Pervenche);
-            Liste.Children.Add(Cartes.Rangee(tuileVersion, tuileReglages, tuileSources, tuileLangues));
-            tuileSources.Cadre.Cursor = Cursors.Hand;
-            tuileSources.Cadre.ToolTip = L.T("Ouvrir la page Crédits");
-            tuileSources.Cadre.MouseEnter += delegate { tuileSources.Cadre.Background = Coul.P(Coul.Survol); };
-            tuileSources.Cadre.MouseLeave += delegate { tuileSources.Cadre.Background = Coul.P(Coul.Carte); };
-            tuileSources.Cadre.MouseLeftButtonUp += delegate { AllerA("Crédits"); };
+            var resume = U.Texte(U.Pluriel(reglages, "réglage", "réglages").Replace(reglages.ToString(), reglages.ToString("N0", L.Culture)) + "  ·  " + PageCredits.Infos.Length + " sources  ·  5 langues", Coul.Sous, 13, new Thickness(2, 0, 0, 14));
+            resume.ToolTip = "FR · EN · ES · PT · DE";
+            Liste.Children.Add(resume);
 
             // Mises à jour : un clic, Tweakium se met à jour lui-même, au même endroit, et se rouvre.
-            var cMaj = Cartes.Carte("E895", Cartes.Ciel, "Mises à jour", "Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.",
+            var cMaj = Cartes.Carte("E895", Couleur, "Mises à jour", "Un clic suffit : Tweakium se met à jour lui-même, au même endroit, et se rouvre tout seul.",
                 "Tweakium demande à GitHub la dernière version publiée au démarrage, puis toutes les 6 heures s'il reste ouvert : une seule adresse, aucune donnée sur toi ni sur ton PC.\n" +
                 "Le nouveau Tweakium est vérifié (taille, empreinte SHA-256 donnée par GitHub, nom du produit), puis il prend la place de l'ancien, sous le même nom : tes raccourcis continuent de marcher, et l'ancienne version est supprimée dès que Tweakium s'est rouvert.\n" +
                 "Tes réglages et tout ce que tu as fait (C:\\ProgramData\\Tweakium) ne bougent pas.", out corps);
@@ -76,11 +66,11 @@ namespace Tweakium
             corps.Children.Add(boutonsMaj);
 
             // Pour quel PC.
-            Liste.Children.Add(Cartes.Carte("E7F4", Cartes.Pervenche, "Pour quel PC", "Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.",
+            Liste.Children.Add(Cartes.Carte("E7F4", Couleur, "Pour quel PC", "Windows 10 et 11, toutes éditions (LTSC comprise), sur PC fixe ou portable, avec une carte Nvidia, AMD ou Intel.",
                 "Tweakium lit ton matériel et cache ce qui ne concerne pas ton PC (les réglages Nvidia sans carte Nvidia, par exemple). Ses conseils s'adaptent à ce qu'il détecte.", out corps));
 
             // Comment Tweakium protège ton PC : le risque en couleur, puis ce qui est fait avant chaque changement.
-            Liste.Children.Add(Cartes.Carte("EA18", Cartes.Menthe, "Comment Tweakium protège ton PC", "Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.", null, out corps));
+            Liste.Children.Add(Cartes.Carte("EA18", Couleur, "Comment Tweakium protège ton PC", "Chaque réglage dit son risque, et tout ce qui peut s'annuler s'annule en un clic.", null, out corps));
             var eVert = Cartes.NouvelEtat(Coul.Vert, "E73E", "Sans risque", "Un profil peut le cocher d'avance.");
             var eOrange = Cartes.NouvelEtat(Coul.Orange, "E7BA", "Prudence", "Jamais coché d'avance : Tweakium te demande.");
             var eRouge = Cartes.NouvelEtat(Coul.Rouge, "E783", "Risqué", "Jamais coché d'avance, avec un avertissement.");
@@ -91,16 +81,16 @@ namespace Tweakium
             corps.Children.Add(Point("E7BA", "Ce qui ne s'annule pas", "Supprimer une appli, par exemple : c'est signalé avant de le faire."));
 
             // Téléchargements.
-            Liste.Children.Add(Cartes.Carte("E896", Cartes.Ambre, "Téléchargements", "Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.",
+            Liste.Children.Add(Cartes.Carte("E896", Couleur, "Téléchargements", "Seulement depuis les sources officielles des éditeurs, vérifiés quand c'est possible.",
                 "Logiciels : winget (sources officielles des éditeurs). Rufus, PresentMon et les autres outils : pris sur leur GitHub officiel au besoin, signature vérifiée.\n" +
                 "Aucun .exe n'est pris sur le GitHub d'Ultimate ni dans le pack CAPET : Tweakium ouvre le site officiel.\n" +
                 "Seul élément exclu : le script « Keys » d'Ultimate (activation illégale de Windows).", out corps));
 
             // Tes données.
-            Liste.Children.Add(Cartes.Carte("E8B7", Cartes.Rose, "Tes données", "Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.",
+            Liste.Children.Add(Cartes.Carte("E8B7", Couleur, "Tes données", "Tout ce que Tweakium garde reste sur ton PC, dans un seul dossier.",
                 "Valeurs d'origine des réglages : " + Etat.Fichier + "\nJournal complet : " + Journal.Fichier, out corps));
             Etapes.Boutons(corps,
-                Etapes.Principal("Ouvrir le dossier de Tweakium", delegate { U.Explorer(Programme.Dossier); }, "E838", Cartes.Rose),
+                U.Bouton("Ouvrir le dossier de Tweakium", delegate { U.Explorer(Programme.Dossier); }, null, "E838"),
                 U.Bouton("Ouvrir le journal", delegate { U.Lancer("notepad.exe", "\"" + Journal.Fichier + "\""); }, null, "E81C"));
 
             // Pied de page : licence et crédits.
@@ -129,7 +119,7 @@ namespace Tweakium
             MiseAJour.Verifier(false);
         }
 
-        // État des mises à jour : tuile du haut, tuile d'état de la carte et ses boutons.
+        // État des mises à jour : tuile d'état de la carte et ses boutons.
         void Actualiser()
         {
             if (etatMaj == null) return;
@@ -137,37 +127,31 @@ namespace Tweakium
             boutonsMaj.Children.Clear();
             if (BandeauMaj.Installee)
             {
-                Cartes.PoserBrut(tuileVersion, v, L.F("{0} installée", BandeauMaj.VersionInstallee), Bleu);
                 etatMaj.Poser(Bleu, "E895", "Tweakium " + BandeauMaj.VersionInstallee + " est installé", "Il s'ouvrira au prochain lancement de Tweakium.");
                 Ajouter(Etapes.Principal("Redémarrer maintenant", BandeauMaj.Installer, "E72C", Bleu));
             }
             else if (MiseAJour.Version != null)
             {
-                Cartes.PoserBrut(tuileVersion, v, L.F("{0} disponible", MiseAJour.Version), Bleu);
                 etatMaj.Poser(Bleu, "E896", "Tweakium " + MiseAJour.Version + " est disponible", "Tu as la " + v + ". Tes réglages et tout ce que tu as fait sont gardés.");
                 Ajouter(Etapes.Principal("Mettre à jour", BandeauMaj.Installer, "E896", Bleu));
                 if (!string.IsNullOrEmpty(MiseAJour.Page)) { string page = MiseAJour.Page; Ajouter(U.Bouton("Nouveautés", delegate { U.Lien(page); }, null, "E8A7")); }
             }
             else if (MiseAJour.Depot() == null)
             {
-                Cartes.PoserBrut(tuileVersion, v, "", Coul.Discret);
                 etatMaj.Poser(Coul.Discret, "E895", "Pas de dépôt GitHub réglé", "Fichier github-repo.txt.");
             }
             else if (MiseAJour.Injoignable)
             {
-                tuileVersion.Poser(v, "pas vérifiée", Coul.Discret);
                 etatMaj.Poser(Coul.Orange, "E7BA", "GitHub ne répond pas", "Vérifie ta connexion à Internet, puis réessaie.");
                 Ajouter(U.Bouton("Réessayer", Rechercher, null, "E72C"));
             }
             else if (MiseAJour.Verifiee)
             {
-                tuileVersion.Poser(v, "à jour", Coul.Vert);
                 etatMaj.Poser(Coul.Vert, "E73E", "Tweakium est à jour", "Tu as la " + v + ", la dernière version publiée.");
                 Ajouter(U.Bouton("Rechercher une mise à jour", Rechercher, null, "E72C"));
             }
             else
             {
-                tuileVersion.Poser(v, "pas encore vérifiée", Coul.Discret);
                 etatMaj.Poser(Coul.Discret, "E895", "Pas encore vérifié", "Tweakium regarde tout seul au démarrage, s'il a Internet.");
                 Ajouter(U.Bouton("Rechercher une mise à jour", Rechercher, null, "E72C"));
             }
@@ -265,14 +249,14 @@ namespace Tweakium
             new[] { "Disable Passkeys", "Extension de TheConfax. Pas incluse : installée depuis les boutiques officielles de Chrome, Edge et Firefox, seulement si tu allumes le réglage qui bloque les clés d'accès.", "Licence MIT", "https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml" }
         };
 
-        // Les trois cartes : titre, phrase, icône, couleur, sources.
+        // Les trois cartes : titre, phrase, icône, (couleur : celle de la page), sources.
         static readonly object[][] Groupes =
         {
-            new object[] { "Réglages de Windows", "Les projets d'où viennent les réglages, réécrits et expliqués ici.", "E770", Cartes.Ciel,
+            new object[] { "Réglages de Windows", "Les projets d'où viennent les réglages, réécrits et expliqués ici.", "E770", null,
                            new[] { "Ma sélection", "WinUtil", "Ultimate", "CAPET", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "Winaero", "Services" } },
-            new object[] { "Carte graphique et réseau", "Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.", "E950", Cartes.Menthe,
+            new object[] { "Carte graphique et réseau", "Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.", "E950", null,
                            new[] { "NVAPI", "Profile Inspector", "RTX Video Tuner", "Cartes réseau", "GamingPCSetup" } },
-            new object[] { "Outils pris au besoin", "Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.", "E896", Cartes.Peche,
+            new object[] { "Outils pris au besoin", "Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.", "E896", null,
                            new[] { "Rufus", "Fido", "massgrave.dev", "PresentMon", "Disable Passkeys" } }
         };
 
@@ -313,13 +297,13 @@ namespace Tweakium
             var tRepris = Cartes.NouveauChiffre("Réglages repris", "E713");
             var tMit = Cartes.NouveauChiffre("Sous licence MIT", "E8A5");
             tSources.Poser(Infos.Length.ToString(L.Culture), "projets et documentations", Couleur);
-            tRepris.Poser(repris.ToString("N0", L.Culture), "avec leur source", Cartes.Ciel);
-            tMit.Poser(Infos.Count(i => i[2] == "Licence MIT" || i[2] == "MIT").ToString(L.Culture), "libres de réutilisation", Cartes.Menthe);
+            tRepris.Poser(repris.ToString("N0", L.Culture), "avec leur source", Couleur);
+            tMit.Poser(Infos.Count(i => i[2] == "Licence MIT" || i[2] == "MIT").ToString(L.Culture), "libres de réutilisation", Couleur);
             Liste.Children.Add(Cartes.Rangee(tSources, tRepris, tMit));
 
             foreach (var gr in Groupes)
             {
-                string couleur = (string)gr[3];
+                string couleur = Couleur;
                 Liste.Children.Add(Cartes.Carte((string)gr[2], couleur, (string)gr[0], (string)gr[1], null, out corps));
                 var tuiles = new List<FrameworkElement>();
                 foreach (string nom in (string[])gr[4])

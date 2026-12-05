@@ -28,6 +28,7 @@ namespace Tweakium
         public readonly StackPanel Zone = new StackPanel();
         public readonly List<Bloc> Blocs = new List<Bloc>();
         public Button BoutonTout;
+        public string Couleur;   // couleur de la page : une seule pour toutes les icônes de blocs (null = celle du type)
         public Func<bool> Fige = delegate { return false; };
         // Texte du nombre à droite du titre : (bloc, recherche en cours).
         public Func<Bloc, bool, string> TexteCompte = delegate (Bloc b, bool fige) { return L.T(U.Pluriel(b.Elements.Count, "logiciel", "logiciels")); };
@@ -110,7 +111,7 @@ namespace Tweakium
             tete.MouseEnter += delegate { if (!Fige()) tete.Background = Coul.P(Coul.Survol); };
             tete.MouseLeave += delegate { tete.Background = Coul.P(Coul.Carte); };
             var grille = U.Grille("Auto", "*", "Auto", "Auto");
-            var ic = U.Icone(t.Glyphe, t.Couleur, 40, 10, 18);
+            var ic = U.Icone(t.Glyphe, Couleur ?? t.Couleur, 40, 10, 18);
             ic.Margin = new Thickness(0, 0, 14, 0);
             ic.VerticalAlignment = VerticalAlignment.Center;
             var textes = new StackPanel();

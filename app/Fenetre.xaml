@@ -72,10 +72,12 @@
       <Setter Property="BorderBrush" Value="#4A2326"/>
       <Setter Property="Foreground" Value="#FF8A8A"/>
     </Style>
+    <!-- Lien : texte clair en SemiBold (souligné au survol, U.Bouton), pour qu'on voie qu'il se clique. -->
     <Style x:Key="BoutonLien" TargetType="Button" BasedOn="{StaticResource Bouton}">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#D4D4D4"/>
+      <Setter Property="Foreground" Value="#FAFAFA"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Padding" Value="10,4"/>
       <Setter Property="Margin" Value="0"/>
     </Style>

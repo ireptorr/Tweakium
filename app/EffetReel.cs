@@ -44,17 +44,13 @@ namespace Tweakium
             string e = De(t);
             if (e == null) return;
             string c = string.IsNullOrEmpty(couleur) ? Coul.Accent : couleur;
+            // Une simple ligne avec son icône, sans cadre (pas un 4e niveau de bordures dans « Détails »).
             var b = new Border();
-            b.Background = Coul.PA(c, 0x14);
-            b.BorderBrush = Coul.PA(c, 0x33);
-            b.BorderThickness = new Thickness(1);
-            b.CornerRadius = new CornerRadius(8);
-            b.Padding = new Thickness(10, 8, 12, 8);
-            b.Margin = new Thickness(0, 10, 0, 0);
+            b.Margin = new Thickness(0, 14, 0, 0);
             var g = U.Grille("Auto", "*");
-            var ic = U.Icone("EC4A", c, 24, 6, 12);
-            ic.Margin = new Thickness(0, 0, 10, 0);
-            ic.VerticalAlignment = VerticalAlignment.Center;
+            var ic = U.Glyphe("EC4A", 13, c);
+            ic.Margin = new Thickness(0, 2, 8, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
             var tb = U.Texte("", Coul.Neutre, 13, new Thickness(0));
             tb.TextWrapping = TextWrapping.Wrap;
             tb.VerticalAlignment = VerticalAlignment.Center;

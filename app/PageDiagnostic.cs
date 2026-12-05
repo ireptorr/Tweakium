@@ -43,44 +43,44 @@ namespace Tweakium
         {
             StackPanel corps;
             relire = Cartes.Lien("Relire", Lire, "E72C");
-            var bandeau = Cartes.NouveauBandeau(Couleur, "Tout est lu, rien n'est modifié.", "Le rapport reprend toute la page, pour demander de l'aide.");
+            var bandeau = Cartes.NouveauBandeau(Couleur, null, "Le rapport reprend toute la page, pour demander de l'aide.");
             bandeau.Boutons.Children.Add(relire);
             bandeau.Boutons.Children.Add(Cartes.Plein("Copier le rapport", Copier, "E8C8", Couleur));
             Liste.Children.Add(bandeau.Cadre);
 
-            tuileGels = Cartes.NouveauChiffre("Gels et plantages", "E7BA");
+            tuileGels = Cartes.NouveauChiffre("Gels et plantages", "E9D2");
             tuileDisques = Cartes.NouveauChiffre("Disques", "EDA2");
             tuileTemp = Cartes.NouveauChiffre("Carte graphique", "E9CA");
             tuileMemoire = Cartes.NouveauChiffre("Mémoire", "E964");
             Liste.Children.Add(Cartes.Rangee(tuileGels, tuileDisques, tuileTemp, tuileMemoire));
 
-            var cGels = Cartes.Carte("E7BA", Cartes.Rose, "Gels, plantages et écrans bleus", "Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.",
+            var cGels = Cartes.Carte("E9D2", Couleur, "Gels, plantages et écrans bleus", "Ce que Windows a noté ces 30 derniers jours, et ce que ça veut dire.",
                 "Sources : journal Système (Kernel-Power 41 = arrêt sans extinction propre, y compris quand tu dois appuyer sur le bouton ; BugCheck 1001 = écran bleu ; WHEA-Logger = erreur signalée par le processeur, la mémoire ou le PCI Express ; Display 4101 = pilote graphique relancé ; disk, Ntfs, stornvme, storahci = erreurs de disque), dossiers Minidump et LiveKernelReports, journal Application (programmes plantés ou figés).", out corps);
             Liste.Children.Add(cGels);
             zoneVerdict = new StackPanel(); corps.Children.Add(zoneVerdict);
             zoneFaits = new StackPanel(); corps.Children.Add(zoneFaits);
             Etapes.Boutons(corps,
-                Etapes.Principal("Historique de fiabilité de Windows", delegate { U.Lancer("perfmon.exe", "/rel"); }, "E9D2", Cartes.Rose),
+                U.Bouton("Historique de fiabilité de Windows", delegate { U.Lancer("perfmon.exe", "/rel"); }, null, "E9D2"),
                 U.Bouton("Dossier des écrans bleus", delegate { string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Minidump"); if (Directory.Exists(d)) U.Explorer(d); else Journal.Ecrire("Aucun fichier d'écran bleu sur ce PC.", "OK"); }, null, "E8B7"));
 
-            Liste.Children.Add(Cartes.Carte("EC4A", Cartes.Lavande, "Ce qui freine ton PC", "Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.", null, out corps));
+            Liste.Children.Add(Cartes.Carte("EC4A", Couleur, "Ce qui freine ton PC", "Ce que Tweakium voit sur ton matériel, du plus utile au moins utile.", null, out corps));
             zoneConseils = new StackPanel(); corps.Children.Add(zoneConseils);
 
-            var cDisques = Cartes.Carte("EDA2", Cartes.Ciel, "Santé des disques", "Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.", null, out corps);
+            var cDisques = Cartes.Carte("EDA2", Couleur, "Santé des disques", "Ce que les disques disent d'eux-mêmes (SMART), lu par Windows sans rien installer.", null, out corps);
             Liste.Children.Add(cDisques);
             zoneDisques = new StackPanel(); corps.Children.Add(zoneDisques);
 
-            var cTemp = Cartes.Carte("E9CA", Cartes.Orchidee, "Températures", "C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».",
+            var cTemp = Cartes.Carte("E9CA", Couleur, "Températures", "C'est en charge qu'elle compte : joue 10 minutes, puis « Relire ».",
                 "Lance un jeu une dizaine de minutes, reviens ici et clique sur « Relire » : c'est en charge que la température compte.", out corps);
             Liste.Children.Add(cTemp);
             zoneTemp = new StackPanel(); corps.Children.Add(zoneTemp);
 
-            var cMem = Cartes.Carte("E964", Cartes.Menthe, "Tester la mémoire", "Première cause des gels sans écran bleu.",
+            var cMem = Cartes.Carte("E964", Couleur, "Tester la mémoire", "Première cause des gels sans écran bleu.",
                 "Une barrette de mémoire défaillante ou un profil XMP / EXPO trop poussé est la cause la plus fréquente des gels sans écran bleu.", out corps);
             Liste.Children.Add(cMem);
             zoneMemoire = new StackPanel(); corps.Children.Add(zoneMemoire);
             Etapes.Boutons(corps,
-                Etapes.Principal("Test de Windows au prochain redémarrage", delegate { U.Lancer(Path.Combine(Environment.SystemDirectory, "mdsched.exe"), null); }, "E777", Cartes.Menthe),
+                U.Bouton("Test de Windows au prochain redémarrage", delegate { U.Lancer(Path.Combine(Environment.SystemDirectory, "mdsched.exe"), null); }, null, "E777"),
                 U.Bouton("OCCT (test plus poussé, site officiel)", delegate { U.Lien("https://www.ocbase.com/download"); }, null, "E774"));
 
             Cartes.VersCarte(tuileGels, cGels);
@@ -92,7 +92,7 @@ namespace Tweakium
             var tests = Cat.Outils.Where(o => Array.IndexOf(SitesDeTest, o.Nom) >= 0).ToList();
             if (tests.Count > 0)
             {
-                Liste.Children.Add(Cartes.Carte("E9D9", Cartes.Pervenche, "Outils de test", "Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.", null, out corps));
+                Liste.Children.Add(Cartes.Carte("E9D9", Couleur, "Outils de test", "Pour aller plus loin : chaque bouton ouvre le site officiel de l'outil.", null, out corps));
                 var grille = new System.Windows.Controls.Primitives.UniformGrid();
                 grille.Columns = 3;
                 grille.Margin = new Thickness(0, 4, -8, 0);
@@ -119,7 +119,7 @@ namespace Tweakium
             b.Margin = new Thickness(0, 0, 8, 8);
             b.Cursor = System.Windows.Input.Cursors.Hand;
             var g = U.Grille("Auto", "*", "Auto");
-            var ic = U.Icone(glyphe, Cartes.Pervenche, 30, 8, 15);
+            var ic = U.Icone(glyphe, Coul.Sous, 30, 8, 15);
             ic.Margin = new Thickness(0, 0, 12, 0);
             var sp = new StackPanel();
             sp.VerticalAlignment = VerticalAlignment.Center;

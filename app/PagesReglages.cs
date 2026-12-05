@@ -234,9 +234,10 @@ namespace Tweakium
             return g;
         }
 
-        // Une case de « Détails » : une petite icône de couleur et un titre, puis le texte.
+        // Une case de « Détails » : une petite icône et un titre gris, puis le texte. Sans cadre : les cases sont séparées
+        // par l'espace seul. Seule l'icône de « Ce que tu perds » garde la couleur du risque ; les autres sont grises.
         // place : 0, 1 ou 2 (colonne), pour des espaces égaux entre les cases ; -1 = case seule.
-        public const string CoulPour = Teinte.Azur, CoulRetour = Teinte.Violet, CoulConseil = Coul.Vert;
+        public const string CoulPour = Coul.Discret, CoulRetour = Coul.Discret, CoulConseil = Coul.Vert;
 
         // Case « Conseil » : l'avis en gras, puis pourquoi (pages Carte réseau et Nvidia).
         public static TextBlock TexteConseil(string avis, string pourquoi)
@@ -269,19 +270,14 @@ namespace Tweakium
         public static Border Tuile(string glyphe, string couleur, string titre, UIElement contenu, int place)
         {
             var b = new Border();
-            b.Background = Coul.P(Coul.Carte);
-            b.BorderBrush = Coul.P(Coul.Bord);
-            b.BorderThickness = new Thickness(1);
-            b.CornerRadius = new CornerRadius(8);
-            b.Padding = new Thickness(12, 10, 12, 12);
-            b.Margin = place == 0 ? new Thickness(0, 0, 6, 0) : (place == 1 ? new Thickness(3, 0, 3, 0) : (place == 2 ? new Thickness(6, 0, 0, 0) : new Thickness(0)));
+            b.Margin = place == 0 ? new Thickness(0, 0, 16, 0) : (place == 1 ? new Thickness(8, 0, 8, 0) : (place == 2 ? new Thickness(16, 0, 0, 0) : new Thickness(0)));
             var sp = new StackPanel();
             var tete = U.Grille("Auto", "*");
-            tete.Margin = new Thickness(0, 0, 0, 8);
-            var ic = U.Icone(glyphe, couleur, 26, 6, 13);
-            ic.Background = Coul.PA(couleur, 0x30);   // icône bien en couleur
-            ic.Margin = new Thickness(0, 0, 10, 0);
-            var ti = U.Gras(titre, couleur, 13.5);
+            tete.Margin = new Thickness(0, 0, 0, 6);
+            var ic = U.Glyphe(glyphe, 13, couleur);
+            ic.Margin = new Thickness(0, 0, 8, 0);
+            ic.VerticalAlignment = VerticalAlignment.Center;
+            var ti = U.Gras(titre, Coul.Sous, 12);
             ti.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(tete, ic, 0); U.Cellule(tete, ti, 1);
             sp.Children.Add(tete);
@@ -794,11 +790,8 @@ namespace Tweakium
             note.Visibility = Visibility.Collapsed;
             textes.Children.Add(note);
 
-            details = U.Bouton("Détails", BasculerDetails, null, null);
-            details.Padding = new Thickness(12, 5, 12, 5);
-            details.Margin = new Thickness(0, 0, 14, 0);
-            details.VerticalAlignment = VerticalAlignment.Center;
-            System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + T.Nom);
+            details = U.BoutonDetails(T.Nom, BasculerDetails);
+            U.DeplieAuClic(textes, BasculerDetails);
 
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
@@ -822,17 +815,16 @@ namespace Tweakium
                 Direct.Basculer(T, voulu, Couleur);
             };
             droite.Children.Add(etat);
+            droite.Children.Add(details);
             droite.Children.Add(bascule);
 
-            U.Cellule(g, textes, 0); U.Cellule(g, details, 1); U.Cellule(g, droite, 2);
+            U.Cellule(g, textes, 0); U.Cellule(g, droite, 2);
             pile.Children.Add(g);
 
-            // « Détails » : un encadré plus sombre, aligné sur le texte de la ligne.
+            // « Détails » : un fond plus sombre, sans bordure (pas de cartes dans des cartes), aligné sur le texte de la ligne.
             panneau = new Border();
             panneau.Visibility = Visibility.Collapsed;
             panneau.Background = Coul.P(Coul.Barre);
-            panneau.BorderBrush = Coul.P(Coul.Bord);
-            panneau.BorderThickness = new Thickness(1);
             panneau.CornerRadius = new CornerRadius(8);
             panneau.Margin = new Thickness(17, 10, 0, 2);
             panneau.Padding = new Thickness(14, 12, 14, 12);
@@ -902,7 +894,7 @@ namespace Tweakium
             if (!detailFait) { panneau.Child = Infos.Details(T, Couleur); detailFait = true; }
             bool ouvrir = panneau.Visibility != Visibility.Visible;
             panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
-            details.Content = L.T(ouvrir ? "Moins" : "Détails");
+            U.MajDetails(details, ouvrir);
         }
 
         public override void Actualiser()
@@ -1257,17 +1249,15 @@ namespace Tweakium
             desc.LineHeight = 19;
             textes.Children.Add(desc);
 
-            details = U.Bouton("Détails", delegate
+            Action basculer = delegate
             {
                 bool ouvrir = panneau.Visibility != Visibility.Visible;
                 if (ouvrir && panneau.Child == null) panneau.Child = Infos.DetailsScript(S);
                 panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
-                details.Content = L.T(ouvrir ? "Moins" : "Détails");
-            }, null, null);
-            details.Padding = new Thickness(12, 6, 12, 6);
-            details.Margin = new Thickness(0, 0, 12, 0);
-            details.VerticalAlignment = VerticalAlignment.Center;
-            System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + S.Nom);
+                U.MajDetails(details, ouvrir);
+            };
+            details = U.BoutonDetails(S.Nom, basculer);
+            U.DeplieAuClic(textes, basculer);
 
             var actions = U.Pile(Orientation.Horizontal);
             actions.VerticalAlignment = VerticalAlignment.Center;
@@ -1330,11 +1320,8 @@ namespace Tweakium
             d.TextWrapping = TextWrapping.NoWrap;
             d.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(d);
-            details = U.Bouton("Détails", BasculerDetails, null, null);
-            details.Padding = new Thickness(12, 5, 12, 5);
-            details.Margin = new Thickness(0, 0, 14, 0);
-            details.VerticalAlignment = VerticalAlignment.Center;
-            System.Windows.Automation.AutomationProperties.SetName(details, "Détails : " + S.Affiche);
+            details = U.BoutonDetails(S.Affiche, BasculerDetails);
+            U.DeplieAuClic(textes, BasculerDetails);
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
             var gl = U.Glyphe("E72E", 14, Coul.Sous);
@@ -1347,8 +1334,6 @@ namespace Tweakium
             panneau = new Border();
             panneau.Visibility = Visibility.Collapsed;
             panneau.Background = Coul.P(Coul.Barre);
-            panneau.BorderBrush = Coul.P(Coul.Bord);
-            panneau.BorderThickness = new Thickness(1);
             panneau.CornerRadius = new CornerRadius(8);
             panneau.Margin = new Thickness(0, 10, 0, 2);
             panneau.Padding = new Thickness(14, 12, 14, 12);
@@ -1377,7 +1362,7 @@ namespace Tweakium
             }
             bool ouvrir = panneau.Visibility != Visibility.Visible;
             panneau.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
-            details.Content = L.T(ouvrir ? "Moins" : "Détails");
+            U.MajDetails(details, ouvrir);
         }
 
         public void Placer(bool j, bool d, Brush b) { joint = j; derniere = d; bord = b; PoserForme(); }

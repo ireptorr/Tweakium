@@ -70,7 +70,7 @@ namespace Tweakium
             { "Mises à jour (winget)", new[] { Teinte.Ambre, "E895" } },
             { "Nettoyage du PC", new[] { Teinte.Azur, "EA99" } },
             { "Pilote Nvidia allégé", new[] { Teinte.VertNvidia, "E7F4" } },
-            { "Pilotes Windows Update", new[] { Cartes.Pervenche, "E895" } },
+            { "Pilotes Windows Update", new[] { Teinte.Ambre, "E895" } },
             { "Panneau de configuration NVIDIA classique", new[] { Teinte.VertNvidia, "E713" } },
             { "Rufus", new[] { PageReinstallation.C4, "E88E" } },
             { "Mise à jour de Tweakium", new[] { Teinte.Azur, "E896" } },

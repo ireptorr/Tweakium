@@ -126,6 +126,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             blocs = new BlocsTypes("ouverts-demarrage");
+            blocs.Couleur = Couleur;
             blocs.Fige = delegate { return Fige; };
             blocs.TexteCompte = delegate (BlocsTypes.Bloc g, bool fige)
             {
@@ -963,14 +964,14 @@ namespace Tweakium
         {
             MesureFps.Ajouter(Liste);   // images par seconde dans un jeu, avant / après (MesureFps.cs) : la mesure qui compte le plus pour un joueur
             StackPanel corps;
-            var c = Cartes.Carte("E9D9", Cartes.Pervenche, "Démarrage, mémoire et latence", "Une mesure avant tes réglages, une autre après un redémarrage.",
+            var c = Cartes.Carte("E9D9", Couleur, "Démarrage, mémoire et latence", "Une mesure avant tes réglages, une autre après un redémarrage.",
                 "Fais une mesure avant tes réglages, puis une après un redémarrage. Ferme tes jeux et logiciels lourds pendant la mesure.", out corps);
             corps.Children.Add(Etapes.Section("Nom de la mesure"));
             etiquette = Etapes.ChampTexte("", 280, "Nom (ex. : avant, après jeu)");
             etiquette.Height = 34;
             etiquette.Margin = new Thickness(0, 0, 0, 10);
             corps.Children.Add(etiquette);
-            bouton = Etapes.Principal("Mesurer maintenant", Mesurer, "E9D9", Cartes.Pervenche);
+            bouton = Etapes.Principal("Mesurer maintenant", Mesurer, "E9D9", Couleur);
             var eff = U.Bouton("Effacer les mesures", delegate
             {
                 if (!U.Oui("Effacer toutes les mesures ?")) return;
@@ -1180,8 +1181,11 @@ namespace Tweakium
         Cartes.Etat etatNvidia, etatNvcp;   // tuiles d'état : pilote Nvidia (à jour ?), panneau classique (installé ?)
         TextBlock texteNvidia, texteNvcp;
         Button boutonInstallerWU;
-        // Couleurs des cartes (comme les étapes de Réinstallation ; vert, orange et rouge restent pour l'état).
-        const string CGpu = Teinte.Ambre, CNvcp = Cartes.Ciel, CWU = Cartes.Pervenche, CInventaire = Cartes.Lavande;
+        // Une seule couleur pour toutes les cartes : celle de la page (vert, orange et rouge restent pour l'état).
+        string CGpu { get { return Couleur; } }
+        string CNvcp { get { return Couleur; } }
+        string CWU { get { return Couleur; } }
+        string CInventaire { get { return Couleur; } }
         string[] dernierNvidia;   // { version, date, lien }
         string typeDernierNvidia; // type (Game Ready / Studio) de dernierNvidia
         int demandeNvidia;        // numéro de la dernière demande : une réponse plus ancienne est ignorée

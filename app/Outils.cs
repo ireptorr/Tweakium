@@ -319,9 +319,25 @@ namespace Tweakium
             else b.Content = L.T(texte);
             if (texte != null) System.Windows.Automation.AutomationProperties.SetName(b, L.T(texte));
             if (clic != null) b.Click += delegate { Proteger(clic); };
+            if (style == "BoutonLien")
+            {
+                // Un lien se souligne au survol (son texte peut changer : on le cherche à chaque fois).
+                b.MouseEnter += delegate { Souligner(b, true); };
+                b.MouseLeave += delegate { Souligner(b, false); };
+            }
             return b;
         }
         public static Button Bouton(string texte, Action clic) { return Bouton(texte, clic, null, null); }
+
+        static void Souligner(Button b, bool oui)
+        {
+            var s = b.Content as string;
+            if (s != null) { var tb = new TextBlock(); tb.Text = s; b.Content = tb; }
+            var t = b.Content as TextBlock;
+            var sp = b.Content as StackPanel;
+            if (t == null && sp != null && sp.Children.Count > 1) t = sp.Children[sp.Children.Count - 1] as TextBlock;
+            if (t != null) t.TextDecorations = oui ? TextDecorations.Underline : null;
+        }
 
         public static Button BoutonIcone(string glyphe, string infobulle, Action clic)
         {
@@ -333,6 +349,29 @@ namespace Tweakium
             System.Windows.Automation.AutomationProperties.SetName(b, L.T(infobulle ?? ""));   // lu par le lecteur d'écran
             if (clic != null) b.Click += delegate { Proteger(clic); };
             return b;
+        }
+
+        // « Détails » d'une ligne de liste : un chevron discret (infobulle « Détails »), collé à l'interrupteur ou au bouton.
+        // Un seul bouton bordé répété sur chaque ligne faisait du bruit ; le nom de la ligne déplie aussi.
+        public static Button BoutonDetails(string nom, Action clic)
+        {
+            var b = BoutonIcone("E70D", "Détails", clic);
+            b.Margin = new Thickness(0, 0, 6, 0);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T("Détails") + " : " + L.T(nom ?? ""));
+            return b;
+        }
+        public static void MajDetails(Button b, bool ouvert)
+        {
+            if (b == null) return;
+            b.Content = Chr(ouvert ? "E70E" : "E70D");
+            b.ToolTip = L.T(ouvert ? "Moins" : "Détails");
+        }
+        // Le nom et la phrase d'une ligne déplient aussi « Détails ».
+        public static void DeplieAuClic(FrameworkElement zone, Action clic)
+        {
+            zone.Cursor = System.Windows.Input.Cursors.Hand;
+            zone.MouseLeftButtonUp += delegate (object o, System.Windows.Input.MouseButtonEventArgs e) { e.Handled = true; Proteger(clic); };
         }
 
         public static Border Carte(Thickness marge, Thickness rembourrage)

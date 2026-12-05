@@ -1533,6 +1533,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             blocs = new BlocsTypes("ouverts");
+            blocs.Couleur = Couleur;
             blocs.Fige = delegate { return Fige; };
             blocs.TexteCompte = delegate (BlocsTypes.Bloc g, bool fige)
             {
@@ -1729,6 +1730,26 @@ namespace Tweakium
             bouton.Margin = new Thickness(16, 0, 0, 0);
             bouton.VerticalAlignment = VerticalAlignment.Center;
             bouton.ToolTip = L.T(force ? "Pas de désinstalleur utilisable : chercher ce qui reste et le retirer" : "Lancer le désinstalleur, puis chercher ce qui reste");
+            if (!force)
+            {
+                // Une corbeille discrète sur chaque ligne ; le bouton complet n'apparaît qu'au survol de la ligne (ou au clavier).
+                // Sa place reste réservée : rien ne bouge quand il apparaît.
+                bouton.Padding = new Thickness(12, 6, 12, 6);
+                var sp = bouton.Content as StackPanel;
+                var libelle = sp != null && sp.Children.Count > 1 ? sp.Children[1] : null;
+                var discret = U.Style("BoutonLien");
+                var plein = U.Style("Bouton");
+                Action<bool> montrer = delegate (bool v)
+                {
+                    if (discret != null && plein != null) bouton.Style = v ? plein : discret;
+                    if (libelle != null) libelle.Opacity = v ? 1 : 0;
+                };
+                montrer(false);
+                carte.MouseEnter += delegate { montrer(true); };
+                carte.MouseLeave += delegate { montrer(bouton.IsKeyboardFocused); };
+                bouton.GotKeyboardFocus += delegate { montrer(true); };
+                bouton.LostKeyboardFocus += delegate { montrer(carte.IsMouseOver); };
+            }
 
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, taille, 2); U.Cellule(g, date, 3); U.Cellule(g, bouton, 4);
             carte.Child = g;
