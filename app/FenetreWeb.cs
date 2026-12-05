@@ -127,7 +127,10 @@ namespace Tweakium
         {
             this.page = page; this.nomAttendu = nomAttendu; this.hote = hote; this.dossier = dossier; this.op = op; this.rappel = rappel;
             Title = "Tweakium : " + hote;
-            Width = 1120; Height = 820; MinWidth = 720; MinHeight = 520;
+            // Grande, mais jamais plus que l'écran (petits écrans, mise à l'échelle de Windows).
+            double l = 1120, h = 820;
+            try { var zone = SystemParameters.WorkArea; l = Math.Min(l, zone.Width - 40); h = Math.Min(h, zone.Height - 40); } catch { }
+            Width = l; Height = h; MinWidth = Math.Min(720, l); MinHeight = Math.Min(520, h);
             Background = Coul.P(Coul.Fond);
             Foreground = Coul.P(Coul.Texte);
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
@@ -228,7 +231,11 @@ namespace Tweakium
                     if (dl != null) return;
                     string ici = "";
                     try { ici = new Uri(c.Source).Host; } catch { }
-                    etat.Text = e.IsSuccess ? L.F("Page ouverte : {0}. Le fichier attendu : {1}.", ici, nomAttendu) : L.F("La page n'a pas pu s'ouvrir ({0}). Clique sur « Revenir à la page ».", e.WebErrorStatus);
+                    // Une page de vérification humaine arrive souvent avec un code HTTP 403 : IsSuccess est faux, mais la page
+                    // est bien là. Seule une page sans réponse du serveur (code 0 : réseau, nom introuvable…) est un échec.
+                    int code = 0;
+                    try { code = e.HttpStatusCode; } catch { }
+                    etat.Text = e.IsSuccess || code > 0 ? L.F("Page ouverte : {0}. Le fichier attendu : {1}.", ici, nomAttendu) : L.F("La page n'a pas pu s'ouvrir ({0}). Clique sur « Revenir à la page ».", e.WebErrorStatus);
                 };
                 c.Navigate(page);
             }
