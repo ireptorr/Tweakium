@@ -616,7 +616,7 @@ namespace Tweakium
             c.Couleur = Coul.Accent;
             c.Largeur = 900;
             c.Titre = "Quelle version de Windows choisir ?";
-            c.Intro = "Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024 : le Windows le plus léger, déjà débarrassé du superflu.";
+            c.Intro = "Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.";
             c.Extra = TableauEditions();
             c.Choix.Add(new Choix("Fermer", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Choisir IoT LTSC 2024", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
@@ -633,7 +633,7 @@ namespace Tweakium
             new[] { "Mises à jour", "Correctifs seulement, jusqu'en octobre 2034", "Correctifs et une grande mise à jour par an", "Correctifs seulement, jusqu'en octobre 2029", "Plus aucune depuis octobre 2026" },
             new[] { "Store et Game Pass", "Absents, remis en un clic (page Outils)", "Inclus d'office", "Absents, remis en un clic (page Outils)", "Inclus d'office" },
             new[] { "Langues de l'ISO", "Anglais : l'étape 3 ajoute ta langue", "Toutes les langues", "Presque toutes les langues", "Toutes les langues" },
-            new[] { "Puce TPM et Secure Boot", "Facultatifs", "Exigés", "Exigés", "Facultatifs" },
+            new[] { "TPM, Secure Boot", "Facultatifs", "Exigés", "Exigés", "Facultatifs" },
             new[] { "Licence", "Vendue avec des appareils, par leurs fabricants", "En vente partout, souvent déjà liée à ton PC", "Vendue aux entreprises (contrat en volume)", "Plus vendue par Microsoft" }
         };
 
@@ -644,7 +644,7 @@ namespace Tweakium
             string coul = CouleurEtapes;
             int n = LignesEditions.Length;
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
             for (int k = 0; k < NomsEditions.Length; k++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             for (int i = 0; i <= n; i++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
@@ -667,32 +667,34 @@ namespace Tweakium
             Grid.SetRowSpan(cadre, n + 1);
             g.Children.Add(cadre);
 
-            // En-têtes : nom de chaque édition ; la conseillée porte le badge.
+            // En-têtes : nom de chaque édition. Le badge de la conseillée est posé à cheval sur le haut de son cadre.
             for (int k = 0; k < NomsEditions.Length; k++)
             {
-                var tete = new StackPanel();
-                tete.Margin = new Thickness(12, 12, 12, 8);
-                tete.VerticalAlignment = VerticalAlignment.Bottom;
                 var nom = U.Gras(NomsEditions[k], Coul.Texte, Police.Nom);
                 nom.LineHeight = 19;
-                if (k == 0) tete.Children.Add(BadgeRecommande(coul));
-                tete.Children.Add(nom);
-                Grid.SetColumn(tete, k + 1);
-                g.Children.Add(tete);
+                nom.Margin = new Thickness(12, 18, 12, 8);
+                nom.VerticalAlignment = VerticalAlignment.Bottom;
+                Grid.SetColumn(nom, k + 1);
+                g.Children.Add(nom);
             }
+            var badge = BadgeRecommande(coul);
+            badge.VerticalAlignment = VerticalAlignment.Top;
+            badge.Margin = new Thickness(12, -10, 0, 0);
+            Grid.SetColumn(badge, 1);
+            g.Children.Add(badge);
             // Lignes : la question à gauche, une réponse par édition.
             for (int i = 0; i < n; i++)
             {
                 var l = LignesEditions[i];
                 var q = U.Gras(l[0], Coul.Sous, Police.Petit);
-                q.Margin = new Thickness(0, 8, 8, 8);
+                q.Margin = new Thickness(0, 6, 8, 6);
                 q.LineHeight = 17;
                 Grid.SetRow(q, i + 1);
                 g.Children.Add(q);
                 for (int k = 1; k < l.Length; k++)
                 {
                     var t = U.Texte(l[k], k == 1 ? Coul.Texte : Coul.Neutre, Police.Corps);
-                    t.Margin = new Thickness(12, 7, 12, 7);
+                    t.Margin = new Thickness(12, 5, 12, 5);
                     t.LineHeight = 18;
                     Grid.SetRow(t, i + 1);
                     Grid.SetColumn(t, k);
@@ -701,10 +703,10 @@ namespace Tweakium
             }
 
             var zone = new StackPanel();
-            zone.Margin = new Thickness(0, 16, 0, 0);
+            zone.Margin = new Thickness(0, 22, 0, 0);
             zone.Children.Add(g);
             var note = U.Grille("Auto", "*");
-            note.Margin = new Thickness(0, 12, 0, 0);
+            note.Margin = new Thickness(0, 10, 0, 0);
             var gl = U.Glyphe("E946", Police.Petit, Coul.Discret);
             gl.VerticalAlignment = VerticalAlignment.Top;
             gl.Margin = new Thickness(0, 4, 10, 0);
@@ -723,7 +725,6 @@ namespace Tweakium
             var badge = new Border();
             badge.CornerRadius = new CornerRadius(6);
             badge.Padding = new Thickness(8, 2, 10, 2);
-            badge.Margin = new Thickness(0, 0, 0, 8);
             badge.HorizontalAlignment = HorizontalAlignment.Left;
             badge.Background = Coul.Fixe(coul);
             var bl = U.Pile(Orientation.Horizontal);

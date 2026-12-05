@@ -6931,11 +6931,9 @@ GPLv3	GPLv3
 sources	fontes
 langues	idiomas
 Choisir IoT LTSC 2024	Escolher IoT LTSC 2024
-Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024 : le Windows le plus léger, déjà débarrassé du superflu.	Todas são Windows originais da Microsoft. Para jogar e para a maioria dos PCs, o Tweakium recomenda o IoT LTSC 2024: o Windows mais leve, já livre do supérfluo.
 Applis incluses	Apps incluídos
 Store et Game Pass	Store e Game Pass
 Langues de l'ISO	Idiomas da ISO
-Puce TPM et Secure Boot	Chip TPM e Secure Boot
 Licence	Licença
 Jouer, un PC rapide, un PC sans puce TPM	Jogar, um PC rápido, um PC sem chip TPM
 Personne : il n'est plus corrigé	Ninguém: não recebe mais correções
@@ -6961,3 +6959,5 @@ Plus aucune depuis octobre 2026	Nenhuma desde outubro de 2026
 Absents, remis en un clic (page Outils)	Ausentes, reinstalados com um clique (página Ferramentas)
 Anglais : l'étape 3 ajoute ta langue	Inglês: a etapa 3 adiciona o seu idioma
 En jeu, les images par seconde changent peu d'une version à l'autre : le gain d'IoT LTSC, c'est un Windows plus léger et plus calme.	Nos jogos, os quadros por segundo mudam pouco de uma edição para outra: o ganho do IoT LTSC é um Windows mais leve e mais calmo.
+Toutes sont de vrais Windows de Microsoft. Pour jouer et pour la plupart des PC, Tweakium conseille IoT LTSC 2024.	Todas são Windows originais da Microsoft. Para jogar e para a maioria dos PCs, o Tweakium recomenda o IoT LTSC 2024.
+TPM, Secure Boot	TPM, Secure Boot
