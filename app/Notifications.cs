@@ -29,7 +29,7 @@ namespace Tweakium
     public static class Notifications
     {
         // Les trois sortes de notifications, allumées d'office.
-        public const string MiseAJour = "MiseAJour", Taches = "Taches", Defaits = "Defaits";
+        public const string Maj = "MiseAJour", Taches = "Taches", Defaits = "Defaits";
         public const string NomRamener = @"Global\Tweakium.Ramener";   // un 2e Tweakium lancé ramène celui qui est ouvert
         const int DureeMinTache = 15;   // secondes : en dessous, la tâche finit pendant que tu regardes encore
 
@@ -145,7 +145,7 @@ namespace Tweakium
             bool demandee = rechercheDepuisMenu;
             rechercheDepuisMenu = false;
             if (!demandee && (BandeauMaj.Ignoree(v) || J.S(Prefs, "VersionSignalee") == v)) return;
-            if (Envoyer(MiseAJour, L.F("Tweakium {0} est disponible", v),
+            if (Envoyer(Maj, L.F("Tweakium {0} est disponible", v),
                         L.F("Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.", Programme.Version),
                         true, null, delegate { BandeauMaj.Montrer(true); }, demandee))
             {
@@ -159,8 +159,8 @@ namespace Tweakium
         {
             if (!rechercheDepuisMenu || MiseAJour.Version != null) return;
             rechercheDepuisMenu = false;
-            if (MiseAJour.Injoignable) Envoyer(MiseAJour, L.T("GitHub ne répond pas"), L.T("Vérifie ta connexion à Internet, puis réessaie."), false, "À propos", null, true);
-            else if (MiseAJour.Verifiee) Envoyer(MiseAJour, L.T("Tweakium est à jour"), L.T("Tu as la " + Programme.Version + ", la dernière version publiée."), true, "À propos", null, true);
+            if (MiseAJour.Injoignable) Envoyer(Maj, L.T("GitHub ne répond pas"), L.T("Vérifie ta connexion à Internet, puis réessaie."), false, "À propos", null, true);
+            else if (MiseAJour.Verifiee) Envoyer(Maj, L.T("Tweakium est à jour"), L.T("Tu as la " + Programme.Version + ", la dernière version publiée."), true, "À propos", null, true);
         }
 
         // Une opération avec une barre de progression vient de finir (fil de la fenêtre).
@@ -459,7 +459,7 @@ namespace Tweakium
                 "Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.", out corps);
             var lignes = new StackPanel();
             lignes.Margin = new Thickness(0, 2, 0, 10);
-            lignes.Children.Add(Ligne("E895", "Nouvelle version de Tweakium", "Une seule fois par version.", MiseAJour, true));
+            lignes.Children.Add(Ligne("E895", "Nouvelle version de Tweakium", "Une seule fois par version.", Maj, true));
             lignes.Children.Add(Ligne("E896", "Fin d'un téléchargement ou d'une longue tâche", "ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…", Taches, false));
             lignes.Children.Add(Ligne("E7BA", "Réglages défaits par Windows", "Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.", Defaits, false));
             lignes.Children.Add(LigneFermeture());
@@ -572,7 +572,7 @@ namespace Tweakium
                 return;
             }
             string v = BandeauMaj.Suivante(Programme.Version);
-            Envoyer(MiseAJour, L.F("Tweakium {0} est disponible", v),
+            Envoyer(Maj, L.F("Tweakium {0} est disponible", v),
                     L.F("Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.", Programme.Version), true, null, null, true);
         }
 
