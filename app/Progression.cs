@@ -61,9 +61,9 @@ namespace Tweakium
         // Couleur et icône des scripts connus (titre du script = clé de son opération), pour ceux lancés par le moteur.
         static readonly Dictionary<string, string[]> connus = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            { PageReinstallation.TitreSauvegarde, new[] { PageReinstallation.C2, "E8F1" } },
-            { PageReinstallation.TitreCle, new[] { PageReinstallation.C4, "E88E" } },
-            { IsoTweakium.Titre, new[] { PageReinstallation.C3, "E7B8" } },
+            { PageReinstallation.TitreSauvegarde, new[] { PageReinstallation.CouleurEtapes, "E8F1" } },
+            { PageReinstallation.TitreCle, new[] { PageReinstallation.CouleurEtapes, "E88E" } },
+            { IsoTweakium.Titre, new[] { PageReinstallation.CouleurEtapes, "E7B8" } },
             { "Après réinstallation", new[] { Teinte.Ciel, "E777" } },
             { "Installation (winget)", new[] { Teinte.Azur, "E896" } },
             { "Désinstallation (winget)", new[] { Teinte.Fuchsia, "E74D" } },
@@ -72,7 +72,7 @@ namespace Tweakium
             { "Pilote Nvidia allégé", new[] { Teinte.VertNvidia, "E7F4" } },
             { "Pilotes Windows Update", new[] { Teinte.Ambre, "E895" } },
             { "Panneau de configuration NVIDIA classique", new[] { Teinte.VertNvidia, "E713" } },
-            { "Rufus", new[] { PageReinstallation.C4, "E88E" } },
+            { "Rufus", new[] { PageReinstallation.CouleurEtapes, "E88E" } },
             { "Mise à jour de Tweakium", new[] { Teinte.Azur, "E896" } },
             { PageAccueil.ActionReparer, new[] { Teinte.Menthe, "E90F" } }
         };
@@ -441,14 +441,14 @@ namespace Tweakium
             Operation o;
             if (page == "Réinstallation")
             {
-                o = Commencer("iso", "Téléchargement de Windows", PageReinstallation.C1, "E896");
+                o = Commencer("iso", "Téléchargement de Windows", PageReinstallation.CouleurEtapes, "E896");
                 o.Etape = "Windows 11 IoT Enterprise LTSC 2024 (en-us)";
                 Poser(o, 2126008811L, 5060722688L, 9.4 * 1048576, 312);
                 o.Arreter = delegate { };
                 o = Commencer(PageReinstallation.TitreSauvegarde, null, null, null);
                 o.Etape = "Documents";
                 Poser(o, 14388903936L, 38654705664L, 61.5 * 1048576, 395);
-                o = Commencer(IsoTweakium.Titre, "Créer ton ISO", PageReinstallation.C3, "E7B8");
+                o = Commencer(IsoTweakium.Titre, "Créer ton ISO", PageReinstallation.CouleurEtapes, "E7B8");
                 o.Etape = "Écriture de Windows-11-IoT-Tweakium.iso";
                 Poser(o, 3435973837L, 5368709120L, 212.0 * 1048576, 8);
                 o = Commencer(PageReinstallation.TitreCle, null, null, null);
@@ -613,14 +613,14 @@ namespace Tweakium
                 U.Cellule(g, icone, 0);
                 var sp = new StackPanel();
                 var haut = U.Grille("*", "Auto");
-                titre = U.Gras("", Coul.Texte, 14.5);
+                titre = U.Gras("", Coul.Texte, Police.Nom);
                 titre.TextWrapping = TextWrapping.NoWrap;
                 titre.TextTrimming = TextTrimming.CharacterEllipsis;
                 titre.VerticalAlignment = VerticalAlignment.Bottom;
                 U.Cellule(haut, titre, 0);
                 pourcent = new TextBlock();
                 pourcent.FontFamily = U.Titres;
-                pourcent.FontSize = 22;
+                pourcent.FontSize = Police.Section;
                 pourcent.FontWeight = FontWeight.FromOpenTypeWeight(350);
                 pourcent.Foreground = Coul.P(Coul.Texte);
                 pourcent.Margin = new Thickness(12, -6, 0, 0);
@@ -632,11 +632,11 @@ namespace Tweakium
                 sp.Children.Add(barre);
                 var bas = U.Grille("*", "Auto");
                 bas.Margin = new Thickness(0, 7, 0, 0);
-                etape = U.Texte("", Coul.Sous, 12.5);
+                etape = U.Texte("", Coul.Sous, Police.Petit);
                 etape.TextWrapping = TextWrapping.NoWrap;
                 etape.TextTrimming = TextTrimming.CharacterEllipsis;
                 U.Cellule(bas, etape, 0);
-                detail = U.Texte("", Coul.Sous, 12.5);
+                detail = U.Texte("", Coul.Sous, Police.Petit);
                 detail.TextWrapping = TextWrapping.NoWrap;
                 detail.Margin = new Thickness(14, 0, 0, 0);
                 U.Cellule(bas, detail, 1);
@@ -659,19 +659,19 @@ namespace Tweakium
                 Cadre.BorderBrush = Coul.P(Coul.BordMoyen);
                 var sp = new StackPanel();
                 var haut = U.Grille("*", "Auto");
-                titre = U.Gras("", Coul.Texte, 12.5);
+                titre = U.Gras("", Coul.Texte, Police.Petit);
                 titre.TextWrapping = TextWrapping.NoWrap;
                 titre.TextTrimming = TextTrimming.CharacterEllipsis;
                 U.Cellule(haut, titre, 0);
                 textes.Add(titre);
-                pourcent = U.Gras("", Coul.Texte, 12.5);
+                pourcent = U.Gras("", Coul.Texte, Police.Petit);
                 pourcent.Margin = new Thickness(8, 0, 0, 0);
                 U.Cellule(haut, pourcent, 1);
                 sp.Children.Add(haut);
                 barre = new BarreProgression(6, 2);
                 barre.Margin = new Thickness(0, 6, 0, 0);
                 sp.Children.Add(barre);
-                detail = U.Texte("", Coul.Discret, 11.5);
+                detail = U.Texte("", Coul.Discret, Police.Petit);
                 detail.TextWrapping = TextWrapping.NoWrap;
                 detail.TextTrimming = TextTrimming.CharacterEllipsis;
                 detail.Margin = new Thickness(0, 5, 0, 0);
@@ -686,7 +686,7 @@ namespace Tweakium
                 barre = new BarreProgression(6, 2);
                 sp.Children.Add(barre);
                 detail = new TextBlock();
-                detail.FontSize = 12.5;
+                detail.FontSize = Police.Petit;
                 detail.FontWeight = FontWeights.SemiBold;
                 detail.Margin = new Thickness(0, 6, 0, 0);
                 detail.TextWrapping = TextWrapping.NoWrap;

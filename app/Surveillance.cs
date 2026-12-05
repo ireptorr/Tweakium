@@ -264,15 +264,15 @@ namespace Tweakium
                 var gl = U.Glyphe("E7BA", 16, Coul.Orange);
                 gl.Margin = new Thickness(0, 0, 12, 0);
                 gl.VerticalAlignment = VerticalAlignment.Center;
-                var titre = U.Gras(aMontrer.Count > 1 ? "Windows a défait " + aMontrer.Count + " de tes réglages" : "Windows a défait un de tes réglages", Coul.Texte, 14);
+                var titre = U.Gras(aMontrer.Count > 1 ? "Windows a défait " + aMontrer.Count + " de tes réglages" : "Windows a défait un de tes réglages", Coul.Texte, Police.Nom);
                 titre.VerticalAlignment = VerticalAlignment.Center;
                 titre.TextTrimming = TextTrimming.CharacterEllipsis;
                 titre.ToolTip = L.T(explication);
                 var liste = new StackPanel();
                 liste.Margin = new Thickness(28, 8, 6, 6);
                 liste.Visibility = Visibility.Collapsed;
-                liste.Children.Add(U.Texte(explication, Coul.Sous, 12.5, new Thickness(0, 0, 0, 6)));
-                foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, 12.5, new Thickness(0, 1, 0, 1)));
+                liste.Children.Add(U.Texte(explication, Coul.Sous, Police.Petit, new Thickness(0, 0, 0, 6)));
+                foreach (var t in aMontrer.Take(40)) liste.Children.Add(U.Texte("•  " + t.Nom + (string.IsNullOrEmpty(t.Appx) ? "" : " (appli revenue)"), Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 1)));
                 if (!actif)
                 {
                     var prevenir = U.Bouton("Me prévenir la prochaine fois", delegate { if (Activer(true)) Montrer(); }, "BoutonLien", "EA8F");
@@ -316,7 +316,7 @@ namespace Tweakium
                 var gl = U.Glyphe("EA8F", 16, Coul.Discret);
                 gl.Margin = new Thickness(0, 0, 12, 0);
                 gl.VerticalAlignment = VerticalAlignment.Center;
-                var question = U.Gras("Être prévenu si une mise à jour de Windows défait tes réglages ?", Coul.Texte, 14);
+                var question = U.Gras("Être prévenu si une mise à jour de Windows défait tes réglages ?", Coul.Texte, Police.Nom);
                 question.VerticalAlignment = VerticalAlignment.Center;
                 question.TextWrapping = TextWrapping.Wrap;
                 question.ToolTip = L.T("À chaque ouverture de session, Tweakium vérifie en une seconde, puis se ferme. S'il y a du nouveau, une notification te le dit.");

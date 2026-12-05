@@ -531,7 +531,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             zone = new StackPanel();
-            zone.Children.Add(U.Texte("Lecture des cartes réseau…", Coul.Discret, 13));
+            zone.Children.Add(U.Texte("Lecture des cartes réseau…", Coul.Discret, Police.Corps));
             Liste.Children.Add(zone);
             AjouterBouton(U.Bouton("Réglages conseillés pour jouer", Conseilles, "BoutonAccent", "E945"));
             AjouterBouton(U.Bouton("Tout remettre comme à l'origine", ToutRemettre, null, "E777"));
@@ -585,8 +585,8 @@ namespace Tweakium
             {
                 var vide = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 16, 18, 16));
                 var sp = new StackPanel();
-                sp.Children.Add(U.Gras("Aucune carte réseau trouvée", Coul.Texte, 15));
-                sp.Children.Add(U.Texte("Branche le câble ou active le Wi-Fi, puis rouvre cette page.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
+                sp.Children.Add(U.Gras("Aucune carte réseau trouvée", Coul.Texte, Police.Nom));
+                sp.Children.Add(U.Texte("Branche le câble ou active le Wi-Fi, puis rouvre cette page.", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0)));
                 vide.Child = sp;
                 zone.Children.Add(vide);
                 Barre.Visibility = Visibility.Collapsed;
@@ -600,15 +600,15 @@ namespace Tweakium
             // En-tête : la carte, sa vitesse, son pilote ; le choix de la carte s'il y en a plusieurs.
             var tete = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
             var ht = new StackPanel();
-            ht.Children.Add(U.Gras(carte.Modele, Coul.Texte, 15));
-            texteCarte = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0));
+            ht.Children.Add(U.Gras(carte.Modele, Coul.Texte, Police.Nom));
+            texteCarte = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0));
             ht.Children.Add(texteCarte);
             MajTexteCarte();
             if (cartes.Count > 1)
             {
                 var choix = new WrapPanel();
                 choix.Margin = new Thickness(0, 10, 0, 0);
-                var tc = U.Texte("Choisis la carte :", Coul.Sous, 13.5, new Thickness(0, 0, 6, 0));
+                var tc = U.Texte("Choisis la carte :", Coul.Sous, Police.Corps, new Thickness(0, 0, 6, 0));
                 tc.VerticalAlignment = VerticalAlignment.Center;
                 choix.Children.Add(tc);
                 string gr = "CarteRx" + System.Guid.NewGuid().ToString("N");
@@ -619,7 +619,7 @@ namespace Tweakium
                     if (st != null) rb.Style = st;
                     rb.GroupName = gr;
                     rb.Content = L.T((c.Wifi ? "Wi-Fi" : "Ethernet") + " · " + c.Nom);
-                    rb.FontSize = 13;
+                    rb.FontSize = Police.Corps;
                     rb.Margin = new Thickness(4, 0, 0, 0);
                     rb.IsChecked = c == carte;
                     var cc = c;
@@ -641,7 +641,7 @@ namespace Tweakium
                     rubrique = l.Section;
                     corps = Section(rubrique, zone);
                     if (rubrique == Reseau.SecComposants)
-                        corps.Children.Add(U.Texte("Le nouveau format d'adresse Internet (IPv6) se règle dans « Confidentialité et réseau », pour tout le PC.", Coul.Discret, 12.5, new Thickness(2, 0, 0, 8)));
+                        corps.Children.Add(U.Texte("Le nouveau format d'adresse Internet (IPv6) se règle dans « Confidentialité et réseau », pour tout le PC.", Coul.Discret, Police.Petit, new Thickness(2, 0, 0, 8)));
                 }
                 corps.Children.Add(Ligne(l));
             }
@@ -660,7 +660,7 @@ namespace Tweakium
         {
             var corps = new StackPanel();
             string cle = Repli.Cle(Cle, t);
-            var titre = U.Titre(t, 18);
+            var titre = U.Titre(t, Police.Section);
             titre.Margin = new Thickness(2, 0, 0, 0);
             var entete = new TitreRepliable(cle, t, titre, delegate { corps.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible; });
             entete.Margin = new Thickness(0, 18, 0, 4);
@@ -690,13 +690,13 @@ namespace Tweakium
         UIElement DetailsLigne(LigneReseau l, EtatReseau e)
         {
             var sp = new StackPanel();
-            var complet = U.Texte(l.Desc, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            var complet = U.Texte(l.Desc, Coul.Texte, Police.Nom, new Thickness(2, 0, 0, 14));
             complet.LineHeight = 21;
             complet.MaxWidth = 900;
             complet.HorizontalAlignment = HorizontalAlignment.Left;
             sp.Children.Add(complet);
             var g = U.Grille("*", "*", "*");
-            var conseil = l.Conseil != null ? (UIElement)Infos.TexteConseil(l.Conseil, l.Pourquoi) : U.Texte("Rien de particulier.", Coul.Neutre, 13.5);
+            var conseil = l.Conseil != null ? (UIElement)Infos.TexteConseil(l.Conseil, l.Pourquoi) : U.Texte("Rien de particulier.", Coul.Neutre, Police.Corps);
             U.Cellule(g, Infos.Tuile("E82F", l.Recommande ? Infos.CoulConseil : Coul.Orange, "Conseil", conseil, 0), 0);
             bool lecture = l.Genre == GenreReseau.Liaisons && liaisons == null;
             string titre = l.Genre == GenreReseau.Nagle || lecture ? "Maintenant" : "Sur ta carte";
@@ -705,7 +705,7 @@ namespace Tweakium
             else if (!e.Possible) valeurs = "Pas disponible : " + (e.Raison ?? "");
             else if (e.Details.Count == 0) valeurs = "Rien à lire sur cette carte.";
             else valeurs = string.Join("\n", e.Details.ToArray());
-            var tv = U.Texte(valeurs, Coul.Neutre, 13);
+            var tv = U.Texte(valeurs, Coul.Neutre, Police.Corps);
             tv.LineHeight = 19;
             U.Cellule(g, Infos.Tuile("E839", Couleur, titre, tv, 1), 1);
             U.Cellule(g, Infos.Tuile("E7A7", Infos.CoulRetour, "Revenir en arrière", Retour(l), 2), 2);
@@ -736,13 +736,13 @@ namespace Tweakium
             carre.VerticalAlignment = VerticalAlignment.Top;
             carre.ToolTip = L.T(Coul.NomNiveau(l.Niveau));
             var haut = new WrapPanel();
-            var nom = U.Gras(l.Nom, Coul.Texte, 15);
+            var nom = U.Gras(l.Nom, Coul.Texte, Police.Nom);
             nom.Margin = new Thickness(0, 0, 10, 0);
             nom.VerticalAlignment = VerticalAlignment.Center;
             haut.Children.Add(nom);
             if (l.Niveau == "A" || l.Niveau == "C")
             {
-                var risque = U.Gras(Coul.NomNiveau(l.Niveau), Coul.Niveau(l.Niveau), 12.5);
+                var risque = U.Gras(Coul.NomNiveau(l.Niveau), Coul.Niveau(l.Niveau), Police.Petit);
                 risque.TextWrapping = TextWrapping.NoWrap;
                 risque.Margin = new Thickness(0, 1, 10, 0);
                 risque.VerticalAlignment = VerticalAlignment.Center;
@@ -751,13 +751,13 @@ namespace Tweakium
             }
             U.Cellule(tete, carre, 0); U.Cellule(tete, haut, 1);
             textes.Children.Add(tete);
-            var desc = U.Texte(l.Court ?? l.Desc, Coul.Sous, 13.5, new Thickness(17, 2, 0, 0));
+            var desc = U.Texte(l.Court ?? l.Desc, Coul.Sous, Police.Corps, new Thickness(17, 2, 0, 0));
             desc.TextWrapping = TextWrapping.NoWrap;
             desc.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(desc);
             var raison = new TextBlock();
             raison.TextWrapping = TextWrapping.Wrap;
-            raison.FontSize = 12.5;
+            raison.FontSize = Police.Petit;
             raison.Margin = new Thickness(17, 4, 0, 0);
             raison.Visibility = Visibility.Collapsed;
             textes.Children.Add(raison);
@@ -788,7 +788,7 @@ namespace Tweakium
 
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
-            var texteEtat = U.Gras("", Coul.Discret, 13);
+            var texteEtat = U.Gras("", Coul.Discret, Police.Corps);
             texteEtat.Width = 112;
             texteEtat.TextAlignment = TextAlignment.Right;
             texteEtat.TextWrapping = TextWrapping.NoWrap;

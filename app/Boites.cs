@@ -34,7 +34,7 @@ namespace Tweakium
             SizeToContent = SizeToContent.Height;
             UseLayoutRounding = true;
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
-            FontSize = 13;
+            FontSize = Police.Corps;
             Foreground = Coul.P(Coul.Texte);
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -77,7 +77,7 @@ namespace Tweakium
             var barre = U.Grille("*", "Auto");
             barre.Background = Brushes.Transparent;
             barre.Margin = new Thickness(22, 8, 8, 0);
-            titreBarre = U.Texte("Tweakium", Coul.Discret, 12);
+            titreBarre = U.Texte("Tweakium", Coul.Discret, Police.Petit);
             titreBarre.VerticalAlignment = VerticalAlignment.Center;
             titreBarre.TextWrapping = TextWrapping.NoWrap;
             titreBarre.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -240,7 +240,7 @@ namespace Tweakium
             ic.VerticalAlignment = VerticalAlignment.Top;
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
-            var titre = U.Titre(c.Titre ?? "", 19);
+            var titre = U.Titre(c.Titre ?? "", Police.Section);
             titre.TextWrapping = TextWrapping.Wrap;
             titre.LineHeight = 25;
             tx.Children.Add(titre);
@@ -257,7 +257,7 @@ namespace Tweakium
 
             if (!string.IsNullOrEmpty(c.Intro))
             {
-                var intro = U.Texte(c.Intro.Trim(), Coul.Neutre, 14, new Thickness(0, 16, 0, 0));
+                var intro = U.Texte(c.Intro.Trim(), Coul.Neutre, Police.Nom, new Thickness(0, 16, 0, 0));
                 intro.LineHeight = 21;
                 sp.Children.Add(intro);
             }
@@ -274,10 +274,10 @@ namespace Tweakium
                 var pile = new StackPanel();
                 foreach (var b in blocs)
                 {
-                    var t = U.Gras(b[0], Coul.Sous, 12);
+                    var t = U.Gras(b[0], Coul.Sous, Police.Petit);
                     t.Margin = new Thickness(0, 12, 0, 3);
                     pile.Children.Add(t);
-                    var x = U.Texte(b[1].Trim(), Coul.Neutre, 13.5);
+                    var x = U.Texte(b[1].Trim(), Coul.Neutre, Police.Corps);
                     x.LineHeight = 19.5;
                     pile.Children.Add(x);
                 }
@@ -298,7 +298,7 @@ namespace Tweakium
                 var gl = U.Glyphe("E7BA", 14, ca);
                 gl.VerticalAlignment = VerticalAlignment.Top;
                 gl.Margin = new Thickness(0, 2, 10, 0);
-                var at = U.Texte(c.Alerte.Trim(), Coul.Texte, 13.5);
+                var at = U.Texte(c.Alerte.Trim(), Coul.Texte, Police.Corps);
                 at.LineHeight = 19.5;
                 U.Cellule(ag, gl, 0);
                 U.Cellule(ag, at, 1);

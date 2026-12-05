@@ -51,7 +51,7 @@ namespace Tweakium
             var ic = U.Glyphe("EC4A", 13, c);
             ic.Margin = new Thickness(0, 2, 8, 0);
             ic.VerticalAlignment = VerticalAlignment.Top;
-            var tb = U.Texte("", Coul.Neutre, 13, new Thickness(0));
+            var tb = U.Texte("", Coul.Neutre, Police.Corps, new Thickness(0));
             tb.TextWrapping = TextWrapping.Wrap;
             tb.VerticalAlignment = VerticalAlignment.Center;
             tb.Inlines.Add(new System.Windows.Documents.Run(L.T("Effet réel : ")) { FontWeight = FontWeights.SemiBold, Foreground = Coul.P(Coul.Texte) });

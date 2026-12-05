@@ -230,14 +230,14 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             // Nom et description sont déjà dans la langue choisie (catalogue traduit) : posés tels quels.
-            var nom = U.Gras("", Coul.Texte, 13.5);
+            var nom = U.Gras("", Coul.Texte, Police.Nom);
             nom.Text = a.Nom;
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(nom);
             if (!string.IsNullOrEmpty(a.Description))
             {
-                var d = U.Texte("", Coul.Sous, 12.5, new Thickness(0, 1, 0, 0));
+                var d = U.Texte("", Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 0));
                 d.Text = a.Description;
                 d.TextWrapping = TextWrapping.NoWrap;
                 d.TextTrimming = TextTrimming.CharacterEllipsis;

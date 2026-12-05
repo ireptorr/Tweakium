@@ -43,7 +43,7 @@ namespace Tweakium
             b.Margin = new Thickness(0, 0, 14, 0);
             var n = new TextBlock();
             n.Text = numero.ToString();
-            n.FontSize = 16;
+            n.FontSize = Police.Carte;
             n.FontWeight = FontWeights.Bold;
             n.Foreground = Coul.Fixe(Coul.Encre);
             n.HorizontalAlignment = HorizontalAlignment.Center;
@@ -57,14 +57,14 @@ namespace Tweakium
             var c = U.Carte(new Thickness(0, 0, 0, 12), new Thickness(20, 16, 20, 16));
             var sp = new StackPanel();
             var haut = U.Grille("Auto", "*", "Auto");
-            var tt = U.Titre(titre, 18);
+            var tt = U.Titre(titre, Police.Section);
             tt.VerticalAlignment = VerticalAlignment.Center;
             tt.TextWrapping = TextWrapping.Wrap;
             U.Cellule(haut, icone, 0); U.Cellule(haut, tt, 1);
             sp.Children.Add(haut);
             if (!string.IsNullOrEmpty(texte))
             {
-                var t = U.Texte(texte, Coul.Sous, 14, new Thickness(0, 8, 0, 8));
+                var t = U.Texte(texte, Coul.Sous, Police.Nom, new Thickness(0, 8, 0, 8));
                 t.LineHeight = 20;
                 t.MaxWidth = 860;
                 t.HorizontalAlignment = HorizontalAlignment.Left;
@@ -72,7 +72,7 @@ namespace Tweakium
             }
             if (!string.IsNullOrEmpty(details))
             {
-                var plus = U.Texte(details, Coul.Sous, 13, new Thickness(0, 0, 0, 10));
+                var plus = U.Texte(details, Coul.Sous, Police.Corps, new Thickness(0, 0, 0, 10));
                 plus.LineHeight = 19;
                 plus.MaxWidth = 860;
                 plus.HorizontalAlignment = HorizontalAlignment.Left;
@@ -106,14 +106,14 @@ namespace Tweakium
             b.Padding = new Thickness(18, 9, 20, 9);
             var sp = b.Content as StackPanel;
             var t = sp != null && sp.Children.Count > 1 ? sp.Children[1] as TextBlock : null;
-            if (t != null) { t.FontSize = 14.5; t.FontWeight = FontWeights.SemiBold; }
+            if (t != null) { t.FontSize = Police.Nom; t.FontWeight = FontWeights.SemiBold; }
             return b;
         }
 
         // Titre d'une partie d'une étape (« Langue de Windows », « Ta sauvegarde »…).
         public static TextBlock Section(string titre)
         {
-            var t = U.Gras(titre, Coul.Texte, 14.5);
+            var t = U.Gras(titre, Coul.Texte, Police.Nom);
             t.Margin = new Thickness(0, 14, 0, 6);
             t.HorizontalAlignment = HorizontalAlignment.Left;
             return t;
@@ -122,7 +122,7 @@ namespace Tweakium
         // Petite ligne d'explication, toujours alignée à gauche (une largeur max seule la centrerait dans une fenêtre large).
         public static TextBlock Note(string texte)
         {
-            var t = U.Texte(texte, Coul.Discret, 12.5, new Thickness(0, 0, 0, 6));
+            var t = U.Texte(texte, Coul.Discret, Police.Petit, new Thickness(0, 0, 0, 6));
             t.MaxWidth = 860;
             t.HorizontalAlignment = HorizontalAlignment.Left;
             return t;
@@ -136,7 +136,7 @@ namespace Tweakium
             corps.Children.Add(wp);
         }
 
-        public static TextBlock Sous(string texte, Thickness marge) { return U.Texte(texte, Coul.Texte, 12.5, marge); }
+        public static TextBlock Sous(string texte, Thickness marge) { return U.Texte(texte, Coul.Texte, Police.Petit, marge); }
 
         // Partie repliable d'une carte : un titre avec chevron, toute la ligne est cliquable (TitreRepliable).
         // replieeAuDepart : repliée à chaque ouverture de Tweakium, pour garder la carte courte.
@@ -146,7 +146,7 @@ namespace Tweakium
             sp.Margin = new Thickness(0, 6, 0, 4);
             if (replieeAuDepart) Repli.Mettre(cle, true);
             Action maj = delegate { contenu.Visibility = Repli.Est(cle) ? Visibility.Collapsed : Visibility.Visible; };
-            var t = U.Gras(titre, Coul.Texte, 13.5);
+            var t = U.Gras(titre, Coul.Texte, Police.Nom);
             t.TextWrapping = TextWrapping.Wrap;
             var entete = new TitreRepliable(cle, titre, t, maj);
             entete.HorizontalAlignment = HorizontalAlignment.Left;
@@ -185,7 +185,7 @@ namespace Tweakium
         public static CheckBox Option(string cle, string texte, bool defaut, string aide)
         {
             var cb = new CheckBox();
-            cb.Content = U.Texte(texte, Coul.Sous, 12.5);
+            cb.Content = U.Texte(texte, Coul.Sous, Police.Petit);
             cb.IsChecked = defaut;
             cb.Margin = new Thickness(0, 3, 0, 3);
             cb.HorizontalAlignment = HorizontalAlignment.Left;
@@ -230,6 +230,8 @@ namespace Tweakium
         Button boutonCle, boutonIso;
         Deroulant choixLangue;
         List<string> codesLangue = new List<string>();   // codes des langues du menu (null = garder celle de l'ISO)
+        // Couleur des étapes et de leurs tâches (téléchargement, sauvegarde, ISO, clé) : celle de la rubrique, une seule pour la page.
+        internal const string CouleurEtapes = Teinte.Pervenche;
         StackPanel zoneSauvegarde;
         TextBlock texteSauvegarde, texteTotal;
         CheckBox caseDansIso;        // « La copier aussi dans l'ISO »
@@ -294,7 +296,7 @@ namespace Tweakium
             var e2 = Etapes.Etape(2, Couleur, "Sauvegarder tes fichiers", "Une copie sur un autre disque : le formatage efface tout le disque de Windows.", "Rien n'est supprimé : c'est une copie. Tu peux la lancer pendant que l'ISO se télécharge.\nElle reste sur ce disque : Tweakium la remet depuis lui après l'installation (étape 3).\nLa liste des applis sert à les réinstaller d'un coup avec winget.\nLes caches et les dossiers node_modules des projets JavaScript (refaits par npm install) ne sont pas copiés.", out corps);
             corps.Children.Add(Etapes.Sous("Sur quel disque", new Thickness(0, 4, 0, 0)));
             zoneDisques = new StackPanel();
-            zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
+            zoneDisques.Children.Add(U.Texte("Recherche des disques…", Coul.Discret, Police.Petit, new Thickness(0, 4, 0, 10)));
             corps.Children.Add(zoneDisques);
             corps.Children.Add(Etapes.Sous("Quoi sauvegarder", new Thickness(0, 4, 0, 4)));
             foreach (var x in Cat.ElementsSauvegarde)
@@ -320,7 +322,7 @@ namespace Tweakium
             // 3. Créer ton ISO : ce qui part avec Windows, mis d'un coup dans un nouvel ISO (IsoTweakium.cs) et sur la clé de l'étape 4.
             var e3 = Etapes.Etape(3, Couleur, "Créer ton ISO", "Ta langue et Tweakium dans un nouvel ISO. Ta sauvegarde revient toute seule.", "Le nouvel ISO « …-Tweakium.iso » est écrit à côté de l'original, qui est gardé : il faut autant de place libre que sa taille.\nTa langue : Tweakium prend seulement ses fichiers dans le pack de langues officiel de Microsoft (environ 100 Mo, pas les 5,8 Go du pack entier) et les met dans l'ISO. Windows l'ajoute pendant son installation (environ 2 minutes de plus) et la met par défaut. Les écrans de l'installation restent dans la langue de l'ISO.\nTa sauvegarde : elle reste sur son disque et Tweakium la remet depuis lui à ta première session. Coche « La copier aussi dans l'ISO » si ce disque sera effacé ou débranché.\nLe nouvel ISO sert aussi pour Rufus, Ventoy, une machine virtuelle ou un DVD.", out corps);
             corps.Children.Add(Etapes.Section("ISO de départ"));
-            texteIso = U.Gras("", Coul.Texte, 13.5);
+            texteIso = U.Gras("", Coul.Texte, Police.Nom);
             texteIso.HorizontalAlignment = HorizontalAlignment.Left;
             corps.Children.Add(texteIso);
             texteContenu = Etapes.Note("");
@@ -433,7 +435,7 @@ namespace Tweakium
             gauche.Children.Add(Etapes.Sous("Nom de volume", new Thickness(0, 2, 0, 4)));
             nomVolume = Etapes.ChampTexte("WINSTALL", 220, "");
             gauche.Children.Add(nomVolume);
-            texteCible = U.Texte("", Coul.Discret, 12, new Thickness(0, 8, 0, 0));
+            texteCible = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 8, 0, 0));
             gauche.Children.Add(texteCible);
 
             droite.Children.Add(Etapes.Sous("Formatage", new Thickness(0, 8, 0, 2)));
@@ -666,7 +668,7 @@ namespace Tweakium
                 Etapes.Choix.Remove("Disque");
                 zoneDisques.Children.Clear();
                 if (liste.Count > 0) zoneDisques.Children.Add(Etapes.Puces("Disque", liste, garde, null));
-                else zoneDisques.Children.Add(U.Texte("Aucun autre disque trouvé : branche un disque externe ou une clé USB, puis clique « Actualiser les disques ».", Coul.Orange, 12.5, new Thickness(0, 4, 0, 10)));
+                else zoneDisques.Children.Add(U.Texte("Aucun autre disque trouvé : branche un disque externe ou une clé USB, puis clique « Actualiser les disques ».", Coul.Orange, Police.Petit, new Thickness(0, 4, 0, 10)));
             });
         }
 
@@ -798,7 +800,7 @@ namespace Tweakium
             {
                 signatureCles = null;
                 zoneClesUsb.Children.Clear();
-                zoneClesUsb.Children.Add(U.Texte("Recherche des clés USB…", Coul.Discret, 12.5, new Thickness(0, 4, 0, 10)));
+                zoneClesUsb.Children.Add(U.Texte("Recherche des clés USB…", Coul.Discret, Police.Petit, new Thickness(0, 4, 0, 10)));
             }
             U.Fond(delegate
             {
@@ -853,7 +855,7 @@ namespace Tweakium
                     var opts = cles.Select(c => new[] { c.Numero.ToString(), c.Nom + " (" + Math.Round(c.Taille / 1073741824.0) + " Go) - disque n°" + c.Numero + (c.Lettres.Length > 0 ? " - " + c.Lettres : "") }).ToList();
                     zoneClesUsb.Children.Add(Etapes.Puces("Usb", opts, garde, null));
                 }
-                else zoneClesUsb.Children.Add(U.Texte(erreur != null ? "Lecture des disques impossible : " + erreur : "Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».", Coul.Orange, 12.5, new Thickness(0, 4, 0, 10)));
+                else zoneClesUsb.Children.Add(U.Texte(erreur != null ? "Lecture des disques impossible : " + erreur : "Aucune clé ni disque USB de 8 Go ou plus trouvé. Branche-le puis clique « Actualiser ».", Coul.Orange, Police.Petit, new Thickness(0, 4, 0, 10)));
             });
         }
 

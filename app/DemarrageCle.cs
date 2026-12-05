@@ -236,8 +236,8 @@ namespace Tweakium
             var c = new ContenuBoite();
             c.Barre = "Tweakium : réinstallation";
             c.Glyphe = "E7E8";
-            c.Couleur = PageReinstallation.C5;
-            c.CouleurPrincipal = PageReinstallation.C5;
+            c.Couleur = PageReinstallation.CouleurEtapes;
+            c.CouleurPrincipal = PageReinstallation.CouleurEtapes;
             c.Largeur = 620;
             c.Titre = "Ton PC ne propose pas encore la clé à Windows";
             c.Intro = "Elle a sans doute été branchée après l'allumage du PC. Deux solutions :" + (coupe ?? "");
@@ -254,8 +254,8 @@ namespace Tweakium
             var c = new ContenuBoite();
             c.Barre = "Tweakium : réinstallation";
             c.Glyphe = "E7E8";
-            c.Couleur = PageReinstallation.C5;
-            c.CouleurPrincipal = PageReinstallation.C5;
+            c.Couleur = PageReinstallation.CouleurEtapes;
+            c.CouleurPrincipal = PageReinstallation.CouleurEtapes;
             c.Largeur = 620;
             c.Titre = "Ton PC démarre en mode BIOS (ancien)";
             c.Intro = "Windows ne peut pas choisir la clé à sa place : redémarre et appuie sur la touche du menu de démarrage dès l'allumage, puis choisis la clé.\n\n" + MenuFr(menu) + (coupe ?? "");

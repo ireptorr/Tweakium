@@ -32,13 +32,13 @@ namespace Tweakium
             var gl = U.Glyphe(glyphe, 15, couleur);
             gl.HorizontalAlignment = HorizontalAlignment.Center;
             ic.Child = gl;
-            var tt = U.Gras(titre, Coul.Texte, 14);
+            var tt = U.Gras(titre, Coul.Texte, Police.Nom);
             tt.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(haut, ic, 0); U.Cellule(haut, tt, 1);
             var corps = new StackPanel();
             corps.Margin = new Thickness(0, 10, 0, 12);
             if (pastille != null) corps.Children.Add(U.Pastille(pastille[0], pastille[1]));
-            corps.Children.Add(U.Texte(texte, Coul.Sous, 12.5));
+            corps.Children.Add(U.Texte(texte, Coul.Sous, Police.Petit));
             U.Rang(g, haut, 0);
             U.Rang(g, corps, 1);
             if (bouton != null)
@@ -104,8 +104,8 @@ namespace Tweakium
             U.Lignes(racine, "Auto", "*", "Auto");
             var haut = new StackPanel();
             haut.Margin = new Thickness(24, 20, 24, 10);
-            haut.Children.Add(U.Gras((pourCle ? "Profil « " + nom + " » pour la clé" : "Avant de cocher le profil « " + nom + " »"), Coul.Texte, 19));
-            haut.Children.Add(U.Texte("Allume ce que tu utilises : l'outil n'y touchera pas. Éteins ce dont tu ne te sers jamais : ce qui va avec pourra être coupé (les éléments orange restent à confirmer un par un au moment d'appliquer). Tes réponses sont gardées pour la prochaine fois.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 0)));
+            haut.Children.Add(U.Gras((pourCle ? "Profil « " + nom + " » pour la clé" : "Avant de cocher le profil « " + nom + " »"), Coul.Texte, Police.Section));
+            haut.Children.Add(U.Texte("Allume ce que tu utilises : l'outil n'y touchera pas. Éteins ce dont tu ne te sers jamais : ce qui va avec pourra être coupé (les éléments orange restent à confirmer un par un au moment d'appliquer). Tes réponses sont gardées pour la prochaine fois.", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)));
             U.Rang(racine, haut, 0);
             var defile = new ScrollViewer();
             defile.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -122,8 +122,8 @@ namespace Tweakium
                 cb.IsChecked = Reponses.TryGetValue(q.Cle, out v) && v;
                 var tx = new StackPanel();
                 tx.VerticalAlignment = VerticalAlignment.Center;
-                tx.Children.Add(U.Gras(q.Texte, Coul.Texte, 13.5));
-                tx.Children.Add(U.Texte("Si oui : " + q.Aide, Coul.Discret, 12, new Thickness(0, 2, 0, 0)));
+                tx.Children.Add(U.Gras(q.Texte, Coul.Texte, Police.Nom));
+                tx.Children.Add(U.Texte("Si oui : " + q.Aide, Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0)));
                 U.Cellule(g, cb, 0); U.Cellule(g, tx, 1);
                 c.Child = g;
                 c.MouseLeftButtonUp += delegate { cb.IsChecked = cb.IsChecked != true; };
@@ -380,13 +380,13 @@ namespace Tweakium
         UIElement Haut()
         {
             var sp = new StackPanel();
-            sp.Children.Add(U.Titre("Que veux-tu faire ?", 34));
+            sp.Children.Add(U.Titre("Que veux-tu faire ?", Police.Accueil));
             // Deux lignes grises serrées : le PC, puis les réglages masqués (sur une seule ligne, le « · » passait à la ligne).
-            specs = U.Texte("Lecture du matériel…", Coul.Sous, 13, new Thickness(0, 8, 0, 0));
+            specs = U.Texte("Lecture du matériel…", Coul.Sous, Police.Corps, new Thickness(0, 8, 0, 0));
             sp.Children.Add(specs);
             ligneMasques = U.Grille("Auto", "Auto");
             ligneMasques.Margin = new Thickness(0, 2, 0, 0);
-            texteMasques = U.Texte("", Coul.Sous, 13);
+            texteMasques = U.Texte("", Coul.Sous, Police.Corps);
             texteMasques.VerticalAlignment = VerticalAlignment.Center;
             lienMasques = U.Bouton("Les afficher", delegate
             {
@@ -438,7 +438,7 @@ namespace Tweakium
             var ic = U.Glyphe("E81C", 16, Coul.Discret);
             ic.Margin = new Thickness(0, 0, 12, 0);
             ic.VerticalAlignment = VerticalAlignment.Center;
-            texteEtat = U.Gras("", Coul.Texte, 14);
+            texteEtat = U.Gras("", Coul.Texte, Police.Nom);
             texteEtat.VerticalAlignment = VerticalAlignment.Center;
             texteEtat.TextTrimming = TextTrimming.CharacterEllipsis;
             var boutons = U.Pile(Orientation.Horizontal);
@@ -484,7 +484,7 @@ namespace Tweakium
             var g = U.Grille("Auto", "*", "Auto");
             var ic = U.Glyphe("E73E", 16, Coul.Texte);
             ic.Margin = new Thickness(0, 0, 12, 0);
-            texteCoche = U.Texte("", Coul.Texte, 14);
+            texteCoche = U.Texte("", Coul.Texte, Police.Nom);
             texteCoche.VerticalAlignment = VerticalAlignment.Center;
             var boutons = U.Pile(Orientation.Horizontal);
             boutons.VerticalAlignment = VerticalAlignment.Center;
@@ -507,7 +507,7 @@ namespace Tweakium
         {
             var sp = new StackPanel();
             sp.Margin = new Thickness(0, 28, 0, 22);   // l'air au-dessus de « En un clic » sépare le haut (état du PC) des actions
-            sp.Children.Add(U.Titre("En un clic", 18));
+            sp.Children.Add(U.Titre("En un clic", Police.Section));
             grilleTuiles = new UniformGrid();
             grilleTuiles.Columns = 3;
             grilleTuiles.Margin = new Thickness(0, 12, -12, 0);
@@ -558,20 +558,20 @@ namespace Tweakium
             var tt = new TextBlock();
             tt.Text = L.T(titre);
             tt.FontFamily = U.Titres;
-            tt.FontSize = 18;
+            tt.FontSize = Police.Carte;
             tt.FontWeight = FontWeights.Bold;
             tt.TextWrapping = TextWrapping.Wrap;
             bas.Children.Add(tt);
             var tx = new TextBlock();
             tx.Text = L.T(texte);
-            tx.FontSize = 13.5;
+            tx.FontSize = Police.Corps;
             tx.LineHeight = 19;
             tx.TextWrapping = TextWrapping.Wrap;
             tx.Margin = new Thickness(0, 4, 0, 0);
             if (pleine) tx.Opacity = 0.85; else tx.Foreground = Coul.P(Coul.Sous);
             bas.Children.Add(tx);
             var etat = new TextBlock();
-            etat.FontSize = 12.5;
+            etat.FontSize = Police.Petit;
             etat.FontWeight = FontWeights.SemiBold;
             etat.Margin = new Thickness(0, 8, 0, 0);
             etat.TextWrapping = TextWrapping.Wrap;
@@ -655,8 +655,8 @@ namespace Tweakium
             var w = (FenetreTweakium)U.NouvelleFenetre("Optimiser mon PC", 600);
             var sp = new StackPanel();
             sp.Margin = new Thickness(24, 20, 24, 20);
-            sp.Children.Add(U.Gras("À quoi sert ton PC ?", Coul.Texte, 19));
-            sp.Children.Add(U.Texte("Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 14)));
+            sp.Children.Add(U.Gras("À quoi sert ton PC ?", Coul.Texte, Police.Section));
+            sp.Children.Add(U.Texte("Je coche les réglages qui vont avec. Ensuite, quelques questions sur ce que tu utilises (imprimante, Bluetooth, Xbox…), puis tu vois la liste avant que quoi que ce soit change.", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 14)));
             foreach (var p in profils)
             {
                 string nom = p.Nom, titre = p.Nom, avant = "";
@@ -680,14 +680,14 @@ namespace Tweakium
                 ic.Child = gl;
                 var tx = new StackPanel();
                 tx.VerticalAlignment = VerticalAlignment.Center;
-                var t = U.Gras(titre, Coul.Texte, 14.5);
+                var t = U.Gras(titre, Coul.Texte, Police.Nom);
                 var r = new System.Windows.Documents.Run("   " + L.F(nom == Profils.Choisi ? "Profil {0}, choisi" : "Profil {0}", L.T(nom)));
                 r.FontWeight = FontWeights.Normal;
-                r.FontSize = 12.5;
+                r.FontSize = Police.Petit;
                 r.Foreground = Coul.P(Coul.Discret);
                 t.Inlines.Add(r);
                 tx.Children.Add(t);
-                tx.Children.Add(U.Texte((avant.Length > 0 ? L.T(avant.Trim()) + " " : "") + L.T(p.Description), Coul.Sous, 12.5, new Thickness(0, 2, 0, 0)));
+                tx.Children.Add(U.Texte((avant.Length > 0 ? L.T(avant.Trim()) + " " : "") + L.T(p.Description), Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0)));
                 var fl = U.Glyphe("E76C", 11, Coul.Discret);
                 fl.Margin = new Thickness(12, 0, 0, 0);
                 fl.VerticalAlignment = VerticalAlignment.Center;
@@ -776,8 +776,8 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             grilleBas = new Grid();
             grilleBas.Margin = new Thickness(0, 0, -12, 0);
             var teteP = new StackPanel();
-            teteP.Children.Add(U.Titre("Profils", 18));
-            teteP.Children.Add(U.Texte("Quelques questions sur ton usage, puis ce qui va avec est coché. Je te demande avant d'appliquer, et rien de risqué n'est coché d'avance.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 10)));
+            teteP.Children.Add(U.Titre("Profils", Police.Section));
+            teteP.Children.Add(U.Texte("Quelques questions sur ton usage, puis ce qui va avec est coché. Je te demande avant d'appliquer, et rien de risqué n'est coché d'avance.", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 10)));
             var carteP = U.Carte(new Thickness(0), new Thickness(20, 4, 16, 4));
             lignesProfils = new StackPanel();
             carteP.Child = lignesProfils;
@@ -786,8 +786,8 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             liens.Children.Add(U.Bouton("Enregistrer mon profil", Profils.Exporter, "BoutonLien", "E74E"));
             liens.Children.Add(U.Bouton("Charger un profil", delegate { Profils.Importer(null); }, "BoutonLien", "E8E5"));
             var teteE = new StackPanel();
-            teteE.Children.Add(U.Titre("Où en est ton PC ?", 18));
-            teteE.Children.Add(U.Texte("Les réglages sans risque déjà en place, par catégorie.", Coul.Sous, 13.5, new Thickness(0, 4, 0, 10)));
+            teteE.Children.Add(U.Titre("Où en est ton PC ?", Police.Section));
+            teteE.Children.Add(U.Texte("Les réglages sans risque déjà en place, par catégorie.", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 10)));
             blocsBas = new UIElement[] { teteP, carteP, liens, teteE, CarteEtat() };
             foreach (var b in blocsBas) { ((FrameworkElement)b).Margin = new Thickness(0, ((FrameworkElement)b).Margin.Top, 12, ((FrameworkElement)b).Margin.Bottom); grilleBas.Children.Add(b); }
             liens.Margin = new Thickness(-10, 8, 12, 0);
@@ -828,11 +828,11 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             var sp = new StackPanel();
             var haut = U.Grille("Auto", "*");
             haut.Margin = new Thickness(10, 0, 10, 8);
-            pourcentEtat = U.Gras("…", Coul.Texte, 30);
+            pourcentEtat = U.Gras("…", Coul.Texte, Police.Page);
             pourcentEtat.FontFamily = U.Titres;
             pourcentEtat.VerticalAlignment = VerticalAlignment.Center;
             pourcentEtat.Margin = new Thickness(0, 0, 14, 0);
-            phraseEtat = U.Texte("Lecture de l'état du PC…", Coul.Sous, 13);
+            phraseEtat = U.Texte("Lecture de l'état du PC…", Coul.Sous, Police.Corps);
             phraseEtat.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(haut, pourcentEtat, 0); U.Cellule(haut, phraseEtat, 1);
             sp.Children.Add(haut);
@@ -898,9 +898,9 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             ic.Margin = new Thickness(0, 0, 12, 0);
             Grid.SetRowSpan(ic, 2);
             U.Cellule(g, ic, 0);
-            var t = U.Gras(nom, Coul.Texte, 14);
+            var t = U.Gras(nom, Coul.Texte, Police.Nom);
             U.Cellule(g, t, 1);
-            var n = U.Texte(fait + "\u00A0/\u00A0" + tout, fait == tout ? Coul.Vert : Coul.Sous, 13);
+            var n = U.Texte(fait + "\u00A0/\u00A0" + tout, fait == tout ? Coul.Vert : Coul.Sous, Police.Corps);
             n.Margin = new Thickness(12, 0, 0, 0);
             n.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(g, n, 2);
@@ -945,9 +945,9 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 var g = U.Grille("*", "Auto");
                 var tx = new StackPanel();
                 tx.VerticalAlignment = VerticalAlignment.Center;
-                var t = U.Gras(nom + (actif ? "  ·  choisi" : ""), Coul.Texte, 14.5);
+                var t = U.Gras(nom + (actif ? "  ·  choisi" : ""), Coul.Texte, Police.Nom);
                 tx.Children.Add(t);
-                var d = U.Texte(pr.Description, Coul.Sous, 13, new Thickness(0, 2, 0, 0));
+                var d = U.Texte(pr.Description, Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
                 tx.Children.Add(d);
                 var bt = U.Bouton("Choisir…", delegate { AppliquerProfil(nom); }, null, null);
                 bt.Padding = new Thickness(14, 6, 14, 6);
@@ -986,12 +986,12 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 .OrderBy(t => t.Nom.StartsWith(q, StringComparison.OrdinalIgnoreCase) ? 0 : (t.Nom.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ? 1 : 2))
                 .ToList();
             foreach (var t in trouves.Take(8)) resultats.Children.Add(Resultat(t));
-            if (trouves.Count == 0) resultats.Children.Add(U.Texte("Aucun réglage ne correspond à « " + q + " ».", Coul.Discret, 13, new Thickness(10, 8, 10, 4)));
+            if (trouves.Count == 0) resultats.Children.Add(U.Texte("Aucun réglage ne correspond à « " + q + " ».", Coul.Discret, Police.Corps, new Thickness(10, 8, 10, 4)));
             var bas = new WrapPanel();
             bas.Margin = new Thickness(0, 4, 0, 0);
             if (trouves.Count > 8)
             {
-                var plus = U.Texte("… et " + U.Pluriel(trouves.Count - 8, "autre", "autres") + " : précise ta recherche.", Coul.Sous, 12.5, new Thickness(10, 6, 16, 6));
+                var plus = U.Texte("… et " + U.Pluriel(trouves.Count - 8, "autre", "autres") + " : précise ta recherche.", Coul.Sous, Police.Petit, new Thickness(10, 6, 16, 6));
                 plus.VerticalAlignment = VerticalAlignment.Center;
                 bas.Children.Add(plus);
             }
@@ -1017,11 +1017,11 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             point.Margin = new Thickness(0, 0, 12, 0);
             point.VerticalAlignment = VerticalAlignment.Center;
             point.ToolTip = Coul.NomNiveau(t.Niveau);
-            var nom = U.Texte(t.Nom, Coul.Texte, 13.5);
+            var nom = U.Texte(t.Nom, Coul.Texte, Police.Corps);
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             string ou = PageDuReglage(t);
-            var info = U.Texte((ou ?? "") + (string.IsNullOrEmpty(t.Section) || ou == null ? "" : " › " + t.Section), Coul.Sous, 12.5, new Thickness(16, 0, 0, 0));
+            var info = U.Texte((ou ?? "") + (string.IsNullOrEmpty(t.Section) || ou == null ? "" : " › " + t.Section), Coul.Sous, Police.Petit, new Thickness(16, 0, 0, 0));
             info.TextWrapping = TextWrapping.NoWrap;
             info.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(g, point, 0); U.Cellule(g, nom, 1); U.Cellule(g, info, 2);
@@ -1060,12 +1060,12 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             b.BorderThickness = new Thickness(0, 1, 0, derniere ? 1 : 0);
             b.Padding = new Thickness(0, 9, 0, 9);
             var g = U.Grille("*", "Auto", "Auto");
-            var nom = U.Texte(t.Nom, Coul.Texte, 13.5);
+            var nom = U.Texte(t.Nom, Coul.Texte, Police.Corps);
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             nom.VerticalAlignment = VerticalAlignment.Center;
             nom.ToolTip = t.Nom;
-            var ou = U.Texte(PageDuReglage(t) ?? "", Coul.Sous, 12.5, new Thickness(14, 0, 14, 0));
+            var ou = U.Texte(PageDuReglage(t) ?? "", Coul.Sous, Police.Petit, new Thickness(14, 0, 14, 0));
             ou.TextWrapping = TextWrapping.NoWrap;
             ou.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(g, nom, 0); U.Cellule(g, ou, 1);
@@ -1074,13 +1074,13 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
                 var bt = U.Bouton("Annuler", delegate { Operations.AnnulerUn(t); }, null, null);
                 bt.Padding = new Thickness(12, 4, 12, 4);
                 bt.Margin = new Thickness(0);
-                bt.FontSize = 12;
+                bt.FontSize = Police.Petit;
                 bt.ToolTip = L.T("Remettre exactement la valeur d'avant");
                 U.Cellule(g, bt, 2);
             }
             else
             {
-                var d = U.Texte("définitif", Coul.Sous, 12.5);
+                var d = U.Texte("définitif", Coul.Sous, Police.Petit);
                 d.VerticalAlignment = VerticalAlignment.Center;
                 d.ToolTip = L.T("Ce réglage ne s'annule pas avec l'outil (le point de restauration reste possible).");
                 U.Cellule(g, d, 2);
@@ -1142,7 +1142,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
             var montres = faits.Take(8).ToList();
             for (int i = 0; i < montres.Count; i++) listeFaits.Children.Add(LigneFait(montres[i], i == montres.Count - 1));
             if (faits.Count > montres.Count)
-                listeFaits.Children.Add(U.Texte("… et " + U.Pluriel(faits.Count - montres.Count, "autre, marqué", "autres, marqués") + " « Activé » dans leur page.", Coul.Sous, 12.5, new Thickness(0, 10, 0, 0)));
+                listeFaits.Children.Add(U.Texte("… et " + U.Pluriel(faits.Count - montres.Count, "autre, marqué", "autres, marqués") + " « Activé » dans leur page.", Coul.Sous, Police.Petit, new Thickness(0, 10, 0, 0)));
             if (n > 0)
             {
                 var point = BoutonPoint();

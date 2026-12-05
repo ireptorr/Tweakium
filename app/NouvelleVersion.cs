@@ -69,8 +69,8 @@ namespace Tweakium
 
             var sp = new StackPanel();
             sp.VerticalAlignment = VerticalAlignment.Center;
-            titre = U.Gras("", Coul.Texte, 14.5);
-            texte = U.Texte("", Coul.Sous, 13, new Thickness(0, 2, 0, 0));
+            titre = U.Gras("", Coul.Texte, Police.Nom);
+            texte = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             piste = new BarreProgression(8, 3);
             piste.Margin = new Thickness(0, 9, 12, 2);
             piste.Visibility = Visibility.Collapsed;
@@ -376,7 +376,7 @@ namespace Tweakium
             b.VerticalAlignment = VerticalAlignment.Center;
             var sp = b.Content as StackPanel;
             var tb = sp != null && sp.Children.Count > 1 ? sp.Children[1] as TextBlock : null;
-            if (tb != null) { tb.FontSize = 14; tb.FontWeight = FontWeights.SemiBold; }
+            if (tb != null) { tb.FontSize = Police.Nom; tb.FontWeight = FontWeights.SemiBold; }
             return b;
         }
 

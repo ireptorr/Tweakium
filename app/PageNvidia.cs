@@ -40,7 +40,7 @@ namespace Tweakium
             Bouton.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             var g = U.Grille("*", "Auto");
             g.Width = largeur - 26;
-            texte = U.Texte("", Coul.Texte, 13);
+            texte = U.Texte("", Coul.Texte, Police.Corps);
             texte.TextWrapping = TextWrapping.NoWrap;
             texte.TextTrimming = TextTrimming.CharacterEllipsis;
             texte.VerticalAlignment = VerticalAlignment.Center;
@@ -97,7 +97,7 @@ namespace Tweakium
                 var coche = U.Glyphe("E73E", 11, Coul.Texte);
                 coche.Width = 18;
                 coche.Visibility = i == choisi ? Visibility.Visible : Visibility.Hidden;
-                var t = U.Texte(libelles[i], i == choisi ? Coul.Texte : Coul.Sous, 13);
+                var t = U.Texte(libelles[i], i == choisi ? Coul.Texte : Coul.Sous, Police.Corps);
                 if (i == choisi) t.FontWeight = FontWeights.SemiBold;
                 U.Cellule(g, coche, 0); U.Cellule(g, t, 1);
                 b.Child = g;
@@ -144,7 +144,7 @@ namespace Tweakium
             barre.Background = Coul.P(Coul.Carte);
             barre.FocusVisualStyle = null;
             barre.Cursor = Cursors.Hand;
-            valeur = U.Gras("", Coul.Texte, 13);
+            valeur = U.Gras("", Coul.Texte, Police.Corps);
             valeur.Width = 54;
             valeur.TextAlignment = TextAlignment.Right;
             valeur.VerticalAlignment = VerticalAlignment.Center;
@@ -507,7 +507,7 @@ namespace Tweakium
         protected override void Remplir()
         {
             zone = new StackPanel();
-            zone.Children.Add(U.Texte("Lecture du pilote Nvidia…", Coul.Discret, 13));
+            zone.Children.Add(U.Texte("Lecture du pilote Nvidia…", Coul.Discret, Police.Corps));
             Liste.Children.Add(zone);
             AjouterBouton(U.Bouton("Réglages conseillés pour jouer", Conseilles, "BoutonAccent", "E945"));
             AjouterBouton(U.Bouton("Tout remettre par défaut", RemettreTout, null, "E777"));
@@ -540,9 +540,9 @@ namespace Tweakium
                 {
                     var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 16, 18, 16));
                     var sp = new StackPanel();
-                    sp.Children.Add(U.Gras("Pas de lien avec un pilote Nvidia", Coul.Texte, 15));
-                    sp.Children.Add(U.Texte(Nv.Raison ?? "", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
-                    sp.Children.Add(U.Texte("Installe le pilote depuis la page Pilotes, puis rouvre cette page.", Coul.Discret, 12.5, new Thickness(0, 6, 0, 0)));
+                    sp.Children.Add(U.Gras("Pas de lien avec un pilote Nvidia", Coul.Texte, Police.Nom));
+                    sp.Children.Add(U.Texte(Nv.Raison ?? "", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0)));
+                    sp.Children.Add(U.Texte("Installe le pilote depuis la page Pilotes, puis rouvre cette page.", Coul.Discret, Police.Petit, new Thickness(0, 6, 0, 0)));
                     c.Child = sp;
                     zone.Children.Add(c);
                     Barre.Visibility = Visibility.Collapsed;
@@ -641,9 +641,9 @@ namespace Tweakium
             gh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var hc = new StackPanel();
             hc.VerticalAlignment = VerticalAlignment.Center;
-            hc.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, 15));
+            hc.Children.Add(U.Gras((Nv.NomCarte.Length > 0 ? Nv.NomCarte : "Carte Nvidia") + "  ·  pilote " + Nv.VersionPilote, Coul.Texte, Police.Nom));
             var etat = new TextBlock();
-            etat.FontSize = 13.5;
+            etat.FontSize = Police.Corps;
             etat.Margin = new Thickness(0, 4, 0, 0);
             etat.TextWrapping = TextWrapping.Wrap;
             hc.Children.Add(etat);
@@ -669,7 +669,7 @@ namespace Tweakium
             {
                 var choix = new WrapPanel();
                 choix.Margin = new Thickness(0, 0, 0, 10);
-                var tc = U.Texte("Choisis l'écran :", Coul.Sous, 13.5, new Thickness(2, 0, 6, 0));
+                var tc = U.Texte("Choisis l'écran :", Coul.Sous, Police.Corps, new Thickness(2, 0, 6, 0));
                 tc.VerticalAlignment = VerticalAlignment.Center;
                 choix.Children.Add(tc);
                 string gr = "EcranNv" + Guid.NewGuid().ToString("N");
@@ -700,8 +700,8 @@ namespace Tweakium
             var cc = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
             var g = U.Grille("*", "Auto");
             var gauche = new StackPanel();
-            gauche.Children.Add(U.Gras("Pour qui ?", Coul.Texte, 15));
-            texteCible = U.Texte("", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0));
+            gauche.Children.Add(U.Gras("Pour qui ?", Coul.Texte, Police.Nom));
+            texteCible = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0));
             gauche.Children.Add(texteCible);
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
@@ -771,7 +771,7 @@ namespace Tweakium
             var tb = new TextBlock();
             tb.Text = t;
             tb.Foreground = Coul.P(Coul.Sous);
-            tb.FontSize = 13.5;
+            tb.FontSize = Police.Corps;
             tb.Margin = new Thickness(0, 3, 0, 0);
             tb.TextWrapping = TextWrapping.NoWrap;
             tb.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -812,7 +812,7 @@ namespace Tweakium
         static UIElement ContenuDetails(InfoDetails i)
         {
             var sp = new StackPanel();
-            var complet = U.Texte(i.Desc, Coul.Texte, 14, new Thickness(2, 0, 0, 14));
+            var complet = U.Texte(i.Desc, Coul.Texte, Police.Nom, new Thickness(2, 0, 0, 14));
             complet.LineHeight = 21;
             complet.MaxWidth = 900;
             complet.HorizontalAlignment = HorizontalAlignment.Left;
@@ -834,7 +834,7 @@ namespace Tweakium
         {
             var tb = new TextBlock();
             tb.TextWrapping = TextWrapping.Wrap;
-            tb.FontSize = 13;
+            tb.FontSize = Police.Corps;
             tb.LineHeight = 19;
             tb.Margin = new Thickness(0, 6, 0, 0);
             var r1 = new Run(L.T("Conseil : "));
@@ -879,7 +879,7 @@ namespace Tweakium
             if (st != null) rb.Style = st;
             rb.GroupName = groupe;
             rb.Content = texte;
-            rb.FontSize = 13;
+            rb.FontSize = Police.Corps;
             rb.Margin = new Thickness(4, 0, 0, 0);
             return rb;
         }
@@ -918,7 +918,7 @@ namespace Tweakium
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
             var haut = new WrapPanel();
-            var nom = U.Gras(l.Nom, Coul.Texte, 15);
+            var nom = U.Gras(l.Nom, Coul.Texte, Police.Nom);
             nom.Margin = new Thickness(0, 0, 12, 2);
             haut.Children.Add(nom);
             var rq = U.Risque(l.Niveau);
@@ -930,7 +930,7 @@ namespace Tweakium
             string avis = l.Conseil != null ? "« " + l.Conseil + " »" + (l.Avis != null ? " " + l.Avis : "") : l.Avis;
             var rangNote = new WrapPanel();
             rangNote.Margin = new Thickness(0, 5, 0, 0);
-            var note = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 0, 10, 0));
+            var note = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 0, 10, 0));
             note.VerticalAlignment = VerticalAlignment.Center;
             rangNote.Children.Add(note);
             Button mettre = null;
@@ -955,7 +955,7 @@ namespace Tweakium
             Deroulant liste = null;
             if (l.Interrupteur)
             {
-                texteEtat = U.Gras("", Coul.Discret, 13);
+                texteEtat = U.Gras("", Coul.Discret, Police.Corps);
                 texteEtat.Width = 120;
                 texteEtat.TextAlignment = TextAlignment.Right;
                 texteEtat.VerticalAlignment = VerticalAlignment.Center;
@@ -1101,7 +1101,7 @@ namespace Tweakium
             c.Titre = "Garder ce réglage ?";
             c.Intro = quoi + "\n\nSi l'écran est noir ou illisible, ne touche à rien : tout revient comme avant tout seul.";
             c.Glyphe = "E7F4"; c.Couleur = Coul.Texte;
-            var compte = U.Gras("Retour automatique dans 15 s.", Coul.Orange, 13.5);
+            var compte = U.Gras("Retour automatique dans 15 s.", Coul.Orange, Police.Nom);
             compte.Margin = new Thickness(0, 4, 0, 0);
             c.Extra = compte;
             c.Choix.Add(new Choix("Revenir comme avant", MessageBoxResult.No));
@@ -1192,8 +1192,8 @@ namespace Tweakium
             U.Lignes(racine, "Auto", "*", "Auto");
             var haut = new StackPanel();
             haut.Margin = new Thickness(24, 20, 24, 10);
-            haut.Children.Add(U.Gras(titre, Coul.Texte, 19));
-            haut.Children.Add(U.Texte(aide + " " + U.Pluriel(profils.Count, "profil de jeu", "profils de jeux") + " dans le pilote.", Coul.Sous, 12.5, new Thickness(0, 6, 0, 10)));
+            haut.Children.Add(U.Gras(titre, Coul.Texte, Police.Section));
+            haut.Children.Add(U.Texte(aide + " " + U.Pluriel(profils.Count, "profil de jeu", "profils de jeux") + " dans le pilote.", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 10)));
             var recherche = new TextBox();
             var st = U.Style("Recherche");
             if (st != null) recherche.Style = st;
@@ -1211,7 +1211,7 @@ namespace Tweakium
 
             Action<string> titreListe = delegate (string t)
             {
-                var tb = U.Gras(t, Coul.Sous, 12.5);
+                var tb = U.Gras(t, Coul.Sous, Police.Petit);
                 tb.Margin = new Thickness(2, liste.Children.Count == 0 ? 0 : 12, 0, 6);
                 liste.Children.Add(tb);
             };
@@ -1221,7 +1221,7 @@ namespace Tweakium
                 b.Cursor = Cursors.Hand;
                 // Le nom du jeu sur sa ligne, ce qu'on sait de lui en dessous (un long nom de .exe n'écrase plus le nom).
                 var g = new StackPanel();
-                var nomTb = U.Gras(Affiche(p.Nom), Coul.Texte, 13.5);
+                var nomTb = U.Gras(Affiche(p.Nom), Coul.Texte, Police.Nom);
                 nomTb.TextTrimming = TextTrimming.CharacterEllipsis;
                 g.Children.Add(nomTb);
                 var jeux = JeuxInstalles.Resultat;
@@ -1230,7 +1230,7 @@ namespace Tweakium
                 string quoi = installe ? "Installé sur ton PC (" + string.Join(", ", exes.Take(2).ToArray()) + ")"
                     : Technique(p.Nom) ? "Profil technique de Nvidia" + PremierExe(p.Nom)
                     : p.Predefini ? "Profil Nvidia" : "Profil créé par toi";
-                var info = U.Texte(quoi + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), installe ? Coul.Vert : Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+                var info = U.Texte(quoi + "  ·  " + U.Pluriel(p.NbApplis, "programme", "programmes"), installe ? Coul.Vert : Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0));
                 info.TextWrapping = TextWrapping.NoWrap;
                 info.TextTrimming = TextTrimming.CharacterEllipsis;
                 g.Children.Add(info);
@@ -1256,17 +1256,17 @@ namespace Tweakium
                     if (jeux == null)
                     {
                         titreListe("Jeux installés sur ton PC");
-                        liste.Children.Add(U.Texte("Recherche des jeux installés (Steam, Epic, GOG, Xbox, Ubisoft…)…", Coul.Discret, 12.5, new Thickness(2, 0, 0, 0)));
+                        liste.Children.Add(U.Texte("Recherche des jeux installés (Steam, Epic, GOG, Xbox, Ubisoft…)…", Coul.Discret, Police.Petit, new Thickness(2, 0, 0, 0)));
                     }
                     else
                     {
                         var inst = profils.Where(p => p.Predefini && estInstalle(p)).ToList();
                         titreListe("Jeux installés sur ton PC" + (inst.Count > 0 ? "  (" + inst.Count + ")" : ""));
-                        if (inst.Count == 0) liste.Children.Add(U.Texte("Aucun jeu installé n'a de profil Nvidia. Cherche-le par son nom ou ajoute son .exe.", Coul.Discret, 12.5, new Thickness(2, 0, 0, 0)));
+                        if (inst.Count == 0) liste.Children.Add(U.Texte("Aucun jeu installé n'a de profil Nvidia. Cherche-le par son nom ou ajoute son .exe.", Coul.Discret, Police.Petit, new Thickness(2, 0, 0, 0)));
                         foreach (var p in inst) ligne(p);
                     }
                     var fin = U.Texte("Tape le nom d'un jeu pour chercher parmi les " + profils.Count.ToString("N0", CultureInfo.CurrentCulture) + " profils de jeux de Nvidia."
-                        + (avance && techniques.Count > 0 ? " Les " + techniques.Count + " profils techniques (« 0x… ») se trouvent en tapant 0x." : ""), Coul.Discret, 12.5, new Thickness(2, 14, 0, 4));
+                        + (avance && techniques.Count > 0 ? " Les " + techniques.Count + " profils techniques (« 0x… ») se trouvent en tapant 0x." : ""), Coul.Discret, Police.Petit, new Thickness(2, 14, 0, 4));
                     liste.Children.Add(fin);
                     return;
                 }
@@ -1285,7 +1285,7 @@ namespace Tweakium
                                    .OrderBy(p => estInstalle(p) ? 0 : !p.Predefini ? 1 : Technique(p.Nom) ? 3 : 2).ToList();
                 foreach (var p in corres) { if (vus.Count >= 200) break; if (!vus.Contains(p)) vus.Add(p); }
                 foreach (var p in vus) ligne(p);
-                if (vus.Count == 0) liste.Children.Add(U.Texte("Aucun profil ne correspond. Ajoute le .exe du jeu avec le bouton en bas.", Coul.Discret, 12.5));
+                if (vus.Count == 0) liste.Children.Add(U.Texte("Aucun profil ne correspond. Ajoute le .exe du jeu avec le bouton en bas.", Coul.Discret, Police.Petit));
             };
             var minuteur = new DispatcherTimer();
             minuteur.Interval = TimeSpan.FromMilliseconds(150);
@@ -1407,13 +1407,13 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.Margin = new Thickness(0, 0, 16, 0);
             var haut = new WrapPanel();
-            var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
+            var n = U.Gras(nom, Coul.Texte, Police.Nom); n.Margin = new Thickness(0, 0, 12, 2);
             haut.Children.Add(n); haut.Children.Add(U.Risque(niveau));
             textes.Children.Add(haut);
             textes.Children.Add(Court(desc));
             var droite = U.Pile(Orientation.Horizontal);
             droite.VerticalAlignment = VerticalAlignment.Center;
-            var etat = U.Gras("", Coul.Discret, 13);
+            var etat = U.Gras("", Coul.Discret, Police.Corps);
             etat.Width = 120; etat.TextAlignment = TextAlignment.Right; etat.Margin = new Thickness(0, 0, 12, 0); etat.VerticalAlignment = VerticalAlignment.Center;
             var cb = new CheckBox();
             cb.Background = Coul.P(Couleur);
@@ -1474,7 +1474,7 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.Margin = new Thickness(0, 0, 16, 0);
             var haut = new WrapPanel();
-            var n = U.Gras(nom, Coul.Texte, 15); n.Margin = new Thickness(0, 0, 12, 2);
+            var n = U.Gras(nom, Coul.Texte, Police.Nom); n.Margin = new Thickness(0, 0, 12, 2);
             haut.Children.Add(n); haut.Children.Add(U.Risque("S"));
             textes.Children.Add(haut);
             textes.Children.Add(Court(desc));
@@ -1530,7 +1530,7 @@ namespace Tweakium
             carte.Opacity = 0.55;
             var t = new TextBlock();
             t.TextWrapping = TextWrapping.Wrap;
-            t.FontSize = 13;
+            t.FontSize = Police.Corps;
             t.Margin = new Thickness(0, 6, 0, 0);
             var r1 = new Run(L.T("Pas disponible : "));
             r1.FontWeight = FontWeights.SemiBold;
@@ -1546,8 +1546,8 @@ namespace Tweakium
         {
             var carte = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 14, 16, 14));
             var sp = new StackPanel();
-            sp.Children.Add(U.Gras(nom, grise ? Coul.Discret : Coul.Texte, 15));
-            sp.Children.Add(U.Texte(texte, Coul.Sous, 13.5, new Thickness(0, 3, 0, 0)));
+            sp.Children.Add(U.Gras(nom, grise ? Coul.Discret : Coul.Texte, Police.Nom));
+            sp.Children.Add(U.Texte(texte, Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0)));
             carte.Child = sp;
             return carte;
         }
@@ -1560,9 +1560,9 @@ namespace Tweakium
         {
             var carte = U.Carte(new Thickness(0, 0, 0, 10), new Thickness(18, 16, 16, 16));
             var pile = new StackPanel();
-            var titre = U.Gras(e.Nom + (e.Principal ? "  ·  écran principal" : ""), Coul.Texte, 16);
+            var titre = U.Gras(e.Nom + (e.Principal ? "  ·  écran principal" : ""), Coul.Texte, Police.Carte);
             pile.Children.Add(titre);
-            var resume = U.Texte("", Coul.Sous, 13, new Thickness(0, 3, 0, 8));
+            var resume = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 8));
             pile.Children.Add(resume);
             Action majResume = null;
 
@@ -1595,7 +1595,7 @@ namespace Tweakium
             // Couleurs de sortie.
             var dFormat = new Deroulant(150); var dBpc = new Deroulant(110); var dPlage = new Deroulant(130);
             var bNvidia = new CheckBox(); bNvidia.Background = Coul.P(Couleur); bNvidia.Margin = new Thickness(0, 0, -10, 0);
-            var etatCouleur = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 4, 0, 0));
+            var etatCouleur = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 4, 0, 0));
             NvCouleur actuelle = null;
             Action lireCouleur = delegate
             {
@@ -1644,7 +1644,7 @@ namespace Tweakium
             dPlage.Choisi = delegate (int k) { changerCouleur(delegate (NvCouleur c) { c.Plage = (byte)k; }); };
             var pc = new StackPanel();
             var lc = U.Pile(Orientation.Horizontal);
-            lc.Children.Add(U.Texte("Laisser Nvidia choisir", Coul.Sous, 13, new Thickness(0, 0, 8, 0)));
+            lc.Children.Add(U.Texte("Laisser Nvidia choisir", Coul.Sous, Police.Corps, new Thickness(0, 0, 8, 0)));
             lc.Children.Add(bNvidia);
             lc.Margin = new Thickness(0, 0, 0, 6);
             lc.HorizontalAlignment = HorizontalAlignment.Right;
@@ -1765,7 +1765,7 @@ namespace Tweakium
             // Une seule ligne de texte, et le retour à la normale.
             var pied = U.Grille("*", "Auto");
             pied.Margin = new Thickness(0, 10, 0, 0);
-            var tp = U.Texte("50 % et 1,00 = normal. Tweakium remet ces couleurs à chaque ouverture de session." + (vib == null && tei == null ? " Vibrance et teinte : pas proposées par le pilote pour cet écran." : ""), Coul.Discret, 12.5);
+            var tp = U.Texte("50 % et 1,00 = normal. Tweakium remet ces couleurs à chaque ouverture de session." + (vib == null && tei == null ? " Vibrance et teinte : pas proposées par le pilote pour cet écran." : ""), Coul.Discret, Police.Petit);
             tp.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(pied, tp, 0);
             var remettreCouleurs = U.Bouton("Normal", delegate
@@ -1816,7 +1816,7 @@ namespace Tweakium
         // Petit titre dans la carte d'un écran : les pages du panneau Nvidia (« Modifier la résolution »…).
         static void Intertitre(StackPanel pile, string texte)
         {
-            var t = U.Gras(texte.ToUpperInvariant(), Coul.Discret, 11.5);
+            var t = U.Gras(texte.ToUpperInvariant(), Coul.Discret, Police.Petit);
             t.Margin = new Thickness(0, pile.Children.Count > 2 ? 22 : 10, 0, 0);
             pile.Children.Add(t);
         }
@@ -1828,7 +1828,7 @@ namespace Tweakium
             g.Margin = new Thickness(0, 6, 0, 0);
             var haut = U.Pile(Orientation.Horizontal);
             haut.VerticalAlignment = VerticalAlignment.Center;
-            var n = U.Texte(nom, Coul.Texte, 14);
+            var n = U.Texte(nom, Coul.Texte, Police.Nom);
             n.Margin = new Thickness(0, 0, 10, 0);
             haut.Children.Add(n);
             if (niveau != null && niveau != "S") haut.Children.Add(U.Risque(niveau));
@@ -1847,12 +1847,12 @@ namespace Tweakium
             t.Margin = new Thickness(0, 0, 16, 0);
             t.VerticalAlignment = VerticalAlignment.Center;
             var haut = new WrapPanel();
-            var n = U.Gras(nom, Coul.Texte, 14);
+            var n = U.Gras(nom, Coul.Texte, Police.Nom);
             n.Margin = new Thickness(0, 0, 10, 0);
             haut.Children.Add(n);
             if (niveau != null && niveau != "S") haut.Children.Add(U.Risque(niveau));
             t.Children.Add(haut);
-            var d = U.Texte(desc, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
+            var d = U.Texte(desc, Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
             d.LineHeight = 18;
             t.Children.Add(d);
             U.Cellule(g, t, 0);
@@ -1888,8 +1888,8 @@ namespace Tweakium
             var w = U.NouvelleFenetre("Résolutions personnalisées", 560);
             var sp = new StackPanel();
             sp.Margin = new Thickness(24, 20, 24, 20);
-            sp.Children.Add(U.Gras("Résolutions personnalisées de « " + e.Nom + " »", Coul.Texte, 18));
-            sp.Children.Add(U.Texte("Une définition ou une fréquence que l'écran n'annonce pas peut l'abîmer à la longue ou rester noire : Tweakium l'essaie 15 s, puis la garde seulement si tu confirmes.", Coul.Orange, 12.5, new Thickness(0, 6, 0, 12)));
+            sp.Children.Add(U.Gras("Résolutions personnalisées de « " + e.Nom + " »", Coul.Texte, Police.Section));
+            sp.Children.Add(U.Texte("Une définition ou une fréquence que l'écran n'annonce pas peut l'abîmer à la longue ou rester noire : Tweakium l'essaie 15 s, puis la garde seulement si tu confirmes.", Coul.Orange, Police.Petit, new Thickness(0, 6, 0, 12)));
             var existantes = new StackPanel();
             sp.Children.Add(existantes);
             Action lister = null;
@@ -1898,13 +1898,13 @@ namespace Tweakium
                 existantes.Children.Clear();
                 List<int[]> l = new List<int[]>();
                 try { l = Nv.ResolutionsPerso(e.IdNvidia); } catch { }
-                if (l.Count == 0) existantes.Children.Add(U.Texte("Aucune pour l'instant.", Coul.Discret, 12.5, new Thickness(0, 0, 0, 10)));
+                if (l.Count == 0) existantes.Children.Add(U.Texte("Aucune pour l'instant.", Coul.Discret, Police.Petit, new Thickness(0, 0, 0, 10)));
                 for (int i = 0; i < l.Count; i++)
                 {
                     int k = i;
                     var g = U.Grille("*", "Auto");
                     g.Margin = new Thickness(0, 0, 0, 6);
-                    g.Children.Add(U.Texte(l[i][0] + " × " + l[i][1] + " à " + (l[i][2] / 1000.0).ToString("0.##", CultureInfo.GetCultureInfo("fr-FR")) + " Hz", Coul.Texte, 13.5));
+                    g.Children.Add(U.Texte(l[i][0] + " × " + l[i][1] + " à " + (l[i][2] / 1000.0).ToString("0.##", CultureInfo.GetCultureInfo("fr-FR")) + " Hz", Coul.Texte, Police.Corps));
                     var b = U.Bouton("Supprimer", delegate
                     {
                         try { Nv.SupprimerResolution(e.IdNvidia, k); } catch (Exception x) { Toast.Montrer(x.Message, null, Couleur, false); }
@@ -1925,8 +1925,8 @@ namespace Tweakium
                 return tb;
             };
             var tl = champ(e.Largeur.ToString(), 80); var th = champ(e.Hauteur.ToString(), 80); var tf = champ(e.Frequence.ToString(), 70);
-            ligne.Children.Add(tl); ligne.Children.Add(U.Texte("  ×  ", Coul.Sous, 14)); ligne.Children.Add(th);
-            ligne.Children.Add(U.Texte("  à  ", Coul.Sous, 14)); ligne.Children.Add(tf); ligne.Children.Add(U.Texte("  Hz", Coul.Sous, 14));
+            ligne.Children.Add(tl); ligne.Children.Add(U.Texte("  ×  ", Coul.Sous, Police.Nom)); ligne.Children.Add(th);
+            ligne.Children.Add(U.Texte("  à  ", Coul.Sous, Police.Nom)); ligne.Children.Add(tf); ligne.Children.Add(U.Texte("  Hz", Coul.Sous, Police.Nom));
             foreach (UIElement x in ligne.Children) { var t = x as TextBlock; if (t != null) t.VerticalAlignment = VerticalAlignment.Center; }
             sp.Children.Add(ligne);
             var bas = U.Pile(Orientation.Horizontal);

@@ -49,7 +49,7 @@ namespace Tweakium
             // Résumé en une ligne (plus de tuiles : ces chiffres ne signalent aucun état). La recherche de mise à jour
             // n'a qu'un bouton, dans la carte « Mises à jour » juste dessous.
             int reglages = Cat.Reglages.Count(t => !t.Masque);
-            var resume = U.Texte(U.Pluriel(reglages, "réglage", "réglages").Replace(reglages.ToString(), reglages.ToString("N0", L.Culture)) + "  ·  " + PageCredits.Infos.Length + " sources  ·  5 langues", Coul.Sous, 13, new Thickness(2, 0, 0, 14));
+            var resume = U.Texte(U.Pluriel(reglages, "réglage", "réglages").Replace(reglages.ToString(), reglages.ToString("N0", L.Culture)) + "  ·  " + PageCredits.Infos.Length + " sources  ·  5 langues", Coul.Sous, Police.Corps, new Thickness(2, 0, 0, 14));
             resume.ToolTip = "FR · EN · ES · PT · DE";
             Liste.Children.Add(resume);
 
@@ -96,7 +96,7 @@ namespace Tweakium
             // Pied de page : licence et crédits.
             var pied = new WrapPanel();
             pied.Margin = new Thickness(2, 2, 0, 12);
-            var note = U.Texte("Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.", Coul.Discret, 12.5);
+            var note = U.Texte("Tweakium est sous licence MIT. Les sources de chaque réglage et leurs licences sont dans la page Crédits.", Coul.Discret, Police.Petit);
             note.VerticalAlignment = VerticalAlignment.Center;
             note.Margin = new Thickness(0, 0, 10, 0);
             pied.Children.Add(note);
@@ -177,7 +177,7 @@ namespace Tweakium
             t.VerticalAlignment = VerticalAlignment.Center;
             t.MaxWidth = 860;
             t.HorizontalAlignment = HorizontalAlignment.Left;
-            t.FontSize = 13.5;
+            t.FontSize = Police.Corps;
             t.LineHeight = 20;
             t.Inlines.Add(new System.Windows.Documents.Run(L.T(titre)) { FontWeight = FontWeights.SemiBold, Foreground = Coul.P(Coul.Texte) });
             t.Inlines.Add(new System.Windows.Documents.Run("  " + L.T(texte)) { Foreground = Coul.P(Coul.Sous) });
@@ -343,7 +343,7 @@ namespace Tweakium
             listeReglages.BorderThickness = new Thickness(0);
             listeReglages.Background = Coul.P(Coul.Carte);
             listeReglages.Foreground = Coul.P(Coul.Sous);
-            listeReglages.FontSize = 12.5;
+            listeReglages.FontSize = Police.Petit;
             listeReglages.Padding = new Thickness(0, 0, 8, 6);
             listeReglages.MaxHeight = 420;
             listeReglages.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -396,7 +396,7 @@ namespace Tweakium
             carre.Child = lettre;
 
             var sp = new StackPanel();
-            var nom = U.Gras(i[0], Coul.Texte, 14.5);
+            var nom = U.Gras(i[0], Coul.Texte, Police.Nom);
             nom.TextWrapping = TextWrapping.Wrap;
             sp.Children.Add(nom);
             var tags = new WrapPanel();
@@ -404,7 +404,7 @@ namespace Tweakium
             if (i[2].Length > 0) tags.Children.Add(U.Pastille(i[2], couleur));
             if (n > 0) tags.Children.Add(U.Pastille(U.Pluriel(n, "réglage", "réglages"), Coul.Discret));
             if (tags.Children.Count > 0) sp.Children.Add(tags);
-            var d = U.Texte(i[1], Coul.Sous, 13, new Thickness(0, 3, 0, 0));
+            var d = U.Texte(i[1], Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0));
             d.LineHeight = 19;
             sp.Children.Add(d);
 

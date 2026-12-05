@@ -104,9 +104,9 @@ namespace Tweakium
                 var sp = new StackPanel();
                 foreach (var g in aFaire.GroupBy(t => string.IsNullOrEmpty(t.Theme) ? "Services" : t.Theme).OrderBy(g => g.Key))
                 {
-                    sp.Children.Add(U.Gras(g.Key, Coul.Texte, 12.5));
+                    sp.Children.Add(U.Gras(g.Key, Coul.Texte, Police.Petit));
                     foreach (var t in g.OrderBy(x => x.Nom))
-                        sp.Children.Add(U.Texte("•  " + t.Nom + (t.Niveau == "A" ? "  (prudence)" : t.Niveau == "C" ? "  (risqué)" : ""), t.Niveau == "S" ? Coul.Sous : Coul.Niveau(t.Niveau), 12, new Thickness(0, 1, 0, 1)));
+                        sp.Children.Add(U.Texte("•  " + t.Nom + (t.Niveau == "A" ? "  (prudence)" : t.Niveau == "C" ? "  (risqué)" : ""), t.Niveau == "S" ? Coul.Sous : Coul.Niveau(t.Niveau), Police.Petit, new Thickness(0, 1, 0, 1)));
                     sp.Children.Add(new Border { Height = 6 });
                 }
                 var sv = new ScrollViewer();

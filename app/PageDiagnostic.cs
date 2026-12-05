@@ -123,12 +123,12 @@ namespace Tweakium
             ic.Margin = new Thickness(0, 0, 12, 0);
             var sp = new StackPanel();
             sp.VerticalAlignment = VerticalAlignment.Center;
-            var t = U.Gras(nom, Coul.Texte, 13.5);
+            var t = U.Gras(nom, Coul.Texte, Police.Nom);
             t.TextWrapping = TextWrapping.NoWrap;
             sp.Children.Add(t);
             if (!string.IsNullOrEmpty(info))
             {
-                var d = U.Texte(info, Coul.Sous, 12.5);
+                var d = U.Texte(info, Coul.Sous, Police.Petit);
                 d.TextWrapping = TextWrapping.NoWrap;
                 d.TextTrimming = TextTrimming.CharacterEllipsis;
                 d.ToolTip = L.T(info);
@@ -145,7 +145,7 @@ namespace Tweakium
             return b;
         }
 
-        static TextBlock Attente() { return U.Texte("Lecture en cours…", Coul.Discret, 13); }
+        static TextBlock Attente() { return U.Texte("Lecture en cours…", Coul.Discret, Police.Corps); }
 
         void Lire()
         {

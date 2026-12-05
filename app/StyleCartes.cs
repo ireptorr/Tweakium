@@ -61,9 +61,9 @@ namespace Tweakium
             phrase.TextWrapping = TextWrapping.Wrap;
             phrase.VerticalAlignment = VerticalAlignment.Center;
             phrase.Margin = new Thickness(0, 4, 12, 4);
-            b.Gras = U.Gras("", Coul.Texte, 14.5);
+            b.Gras = U.Gras("", Coul.Texte, Police.Nom);
             b.Gras.Margin = new Thickness(0, 0, 5, 0);
-            b.Texte = U.Texte("", Coul.Neutre, 14.5);
+            b.Texte = U.Texte("", Coul.Neutre, Police.Nom);
             var wp = new WrapPanel();
             wp.VerticalAlignment = VerticalAlignment.Center;
             wp.Children.Add(b.Gras);
@@ -138,17 +138,17 @@ namespace Tweakium
             e.Icone.VerticalAlignment = VerticalAlignment.Top;
             var sp = new StackPanel();
             sp.VerticalAlignment = VerticalAlignment.Center;
-            e.Titre = U.Gras("", Coul.Texte, 14);
+            e.Titre = U.Gras("", Coul.Texte, Police.Nom);
             e.Titre.TextWrapping = TextWrapping.Wrap;
             sp.Children.Add(e.Titre);
-            e.Texte = U.Texte("", Coul.Neutre, 13, new Thickness(0, 2, 0, 0));
+            e.Texte = U.Texte("", Coul.Neutre, Police.Corps, new Thickness(0, 2, 0, 0));
             e.Texte.LineHeight = 19;
             e.Texte.MaxWidth = 900;
             e.Texte.HorizontalAlignment = HorizontalAlignment.Left;
             sp.Children.Add(e.Texte);
             if (!string.IsNullOrEmpty(suite))
             {
-                e.Suite = U.Texte(suite, Coul.Sous, 13, new Thickness(0, 6, 0, 0));
+                e.Suite = U.Texte(suite, Coul.Sous, Police.Corps, new Thickness(0, 6, 0, 0));
                 e.Suite.LineHeight = 19;
                 e.Suite.MaxWidth = 900;
                 e.Suite.HorizontalAlignment = HorizontalAlignment.Left;
@@ -212,17 +212,17 @@ namespace Tweakium
             c.Carre.CornerRadius = new CornerRadius(2);
             c.Carre.Margin = new Thickness(0, 1, 8, 0);
             c.Carre.VerticalAlignment = VerticalAlignment.Center;
-            c.Libelle = U.Texte(libelle, Coul.Sous, 13);
+            c.Libelle = U.Texte(libelle, Coul.Sous, Police.Corps);
             c.Libelle.TextWrapping = TextWrapping.NoWrap;
             c.Libelle.TextTrimming = TextTrimming.CharacterEllipsis;
             U.Cellule(haut, c.Carre, 0); U.Cellule(haut, c.Libelle, 1);
             sp.Children.Add(haut);
-            c.Valeur = U.Titre("—", 26);
+            c.Valeur = U.Titre("—", Police.Page);
             c.Valeur.Margin = new Thickness(0, 6, 0, 0);
             c.Valeur.TextWrapping = TextWrapping.NoWrap;
             c.Valeur.TextTrimming = TextTrimming.CharacterEllipsis;
             sp.Children.Add(c.Valeur);
-            c.Sous = U.Texte("", Coul.Discret, 12.5, new Thickness(0, 2, 0, 0));
+            c.Sous = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0));
             c.Sous.TextWrapping = TextWrapping.NoWrap;
             c.Sous.TextTrimming = TextTrimming.CharacterEllipsis;
             sp.Children.Add(c.Sous);
@@ -305,7 +305,7 @@ namespace Tweakium
             g.Children.Add(fond);
             for (int ci = 0; ci < n; ci++)
             {
-                var t = U.Gras(entetes[ci], Coul.Sous, 12.5);
+                var t = U.Gras(entetes[ci], Coul.Sous, Police.Petit);
                 t.TextWrapping = TextWrapping.NoWrap;
                 t.Margin = new Thickness(ci == 0 ? 14 : 8, 9, 14, 9);
                 Grid.SetColumn(t, ci);
@@ -326,7 +326,7 @@ namespace Tweakium
                 for (int ci = 0; ci < n && ci < lignes[ri].Length; ci++)
                 {
                     string coul = couleurs != null && ri < couleurs.Count && couleurs[ri] != null && ci < couleurs[ri].Length ? couleurs[ri][ci] : null;
-                    var t = U.Texte(lignes[ri][ci] ?? "—", coul ?? (ci == 0 ? Coul.Texte : Coul.Sous), 13);
+                    var t = U.Texte(lignes[ri][ci] ?? "—", coul ?? (ci == 0 ? Coul.Texte : Coul.Sous), Police.Corps);
                     t.TextWrapping = TextWrapping.NoWrap;
                     t.Margin = new Thickness(ci == 0 ? 14 : 8, 8, 14, 8);
                     if (coul != null && coul != Coul.Sous) t.FontWeight = FontWeights.SemiBold;
@@ -410,16 +410,16 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
-            p.Titre = U.Titre(titre, 16.5);
+            p.Titre = U.Titre(titre, Police.Carte);
             p.Titre.TextWrapping = TextWrapping.NoWrap;
             p.Titre.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(p.Titre);
-            p.Phrase = U.Texte(phrase ?? "", Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+            p.Phrase = U.Texte(phrase ?? "", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             p.Phrase.TextWrapping = TextWrapping.NoWrap;
             p.Phrase.TextTrimming = TextTrimming.CharacterEllipsis;
             if (string.IsNullOrEmpty(phrase)) p.Phrase.Visibility = Visibility.Collapsed;
             textes.Children.Add(p.Phrase);
-            p.Compte = U.Texte("", Coul.Sous, 13);
+            p.Compte = U.Texte("", Coul.Sous, Police.Corps);
             p.Compte.TextWrapping = TextWrapping.NoWrap;
             p.Compte.VerticalAlignment = VerticalAlignment.Center;
             p.Chevron = U.BoutonIcone("E70D", titre, p.Basculer);

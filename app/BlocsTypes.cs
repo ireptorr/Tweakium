@@ -117,15 +117,15 @@ namespace Tweakium
             var textes = new StackPanel();
             textes.VerticalAlignment = VerticalAlignment.Center;
             textes.Margin = new Thickness(0, 0, 16, 0);
-            var titre = U.Titre(t.Nom, 16.5);
+            var titre = U.Titre(t.Nom, Police.Carte);
             titre.TextWrapping = TextWrapping.NoWrap;
             titre.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(titre);
-            g.Phrase = U.Texte(t.Phrase, Coul.Sous, 13.5, new Thickness(0, 2, 0, 0));
+            g.Phrase = U.Texte(t.Phrase, Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             g.Phrase.TextWrapping = TextWrapping.NoWrap;
             g.Phrase.TextTrimming = TextTrimming.CharacterEllipsis;
             textes.Children.Add(g.Phrase);
-            g.Compte = U.Texte("", Coul.Sous, 13);
+            g.Compte = U.Texte("", Coul.Sous, Police.Corps);
             g.Compte.TextWrapping = TextWrapping.NoWrap;
             g.Compte.VerticalAlignment = VerticalAlignment.Center;
             var gg = g;
@@ -259,7 +259,7 @@ namespace Tweakium
             var net = new CheckBox();
             var sc = U.Style("Case");
             if (sc != null) net.Style = sc;
-            net.Content = U.Texte("Chercher les inconnus sur internet", Coul.Sous, 12.5);
+            net.Content = U.Texte("Chercher les inconnus sur internet", Coul.Sous, Police.Petit);
             net.IsChecked = TypesLogiciels.Internet;
             net.ToolTip = L.T("Seul le nom du logiciel est envoyé à Wikidata, la base de données libre de Wikipédia. La réponse est gardée sur ce PC.");
             System.Windows.Automation.AutomationProperties.SetName(net, L.T("Chercher les inconnus sur internet"));

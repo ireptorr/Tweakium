@@ -262,7 +262,7 @@ namespace Tweakium
             gauche.Margin = new Thickness(0, 0, 14, 0);
             gauche.VerticalAlignment = VerticalAlignment.Center;
             var haut = new WrapPanel();
-            nom = U.Gras(M.Nom, Coul.Texte, 13.5);
+            nom = U.Gras(M.Nom, Coul.Texte, Police.Nom);
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             nom.Margin = new Thickness(0, 0, 8, 0);
             haut.Children.Add(nom);
@@ -273,7 +273,7 @@ namespace Tweakium
                 haut.Children.Add(cache);
             }
             gauche.Children.Add(haut);
-            etat = U.Texte("", Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+            etat = U.Texte("", Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0));
             etat.TextTrimming = TextTrimming.CharacterEllipsis;
             gauche.Children.Add(etat);
             Detail.InfoBulle(gauche, M.Nom, delegate
@@ -380,7 +380,7 @@ namespace Tweakium
 
         protected override void Remplir()
         {
-            Elements.Add(new ElemVisuel(delegate { return U.Texte("Lecture des profils du pilote Nvidia…", Coul.Sous, 13.5); }));
+            Elements.Add(new ElemVisuel(delegate { return U.Texte("Lecture des profils du pilote Nvidia…", Coul.Sous, Police.Corps); }));
             AjouterBouton(U.Bouton("Retour à Nvidia", delegate { var fp = FenetrePrincipale.Instance; if (fp != null) fp.Montrer("Nvidia"); }, "BoutonLien", "E72B"));
             AjouterBouton(U.Bouton("Importer un fichier .nip…", Importer, "BoutonAccent", "E8B5"));
             AjouterBouton(U.Bouton("Exporter…", Exporter, null, "EDE1"));
@@ -429,7 +429,7 @@ namespace Tweakium
             if (st != null) rb.Style = st;
             rb.GroupName = groupe;
             rb.Content = texte;
-            rb.FontSize = 13;
+            rb.FontSize = Police.Corps;
             rb.Margin = new Thickness(4, 0, 0, 0);
             return rb;
         }
@@ -455,8 +455,8 @@ namespace Tweakium
                     {
                         var c = U.Carte(new Thickness(0, 0, 0, 8), new Thickness(18, 16, 18, 16));
                         var sp = new StackPanel();
-                        sp.Children.Add(U.Gras("Pas de lien avec un pilote Nvidia", Coul.Texte, 15));
-                        sp.Children.Add(U.Texte(Nv.Raison ?? "", Coul.Sous, 13.5, new Thickness(0, 4, 0, 0)));
+                        sp.Children.Add(U.Gras("Pas de lien avec un pilote Nvidia", Coul.Texte, Police.Nom));
+                        sp.Children.Add(U.Texte(Nv.Raison ?? "", Coul.Sous, Police.Corps, new Thickness(0, 4, 0, 0)));
                         c.Child = sp;
                         return c;
                     }));
@@ -607,7 +607,7 @@ namespace Tweakium
                 l.Add(new ElemVisuel(delegate
                 {
                     return U.Texte(vue == "toi" ? "Tu n'as changé aucun réglage dans ce profil." : vue == "profil" ? "Aucun réglage n'est posé dans ce profil : il suit « tous les jeux »." : "Aucun réglage ne correspond à ta recherche.",
-                        Coul.Discret, 13, new Thickness(2, 16, 0, 0));
+                        Coul.Discret, Police.Corps, new Thickness(2, 16, 0, 0));
                 }));
             Elements.Remplacer(l);
             MajCompteur();
@@ -702,9 +702,9 @@ namespace Tweakium
             var sp = new StackPanel();
             var g = U.Grille("*", "Auto");
             var gauche = new StackPanel();
-            titreProfil = U.Gras("", Coul.Texte, 17);
+            titreProfil = U.Gras("", Coul.Texte, Police.Carte);
             titreProfil.TextTrimming = TextTrimming.CharacterEllipsis;
-            infoProfil = U.Texte("", Coul.Sous, 13, new Thickness(0, 3, 0, 0));
+            infoProfil = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 3, 0, 0));
             infoProfil.TextWrapping = TextWrapping.Wrap;
             gauche.Children.Add(titreProfil);
             gauche.Children.Add(infoProfil);
@@ -762,7 +762,7 @@ namespace Tweakium
                 b.Padding = new Thickness(10, 2, 2, 2);
                 b.Margin = new Thickness(0, 0, 6, 6);
                 var ligne = U.Pile(Orientation.Horizontal);
-                var t = U.Texte(a.Exe + (string.IsNullOrEmpty(a.NomAffiche) || a.NomAffiche == a.Exe ? "" : "  (" + a.NomAffiche + ")"), Coul.Texte, 12.5);
+                var t = U.Texte(a.Exe + (string.IsNullOrEmpty(a.NomAffiche) || a.NomAffiche == a.Exe ? "" : "  (" + a.NomAffiche + ")"), Coul.Texte, Police.Petit);
                 t.VerticalAlignment = VerticalAlignment.Center;
                 ligne.Children.Add(t);
                 var x = U.BoutonIcone("E711", "Retirer " + a.Exe + " de ce profil", delegate { RetirerProgramme(app); });
@@ -773,7 +773,7 @@ namespace Tweakium
                             + (string.IsNullOrEmpty(a.LigneCommande) ? "" : "\nLigne de commande : " + a.LigneCommande) + (string.IsNullOrEmpty(a.Lanceur) ? "" : "\nLanceur : " + a.Lanceur);
                 programmes.Children.Add(b);
             }
-            if (applis.Count > 40) programmes.Children.Add(U.Texte("… et " + (applis.Count - 40) + " autres", Coul.Discret, 12.5, new Thickness(4, 6, 0, 0)));
+            if (applis.Count > 40) programmes.Children.Add(U.Texte("… et " + (applis.Count - 40) + " autres", Coul.Discret, Police.Petit, new Thickness(4, 6, 0, 0)));
 
             actionsProfil.Children.Clear();
             if (!EstGlobal) actionsProfil.Children.Add(BoutonAction("Ajouter un programme…", "E710", AjouterProgramme));
@@ -922,8 +922,8 @@ namespace Tweakium
             uint valeur = depart;
             var sp = new StackPanel();
             sp.Margin = new Thickness(22, 18, 22, 18);
-            sp.Children.Add(U.Gras(titre, Coul.Texte, 17));
-            sp.Children.Add(U.Texte("Coche les bits à mettre à 1. Le bit 0 est à droite.", Coul.Sous, 13, new Thickness(0, 6, 0, 12)));
+            sp.Children.Add(U.Gras(titre, Coul.Texte, Police.Carte));
+            sp.Children.Add(U.Texte("Coche les bits à mettre à 1. Le bit 0 est à droite.", Coul.Sous, Police.Corps, new Thickness(0, 6, 0, 12)));
             var cases = new CheckBox[32];
             var tb = new TextBox();
             bool maj = false;
@@ -1085,9 +1085,9 @@ namespace Tweakium
             U.Lignes(racine, "Auto", "*", "Auto");
             var haut = new StackPanel();
             haut.Margin = new Thickness(24, 20, 24, 12);
-            haut.Children.Add(U.Gras("Profils changés", Coul.Texte, 19));
+            haut.Children.Add(U.Gras("Profils changés", Coul.Texte, Police.Section));
             haut.Children.Add(U.Texte(noms.Count == 0 ? "Aucun profil n'a été changé ou créé : tout est comme Nvidia l'a prévu."
-                : "Ceux où tu as changé un réglage, et ceux que tu as créés (" + U.Pluriel(scan.Total, "profil passé", "profils passés") + " en revue).", Coul.Sous, 12.5, new Thickness(0, 6, 0, 0)));
+                : "Ceux où tu as changé un réglage, et ceux que tu as créés (" + U.Pluriel(scan.Total, "profil passé", "profils passés") + " en revue).", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)));
             U.Rang(racine, haut, 0);
             var defile = new ScrollViewer();
             defile.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -1098,7 +1098,7 @@ namespace Tweakium
                 string nom = n;
                 var b = U.Carte(new Thickness(0, 0, 0, 6), new Thickness(14, 9, 14, 9));
                 b.Cursor = Cursors.Hand;
-                b.Child = U.Gras(nom == nomGlobal ? "Tous les jeux  (« " + nom + " »)" : nom, Coul.Texte, 13.5);
+                b.Child = U.Gras(nom == nomGlobal ? "Tous les jeux  (« " + nom + " »)" : nom, Coul.Texte, Police.Nom);
                 U.Survol(b);
                 b.MouseLeftButtonUp += delegate { choix = nom; w.DialogResult = true; };
                 liste.Children.Add(b);
@@ -1205,7 +1205,7 @@ namespace Tweakium
         {
             var rb = new RadioButton();
             rb.GroupName = groupe;
-            rb.Content = U.Texte(texte, Coul.Texte, 13.5);
+            rb.Content = U.Texte(texte, Coul.Texte, Police.Corps);
             rb.IsChecked = coche;
             rb.Margin = new Thickness(0, 6, 0, 0);
             rb.Foreground = Coul.P(Coul.Texte);

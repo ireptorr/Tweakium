@@ -137,6 +137,19 @@ namespace Tweakium
         public static int OrdreNiveau(string n) { return n == "C" ? 2 : (n == "A" ? 1 : 0); }
     }
 
+    // ----- Tailles de texte : six tailles seulement (DESIGN.md, section 2), plus le grand titre de l'Accueil -----
+    // Un demi-pixel d'écart ne se voit pas : chaque niveau se distingue par sa taille, pas seulement par sa couleur.
+    public static class Police
+    {
+        public const double Petit = 12;     // métadonnées, notes, pastilles, nom technique, risque
+        public const double Corps = 13;     // texte courant, boutons, champs (taille de la fenêtre)
+        public const double Nom = 14;       // noms de réglages et d'applis (SemiBold), phrases mises en avant
+        public const double Carte = 16;     // titres de carte et de bloc
+        public const double Section = 20;   // titres de section, d'étape et de fenêtre
+        public const double Page = 30;      // titre de page, grand chiffre
+        public const double Accueil = 34;   // « Que veux-tu faire ? »
+    }
+
     // ----- Teintes des marques de couleur : rubriques, tuiles de l'Accueil, types de logiciels, cartes, tâches -----
     // Une seule palette pour tout ce qui est en couleur sans être un état (vert, orange, rouge = Coul.Vert, Coul.Orange,
     // Coul.Rouge). Pleines (carré, tuile), elles portent Coul.Encre et ne changent pas avec le thème (Coul.Fixe) ;
@@ -226,7 +239,7 @@ namespace Tweakium
             return tb;
         }
         public static TextBlock Texte(string texte, string couleur, double taille) { return Texte(texte, couleur, taille, new Thickness(0)); }
-        public static TextBlock Texte(string texte) { return Texte(texte, Coul.Sous, 13, new Thickness(0)); }
+        public static TextBlock Texte(string texte) { return Texte(texte, Coul.Sous, Police.Corps, new Thickness(0)); }
         public static TextBlock Gras(string texte, string couleur, double taille)
         {
             var t = Texte(texte, couleur, taille);
@@ -238,7 +251,7 @@ namespace Tweakium
         {
             var r = new System.Windows.Documents.Run("   " + nom);
             r.FontWeight = FontWeights.Normal;
-            r.FontSize = 12.5;
+            r.FontSize = Police.Petit;
             r.Foreground = Coul.P(Coul.Discret);
             return r;
         }
@@ -276,7 +289,7 @@ namespace Tweakium
             point.CornerRadius = new CornerRadius(1.5);
             point.Margin = new Thickness(0, 0, 6, 0);
             point.VerticalAlignment = VerticalAlignment.Center;
-            var tb = Texte(texte, couleur, 11.5);
+            var tb = Texte(texte, couleur, Police.Petit);
             tb.FontWeight = FontWeights.SemiBold;
             tb.TextWrapping = TextWrapping.NoWrap;
             sp.Children.Add(point);
@@ -310,7 +323,7 @@ namespace Tweakium
                 g.Margin = new Thickness(0, 0, 8, 0);
                 var t = new TextBlock();
                 t.Text = L.T(texte);
-                t.FontSize = 13;
+                t.FontSize = Police.Corps;
                 t.VerticalAlignment = VerticalAlignment.Center;
                 sp.Children.Add(g);
                 sp.Children.Add(t);
@@ -475,7 +488,7 @@ namespace Tweakium
             carre.Background = Coul.P(Coul.Niveau(niveau));
             carre.Margin = new Thickness(0, 1, 6, 0);
             carre.VerticalAlignment = VerticalAlignment.Center;
-            var t = Texte(Coul.NomNiveau(niveau), Coul.Niveau(niveau), 12.5);
+            var t = Texte(Coul.NomNiveau(niveau), Coul.Niveau(niveau), Police.Petit);
             t.FontWeight = FontWeights.SemiBold;
             t.TextWrapping = TextWrapping.NoWrap;
             sp.Children.Add(carre);
@@ -609,7 +622,7 @@ namespace Tweakium
             var w = NouvelleFenetre(titre, 480);
             var sp = new StackPanel();
             sp.Margin = new Thickness(22, 18, 22, 18);
-            sp.Children.Add(Texte(question, Coul.Sous, 13, new Thickness(0, 0, 0, 10)));
+            sp.Children.Add(Texte(question, Coul.Sous, Police.Corps, new Thickness(0, 0, 0, 10)));
             var tb = new TextBox();
             tb.Text = defaut ?? "";
             tb.Padding = new Thickness(8, 6, 8, 6);

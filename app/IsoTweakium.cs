@@ -131,7 +131,7 @@ namespace Tweakium
             }
             EnCours = true;
             // Une seule barre du début à la fin : les fichiers de la langue, puis le script (même clé : Silencieux la reprend).
-            var op = Progression.Commencer(Titre, "Créer ton ISO", PageReinstallation.C3, "E7B8");
+            var op = Progression.Commencer(Titre, "Créer ton ISO", PageReinstallation.CouleurEtapes, "E7B8");
             if (ch.Langue == null) { Ecrire(iso, sortie, h, dossier, pilotes, ch, null); return; }
             // Les fichiers de la langue d'abord (en arrière-plan), puis le script.
             string paquets = null;

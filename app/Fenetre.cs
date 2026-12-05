@@ -136,7 +136,7 @@ namespace Tweakium
             var anim = new System.Windows.Media.Animation.DoubleAnimation(0, 360, new Duration(TimeSpan.FromSeconds(1.2)));
             anim.RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever;
             rot.BeginAnimation(RotateTransform.AngleProperty, anim);
-            texteOccupe = U.Texte("Travail en cours…", Coul.Lilas, 12);
+            texteOccupe = U.Texte("Travail en cours…", Coul.Lilas, Police.Petit);
             libellesMenu.Add(texteOccupe);
             spo.Children.Add(go); spo.Children.Add(texteOccupe);
             badgeOccupe.Child = spo;
@@ -149,7 +149,7 @@ namespace Tweakium
             Silencieux.Occupation += delegate (int n) { occupeScripts = n; MajOccupation(); };
             Telechargements.Avancement += delegate (string texte) { texteTelechargement = texte; MajOccupation(); };
 
-            chargement = U.Texte("Chargement du catalogue…", Coul.Discret, 14);
+            chargement = U.Texte("Chargement du catalogue…", Coul.Discret, Police.Nom);
             chargement.HorizontalAlignment = HorizontalAlignment.Center;
             chargement.VerticalAlignment = VerticalAlignment.Center;
             zonePages.Children.Add(chargement);
@@ -371,7 +371,7 @@ namespace Tweakium
             lib.TextTrimming = TextTrimming.CharacterEllipsis;
             U.Cellule(g, lib, 1);
             var nb = new TextBlock();
-            nb.FontSize = 12;
+            nb.FontSize = Police.Petit;
             nb.Foreground = Coul.P(Coul.Sous);
             nb.VerticalAlignment = VerticalAlignment.Center;
             nb.Margin = new Thickness(8, 0, 0, 0);
@@ -427,7 +427,7 @@ namespace Tweakium
             zoneIcone.VerticalAlignment = VerticalAlignment.Center;
             zoneIcone.Children.Add(ic);
             zoneIcone.Children.Add(signal);
-            var lib = U.Texte(nom, Coul.Texte, 13.5);
+            var lib = U.Texte(nom, Coul.Texte, Police.Corps);
             lib.FontWeight = FontWeights.SemiBold;
             lib.TextWrapping = TextWrapping.NoWrap;
             lib.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -595,7 +595,7 @@ namespace Tweakium
             b.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("Foreground") { Source = p.Nav });
             var tp = new TextBlock();
             tp.Text = L.T(texte);
-            tp.FontSize = 11;
+            tp.FontSize = Police.Petit;
             b.Child = tp;
             if (menuReduit) b.Visibility = Visibility.Collapsed;
             U.Cellule(g, b, 3);
@@ -628,7 +628,7 @@ namespace Tweakium
             var ligne = U.Grille("Auto", "*", "Auto");
             var ic = U.Glyphe("E790", 14, Coul.Sous);
             ic.Width = 26; ic.Margin = new Thickness(4, 0, 8, 0); ic.TextAlignment = TextAlignment.Center;
-            var lib = U.Texte("", Coul.Sous, 13);
+            var lib = U.Texte("", Coul.Sous, Police.Corps);
             lib.VerticalAlignment = VerticalAlignment.Center;
             var fleche = U.Glyphe("E70E", 10, Coul.Discret);
             U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
@@ -695,7 +695,7 @@ namespace Tweakium
             var ic = U.Glyphe("E774", 14, Coul.Sous);
             ic.Width = 26; ic.Margin = new Thickness(4, 0, 8, 0); ic.TextAlignment = TextAlignment.Center;
             // « Langue : » est toujours suivi du nom de la langue dans sa propre langue (English, Español…).
-            var lib = U.Texte(L.F("Langue : {0}", L.Nom(L.Code)), Coul.Sous, 13);
+            var lib = U.Texte(L.F("Langue : {0}", L.Nom(L.Code)), Coul.Sous, Police.Corps);
             lib.VerticalAlignment = VerticalAlignment.Center;
             var fleche = U.Glyphe("E70E", 10, Coul.Discret);
             U.Cellule(ligne, ic, 0); U.Cellule(ligne, lib, 1); U.Cellule(ligne, fleche, 2);
@@ -949,7 +949,7 @@ namespace Tweakium
             U.Lignes(Grille, "Auto", "Auto", "*", "Auto");
             // En-tête : grand carré de la couleur de la rubrique, titre, et une phrase qui dit à quoi sert la page.
             var entete = new StackPanel();
-            var titre = U.Titre(Titre, 30);
+            var titre = U.Titre(Titre, Police.Page);
             var ligneTitre = U.Grille("Auto", "*");
             if (!string.IsNullOrEmpty(Glyphe))
             {
@@ -963,7 +963,7 @@ namespace Tweakium
             pileTitre.Children.Add(titre);
             if (!string.IsNullOrEmpty(SousTitre))
             {
-                var st = U.Texte(SousTitre, Coul.Sous, 14.5, new Thickness(0, 4, 0, 0));
+                var st = U.Texte(SousTitre, Coul.Sous, Police.Nom, new Thickness(0, 4, 0, 0));
                 st.LineHeight = 21;
                 st.MaxWidth = 900;
                 st.HorizontalAlignment = HorizontalAlignment.Left;
@@ -1010,7 +1010,7 @@ namespace Tweakium
                     carre.Margin = new Thickness(0, 1, 7, 0);
                     carre.VerticalAlignment = VerticalAlignment.Center;
                     sp.Children.Add(carre);
-                    sp.Children.Add(U.Texte(f[1], Coul.Sous, 13));
+                    sp.Children.Add(U.Texte(f[1], Coul.Sous, Police.Corps));
                     leg.Children.Add(sp);
                 }
                 outils.Children.Add(leg);
@@ -1035,7 +1035,7 @@ namespace Tweakium
                         sp.Children.Add(pt);
                     }
                     var lib = new TextBlock();
-                    lib.Text = L.T(f[1]); lib.FontSize = 12.5;
+                    lib.Text = L.T(f[1]); lib.FontSize = Police.Petit;
                     sp.Children.Add(lib);
                     rb.Content = sp;
                     if (f[0] == "Tous") rb.IsChecked = true;
@@ -1078,7 +1078,7 @@ namespace Tweakium
             // un WrapPanel ne passe jamais à la ligne et rognait le compteur).
             var dock = new DockPanel();
             dock.LastChildFill = true;
-            Compteur = U.Texte("", Coul.Sous, 12.5);
+            Compteur = U.Texte("", Coul.Sous, Police.Petit);
             Compteur.VerticalAlignment = VerticalAlignment.Center;
             Compteur.TextWrapping = TextWrapping.NoWrap;
             Compteur.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -1150,7 +1150,7 @@ namespace Tweakium
             var sp = new StackPanel();
             sp.MaxWidth = 460;
             sp.Margin = new Thickness(2, 4, 2, 4);
-            sp.Children.Add(U.Gras(titre ?? "", Coul.Texte, 14));
+            sp.Children.Add(U.Gras(titre ?? "", Coul.Texte, Police.Nom));
             if (pastilles != null)
             {
                 var w = new WrapPanel();
@@ -1158,9 +1158,9 @@ namespace Tweakium
                 foreach (var x in pastilles) if (x != null && x.Length >= 2) w.Children.Add(U.Pastille(x[0], x[1]));
                 if (w.Children.Count > 0) sp.Children.Add(w);
             }
-            if (!string.IsNullOrEmpty(texte)) { var t = U.Texte(texte, Coul.Sous, 12.5, new Thickness(0, 6, 0, 0)); t.LineHeight = 18; sp.Children.Add(t); }
-            if (!string.IsNullOrEmpty(risque)) sp.Children.Add(U.Texte(risque, Coul.Orange, 12.5, new Thickness(0, 8, 0, 0)));
-            if (!string.IsNullOrEmpty(extra)) { var e = U.Texte(extra, Coul.Discret, 12, new Thickness(0, 8, 0, 0)); e.LineHeight = 17; sp.Children.Add(e); }
+            if (!string.IsNullOrEmpty(texte)) { var t = U.Texte(texte, Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)); t.LineHeight = 18; sp.Children.Add(t); }
+            if (!string.IsNullOrEmpty(risque)) sp.Children.Add(U.Texte(risque, Coul.Orange, Police.Petit, new Thickness(0, 8, 0, 0)));
+            if (!string.IsNullOrEmpty(extra)) { var e = U.Texte(extra, Coul.Discret, Police.Petit, new Thickness(0, 8, 0, 0)); e.LineHeight = 17; sp.Children.Add(e); }
             return sp;
         }
     }
@@ -1198,7 +1198,7 @@ namespace Tweakium
             glyphe.Foreground = Coul.Fixe(Coul.Encre);
             glyphe.HorizontalAlignment = HorizontalAlignment.Center;
             marque.Child = glyphe;
-            texte = U.Texte("", Coul.Noir, 14);
+            texte = U.Texte("", Coul.Noir, Police.Nom);
             texte.FontWeight = FontWeights.SemiBold;
             texte.VerticalAlignment = VerticalAlignment.Center;
             texte.Margin = new Thickness(12, 0, 14, 0);

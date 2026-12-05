@@ -194,7 +194,7 @@ namespace Tweakium
             if (lecture || blocs == null) return;
             lecture = true;
             lignes.Clear();
-            blocs.Vider(U.Texte("Lecture…", Coul.Discret, 12.5));
+            blocs.Vider(U.Texte("Lecture…", Coul.Discret, Police.Petit));
             List<ElementDemarrage> res = null;
             List<string> noms = null;
             List<Rangement> rangs = null;
@@ -218,7 +218,7 @@ namespace Tweakium
             lus = liste;
             if (liste.Count == 0)
             {
-                blocs.Vider(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, 13.5));
+                blocs.Vider(U.Texte("Rien ne se lance avec Windows en dehors de Windows lui-même.", Coul.Sous, Police.Corps));
                 MajCompteur();
                 return;
             }
@@ -301,13 +301,13 @@ namespace Tweakium
             var tx = new StackPanel();
             tx.VerticalAlignment = VerticalAlignment.Center;
             string lisible = li.Lisible, expl = Explication(e, lisible);
-            var nom = U.Gras(lisible, Coul.Texte, 13);
+            var nom = U.Gras(lisible, Coul.Texte, Police.Corps);
             nom.TextWrapping = TextWrapping.NoWrap;
             nom.TextTrimming = TextTrimming.CharacterEllipsis;
             tx.Children.Add(nom);
             if (expl.Length > 0)
             {
-                var ex = U.Texte(expl, Coul.Sous, 12.5, new Thickness(0, 2, 0, 0));
+                var ex = U.Texte(expl, Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
                 ex.TextTrimming = TextTrimming.WordEllipsis;
                 ex.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
                 ex.LineHeight = 17;
@@ -316,7 +316,7 @@ namespace Tweakium
             }
             // En petit : comment il se lance, puis l'éditeur (ou ce qu'il lance).
             string qui = !string.IsNullOrEmpty(e.Editeur) ? e.Editeur : e.Commande;
-            var sous = U.Texte(Mode(e) + (string.IsNullOrEmpty(qui) ? "" : "  ·  " + qui), Coul.Discret, 12, new Thickness(0, 2, 0, 0));
+            var sous = U.Texte(Mode(e) + (string.IsNullOrEmpty(qui) ? "" : "  ·  " + qui), Coul.Discret, Police.Petit, new Thickness(0, 2, 0, 0));
             sous.TextWrapping = TextWrapping.NoWrap;
             sous.TextTrimming = TextTrimming.CharacterEllipsis;
             tx.Children.Add(sous);
@@ -326,7 +326,7 @@ namespace Tweakium
             {
                 var tc = new TextBlock();
                 tc.TextWrapping = TextWrapping.Wrap;
-                tc.FontSize = 12.5;
+                tc.FontSize = Police.Petit;
                 tc.Margin = new Thickness(0, 4, 0, 0);
                 var r1 = new System.Windows.Documents.Run(L.T(cs[1] == "V" ? "Coupe-le sans souci : " : (cs[1] == "G" ? "Garde-le : " : "À toi de voir : ")));
                 r1.Foreground = Coul.P(cs[1] == "V" ? Coul.Vert : (cs[1] == "G" ? Coul.Orange : Coul.Texte));
@@ -789,7 +789,7 @@ namespace Tweakium
 
         static TextBlock Etiquette(string texte, double haut)
         {
-            var t = U.Gras(texte, Coul.Sous, 12);
+            var t = U.Gras(texte, Coul.Sous, Police.Petit);
             t.Margin = new Thickness(0, haut, 0, 6);
             return t;
         }
@@ -829,7 +829,7 @@ namespace Tweakium
             options.Height = 36;
             Icone(options, "E713");
             sp.Children.Add(options);
-            sp.Children.Add(U.Texte("Seulement si le programme le demande. Sinon, laisse vide.", Coul.Discret, 12, new Thickness(0, 6, 0, 0)));
+            sp.Children.Add(U.Texte("Seulement si le programme le demande. Sinon, laisse vide.", Coul.Discret, Police.Petit, new Thickness(0, 6, 0, 0)));
             var reduit = Etapes.Option(null, "Ouvrir sa fenêtre réduite dans la barre des tâches", false, null);
             reduit.Margin = new Thickness(0, 12, 0, 0);
             sp.Children.Add(reduit);
@@ -1503,12 +1503,12 @@ namespace Tweakium
                     cb.Margin = new Thickness(0, 0, 12, 0);
                     cb.IsChecked = u.Classe != "Firmware";
                     System.Windows.Automation.AutomationProperties.SetName(cb, u.Titre);
-                    var t = U.Texte(u.Titre, Coul.Texte, 13);
+                    var t = U.Texte(u.Titre, Coul.Texte, Police.Corps);
                     t.TextWrapping = TextWrapping.NoWrap;
                     t.TextTrimming = TextTrimming.CharacterEllipsis;
                     t.VerticalAlignment = VerticalAlignment.Center;
                     t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur);
-                    var info = U.Texte(string.Join("  ·  ", new[] { u.Classe == "Firmware" ? L.T("Micrologiciel") : null, u.Date, u.Taille > 0 ? Math.Round(u.Taille / 1048576.0) + " " + L.Mo : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), u.Classe == "Firmware" ? Coul.Orange : Coul.Discret, 12.5);
+                    var info = U.Texte(string.Join("  ·  ", new[] { u.Classe == "Firmware" ? L.T("Micrologiciel") : null, u.Date, u.Taille > 0 ? Math.Round(u.Taille / 1048576.0) + " " + L.Mo : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), u.Classe == "Firmware" ? Coul.Orange : Coul.Discret, Police.Petit);
                     info.TextWrapping = TextWrapping.NoWrap;
                     info.Margin = new Thickness(12, 0, 0, 0);
                     info.VerticalAlignment = VerticalAlignment.Center;
@@ -1592,12 +1592,12 @@ namespace Tweakium
                     foreach (var d in grp)
                     {
                         var g = U.Grille("*", "Auto");
-                        var n = U.Texte(d[1], Coul.Texte, 13);
+                        var n = U.Texte(d[1], Coul.Texte, Police.Corps);
                         n.TextTrimming = TextTrimming.CharacterEllipsis;
                         n.TextWrapping = TextWrapping.NoWrap;
                         n.VerticalAlignment = VerticalAlignment.Center;
                         n.ToolTip = L.T(d[1] + "\nFournisseur : " + d[2] + "\n" + d[5]);
-                        var v = U.Texte(d[2] + "  ·  " + d[3] + "  ·  " + d[4], Coul.Discret, 12.5);
+                        var v = U.Texte(d[2] + "  ·  " + d[3] + "  ·  " + d[4], Coul.Discret, Police.Petit);
                         v.TextWrapping = TextWrapping.NoWrap;
                         v.Margin = new Thickness(12, 0, 0, 0);
                         v.VerticalAlignment = VerticalAlignment.Center;
