@@ -836,7 +836,7 @@ Write-Host ('Terminé : {0:N1} Go libérés sur {1}.' -f ($gagne / 1GB), $env:Sy
 
         static bool UtileEnVert(Reglage t)
         {
-            return t.Niveau == "S" && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
+            return t.Niveau == "S" && !t.AuChoix && !t.Irreversible && !t.Console && (t.Usages == null || t.Usages.Count == 0)
                    && t.Incompatible == null && Materiel.Visible(t);
         }
 

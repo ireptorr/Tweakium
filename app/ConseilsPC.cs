@@ -269,6 +269,16 @@ namespace Tweakium
             }
             if (id == "JeuxFenetre" && PC.Build > 0 && PC.Build < 22621)
                 return "Ce réglage existe à partir de Windows 11 22H2.";
+            if (id == "TIW_PetiteBarre" && PC.Build > 0 && PC.Build < 26100)
+                return "Les petits boutons de la barre des tâches existent à partir de Windows 11 24H2.";
+            // Portable : la batterie et la veille prolongée comptent (les profils les laissent déjà de côté).
+            if (Materiel.Portable)
+            {
+                if (id == "Hibernation" || id == "CAP_VeillePro")
+                    return "Sur un PC portable, la veille prolongée protège ton travail quand la batterie est presque vide : garde-la.";
+                if (id == "PlanUltime" || id == "CAP_PerfUltimes" || id == "EconomiesUSB" || id == "CAP_TIW_PowerThrottling")
+                    return "Sur un PC portable, ce réglage vide la batterie plus vite et fait chauffer.";
+            }
             double go = PC.MemoireGo;
             if (go > 0)
             {

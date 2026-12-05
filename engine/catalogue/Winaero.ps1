@@ -62,7 +62,7 @@ Add-Winaero 'RechercheStore' 'comportement' 'S' 'Ne pas chercher dans le Store p
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'NoUseStoreOpenWith' 1 ) }
 Add-Winaero 'BlocageTelechargements' 'comportement' 'C' 'Ne plus marquer les fichiers téléchargés' 'Windows n''ajoute plus la marque « téléchargé depuis Internet » aux fichiers : plus d''avertissement « Voulez-vous exécuter ce fichier ? ».' 'SmartScreen et la protection des macros Office ne voient plus qu''un fichier vient d''Internet : un fichier piégé s''ouvre sans aucun avertissement.' @{
     Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments' 'SaveZoneInformation' 1 ) }
-Add-Winaero 'PilotesWU' 'comportement' 'S' 'Pas de pilotes via Windows Update' 'Windows Update n''installe plus de pilotes. Ton pilote graphique n''est plus remplacé dans ton dos.' 'Tu mets tes pilotes à jour toi-même.' @{
+Add-Winaero 'PilotesWU' 'comportement' 'A' 'Pas de pilotes via Windows Update' 'Windows Update n''installe plus de pilotes. Ton pilote graphique n''est plus remplacé dans ton dos.' 'Tu mets tes pilotes à jour toi-même.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'ExcludeWUDriversInQualityUpdate' 1 ) }
 Add-Winaero 'PasDeRedemarrage' 'comportement' 'S' 'Pas de redémarrage automatique après les mises à jour' 'Windows ne redémarre plus tout seul tant que tu es connecté (pratique pendant une partie ou un téléchargement de nuit).' 'Pense à redémarrer toi-même pour finir les mises à jour.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1 ) }
@@ -113,7 +113,7 @@ Add-Winaero 'EcranVerrouillage' 'démarrage et connexion' 'S' 'Désactiver l''é
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization' 'NoLockScreen' 1 ) }
 Add-Winaero 'CtrlAltSuppr' 'démarrage et connexion' 'S' 'Exiger Ctrl+Alt+Suppr avant de se connecter' 'Sécurité classique de Windows : il faut appuyer sur Ctrl+Alt+Suppr pour afficher l''écran de connexion.' 'Une étape de plus au démarrage.' @{
     Registre = @( RegVal $polSys 'DisableCAD' 0 ) }
-Add-Winaero 'DernierUtilisateur' 'démarrage et connexion' 'S' 'Masquer le dernier nom d''utilisateur' 'L''écran de connexion ne montre plus ton nom : il faut le taper.' 'Il faudra taper ton nom d''utilisateur à chaque connexion.' @{
+Add-Winaero 'DernierUtilisateur' 'démarrage et connexion' 'A' 'Masquer le dernier nom d''utilisateur' 'L''écran de connexion ne montre plus ton nom : il faut le taper.' 'Il faudra taper ton nom d''utilisateur à chaque connexion.' @{
     Registre = @( RegVal $polSys 'DontDisplayLastUserName' 1 ) }
 Add-Winaero 'FlouConnexion' 'démarrage et connexion' 'S' 'Écran de connexion sans flou' 'L''image de l''écran de connexion reste nette au lieu d''être floutée.' 'Aucun.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'DisableAcrylicBackgroundOnLogon' 1 ) }
@@ -299,7 +299,7 @@ Add-Winaero 'VisionneusePhotos' 'applis Windows' 'S' 'Réactiver la Visionneuse 
         foreach ($ext in '.bmp', '.dib', '.gif', '.jfif', '.jpe', '.jpeg', '.jpg', '.jxr', '.png', '.tif', '.tiff', '.wdp') {
             RegVal 'HKLM:\SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations' $ext 'PhotoViewer.FileAssoc.Tiff' 'String'
         } ) }
-Add-Winaero 'StoreAuto' 'applis Windows' 'S' 'Pas de mise à jour automatique des applis du Store' 'Les applis du Store ne se mettent plus à jour seules.' 'Tu les mets à jour toi-même (page Outils > Mettre à jour les applis du Store).' @{
+Add-Winaero 'StoreAuto' 'applis Windows' 'A' 'Pas de mise à jour automatique des applis du Store' 'Les applis du Store ne se mettent plus à jour seules.' 'Tu les mets à jour toi-même (page Outils > Mettre à jour les applis du Store).' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore' 'AutoDownload' 2 ) }
 Add-Winaero 'Cortana' 'applis Windows' 'S' 'Désactiver Cortana' 'Stratégie qui coupe Cortana dans la recherche.' 'Aucun.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowCortana' 0 ) }

@@ -132,7 +132,7 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[Rufus](https://github.com/pbatard/rufus)** and **[Fido](https://github.com/pbatard/Fido)** by Pete Batard: used from their official repositories, not included.
 - **[NVAPI](https://github.com/NVIDIA/nvapi)** by Nvidia, MIT license: the official list of driver settings.
 - **[Nvidia Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector)** by Orbmu2k, MIT license: names and values of hidden settings and the `.nip` format. Its .exe is neither included nor run.
-- **Microsoft** and **Intel** documentation on network adapters, and the measurements of **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** by djdallmann: advice rewritten for the Network adapter page.
+- **Microsoft** and **Intel** documentation on network adapters, and the measurements of **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** by djdallmann: advice rewritten for the Network adapter page, and the post-install guide behind the call-audio, SSD TRIM, NetBIOS, shader-cache exclusion and idle-task items (no file copied).
 - **[RTX Video Tuner](https://github.com/marcmy/RTX-Video-Tuner)** by marcmy, MIT license: where the driver stores RTX Video settings.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** by Intel, MIT license: frames per second measurement, downloaded from its official repository, not included.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** by TheConfax, MIT license: extension installed from the official browser stores, only if you turn on the setting that blocks passkeys.

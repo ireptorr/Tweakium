@@ -747,6 +747,14 @@ foreach ($nomProfil in @($Script:Profils.Keys)) {
     }
     $pr.Reglages = @($liste | Select-Object -Unique)
 }
+# Gamer et Stream / Gaming partent de « Recommandé » : ils reçoivent aussi les lignes « pour tout le monde » des navigateurs
+# (Recommandé et Minimal les prennent déjà par leur Preset).
+$pourTousNav = @($Script:CatalogueNavigateurs | Where-Object { @($_.Presets) -contains 'Recommande' } | ForEach-Object { $_.Id })
+foreach ($nomProfil in 'Gamer', 'Stream / Gaming') {
+    if (-not $Script:Profils.Contains($nomProfil)) { continue }
+    $pr = $Script:Profils[$nomProfil]
+    $pr.Reglages = @(@($pr.Reglages) + $pourTousNav | Select-Object -Unique)
+}
 
 # Rubrique « Navigateurs », après les autres rubriques de réglages.
 $Script:Themes['Navigateurs'] = @{
