@@ -283,6 +283,8 @@ namespace Tweakium
                 }
                 Button voir = null;
                 voir = U.Bouton("Voir lesquels", delegate { bool v = liste.Visibility != Visibility.Visible; liste.Visibility = v ? Visibility.Visible : Visibility.Collapsed; voir.Content = L.T(v ? "Cacher la liste" : "Voir lesquels"); }, "BoutonLien", null);
+                voir.FontWeight = FontWeights.SemiBold;
+                voir.Foreground = Coul.P(Coul.Texte);
                 var remettre = U.Bouton(aMontrer.Count > 1 ? "Les remettre" : "Le remettre", delegate { Reappliquer(aMontrer); }, null, "E72C");
                 var ignorer = U.BoutonIcone("E711", "Ignorer", delegate
                 {

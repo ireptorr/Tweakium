@@ -380,16 +380,11 @@ namespace Tweakium
         {
             var sp = new StackPanel();
             sp.Children.Add(U.Titre("Que veux-tu faire ?", 34));
-            var infos = new WrapPanel();
-            infos.Margin = new Thickness(0, 8, 0, 0);
-            specs = U.Texte("Lecture du matériel…", Coul.Sous, 13);
-            specs.VerticalAlignment = VerticalAlignment.Center;
-            infos.Children.Add(specs);
-            ligneMasques = U.Grille("Auto", "Auto", "Auto");
-            ligneMasques.VerticalAlignment = VerticalAlignment.Center;
-            var separateur = U.Texte("  ·  ", Coul.Discret, 13);
-            separateur.VerticalAlignment = VerticalAlignment.Center;
-            U.Cellule(ligneMasques, separateur, 0);
+            // Deux lignes grises serrées : le PC, puis les réglages masqués (sur une seule ligne, le « · » passait à la ligne).
+            specs = U.Texte("Lecture du matériel…", Coul.Sous, 13, new Thickness(0, 8, 0, 0));
+            sp.Children.Add(specs);
+            ligneMasques = U.Grille("Auto", "Auto");
+            ligneMasques.Margin = new Thickness(0, 2, 0, 0);
             texteMasques = U.Texte("", Coul.Sous, 13);
             texteMasques.VerticalAlignment = VerticalAlignment.Center;
             lienMasques = U.Bouton("Les afficher", delegate
@@ -398,15 +393,14 @@ namespace Tweakium
                 FenetrePrincipale.Instance.FiltresChanges();
                 MajPC();
             }, "BoutonLien", null);
-            lienMasques.Margin = new Thickness(6, 0, 0, 0);
+            lienMasques.Margin = new Thickness(2, 0, 0, 0);
             lienMasques.FontWeight = FontWeights.SemiBold;   // un lien se voit : texte principal, demi-gras
             lienMasques.Foreground = Coul.P(Coul.Texte);
             lienMasques.ToolTip = L.T("Affiche aussi, dans leurs pages, les réglages pour du matériel ou des logiciels absents de ce PC (marqués « Pas pour ce PC »).");
-            U.Cellule(ligneMasques, texteMasques, 1);
-            U.Cellule(ligneMasques, lienMasques, 2);
+            U.Cellule(ligneMasques, texteMasques, 0);
+            U.Cellule(ligneMasques, lienMasques, 1);
             ligneMasques.Visibility = Visibility.Collapsed;
-            infos.Children.Add(ligneMasques);
-            sp.Children.Add(infos);
+            sp.Children.Add(ligneMasques);
 
             // La recherche de l'Accueil fouille toutes les pages (Ctrl+F marche ici aussi). Pleine largeur.
             Recherche = new TextBox();
@@ -454,7 +448,9 @@ namespace Tweakium
                 bool voir = listeFaits.Visibility != Visibility.Visible;
                 listeFaits.Visibility = voir ? Visibility.Visible : Visibility.Collapsed;
                 voirFaits.Content = L.T(voir ? "Masquer" : "Voir");
-            }, null, null);
+            }, "BoutonLien", null);   // même règle que « Voir lesquels » dessous : voir = lien, agir = bouton
+            voirFaits.FontWeight = FontWeights.SemiBold;
+            voirFaits.Foreground = Coul.P(Coul.Texte);
             toutAnnuler = U.Bouton("Tout annuler", Operations.ToutAnnuler, null, null);
             toutAnnuler.Margin = new Thickness(8, 0, 0, 0);
             toutAnnuler.ToolTip = L.T("Remet exactement les valeurs d'avant pour tout ce que Tweakium a fait (confirmation demandée).");
