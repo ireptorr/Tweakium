@@ -54,23 +54,6 @@ The first stable version, after two betas.
 - 🪜 **Reinstall steps that follow each other**: when a step succeeds, the page slides to the next one.
 - 🎨 **A calmer look**: one colour per page, real software logos, clearer details.
 
-<!-- update-1.0 -->
-
-### 📦 Updated on December 5, 2026
-
-The `Tweakium.exe` of version 1.0 was replaced with a new build that adds:
-
-- 🧹 **A new Cleanup page** (*System*, first entry): it reads the Winapp2 and FluentCleaner rules and only shows the apps found on your PC, with the size before anything is deleted. Every line says what goes, what happens afterwards and how risky it is. Nothing orange or red is checked by default, and browser passwords, cookies, history and tabs are never touched. The *Clean up the PC* tile on the home screen now runs the risk-free selection, shows the size first and no longer gets stuck.
-- ✨ **Visual effects, one switch per box**: the *Interface* page gets a *Visual effects* category with the 17 boxes of Windows' Performance Options, each with its own switch, applied right away without signing out. *Turn all off* does what Windows' "Adjust for best performance" does, but keeps font smoothing and thumbnails.
-- 🗑️ **Uninstall that waits for the real end**: Tweakium follows the uninstaller even when it relaunches itself or hands over to Steam or Epic Games, then looks for leftovers on its own, now including file types, links, right-click entries and File Explorer extensions.
-- 🚀 **Start Tweakium with Windows**, hidden next to the clock and ready to notify you. Off by default, in *About › Notifications*.
-- 🖼️ **No more black squares** on desktop icons when the shortcut arrows are removed: Tweakium uses a truly transparent icon, and repairs PCs where the old setting left them.
-- 💬 **A clearer menu**: each line's tooltip says what its number counts, browsers show their real logos, and search boxes get a clear button.
-
-The version number is still 1.0, so the in-app update doesn't offer this build: if you downloaded Tweakium 1.0 earlier, [download it again](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) and put it in place of the old file. Your settings are kept.
-
-<!-- /update-1.0 -->
-
 ## ✨ Highlights
 
 - 🔘 **One switch per setting**, showing the real state of your PC, even what Windows or another tool already did. Turn it on, it's done right away; turn it off, it's undone. A message at the bottom confirms each change, with a button to undo it.
