@@ -7505,3 +7505,27 @@ Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, i
 Ceux qui ont un fond d'écran uni et foncé.	Quem tem um papel de parede liso e escuro.
 L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	A sombra que mantém o nome legível sobre qualquer papel de parede.
 Noms des icônes du Bureau sans ombre.	Nomes dos ícones da área de trabalho sem sombra.
+Tweakium : nouveautés	Tweakium: novidades
+Amélioré	Melhorado
+Corrigé	Corrigido
+Une page Nettoyage	Uma página Limpeza
+Les règles de Winapp2 et de FluentCleaner, seulement pour les applis de ton PC, avec la taille avant de supprimer. Rien de risqué n'est coché d'office.	As regras do Winapp2 e do FluentCleaner, só para os apps do seu PC, com o tamanho antes de apagar qualquer coisa. Nada arriscado vem marcado por padrão.
+Effets visuels, un interrupteur par case	Efeitos visuais, um interruptor por caixa
+Les 17 cases des Options de performances de Windows, appliquées tout de suite.	As 17 caixas das Opções de desempenho do Windows, aplicadas na hora.
+Désinstallation suivie jusqu'au bout	Desinstalação acompanhada até o fim
+Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	O Tweakium espera o fim real do desinstalador e depois procura as sobras sozinho.
+Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Escondido perto do relógio, pronto para te avisar. Desligado por padrão.
+Menu et recherche plus clairs	Menu e busca mais claros
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs logos, une croix efface la recherche.	Cada número diz o que conta, os navegadores mostram seus logos e um X apaga a busca.
+Plus de carrés noirs sur les icônes du Bureau	Chega de quadrados pretos nos ícones da área de trabalho
+quand les flèches des raccourcis sont retirées.	ao remover as setas dos atalhos.
+La tuile « Nettoyer le PC » ne reste plus bloquée	O bloco "Limpar o PC" não fica mais travado
+et montre la taille avant de nettoyer.	e mostra o tamanho antes de limpar.
+Les nouveautés de Tweakium {*}	Novidades do Tweakium {0}
+Voici ce qui change depuis la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Veja o que mudou desde a {0}. Suas configurações e tudo o que você fez são mantidos.
+Voici ce que cette version apporte. Tes réglages et tout ce que tu as fait sont gardés.	Veja o que esta versão traz. Suas configurações e tudo o que você fez são mantidos.
+Voici ce que cette version apporte.	Veja o que esta versão traz.
+Ouvrir la page {*}	Abrir a página {0}
+Notes complètes sur GitHub	Notas completas no GitHub
+Nouveautés de la {*}	Novidades da {0}
+Corrections	Correções

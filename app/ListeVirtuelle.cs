@@ -132,6 +132,34 @@ namespace Tweakium
             if (ic == null || VisualTreeHelper.GetChildrenCount(ic) == 0) return null;
             return VisualTreeHelper.GetChild(ic, 0) as ScrollViewer;
         }
+
+        // Fait venir la ligne n° index en haut de la liste (elle n'existe pas encore si elle est loin : la liste est virtualisée).
+        public static void AllerA(ItemsControl ic, int index)
+        {
+            if (ic == null || index < 0 || index >= ic.Items.Count) return;
+            ic.UpdateLayout();
+            var sv = Defilement(ic);
+            var panneau = Trouver<VirtualizingStackPanel>(ic);
+            if (sv == null || panneau == null) return;
+            panneau.BringIndexIntoViewPublic(index);
+            ic.UpdateLayout();
+            var c = ic.ItemContainerGenerator.ContainerFromIndex(index) as FrameworkElement;
+            if (c == null) return;
+            double y = c.TransformToAncestor(sv).Transform(new Point(0, 0)).Y;
+            sv.ScrollToVerticalOffset(Math.Max(0, sv.VerticalOffset + y - 4));
+        }
+
+        static T Trouver<T>(DependencyObject d) where T : DependencyObject
+        {
+            if (d == null) return null;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+            {
+                var e = VisualTreeHelper.GetChild(d, i);
+                var t = e as T ?? Trouver<T>(e);
+                if (t != null) return t;
+            }
+            return null;
+        }
     }
 
     // ----- Sections repliables -----

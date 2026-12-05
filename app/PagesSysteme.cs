@@ -1754,7 +1754,7 @@ namespace Tweakium
         }
 
         // Compare seulement les nombres du nom de version : « v4.1-beta » = 4.1, « 4.0.1.2 » = 4.0.1.2.
-        static bool PlusRecente(string a, string b)
+        public static bool PlusRecente(string a, string b)
         {
             var na = Nombres(a); var nb = Nombres(b);
             if (na.Count == 0) return false;
@@ -1765,6 +1765,7 @@ namespace Tweakium
             }
             return false;
         }
+        public static bool MemeVersion(string a, string b) { return !PlusRecente(a, b) && !PlusRecente(b, a); }
         static List<long> Nombres(string v)
         {
             var l = new List<long>();

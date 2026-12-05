@@ -7505,3 +7505,27 @@ Le nom des icônes du Bureau s'affiche sans ombre. Sur un fond d'écran clair, i
 Ceux qui ont un fond d'écran uni et foncé.	Quienes tienen un fondo de pantalla liso y oscuro.
 L'ombre qui garde le nom lisible sur n'importe quel fond d'écran.	La sombra que mantiene el nombre legible sobre cualquier fondo de pantalla.
 Noms des icônes du Bureau sans ombre.	Nombres de los iconos del escritorio sin sombra.
+Tweakium : nouveautés	Tweakium: novedades
+Amélioré	Mejorado
+Corrigé	Corregido
+Une page Nettoyage	Una página Limpieza
+Les règles de Winapp2 et de FluentCleaner, seulement pour les applis de ton PC, avec la taille avant de supprimer. Rien de risqué n'est coché d'office.	Las reglas de Winapp2 y FluentCleaner, solo para las aplicaciones de tu PC, con el tamaño antes de borrar nada. Nada arriesgado viene marcado de serie.
+Effets visuels, un interrupteur par case	Efectos visuales, un interruptor por casilla
+Les 17 cases des Options de performances de Windows, appliquées tout de suite.	Las 17 casillas de las Opciones de rendimiento de Windows, aplicadas al instante.
+Désinstallation suivie jusqu'au bout	Desinstalación seguida hasta el final
+Tweakium attend la vraie fin du désinstalleur, puis cherche les restes tout seul.	Tweakium espera el verdadero final del desinstalador y luego busca los restos por sí solo.
+Caché près de l'horloge, prêt à te prévenir. Éteint d'office.	Oculto junto al reloj, listo para avisarte. Desactivado de serie.
+Menu et recherche plus clairs	Menú y búsqueda más claros
+Chaque nombre dit ce qu'il compte, les navigateurs ont leurs logos, une croix efface la recherche.	Cada número dice lo que cuenta, los navegadores muestran sus logotipos y una cruz borra la búsqueda.
+Plus de carrés noirs sur les icônes du Bureau	Se acabaron los cuadrados negros en los iconos del escritorio
+quand les flèches des raccourcis sont retirées.	al quitar las flechas de los accesos directos.
+La tuile « Nettoyer le PC » ne reste plus bloquée	El mosaico "Limpiar el PC" ya no se queda bloqueado
+et montre la taille avant de nettoyer.	y muestra el tamaño antes de limpiar.
+Les nouveautés de Tweakium {*}	Novedades de Tweakium {0}
+Voici ce qui change depuis la {*}. Tes réglages et tout ce que tu as fait sont gardés.	Esto es lo que cambia desde la {0}. Tus ajustes y todo lo que hiciste se conservan.
+Voici ce que cette version apporte. Tes réglages et tout ce que tu as fait sont gardés.	Esto es lo que trae esta versión. Tus ajustes y todo lo que hiciste se conservan.
+Voici ce que cette version apporte.	Esto es lo que trae esta versión.
+Ouvrir la page {*}	Abrir la página {0}
+Notes complètes sur GitHub	Notas completas en GitHub
+Nouveautés de la {*}	Novedades de la {0}
+Corrections	Correcciones
