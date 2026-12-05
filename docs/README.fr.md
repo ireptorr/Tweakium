@@ -54,23 +54,6 @@ La première version stable, après deux bêtas.
 - 🪜 **Les étapes de réinstallation s'enchaînent** : quand une étape réussit, la page glisse vers la suivante.
 - 🎨 **Un look plus calme** : une couleur par page, les vrais logos des logiciels, des détails plus clairs.
 
-<!-- update-1.0 -->
-
-### 📦 Mise à jour du 5 décembre 2026
-
-Le `Tweakium.exe` de la version 1.0 a été remplacé par une nouvelle compilation qui ajoute :
-
-- 🧹 **Une nouvelle page Nettoyage** (*Système*, en premier) : elle lit les règles de Winapp2 et de FluentCleaner et ne montre que les applis trouvées sur ton PC, avec la taille avant de supprimer quoi que ce soit. Chaque ligne dit ce qui part, ce qui se passe après et si c'est risqué. Rien d'orange ou de rouge n'est coché d'office, et les mots de passe, cookies, historique et onglets des navigateurs ne sont jamais touchés. La tuile *Nettoyer le PC* de l'Accueil lance maintenant la sélection sans risque, montre d'abord la taille et ne reste plus bloquée.
-- ✨ **Effets visuels, un interrupteur par case** : la page *Interface* a une catégorie *Effets visuels* avec les 17 cases des Options de performances de Windows, chacune avec son interrupteur, appliquées tout de suite sans fermer la session. *Tout couper* fait comme « Ajuster afin d'obtenir les meilleures performances » de Windows, mais garde le lissage des polices et les miniatures.
-- 🗑️ **Une désinstallation qui attend la vraie fin** : Tweakium suit le désinstalleur même quand il se relance ailleurs ou passe la main à Steam ou Epic Games, puis cherche les restes tout seul, désormais aussi les types de fichiers, les liens, les entrées du clic droit et les extensions de l'Explorateur.
-- 🚀 **Lancer Tweakium avec Windows**, caché près de l'horloge et prêt à te prévenir. Éteint d'office, dans *À propos › Notifications*.
-- 🖼️ **Plus de carrés noirs** sur les icônes du Bureau quand on retire les flèches des raccourcis : Tweakium utilise une vraie icône transparente, et répare les PC où l'ancien réglage les avait laissés.
-- 💬 **Un menu plus clair** : la bulle de chaque ligne dit ce que compte son nombre, les navigateurs ont leurs vrais logos, et les champs de recherche ont un bouton pour s'effacer.
-
-Le numéro de version reste 1.0, donc la mise à jour dans l'appli ne propose pas cette compilation : si tu as téléchargé Tweakium 1.0 avant, [télécharge-le à nouveau](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) et mets-le à la place de l'ancien fichier. Tes réglages sont gardés.
-
-<!-- /update-1.0 -->
-
 ## ✨ Points forts
 
 - 🔘 **Un interrupteur par réglage**, qui montre l'état réel de ton PC, même ce que Windows ou un autre outil a déjà fait. Tu l'allumes, c'est fait tout de suite ; tu l'éteins, c'est annulé. Un message en bas confirme chaque changement, avec un bouton pour l'annuler.

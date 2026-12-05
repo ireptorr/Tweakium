@@ -54,23 +54,6 @@ La primera versión estable, después de dos betas.
 - 🪜 **Los pasos de reinstalación se encadenan**: cuando un paso sale bien, la página se desliza al siguiente.
 - 🎨 **Un aspecto más tranquilo**: un color por página, los logotipos reales de los programas, detalles más claros.
 
-<!-- update-1.0 -->
-
-### 📦 Actualizado el 5 de diciembre de 2026
-
-El `Tweakium.exe` de la versión 1.0 se ha sustituido por una nueva compilación que añade:
-
-- 🧹 **Una nueva página Limpieza** (*Sistema*, la primera): lee las reglas de Winapp2 y FluentCleaner y solo muestra las aplicaciones encontradas en tu PC, con el tamaño antes de borrar nada. Cada línea dice qué se va, qué pasa después y si es arriesgado. Nada naranja ni rojo viene marcado por defecto, y las contraseñas, cookies, historial y pestañas de los navegadores nunca se tocan. El mosaico *Limpiar el PC* de la pantalla de inicio ahora lanza la selección sin riesgo, muestra primero el tamaño y ya no se queda bloqueado.
-- ✨ **Efectos visuales, un interruptor por casilla**: la página *Interface* tiene una categoría *Efectos visuales* con las 17 casillas de las Opciones de rendimiento de Windows, cada una con su interruptor, aplicadas al momento sin cerrar sesión. *Desactivar todo* hace lo mismo que «Ajustar para obtener el mejor rendimiento» de Windows, pero conserva el suavizado de fuentes y las miniaturas.
-- 🗑️ **Una desinstalación que espera al final real**: Tweakium sigue al desinstalador aunque se relance o pase el relevo a Steam o Epic Games, y luego busca los restos por sí solo, ahora también tipos de archivo, enlaces, entradas del clic derecho y extensiones del Explorador de archivos.
-- 🚀 **Iniciar Tweakium con Windows**, oculto junto al reloj y listo para avisarte. Desactivado por defecto, en *Acerca de › Notificaciones*.
-- 🖼️ **Se acabaron los cuadrados negros** en los iconos del escritorio al quitar las flechas de los accesos directos: Tweakium usa un icono realmente transparente y repara los PC en los que el ajuste antiguo los dejó.
-- 💬 **Un menú más claro**: la información de cada línea dice qué cuenta su número, los navegadores muestran sus logotipos reales y los cuadros de búsqueda tienen un botón para borrar.
-
-El número de versión sigue siendo 1.0, así que la actualización integrada no ofrece esta compilación: si descargaste Tweakium 1.0 antes, [vuelve a descargarlo](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe) y ponlo en lugar del archivo antiguo. Tus ajustes se conservan.
-
-<!-- /update-1.0 -->
-
 ## ✨ Lo mejor
 
 - 🔘 **Un interruptor por ajuste**, que muestra el estado real de tu PC, incluso lo que Windows u otra herramienta ya hizo. Lo enciendes y queda hecho al momento; lo apagas y se deshace. Un mensaje abajo confirma cada cambio, con un botón para deshacerlo.
