@@ -144,6 +144,7 @@ namespace Tweakium
             public readonly Dictionary<string, int> Comptes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             public string Id;                                // réglage en cours (pour les erreurs)
             public bool Attendre;                            // lectures lentes faites tout de suite (autotest, surveillance)
+            public readonly HashSet<string> Perimes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // réglages lus avec une lecture lente ancienne, refaite à côté
             internal readonly Dictionary<string, object> Cache = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             public RegistreSimule Simule { get { return Registre as RegistreSimule; } }
         }
@@ -484,6 +485,7 @@ namespace Tweakium
                             if (o != null) U.Plus_tard(delegate { Statuts.Rafraichir(true); });
                         });
                     }
+                    if (c.Id != null) c.Perimes.Add(c.Id);
                     return l.Valeur;
                 }
             }

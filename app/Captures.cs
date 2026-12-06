@@ -48,6 +48,7 @@ namespace Tweakium
             public bool Sauvegarde;         // vraie sauvegarde (Saved Games, LocalLow, liste des applis) puis le journal du bas, à la fin
             public bool Ecran;              // image de tout l'écran (notification de Windows, menu de l'icône près de l'horloge)
             public int Patience;            // page Nettoyage : secondes déjà attendues la fin de l'analyse
+            public string Clic;             // réglage « Déjà fait » éteint d'un clic (remis comme Windows de base) : 3 images, voir le minuteur
         }
 
         public static void Lancer(FenetrePrincipale f)
@@ -288,6 +289,12 @@ namespace Tweakium
             if (!string.IsNullOrEmpty(Seulement) && Seulement.IndexOf("sauvegarde-journal", StringComparison.OrdinalIgnoreCase) >= 0
                 && string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase))
                 plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "sauvegarde-journal-noir", Section = "2", Sauvegarde = true, Attente = 1500 });
+            // Clic sur un interrupteur « Déjà fait » (remis comme Windows de base) : l'interrupteur doit suivre le clic. Il écrit dans
+            // le registre quand Tweakium n'est pas en simulation : seulement sur une machine de test de GitHub, et seulement quand on
+            // le demande par son nom (-Seulement interrupteur ; « windows: transparency-off » met d'abord la transparence à 0).
+            if (!string.IsNullOrEmpty(Seulement) && Seulement.IndexOf("interrupteur", StringComparison.OrdinalIgnoreCase) >= 0
+                && string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase))
+                plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "interrupteur-clic-noir", Recherche = "CAP_TIW_Transparence", Clic = "CAP_TIW_Transparence", Attente = 2500 });
             if (!string.IsNullOrEmpty(Seulement))
             {
                 var debuts = Seulement.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();   // plusieurs débuts possibles : -Seulement jeu-noir,services
@@ -519,6 +526,45 @@ namespace Tweakium
                     catch (Exception x) { Programme.Trace("Capture détails : " + x.Message); }
                     minuteur.Interval = TimeSpan.FromMilliseconds(900);
                     minuteur.Start();
+                    return;
+                }
+                if (e.Clic != null)
+                {
+                    // Une image tout de suite après le clic (« En cours… »), une juste après la réponse du moteur (l'interrupteur
+                    // revenait alors sur « Déjà fait » le temps de relire le PC), une 3 s plus tard (le PC relu).
+                    Reglage t;
+                    if (e.Image == 0)
+                    {
+                        var prc = f.PageDe(e.Page) as PageReglages;
+                        var rc = prc == null ? null : prc.ReglageId(e.Clic);
+                        if (rc == null || !Cat.ParId.TryGetValue(e.Clic, out t)) { Programme.Trace("Captures : clic, réglage introuvable : " + e.Clic); suivante(); return; }
+                        Programme.Trace("Captures : clic sur " + e.Clic + " (état : " + Statuts.De(e.Clic) + ", allumé : " + Direct.Allume(t) + ", retour : " + Direct.ModeRetour(t) + ")");
+                        Direct.Basculer(t, false, rc.Couleur);
+                        e.Debut = System.Diagnostics.Stopwatch.StartNew();
+                        e.Image = 1;
+                        minuteur.Interval = TimeSpan.FromMilliseconds(1);
+                        minuteur.Start();
+                        return;
+                    }
+                    if (e.Image == 2 && Direct.EnCours.Contains(e.Clic) && e.Debut.Elapsed.TotalSeconds < 20)
+                    {
+                        minuteur.Interval = TimeSpan.FromMilliseconds(15);
+                        minuteur.Start();
+                        return;
+                    }
+                    string nomImage = e.Image == 1 ? "1-en-cours" : e.Image == 2 ? "2-juste-apres" : "3-trois-secondes-apres";
+                    Cat.ParId.TryGetValue(e.Clic, out t);
+                    Programme.Trace("Captures : clic, image " + nomImage + " à " + (long)e.Debut.Elapsed.TotalMilliseconds + " ms (état : " + Statuts.De(e.Clic) + ", allumé : " + (t != null && Direct.Allume(t)) + ", en cours : " + Direct.EnCours.Contains(e.Clic) + ")");
+                    try { Enregistrer(w, Path.Combine(Dossier, e.Fichier + "-" + nomImage + ".png"), null); }
+                    catch (Exception x) { Programme.Trace("Capture " + e.Fichier + " : " + x.Message); }
+                    e.Image++;
+                    if (e.Image <= 3)
+                    {
+                        minuteur.Interval = TimeSpan.FromMilliseconds(e.Image == 2 ? 15 : 3000);
+                        minuteur.Start();
+                        return;
+                    }
+                    suivante();
                     return;
                 }
                 if (e.Enchainer > 0)

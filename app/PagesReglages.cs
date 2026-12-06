@@ -422,6 +422,9 @@ namespace Tweakium
     {
         public static readonly HashSet<string> EnCours = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public static readonly HashSet<string> Definitifs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // faits pendant cette session, sans annulation possible
+        // Position demandée par un clic pendant que Tweakium s'en occupe : l'interrupteur la montre aussitôt (grisé, « En cours… »),
+        // au lieu de rester sur l'ancienne le temps que le moteur réponde.
+        static readonly Dictionary<string, bool> vers = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         static bool pointFait;
 
         public static IEnumerable<Reglage> DeLaPage(string cle) { return Cat.DePage(cle); }
@@ -429,6 +432,8 @@ namespace Tweakium
         // État réel du PC : fait par Tweakium, ou déjà réglé ainsi (Windows, un autre outil, appli absente).
         public static bool Allume(Reglage t)
         {
+            bool v;
+            if (EnCours.Contains(t.Id) && vers.TryGetValue(t.Id, out v)) return v;
             if (Etat.Contient(t.Id) || Definitifs.Contains(t.Id)) return true;
             string s = Statuts.De(t.Id);
             return s == "Déjà en place" || s == "Absente";
@@ -504,11 +509,11 @@ namespace Tweakium
             bool appli = mode == "Appli";
             var ids = liste.Select(t => t.Id).ToArray();
             if (ids.Length == 0) return;
-            foreach (string id in ids) EnCours.Add(id);
+            foreach (string id in ids) { EnCours.Add(id); vers[id] = false; }
             Actualiser();
             Moteur.Appeler(appli ? "Install-MoteurApplis" : "Reset-MoteurDefaut", Moteur.P("Ids", ids), delegate (List<object> res)
             {
-                foreach (string id in ids) EnCours.Remove(id);
+                foreach (string id in ids) { EnCours.Remove(id); vers.Remove(id); }
                 // Le moteur renvoie « FAIT:<id> », « STORE:<id> » ou « SANSSTORE:<id> ».
                 var codes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (object o in res)
@@ -519,6 +524,9 @@ namespace Tweakium
                 }
                 var faits = liste.Where(t => codes.ContainsKey(t.Id) && codes[t.Id] == "FAIT").ToList();
                 foreach (var t in faits) Definitifs.Remove(t.Id);
+                // L'état est posé tout de suite : relire tout le PC prend une à deux secondes sur certains PC, et
+                // l'interrupteur revenait en attendant sur « Déjà fait » (on recliquait). La relecture le confirme ensuite.
+                if (faits.Count > 0) Statuts.Poser(faits.Select(t => t.Id), appli ? "Installée" : "Non appliqué");
                 if (appli) Statuts.LireAppx(); else Statuts.Rafraichir();
                 Actualiser();
                 string msg;
@@ -659,12 +667,12 @@ namespace Tweakium
         {
             var ids = liste.Select(t => t.Id).ToArray();
             if (ids.Length == 0) return;
-            foreach (string id in ids) EnCours.Add(id);
+            foreach (string id in ids) { EnCours.Add(id); vers[id] = allumer; }
             Actualiser();
             if (allumer && !pointFait) Toast.Montrer("Je crée d'abord un point de restauration (une seule fois par session), puis j'applique…", null, couleur, true);
             Moteur.Appeler(allumer ? "Invoke-MoteurDirect" : "Undo-MoteurIds", Moteur.P("Ids", ids), delegate (List<object> res)
             {
-                foreach (string id in ids) EnCours.Remove(id);
+                foreach (string id in ids) { EnCours.Remove(id); vers.Remove(id); }
                 var faits = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 if (allumer)
                 {

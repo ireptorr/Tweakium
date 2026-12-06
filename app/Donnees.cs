@@ -498,6 +498,21 @@ namespace Tweakium
 
         public static string De(string id) { string s; return ParId.TryGetValue(id, out s) ? s : null; }
 
+        // Ce que Tweakium vient d'écrire sur le PC (« Déjà fait » remis comme Windows de base, appli réinstallée) :
+        // le nouvel état est posé tout de suite, pour que l'interrupteur suive le clic au lieu de revenir à l'ancien
+        // état le temps d'un calcul (une à deux secondes sur certains PC). Un calcul commencé avant l'écriture, ou fait
+        // avec une lecture lente encore ancienne, ne peut plus le défaire ; le calcul suivant le confirme en relisant le PC.
+        static long ecritures;                                  // compteur d'écritures (fil de la fenêtre)
+        static long ecrituresAppx;                              // écritures connues quand la liste des applis a commencé à être lue
+        static readonly Dictionary<string, long> poses = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        public static void Poser(IEnumerable<string> ids, string valeur)
+        {
+            ecritures++;
+            var d = new Dictionary<string, string>(ParId, StringComparer.OrdinalIgnoreCase);
+            foreach (string id in ids) { d[id] = valeur; poses[id] = ecritures; }
+            ParId = d;
+        }
+
         // Relance le calcul (si un calcul tourne déjà, il sera refait juste après). Tout est relu sur le PC à chaque
         // fois : un réglage fait ou défait hors de Tweakium (Paramètres, autre outil) est vu sans relancer l'appli.
         // siChange : ne prévenir les pages que si un état a changé (retour de la fenêtre au premier plan).
@@ -511,6 +526,7 @@ namespace Tweakium
             var etat = new HashSet<string>(Etat.Ids, StringComparer.OrdinalIgnoreCase);
             var liste = Cat.Reglages.ToList();
             var appx = Appx;
+            long debut = ecritures, debutAppx = Math.Min(ecritures, ecrituresAppx);
             Dictionary<string, string> res = null;
             Dictionary<string, InfoService> svc = null;
             Detection.Contexte ctx = null;
@@ -518,9 +534,12 @@ namespace Tweakium
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var services = LireServices();
+                long msServices = sw.ElapsedMilliseconds;
                 svc = new Dictionary<string, InfoService>(StringComparer.OrdinalIgnoreCase);
                 res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 ctx = new Detection.Contexte { Appx = appx };
+                var longs = new List<KeyValuePair<string, long>>();   // lectures les plus longues (journal de trace, pour accélérer le calcul)
+                long avant = sw.ElapsedMilliseconds;
                 foreach (var t in liste)
                 {
                     try
@@ -529,13 +548,31 @@ namespace Tweakium
                         if (t.EstService && t.Services.Count > 0) svc[t.Services[0].Nom] = EtatService(services, t.Services[0].Nom);
                     }
                     catch (Exception e) { res[t.Id] = ""; if (ctx.Erreurs.Count < 200) ctx.Erreurs.Add(t.Id + " — " + e.Message); }
+                    long ms = sw.ElapsedMilliseconds - avant;
+                    avant = sw.ElapsedMilliseconds;
+                    if (ms >= 10) longs.Add(new KeyValuePair<string, long>(t.Id, ms));
                 }
-                Programme.Trace("états calculés en " + sw.ElapsedMilliseconds + " ms" + (ctx.Erreurs.Count > 0 ? " (" + ctx.Erreurs.Count + " lectures impossibles : " + string.Join(" | ", ctx.Erreurs.Take(5).ToArray()) + ")" : ""));
+                Programme.Trace("états calculés en " + sw.ElapsedMilliseconds + " ms" + (ctx.Erreurs.Count > 0 ? " (" + ctx.Erreurs.Count + " lectures impossibles : " + string.Join(" | ", ctx.Erreurs.Take(5).ToArray()) + ")" : "")
+                                + " ; services " + msServices + " ms"
+                                + (longs.Count > 0 ? " ; " + longs.Count + " lectures de 10 ms ou plus (" + longs.Sum(kv => kv.Value) + " ms), les plus longues : " + string.Join(", ", longs.OrderByDescending(kv => kv.Value).Take(6).Select(kv => kv.Key + " " + kv.Value + " ms").ToArray()) : ""));
             }, delegate
             {
                 bool change = true;
                 if (res != null)
                 {
+                    // États posés par Tweakium après le début de ce calcul (ou lus avec une liste d'applis ou une lecture
+                    // lente plus anciennes que l'écriture) : on les garde, le calcul suivant les confirmera.
+                    foreach (var pose in poses.ToList())
+                    {
+                        Reglage r;
+                        bool appli = Cat.ParId.TryGetValue(pose.Key, out r) && !string.IsNullOrEmpty(r.Appx);
+                        string ancien;
+                        if (pose.Value > (appli ? debutAppx : debut) || (ctx != null && ctx.Perimes.Contains(pose.Key)))
+                        {
+                            if (ParId.TryGetValue(pose.Key, out ancien)) res[pose.Key] = ancien;
+                        }
+                        else poses.Remove(pose.Key);
+                    }
                     change = res.Count != ParId.Count || res.Any(kv => De(kv.Key) != kv.Value) || svc.Any(kv => { InfoService a; return !ServicesActuels.TryGetValue(kv.Key, out a) || a.Etat != kv.Value.Etat; });
                     ParId = res; ServicesActuels = svc; Erreurs = ctx.Erreurs;
                 }
@@ -615,6 +652,8 @@ namespace Tweakium
         // Liste des applis installées (Get-AppxPackage, dans un fil à part : quelques secondes au premier lancement).
         public static void LireAppx()
         {
+            long debut = ecritures;
+            HashSet<string> lus = null;
             U.Fond(delegate
             {
                 var noms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -639,8 +678,13 @@ namespace Tweakium
                 // Aucune appli lue = lecture ratée (Windows en a toujours) : on garde la liste du registre plutôt que
                 // d'afficher « Déjà supprimée » partout.
                 if (noms.Count == 0) { noms = Surveillance.AppxDuRegistre(); Programme.Trace("applis lues dans le registre : " + noms.Count); }
-                if (noms.Count > 0) Appx = noms;
-            }, delegate { Rafraichir(); });
+                if (noms.Count > 0) lus = noms;
+            }, delegate
+            {
+                // Liste posée sur le fil de la fenêtre, avec le moment où sa lecture a commencé (voir Poser).
+                if (lus != null) { Appx = lus; ecrituresAppx = Math.Max(ecrituresAppx, debut); }
+                Rafraichir();
+            });
         }
     }
 }

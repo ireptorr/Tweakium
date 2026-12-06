@@ -25,7 +25,7 @@ on:
         description: "With languagepack: install = then install Windows from that ISO in a virtual machine (Linux runner, KVM) and check its language. check = only show whether a Linux runner can run a virtual machine"
         default: ""
       windows:
-        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings"
+        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings. transparency-off = transparency effects turned off (with screenshots: interrupteur, the toggle is clicked off for real)"
         default: ""
       iso:
         description: "yes = the self-test also downloads the Windows 11 IoT LTSC ISO with Tweakium's own code (verified archive.org copy, in parts, SHA-256 checked). Screenshots fenetre-web / iso-direct: real screen images of the in-app download window and of the download"
@@ -277,6 +277,13 @@ jobs:
                 Set-ItemProperty -LiteralPath $m -Name MouseThreshold2 -Value '0'
                 Get-ItemProperty -LiteralPath $m | Format-List MouseSpeed, MouseThreshold1, MouseThreshold2
               }
+              'transparency-off' {
+                # What Windows writes when "Transparency effects" is turned off in Settings > Personalization > Colors.
+                $t = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+                if (-not (Test-Path $t)) { New-Item -Path $t -Force | Out-Null }
+                Set-ItemProperty -LiteralPath $t -Name EnableTransparency -Type DWord -Value 0
+                Get-ItemProperty -LiteralPath $t | Format-List EnableTransparency
+              }
               default { Write-Host "Unknown: $w" }
             }
           }
@@ -362,6 +369,8 @@ jobs:
           # Only the requested screenshots when some are named (the full set takes longer than the time limit here).
           $seulement = '${{ inputs.screenshots }}' -replace '\s', ''
           if ($seulement -ne '') { $a += '-Seulement', $seulement }
+          # The toggle screenshots (interrupteur) click a setting off for real on this test machine: no simulation there.
+          if ($seulement -match '^interrupteur') { $a = @($a | Where-Object { $_ -ne '-Simulation' }) }
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList $a -PassThru
           if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Timed out.' }
           Get-ChildItem "$env:RUNNER_TEMP\captures" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('{0}  {1:N0} bytes' -f $_.Name, $_.Length) }
