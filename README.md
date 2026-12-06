@@ -118,6 +118,17 @@ Tweakium has no telemetry and sends no personal data. It only goes online to che
 
 The rest never leaves your PC: the state before your changes, your profiles, choices and logs in `C:\ProgramData\Tweakium` (only administrators can write there), the in-app web window in `C:\Program Files\Tweakium\WebView2`, and temporary files in `%TEMP%`, deleted afterwards.
 
+## 🔏 Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Signing is being set up: until the first signed release, `Tweakium.exe` is not signed yet (see the note under *Download*).
+
+- **Committers and reviewers:** [ireptorr](https://github.com/ireptorr)
+- **Approvers:** [ireptorr](https://github.com/ireptorr)
+- **How a release is signed:** `Tweakium.exe` is built by GitHub Actions from this repository ([`release.yml`](.github/workflows/release.yml)), then each signing request is approved by hand. Only Tweakium's own exe is signed: the tools it downloads keep their publishers' signatures.
+- **Privacy:** Tweakium has no telemetry. Every time it connects to another system is listed under [Privacy](#-privacy). Privacy policies of the services it can contact: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) (new versions, downloads), [NVIDIA](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/) (latest driver), [Wikimedia Foundation](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) (Wikidata look-ups), [Microsoft](https://privacy.microsoft.com/privacystatement) (Windows ISOs, winget, WebView2).
+
 ## 🗑️ Uninstall
 
 Tweakium installs nothing, so removing it takes three steps:

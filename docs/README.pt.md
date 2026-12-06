@@ -120,6 +120,17 @@ O Tweakium não tem telemetria e não envia nenhum dado pessoal. Ele só acessa 
 
 O resto nunca sai do seu PC: o estado anterior às suas mudanças, os seus perfis, escolhas e logs em `C:\ProgramData\Tweakium` (só administradores podem gravar ali), a janela web integrada em `C:\Program Files\Tweakium\WebView2` e arquivos temporários em `%TEMP%`, apagados depois.
 
+## 🔏 Política de assinatura de código (Code signing policy)
+
+Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io/), certificado da [SignPath Foundation](https://signpath.org/).
+
+A assinatura está sendo configurada: até a primeira versão assinada, o `Tweakium.exe` ainda não é assinado (veja a nota em *Baixar*).
+
+- **Autores e revisores:** [ireptorr](https://github.com/ireptorr)
+- **Aprovadores:** [ireptorr](https://github.com/ireptorr)
+- **Como uma versão é assinada:** o GitHub Actions compila o `Tweakium.exe` a partir deste repositório ([`release.yml`](../.github/workflows/release.yml)) e cada pedido de assinatura é aprovado manualmente. Só o exe do Tweakium é assinado: as ferramentas que ele baixa mantêm a assinatura dos seus editores.
+- **Privacidade:** o Tweakium não tem telemetria. Cada conexão a outro sistema está listada em [Privacidade](#-privacidade). Políticas de privacidade dos serviços que ele pode contatar: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) (versões novas, downloads), [NVIDIA](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/) (driver mais recente), [Wikimedia Foundation](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) (pesquisas no Wikidata), [Microsoft](https://privacy.microsoft.com/privacystatement) (ISOs do Windows, winget, WebView2).
+
 ## 🗑️ Desinstalar
 
 O Tweakium não instala nada: removê-lo leva três passos.

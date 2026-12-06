@@ -20,22 +20,19 @@ Without a signature, Windows SmartScreen shows "Windows protected your PC" on fi
    - secret `SIGNPATH_API_TOKEN` = the token,
    - variable `SIGNPATH_ORGANIZATION_ID` = the ID.
    If SignPath picks other names than `tweakium` (project) and `release-signing` (signing policy), change them in `build.yml`.
-4. Add the section below to the README (required by SignPath), then make each release with **Actions › Prepare a release (draft)**: approve the signing request on signpath.io, check the draft on GitHub, then publish it.
+4. Make each release with **Actions › Prepare a release (draft)**: approve the signing request on signpath.io, check the draft on GitHub, then publish it.
 
 Before applying, read SignPath's terms once more: they refuse software that changes system settings **without proper warnings**. Every orange or red Tweakium setting asks before applying, and the 13 settings that weaken a Windows protection (Defender, UAC, SmartScreen, firewall, security updates…) say so in orange or red under their name and again in the confirmation window (`$Script:Protections` in `engine/catalogue/Themes.ps1`). The setting that turns off Microsoft Defender is still the one a reviewer is most likely to question.
 
 Every signature must be **approved by hand** by the maintainer on the SignPath website: nothing is signed without them.
 
-## Section to add to the README once accepted
+## Code signing policy (already in the README)
 
-```markdown
-## Code signing policy
+SignPath asks for a **Code signing policy** on the home page and on the download page. It is in place:
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+- the **Code signing policy** section of the [README](../README.md#-code-signing-policy) and of its 4 translations: attribution to SignPath.io and SignPath Foundation, team roles (ireptorr is committer, reviewer and approver), how a release is signed, privacy (links to the README **Privacy** section and to the privacy policies of GitHub, NVIDIA, the Wikimedia Foundation and Microsoft);
+- every draft release made by `release.yml` ends with a link to that section. Add the same line by hand to a release published before that.
 
-- Author, reviewer and approver: [ireptorr](https://github.com/ireptorr)
-- Every release is built by GitHub Actions from this repository, then signed after manual approval.
-- Privacy: Tweakium sends no data. It only connects to the official websites it needs (Microsoft, GitHub, driver and software publishers) when you ask it to.
-```
+If someone else joins the project with write access, add them to the roles in the 5 READMEs.
 
 Sources: [SignPath Foundation terms](https://signpath.org/terms), [SignPath GitHub integration](https://docs.signpath.io/trusted-build-systems/github).
