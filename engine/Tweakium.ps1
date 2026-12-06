@@ -997,6 +997,7 @@ function Invoke-Tweak($T) {
         $ErrorActionPreference = 'Stop'
     }
     if (-not $T.Irreversible) { Save-Etat }
+    try { Clear-ValeursLaissees $T } catch { }
     Write-Journal "OK : $($T.Nom)" 'OK'
 }
 
@@ -1049,6 +1050,7 @@ function Undo-Tweak($T) {
     }
     $Script:Etat.Remove($T.Id)
     Save-Etat
+    try { Set-ValeursLaissees $T } catch { }
     Write-Journal "Annulé : $($T.Nom)" 'OK'
 }
 
@@ -1254,6 +1256,117 @@ function Update-EtatLignesGardees {
         Write-Journal ("Doublons regroupés : {0} ce que faisaient des lignes en double." -f $(if ($faits -gt 1) { "$faits lignes reprennent" } else { "$faits ligne reprend" }))
     }
 }
+# ----- Tes choix ne sont jamais « défaits par Windows » ---------------------------------------------------------
+# Toutes les valeurs du registre qu'une ligne touche (« chemin|nom » en minuscules), y compris ses valeurs de base
+# de Windows et le démarrage de ses services. Calculé une fois par ligne (le catalogue ne change pas).
+$Script:ClesParId = @{}
+function Get-ClesReglage($T) {
+    if (-not $T) { return ,@() }
+    if ($T.Id -and $Script:ClesParId.ContainsKey($T.Id)) { return ,$Script:ClesParId[$T.Id] }
+    $k = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($o in @($T.Registre) + @($T.Defaut)) { if ($o -and $o.Chemin) { [void]$k.Add(("$($o.Chemin)|$($o.Nom)").ToLowerInvariant()) } }
+    foreach ($s in @($T.Services)) { if ($s -and $s.Nom) { [void]$k.Add(("HKLM:\SYSTEM\CurrentControlSet\Services\$($s.Nom)|Start").ToLowerInvariant()) } }
+    $r = @($k)
+    if ($T.Id) { $Script:ClesParId[$T.Id] = $r }
+    return ,$r
+}
+
+# Une ligne éteinte dans Tweakium (annulée, ou remise comme Windows de base) change des valeurs que d'autres lignes
+# appliquées avaient aussi écrites. C'est ton choix, pas Windows : ces valeurs-là sont notées « Laisses » sur ces
+# lignes. La surveillance ne les regarde plus (app\Surveillance.cs) et « Le remettre » n'y touche pas.
+# Elles redeviennent surveillées quand la ligne est refaite (son entrée de etat.json est alors réécrite).
+function Set-ValeursLaissees($T) {
+    $cles = Get-ClesReglage $T
+    if (-not $cles.Count) { return }
+    $miennes = New-Object System.Collections.Generic.HashSet[string] (,[string[]]$cles)
+    $change = $false
+    foreach ($id in @($Script:Etat.Keys)) {
+        if ($id -eq $T.Id) { continue }
+        $autre = $Script:ParId[$id]
+        $entree = $Script:Etat[$id]
+        if (-not $autre -or -not $entree) { continue }
+        $siennes = Get-ClesReglage $autre
+        $communes = @($siennes | Where-Object { $miennes.Contains($_) })
+        if (-not $communes.Count) { continue }
+        $deja = @($entree.Laisses | Where-Object { $_ })
+        $tout = @(@($deja) + $communes | Select-Object -Unique)
+        if ($tout.Count -eq $deja.Count) { continue }
+        $entree | Add-Member -NotePropertyName Laisses -NotePropertyValue $tout -Force
+        $change = $true
+    }
+    if ($change) { Save-Etat }
+}
+
+# Tu rallumes une ligne : ses valeurs sont de nouveau voulues. Les lignes qui les avaient « laissées » les surveillent
+# à nouveau : si Windows les défait ensuite, c'est signalé.
+function Clear-ValeursLaissees($T) {
+    $cles = Get-ClesReglage $T
+    if (-not $cles.Count) { return }
+    $miennes = New-Object System.Collections.Generic.HashSet[string] (,[string[]]$cles)
+    $change = $false
+    foreach ($id in @($Script:Etat.Keys)) {
+        if ($id -eq $T.Id) { continue }
+        $entree = $Script:Etat[$id]
+        if (-not $entree -or -not $entree.Laisses) { continue }
+        $deja = @($entree.Laisses | Where-Object { $_ })
+        $reste = @($deja | Where-Object { -not $miennes.Contains([string]$_) })
+        if ($reste.Count -eq $deja.Count) { continue }
+        if ($reste.Count) { $entree.Laisses = $reste } else { $entree.PSObject.Properties.Remove('Laisses') }
+        $change = $true
+    }
+    if ($change) { Save-Etat }
+}
+
+# Lot appliqué par une ancienne version puis éclaté en plusieurs lignes ($Script:Eclates, ex. « Couper les effets
+# visuels de Windows ») : ce qu'il a fait passe aux lignes qui le font encore sur ce PC, avec les valeurs d'origine
+# qu'il avait gardées. Ce qui n'est plus en place (changé depuis, par toi ou par Windows) n'est plus à Tweakium.
+# Le lot lui-même est masqué : il n'est plus surveillé et son « Annuler » ne remet plus que ce qui lui reste.
+function Update-EtatLotsEclates {
+    foreach ($lotId in @($Script:Eclates.Keys)) {
+        $entree = $Script:Etat[$lotId]
+        if (-not $entree -or ($entree.Donnees -and $entree.Donnees.Eclate)) { continue }
+        $repris = 0
+        $sauvees = @{}
+        foreach ($s in @($entree.Registre)) { if ($s) { $sauvees[("$($s.Chemin)|$($s.Nom)").ToLowerInvariant()] = $s } }
+        # UserPreferencesMask d'avant le lot (gardé par son « Appliquer ») : l'état d'avant de chaque case.
+        $masqueAvant = if ($entree.Donnees -and $entree.Donnees.Masque) { @($entree.Donnees.Masque | ForEach-Object { [int]$_ }) } else { $null }
+        $retirees = @{}
+        foreach ($cible in @($Script:Eclates[$lotId])) {
+            $c = $Script:ParId[$cible]
+            if (-not $c) { continue }
+            $octet = @($c.Verifier | Where-Object { $_ -is [hashtable] -and $_.Sorte -eq 'Octet' })[0]
+            $cles = @(foreach ($o in @($c.Registre)) { if ($o) { ("$($o.Chemin)|$($o.Nom)").ToLowerInvariant() } })
+            foreach ($k in $cles) { $retirees[$k] = $true }
+            if ($Script:Etat.ContainsKey($cible)) { continue }
+            $enPlace = $false; $registre = @(); $donnees = @{}
+            if ($cles.Count) {
+                # Ligne faite par des valeurs : seulement celles que le lot avait écrites et qui sont encore en place.
+                $enPlace = $true
+                foreach ($o in @($c.Registre)) {
+                    $k = ("$($o.Chemin)|$($o.Nom)").ToLowerInvariant()
+                    if (-not $sauvees.ContainsKey($k) -or -not (Test-Operation $o)) { $enPlace = $false; break }
+                    $registre += $sauvees[$k]
+                }
+            } elseif ($octet) {
+                # Case de UserPreferencesMask : le bit du lot (0 = effet coupé) doit être encore là.
+                $m = (Get-ItemProperty -LiteralPath $octet.Chemin -Name $octet.Nom -ErrorAction SilentlyContinue).($octet.Nom)
+                $enPlace = $m -and $m.Length -gt $octet.Octet -and (($m[$octet.Octet] -band $octet.Masque) -eq $octet.Valeur)
+                if ($masqueAvant -and $masqueAvant.Count -gt $octet.Octet) { $donnees.Avant = [int](($masqueAvant[$octet.Octet] -band $octet.Masque) -ne 0) }
+            }
+            if (-not $enPlace) { continue }
+            $Script:Etat[$cible] = [pscustomobject]@{ Date = [string]$entree.Date; Registre = @($registre); Donnees = $donnees }
+            $repris++
+        }
+        $reste = @(@($entree.Registre) | Where-Object { $_ -and -not $retirees.ContainsKey(("$($_.Chemin)|$($_.Nom)").ToLowerInvariant()) })
+        if ($reste.Count) { $Script:Etat[$lotId] = [pscustomobject]@{ Date = [string]$entree.Date; Registre = $reste; Donnees = @{ Eclate = $true } } }
+        else { $Script:Etat.Remove($lotId) }
+        $lot = $Script:ParId[$lotId]
+        Write-Journal ("« {0} » est maintenant fait ligne par ligne : {1}." -f $(if ($lot) { $lot.Nom } else { $lotId }), $(if ($repris -gt 1) { "$repris lignes le reprennent" } elseif ($repris) { '1 ligne le reprend' } else { 'plus rien n''était en place' }))
+        Save-Etat
+    }
+}
+try { Update-EtatLotsEclates } catch { Write-Journal "Lots éclatés : reprise de l'état impossible ($($_.Exception.Message))." 'Attention' }
+
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
 try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
 
@@ -1480,6 +1593,8 @@ if ($Moteur) {
             $o.PasDeDefaut = [bool]$t.PasDeDefaut
             # Réglage de base remis par un script (ApresDefaut) et non par des valeurs du registre (ex. un bit de UserPreferencesMask).
             $o.DefautScript = [bool]$t.DefautScript
+            # Lot éclaté en plusieurs lignes : jamais surveillé lui-même, ce sont ses lignes qui le sont (app\Surveillance.cs).
+            $o.Eclate = [bool]$Script:Eclates.ContainsKey([string]$t.Id)
             # Fait partie de « Tout couper » des effets visuels (comme « meilleures performances » dans Windows).
             $o.Performances = [bool]$t.Performances
             $o
@@ -1580,6 +1695,7 @@ if ($Moteur) {
                 if ($t.ApresDefaut -and -not $Script:Simulation) { & $t.ApresDefaut }
                 if ($t.Explorateur) { $explorateur = $true }
                 Write-Journal "Remis comme Windows de base : $($t.Nom)" 'OK'
+                try { Set-ValeursLaissees $t } catch { }
                 'FAIT:' + $t.Id
             } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }
         }
@@ -1661,11 +1777,14 @@ if ($Moteur) {
             if (-not $t -or -not $Script:Etat.ContainsKey($id)) { continue }
             try {
                 Write-Journal "Remis : $($t.Nom)"
-                foreach ($o in @($t.Registre)) { if ($o) { Set-Operation $o } }
+                # Valeurs que tu as changées toi-même par une autre ligne : on n'y touche pas.
+                $laisses = @{}
+                foreach ($k in @($Script:Etat[$id].Laisses)) { if ($k) { $laisses[[string]$k] = $true } }
+                foreach ($o in @($t.Registre)) { if ($o -and -not $laisses.ContainsKey(("$($o.Chemin)|$($o.Nom)").ToLowerInvariant())) { Set-Operation $o } }
                 foreach ($s in @($t.Services)) {
                     if (-not $s) { continue }
                     $cle = "HKLM:\SYSTEM\CurrentControlSet\Services\$($s.Nom)"
-                    if (-not (Test-Path -LiteralPath $cle)) { continue }
+                    if (-not (Test-Path -LiteralPath $cle) -or $laisses.ContainsKey(("$cle|Start").ToLowerInvariant())) { continue }
                     $o = RegVal $cle 'Start' $s.Start; $o.Tolerant = $true; $o.Service = $s.Nom
                     Set-Operation $o
                     if ($s.Start -eq 4 -and -not $Script:Simulation) { Stop-Service -Name $s.Nom -Force -ErrorAction SilentlyContinue }
@@ -1677,6 +1796,63 @@ if ($Moteur) {
         }
         if ($explorateur) { Restart-Explorateur }
         Write-Journal ("Terminé : {0} comme Tweakium les avait faits." -f $(if ($n -gt 1) { "$n réglages remis" } else { "$n réglage remis" })) 'OK'
+    }
+
+    # Auto-test (simulation seulement, l'état réel est remis après) : un ancien lot éclaté passe aux lignes qui le font
+    # encore sur ce PC, avec les valeurs d'origine qu'il avait gardées ; une valeur remise par une autre ligne est « laissée ».
+    # Renvoie des lignes « OK|… » ou « KO|… ».
+    function Test-MoteurSurveillance {
+        if (-not $Script:Simulation) { return }
+        $garde = $Script:Etat
+        $Script:Etat = @{}
+        try {
+            $lotId = 'WU_WPFTweaksDisplay'
+            $lot = $Script:ParId[$lotId]
+            if (-not $lot -or -not $Script:Eclates.ContainsKey($lotId)) { 'KO|lot « effets visuels » absent ou pas éclaté'; return }
+            $base = @(158, 62, 7, 128, 18, 0, 0, 0)
+            $sauvees = @(foreach ($o in @($lot.Registre)) { if ($o) { [pscustomobject]@{ Chemin = $o.Chemin; Nom = $o.Nom; Existait = $true; Type = $o.Type; Valeur = 'origine' } } })
+            $Script:Etat[$lotId] = [pscustomobject]@{ Date = '2026-12-01T10:00:00'; Registre = $sauvees; Donnees = [pscustomobject]@{ Masque = $base } }
+            # Ce qui doit passer aux lignes : ce qui est encore en place sur ce PC.
+            $attendus = @(foreach ($id in @($Script:Eclates[$lotId])) {
+                $c = $Script:ParId[$id]; if (-not $c) { continue }
+                $octet = @($c.Verifier | Where-Object { $_ -is [hashtable] -and $_.Sorte -eq 'Octet' })[0]
+                if (@($c.Registre | Where-Object { $_ }).Count) { if (@($c.Registre | Where-Object { $_ -and -not (Test-Operation $_) }).Count -eq 0) { $id } }
+                elseif ($octet) {
+                    $m = (Get-ItemProperty -LiteralPath $octet.Chemin -Name $octet.Nom -ErrorAction SilentlyContinue).($octet.Nom)
+                    if ($m -and $m.Length -gt $octet.Octet -and ($m[$octet.Octet] -band $octet.Masque) -eq 0) { $id }
+                }
+            })
+            Update-EtatLotsEclates
+            $repris = @($Script:Eclates[$lotId] | Where-Object { $Script:Etat.ContainsKey($_) })
+            $memes = ($repris.Count -eq $attendus.Count) -and -not @($attendus | Where-Object { $repris -notcontains $_ }).Count
+            "$(if ($memes) { 'OK' } else { 'KO' })|lot éclaté repris par ses lignes encore en place sur ce PC : $($repris.Count) sur $(@($Script:Eclates[$lotId]).Count) (attendu $($attendus.Count))"
+            $valeursOk = $true; $avantOk = $true
+            foreach ($id in $repris) {
+                $c = $Script:ParId[$id]; $e = $Script:Etat[$id]
+                $octet = @($c.Verifier | Where-Object { $_ -is [hashtable] -and $_.Sorte -eq 'Octet' })[0]
+                if (@($c.Registre | Where-Object { $_ }).Count) { if (@($e.Registre | Where-Object { $_.Valeur -ne 'origine' }).Count -or @($e.Registre).Count -ne @($c.Registre | Where-Object { $_ }).Count) { $valeursOk = $false } }
+                elseif ($octet) { if ([int]$e.Donnees.Avant -ne [int](($base[$octet.Octet] -band $octet.Masque) -ne 0)) { $avantOk = $false } }
+            }
+            "$(if ($valeursOk -and $avantOk) { 'OK' } else { 'KO' })|valeurs d'origine du lot gardées par ses lignes (registre : $valeursOk, cases : $avantOk)"
+            $reste = $Script:Etat[$lotId]
+            $cles = @{}; foreach ($id in @($Script:Eclates[$lotId])) { foreach ($o in @($Script:ParId[$id].Registre)) { if ($o) { $cles[("$($o.Chemin)|$($o.Nom)").ToLowerInvariant()] = $true } } }
+            $propre = (-not $reste) -or ($reste.Donnees.Eclate -and -not @($reste.Registre | Where-Object { $cles.ContainsKey(("$($_.Chemin)|$($_.Nom)").ToLowerInvariant()) }).Count)
+            "$(if ($propre) { 'OK' } else { 'KO' })|ancien lot : plus aucune case à lui$(if ($reste) { " ($(@($reste.Registre).Count) autre(s) valeur(s) gardée(s) pour « Tout annuler »)" })"
+            # Une autre ligne qui remet la même valeur : la valeur est laissée sur la ligne reprise, pas sur les autres.
+            $y = @($repris | Where-Object { @($Script:ParId[$_].Registre | Where-Object { $_ }).Count })[0]
+            if (-not $y) { 'OK|valeurs laissées : aucune ligne à valeur reprise sur ce PC (rien à vérifier)'; return }
+            $o = @($Script:ParId[$y].Registre | Where-Object { $_ })[0]
+            Set-ValeursLaissees @{ Id = 'ESSAI_Laisses'; Registre = @( RegVal $o.Chemin $o.Nom $o.Valeur $o.Type ) }
+            $k = ("$($o.Chemin)|$($o.Nom)").ToLowerInvariant()
+            $surY = @($Script:Etat[$y].Laisses) -contains $k
+            $ailleurs = @($Script:Etat.Keys | Where-Object { $_ -ne $y -and -not $Script:ParId[$_].Masque -and @($Script:Etat[$_].Laisses | Where-Object { $_ }).Count })
+            "$(if ($surY -and -not $ailleurs.Count) { 'OK' } else { 'KO' })|valeur remise par une autre ligne : laissée sur « $($Script:ParId[$y].Nom) » ($surY), nulle part ailleurs ($($ailleurs -join ', '))"
+            # Cette autre ligne rallumée : la valeur est de nouveau surveillée (si Windows la défait, c'est signalé).
+            Clear-ValeursLaissees @{ Id = 'ESSAI_Laisses'; Registre = @( RegVal $o.Chemin $o.Nom $o.Valeur $o.Type ) }
+            $encore = @($Script:Etat[$y].Laisses | Where-Object { $_ }) -contains $k
+            "$(if (-not $encore) { 'OK' } else { 'KO' })|cette ligne rallumée : la valeur est de nouveau surveillée sur « $($Script:ParId[$y].Nom) »"
+        } catch { "KO|essai de la surveillance : $($_.Exception.Message)" }
+        finally { $Script:Etat = $garde }
     }
 
     # ----- Réinstallation : sauvegarde, ISO, clé USB, Rufus -----

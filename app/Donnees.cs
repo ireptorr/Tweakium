@@ -104,6 +104,7 @@ namespace Tweakium
         public bool NonVerifiable, PasDeDefaut;
         public bool DefautScript;   // le réglage de base de Windows est remis par un script du moteur (pas par des valeurs du registre)
         public bool Performances;   // effets visuels : fait partie de « Tout couper » (comme « meilleures performances » dans Windows)
+        public bool Eclate;         // lot éclaté en plusieurs lignes ($Script:Eclates) : masqué, et jamais surveillé lui-même
         public bool EstService { get { return Id.StartsWith("SVC_", StringComparison.OrdinalIgnoreCase); } }
         public bool Recommande { get { return Presets.Contains("Recommande"); } }
         // Lot d'applis : plusieurs motifs séparés par des virgules dans Appx.
@@ -192,7 +193,7 @@ namespace Tweakium
                 }
                 foreach (object s in J.A(o, "Services")) t.Services.Add(new OpService { Nom = J.S(s, "Nom"), Start = (int)J.N(s, "Start") });
                 t.Verifier = J.A(o, "Verifier"); t.NonVerifiable = J.B(o, "NonVerifiable"); t.PasDeDefaut = J.B(o, "PasDeDefaut");
-                t.DefautScript = J.B(o, "DefautScript"); t.Performances = J.B(o, "Performances");
+                t.DefautScript = J.B(o, "DefautScript"); t.Performances = J.B(o, "Performances"); t.Eclate = J.B(o, "Eclate");
                 t.TexteRecherche = t.Nom + " " + t.NomOrigine + " " + t.Court + " " + t.Ligne + " " + t.Description + " " + t.Categorie + " " + t.Id;
                 if (!L.Fr)
                 {
