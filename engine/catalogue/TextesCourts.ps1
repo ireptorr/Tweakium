@@ -7,7 +7,6 @@ $Script:TextesCourts = @{
     'ProfilMultimedia' = @{ C = 'Moins de processeur réservé aux tâches de fond.' }
     'ULT_HCIF' = @{ C = 'Un peu moins de latence en fenêtré, sans OBS ni overlay.'; N = 'Affichage direct des jeux en fenêtré' }
     'ULT_FSE' = @{ C = 'Pour un vieux jeu qui saccade, si tu ne fais pas d''Alt+Tab.' }
-    'ExclusionsJeux' = @{ C = 'Chargements plus rapides, un peu moins de protection.'; N = 'Dossiers de jeux ignorés par l''antivirus' }
     'W11D_GameBarLiens' = @{ C = 'Seulement si tu as supprimé la Game Bar.'; N = 'Plus de fenêtre « ms-gamebar » sans la Game Bar' }
     'AccelSouris' = @{ C = 'Même geste, même distance : visée plus régulière.' }
     'CAP_SourisMarkC' = @{ C = 'Le même mouvement partout, même dans les vieux jeux.'; N = 'Souris sans accélération, partout (correctif MarkC)' }
@@ -146,13 +145,11 @@ $Script:TextesCourts = @{
     'TIW_Biometrie' = @{ C = 'Plus de connexion par le visage ni l''empreinte.' }
     'WA_AdminIntegre' = @{ C = 'Un compte qui peut tout faire, sans rien demander.' }
     'WA_UACAdmin' = @{ C = 'Même ce compte demande avant de modifier Windows.'; N = 'Autorisation demandée aussi au compte Administrateur' }
-    'WA_UACOff' = @{ C = 'Tous les programmes ont tous les droits.' }
     'HVCI' = @{ C = 'Un peu plus de FPS, une protection en moins.' }
     'ULT_SignaturePilotes' = @{ C = 'Seulement pour quelques outils qui en ont besoin.' }
     'ULT_Spectre' = @{ C = 'Un peu plus rapide sur les vieux processeurs Intel.' }
     'WA_BlocageTelechargements' = @{ C = 'Plus d''avertissement pour les fichiers d''Internet.' }
     'WA_DefenderIcone' = @{ C = 'Le bouclier disparaît, la protection reste.' }
-    'WA_DefenderOff' = @{ C = 'Plus d''antivirus du tout, sauf si tu en as un autre.' }
     'WA_DefenderPUA' = @{ C = 'Bloque aussi les barres d''outils et logiciels en trop.' }
     'WA_USBLectureSeule' = @{ C = 'On peut lire une clé USB, mais plus écrire dessus.' }
     'WPBT' = @{ C = 'Ta carte mère n''installe plus de programme en cachette.' }

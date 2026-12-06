@@ -1376,7 +1376,6 @@ Coupe dans Edge : télémétrie, achats, récompenses, collections, widgets, acc
 Coupe l'espace de travail pour les stylets (notes manuscrites, captures annotées).	Desactiva el espacio de trabajo para lápices (notas a mano, capturas anotadas).
 Coupe l'option « Recevoir les dernières mises à jour dès qu'elles sont disponibles » de Windows Update. Les nouvelles fonctions arrivent alors avec les mises à jour normales, une fois testées par plus de monde, au lieu d'être installées dès leur sortie.	Desactiva la opción «Obtener las últimas actualizaciones en cuanto estén disponibles» de Windows Update. Las nuevas funciones llegan con las actualizaciones normales, ya probadas por más gente, en lugar de instalarse nada más salir.
 Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc.	Desactiva la captura de vídeo en segundo plano de Windows, también por directiva (una actualización no puede volver a activarla). No impide ShadowPlay de Nvidia, OBS, etc.
-Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie, l'envoi d'échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Desactiva la telemetría, el identificador de publicidad, las peticiones de opinión, la recopilación de escritura, el envío de muestras a Defender y la telemetría de PowerShell 7. También desactiva DiagTrack y el servicio de informes de errores (WerSvc).
 Coupe la vérification de licence et l'envoi de données.	Corta la verificación de licencia y el envío de datos.
 Coupe le Mode Jeu de Windows. Déconseillé pour un PC de jeu.	Desactiva el Modo de juego de Windows. No recomendado para un PC de juegos.
 Coupe le lancer de rayons DirectX pour ce profil.	Desactiva el trazado de rayos DirectX para este perfil.
@@ -3202,7 +3201,6 @@ Moins de processeur réservé aux tâches de fond.	Menos procesador reservado pa
 Moins de processus Edge cachés en mémoire.	Menos procesos ocultos de Edge en memoria.
 Moins de protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) refusent de lancer le jeu sans elle.	Menos protección contra controladores maliciosos. Algunos antitrampas (FACEIT, Vanguard según las versiones) se niegan a iniciar el juego sin ella.
 Moins de pubs et de pisteurs, sur toutes tes applis.	Menos anuncios y rastreadores, en todas tus apps.
-Moins de traces en cas de plantage. Defender n'envoie plus d'échantillons suspects à Microsoft (sa protection cloud reste active).	Menos rastros en caso de bloqueo. Defender ya no envía muestras sospechosas a Microsoft (su protección en la nube sigue activa).
 Moins de traces pour comprendre un plantage. Éteins l'interrupteur le temps d'enquêter si ton PC se fige.	Menos rastros para entender un bloqueo. Apaga el interruptor mientras investigas si tu PC se congela.
 Moins de travail pour le disque et le processeur.	Menos trabajo para el disco y el procesador.
 Moins de tâches cachées qui travaillent pour Microsoft.	Menos tareas ocultas trabajando para Microsoft.
@@ -7605,3 +7603,8 @@ O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: firma de O&O S
 Signature numérique invalide ({*}) : fichier rejeté.	Firma digital no válida ({0}): archivo rechazado.
 Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Comando copiado. Abre PowerShell 7 (Terminal), pégalo (clic derecho) y pulsa Intro. Su página de GitHub se acaba de abrir.
 Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Comando copiado. Clic derecho en el botón Inicio > Terminal (administrador), pégalo y pulsa Intro. La página de WinUtil se acaba de abrir.
+Retiré de Tweakium : ce réglage coupait une protection de Windows. Éteins-le pour remettre Windows comme avant.	Retirado de Tweakium: este ajuste desactivaba una protección de Windows. Apágalo para dejar Windows como estaba.
+Aucun : éteindre remet ce que Tweakium avait changé.	Ninguno: apagarlo devuelve lo que Tweakium había cambiado.
+Ce réglage a été retiré de Tweakium.	Este ajuste se retiró de Tweakium.
+Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Desactiva la telemetría, el identificador de publicidad, las peticiones de opinión, la recopilación de escritura y la telemetría de PowerShell 7. También desactiva DiagTrack y el servicio de informes de errores (WerSvc).
+Moins de traces en cas de plantage.	Menos rastros en caso de bloqueo.

@@ -93,7 +93,7 @@ namespace Tweakium
         public string Court;                              // phrase d'une ligne sous le nom (catalogue\TextesCourts.ps1)
         public string NomFr;                              // nom en français (le verbe du bouton de confirmation en dépend)
         public List<string> Presets, Sources, Usages;
-        public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
+        public bool Masque, Retire, Irreversible, Redemarrage, Explorateur, Console, Script;
         public bool AltTab;   // peut casser l'Alt+Tab ou les overlays en jeu : jamais conseillé (rouge, hors préréglages et profils)
         public bool AuChoix;  // goût ou choix personnel (catalogue\Themes.ps1) : jamais allumé par « Activer les réglages sans risque »
         public List<OpRegistre> Registre = new List<OpRegistre>();
@@ -182,7 +182,7 @@ namespace Tweakium
                 t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
                 t.NomOrigine = J.S(o, "NomOrigine"); t.Ligne = J.S(o, "Ligne"); t.Pour = J.S(o, "Pour"); t.Perds = J.S(o, "Perds"); t.Court = J.S(o, "Court");
                 t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
-                t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
+                t.Masque = J.B(o, "Masque"); t.Retire = J.B(o, "Retire"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
                 t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
                 t.AltTab = J.B(o, "AltTab"); t.AuChoix = J.B(o, "AuChoix");
                 if (t.AltTab) { t.Niveau = "C"; t.Presets.Clear(); }   // règle pour les joueurs (le moteur fait déjà pareil)
@@ -258,7 +258,8 @@ namespace Tweakium
             foreach (var t in Reglages)
             {
                 if (t.EstService) { Services.Add(t); continue; }
-                if (t.Masque) continue;
+                // Réglage retiré de Tweakium : visible seulement là où Tweakium l'avait fait, pour pouvoir le défaire.
+                if (t.Masque && !(t.Retire && Etat.Contient(t.Id))) continue;
                 List<Reglage> l;
                 if (!ParTheme.TryGetValue(t.Theme, out l)) { l = new List<Reglage>(); ParTheme[t.Theme] = l; }
                 l.Add(t);

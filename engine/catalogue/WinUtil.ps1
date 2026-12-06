@@ -198,8 +198,8 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
     @{
         Id = 'WU_WPFTweaksTelemetry'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
         Nom = 'Couper la télémétrie (version WinUtil)'
-        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie, l''envoi d''échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
-        Risque = 'Moins de traces en cas de plantage. Defender n''envoie plus d''échantillons suspects à Microsoft (sa protection cloud reste active).'
+        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
+        Risque = 'Moins de traces en cas de plantage.'
         Presets = @()
         Registre = @(
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' 0 'DWord'
@@ -220,18 +220,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
         Appliquer = {
             param($d)
 
-      # Disable Defender Auto Sample Submission
-      try {
-          Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop
-      } catch {
-          # Skip Defender error 0x800106ba when its service is unavailable; other errors must fail.
-          if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) {
-              throw
-          }
-          Write-Warning 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-          Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-      }
-
+      # (Tweakium : l'envoi d'échantillons à Defender n'est plus coupé, il protège le PC. Annuler remet toujours la valeur de Windows.)
       # Disable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '1', 'Machine')
       
