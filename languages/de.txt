@@ -7611,8 +7611,6 @@ le pare-feu de Windows s'arrête avec lui.	die Windows-Firewall wird mit ihm bee
 •  {*}  (prudence)	•  {0}  (Vorsicht)
 •  {*}  (risqué)	•  {0}  (riskant)
 Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Gar kein Virenschutz, wenn es klappt: Windows hält Schadprogramme nicht mehr auf.
-Plus ancien que le tien	Älter als deiner
-Windows Update le propose parce qu'il classe les pilotes par date, mais celui installé est plus récent : l'installer te ferait revenir en arrière.	Windows Update bietet ihn an, weil es Treiber nach Datum sortiert, aber der installierte ist neuer: Ihn zu installieren wäre ein Rückschritt.
 Aucun pilote installé pour cet appareil	Kein Treiber für dieses Gerät installiert
 Date inscrite dans le pilote : {*}. Ce n'est pas son âge : le fabricant met exprès une date très ancienne pour que Windows lui préfère tout autre pilote. Seule la version compte.	Im Treiber eingetragenes Datum: {0}. Das ist nicht sein Alter: Der Hersteller setzt absichtlich ein sehr altes Datum, damit Windows jeden anderen Treiber bevorzugt. Nur die Version zählt.
 Fournisseur : {*}	Anbieter: {0}
