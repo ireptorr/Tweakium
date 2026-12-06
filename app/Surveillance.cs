@@ -107,6 +107,7 @@ namespace Tweakium
             {
                 if (voulues.TryGetValue(o.Chemin + "|" + o.Nom, out v) && v.Count > 1) continue;
                 if (laisses != null && laisses.Contains(Cle(o.Chemin, o.Nom))) continue;
+                if (LecteurRegistre.CleDefender(o.Chemin)) continue;   // réglages de Defender jamais relus (Detection.cs)
                 bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
                 if (!ok) return true;
             }
@@ -229,12 +230,15 @@ namespace Tweakium
             return ok;
         }
 
-        // Au lancement : si Tweakium.exe a changé de place, la tâche est refaite avec le nouveau chemin.
+        // Au lancement : si Tweakium.exe a changé de place, la tâche est refaite avec le nouveau chemin. Seulement si
+        // l'exe qu'elle lançait n'existe plus (elle tourne en administrateur : une autre copie ne la reprend pas en douce).
         public static void VerifierChemin()
         {
             var d = LirePrefs();
             if (!J.B(d, "Active") || Programme.Simulation) return;
-            if (string.Equals(J.S(d, "Exe"), Programme.Exe, StringComparison.OrdinalIgnoreCase)) return;
+            string avant = J.S(d, "Exe");
+            if (string.Equals(avant, Programme.Exe, StringComparison.OrdinalIgnoreCase)) return;
+            try { if (!string.IsNullOrEmpty(avant) && File.Exists(avant)) return; } catch { return; }
             U.Fond(delegate { Activer(true); }, null);
         }
 

@@ -421,8 +421,13 @@ namespace Tweakium
         // logiciels malveillants, et les antivirus le surveillent).
         public static Resultat Telecharger(Infos i, Action<long, long> avance)
         {
-            if (string.IsNullOrEmpty(i.Url) || !Regex.IsMatch(i.Url, @"^https://github\.com/[\w.-]+/[\w.-]+/releases/download/", RegexOptions.IgnoreCase))
+            // Le fichier doit venir des versions publiées du dépôt de Tweakium lui-même (pas d'un autre dépôt GitHub), et GitHub
+            // doit donner son empreinte SHA-256 : sans elle, rien ne prouve que le fichier reçu est celui qui a été publié.
+            string depot = MiseAJour.Depot();
+            if (depot == null || string.IsNullOrEmpty(i.Url) || !i.Url.StartsWith("https://github.com/" + depot + "/releases/download/", StringComparison.OrdinalIgnoreCase))
                 throw new Exception(L.T("Cette version n'a pas de Tweakium.exe sur GitHub."));
+            if (string.IsNullOrEmpty(i.Sha256) || !Regex.IsMatch(i.Sha256, "^[0-9a-f]{64}$"))
+                throw new Exception(L.T("GitHub n'a pas donné l'empreinte de ce fichier : mise à jour refusée par prudence."));
             string v = Regex.Replace(i.Version ?? "", @"[^\w.-]", "");
             string exe = Programme.Exe;
             string dossier = Path.GetDirectoryName(exe);
@@ -511,10 +516,26 @@ namespace Tweakium
             }
             if (avance != null) avance(recu, total > 0 ? total : recu);
             if (i.Taille > 0 && recu != i.Taille) throw new Exception(L.T("Le fichier reçu est incomplet."));
-            if (!string.IsNullOrEmpty(i.Sha256) && !string.Equals(empreinte, i.Sha256, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(empreinte, i.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new Exception(L.T("Le fichier reçu ne correspond pas à celui publié sur GitHub (empreinte SHA-256 différente)."));
             var fv = FileVersionInfo.GetVersionInfo(part);
             if (!string.Equals(fv.ProductName, "Tweakium", StringComparison.Ordinal)) throw new Exception(L.T("Le fichier reçu n'est pas Tweakium."));
+            // Ce Tweakium est signé (signature numérique valide) : la nouvelle version doit l'être aussi, par le même éditeur.
+            // Même si quelqu'un publiait un faux fichier sur le dépôt, il ne pourrait pas le signer au nom de l'éditeur.
+            string moi = Signature(Programme.Exe);
+            if (moi.StartsWith("Valid|", StringComparison.OrdinalIgnoreCase) && !string.Equals(Signature(part), moi, StringComparison.OrdinalIgnoreCase))
+                throw new Exception(L.T("Le fichier reçu n'est pas signé par le même éditeur que ce Tweakium."));
+        }
+
+        // Signature Authenticode vérifiée par Windows : « Valid|sujet du certificat », « NotSigned| »… (PowerShell dans Tweakium).
+        static string Signature(string fichier)
+        {
+            try
+            {
+                string code = "$s = Get-AuthenticodeSignature -LiteralPath '" + fichier.Replace("'", "''") + "'; [string]$s.Status + '|' + [string]$s.SignerCertificate.Subject";
+                return string.Join("", Silencieux.PowerShellInterne(code, 30000).ToArray()).Trim();
+            }
+            catch (Exception e) { Programme.Trace("Signature de " + fichier + " non lue : " + e.Message); return "Erreur|"; }
         }
 
         // L'antivirus lit parfois le fichier juste après son écriture : quelques essais avant d'abandonner.

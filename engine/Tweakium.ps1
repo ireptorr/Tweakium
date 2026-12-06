@@ -23,15 +23,11 @@
       - ChrisTitusTech/winutil   (Copyright (c) 2022 CT Tech Group LLC)
       - FR33THYFR33THY/Ultimate  (Copyright (c) FR33THY)
 
-.PARAMETER Console
-    Menu texte au lieu de la fenêtre graphique.
-
 .PARAMETER Simulation
     N'écrit rien : affiche seulement ce qui serait fait.
 #>
 [CmdletBinding()]
 param(
-    [switch]$Console,
     [switch]$Simulation,
     # Tweakium : l'interface est en C#. Ce script ne sert plus que de « moteur » (appliquer, annuler,
     # scripts), chargé sans fenêtre en arrière-plan par Tweakium.exe.
@@ -42,28 +38,13 @@ $Script:Version = '1.0'
 
 # ---------------------------------------------------------------------------
 # 1. Démarrage : Windows PowerShell 5.1, en administrateur
-#    (Checkpoint-Computer n'existe pas dans PowerShell 7, d'où la relance.)
+#    Tweakium.exe charge ce script dans son propre PowerShell (jamais de powershell.exe), déjà en administrateur :
+#    il ne se relance pas lui-même. Ailleurs (PowerShell 7, sans les droits), il s'arrête avec un message clair.
 # ---------------------------------------------------------------------------
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $estAdmin  = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-
-if ($PSVersionTable.PSEdition -eq 'Core' -or -not $estAdmin) {
-    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    # Relance via Demarrer.ps1 : la fenêtre reste ouverte et affiche l'erreur si quelque chose plante.
-    $lanceur = Join-Path $PSScriptRoot 'Demarrer.ps1'
-    if (-not (Test-Path -LiteralPath $lanceur)) { $lanceur = $PSCommandPath }
-    $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', "`"$lanceur`"")
-    if ($Console)    { $arguments += '-Console' }
-    if ($Simulation) { $arguments += '-Simulation' }
-    try {
-        if ($estAdmin) { Start-Process -FilePath $ps -ArgumentList $arguments }
-        else           { Start-Process -FilePath $ps -ArgumentList $arguments -Verb RunAs }
-    } catch {
-        Write-Host "Le Tweaker a besoin des droits administrateur. Lancement annulé." -ForegroundColor Red
-        Start-Sleep -Seconds 4
-    }
-    exit
-}
+if ($PSVersionTable.PSEdition -eq 'Core') { throw 'Le moteur de Tweakium tourne dans Windows PowerShell 5.1 (lancé par Tweakium.exe).' }
+if (-not $estAdmin) { throw 'Le moteur de Tweakium a besoin des droits administrateur (Tweakium.exe les demande au lancement).' }
 
 $ErrorActionPreference = 'Stop'
 $Script:Chrono = if ((Get-Variable -Name TweakiumChrono -Scope Global -ErrorAction SilentlyContinue) -and $Global:TweakiumChrono -is [System.Diagnostics.Stopwatch]) { $Global:TweakiumChrono } else { [System.Diagnostics.Stopwatch]::StartNew() }
@@ -98,7 +79,8 @@ function Get-TexteInterne([string]$Relatif) {
     if (Test-Path -LiteralPath $f) { return [System.IO.File]::ReadAllText($f) }
     return $null
 }
-# Scripts Ultimate : en version intégrée, copiés dans un dossier temporaire seulement quand on en a besoin.
+# Scripts Ultimate : lancés en mémoire (Start-ScriptUltimate). Copiés dans un dossier temporaire seulement quand tu
+# demandes à les voir (Outils > Dossier des scripts Ultimate) ; cette copie n'est jamais exécutée.
 $Script:DossierUltimateTemp = Join-Path $env:TEMP 'Tweakium-Ultimate'
 function Get-DossierUltimate {
     if (-not $Script:Integre) { return (Join-Path $Script:Racine 'Ultimate') }
@@ -268,12 +250,24 @@ function Test-Operation($o) {
 # On passe alors par le compte TrustedInstaller, comme le fait Ultimate (Run-Trusted) :
 # on remplace un instant la commande du service TrustedInstaller par « reg add », on le lance,
 # puis on remet sa commande d'origine.
+# Commande normale du service TrustedInstaller. Si Tweakium a été coupé pendant les 2 secondes où elle est
+# remplacée (panne, PC éteint), Windows Update ne marcherait plus : Repair-ServiceTI la remet au démarrage.
+$Script:CommandeTI = '%SystemRoot%\servicing\TrustedInstaller.exe'
+function Repair-ServiceTI {
+    if ($Script:Simulation) { return }
+    try {
+        $actuelle = (Get-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\TrustedInstaller' -ErrorAction Stop).GetValue('ImagePath', $null, 'DoNotExpandEnvironmentNames')
+        if ([string]$actuelle -match 'reg(\.exe)?\s+add') {
+            & sc.exe config TrustedInstaller binPath= $Script:CommandeTI | Out-Null
+            Write-Journal 'Service TrustedInstaller remis comme Windows le livre (Tweakium avait été coupé en plein réglage).'
+        }
+    } catch { }
+}
 function Set-DemarrageServiceTI([string]$Service, [int]$Valeur) {
     if ($Script:Simulation) { return $true }
     if ($Service -notmatch '^[\w\.\-]+$') { return $false }
-    $cleTI = 'HKLM:\SYSTEM\CurrentControlSet\Services\TrustedInstaller'
-    $origine = (Get-Item -LiteralPath $cleTI).GetValue('ImagePath', $null, 'DoNotExpandEnvironmentNames')
-    if (-not $origine) { $origine = '%SystemRoot%\servicing\TrustedInstaller.exe' }
+    Repair-ServiceTI
+    $origine = $Script:CommandeTI
     $commande = "cmd.exe /c reg.exe add HKLM\SYSTEM\CurrentControlSet\Services\$Service /v Start /t REG_DWORD /d $Valeur /f"
     try {
         Stop-Service -Name TrustedInstaller -Force -ErrorAction SilentlyContinue
@@ -357,7 +351,7 @@ function New-IconeVide {
     $octets = $ms.ToArray()
     if (Test-Path -LiteralPath $Script:IconeVide) {
         $deja = [System.IO.File]::ReadAllBytes($Script:IconeVide)
-        if ($deja.Length -eq $octets.Length -and [Convert]::ToBase64String($deja) -eq [Convert]::ToBase64String($octets)) { return $false }
+        if ([System.Linq.Enumerable]::SequenceEqual([byte[]]$deja, [byte[]]$octets)) { return $false }
     }
     [System.IO.File]::WriteAllBytes($Script:IconeVide, $octets)
     return $true
@@ -444,23 +438,17 @@ function Invoke-Externe([string]$Fichier, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Fichier $($Arguments -join ' ') a échoué (code $LASTEXITCODE)." }
 }
 
-function Open-Lien([string]$Url) {
-    # Passe par l'explorateur pour que le navigateur s'ouvre SANS les droits administrateur.
-    Start-Process -FilePath 'explorer.exe' -ArgumentList $Url
-}
-
 # Lance du code PowerShell dans une fenêtre séparée (l'outil ne se fige pas, et on voit tout).
 # -Toujours : actions qui ne touchent pas aux réglages de Windows (téléchargement, sauvegarde, lecture
 # d'état, Rufus…) : elles marchent aussi en mode simulation.
 function Start-FenetrePowerShell([string]$Titre, [string]$Code, [switch]$Toujours) {
-    if ($Script:Simulation -and -not $Toujours) { Write-Journal "(simulation) « $Titre » non lancé : cette action modifie Windows. Relance avec Lancer.cmd pour la faire vraiment." 'Attention'; return }
-    # Dans le .exe : le script tourne caché et son texte va dans le journal du bas (questions dans une fenêtre de Tweakium).
+    if ($Script:Simulation -and -not $Toujours) { Write-Journal "(simulation) « $Titre » non lancé : cette action modifie Windows. Relance sans simulation pour la faire vraiment." 'Attention'; return }
+    # Dans le .exe : le script tourne dans Tweakium, sans fenêtre, et son texte va dans le journal du bas (questions dans
+    # une fenêtre de Tweakium). Jamais de powershell.exe lancé par Tweakium : un programme qui lance PowerShell en
+    # cachette inquiète les antivirus. Hors du .exe (essais de GitHub qui chargent ce script tel quel) : ici même.
     if ($Global:TweakiumSilencieux) { $Global:TweakiumSilencieux.Invoke($Titre, $Code); return }
-    $complet = "`$Host.UI.RawUI.WindowTitle = '" + ($Titre -replace "'", "''") + "'`r`n" + $Code +
-               "`r`nWrite-Host ''`r`nRead-Host 'Appuie sur Entrée pour fermer cette fenêtre' | Out-Null"
-    $encode = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($complet))
-    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encode)
-    Write-Journal "Fenêtre ouverte : $Titre"
+    Write-Journal "▶ $Titre"
+    & ([scriptblock]::Create($Code))
 }
 
 # La liste des applis installées est lue en arrière-plan (Get-AppxPackage prend plusieurs secondes).
@@ -1156,13 +1144,12 @@ function Undo-Selection([object[]]$Liste) {
 }
 
 function Start-ScriptUltimate($U) {
-    $chemin = Join-Path (Get-DossierUltimate) $U.Fichier
-    if (-not (Test-Path -LiteralPath $chemin)) { Write-Journal "Script introuvable : $chemin" 'Erreur'; return }
     if ($Script:Simulation) { Write-Journal "(simulation) Ultimate non lancé : $($U.Nom)"; return }
-    if ($Global:TweakiumSilencieuxFichier) { $Global:TweakiumSilencieuxFichier.Invoke("Ultimate : $($U.Nom)", $chemin); return }
-    Write-Journal "Ultimate : $($U.Nom) s'ouvre dans une fenêtre à part. Suis son menu."
-    Start-Process -FilePath 'powershell.exe' -WorkingDirectory (Split-Path -Parent $chemin) `
-        -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$chemin`"")
+    # Lu dans l'exe et lancé en mémoire, dans Tweakium : aucun script écrit dans le dossier temporaire puis exécuté
+    # (un autre programme pourrait le remplacer entre les deux, et les antivirus surveillent ce schéma).
+    $code = Get-TexteInterne ("Ultimate\" + $U.Fichier)
+    if ($null -eq $code) { Write-Journal "Script introuvable : Ultimate\$($U.Fichier)" 'Erreur'; return }
+    Start-FenetrePowerShell "Ultimate : $($U.Nom)" $code
 }
 
 function Get-CommandeWinget([string[]]$Ids, [string]$Verbe) {
@@ -1369,80 +1356,10 @@ try { Update-EtatLotsEclates } catch { Write-Journal "Lots éclatés : reprise d
 
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
 try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
+try { Update-CommandesMenuPS } catch { }
 
-# ---------------------------------------------------------------------------
-# 8. Mode console
-# ---------------------------------------------------------------------------
-function Start-ListeConsole([string]$Titre, [object[]]$Liste) {
-    $confirmer = { param($msg) (Read-Host "$msg (o/n)") -match '^[oOyY]' }
-    $choisir = {
-        param($t)
-        Write-Host ''
-        Write-Host (Get-TexteConfirmation $t) -ForegroundColor $(if ($t.Niveau -eq 'C') { 'Red' } else { 'Yellow' })
-        $r = Read-Host 'o = oui, n = non, s = tout arrêter'
-        if ($r -match '^[oOyY]') { 'Oui' } elseif ($r -match '^[sS]') { 'Stop' } else { 'Non' }
-    }
-    while ($true) {
-        Clear-Host
-        Write-Host "TWEAKIUM $Script:Version : $Titre" -ForegroundColor Cyan -NoNewline
-        if ($Script:Simulation) { Write-Host '   [SIMULATION : rien n''est écrit]' -ForegroundColor Yellow } else { Write-Host '' }
-        $categorie = ''
-        for ($i = 0; $i -lt $Liste.Count; $i++) {
-            $t = $Liste[$i]
-            $groupe = if ($t.Section) { $t.Section } else { $t.Categorie }
-            if ($groupe -ne $categorie) { $categorie = $groupe; Write-Host "`n  $categorie" -ForegroundColor Cyan }
-            $statut = Get-StatutTweak $t
-            $couleur = switch ($t.Niveau) { 'A' { 'Yellow' } 'C' { 'Red' } default { 'Gray' } }
-            if ($statut -eq 'Appliqué') { $couleur = 'Green' }
-            Write-Host ('  {0,3}. {1,-58} {2,-10} {3,-14} {4}' -f ($i + 1), $t.Nom, $Script:NomsNiveau[$t.Niveau], ($t.Sources -join '+'), $statut) -ForegroundColor $couleur
-        }
-        Write-Host "`n  a 1,3,5  appliquer     u 2,4  annuler     i 7  explications     q  retour"
-        Write-Host '  r  cocher le profil Recommandé de cette page   g  profil Agressif'
-        $saisie = (Read-Host '>').Trim()
-        if ($saisie -eq 'q') { return }
-        $choix = @()
-        if ($saisie -match '^[aui]\s+([\d,\s]+)$') {
-            foreach ($n in ($Matches[1] -split '[,\s]+' | Where-Object { $_ })) {
-                $k = [int]$n - 1
-                if ($k -ge 0 -and $k -lt $Liste.Count) { $choix += $Liste[$k] }
-            }
-        }
-        switch -Regex ($saisie) {
-            '^a\s' { Invoke-Selection $choix $confirmer $choisir; Read-Host 'Entrée pour continuer' | Out-Null }
-            '^u\s' { Undo-Selection $choix; Read-Host 'Entrée pour continuer' | Out-Null }
-            '^i\s' {
-                foreach ($t in $choix) {
-                    Write-Host "`n$($t.Nom)  [$($Script:NomsNiveau[$t.Niveau])]" -ForegroundColor Cyan
-                    Write-Host $t.Description
-                    Write-Host "Risque : $($t.Risque)" -ForegroundColor Yellow
-                }
-                Read-Host "`nEntrée pour continuer" | Out-Null
-            }
-            '^[rg]$' {
-                $nom = if ($saisie -eq 'r') { 'Recommande' } else { 'Agressif' }
-                $sel = @($Liste | Where-Object { $_.Presets -contains $nom })
-                if ($sel.Count -and (& $confirmer "Appliquer les $($sel.Count) réglages du preset $nom ?")) { Invoke-Selection $sel $confirmer $choisir }
-                Read-Host 'Entrée pour continuer' | Out-Null
-            }
-        }
-    }
-}
+# (8. L'ancien mode console a été retiré : l'interface est dans Tweakium.exe.)
 
-function Start-ModeConsole {
-    while ($true) {
-        Clear-Host
-        Write-Host "TWEAKIUM $Script:Version" -ForegroundColor Cyan
-        $cles = @($Script:Catalogues.Keys)
-        for ($i = 0; $i -lt $cles.Count; $i++) { Write-Host ('  {0,2}. {1} ({2})' -f ($i + 1), $cles[$i], @($Script:Catalogues[$cles[$i]]).Count) }
-        Write-Host "  (Scripts Ultimate, Logiciels et Outils : utilise la fenêtre graphique.)"
-        Write-Host "`n  q. Quitter"
-        $r = (Read-Host '>').Trim()
-        if ($r -eq 'q') { return }
-        if ($r -match '^\d+$' -and [int]$r -ge 1 -and [int]$r -le $cles.Count) { Start-ListeConsole $cles[[int]$r - 1] @($Script:Catalogues[$cles[[int]$r - 1]]) }
-    }
-}
-
-if ($Console) { Start-ModeConsole; exit }
 
 # ---------------------------------------------------------------------------
 # 9. Mode moteur : pas de fenêtre. L'interface est dans Tweakium.exe (C#) : elle charge ce
@@ -1452,6 +1369,7 @@ if ($Console) { Start-ModeConsole; exit }
 if ($Moteur) {
     # Le journal remonte à l'interface.
     if ($Global:TweakiumJournal) { $Script:SurJournal = { param($l, $n) try { $Global:TweakiumJournal.Invoke([string]$l, [string]$n) } catch { } } }
+    Repair-ServiceTI
     function Get-ConfirmationMoteur([string]$Message) {
         if ($Global:TweakiumConfirmer) { try { return [bool]$Global:TweakiumConfirmer.Invoke([string]$Message) } catch { } }
         return $false
@@ -2034,99 +1952,6 @@ Start-Process explorer.exe $dest
 '@)
         Start-FenetrePowerShell 'Sauvegarde avant formatage' $l.ToString() -Toujours
     }
-    function Start-TelechargementMassgrave([string]$Produit, [string]$Langue, [string]$Dossier) {
-        $prod = $Script:ProduitsMassgrave[$Produit]
-        $code = $Script:CodesLangue[$Langue]
-        if (-not $prod -or -not $code) { Write-Journal "ISO massgrave.dev : produit ou langue inconnu ($Produit, $Langue)." 'Erreur'; return }
-        Write-Journal "ISO massgrave.dev : $($prod.Nom) $code (choisi par l'utilisateur, source tierce)." 'Attention'
-        $c = @"
-try {
-`$ErrorActionPreference = 'Stop'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-`$dossier = '$($dossier -replace "'", "''")'
-New-Item -ItemType Directory -Path `$dossier -Force | Out-Null
-Write-Host 'Lecture de la liste sur $($prod.Page)...' -ForegroundColor Cyan
-`$html = (Invoke-WebRequest -UseBasicParsing -Uri '$($prod.Page)').Content
-`$motif = '$code' + '$($prod.Motif)'
-`$noms = @([regex]::Matches(`$html, '[a-z]{2}-[a-z]{2}_windows_[a-z0-9_.\-]+?\.iso') | ForEach-Object { `$_.Value } | Where-Object { `$_ -like `$motif } | Select-Object -Unique)
-if (-not `$noms.Count) { Start-Process '$($prod.Page)'; throw "Pas d'ISO `$motif sur la page (cette langue n'existe peut-être pas pour ce produit). La page vient de s'ouvrir." }
-`$nom = `$noms[0]
-# Le lien du fichier : <a href="https://hebergeur/...">nom.iso</a>. Guillemets doubles, simples ou absents (page minifiée), barres échappées (JSON, entités).
-`$html = `$html -replace '\\/', '/' -replace '\\u002[Ff]', '/' -replace '&#x2[Ff];|&#47;', '/'
-`$exclus = '^https?://([a-z0-9-]+\.)*(massgrave\.dev|github\.com|githubusercontent\.com|microsoft\.com|live\.com|google\.com|googleapis\.com|gstatic\.com|cloudflare\.com|cloudflareinsights\.com|w3\.org|schema\.org)([/:?#]|`$)|\.(css|js|mjs|png|svg|ico|jpe?g|webp|gif|woff2?|ttf|json|xml|txt)([?#]|`$)'
-`$lien = `$null
-`$m = [regex]::Match(`$html, '<a\b[^>]*?\shref\s*=\s*["'']?(https?://[^"''\s>]+)[^>]*>(?:\s|<[^>]+>)*' + [regex]::Escape(`$nom), 'IgnoreCase')
-if (`$m.Success -and `$m.Groups[1].Value -notmatch `$exclus) { `$lien = `$m.Groups[1].Value }
-if (-not `$lien) {
-    # Sinon : un lien externe de la même ligne du tableau (ou du même élément de liste), puis le plus proche du nom.
-    foreach (`$pos in @([regex]::Matches(`$html, [regex]::Escape(`$nom)) | ForEach-Object { `$_.Index })) {
-        `$debut = [Math]::Max(`$html.LastIndexOf('<tr', `$pos, [StringComparison]::OrdinalIgnoreCase), `$html.LastIndexOf('<li', `$pos, [StringComparison]::OrdinalIgnoreCase))
-        `$fin = @(`$html.IndexOf('</tr>', `$pos, [StringComparison]::OrdinalIgnoreCase), `$html.IndexOf('</li>', `$pos, [StringComparison]::OrdinalIgnoreCase)) | Where-Object { `$_ -ge 0 } | Sort-Object | Select-Object -First 1
-        if (`$debut -ge 0 -and `$fin -gt `$pos -and (`$fin - `$debut) -lt 3000) {
-            `$l = @([regex]::Matches(`$html.Substring(`$debut, `$fin - `$debut), 'https?://[^\s"''<>\\)\]]+') | ForEach-Object { `$_.Value } | Where-Object { `$_ -notmatch `$exclus })
-            if (`$l.Count) { `$lien = `$l[0]; break }
-        }
-        `$zone = [Math]::Max(0, `$pos - 1500)
-        `$autour = `$html.Substring(`$zone, [Math]::Min(3000, `$html.Length - `$zone))
-        `$l = @([regex]::Matches(`$autour, 'https?://[^\s"''<>\\)\]]+') | Where-Object { `$_.Value -notmatch `$exclus } | Sort-Object { [Math]::Abs(`$_.Index - (`$pos - `$zone)) })
-        if (`$l.Count) { `$lien = `$l[0].Value; break }
-    }
-}
-if (`$lien) { `$lien = `$lien -replace '&(quot|#34|#x22|#39|#x27|lt|gt);.*`$', '' -replace '&amp;', '&' }
-if (-not `$lien) { Start-Process '$($prod.Page)'; throw "Lien introuvable pour `$nom. La page vient de s'ouvrir dans ton navigateur : clique sur ce nom de fichier pour le télécharger." }
-Write-Host "Fichier : `$nom" -ForegroundColor Cyan
-Write-Host "Hébergeur : `$(([uri]`$lien).Host)  (`$lien)" -ForegroundColor DarkYellow
-`$pageLien = `$lien
-`$navigateur = `$false
-# buzzheavier.com : la page a un bouton « Download » qui demande le vrai lien du fichier (en-tête Hx-Redirect).
-if (`$lien -match '^https://(www\.)?buzzheavier\.com/[A-Za-z0-9]+/?`$') {
-    `$navigateur = `$true
-    try {
-        `$p = `$lien.TrimEnd('/')
-        `$r = Invoke-WebRequest -UseBasicParsing -Uri (`$p + '/download') -Headers @{ 'HX-Request' = 'true'; 'HX-Current-URL' = `$p; 'Referer' = `$p } -ErrorAction Stop
-        `$cle = @(`$r.Headers.Keys | Where-Object { `$_ -eq 'hx-redirect' }) | Select-Object -First 1
-        if (`$cle) {
-            `$direct = [string]`$r.Headers[`$cle]
-            if (`$direct -notmatch '^https?://') { `$direct = 'https://buzzheavier.com' + `$direct }
-            Write-Host 'Lien direct du fichier obtenu.' -ForegroundColor DarkYellow
-            `$lien = `$direct
-            `$navigateur = `$false
-        }
-    } catch { Write-Host "buzzheavier.com refuse le téléchargement automatique (`$(`$_.Exception.Message))." -ForegroundColor DarkYellow }
-}
-`$fichier = Join-Path `$dossier `$nom
-if (-not `$navigateur) {
-    Write-Host 'Téléchargement (5 à 7 Go)...' -ForegroundColor Cyan
-    try {
-        try { Start-BitsTransfer -Source `$lien -Destination `$fichier -DisplayName 'ISO Windows' -Description `$nom -ErrorAction Stop }
-        catch { Write-Host 'BITS indisponible, téléchargement classique (sans barre de progression)...' -ForegroundColor DarkYellow; `$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri `$lien -OutFile `$fichier -MaximumRedirection 10 }
-        `$fs = [IO.File]::OpenRead(`$fichier); `$taille = `$fs.Length; `$fs.Close()
-        if (`$taille -lt 100MB) { Remove-Item -LiteralPath `$fichier -Force; Write-Host "L'hébergeur a renvoyé une page web (`$([Math]::Round(`$taille / 1KB)) Ko) au lieu de l'ISO." -ForegroundColor Yellow; `$navigateur = `$true }
-    } catch {
-        Write-Host "Téléchargement refusé par l'hébergeur (`$(`$_.Exception.Message))." -ForegroundColor Yellow
-        if (Test-Path -LiteralPath `$fichier) { Remove-Item -LiteralPath `$fichier -Force -ErrorAction SilentlyContinue }
-        `$navigateur = `$true
-    }
-}
-if (`$navigateur) {
-    Start-Process `$pageLien
-    Write-Host ''
-    Write-Host "La page du fichier vient de s'ouvrir dans ton navigateur : clique sur « Download » pour télécharger `$nom." -ForegroundColor Green
-    Write-Host "Ensuite, vérifie l'empreinte avant d'installer : Get-FileHash -Algorithm SHA256 <chemin du fichier>, puis cherche « `$nom sha256 » pour la comparer." -ForegroundColor Yellow
-} else {
-    Write-Host 'Calcul de l''empreinte SHA-256...' -ForegroundColor Cyan
-    `$h = (Get-FileHash -LiteralPath `$fichier -Algorithm SHA256).Hash
-    Set-Content -LiteralPath (`$fichier + '.sha256.txt') -Value "`$h  `$nom"
-    Set-Content -LiteralPath '$($Script:FichierDernierIso -replace "'", "''")' -Value `$fichier
-    Write-Host ''; Write-Host "Terminé : `$fichier" -ForegroundColor Green
-    Write-Host "SHA-256 : `$h" -ForegroundColor Green
-    Write-Host 'Compare cette empreinte avec une source publique avant d''installer (le nom du fichier est celui de Microsoft, cherche « nom-du-fichier sha256 »).' -ForegroundColor Yellow
-    Start-Process explorer.exe -ArgumentList ('/select,"' + `$fichier + '"')
-}
-} catch { Write-Host ("Erreur : " + `$_.Exception.Message) -ForegroundColor Red }
-"@
-        Start-FenetrePowerShell "ISO massgrave.dev : $($prod.Nom)" $c -Toujours
-    }
     function New-XmlInstallation([hashtable]$OptionsXml, [string]$CompteSaisi, [switch]$PourWtg) {
         $esc = { param($s) [System.Security.SecurityElement]::Escape([string]$s) }
         $comp = { param($nom) "    <component name=""$nom"" processorArchitecture=""amd64"" publicKeyToken=""31bf3856ad364e35"" language=""neutral"" versionScope=""nonSxS"" xmlns:wcm=""http://schemas.microsoft.com/WMIConfig/2002/State"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" }
@@ -2313,15 +2138,27 @@ function Get-Lettre([int]$Disque, [int]$Numero) {
     throw "La partition $Numero n'a pas reçu de lettre de lecteur."
 }
 # Partition UEFI:NTFS (de Rufus) : permet aux PC UEFI de démarrer sur une partition NTFS.
+# Version figée (Rufus 4.15) et empreinte vérifiée à chaque fois : un fichier changé en route, ou laissé
+# dans le dossier temporaire par quelqu'un d'autre, n'est jamais écrit sur la clé.
+function Get-EmpreinteOctets([byte[]]$Octets) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return (($sha.ComputeHash($Octets) | ForEach-Object { $_.ToString('X2') }) -join '') } finally { $sha.Dispose() }
+}
 function Add-UefiNtfs([int]$Disque) {
     $img = Join-Path $dossierTemp 'uefi-ntfs.img'
-    if (-not (Test-Path -LiteralPath $img)) {
+    $attendu = '72683FA1250EEEA772D3399277B434D4E55BA8DD0DC926E52D817E701FC2EB9E'
+    $octets = $null
+    if (Test-Path -LiteralPath $img) { $octets = [IO.File]::ReadAllBytes($img) }
+    if (-not $octets -or (Get-EmpreinteOctets $octets) -ne $attendu) {
         Etape 'Téléchargement de UEFI:NTFS depuis github.com/pbatard/rufus' 9
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/pbatard/rufus/raw/master/res/uefi/uefi-ntfs.img' -OutFile $img
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/pbatard/rufus/v4.15/res/uefi/uefi-ntfs.img' -OutFile $img
+        $octets = [IO.File]::ReadAllBytes($img)
     }
-    $octets = [IO.File]::ReadAllBytes($img)
-    if ($octets.Length -lt 64KB -or $octets.Length -gt 4MB) { throw 'Image UEFI:NTFS invalide.' }
+    if ((Get-EmpreinteOctets $octets) -ne $attendu) {
+        Remove-Item -LiteralPath $img -Force -ErrorAction SilentlyContinue
+        throw 'Image UEFI:NTFS invalide (empreinte SHA-256 différente).'
+    }
     $p = Get-Partition -DiskNumber $Disque | Sort-Object Offset | Select-Object -Last 1
     $complet = New-Object byte[] ([Math]::Ceiling($octets.Length / 512) * 512)
     [Array]::Copy($octets, $complet, $octets.Length)
@@ -2851,36 +2688,8 @@ try {
         }
     }
 
-    # ----- Mise à jour de l'outil -----
-    $Script:FichierDepot = Join-Path $Script:Racine 'github-repo.txt'
-    function Get-DepotGitHub {
-        # github-repo.txt : à côté du script (version dossier, ou intégré au .exe), sinon dans ProgramData\Tweakium.
-        if ($Script:Integre) { $d = [string](Get-TexteInterne 'github-repo.txt'); if ($d.Trim() -match '^[\w.-]+/[\w.-]+$') { return $d.Trim() } }
-        foreach ($f in @($Script:FichierDepot, (Join-Path $Script:Dossier 'github-repo.txt'))) {
-            try { if (Test-Path -LiteralPath $f) { $d = (Get-Content -LiteralPath $f -Raw).Trim(); if ($d -match '^[\w.-]+/[\w.-]+$') { return $d } } } catch { }
-        }
-        return $null
-    }
-    function Start-MiseAJour([string]$Url, [string]$NouvelleVersion) {
-        if ($Url -notmatch '^https://(github\.com|objects\.githubusercontent\.com)/') { Open-Lien "https://github.com/$(Get-DepotGitHub)/releases/latest"; return }
-        $code = "`$url = '$($Url -replace "'", "''")'`r`n`$v = '$($NouvelleVersion -replace "'", "''")'`r`n`$exe = `$$($Script:ModeExe)`r`n" + @'
-try {
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $f = Join-Path (Join-Path $env:USERPROFILE 'Downloads') $(if ($exe) { "Tweakium-$v.exe" } else { "Tweakium-$v.zip" })
-    Write-Host "Téléchargement de la version $v..." -ForegroundColor Cyan
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $f
-    Write-Host "Fait : $f" -ForegroundColor Green
-    if ($exe) { Write-Host 'Ferme Tweakium et remplace l''ancien Tweakium.exe par celui-ci (tes réglages faits sont gardés dans ProgramData).' }
-    else { Write-Host 'Ferme Tweakium, décompresse ce fichier et remplace l''ancien dossier (tes réglages faits sont gardés dans ProgramData).' }
-    Start-Process explorer.exe "/select,`"$f`""
-} catch { Write-Host ('Erreur : ' + $_.Exception.Message) -ForegroundColor Red }
-'@
-        Start-FenetrePowerShell 'Mise à jour de Tweakium' $code -Toujours
-    }
     return
 }
 
-# Lancé à la main sans -Moteur ni -Console : l'interface graphique est dans Tweakium.exe ; menu texte en attendant.
-Write-Host "L'interface graphique de Tweakium est dans Tweakium.exe. Menu texte :" -ForegroundColor Yellow
-Start-Sleep -Seconds 2
-Start-ModeConsole
+# Lancé à la main sans -Moteur : l'interface est dans Tweakium.exe.
+Write-Host "Tweakium s'utilise depuis Tweakium.exe : ce script est son moteur." -ForegroundColor Yellow

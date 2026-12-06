@@ -8,4 +8,4 @@ Three scripts kept from **[Ultimate](https://github.com/FR33THYFR33THY/Ultimate)
 
 Each one works on a program that is already running or every time it starts.
 
-The only changes: downloads from the author's GitHub are replaced by the official page, and menus are translated. Everything else from Ultimate is rewritten as Tweakium switches and buttons.
+The only changes: downloads from the author's GitHub are replaced by the official page, menus are translated, and the scripts no longer relaunch themselves as administrator in a new PowerShell window (Tweakium already runs as administrator and runs them inside the app). Everything else from Ultimate is rewritten as Tweakium switches and buttons.

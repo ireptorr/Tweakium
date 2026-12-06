@@ -650,6 +650,7 @@ namespace Tweakium
             lignes.Children.Add(Ligne("E7BA", "Réglages défaits par Windows", "Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.", Defaits, false));
             lignes.Children.Add(LigneFermeture());
             lignes.Children.Add(LigneLancement());
+            lignes.Children.Add(LigneRaccourci());
             corps.Children.Add(lignes);
             // Toutes les notifications coupées dans Windows (réglage de Windows, ou « Désactiver toutes les notifications ») : on le dit.
             if (CoupeesDansWindows())
@@ -763,6 +764,48 @@ namespace Tweakium
             return Separer(g, false);
         }
 
+        // Raccourci du menu Démarrer : posé seulement sur demande (voir Programme.RaccourciMenu).
+        static FrameworkElement LigneRaccourci()
+        {
+            var g = U.Grille("Auto", "*", "Auto");
+            g.Margin = new Thickness(0, 10, 0, 10);
+            var ic = U.Glyphe("E718", 16, Coul.Sous);
+            ic.Margin = new Thickness(2, 2, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            var tx = new StackPanel();
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            tx.Children.Add(U.Gras("Tweakium dans le menu Démarrer", Coul.Texte, Police.Nom));
+            var ph = U.Texte("Ajoute Tweakium à la liste des applis du menu Démarrer, pour l'ouvrir sans chercher son dossier.", Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0));
+            ph.TextWrapping = TextWrapping.Wrap;
+            tx.Children.Add(ph);
+            var cb = Interrupteur.Creer("Coupé", "Activé");
+            cb.Margin = new Thickness(16, 0, 0, 0);
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.IsChecked = Programme.RaccourciPresent;
+            System.Windows.Automation.AutomationProperties.SetName(cb, L.T("Tweakium dans le menu Démarrer"));
+            cb.Click += delegate
+            {
+                bool oui = cb.IsChecked == true;
+                cb.IsEnabled = false;
+                string erreur = null;
+                U.FondSta(delegate { erreur = Programme.RaccourciMenu(oui); }, delegate
+                {
+                    cb.IsEnabled = true;
+                    if (erreur != null)
+                    {
+                        cb.IsChecked = !oui;
+                        Journal.Ecrire("Le raccourci du menu Démarrer n'a pas pu être " + (oui ? "créé" : "supprimé") + " : " + erreur, "Erreur");
+                        return;
+                    }
+                    string m = oui ? "Tweakium est dans le menu Démarrer." : "Tweakium n'est plus dans le menu Démarrer.";
+                    Journal.Ecrire(Programme.Simulation ? "(simulation) " + m + " Rien n'est écrit." : m, Programme.Simulation ? "Attention" : "OK");
+                    Toast.Montrer(m, null, Coul.Rubrique("À propos"), true);
+                });
+            };
+            U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, cb, 2);
+            return Separer(g, false);
+        }
+
         // ----- Lancer Tweakium avec Windows -----
         // Tâche planifiée « \Tweakium\Lancement », à l'ouverture de ta session et 30 secondes après : Tweakium tourne en
         // administrateur, et Windows ne lance jamais un programme administrateur depuis la clé Run sans le demander.
@@ -819,10 +862,13 @@ namespace Tweakium
         }
 
         // Tweakium.exe déplacé depuis : la tâche est refaite avec le nouveau chemin (au lancement, en arrière-plan).
+        // Seulement si l'exe qu'elle lançait n'existe plus : la tâche tourne en administrateur, une autre copie de
+        // Tweakium (téléchargée ailleurs, essai) ne doit pas pouvoir la reprendre pour elle sans que tu le demandes.
         static void VerifierLancement()
         {
             string exe = ExeDuLancement();
             if (string.IsNullOrEmpty(exe) || string.IsNullOrEmpty(Programme.Exe) || string.Equals(exe, Programme.Exe, StringComparison.OrdinalIgnoreCase)) return;
+            try { if (File.Exists(exe)) return; } catch { return; }
             LancerAvecWindows(true);
         }
 

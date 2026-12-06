@@ -2,8 +2,8 @@
 // L'interface ne fait jamais tourner PowerShell : elle lit le registre, les services et le matériel directement,
 // en arrière-plan. PowerShell (Tweakium.ps1 -Moteur, intégré au .exe) est chargé dans un fil à part et ne sert
 // qu'à appliquer / annuler les réglages et à lancer les actions (scripts Ultimate, winget, clé USB…).
-// Seuls sont écrits : tes réglages, journaux et profils (C:\ProgramData\Tweakium), et les scripts
-// Ultimate dans un dossier temporaire, uniquement quand tu en lances un.
+// Seuls sont écrits : tes réglages, journaux et profils (C:\ProgramData\Tweakium, réservé aux administrateurs),
+// et une copie des scripts Ultimate dans un dossier temporaire, seulement quand tu demandes à les voir.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -11,7 +11,9 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 
@@ -205,25 +207,119 @@ namespace Tweakium
         }
 
         // Raccourci « Tweakium » dans le menu Démarrer (tous les utilisateurs), mis à jour si le .exe a bougé.
-        static void RaccourciMenuDemarrer()
+        // ----- Raccourci du menu Démarrer (tous les utilisateurs) -----
+        // Posé seulement quand tu le demandes (À propos > Notifications), jamais en douce au lancement : un programme
+        // inconnu qui pose un raccourci vers lui-même à chaque démarrage ressemble, pour un antivirus, à un programme qui
+        // s'installe pour revenir. Au lancement, un raccourci déjà là est seulement remis sur ce Tweakium.exe quand celui
+        // qu'il visait n'existe plus (exe déplacé ou renommé) : lancer une autre copie ne le détourne pas.
+        public static string FichierRaccourci { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweakium.lnk"); } }
+        public static bool RaccourciPresent { get { try { return File.Exists(FichierRaccourci); } catch { return false; } } }
+
+        static object OuvrirRaccourci(out Type tr)
+        {
+            tr = null;
+            Type type = Type.GetTypeFromProgID("WScript.Shell");
+            if (type == null) return null;
+            object shell = Activator.CreateInstance(type);
+            object raccourci = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { FichierRaccourci });
+            tr = raccourci.GetType();
+            return raccourci;
+        }
+
+        static void EcrireRaccourci()
+        {
+            Type tr;
+            object raccourci = OuvrirRaccourci(out tr);
+            if (raccourci == null) throw new Exception("WScript.Shell");
+            tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
+            tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
+            tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
+            tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Tweakium : " + L.T("réglages de Windows simples et réversibles") });
+            tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
+        }
+
+        // null = fait ; sinon le message d'erreur. En simulation, rien n'est écrit.
+        public static string RaccourciMenu(bool oui)
+        {
+            if (Simulation) return null;
+            try
+            {
+                if (oui) EcrireRaccourci();
+                else if (File.Exists(FichierRaccourci)) File.Delete(FichierRaccourci);
+                Trace("Raccourci du menu Démarrer " + (oui ? "posé : " + Exe : "retiré."));
+                return null;
+            }
+            catch (Exception e) { Trace("Raccourci du menu Démarrer : " + e.Message); return e.Message; }
+        }
+
+        static void VerifierRaccourci()
         {
             try
             {
-                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweakium.lnk");
-                Type type = Type.GetTypeFromProgID("WScript.Shell");
-                if (type == null) return;
-                object shell = Activator.CreateInstance(type);
-                object raccourci = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
-                Type tr = raccourci.GetType();
+                if (Simulation || !File.Exists(FichierRaccourci)) return;
+                Type tr;
+                object raccourci = OuvrirRaccourci(out tr);
+                if (raccourci == null) return;
                 string cible = tr.InvokeMember("TargetPath", BindingFlags.GetProperty, null, raccourci, null) as string;
-                if (File.Exists(lnk) && string.Equals(cible, Exe, StringComparison.OrdinalIgnoreCase)) return;
-                tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
-                tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
-                tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
-                tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Tweakium : " + L.T("réglages de Windows simples et réversibles") });
-                tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
+                if (string.Equals(cible, Exe, StringComparison.OrdinalIgnoreCase)) return;
+                if (!string.IsNullOrEmpty(cible) && File.Exists(cible)) return;
+                EcrireRaccourci();
+                Trace("Raccourci du menu Démarrer remis sur " + Exe + " (l'ancien Tweakium.exe n'existe plus).");
             }
-            catch (Exception e) { Trace("Raccourci du menu Démarrer non créé : " + e.Message); }
+            catch (Exception e) { Trace("Raccourci du menu Démarrer non vérifié : " + e.Message); }
+        }
+
+        // ----- Droits du dossier de données (C:\ProgramData\Tweakium) -----
+        // Dans ProgramData, tout compte du PC peut créer des fichiers par défaut. Tweakium tourne en administrateur et
+        // relit ce dossier (état des réglages, préférences, outils téléchargés comme PresentMon) : un compte sans droits
+        // pourrait y poser un fichier que Tweakium lirait ou lancerait avec ses droits. Le dossier est donc réservé aux
+        // administrateurs et à Windows ; les autres comptes peuvent seulement le lire. Fait une fois (vérifié à chaque
+        // lancement), dans un fil à part qui finit son travail même si la fenêtre est fermée entre-temps.
+        static void ProtegerDossier()
+        {
+            try
+            {
+                var di = new DirectoryInfo(Dossier);
+                if (!di.Exists) return;
+                var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+                var systeme = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+                // Le fichier témoin n'est écrit qu'une fois tout le dossier passé : un travail interrompu (dossier verrouillé, PC
+                // éteint) est repris au lancement suivant.
+                string temoin = Path.Combine(Dossier, "droits-proteges.txt");
+                if (File.Exists(temoin) && DejaProtege(di.GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner), admins, systeme)) return;
+                var neuf = new DirectorySecurity();
+                neuf.SetOwner(admins);
+                neuf.SetAccessRuleProtection(true, false);
+                var h = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+                neuf.AddAccessRule(new FileSystemAccessRule(systeme, FileSystemRights.FullControl, h, PropagationFlags.None, AccessControlType.Allow));
+                neuf.AddAccessRule(new FileSystemAccessRule(admins, FileSystemRights.FullControl, h, PropagationFlags.None, AccessControlType.Allow));
+                neuf.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.ReadAndExecute, h, PropagationFlags.None, AccessControlType.Allow));
+                // OWNER RIGHTS : le compte qui a créé un fichier n'a pas plus de droits que les autres (il ne peut pas les rouvrir).
+                neuf.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier("S-1-3-4"), FileSystemRights.ReadAndExecute, h, PropagationFlags.None, AccessControlType.Allow));
+                var chrono = Stopwatch.StartNew();
+                di.SetAccessControl(neuf);
+                File.WriteAllText(temoin, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                Trace("Dossier de données réservé aux administrateurs, lecture seule pour les autres comptes (" + chrono.ElapsedMilliseconds + " ms).");
+            }
+            catch (Exception e) { Trace("Droits du dossier de données non changés : " + e.Message); }
+        }
+
+        static bool DejaProtege(DirectorySecurity s, SecurityIdentifier admins, SecurityIdentifier systeme)
+        {
+            if (!s.AreAccessRulesProtected) return false;
+            var o = s.GetOwner(typeof(SecurityIdentifier)) as SecurityIdentifier;
+            if (o == null || !(o.Equals(admins) || o.Equals(systeme))) return false;
+            const FileSystemRights ecrire = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.WriteAttributes |
+                FileSystemRights.WriteExtendedAttributes | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles |
+                FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+            foreach (FileSystemAccessRule r in s.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                if (r.AccessControlType != AccessControlType.Allow) continue;
+                var sid = r.IdentityReference as SecurityIdentifier;
+                if (sid != null && (sid.Equals(admins) || sid.Equals(systeme))) continue;
+                if ((r.FileSystemRights & ecrire) != 0) return false;
+            }
+            return true;
         }
 
         static void Erreur(string texte)
@@ -347,6 +443,11 @@ namespace Tweakium
                 trace.WriteLine("Tweakium " + Version + " : démarrage (" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + ")" + (Simulation ? " en simulation" : ""));
             }
             catch { }
+            try
+            {
+                new Thread(ProtegerDossier) { IsBackground = false, Name = "Droits du dossier" }.Start();
+            }
+            catch { }
             try { Trace(string.Format("avant le programme : {0} ms (démarrage Windows, .NET, antivirus)", (int)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds)); } catch { }
 
             int code = 0;
@@ -360,7 +461,7 @@ namespace Tweakium
                 Trace("fichiers lus en mémoire (empreinte " + Empreinte + ")");
                 L.Charger();
                 Environment.SetEnvironmentVariable("TWEAKIUM_EXE", Exe);
-                RaccourciMenuDemarrer();
+                VerifierRaccourci();
 
                 var app = new System.Windows.Application();
                 app.ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;

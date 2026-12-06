@@ -72,7 +72,6 @@ namespace Tweakium
                 rs.SessionStateProxy.SetVariable("TweakiumConfirmer", new Func<string, bool>(Confirmer));
                 // Scripts lancés sans fenêtre : leur texte va dans le journal du bas.
                 rs.SessionStateProxy.SetVariable("TweakiumSilencieux", new Action<string, string>(delegate (string titre, string code) { Silencieux.Lancer(titre, code); }));
-                rs.SessionStateProxy.SetVariable("TweakiumSilencieuxFichier", new Action<string, string>(delegate (string titre, string chemin) { Silencieux.LancerFichier(titre, chemin); }));
                 rs.SessionStateProxy.Path.SetLocation(Programme.Dossier);
                 Programme.Trace("moteur : PowerShell ouvert");
                 using (PowerShell ps = PowerShell.Create())

@@ -153,7 +153,8 @@ namespace Tweakium
             {
                 string code = "$s = Get-AuthenticodeSignature -LiteralPath '" + fichier.Replace("'", "''") + "'; [string]$s.Status + '|' + [string]$s.SignerCertificate.Subject";
                 string r = string.Join("", Silencieux.PowerShellInterne(code, 30000).ToArray()).Trim();
-                return r.StartsWith("Valid|", StringComparison.OrdinalIgnoreCase) && r.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0;
+                // L'organisation du certificat (O=) doit être Intel Corporation : « Intel » ailleurs dans le nom ne suffit pas.
+                return r.StartsWith("Valid|", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(r, @"(^|[|,]\s*)O=""?Intel Corporation""?\s*(,|$)", RegexOptions.IgnoreCase);
             }
             catch { return false; }
         }

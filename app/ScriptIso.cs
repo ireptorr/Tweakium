@@ -160,7 +160,10 @@ try {
     $flux = $res.ImageStream
     $total = [long]$res.BlockSize * [long]$res.TotalBlocks
 
-    Add-Type -TypeDefinition @'
+    # Flux d'écriture de l'ISO : la classe est dans Tweakium.exe (ScriptIso.cs), rien n'est compilé pendant le travail
+    # (Add-Type lance le compilateur C# et écrit une DLL dans le dossier temporaire, ce que surveillent les antivirus).
+    # Hors du .exe (essais qui chargent ce script tel quel) : compilée ici.
+    if (-not ('TweakiumFluxIso' -as [type])) { Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
@@ -179,7 +182,7 @@ public static class TweakiumFluxIso
     public static void Copier(object source, object dest, long octets) { ((IStream)source).CopyTo((IStream)dest, octets, IntPtr.Zero, IntPtr.Zero); }
     public static void Fermer(object dest) { var d = (IStream)dest; d.Commit(0); Marshal.ReleaseComObject(d); }
 }
-'@
+'@ }
     Write-Host ('Écriture de {0} ({1} Go)...' -f (Split-Path $sortie -Leaf), [Math]::Round($total / 1GB, 1)) -ForegroundColor Cyan
     if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
     $dest = [TweakiumFluxIso]::Creer($part)
@@ -408,4 +411,23 @@ try {
 }
 ";
     }
+}
+
+// Flux d'écriture du nouvel ISO (« Créer ton ISO », script ScriptIso.CodeCreer) : une copie exacte de la classe que le
+// script compilait avec Add-Type. Elle est dans l'exe pour que rien ne soit compilé pendant le travail (pas de csc.exe
+// lancé, pas de DLL écrite dans le dossier temporaire). Le script la trouve par son nom : [TweakiumFluxIso].
+public static class TweakiumFluxIso
+{
+    [System.Runtime.InteropServices.DllImport("shlwapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int SHCreateStreamOnFileEx(string fichier, uint mode, uint attributs, bool creer, System.Runtime.InteropServices.ComTypes.IStream modele, out System.Runtime.InteropServices.ComTypes.IStream flux);
+    // Fichier ouvert en écriture (STGM_CREATE | STGM_WRITE), vu comme un flux COM.
+    public static object Creer(string fichier)
+    {
+        System.Runtime.InteropServices.ComTypes.IStream f;
+        int hr = SHCreateStreamOnFileEx(fichier, 0x1001, 0x80, true, null, out f);
+        if (hr != 0) System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(hr);
+        return f;
+    }
+    public static void Copier(object source, object dest, long octets) { ((System.Runtime.InteropServices.ComTypes.IStream)source).CopyTo((System.Runtime.InteropServices.ComTypes.IStream)dest, octets, System.IntPtr.Zero, System.IntPtr.Zero); }
+    public static void Fermer(object dest) { var d = (System.Runtime.InteropServices.ComTypes.IStream)dest; d.Commit(0); System.Runtime.InteropServices.Marshal.ReleaseComObject(d); }
 }

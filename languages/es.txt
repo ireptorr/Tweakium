@@ -2277,7 +2277,6 @@ Installe le Lecteur Windows Media et les anciens composants multimédias dont ce
 Installe le module officiel Microsoft.WinGet.Client (PowerShell Gallery) puis répare winget. Nécessaire pour l'onglet Logiciels sur LTSC.	Instala el módulo oficial Microsoft.WinGet.Client (PowerShell Gallery) y luego repara winget. Necesario para la pestaña Programas en LTSC.
 Installe le pilote Nvidia en choisissant précisément ce qui est installé.	Instala el controlador Nvidia eligiendo con precisión lo que se instala.
 Installe le pilote depuis la page Pilotes, puis rouvre cette page.	Instala el driver desde la página Drivers y vuelve a abrir esta página.
-Installe le profil PowerShell 7 de l'auteur de WinUtil, depuis son dépôt GitHub officiel. Nécessite PowerShell 7.	Instala el perfil de PowerShell 7 del autor de WinUtil, desde su repositorio oficial de GitHub. Requiere PowerShell 7.
 Installe les applis du Store et de l'appli Xbox.	Instala las apps de la Store y de la app Xbox.
 Installe les briques de Windows dont beaucoup de jeux d'avant 2015 ont besoin pour démarrer : .NET Framework 3.5 (une bibliothèque de programmes) et DirectPlay (l'ancien jeu en réseau). Téléchargées chez Microsoft.	Instala las piezas de Windows que muchos juegos anteriores a 2015 necesitan para arrancar: .NET Framework 3.5 (una biblioteca de programas) y DirectPlay (el antiguo juego en red). Descargadas de Microsoft.
 Installe les langues de Windows.	Instala los idiomas de Windows.
@@ -2547,7 +2546,6 @@ Lance Linux et ses outils dans Windows.	Ejecuta Linux y sus herramientas dentro 
 Lance le Nettoyage de disque de Windows et supprime les anciennes versions des fichiers système gardées après chaque mise à jour.	Ejecuta el Liberador de espacio en disco de Windows y borra las versiones antiguas de los archivos del sistema guardadas tras cada actualización.
 Lance le désinstalleur du logiciel, puis cherche ce qu'il oublie (dossiers, raccourcis, registre, tâches, services). Tu vois tout avant : les fichiers vont dans la Corbeille, le reste est sauvegardé.	Ejecuta el desinstalador del programa y luego busca lo que olvida (carpetas, accesos directos, registro, tareas, servicios). Lo ves todo antes: los archivos van a la Papelera y el resto se guarda en una copia de seguridad.
 Lance le nettoyage de disque classique sur toutes les catégories sauf la Corbeille, le dossier Téléchargements et l'ancienne installation de Windows.	Ejecuta el liberador de espacio clásico en todas las categorías salvo la Papelera, la carpeta Descargas y la instalación antigua de Windows.
-Lance le vrai WinUtil depuis son adresse officielle (christitus.com/win), en anglais, pour MicroWin (ISO Windows allégée) et ce qui n'a pas de sens dans un outil déjà installé.	Ejecuta el verdadero WinUtil desde su dirección oficial (christitus.com/win), en inglés, para MicroWin (ISO de Windows aligerada) y lo que no tiene sentido en una herramienta ya instalada.
 Lance ton jeu et mets-toi toujours au même endroit (même carte, même scène). Choisis-le ici puis clique sur « Mesurer » : tu as 10 secondes pour revenir dans le jeu, la mesure se fait ensuite toute seule. Refais-la après tes réglages pour comparer.	Abre tu juego y colócate siempre en el mismo sitio (mismo mapa, misma escena). Elígelo aquí y haz clic en «Medir»: tienes 10 segundos para volver al juego y la medición se hace sola. Repítela después de tus ajustes para comparar.
 Lance tout seul des dépannages que Windows juge utiles (son, réseau, mises à jour) ou te les propose.	Ejecuta por su cuenta solucionadores que Windows considera útiles (sonido, red, actualizaciones) o te los propone.
 Lance tout seul des dépannages.	Ejecuta solucionadores de problemas por su cuenta.
@@ -5347,8 +5345,6 @@ Tâche planifiée	Tarea programada
 Tâches : bloquer les applis du Store	Tareas: bloquear las aplicaciones de la Store
 Tâches planifiées	Tareas programadas
 Tâches planifiées : fichiers .xml (Planificateur de tâches > Importer). Pare-feu : pare-feu.txt.	Tareas programadas: archivos .xml (Programador de tareas > Importar). Firewall: pare-feu.txt.
-Télécharge Autologon depuis live.sysinternals.com (Microsoft) et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Descarga Autologon desde live.sysinternals.com (Microsoft) y lo abre: tu sesión se abre sin contraseña. Cualquiera que encienda el PC entra en tu sesión.
-Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Descarga O&O ShutUp10++ desde el sitio oficial oo-software.com y lo lanza. Sus ajustes rojos rompen cosas: quédate con los recomendados.
 Télécharge discrètement en tâche de fond pour Windows Update, le Store, Defender, Edge et certains launchers.	Descarga discretamente en segundo plano para Windows Update, la Store, Defender, Edge y algunos launchers.
 Télécharge et installe les langues supplémentaires de Windows (affichage, clavier, voix).	Descarga e instala los idiomas adicionales de Windows (pantalla, teclado, voz).
 Télécharge et met à jour les cartes de l'appli Cartes de Windows pour les consulter sans Internet.	Descarga y actualiza los mapas de la aplicación Mapas de Windows para consultarlos sin Internet.
@@ -7588,3 +7584,24 @@ Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la 
 Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para tenerlo junto al reloj: Configuración de Windows > Personalización > Barra de tareas y activa Tweakium en los demás iconos.
 Compris	Entendido
 Ouvrir les paramètres	Abrir Configuración
+Tweakium dans le menu Démarrer	Tweakium en el menú Inicio
+Ajoute Tweakium à la liste des applis du menu Démarrer, pour l'ouvrir sans chercher son dossier.	Añade Tweakium a la lista de apps del menú Inicio, para abrirlo sin buscar su carpeta.
+Le raccourci du menu Démarrer n'a pas pu être créé : {*}	No se pudo crear el acceso directo del menú Inicio: {0}
+Le raccourci du menu Démarrer n'a pas pu être supprimé : {*}	No se pudo quitar el acceso directo del menú Inicio: {0}
+Tweakium est dans le menu Démarrer.	Tweakium está en el menú Inicio.
+Tweakium n'est plus dans le menu Démarrer.	Tweakium ya no está en el menú Inicio.
+(simulation) Tweakium est dans le menu Démarrer. Rien n'est écrit.	(simulación) Tweakium está en el menú Inicio. No se escribe nada.
+(simulation) Tweakium n'est plus dans le menu Démarrer. Rien n'est écrit.	(simulación) Tweakium ya no está en el menú Inicio. No se escribe nada.
+GitHub n'a pas donné l'empreinte de ce fichier : mise à jour refusée par prudence.	GitHub no dio la huella de este archivo: actualización rechazada por precaución.
+Le fichier reçu n'est pas signé par le même éditeur que ce Tweakium.	El archivo descargado no está firmado por el mismo editor que este Tweakium.
+Service TrustedInstaller remis comme Windows le livre (Tweakium avait été coupé en plein réglage).	Servicio TrustedInstaller restablecido como lo trae Windows (Tweakium se cortó en pleno ajuste).
+Clic droit de Tweakium : commande remise à jour (un nom de fichier ne peut plus y glisser de code).	Clic derecho de Tweakium: comando actualizado (un nombre de archivo ya no puede colar código).
+Télécharge Autologon depuis live.sysinternals.com (Microsoft), vérifie sa signature numérique et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Descarga Autologon desde live.sysinternals.com (Microsoft), comprueba su firma digital y lo abre: tu sesión se abre sin contraseña. Cualquiera que encienda el PC entra en tu sesión.
+Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com, vérifie sa signature numérique et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Descarga O&O ShutUp10++ desde el sitio oficial oo-software.com, comprueba su firma digital y lo lanza. Sus ajustes rojos rompen cosas: quédate con los recomendados.
+Copie la commande officielle qui installe le profil PowerShell 7 de l'auteur de WinUtil et ouvre sa page GitHub : colle-la dans PowerShell 7 (Terminal). Tweakium ne lance jamais lui-même un script venu d'Internet.	Copia el comando oficial que instala el perfil de PowerShell 7 del autor de WinUtil y abre su página de GitHub: pégalo en PowerShell 7 (Terminal). Tweakium nunca ejecuta por sí mismo un script venido de Internet.
+Copie la commande officielle de WinUtil (christitus.com/win) et ouvre sa page GitHub : colle-la dans Terminal (administrateur) pour MicroWin (ISO Windows allégée), en anglais. Tweakium ne lance jamais lui-même un script venu d'Internet.	Copia el comando oficial de WinUtil (christitus.com/win) y abre su página de GitHub: pégalo en Terminal (administrador) para MicroWin (ISO de Windows aligerada), en inglés. Tweakium nunca ejecuta por sí mismo un script venido de Internet.
+Autologon : signature de Microsoft valide.	Autologon: firma de Microsoft válida.
+O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: firma de O&O Software válida.
+Signature numérique invalide ({*}) : fichier rejeté.	Firma digital no válida ({0}): archivo rechazado.
+Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Comando copiado. Abre PowerShell 7 (Terminal), pégalo (clic derecho) y pulsa Intro. Su página de GitHub se acaba de abrir.
+Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Comando copiado. Clic derecho en el botón Inicio > Terminal (administrador), pégalo y pulsa Intro. La página de WinUtil se acaba de abrir.

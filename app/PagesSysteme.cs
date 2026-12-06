@@ -1739,18 +1739,12 @@ namespace Tweakium
         public static string Derniere;    // dernière version publiée sur GitHub
         public static bool Injoignable;   // la dernière recherche demandée n'a pas pu joindre GitHub (pas d'Internet…)
 
+        // Dépôt des mises à jour : seulement celui écrit dans l'exe. Plus de fichier github-repo.txt lu dans ProgramData :
+        // un fichier posé là par un autre programme aurait pu faire télécharger et installer un autre « Tweakium ».
         public static string Depot()
         {
-            var motif = new Regex(@"^[\w.-]+/[\w.-]+$");
             string d = (Programme.TexteInterne("github-repo.txt") ?? "").Trim();
-            if (motif.IsMatch(d)) return d;
-            try
-            {
-                string f = Path.Combine(Programme.Dossier, "github-repo.txt");
-                if (File.Exists(f)) { d = File.ReadAllText(f).Trim(); if (motif.IsMatch(d)) return d; }
-            }
-            catch { }
-            return null;
+            return Regex.IsMatch(d, @"^[\w.-]+/[\w.-]+$") ? d : null;
         }
 
         // Compare seulement les nombres du nom de version : « v4.1-beta » = 4.1, « 4.0.1.2 » = 4.0.1.2.
