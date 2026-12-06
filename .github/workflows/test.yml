@@ -344,7 +344,7 @@ jobs:
           if (-not $t.HasExited) { Stop-Process -Id $t.Id -Force }
           if (-not $ok) { throw 'The hidden start near the clock did not work.' }
       - name: What Defender saw
-        if: inputs.defender == 'yes'
+        if: always() && inputs.defender == 'yes'
         shell: powershell
         run: |
           Start-Sleep 10
