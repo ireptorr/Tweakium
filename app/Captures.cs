@@ -154,8 +154,8 @@ namespace Tweakium
                 plan.Add(new Etape { Theme = th[0], Page = "Nettoyage", Fichier = "nettoyage-" + th[1], Attente = 2500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-milieu-noir", Defiler = 700, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-bas-noir", Bas = true, Attente = 1600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-panneau-noir", Boite = "nettoyage:panneau", Attente = 1600 });
-            plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-panneau-blanc", Boite = "nettoyage:panneau", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-panneau-noir", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-panneau-blanc", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-tri-nom-noir", Boite = "nettoyage:tri-nom", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });

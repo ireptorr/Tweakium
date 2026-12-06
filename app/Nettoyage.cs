@@ -331,8 +331,8 @@ namespace Tweakium
                 bool toutJetable = r.Fichiers.All(k => reJetable.IsMatch(reVariable.Replace(k.Chemin, "")) || k.Motifs.All(x => reJetable.IsMatch(x)));
                 if (toutJetable) Poser(r, "Caches et journaux", "Les caches, journaux et fichiers temporaires de l'appli.", "L'appli les refait si besoin.", "S", true);
                 else if (r.DefautIni && string.IsNullOrEmpty(r.Avertissement))
-                    Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'après Winapp2, l'appli n'en a pas besoin ou les refait. La liste des fichiers est à droite. Mots de passe et cookies restent protégés.", "S", true);
-                else Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'autres fichiers de l'appli partent aussi (la liste est à droite) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.", "A", false);
+                    Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'après Winapp2, l'appli n'en a pas besoin ou les refait. Mots de passe et cookies restent protégés.", "S", true);
+                else Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'autres fichiers de l'appli partent aussi : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.", "A", false);
             }
             // Avertissement ou « pas par défaut » dans Winapp2 : au moins Prudence, jamais coché d'office.
             if (!string.IsNullOrEmpty(r.Avertissement) || !r.DefautIni)
