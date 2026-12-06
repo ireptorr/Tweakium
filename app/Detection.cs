@@ -58,6 +58,23 @@ namespace Tweakium
         {
             using (var k = Ouvrir(chemin)) return k == null ? new string[0] : k.GetValueNames();
         }
+
+        // Toutes les valeurs d'une clé, la clé ouverte une seule fois (règles du pare-feu : des centaines, voire des milliers ;
+        // les lire une par une avec Lire rouvrait la clé et relisait tous ses noms à chaque fois).
+        public virtual List<object> Valeurs(string chemin)
+        {
+            var l = new List<object>();
+            using (var k = Ouvrir(chemin))
+            {
+                if (k == null) return l;
+                foreach (string nom in k.GetValueNames())
+                {
+                    object v = k.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                    if (v != null) l.Add(v);
+                }
+            }
+            return l;
+        }
     }
 
     // Registre en mémoire (autotest) : rien n'est lu ni écrit sur le PC. Les vérifications qui ne passent pas par le
@@ -130,6 +147,11 @@ namespace Tweakium
             Dictionary<string, Valeur> d;
             return cles.TryGetValue(Normaliser(chemin), out d) ? d.Keys.ToArray() : new string[0];
         }
+        public override List<object> Valeurs(string chemin)
+        {
+            Dictionary<string, Valeur> d;
+            return cles.TryGetValue(Normaliser(chemin), out d) ? d.Values.Where(v => v.Donnee != null).Select(v => v.Donnee).ToList() : new List<object>();
+        }
     }
 
     public static class Detection
@@ -144,6 +166,7 @@ namespace Tweakium
             public readonly Dictionary<string, int> Comptes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             public string Id;                                // réglage en cours (pour les erreurs)
             public bool Attendre;                            // lectures lentes faites tout de suite (autotest, surveillance)
+            public readonly HashSet<string> Perimes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // réglages lus avec une lecture lente ancienne, refaite à côté
             internal readonly Dictionary<string, object> Cache = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             public RegistreSimule Simule { get { return Registre as RegistreSimule; } }
         }
@@ -231,7 +254,7 @@ namespace Tweakium
                             foreach (var p in l) p.Dispose();
                             return (l.Length > 0) == J.B(v, "Existe");
                         }
-                    case "Dns": return Dns(J.S(v, "Primaire"));
+                    case "Dns": return Dns(J.S(v, "Primaire"), c);
                     case "Flags": return Flags(v, c);
                     case "Souris": { var p = new int[3]; if (!Natif.SystemParametersInfo(0x0003, 0, p, 0)) return null; return p[2] == 0; }   // SPI_GETMOUSE : [2] = accélération
                 }
@@ -371,11 +394,7 @@ namespace Tweakium
             {
                 const string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules";
                 var l = new List<string>();
-                foreach (string nom in c.Registre.NomsValeurs(cle))
-                {
-                    object x; RegistryValueKind type;
-                    if (c.Registre.Lire(cle, nom, out x, out type)) l.Add(Reg.EnTexte(x));
-                }
+                foreach (object x in c.Registre.Valeurs(cle)) l.Add(Reg.EnTexte(x));
                 o = l; c.Cache["PareFeu"] = o;
             }
             return ((List<string>)o).Any(r => r.IndexOf(texte, StringComparison.OrdinalIgnoreCase) >= 0);
@@ -484,6 +503,7 @@ namespace Tweakium
                             if (o != null) U.Plus_tard(delegate { Statuts.Rafraichir(true); });
                         });
                     }
+                    if (c.Id != null) c.Perimes.Add(c.Id);
                     return l.Valeur;
                 }
             }
@@ -606,7 +626,22 @@ namespace Tweakium
         }
 
         // Premier DNS de la carte réseau qui mène à Internet (celle qui a une passerelle).
-        static bool? Dns(string primaire)
+        // DNS de la carte qui sort sur Internet, lu une fois par calcul (une dizaine de réglages DNS : relire toutes les cartes
+        // réseau pour chacun prenait ~20 ms à chaque fois). "" = pas de DNS IPv4 ; null = aucune carte reliée.
+        static bool? Dns(string primaire, Contexte c)
+        {
+            object o;
+            if (!c.Cache.TryGetValue("Dns", out o))
+            {
+                o = DnsActuel();
+                c.Cache["Dns"] = o;
+            }
+            string actuel = o as string;
+            if (actuel == null) return null;
+            return actuel == primaire;
+        }
+
+        static string DnsActuel()
         {
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
@@ -614,8 +649,7 @@ namespace Tweakium
                 var p = ni.GetIPProperties();
                 if (p.GatewayAddresses.Count == 0 || !p.GatewayAddresses.Any(g => g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !g.Address.Equals(System.Net.IPAddress.Any))) continue;
                 var dns = p.DnsAddresses.FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
-                if (dns == null) return false;
-                return dns.ToString() == primaire;
+                return dns == null ? "" : dns.ToString();
             }
             return null;
         }

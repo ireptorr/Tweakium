@@ -688,6 +688,77 @@ exit 3
             L("INFO    Nvidia : tests en " + (int)(DateTime.Now - debut).TotalMilliseconds + " ms");
         }
 
+        // ----- L'interrupteur suit le clic (Statuts.Poser, Direct) -----
+        // 1. Un état posé par Tweakium s'affiche tout de suite ; un calcul commencé avant l'écriture ne le défait pas ; le calcul
+        //    suivant relit le PC et le remplace. 2. En simulation : éteindre un réglage « Déjà fait » (remis comme Windows de base)
+        //    le montre éteint pendant le travail, puis juste après la réponse du moteur, sans attendre la relecture du PC (une à
+        //    deux secondes sur certains PC : l'interrupteur revenait sur « Déjà fait » et il fallait recliquer).
+        static void TesterInterrupteur(Action fin)
+        {
+            var debut = DateTime.Now;
+            int etape = 0, vus = 0;
+            Reglage r = null, d = null;
+            Action changes = null;
+            var m = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background);
+            m.Interval = TimeSpan.FromMilliseconds(15);
+            Action finir = delegate { m.Stop(); if (changes != null) Statuts.Changes -= changes; fin(); };
+            m.Tick += delegate
+            {
+                try
+                {
+                    if ((DateTime.Now - debut).TotalSeconds > 90) { Verifier(false, "interrupteur qui suit le clic : pas fini en 90 s (étape " + etape + ")"); finir(); return; }
+                    if (etape == 0)
+                    {
+                        if (Statuts.ParId.Count == 0 || Statuts.Calcul || Statuts.Appx == null) return;
+                        r = Cat.Reglages.FirstOrDefault(x => string.IsNullOrEmpty(x.Appx) && !Etat.Contient(x.Id) && Statuts.De(x.Id) != null);
+                        if (r == null) { L("INFO    interrupteur qui suit le clic : aucun réglage à essayer"); finir(); return; }
+                        changes = delegate
+                        {
+                            vus++;
+                            if (vus == 1)
+                            {
+                                Verifier(Statuts.De(r.Id) == "Essai", "calcul commencé avant l'écriture : l'état posé par Tweakium reste (« " + Statuts.De(r.Id) + " »)");
+                                Statuts.Rafraichir();   // commence après l'écriture : relit le PC
+                            }
+                            else if (vus == 2)
+                            {
+                                string s = Statuts.De(r.Id);
+                                Verifier(s != null && s != "Essai", "calcul suivant : l'état relu sur le PC remplace l'état posé (« " + s + " »)");
+                                etape = 2;
+                            }
+                        };
+                        Statuts.Rafraichir();
+                        Statuts.Poser(new[] { r.Id }, "Essai");
+                        Verifier(Statuts.De(r.Id) == "Essai", "état posé par Tweakium affiché tout de suite (" + r.Id + ")");
+                        Statuts.Changes += changes;
+                        etape = 1;
+                        return;
+                    }
+                    if (etape == 2)
+                    {
+                        if (!Programme.Simulation) { finir(); return; }
+                        if (Statuts.Calcul) return;
+                        d = Cat.Reglages.FirstOrDefault(x => !x.Masque && string.IsNullOrEmpty(x.Appx) && Materiel.Visible(x) && !Direct.EnCours.Contains(x.Id) && Direct.ModeRetour(x) == "Défaut");
+                        if (d == null) { L("INFO    interrupteur qui suit le clic : aucun réglage « Déjà fait » à remettre comme Windows de base sur cette machine"); finir(); return; }
+                        bool avant = Direct.Allume(d);
+                        Direct.Basculer(d, false, Coul.Sous);
+                        Verifier(avant && Direct.EnCours.Contains(d.Id) && !Direct.Allume(d), "clic sur « " + d.Nom + " » (Déjà fait) : l'interrupteur s'éteint tout de suite, pendant que Tweakium s'en occupe");
+                        etape = 3;
+                        return;
+                    }
+                    if (etape == 3)
+                    {
+                        if (Direct.EnCours.Contains(d.Id)) return;
+                        string s = Statuts.De(d.Id);
+                        Verifier(!Direct.Allume(d) && s == "Non appliqué", "juste après « remis comme Windows de base » : l'interrupteur reste éteint, sans attendre la relecture du PC (« " + s + " »)");
+                        finir();
+                    }
+                }
+                catch (Exception x) { Verifier(false, "interrupteur qui suit le clic : " + x.Message); finir(); }
+            };
+            m.Start();
+        }
+
         public static void Lancer(FenetrePrincipale f)
         {
             if (string.IsNullOrEmpty(Fichier)) return;
@@ -853,6 +924,9 @@ exit 3
             }
             else Interlocked.Increment(ref fini);
 
+            // 2 ter. L'interrupteur suit le clic (état posé tout de suite, pas défait par un calcul plus ancien).
+            TesterInterrupteur(delegate { Interlocked.Increment(ref fini); });
+
             // 3. Liens des ISO (lecture des pages seulement) et lien Microsoft (Fido), en arrière-plan.
             U.Fond(delegate
             {
@@ -895,7 +969,7 @@ exit 3
                 m.Interval = TimeSpan.FromMilliseconds(500);
                 m.Tick += delegate
                 {
-                    if (fini < 3 && (DateTime.Now - debut).TotalSeconds < 60) return;
+                    if (fini < 4 && (DateTime.Now - debut).TotalSeconds < 60) return;
                     m.Stop();
                     if (!moteurVu) Verifier(false, "script lancé par le moteur : pas de fin reçue");
                     if (fini < 1) Verifier(false, "script direct : pas de fin reçue");
