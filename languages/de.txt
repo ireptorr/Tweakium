@@ -7557,3 +7557,14 @@ Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce q
 À savoir	Gut zu wissen
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, die Kopie für „Diesen PC zurücksetzen“, alte Treiber und Updates, Absturzberichte (die Seite Diagnose nutzt sie): Du kannst sie auf der Seite Bereinigung auswählen.
 Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Ich messe noch die nicht ausgewählten Zeilen (alte Updates, Treiber…). Du kannst schon bereinigen.
+Achats suggérés	Kaufvorschläge
+Lecture automatique	Automatische Wiedergabe
+Quotas de stockage	Speicherkontingente
+Privacy Sandbox	Privacy Sandbox
+Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Kauf- und Preisvorschläge, die der Browser speichert. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Interessen, die der Browser für Werbung erraten hat. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Zählung des Platzes, den jede Website belegt. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Websites, auf denen der Browser gelernt hat, Videos von selbst zu starten. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Le navigateur les refait tout seul. Aucun effet visible.	Der Browser baut sie selbst neu auf. Keine sichtbare Wirkung.
+Le navigateur le refait tout seul. Aucun effet visible.	Der Browser baut ihn selbst neu auf. Keine sichtbare Wirkung.
+Le navigateur le réapprend en quelques visites.	Der Browser lernt es in ein paar Besuchen wieder.

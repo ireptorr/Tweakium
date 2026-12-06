@@ -256,6 +256,27 @@ namespace Tweakium
 
         static void Masquer(RegleNettoyage r, string pourquoi) { r.Masquee = true; r.Pourquoi = pourquoi; }
 
+        // Applis qui gardent des mots de passe, des clés ou des sessions (gestionnaires de mots de passe, portefeuilles de
+        // cryptomonnaie, FTP, SSH, VPN, messageries, e-mail) : jamais cherchées ni regardées, même pour leurs caches. Aller voir
+        // leurs dossiers les uns après les autres, c'est ce que font les logiciels qui volent les mots de passe : Defender
+        // prenait Tweakium pour l'un d'eux (Bearfoos) pendant l'analyse.
+        static readonly Regex reAppliSensible = new Regex(@"\b(password\w*|passwort\w*|kennwort\w*|bitwarden|dashlane|lastpass|keepass\w*|1password|roboform|enpass|nordpass|keeper password|sticky password"
+            + @"|bitcoin|electrum|exodus|ethereum|monero|litecoin|dogecoin|zcash|dash core|atomic wallet|coinomi|jaxx|guarda|ledger live|trezor|metamask|wasabi|wallets?"
+            + @"|filezilla|winscp|putty|mobaxterm|securecrt|termius|cuteftp|leapftp|absoluteftp|smartftp|flashfxp|ftp|sftp|ssh"
+            + @"|telegram|signal desktop|pidgin|whatsapp|element desktop|icq|jabber|skype|viber|authy|authenticator|outlook|thunderbird|foxmail|em client|mailbird)\b|vpn",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex reCheminSensible = new Regex(@"\\(bitcoin|electrum|exodus|ethereum|armory|atomic|coinomi|jaxx|guarda|ledger live|wasabi\w*|monero|zcash|litecoin|dogecoin"
+            + @"|telegram desktop|signal|whatsapp|filezilla|winscp|bitwarden|dashlane|lastpass|keepass\w*|1password|authy desktop|nordvpn|proton ?vpn|openvpn|mullvad vpn|foxmail|thunderbird"
+            + @"|\.ssh|\.aws|\.azure|\.kube|\.docker|\.gnupg|martin prikryl|simontatham|jabber)(\\|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static bool AppliSensible(RegleNettoyage r)
+        {
+            if (reAppliSensible.IsMatch(r.Nom)) return true;
+            foreach (string c in r.Detect) if (reCheminSensible.IsMatch(c.Split('|')[0])) return true;
+            foreach (string c in r.DetectFile) if (reCheminSensible.IsMatch(c)) return true;
+            foreach (var k in r.Fichiers) if (reCheminSensible.IsMatch(k.Chemin)) return true;
+            return false;
+        }
+
         static string CategorieDe(RegleNettoyage r)
         {
             if (r.Gestionnaire != null) return "Nettoyage de disque de Windows";
@@ -292,6 +313,7 @@ namespace Tweakium
                 return;
             }
             if (r.Fichiers.Count == 0) { Masquer(r, "registre seulement"); return; }
+            if (AppliSensible(r)) { Masquer(r, "appli qui garde des mots de passe, des clés ou des sessions : jamais regardée"); return; }
             // Navigateurs (et Thunderbird) : seulement les caches et la télémétrie. Le reste, ce sont tes données.
             if (r.Categorie == "Navigateurs")
             {
@@ -301,8 +323,14 @@ namespace Tweakium
                     Poser(r, "Cache", "Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.", "S", true);
                 else if (Regex.IsMatch(r.Nom, @"\sTelemetry$", RegexOptions.IgnoreCase))
                     Poser(r, "Télémétrie", "Les rapports d'utilisation que le navigateur prépare pour son éditeur.", "Aucun effet sur le navigateur.", "S", true);
-                else if (Regex.IsMatch(r.Nom, @"\s(Shopping Insights|Privacy Sandbox|Storage Quota Manager|Autoplay Preferences)$", RegexOptions.IgnoreCase))
-                    Poser(r, "Cache", "Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Aucun effet visible.", "S", true);
+                else if (Regex.IsMatch(r.Nom, @"\sShopping Insights$", RegexOptions.IgnoreCase))
+                    Poser(r, "Achats suggérés", "Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Le navigateur les refait tout seul. Aucun effet visible.", "S", true);
+                else if (Regex.IsMatch(r.Nom, @"\sPrivacy Sandbox$", RegexOptions.IgnoreCase))
+                    Poser(r, "Privacy Sandbox", "Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Le navigateur les refait tout seul. Aucun effet visible.", "S", true);
+                else if (Regex.IsMatch(r.Nom, @"\sStorage Quota Manager$", RegexOptions.IgnoreCase))
+                    Poser(r, "Quotas de stockage", "Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Le navigateur le refait tout seul. Aucun effet visible.", "S", true);
+                else if (Regex.IsMatch(r.Nom, @"\sAutoplay Preferences$", RegexOptions.IgnoreCase))
+                    Poser(r, "Lecture automatique", "Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Le navigateur le réapprend en quelques visites.", "S", true);
                 else { Masquer(r, "données personnelles du navigateur"); return; }
                 if (!r.DefautIni) r.ParDefaut = false;
                 return;
@@ -612,23 +640,25 @@ namespace Tweakium
             if (barre > 0) { chemin = detect.Substring(0, barre); valeur = detect.Substring(barre + 1); }
             int s = chemin.IndexOf('\\');
             string ruche = (s > 0 ? chemin.Substring(0, s) : chemin).ToUpperInvariant(), sous = s > 0 ? chemin.Substring(s + 1) : "";
-            var essais = new List<RegistryKey>();
+            var essais = new List<KeyValuePair<string, RegistryKey>>();
             try
             {
                 switch (ruche)
                 {
-                    case "HKCU": case "HKEY_CURRENT_USER": essais.Add(Registry.CurrentUser); break;
+                    case "HKCU": case "HKEY_CURRENT_USER": essais.Add(new KeyValuePair<string, RegistryKey>("HKCU", Registry.CurrentUser)); break;
                     case "HKLM": case "HKEY_LOCAL_MACHINE":
-                        essais.Add(RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64));
-                        essais.Add(RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32));
+                        essais.Add(new KeyValuePair<string, RegistryKey>("HKLM64", RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)));
+                        essais.Add(new KeyValuePair<string, RegistryKey>("HKLM32", RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32)));
                         break;
-                    case "HKCR": case "HKEY_CLASSES_ROOT": essais.Add(Registry.ClassesRoot); break;
-                    case "HKU": case "HKEY_USERS": essais.Add(Registry.Users); break;
+                    case "HKCR": case "HKEY_CLASSES_ROOT": essais.Add(new KeyValuePair<string, RegistryKey>(null, Registry.ClassesRoot)); break;
+                    case "HKU": case "HKEY_USERS": essais.Add(new KeyValuePair<string, RegistryKey>("HKU", Registry.Users)); break;
                 }
-                foreach (var b in essais)
+                foreach (var e in essais)
                 {
+                    var b = e.Value;
                     try
                     {
+                        if (e.Key != null && !PeutExisterCle(e.Key, b, sous)) continue;
                         using (var k = b.OpenSubKey(sous, false))
                         {
                             if (k == null) continue;
@@ -642,13 +672,77 @@ namespace Tweakium
             return false;
         }
 
+        // Une appli absente n'est pas cherchée chemin par chemin : ses premiers dossiers (sous AppData, Program Files…) ou ses
+        // premières clés (sous Software) sont d'abord cherchés dans la liste de leur parent, lue une seule fois par détection.
+        // Plus rapide, et plus de centaines d'essais d'ouvrir les dossiers d'applis précises (navigateurs, VPN…), ce que font
+        // les logiciels qui volent des mots de passe (voir AppliSensible).
+        static ConcurrentDictionary<string, HashSet<string>> listes = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        static volatile string[] racinesDetection;
+
+        static HashSet<string> Liste(string cle, Func<IEnumerable<string>> lire)
+        {
+            return listes.GetOrAdd(cle, delegate (string x)
+            {
+                try { return new HashSet<string>(lire(), StringComparer.OrdinalIgnoreCase); }
+                catch { return null; }   // illisible : on essaie le chemin comme avant
+            });
+        }
+
+        static string[] RacinesDetection()
+        {
+            var l = new List<string>();
+            foreach (string v in new[] { "localappdata", "appdata", "locallowappdata", "programdata", "programfiles", "commonprogramfiles", "documents", "userprofile" })
+                foreach (string x in Valeurs(v)) if (!string.IsNullOrEmpty(x) && x.Length > 3) l.Add(Norm(x));
+            return l.Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length).ToArray();
+        }
+
+        static bool PeutExister(string chemin)
+        {
+            var racines = racinesDetection;
+            if (racines == null) racinesDetection = racines = RacinesDetection();
+            string racine = racines.FirstOrDefault(x => chemin.Length > x.Length + 1 && chemin[x.Length] == '\\' && chemin.StartsWith(x, StringComparison.OrdinalIgnoreCase));
+            if (racine == null) return true;
+            string[] seg = chemin.Substring(racine.Length + 1).Split('\\');
+            string parent = racine;
+            for (int i = 0; i < seg.Length && i < 2; i++)
+            {
+                string d = parent;
+                var h = Liste("F|" + d, delegate { return Directory.EnumerateFileSystemEntries(d).Select(x => x.Substring(x.LastIndexOf('\\') + 1)); });
+                if (h == null) return true;
+                string s = seg[i];
+                if (Joker(s)) return h.Any(x => Correspond(x, s));
+                if (!h.Contains(s)) return false;
+                parent = parent + "\\" + s;
+            }
+            return true;
+        }
+
+        static bool PeutExisterCle(string ruche, RegistryKey b, string sous)
+        {
+            string[] seg = sous.Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+            string parent = "";
+            for (int i = 0; i < seg.Length && i < 4; i++)
+            {
+                string p = parent;
+                var h = Liste("R|" + ruche + "|" + p, delegate
+                {
+                    if (p.Length == 0) return b.GetSubKeyNames();
+                    using (var k = b.OpenSubKey(p, false)) return k == null ? new string[0] : k.GetSubKeyNames();
+                });
+                if (h == null) return true;
+                if (!h.Contains(seg[i])) return false;
+                parent = p.Length == 0 ? seg[i] : p + "\\" + seg[i];
+            }
+            return true;
+        }
+
         static bool FichierExiste(string chemin)
         {
             foreach (string c in Developper(chemin))
             {
                 try
                 {
-                    if (!LecteurPret(c)) continue;
+                    if (!LecteurPret(c) || !PeutExister(c)) continue;
                     if (!Joker(c)) { if (Directory.Exists(c) || File.Exists(c)) return true; continue; }
                     string parent = Path.GetDirectoryName(c), nom = Path.GetFileName(c);
                     if (string.IsNullOrEmpty(parent)) continue;
@@ -681,6 +775,8 @@ namespace Tweakium
         {
             var chrono = Stopwatch.StartNew();
             lecteurs = new ConcurrentDictionary<char, bool>();
+            listes = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            racinesDetection = null;
             var tout = Charger().Where(r => !r.Masquee).ToList();
             var garder = new bool[tout.Count];
             Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = Fils }, delegate (int i)
@@ -1117,6 +1213,17 @@ namespace Tweakium
                   && Protege(Path.Combine(Path.GetTempPath(), "Tweakium")) && !Protege(Path.Combine(Path.GetTempPath(), "autre")), "dossiers protégés (Documents, Téléchargements, Tweakium)");
                 V(Sensible(profil + @"\AppData\Local\Google\Chrome\User Data\Default\Network\Cookies") && Sensible(profil + @"\x\Login Data-journal") && Sensible(profil + @"\x\Local Storage\leveldb\000003.log")
                   && !Sensible(profil + @"\AppData\Local\Google\Chrome\User Data\Default\Cache\Cache_Data\f_000001"), "fichiers de connexion jamais touchés, caches oui");
+                var sens = new[] { "Winapp2:Bitwarden", "Winapp2:Telegram Desktop", "Winapp2:NordVPN", "Winapp2:FileZilla", "Winapp2:Bitcoin", "Winapp2:Thunderbird Caches" }.Select(R).ToList();
+                var discord = R("Winapp2:Discord");
+                V(sens.All(x => x != null && x.Masquee) && discord != null && !AppliSensible(discord), "applis à mots de passe, clés ou sessions (gestionnaires, portefeuilles, FTP, VPN, messageries, e-mail) jamais cherchées");
+                var natNav = new[] { "Caches", "Shopping Insights", "Privacy Sandbox", "Storage Quota Manager", "Autoplay Preferences" }.Select(x => R("Winapp2:Brave " + x)).Where(x => x != null && !x.Masquee).Select(x => x.Nature).ToList();
+                V(natNav.Count == 5 && natNav.Distinct().Count() == 5, "lignes d'un navigateur : une nature différente pour chacune (" + string.Join(", ", natNav.ToArray()) + ")");
+                listes = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                racinesDetection = null;
+                string absent = "Tweakium-absent-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+                V(!PeutExister(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\" + absent + "\\x") && PeutExister(Programme.Dossier + "\\x")
+                  && !PeutExisterCle("HKCU", Registry.CurrentUser, @"Software\" + absent) && PeutExisterCle("HKCU", Registry.CurrentUser, @"Software\Microsoft"),
+                  "détection : une appli absente est vue dans la liste de son dossier parent, sans essayer d'ouvrir son dossier");
 
                 // Essai réel dans un dossier à part : analyse, puis nettoyage (hors simulation).
                 string d = Path.Combine(Path.GetTempPath(), "tweakium-essai-nettoyage-" + Guid.NewGuid().ToString("N").Substring(0, 8));

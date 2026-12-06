@@ -7557,3 +7557,14 @@ Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce q
 À savoir	Bom saber
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, a cópia para «Restaurar o PC», os drivers e atualizações antigos, os relatórios de falhas (a página Diagnóstico usa eles): você pode escolhê-los na página Limpeza.
 Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Ainda estou medindo as linhas não marcadas (atualizações antigas, drivers…). Você já pode limpar.
+Achats suggérés	Compras sugeridas
+Lecture automatique	Reprodução automática
+Quotas de stockage	Cotas de armazenamento
+Privacy Sandbox	Privacy Sandbox
+Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	As sugestões de compra e de preço que o navegador guarda. Senhas, cookies, histórico e abas nunca são tocados.
+Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Os interesses que o navegador deduziu para a publicidade. Senhas, cookies, histórico e abas nunca são tocados.
+Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	A contagem do espaço que cada site ocupa. Senhas, cookies, histórico e abas nunca são tocados.
+Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Os sites onde o navegador aprendeu a iniciar os vídeos sozinho. Senhas, cookies, histórico e abas nunca são tocados.
+Le navigateur les refait tout seul. Aucun effet visible.	O navegador as refaz sozinho. Nenhum efeito visível.
+Le navigateur le refait tout seul. Aucun effet visible.	O navegador o refaz sozinho. Nenhum efeito visível.
+Le navigateur le réapprend en quelques visites.	O navegador o reaprende em poucas visitas.

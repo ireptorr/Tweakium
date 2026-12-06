@@ -8264,3 +8264,14 @@ Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce q
 À savoir	Good to know
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, the copy for “Reset this PC”, old drivers and updates, crash reports (the Diagnostics page uses them): you can pick them on the Cleanup page.
 Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Still measuring the unchecked lines (old updates, drivers…). You can already clean up.
+Achats suggérés	Shopping suggestions
+Lecture automatique	Autoplay
+Quotas de stockage	Storage quotas
+Privacy Sandbox	Privacy Sandbox
+Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	The shopping and price suggestions the browser keeps. Passwords, cookies, history and tabs are never touched.
+Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	The interests the browser guessed for advertising. Passwords, cookies, history and tabs are never touched.
+Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	The count of the space each site takes. Passwords, cookies, history and tabs are never touched.
+Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	The sites where the browser learned to start videos on its own. Passwords, cookies, history and tabs are never touched.
+Le navigateur les refait tout seul. Aucun effet visible.	The browser rebuilds them on its own. No visible effect.
+Le navigateur le refait tout seul. Aucun effet visible.	The browser rebuilds it on its own. No visible effect.
+Le navigateur le réapprend en quelques visites.	The browser learns it again in a few visits.
