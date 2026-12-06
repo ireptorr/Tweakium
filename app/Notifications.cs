@@ -795,7 +795,7 @@ namespace Tweakium
 
         // Essai sur une machine de GitHub (-EssaiIcone <dossier>) : la vraie icône près de l'horloge, mise à côté de l'horloge
         // (Windows 11), perdue dans le dos de Windows Forms puis l'Explorateur arrêté : elle doit revenir à chaque fois.
-        // Images de la barre des tâches : icone-1-posee.png, icone-2-apres-explorateur.png.
+        // Images de la barre des tâches : icone-0-cachee, icone-1-direct (réglage écrit), icone-2-reposee, icone-3-apres-explorateur.
         public static int EssaiIcone(string dossier)
         {
             var r = new List<string>();
@@ -804,6 +804,13 @@ namespace Tweakium
             try
             {
                 Directory.CreateDirectory(dossier);
+                // Une étape d'avant peut avoir laissé l'Explorateur arrêté : la barre des tâches doit être là pour commencer.
+                if (!AttendreBarre(1))
+                {
+                    System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
+                    r.Add("Explorer was not running: started (taskbar " + (AttendreBarre(30) ? "ready" : "STILL MISSING") + ").");
+                    Pomper(5000);
+                }
                 IconeHorloge.AutoriserBarreRecreee();
                 i = NouvelleIcone();
                 i.Visible = true;
@@ -818,15 +825,25 @@ namespace Tweakium
                 r.Add("Per-icon settings (Windows 11 tray): " + IconeHorloge.ReglagesParIcone);
                 if (IconeHorloge.ReglagesParIcone)
                 {
-                    List<string> e = null;
-                    for (int k = 0; k < 20 && e == null; k++) { Pomper(250); e = IconeHorloge.MettreEnAvant(new string[0]); }
-                    r.Add("Moved next to the clock: " + (e == null ? "Windows does not know the icon" : (e.Count == 0 ? "already there" : string.Join(", ", e.ToArray()))));
-                    ok &= e != null;
+                    int k = 0;
+                    while (k < 40 && IconeHorloge.Decrire().StartsWith("No entry")) { Pomper(250); k++; }
+                    r.Add("Windows knows the icon after " + (k * 250) + " ms: " + IconeHorloge.Decrire());
+                    Pomper(1500);
+                    ImageBarre(Path.Combine(dossier, "icone-0-cachee.png"));
+                    var e = IconeHorloge.MettreEnAvant(new string[0]);
+                    r.Add("Moved next to the clock: " + (e == null ? "Windows does not know the icon" : (e.Count == 0 ? "nothing to do" : string.Join(", ", e.ToArray()))));
+                    ok &= e != null && e.Count > 0;
+                    Pomper(3000);
+                    ImageBarre(Path.Combine(dossier, "icone-1-direct.png"));
                     IconeHorloge.Reposer(i);
+                    Pomper(2000);
+                    ImageBarre(Path.Combine(dossier, "icone-2-reposee.png"));
                     r.Add(IconeHorloge.Decrire());
+                    // Déjà mise en avant par Tweakium : on n'y retouche plus (le choix fait ensuite dans les Paramètres reste).
+                    var encore = IconeHorloge.MettreEnAvant(new HashSet<string>(e ?? new List<string>()));
+                    r.Add("Second pass leaves it alone: " + (encore != null && encore.Count == 0));
+                    ok &= encore != null && encore.Count == 0;
                 }
-                Pomper(1500);
-                ImageBarre(Path.Combine(dossier, "icone-1-posee.png"));
                 // Perdue sans que Windows Forms le sache (il la croit toujours là) : la garde la voit et la remet.
                 bool retiree = IconeHorloge.RetirerEnDouce(i);
                 bool absente = !IconeHorloge.Presente(i);
@@ -838,7 +855,7 @@ namespace Tweakium
                 foreach (var p in System.Diagnostics.Process.GetProcessesByName("explorer")) { try { p.Kill(); } catch { } }
                 r.Add("Explorer stopped.");
                 Pomper(4000);
-                if (System.Diagnostics.Process.GetProcessesByName("explorer").Length == 0)
+                if (!AttendreBarre(4))
                 {
                     System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
                     r.Add("Explorer started again by the test (Windows did not restart it).");
@@ -848,14 +865,29 @@ namespace Tweakium
                 for (; s < 45 && !revenue; s++) { Pomper(1000); revenue = IconeHorloge.Presente(i); }
                 r.Add("Back after Explorer restarted, on its own (TaskbarCreated): " + (revenue ? "yes, after " + s + " s" : "NO"));
                 ok &= revenue;
-                Pomper(3000);
-                ImageBarre(Path.Combine(dossier, "icone-2-apres-explorateur.png"));
+                Pomper(4000);
+                ImageBarre(Path.Combine(dossier, "icone-3-apres-explorateur.png"));
             }
             catch (Exception e) { r.Add("ERROR: " + e); ok = false; }
             finally { if (i != null) { try { i.Visible = false; i.Dispose(); } catch { } } }
             r.Add(ok ? "RESULT: OK" : "RESULT: FAILED");
             try { File.WriteAllLines(Path.Combine(dossier, "icone.txt"), r.ToArray(), new UTF8Encoding(false)); } catch { }
             return ok ? 0 : 1;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern IntPtr FindWindow(string classe, string titre);
+
+        // La barre des tâches est-elle là (au plus secondes secondes d'attente) ?
+        static bool AttendreBarre(int secondes)
+        {
+            var fin = DateTime.Now.AddSeconds(secondes);
+            do
+            {
+                if (FindWindow("Shell_TrayWnd", null) != IntPtr.Zero) return true;
+                Pomper(250);
+            } while (DateTime.Now < fin);
+            return false;
         }
 
         // Laisse passer les messages de Windows (TaskbarCreated, clics) pendant ms millisecondes.
