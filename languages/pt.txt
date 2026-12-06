@@ -7568,3 +7568,11 @@ Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de pa
 Le navigateur les refait tout seul. Aucun effet visible.	O navegador as refaz sozinho. Nenhum efeito visível.
 Le navigateur le refait tout seul. Aucun effet visible.	O navegador o refaz sozinho. Nenhum efeito visível.
 Le navigateur le réapprend en quelques visites.	O navegador o reaprende em poucas visitas.
+Afficher ou cacher les choix de cette appli	Mostrar ou ocultar as opções deste aplicativo
+choix	opções
+tout coché	tudo marcado
+rien de coché	nada marcado
+Musique téléchargée	Música baixada
+La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.	A música que você baixou no aplicativo para ouvir offline.
+Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.	Você terá que baixá-la de novo no aplicativo para ouvir sem Internet.
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage.	Windows.old, a cópia para «Restaurar o PC», os drivers e atualizações antigos: você pode escolhê-los na página Limpeza.

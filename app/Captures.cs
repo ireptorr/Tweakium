@@ -157,6 +157,8 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-panneau-noir", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-panneau-blanc", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-tri-nom-noir", Boite = "nettoyage:tri-nom", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-groupe-noir", Boite = "nettoyage:groupe", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-groupe-blanc", Boite = "nettoyage:groupe", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "nettoyage-confirmer-blanc", Boite = "nettoyage:confirmer", Attente = 1400 });
@@ -651,7 +653,7 @@ namespace Tweakium
             {
                 Boite.Construire(Nettoyage.ConfirmationExemple(), null).Show();
             }
-            else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom")
+            else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom" || e.Boite == "nettoyage:groupe")
             {
                 var pnt = f.PageDe("Nettoyage") as PageNettoyage;
                 if (pnt != null) pnt.PourCapture(e.Boite.Substring(10));

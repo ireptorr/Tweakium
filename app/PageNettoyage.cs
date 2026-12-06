@@ -1,8 +1,8 @@
 ﻿// Tweakium : page « Nettoyage » (catégorie Système), en une seule liste comme FluentCleaner. Les règles de Winapp2 et de
-// FluentCleaner, seulement pour les applis de ce PC : une ligne par appli et par type de fichiers, triable par nom ou par
-// taille. Un clic sur une ligne ouvre à droite ce qui part, ce qui se passe après, son risque et la liste des fichiers.
-// Coché d'office comme dans FluentCleaner (la corbeille comprise) ; seules les lignes rouges demandent avant d'être
-// cochées. Les lignes arrivent pendant l'analyse (plusieurs règles à la fois). Le moteur est dans Nettoyage.cs.
+// FluentCleaner, seulement pour les applis de ce PC : une ligne par appli, qui se déroule en ses choix (un par règle, chacun
+// avec sa case) quand elle en a plusieurs ; triable par nom ou par taille. Un clic sur un choix ouvre à droite ce qui part,
+// ce qui se passe après, son risque et la liste des fichiers. Coché d'office comme FluentCleaner au premier lancement ;
+// seules les lignes rouges demandent avant d'être cochées. Les lignes arrivent pendant l'analyse. Moteur : Nettoyage.cs.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,10 +26,25 @@ namespace Tweakium
             public string Nom;        // nom affiché (traduit), pour le tri
             public string Texte;      // pour la recherche
             public bool Visible = true;
+            public Groupe G;          // son appli
+            public TextBlock TNom, TSous;
             public long Octets { get { return R.Analyse == null ? 0 : Math.Max(0, R.Analyse.Octets); } }
         }
 
+        // Une appli et ses choix (ses règles), comme dans la colonne de FluentCleaner. Seule, une règle reste une ligne simple.
+        class Groupe
+        {
+            public string Cle;        // nom de l'appli (« Windows » pour tout Windows)
+            public readonly List<Ligne> Lignes = new List<Ligne>();
+            public Border Cadre, Risque;
+            public CheckBox Case;
+            public TextBlock Fleche, TNom, TSous, TTaille;
+            public long Octets { get { return Lignes.Sum(l => l.Octets); } }
+        }
+
         readonly List<Ligne> lignes = new List<Ligne>();
+        readonly List<Groupe> groupes = new List<Groupe>();
+        readonly HashSet<string> ouverts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // applis déroulées (gardé d'une analyse à l'autre)
         readonly HashSet<string> coches = new HashSet<string>();
         readonly Dictionary<string, bool> choix = new Dictionary<string, bool>();   // ce que la personne a coché ou décoché elle-même
         readonly ConcurrentQueue<RegleNettoyage> arrivees = new ConcurrentQueue<RegleNettoyage>();
@@ -49,6 +64,7 @@ namespace Tweakium
         // Les lignes cochées d'office sont mesurées d'abord : dès qu'elles sont là, l'analyse est « terminée » pour toi
         // (on peut nettoyer) ; les lignes non cochées les plus lentes (anciennes mises à jour, pilotes) finissent après.
         volatile List<RegleNettoyage> listeAnalyse;
+        Dictionary<string, string> clesGroupes;     // règle -> son appli, pour l'analyse en cours
         readonly HashSet<string> arrivesIds = new HashSet<string>();
         bool pretCoches;
         volatile int faites, totalRegles;
@@ -318,12 +334,14 @@ namespace Tweakium
             arreterAnalyse = false;
             pretCoches = false;
             listeAnalyse = null;
+            clesGroupes = null;
             arrivesIds.Clear();
             tempsAnalyse = 0;
             faites = 0; totalRegles = 0; vides = 0;
             RegleNettoyage x;
             while (arrivees.TryDequeue(out x)) { }
             lignes.Clear();
+            groupes.Clear();
             coches.Clear();
             FermerPanneau();
             Placer();
@@ -369,6 +387,8 @@ namespace Tweakium
                 if (c) coches.Add(r.Id);
                 var l = CreerLigne(r);
                 l.Visible = Correspond(l, TexteRecherche.ToLowerInvariant());
+                l.G = GroupeDe(r);
+                l.G.Lignes.Add(l);
                 lignes.Add(l);
                 nouvelles = true;
             }
@@ -391,20 +411,230 @@ namespace Tweakium
         // Prêt à nettoyer : analyse finie, ou du moins tout ce qui est coché est mesuré.
         bool Pret { get { return analysee && !enAnalyse || enAnalyse && pretCoches; } }
 
-        IEnumerable<Ligne> Ordre()
+        IEnumerable<T> Trie<T>(IEnumerable<T> l, Func<T, string> nom, Func<T, long> octets)
         {
             var cmp = StringComparer.Create(L.Culture, true);
-            if (triNom) return decroissant ? lignes.OrderByDescending(l => l.Nom, cmp) : lignes.OrderBy(l => l.Nom, cmp);
-            return decroissant ? lignes.OrderByDescending(l => l.Octets).ThenBy(l => l.Nom, cmp) : lignes.OrderBy(l => l.Octets).ThenBy(l => l.Nom, cmp);
+            if (triNom) return decroissant ? l.OrderByDescending(nom, cmp) : l.OrderBy(nom, cmp);
+            return decroissant ? l.OrderByDescending(octets).ThenBy(nom, cmp) : l.OrderBy(octets).ThenBy(nom, cmp);
         }
 
+        static string NomGroupe(Groupe g) { return g.Lignes.Count == 1 ? L.T(g.Lignes[0].R.Titre) : L.T(g.Cle); }
+
+        // Les applis dans l'ordre du tri ; sous une appli déroulée (ou pendant une recherche), ses choix dans le même ordre.
         void Placer()
         {
             if (pileLignes == null) return;
             pileLignes.Children.Clear();
-            foreach (var l in Ordre()) { l.Cadre.Visibility = l.Visible ? Visibility.Visible : Visibility.Collapsed; pileLignes.Children.Add(l.Cadre); }
+            bool cherche = TexteRecherche.Length > 0;
+            foreach (var l in lignes) Habiller(l, l.G != null && l.G.Lignes.Count > 1);
+            foreach (var g in Trie(groupes, NomGroupe, x => x.Octets))
+            {
+                var vis = Trie(g.Lignes.Where(l => l.Visible), l => l.Nom, l => l.Octets).ToList();
+                if (vis.Count == 0) continue;
+                if (g.Lignes.Count == 1) { pileLignes.Children.Add(vis[0].Cadre); continue; }
+                MajGroupe(g);
+                pileLignes.Children.Add(g.Cadre);
+                if (cherche || ouverts.Contains(g.Cle)) foreach (var l in vis) pileLignes.Children.Add(l.Cadre);
+            }
             pileLignes.Children.Add(piedListe);
             MajEntetes();
+        }
+
+        // Comme FluentCleaner : les choix d'une même appli sous une ligne d'appli qui se déroule. Tout Windows ensemble (ses
+        // règles et ses nettoyeurs) ; sinon le nom de l'appli (« Spotify » et « Spotify - Downloaded Songs »). Un nom qui en
+        // prolonge un autre (« Steam » et « Steam Installers ») ne rejoint son appli que s'ils sont détectés par le même
+        // dossier ou la même clé : « Opera GX » n'est pas « Opera », ni « Dark Manor » le jeu « DARK ».
+        static string CleGroupe(RegleNettoyage r)
+        {
+            if (r.Gestionnaire != null || r.Categorie == "Windows") return "Windows";
+            string a = (r.Titre ?? r.Nom).Trim();
+            int t = a.IndexOf(" - ", StringComparison.Ordinal);
+            return t > 0 ? a.Substring(0, t).Trim() : a;
+        }
+
+        // L'appli de chaque règle détectée, calculée une fois pour toute la liste (les lignes arrivent dans le désordre) : les
+        // noms les plus courts d'abord, pour que « Steam » existe avant « Steam Games » et « Steam Installers ».
+        static Dictionary<string, string> ClesGroupes(List<RegleNettoyage> liste)
+        {
+            var cles = new List<string>();
+            var detections = new List<HashSet<string>>();
+            var res = new Dictionary<string, string>();
+            foreach (var r in liste.OrderBy(x => CleGroupe(x).Length))
+            {
+                string k = CleGroupe(r);
+                var d = r.Detect.Concat(r.DetectFile).ToList();
+                int n = -1;
+                for (int i = 0; i < cles.Count && n < 0; i++)
+                {
+                    if (string.Equals(cles[i], k, StringComparison.OrdinalIgnoreCase)) n = i;
+                    else if (k != "Windows" && cles[i] != "Windows" && k.StartsWith(cles[i] + " ", StringComparison.Ordinal) && d.Any(x => detections[i].Contains(x))) n = i;
+                }
+                if (n < 0)
+                {
+                    n = cles.Count;
+                    cles.Add(k);
+                    detections.Add(new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                }
+                foreach (var x in d) detections[n].Add(x);
+                res[r.Id] = cles[n];
+            }
+            return res;
+        }
+
+        Groupe GroupeDe(RegleNettoyage r)
+        {
+            if (clesGroupes == null && listeAnalyse != null) clesGroupes = ClesGroupes(listeAnalyse);
+            string k;
+            if (clesGroupes == null || !clesGroupes.TryGetValue(r.Id, out k)) k = CleGroupe(r);
+            var g = groupes.FirstOrDefault(x => string.Equals(x.Cle, k, StringComparison.OrdinalIgnoreCase));
+            if (g != null) return g;
+            g = new Groupe { Cle = k };
+            CreerGroupe(g, r);
+            groupes.Add(g);
+            return g;
+        }
+
+        void Deplier(Groupe g)
+        {
+            if (!ouverts.Remove(g.Cle)) ouverts.Add(g.Cle);
+            Placer();
+        }
+
+        // Ligne d'une appli : case (tout ou rien ; à moitié si une partie est cochée), flèche, nom, combien de choix, taille.
+        void CreerGroupe(Groupe gr, RegleNettoyage r)
+        {
+            var g = Colonnes();
+            var cb = new CheckBox();
+            var stc = U.Style("Case");
+            if (stc != null) cb.Style = stc;
+            cb.VerticalAlignment = VerticalAlignment.Center;
+            cb.Click += delegate { U.Proteger(delegate { CocherGroupe(gr); }); };
+            cb.KeyDown += delegate (object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.Enter || (e.Key == Key.Right && !ouverts.Contains(gr.Cle)) || (e.Key == Key.Left && ouverts.Contains(gr.Cle))) { e.Handled = true; Deplier(gr); }
+            };
+            var ic = U.Icone(gr.Cle == "Windows" ? "E770" : GlypheDe(r), Couleur, 30, 8, 14);
+            ic.HorizontalAlignment = HorizontalAlignment.Left;
+
+            var textes = new StackPanel();
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 12, 0);
+            var haut = U.Pile(Orientation.Horizontal);
+            gr.TNom = U.Gras("", Coul.Texte, Police.Corps);
+            gr.TNom.TextWrapping = TextWrapping.NoWrap;
+            gr.TNom.TextTrimming = TextTrimming.CharacterEllipsis;
+            gr.Fleche = U.Glyphe("E76C", 10, Coul.Sous);
+            gr.Fleche.VerticalAlignment = VerticalAlignment.Center;
+            gr.Fleche.Margin = new Thickness(8, 1, 0, 0);
+            haut.Children.Add(gr.TNom);
+            haut.Children.Add(gr.Fleche);
+            gr.TSous = U.Texte("", Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 0));
+            gr.TSous.TextWrapping = TextWrapping.NoWrap;
+            gr.TSous.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(haut);
+            textes.Children.Add(gr.TSous);
+
+            gr.Risque = new Border();
+            gr.Risque.VerticalAlignment = VerticalAlignment.Center;
+            gr.TTaille = U.Gras("", Coul.Texte, Police.Corps);
+            gr.TTaille.TextWrapping = TextWrapping.NoWrap;
+            gr.TTaille.HorizontalAlignment = HorizontalAlignment.Right;
+            gr.TTaille.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, textes, 2); U.Cellule(g, gr.Risque, 3); U.Cellule(g, gr.TTaille, 4);
+
+            var cadre = new Border();
+            cadre.CornerRadius = new CornerRadius(8);
+            cadre.Padding = new Thickness(10, 7, 12, 7);
+            cadre.Margin = new Thickness(6, 1, 6, 1);
+            cadre.Background = Brushes.Transparent;
+            cadre.Child = g;
+            cadre.Cursor = Cursors.Hand;
+            cadre.ToolTip = L.T("Afficher ou cacher les choix de cette appli");
+            ToolTipService.SetInitialShowDelay(cadre, 900);
+            cadre.MouseEnter += delegate { cadre.Background = Coul.P(Coul.Survol); };
+            cadre.MouseLeave += delegate { cadre.Background = Brushes.Transparent; };
+            cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+            {
+                var src = e.OriginalSource as DependencyObject;
+                while (src != null && !ReferenceEquals(src, cadre))
+                {
+                    if (src is System.Windows.Controls.Primitives.ToggleButton || src is System.Windows.Controls.Primitives.ButtonBase) return;
+                    src = src is Visual ? VisualTreeHelper.GetParent(src) : null;
+                }
+                U.Proteger(delegate { Deplier(gr); });
+            };
+            gr.Cadre = cadre;
+            gr.Case = cb;
+        }
+
+        void MajGroupe(Groupe gr)
+        {
+            if (gr == null || gr.Cadre == null || gr.Lignes.Count < 2) return;
+            var ls = gr.Lignes;
+            int n = ls.Count, c = ls.Count(l => coches.Contains(l.R.Id));
+            gr.TNom.Text = L.T(gr.Cle);
+            gr.TSous.Text = L.T(U.Pluriel(n, "choix", "choix")) + " · " + (c == n ? L.T("tout coché") : c == 0 ? L.T("rien de coché") : L.T(U.Pluriel(c, "coché", "cochés")));
+            bool inconnue = gr.Octets == 0 && ls.Any(l => l.R.Analyse != null && l.R.Analyse.Octets < 0);
+            gr.TTaille.Text = inconnue ? L.T("taille inconnue") : U.Taille(gr.Octets);
+            bool ouvert = ouverts.Contains(gr.Cle) || TexteRecherche.Length > 0;
+            gr.Fleche.Text = U.Chr(ouvert ? "E70D" : "E76C");
+            System.Windows.Automation.AutomationProperties.SetName(gr.Case, L.T(gr.Cle));
+            maj = true;
+            gr.Case.IsChecked = c == 0 ? false : c == n ? (bool?)true : null;
+            maj = false;
+            // Le risque le plus haut parmi ce qui est coché : une ligne orange cochée se voit même appli repliée.
+            string niv = ls.Where(l => coches.Contains(l.R.Id)).Select(l => l.R.Niveau).OrderByDescending(x => x == "C" ? 2 : x == "A" ? 1 : 0).FirstOrDefault();
+            if (niv == "A" || niv == "C") { var rq = U.Risque(niv); rq.HorizontalAlignment = HorizontalAlignment.Left; gr.Risque.Child = rq; }
+            else gr.Risque.Child = null;
+        }
+
+        // La case d'une appli : tout coché -> tout décoché ; sinon tout coché, sauf les lignes rouges (elles se cochent à part).
+        void CocherGroupe(Groupe gr)
+        {
+            var possibles = gr.Lignes.Where(l => l.R.Niveau != "C").ToList();
+            bool oui = !(possibles.Count > 0 && possibles.All(l => coches.Contains(l.R.Id)));
+            maj = true;
+            try
+            {
+                foreach (var l in gr.Lignes)
+                {
+                    if (oui && l.R.Niveau == "C") continue;
+                    if (oui) coches.Add(l.R.Id); else coches.Remove(l.R.Id);
+                    choix[l.R.Id] = oui;
+                    l.Case.IsChecked = oui;
+                }
+            }
+            finally { maj = false; }
+            MajGroupe(gr);
+            MajCompteur();
+            MajEtat();
+        }
+
+        // Nom et sous-titre d'une ligne : seule, le nom de l'appli ; sous son appli, le choix (« Cache », « Downloaded Songs »,
+        // « Corbeille »…), en retrait.
+        void Habiller(Ligne l, bool enfant)
+        {
+            var r = l.R;
+            string nom, sous = SousTitreLigne(r);
+            if (!enfant || l.G.Cle == "Windows") nom = L.T(r.Titre);
+            else if (r.Categorie == "Navigateurs" && !string.IsNullOrEmpty(r.Nature)) { nom = L.T(r.Nature); sous = Fichiers(r); }
+            else
+            {
+                string reste = r.Nom.StartsWith(l.G.Cle, StringComparison.OrdinalIgnoreCase) ? r.Nom.Substring(l.G.Cle.Length).Trim(' ', '-', ':').Trim() : "";
+                if (reste.Length > 0) { nom = reste; sous = (string.IsNullOrEmpty(r.Nature) ? "" : L.T(r.Nature) + " · ") + Fichiers(r); }
+                else { nom = L.T(string.IsNullOrEmpty(r.Nature) ? r.Titre : r.Nature); sous = Fichiers(r); }
+            }
+            l.Nom = nom;
+            l.TNom.Text = nom;
+            l.TSous.Text = sous;
+            l.Cadre.Margin = new Thickness(enfant ? 44 : 6, 1, 6, 1);
+            l.Cadre.Visibility = Visibility.Visible;
+        }
+
+        static string Fichiers(RegleNettoyage r)
+        {
+            if (r.Gestionnaire != null) return L.T("Nettoyeur de Windows");
+            return r.Analyse == null ? "…" : L.T(U.Pluriel(r.Analyse.Fichiers, "fichier", "fichiers"));
         }
 
         // Comme FluentCleaner : un clic sur la colonne du tri inverse le sens ; l'autre colonne part du plus gros, ou de A.
@@ -450,10 +680,11 @@ namespace Tweakium
                 if (!Confirmer(r)) { maj = true; cb.IsChecked = false; maj = false; return; }
                 coches.Add(r.Id);
                 choix[r.Id] = true;
+                MajGroupe(l.G);
                 MajCompteur();
                 MajEtat();
             };
-            cb.Unchecked += delegate { if (maj) return; coches.Remove(r.Id); choix[r.Id] = false; MajCompteur(); MajEtat(); };
+            cb.Unchecked += delegate { if (maj) return; coches.Remove(r.Id); choix[r.Id] = false; MajGroupe(l.G); MajCompteur(); MajEtat(); };
             cb.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Ouvrir(l); } };
 
             var ic = U.Icone(GlypheDe(r), Couleur, 30, 8, 14);
@@ -506,7 +737,9 @@ namespace Tweakium
             };
             l.Cadre = cadre;
             l.Case = cb;
-            l.Texte = (l.Nom + " " + r.Titre + " " + r.Nom + " " + L.T(r.Nature ?? "") + " " + L.T(r.Explication ?? "") + " " + L.T(r.Categorie ?? "") + " " + L.T(Coul.NomNiveau(r.Niveau))).ToLowerInvariant();
+            l.TNom = nom;
+            l.TSous = sous;
+            l.Texte = (l.Nom + " " + CleGroupe(r) + " " + r.Titre + " " + r.Nom + " " + L.T(r.Nature ?? "") + " " + L.T(r.Explication ?? "") + " " + L.T(r.Categorie ?? "") + " " + L.T(Coul.NomNiveau(r.Niveau))).ToLowerInvariant();
             return l;
         }
 
@@ -573,6 +806,7 @@ namespace Tweakium
                 }
             }
             finally { maj = false; }
+            foreach (var g in groupes) MajGroupe(g);
             MajCompteur();
             MajEtat();
         }
@@ -591,6 +825,7 @@ namespace Tweakium
                 }
             }
             finally { maj = false; }
+            foreach (var g in groupes) MajGroupe(g);
             MajCompteur();
             MajEtat();
         }
@@ -778,11 +1013,8 @@ namespace Tweakium
         public override void QuandFiltre()
         {
             string q = TexteRecherche.ToLowerInvariant();
-            foreach (var l in lignes)
-            {
-                l.Visible = Correspond(l, q);
-                l.Cadre.Visibility = l.Visible ? Visibility.Visible : Visibility.Collapsed;
-            }
+            foreach (var l in lignes) l.Visible = Correspond(l, q);
+            Placer();
             MajCompteur();
         }
 
@@ -850,14 +1082,16 @@ namespace Tweakium
         }
 
         // ===================== Captures =====================
-        // null : panneau fermé, tri par taille ; « panneau » : la plus grosse ligne de fichiers ouverte ; « tri-nom » : tri par nom.
+        // null : panneau fermé, applis repliées, tri par taille ; « panneau » : la plus grosse ligne de fichiers ouverte ;
+        // « groupe » : une appli déroulée ; « tri-nom » : tri par nom.
         public void PourCapture(string quoi)
         {
             if (pileLignes == null) return;
             if (quoi == null)
             {
                 if (choisie != null) FermerPanneau();
-                if (triNom || !decroissant) { triNom = false; decroissant = true; Placer(); }
+                ouverts.Clear();
+                triNom = false; decroissant = true; Placer();
                 if (defileLignes != null) defileLignes.ScrollToHome();
                 return;
             }
@@ -865,7 +1099,14 @@ namespace Tweakium
             {
                 var l = lignes.Where(x => x.R.Gestionnaire == null && x.R.Analyse != null && x.R.Analyse.Exemples.Count > 0).OrderByDescending(x => x.Octets).FirstOrDefault()
                         ?? lignes.OrderByDescending(x => x.Octets).FirstOrDefault();
+                if (l != null && l.G != null && l.G.Lignes.Count > 1) { ouverts.Add(l.G.Cle); Placer(); }
                 if (l != null) Ouvrir(l);
+            }
+            else if (quoi == "groupe")
+            {
+                // La plus grosse appli qui a plusieurs choix, déroulée (Windows en dernier recours : elle en a beaucoup).
+                var g = groupes.Where(x => x.Lignes.Count > 1).OrderBy(x => x.Cle == "Windows" ? 1 : 0).ThenByDescending(x => x.Octets).FirstOrDefault();
+                if (g != null) { ouverts.Add(g.Cle); Placer(); }
             }
             else if (quoi == "tri-nom") { triNom = true; decroissant = false; Placer(); }
         }

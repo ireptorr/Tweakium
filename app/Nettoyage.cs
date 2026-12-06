@@ -163,6 +163,9 @@ namespace Tweakium
                     l.AddRange(Lire(t, f[1]));
                 }
                 foreach (var r in l) { try { Politique(r); } catch (Exception e) { r.Masquee = true; r.Pourquoi = "erreur : " + e.Message; } }
+                // Coché d'office exactement comme FluentCleaner au premier lancement (IsSelected = Default de l'ini), sans
+                // exception (choix d'Abel, 06/12) : la couleur et le texte de chaque ligne disent son risque.
+                foreach (var r in l) if (!r.Masquee) r.ParDefaut = r.DefautIni;
                 Programme.Trace("Nettoyage : " + l.Count + " règles lues, " + l.Count(x => !x.Masquee) + " montrées si l'appli est là");
                 regles = l;
                 return regles;
@@ -179,7 +182,7 @@ namespace Tweakium
         {
             "password", "credential", "cookie", "session", "autofill", "autocomplete", "form data", "login", "saved",
             "event log", "defender", "antivirus", "activation", "licen", "save game", "savegame", "saves", "screenshot",
-            "recording", "replay", "song", "offline", "bookmark", "extension", "wallet", "backup", "sync", "pinned tab",
+            "recording", "replay", "offline", "bookmark", "extension", "wallet", "backup", "sync", "pinned tab",
             "web storage", "permission", "drm", "playready", "certificate", "token", "keys", "download history", "progressive web"
         };
 
@@ -234,6 +237,7 @@ namespace Tweakium
         // { mots, nature, ce qui part, après, risque, coché d'office }.
         static readonly string[][] natures =
         {
+            new[] { @"downloaded songs|downloaded music", "Musique téléchargée", "La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.", "Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.", "A", "1" },
             new[] { @"recycle bin", "Corbeille", "Les fichiers mis à la corbeille.", "Ils ne pourront plus être récupérés.", "A", "1" },
             new[] { @"shader", "Shaders", "Les shaders compilés par les jeux et la carte graphique.", "Les jeux peuvent saccader quelques minutes, le temps de les refaire.", "A", "1" },
             new[] { @"thumbnail", "Miniatures", "Les petites images des photos et vidéos.", "Elles se refont toutes seules.", "S", "1" },
@@ -1127,7 +1131,7 @@ namespace Tweakium
                              .Select(r => "• " + Libelle(r) + " : " + r.Consequence).Distinct().Take(6).ToArray();
             if (savoir.Length > 0) c.Blocs.Add(new[] { "À savoir", string.Join("\n", savoir) });
             c.Blocs.Add(new[] { "Jamais touché", TexteJamais });
-            if (depuisAccueil) c.Blocs.Add(new[] { "Pas coché ici", "Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage." });
+            if (depuisAccueil) c.Blocs.Add(new[] { "Pas coché ici", "Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage." });
             if (depuisAccueil) c.Choix.Add(new Choix("Choisir sur la page", MessageBoxResult.No) { Lien = true, Glyphe = "E8FD" });
             c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Nettoyer (" + U.Taille(total) + ")", MessageBoxResult.Yes) { Principal = true, Glyphe = Glyphe });
@@ -1205,12 +1209,14 @@ namespace Tweakium
                 var montrees = tout.Where(x => !x.Masquee).ToList();
                 V(montrees.All(x => !string.IsNullOrEmpty(x.Explication) && !string.IsNullOrEmpty(x.Consequence) && !string.IsNullOrEmpty(x.Nature) && Categories.Contains(x.Categorie)),
                   montrees.Count + " règles montrables, chacune avec ce qui part, ce qui se passe après et sa catégorie");
-                V(montrees.All(x => !x.ParDefaut || (x.Niveau != "C" && (x.Gestionnaire != null || (x.DefautIni && string.IsNullOrEmpty(x.Avertissement))))), "rien de rouge, ni d'averti par Winapp2, coché d'office");
+                V(montrees.All(x => x.ParDefaut == x.DefautIni) && !montrees.Any(x => x.ParDefaut && x.Niveau == "C"), "coché d'office comme FluentCleaner (Default de l'ini), rien de rouge");
                 var corb = R(IdCorbeille);
                 var shad = R("Winapp2:Microsoft DirectX Shader Cache");
                 V(corb != null && !corb.Masquee && corb.ParDefaut && corb.Niveau == "A" && shad != null && shad.ParDefaut, "corbeille et cache des shaders cochés d'office, comme dans FluentCleaner");
                 var werF = R("Winapp2:Windows Error Reporting");
-                V(werF == null || !werF.ParDefaut, "rapports de plantage pas cochés d'office (la page Diagnostic s'en sert)");
+                V(werF == null || (werF.ParDefaut == werF.DefautIni && werF.Niveau == "A" && werF.Consequence.Contains("Diagnostic")), "rapports de plantage : comme FluentCleaner, en orange (la page Diagnostic s'en sert)");
+                var songs = R("Winapp2:Spotify - Downloaded Songs");
+                V(songs != null && !songs.Masquee && songs.Niveau == "A" && songs.Nature == "Musique téléchargée", "musique téléchargée de Spotify : montrée, en orange, comme dans FluentCleaner");
 
                 string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 V(Protege(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\My Games\\x") && Protege(Telechargements.DossierTelechargements) && Protege(Programme.Dossier)
