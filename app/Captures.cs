@@ -97,6 +97,13 @@ namespace Tweakium
             }
             foreach (var pg in new[] { new[] { "Diagnostic", "diagnostic" }, new[] { "Mesures", "mesures" }, new[] { "Pilotes", "pilotes" }, new[] { "Logiciels", "logiciels" }, new[] { "Menu clic droit", "menu" } })
                 plan.Add(new Etape { Theme = "Noir", Page = pg[0], Fichier = "page-" + pg[1] + "-bas-noir", Bas = true, Attente = 2600 });
+            // Page Pilotes avec les listes d'exemple : pilotes de chipset Intel de 2016 proposés par Windows Update alors que ceux
+            // installés (datés exprès du 18/07/1968) sont plus récents, et la liste des pilotes installés.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" } })
+            {
+                plan.Add(new Etape { Theme = th[0], Page = "Pilotes", Fichier = "pilotes-wu-" + th[1], Boite = "pilotes:wu", Attente = 3000 });
+                plan.Add(new Etape { Theme = th[0], Page = "Pilotes", Fichier = "pilotes-installes-" + th[1], Boite = "pilotes:inventaire", Attente = 3000 });
+            }
             // Pages À propos et Crédits refaites en cartes de couleur (haut, milieu et bas).
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
@@ -679,6 +686,16 @@ namespace Tweakium
             else if (e.Boite.StartsWith("desinstaller:", StringComparison.Ordinal))
             {
                 FenetreDesinstallation.Exemple(e.Boite.Substring(13)).Show();
+            }
+            else if (e.Boite.StartsWith("pilotes:", StringComparison.Ordinal))
+            {
+                // Page Pilotes : listes d'exemple (Windows Update et pilotes installés), puis la carte demandée en haut.
+                var pp = f.PageDe("Pilotes") as PagePilotes;
+                if (pp == null || pp.Defile == null) return;
+                pp.Exemple();
+                pp.Defile.UpdateLayout();
+                double y = pp.PositionSection(e.Boite.Substring(8));
+                if (y >= 0) pp.Defile.ScrollToVerticalOffset(y);
             }
             else if (e.Boite == "usage")
             {

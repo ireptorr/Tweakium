@@ -7611,3 +7611,8 @@ le pare-feu de Windows s'arrête avec lui.	el cortafuegos de Windows se detiene 
 •  {*}  (prudence)	•  {0}  (precaución)
 •  {*}  (risqué)	•  {0}  (arriesgado)
 Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Ningún antivirus si funciona: Windows ya no detiene los programas maliciosos.
+Plus ancien que celui installé	Más antiguo que el instalado
+Windows Update le propose parce qu'il classe les pilotes par date, mais celui installé est plus récent : l'installer te ferait revenir en arrière.	Windows Update lo propone porque ordena los controladores por fecha, pero el instalado es más reciente: instalarlo te haría volver atrás.
+Aucun pilote installé pour cet appareil	Ningún controlador instalado para este dispositivo
+Date inscrite dans le pilote : {*}. Ce n'est pas son âge : le fabricant met exprès une date très ancienne pour que Windows lui préfère tout autre pilote. Seule la version compte.	Fecha escrita en el controlador: {0}. No es su antigüedad: el fabricante pone a propósito una fecha muy antigua para que Windows prefiera cualquier otro controlador. Solo cuenta la versión.
+Fournisseur : {*}	Proveedor: {0}
