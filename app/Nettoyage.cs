@@ -779,7 +779,7 @@ namespace Tweakium
             racinesDetection = null;
             var tout = Charger().Where(r => !r.Masquee).ToList();
             var garder = new bool[tout.Count];
-            Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = Fils }, delegate (int i)
+            Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = fils }, delegate (int i)
             {
                 var r = tout[i];
                 bool d = false;
@@ -906,6 +906,10 @@ namespace Tweakium
             var gest = liste.Where(r => r.Gestionnaire != null)
                             .OrderBy(r => r.Gestionnaire.Equals("Update Cleanup", StringComparison.OrdinalIgnoreCase) ? 2 : r.ParDefaut ? 0 : 1).ToList();
             var fich = liste.Where(r => r.Gestionnaire == null).OrderBy(r => r.ParDefaut ? 0 : 1).ToList();
+            // Essais Defender sur GitHub seulement (test.yml, entrée cleanup) : seq = une règle à la fois ; sansnav = sans les navigateurs.
+            string essai = Environment.GetEnvironmentVariable("TWEAKIUM_ESSAI_NETTOYAGE") ?? "";
+            int fils = essai.Contains("seq") ? 1 : Fils;
+            if (essai.Contains("sansnav")) fich = fich.Where(r => r.Categorie != "Navigateurs").ToList();
             var tg = Task.Factory.StartNew(delegate ()
             {
                 foreach (var r in gest)
@@ -917,7 +921,7 @@ namespace Tweakium
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             try
             {
-                Parallel.ForEach(Partitioner.Create(fich, EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = Fils },
+                Parallel.ForEach(Partitioner.Create(fich, EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = fils },
                     delegate (RegleNettoyage r, ParallelLoopState etat)
                     {
                         if (arret != null && arret()) { etat.Stop(); return; }
@@ -930,7 +934,7 @@ namespace Tweakium
             try { tg.Wait(); } catch { }
             var lentes = liste.Where(r => r.Analyse != null && r.Analyse.Millisecondes >= 400).OrderByDescending(r => r.Analyse.Millisecondes).Take(8)
                               .Select(r => r.Nom + " " + r.Analyse.Millisecondes + " ms").ToArray();
-            Programme.Trace("Nettoyage : " + total + " règles analysées en " + chrono.ElapsedMilliseconds + " ms (fichiers : " + tFichiers + " ms, " + Fils + " fils)"
+            Programme.Trace("Nettoyage : " + total + " règles analysées en " + chrono.ElapsedMilliseconds + " ms (fichiers : " + tFichiers + " ms, " + fils + " fils" + (essai.Length > 0 ? ", essai " + essai : "") + ")"
                             + (lentes.Length > 0 ? " ; les plus lentes : " + string.Join(", ", lentes) : ""));
             if (progres != null) { lock (vp) { try { progres(total, total, null); } catch { } } }
         }
