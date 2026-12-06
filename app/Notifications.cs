@@ -384,7 +384,7 @@ namespace Tweakium
         // Windows peut la perdre (Explorateur qui redémarre) ou la refuser sans le dire (pas encore prêt à l'ouverture de
         // session) : tant qu'elle doit se voir, elle est vérifiée toutes les 15 secondes et remise si besoin (IconeHorloge.cs).
         static DispatcherTimer garde;
-        static bool verificationEnCours, enAvantFait;
+        static bool verificationEnCours, sansReglagesParIcone;
 
         static WF.NotifyIcon NouvelleIcone()
         {
@@ -473,19 +473,19 @@ namespace Tweakium
             });
         }
 
-        // Windows 11 : l'icône à côté de l'horloge, pas derrière la flèche ^ (une seule fois : ton choix dans les Paramètres
-        // de Windows reste le tien). Windows ne connaît l'icône qu'après l'avoir reçue : la garde réessaie si besoin.
+        // Windows 11 : l'icône à côté de l'horloge, pas derrière la flèche ^ (ni invisible quand la flèche est coupée). Une
+        // seule fois par icône que Windows connaît : ton choix dans ses Paramètres reste le tien. Windows ne connaît l'icône
+        // qu'après l'avoir reçue, et en voit une nouvelle si le .exe change de place : la garde regarde à chaque tour.
         static void MettreEnAvant()
         {
-            if (enAvantFait || Essais || icone == null) return;
+            if (sansReglagesParIcone || Essais || icone == null) return;
             var deja = new HashSet<string>(J.L(Prefs, "IconesEnAvant"), StringComparer.OrdinalIgnoreCase);
             var nouvelles = IconeHorloge.MettreEnAvant(deja);
             if (nouvelles == null)
             {
-                if (!IconeHorloge.ReglagesParIcone) enAvantFait = true;   // Windows 10 : il n'y a que la flèche ^
+                if (!IconeHorloge.ReglagesParIcone) sansReglagesParIcone = true;   // Windows 10 : il n'y a que la flèche ^
                 return;
             }
-            enAvantFait = true;
             if (nouvelles.Count == 0) return;
             foreach (string n in nouvelles) deja.Add(n);
             Prefs["IconesEnAvant"] = deja.ToArray();

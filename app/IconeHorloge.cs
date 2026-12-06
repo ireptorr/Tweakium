@@ -48,6 +48,8 @@ namespace Tweakium
         [DllImport("user32.dll")] static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, int message, int action, IntPtr infos);
         [DllImport("user32.dll")] static extern bool ChangeWindowMessageFilter(int message, int action);
         [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid dossier, uint options, IntPtr jeton, out IntPtr chemin);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr processus, int options, System.Text.StringBuilder chemin, ref int taille);
+        [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
 
         static readonly int TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
 
@@ -198,10 +200,12 @@ namespace Tweakium
         }
 
         // Le chemin vu par Windows est-il celui de ce Tweakium.exe ? Windows l'écrit parfois avec un dossier connu au début :
-        // « {B4BFCC3A-DB2C-424C-B029-7FE99A87C641}\Tweakium\Tweakium.exe » pour le Bureau.
+        // « {6D809377-6AF0-444B-8957-A3773F02200E}\Tweakium\Tweakium.exe » pour Program Files.
+        // Windows prend le chemin ACTUEL du .exe : s'il a été renommé ou déplacé pendant que Tweakium tourne (remplacé par
+        // une nouvelle version, par exemple), c'est une autre icône pour lui, cachée d'office. Les deux chemins comptent.
         static bool EstTweakium(string chemin)
         {
-            if (string.IsNullOrEmpty(chemin) || string.IsNullOrEmpty(Programme.Exe)) return false;
+            if (string.IsNullOrEmpty(chemin)) return false;
             var m = Regex.Match(chemin, @"^\{([0-9A-Fa-f\-]{36})\}\\(.*)$");
             if (m.Success)
             {
@@ -210,7 +214,19 @@ namespace Tweakium
                 chemin = System.IO.Path.Combine(dossier, m.Groups[2].Value);
             }
             try { chemin = System.IO.Path.GetFullPath(chemin); } catch { }
-            return string.Equals(chemin, Programme.Exe, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(chemin, Programme.Exe, StringComparison.OrdinalIgnoreCase) || string.Equals(chemin, CheminActuel(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Où est le .exe de ce Tweakium maintenant (Assembly.Location garde le chemin du lancement).
+        static string CheminActuel()
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder(1024);
+                int n = sb.Capacity;
+                return QueryFullProcessImageName(GetCurrentProcess(), 0, sb, ref n) ? sb.ToString(0, n) : null;
+            }
+            catch { return null; }
         }
 
         static string DossierConnu(Guid g)
