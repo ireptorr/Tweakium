@@ -1537,7 +1537,7 @@ namespace Tweakium
         // Le pilote proposé est-il plus ancien que celui installé sur chaque appareil visé (ou le même) ? Windows Update
         // classe les pilotes par date : un pilote Intel de 2016 (10.1.1.38) passe donc avant le 10.1.11.3 installé, daté de
         // 1968. On compare les versions, et seulement entre pilotes du même fabricant (un pilote de marque qui remplace celui
-        // de Windows reste proposé, comme avant).
+        // de Windows reste proposé, comme avant). Un pilote plus ancien n'est pas montré.
         public static bool PlusAncien(string titre, string fournisseur, DateTime? date, List<PiloteInstalle> installes)
         {
             if (installes == null || installes.Count == 0) return false;
@@ -1630,7 +1630,7 @@ namespace Tweakium
             if (boutonInstallerWU != null) boutonInstallerWU.IsEnabled = false;
             if (erreur != null) { zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Rouge, "E7BA", "Windows Update n'a pas répondu", erreur).Cadre); return; }
             var vrais = liste.Where(x => !EstSurcouche(x)).ToList();
-            // Les plus anciens que ceux installés restent dans la liste, en bas et pas cochés : ce ne sont pas des mises à jour.
+            // Les plus anciens que ceux installés (ou les mêmes) ne sont pas montrés : ce ne sont pas des mises à jour.
             var nouveaux = vrais.Where(x => !x.PlusAncien).ToList();
             if (nouveaux.Count == 0)
             {
@@ -1641,7 +1641,7 @@ namespace Tweakium
             }
             else
                 zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Orange, "E896", U.Pluriel(nouveaux.Count, "pilote plus récent", "pilotes plus récents"), "Coche ceux à installer, puis « Installer la sélection ».").Cadre);
-            if (vrais.Count > 0)
+            if (nouveaux.Count > 0)
             {
                 // Une ligne par pilote : case, nom, date et taille à droite, dans un cadre arrondi.
                 var cadre = new Border();
@@ -1651,7 +1651,7 @@ namespace Tweakium
                 cadre.Background = Coul.P(Coul.Surface);
                 cadre.Margin = new Thickness(0, 0, 0, 8);
                 var pile = new StackPanel();
-                foreach (var u in nouveaux.Concat(vrais.Where(x => x.PlusAncien)))
+                foreach (var u in nouveaux)
                 {
                     bool firmware = u.Classe == "Firmware";
                     var g = U.Grille("Auto", "*", "Auto");
@@ -1660,7 +1660,7 @@ namespace Tweakium
                     if (stc != null) cb.Style = stc;
                     cb.VerticalAlignment = VerticalAlignment.Center;
                     cb.Margin = new Thickness(0, 0, 12, 0);
-                    cb.IsChecked = !firmware && !u.PlusAncien;
+                    cb.IsChecked = !firmware;
                     System.Windows.Automation.AutomationProperties.SetName(cb, u.Titre);
                     var t = U.Texte(u.Titre, Coul.Texte, Police.Corps);
                     t.TextWrapping = TextWrapping.NoWrap;
@@ -1669,13 +1669,11 @@ namespace Tweakium
                     string installe = TexteInstalle(u);
                     t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur) + (installe == null ? "" : "\n" + installe);
                     // Taille en Ko sous 1 Mo : un pilote de chipset pèse une soixantaine de Ko (« 0 Mo » avant).
-                    var info = U.Texte(string.Join("  ·  ", new[] { firmware ? L.T("Micrologiciel") : null, u.PlusAncien ? L.T("Plus ancien que le tien") : null, u.Date, u.Taille > 0 ? U.Taille(u.Taille) : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), firmware || u.PlusAncien ? Coul.Orange : Coul.Discret, Police.Petit);
+                    var info = U.Texte(string.Join("  ·  ", new[] { firmware ? L.T("Micrologiciel") : null, u.Date, u.Taille > 0 ? U.Taille(u.Taille) : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), firmware ? Coul.Orange : Coul.Discret, Police.Petit);
                     info.TextWrapping = TextWrapping.NoWrap;
                     info.Margin = new Thickness(12, 0, 0, 0);
                     info.VerticalAlignment = VerticalAlignment.Center;
                     if (firmware) cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
-                    else if (u.PlusAncien) cb.ToolTip = L.T("Windows Update le propose parce qu'il classe les pilotes par date, mais celui installé est plus récent : l'installer te ferait revenir en arrière.");
-                    if (u.PlusAncien) info.ToolTip = cb.ToolTip;
                     U.Cellule(g, cb, 0); U.Cellule(g, t, 1); U.Cellule(g, info, 2);
                     var ligne = new Border();
                     ligne.Padding = new Thickness(14, 8, 14, 8);
