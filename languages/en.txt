@@ -8275,7 +8275,6 @@ Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de pa
 Le navigateur les refait tout seul. Aucun effet visible.	The browser rebuilds them on its own. No visible effect.
 Le navigateur le refait tout seul. Aucun effet visible.	The browser rebuilds it on its own. No visible effect.
 Le navigateur le réapprend en quelques visites.	The browser learns it again in a few visits.
-Afficher ou cacher les choix de cette appli	Show or hide this app's choices
 choix	choices
 tout coché	all checked
 rien de coché	nothing checked
@@ -8283,3 +8282,8 @@ Musique téléchargée	Downloaded music
 La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.	The music you downloaded in the app to listen to offline.
 Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.	You will have to download it again in the app to listen to it without Internet.
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage.	Windows.old, the copy for “Reset this PC”, old drivers and updates: you can pick them on the Cleanup page.
+Voir cette appli et ses choix	See this app and its choices
+Nettoyer ce qui est coché ici	Clean what is checked here
+Ses choix	Its choices
+Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Click a choice to see what goes, what happens afterwards and its risk.
+pas coché	not checked

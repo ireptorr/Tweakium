@@ -7568,7 +7568,6 @@ Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de pa
 Le navigateur les refait tout seul. Aucun effet visible.	El navegador las rehace solo. Ningún efecto visible.
 Le navigateur le refait tout seul. Aucun effet visible.	El navegador lo rehace solo. Ningún efecto visible.
 Le navigateur le réapprend en quelques visites.	El navegador lo vuelve a aprender en pocas visitas.
-Afficher ou cacher les choix de cette appli	Mostrar u ocultar las opciones de esta aplicación
 choix	opciones
 tout coché	todo marcado
 rien de coché	nada marcado
@@ -7576,3 +7575,8 @@ Musique téléchargée	Música descargada
 La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.	La música que descargaste en la aplicación para escucharla sin conexión.
 Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.	Tendrás que volver a descargarla en la aplicación para escucharla sin Internet.
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage.	Windows.old, la copia para «Restablecer este PC», los controladores y actualizaciones antiguos: puedes elegirlos en la página Limpieza.
+Voir cette appli et ses choix	Ver esta aplicación y sus opciones
+Nettoyer ce qui est coché ici	Limpiar lo que está marcado aquí
+Ses choix	Sus opciones
+Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Haz clic en una opción para ver lo que se borra, lo que pasa después y su riesgo.
+pas coché	sin marcar
