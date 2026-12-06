@@ -1496,7 +1496,7 @@ if ($Moteur) {
             $o.Presets = Get-ListeTexte $t.Presets
             $o.Sources = Get-ListeTexte $t.Sources
             $o.Usages = Get-ListeTexte $t.Usages
-            $o.Masque = [bool]$t.Masque; $o.Retire = [bool]$t.Retire; $o.Irreversible = [bool]$t.Irreversible; $o.Redemarrage = [bool]$t.Redemarrage
+            $o.Masque = [bool]$t.Masque; $o.Irreversible = [bool]$t.Irreversible; $o.Redemarrage = [bool]$t.Redemarrage
             $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab; $o.AuChoix = [bool]$t.AuChoix
             $o.Script =[bool]($t.Appliquer -or $t.RegistreDynamique -or $t.Fonctions)
             $o.Registre = @(foreach ($r in @($t.Registre)) {

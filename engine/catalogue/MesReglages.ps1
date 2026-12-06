@@ -589,6 +589,55 @@ $Script:Tweaks = @(
         }
     }
     @{
+        Id = 'ExclusionsJeux'; Categorie = 'Jeu et performances'; Impact = 'Petit gain'; Niveau = 'A'
+        Verifier = 'Aucun'   # la liste des dossiers de jeux change d'un PC à l'autre, et Defender cache ses exclusions
+        Nom = 'Ne plus analyser les dossiers de jeux avec l''antivirus de Windows'
+        Description = "Ajoute à Microsoft Defender une exclusion pour les dossiers de jeux trouvés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA, Xbox, Riot) et pour les caches de shaders des pilotes Nvidia et AMD : les chargements, les compilations de shaders et les mises à jour de jeux ne sont plus freinés par l'analyse de chaque fichier. Les dossiers sont cherchés au moment d'appliquer : après avoir ajouté une bibliothèque de jeux, annule puis réapplique."
+        Risque = "Ce qui est dans ces dossiers n'est plus analysé : n'y mets que des jeux de sources sûres. Les caches de shaders sont des dossiers où n'importe quel programme peut écrire. Sans effet si tu utilises un autre antivirus que Defender."
+        Presets = @('Agressif')
+        Appliquer = {
+            param($d)
+            $dossiers = New-Object System.Collections.Generic.List[string]
+            $ajouter = { param($p) if ($p) { $p = ([string]$p).TrimEnd('\'); if ((Test-Path -LiteralPath $p) -and -not $dossiers.Contains($p)) { $dossiers.Add($p) } } }
+            # Steam : dossier principal et autres bibliothèques (libraryfolders.vdf).
+            $steam = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction SilentlyContinue).SteamPath
+            if ($steam) {
+                $steam = $steam -replace '/', '\'
+                & $ajouter (Join-Path $steam 'steamapps\common')
+                $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+                if (Test-Path -LiteralPath $vdf) {
+                    foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) { & $ajouter (Join-Path ($m.Groups[1].Value -replace '\\\\', '\') 'steamapps\common') }
+                }
+            }
+            # Epic Games : un fichier .item par jeu installé.
+            $manifestes = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests'
+            foreach ($f in @(Get-ChildItem -LiteralPath $manifestes -Filter '*.item' -ErrorAction SilentlyContinue)) {
+                try { & $ajouter (Get-Content -LiteralPath $f.FullName -Raw | ConvertFrom-Json).InstallLocation } catch { }
+            }
+            # GOG, Ubisoft Connect, EA.
+            foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SOFTWARE\WOW6432Node\GOG.com\Games' -ErrorAction SilentlyContinue)) { & $ajouter (Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).path }
+            foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs' -ErrorAction SilentlyContinue)) { & $ajouter (Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).InstallDir }
+            & $ajouter (Join-Path $env:ProgramFiles 'EA Games')
+            # Xbox (Game Pass) et Riot : un dossier à la racine d'un disque.
+            foreach ($r in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) { foreach ($n in 'XboxGames', 'Riot Games') { & $ajouter (Join-Path $r.Root $n) } }
+            # Caches de shaders des pilotes, écrits pendant les parties (liste de GamingPCSetup, plus le dossier des pilotes Nvidia récents).
+            foreach ($c in "$env:LOCALAPPDATA\NVIDIA\DXCache", "$env:LOCALAPPDATA\NVIDIA\GLCache",
+                           "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\DXCache", "$env:USERPROFILE\AppData\LocalLow\NVIDIA\PerDriverVersion\GLCache",
+                           "$env:LOCALAPPDATA\AMD\DX9Cache", "$env:LOCALAPPDATA\AMD\DxCache", "$env:LOCALAPPDATA\AMD\DxcCache", "$env:LOCALAPPDATA\AMD\OglCache") { & $ajouter $c }
+            $d.Ajoutes = @()
+            if ($dossiers.Count -eq 0) { Write-Journal '  Aucun dossier de jeux trouvé : rien n''est exclu.' 'Attention'; return }
+            $deja = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+            $d.Ajoutes = @($dossiers | Where-Object { $deja -notcontains $_ })
+            if ($d.Ajoutes.Count) { Add-MpPreference -ExclusionPath $d.Ajoutes -ErrorAction Stop }
+            foreach ($x in $dossiers) { Write-Journal "  Exclu de l'analyse : $x" }
+        }
+        Annuler = {
+            param($d)
+            $a = @($d.Ajoutes | Where-Object { $_ })
+            if ($a.Count) { Remove-MpPreference -ExclusionPath $a -ErrorAction SilentlyContinue }
+        }
+    }
+    @{
         Id = 'SonAppels'; Categorie = 'Jeu et performances'; Impact = 'Confort'
         Nom = 'Ne plus baisser le son pendant les appels'
         Description = "Quand Windows détecte un appel (Discord, Teams, Skype…), il baisse de 80 % le son de tout le reste : le jeu devient presque muet dès que quelqu'un parle. Ce réglage choisit « Ne rien faire » dans Son > Communications."

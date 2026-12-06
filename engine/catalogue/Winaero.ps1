@@ -18,19 +18,6 @@ function Remove-ClesMenu($Donnees) {
 }
 
 $Script:CatalogueWinaero = @()
-# ----- Réglages retirés de Tweakium -----
-# Ils coupaient ou affaiblissaient une protection de Windows (antivirus, contrôle de compte) : une appli qui sait le faire
-# est prise pour un logiciel malveillant (Defender, signature du code), et Windows 11 ignore déjà la plupart. La ligne
-# n'apparaît plus que sur un PC où Tweakium l'avait faite, pour pouvoir la défaire : éteindre remet les valeurs gardées
-# dans etat.json (et lance Annuler s'il y en a un). Elle ne peut plus être faite.
-function Add-ReglageRetire([string]$Id, [string]$Nom, [string]$Categorie, [hashtable]$Extra = @{}) {
-    $t = @{ Id = $Id; Categorie = $Categorie; Niveau = 'C'; Impact = 'Winaero'; Nom = $Nom; Masque = $true; Retire = $true; Verifier = 'Aucun'; Presets = @()
-            Description = 'Retiré de Tweakium : ce réglage coupait une protection de Windows. Éteins-le pour remettre Windows comme avant.'
-            Risque = 'Aucun : éteindre remet ce que Tweakium avait changé.'
-            Appliquer = { param($d) throw 'Ce réglage a été retiré de Tweakium.' } }
-    foreach ($k in $Extra.Keys) { $t[$k] = $Extra[$k] }
-    if ($Id -like 'WA_*') { $Script:CatalogueWinaero += $t } else { $Script:Tweaks += $t }
-}
 function Add-Winaero([string]$Id, [string]$Categorie, [string]$Niveau, [string]$Nom, [string]$Description, [string]$Risque, [hashtable]$Extra = @{}) {
     $t = @{ Id = 'WA_' + $Id; Categorie = 'Winaero : ' + $Categorie; Niveau = $Niveau; Impact = 'Winaero'; Nom = $Nom; Description = $Description; Risque = $Risque; Presets = @() }
     foreach ($k in $Extra.Keys) { $t[$k] = $Extra[$k] }
@@ -326,15 +313,17 @@ Add-Winaero 'AdminIntegre' 'comptes' 'C' 'Activer le compte Administrateur inté
     Verifier = @( VerifWmi 'root\cimv2' "SELECT Disabled FROM Win32_UserAccount WHERE LocalAccount=TRUE AND SID LIKE '%-500'" 'Disabled' 'False' )
     Appliquer = { param($d) $c = Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' }; $d.Etait = [bool]$c.Enabled; Enable-LocalUser -SID $c.SID }
     Annuler = { param($d) if (-not $d.Etait) { $c = Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' }; Disable-LocalUser -SID $c.SID } } }
-Add-ReglageRetire 'WA_UACOff' 'Désactiver le contrôle de compte (UAC)' 'Winaero : comptes' @{ Redemarrage = $true }
+Add-Winaero 'UACOff' 'comptes' 'C' 'Désactiver le contrôle de compte (UAC)' 'Plus aucune fenêtre « Voulez-vous autoriser cette application… ». Tout tourne avec les droits administrateur.' 'Un programme malveillant obtient tous les droits sans rien demander. Les applis du Store et certains jeux refusent de démarrer. Redémarrage nécessaire.' @{
+    Registre = @( RegVal $polSys 'EnableLUA' 0 ); Redemarrage = $true }
 Add-Winaero 'UACAdmin' 'comptes' 'S' 'UAC aussi pour l''Administrateur intégré' 'Le compte Administrateur intégré passe aussi par le contrôle de compte, comme les autres.' 'Aucun.' @{
     Registre = @( RegVal $polSys 'FilterAdministratorToken' 1 ); Redemarrage = $true }
 
 # ----- Windows Defender -----------------------------------------------------------------
-Add-ReglageRetire 'WA_DefenderOff' 'Désactiver Windows Defender (méthode Winaero)' 'Winaero : Windows Defender' @{ Redemarrage = $true }
-# Ancienne ligne « Ne plus analyser les dossiers de jeux » (Mes réglages) : ses exclusions de l'antivirus sont retirées en l'éteignant.
-Add-ReglageRetire 'ExclusionsJeux' 'Ne plus analyser les dossiers de jeux avec l''antivirus de Windows' 'Jeu et performances' @{ Impact = 'Petit gain'; Niveau = 'A'
-    Annuler = { param($d) $a = @($d.Ajoutes | Where-Object { $_ }); if ($a.Count) { Remove-MpPreference -ExclusionPath $a -ErrorAction SilentlyContinue } } }
+Add-Winaero 'DefenderOff' 'Windows Defender' 'C' 'Désactiver Windows Defender (méthode Winaero)' 'Pose les stratégies DisableAntiSpyware et DisableRealtimeMonitoring. Sur Windows 11, Defender les ignore tant que la « Protection contre les falsifications » est active : désactive-la d''abord dans Sécurité Windows.' 'Plus d''antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.' @{
+    Registre = @(
+        RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiSpyware' 1
+        RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection' 'DisableRealtimeMonitoring' 1 )
+    Redemarrage = $true }
 Add-Winaero 'DefenderPUA' 'Windows Defender' 'S' 'Bloquer les logiciels indésirables (PUA)' 'Defender bloque aussi les programmes « potentiellement indésirables » : barres d''outils, mineurs de crypto, installateurs piégés. Renforce la sécurité.' 'Rares faux positifs sur des outils de tweak ou de crack.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' 'PUAProtection' 1 ) }
 Add-Winaero 'DefenderIcone' 'Windows Defender' 'S' 'Masquer l''icône Sécurité Windows de la barre' 'Enlève le bouclier de la zone de notification. Defender continue de protéger.' 'Aucun.' @{
