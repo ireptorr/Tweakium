@@ -115,6 +115,8 @@ jobs:
             echo "SHA-256 of \`Tweakium.exe\`: \`$sha\`"
             echo
             echo "Built by GitHub Actions from commit ${GITHUB_SHA}. $signature"
+            echo
+            echo "🔏 [Code signing policy](https://github.com/${GITHUB_REPOSITORY}#-code-signing-policy): free code signing provided by SignPath.io, certificate by SignPath Foundation."
           } > notes.md
           cp "$exe" Tweakium.exe
           gh release create "$TAG" Tweakium.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md --draft
