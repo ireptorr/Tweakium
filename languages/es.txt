@@ -7580,3 +7580,11 @@ Nettoyer ce qui est coché ici	Limpiar lo que está marcado aquí
 Ses choix	Sus opciones
 Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Haz clic en una opción para ver lo que se borra, lo que pasa después y su riesgo.
 pas coché	sin marcar
+L'icône de Tweakium est derrière la flèche ^	El icono de Tweakium está detrás de la flecha ^
+Windows range les nouvelles icônes derrière la flèche ^, près de l'horloge : Tweakium t'y attend.	Windows coloca los iconos nuevos detrás de la flecha ^, junto al reloj: Tweakium te espera allí.
+Pour l'avoir toujours en vue : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para verlo siempre: Configuración de Windows > Personalización > Barra de tareas y activa Tweakium en los demás iconos.
+Windows cache l'icône de Tweakium	Windows oculta el icono de Tweakium
+Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la flèche ^ des icônes cachées est coupée : en fond, Tweakium serait introuvable. Sa fenêtre reste donc réduite dans la barre des tâches.	En este PC, Windows no muestra el icono de Tweakium junto al reloj y la flecha ^ de los iconos ocultos está desactivada: en segundo plano, no podrías encontrar Tweakium. Por eso su ventana se queda minimizada en la barra de tareas.
+Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para tenerlo junto al reloj: Configuración de Windows > Personalización > Barra de tareas y activa Tweakium en los demás iconos.
+Compris	Entendido
+Ouvrir les paramètres	Abrir Configuración

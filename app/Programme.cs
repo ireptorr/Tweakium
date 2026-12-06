@@ -272,6 +272,13 @@ namespace Tweakium
                     Exe = Assembly.GetExecutingAssembly().Location;
                     return Notifications.EssaiLancement(args[i + 1]);
                 }
+            // -EssaiIcone <dossier> : l'icône près de l'horloge posée, perdue, l'Explorateur redémarré (GitHub Actions).
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (string.Equals(args[i], "-EssaiIcone", StringComparison.OrdinalIgnoreCase))
+                {
+                    Exe = Assembly.GetExecutingAssembly().Location;
+                    return Notifications.EssaiIcone(args[i + 1]);
+                }
             System.Windows.Forms.Application.EnableVisualStyles();
             WebView2Libs.Brancher();   // fenêtre de téléchargement intégrée (FenetreWeb.cs) : bibliothèques lues à la demande
             if (Ameliorations.AvantTout(args)) return 0;   // -Verifier : sans fenêtre (Ameliorations.cs)
