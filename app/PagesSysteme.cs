@@ -1171,7 +1171,15 @@ namespace Tweakium
     public class PagePilotes : Page
     {
         class Gpu { public string Nom, Version, Ven, Dev; }
-        class PiloteWU { public string Id, Titre, Classe, Modele, Fournisseur, Date; public long Taille; public CheckBox Case; }
+        class PiloteWU
+        {
+            public string Id, Titre, Classe, Modele, Fournisseur, Date; public long Taille; public CheckBox Case;
+            public DateTime? DateBrute;                                       // date donnée par Windows Update (01/01/1970 = aucune)
+            public List<string> Materiels = new List<string>();              // identifiants matériels visés (une entrée par appareil)
+            public List<PiloteInstalle> Installes = new List<PiloteInstalle>(); // pilote actuel de chaque appareil visé
+            public bool PlusAncien;                                           // pas plus récent que celui installé
+        }
+        public class PiloteInstalle { public string Fournisseur, Version; public DateTime? Date; }
         const string AppNvcp = "shell:AppsFolder\\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel";
         static string ExeNvcp { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"NVIDIA Corporation\Control Panel Client\nvcplui.exe"); } }
         static readonly Regex Surcouche = new Regex(@"Nahimic|A-Volute|Sonic ?(Studio|Radar)|\bMSI\b|Micro-Star|Dragon ?Center|Mystic ?Light|Killer|Rivet|SmartByte|Armoury|\bROG\b|\bAura\b|RGB|Gigabyte|App Center|Dolby|\bDTS\b|Waves|MaxxAudio|Audio Console|Control Cent|Utility|Software Component|SoftwareComponent|Extension|Lenovo Vantage|MyASUS|Dell (Optimizer|Command)|HP (Smart|Command)", RegexOptions.IgnoreCase);
@@ -1191,6 +1199,8 @@ namespace Tweakium
         int demandeNvidia;        // numéro de la dernière demande : une réponse plus ancienne est ignorée
         List<PiloteWU> pilotesWU = new List<PiloteWU>();
         bool rechercheWU;
+        bool exemple;             // captures d'écran : listes d'exemple, la vraie lecture ne les remplace pas
+        FrameworkElement carteWU, carteInventaire;
 
         public PagePilotes()
         {
@@ -1202,6 +1212,7 @@ namespace Tweakium
         // l'état dans une tuile teintée (vert = à jour, orange = mise à jour), un bouton principal plein.
         protected override void Remplir()
         {
+            exemple = false;
             StackPanel corps;
             var e1 = Cartes.Carte("E7F4", CGpu, "Carte graphique", "Le pilote seul, sans Nvidia App, GeForce Experience ni Adrenalin complet.", null, out corps);
             zoneGpu = new StackPanel();
@@ -1223,12 +1234,14 @@ namespace Tweakium
             Etapes.Boutons(corps, Etapes.Principal("Chercher", ChercherWU, "E721", CWU), boutonInstallerWU);
             corps.Children.Add(Progression.Zone("Pilotes Windows Update"));
             Liste.Children.Add(e3);
+            carteWU = e3;
 
             var e4 = Cartes.Carte("E950", CInventaire, "Pilotes installés", "Version et date des pilotes de tes composants (sans les pilotes génériques de Windows).", null, out corps);
             zoneInventaire = new StackPanel();
             zoneInventaire.Children.Add(Etapes.Note("Lecture…"));
             corps.Children.Add(zoneInventaire);
             Liste.Children.Add(e4);
+            carteInventaire = e4;
 
             LireGpu();
             LireInventaire();
@@ -1451,14 +1464,33 @@ namespace Tweakium
                     for (int i = 0; i < n; i++)
                     {
                         dynamic u = maj[i];
-                        string date = "";
-                        try { date = ((DateTime)u.DriverVerDate).ToString("dd/MM/yyyy"); } catch { }
+                        // Pas de date (01/01/1970) ou date symbolique : rien d'affiché, ce n'est pas l'âge du pilote.
+                        DateTime? brute = null;
+                        try { brute = (DateTime)u.DriverVerDate; } catch { }
+                        string four = Convert.ToString(u.DriverProvider);
+                        string date = DateUtile(brute, four) ? brute.Value.ToString("dd/MM/yyyy") : "";
                         long taille = 0;
                         try { taille = Convert.ToInt64(u.MaxDownloadSize); } catch { }
-                        l.Add(new PiloteWU { Id = (string)u.Identity.UpdateID, Titre = (string)u.Title, Classe = Convert.ToString(u.DriverClass), Modele = Convert.ToString(u.DriverModel), Fournisseur = Convert.ToString(u.DriverProvider), Date = date, Taille = taille });
+                        var p = new PiloteWU { Id = (string)u.Identity.UpdateID, Titre = (string)u.Title, Classe = Convert.ToString(u.DriverClass), Modele = Convert.ToString(u.DriverModel), Fournisseur = four, Date = date, Taille = taille, DateBrute = brute };
+                        // Un même paquet peut viser plusieurs appareils (une entrée chacun).
+                        try
+                        {
+                            dynamic entrees = u.WindowsDriverUpdateEntries;
+                            int ne = entrees.Count;
+                            for (int j = 0; j < ne; j++) { string h = Convert.ToString(entrees[j].DriverHardwareID); if (h.Length > 0 && !p.Materiels.Contains(h, StringComparer.OrdinalIgnoreCase)) p.Materiels.Add(h); }
+                        }
+                        catch { }
+                        try { string h = Convert.ToString(u.DriverHardwareID); if (h.Length > 0 && !p.Materiels.Contains(h, StringComparer.OrdinalIgnoreCase)) p.Materiels.Add(h); } catch { }
+                        l.Add(p);
                     }
                 }
                 catch (Exception e) { erreur = "ERREUR : " + e.Message; }
+                // Pilote déjà installé sur chaque appareil visé, pour ne pas présenter un retour en arrière comme une mise à jour.
+                if (erreur == null && l.Count > 0)
+                {
+                    try { LireInstalles(l); }
+                    catch (Exception e) { Programme.Trace("Pilotes : lecture des pilotes installés : " + e.Message); }
+                }
             }, delegate
             {
                 rechercheWU = false;
@@ -1468,6 +1500,129 @@ namespace Tweakium
 
         static bool EstSurcouche(PiloteWU u) { return Regex.IsMatch(u.Classe ?? "", "^(SoftwareComponent|Extension)$") || Surcouche.IsMatch(u.Titre + " " + u.Modele + " " + u.Fournisseur); }
 
+        // ----- Dates et versions des pilotes -----
+        // Certaines dates ne disent pas l'âge du pilote : Intel date exprès ses pilotes de chipset du 18/07/1968 (jour de sa
+        // fondation) et Windows ses pilotes intégrés du 21/06/2006, pour que Windows leur préfère tout autre pilote.
+        // 01/01/1970 : Windows Update n'a pas de date. Ces dates ne sont ni affichées ni comparées.
+        public static bool DateUtile(DateTime? d, string fournisseur)
+        {
+            if (!d.HasValue || d.Value.Year < 1980) return false;
+            if (d.Value.Date == new DateTime(2006, 6, 21) && (fournisseur ?? "").StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) return false;
+            return true;
+        }
+
+        // Date d'un pilote lue par WMI (« 19680718000000.******+000 ») : le jour seul. Convertie en heure locale, elle
+        // reculait d'un jour à l'ouest de Greenwich (18/07 devenait 17/07).
+        public static DateTime? DateWmi(string dd)
+        {
+            DateTime d;
+            if (dd != null && dd.Length >= 8 && DateTime.TryParseExact(dd.Substring(0, 8), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return d;
+            return null;
+        }
+
+        // Version écrite à la fin du titre (« INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38 »), sinon null.
+        public static string VersionTitre(string titre)
+        {
+            var m = Regex.Match(titre ?? "", @"\s-\s(\d+(?:\.\d+){1,3})\s*$");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        // « INTEL », « Intel » et « Intel Corporation » : le même fabricant.
+        static string Famille(string fournisseur)
+        {
+            var m = Regex.Match(fournisseur ?? "", "[A-Za-z0-9]+");
+            return m.Success ? m.Value.ToLowerInvariant() : "";
+        }
+
+        // Le pilote proposé est-il plus ancien que celui installé sur chaque appareil visé (ou le même) ? Windows Update
+        // classe les pilotes par date : un pilote Intel de 2016 (10.1.1.38) passe donc avant le 10.1.11.3 installé, daté de
+        // 1968. On compare les versions, et seulement entre pilotes du même fabricant (un pilote de marque qui remplace celui
+        // de Windows reste proposé, comme avant).
+        public static bool PlusAncien(string titre, string fournisseur, DateTime? date, List<PiloteInstalle> installes)
+        {
+            if (installes == null || installes.Count == 0) return false;
+            string vWU = VersionTitre(titre);
+            foreach (var i in installes)
+            {
+                // Appareil sans pilote, pas retrouvé, ou pilote d'un autre fabricant : le paquet lui apporte quelque chose.
+                if (i == null || string.IsNullOrEmpty(i.Version) || Famille(i.Fournisseur) != Famille(fournisseur)) return false;
+                Version va, vb;
+                if (vWU != null && Version.TryParse(vWU, out va) && Version.TryParse(i.Version.Trim(), out vb))
+                {
+                    if (vb < va) return false;
+                    continue;
+                }
+                // Pas de version dans le titre : les dates, si les deux sont de vraies dates.
+                bool dWU = DateUtile(date, fournisseur);
+                if (dWU && DateUtile(i.Date, i.Fournisseur)) { if (i.Date.Value.Date <= date.Value.Date) return false; continue; }
+                // Installé daté d'avant 1980 exprès (Intel) et paquet daté pour de vrai : le paquet est d'avant cette
+                // convention, donc plus ancien.
+                if (dWU && i.Date.HasValue && i.Date.Value.Year < 1980) continue;
+                return false;
+            }
+            return true;
+        }
+
+        // Pilote actuel des appareils visés par chaque paquet (un des identifiants matériels ou compatibles de l'appareil).
+        static void LireInstalles(List<PiloteWU> l)
+        {
+            var voulus = new HashSet<string>(l.SelectMany(x => x.Materiels), StringComparer.OrdinalIgnoreCase);
+            if (voulus.Count == 0) return;
+            var appareils = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);   // identifiant -> appareils
+            using (var s = new ManagementObjectSearcher("SELECT DeviceID, HardwareID, CompatibleID FROM Win32_PnPEntity"))
+                foreach (ManagementObject o in s.Get())
+                    using (o)
+                    {
+                        string id = Convert.ToString(o["DeviceID"]);
+                        if (id.Length == 0) continue;
+                        foreach (string champ in new[] { "HardwareID", "CompatibleID" })
+                        {
+                            var ids = o[champ] as string[];
+                            if (ids == null) continue;
+                            foreach (string h in ids)
+                            {
+                                if (h == null || !voulus.Contains(h)) continue;
+                                List<string> a;
+                                if (!appareils.TryGetValue(h, out a)) appareils[h] = a = new List<string>();
+                                if (!a.Contains(id, StringComparer.OrdinalIgnoreCase)) a.Add(id);
+                            }
+                        }
+                    }
+            var pilotes = new Dictionary<string, PiloteInstalle>(StringComparer.OrdinalIgnoreCase);
+            using (var s = new ManagementObjectSearcher("SELECT DeviceID, DriverProviderName, DriverVersion, DriverDate FROM Win32_PnPSignedDriver"))
+                foreach (ManagementObject d in s.Get())
+                    using (d)
+                    {
+                        string id = Convert.ToString(d["DeviceID"]);
+                        if (id.Length > 0) pilotes[id] = new PiloteInstalle { Fournisseur = Convert.ToString(d["DriverProviderName"]), Version = Convert.ToString(d["DriverVersion"]), Date = DateWmi(Convert.ToString(d["DriverDate"])) };
+                    }
+            foreach (var p in l)
+            {
+                foreach (string h in p.Materiels)
+                {
+                    List<string> a;
+                    if (!appareils.TryGetValue(h, out a)) { p.Installes.Add(new PiloteInstalle()); continue; }   // pas retrouvé : rien à comparer
+                    foreach (string id in a)
+                    {
+                        PiloteInstalle i;
+                        p.Installes.Add(pilotes.TryGetValue(id, out i) ? i : new PiloteInstalle());
+                    }
+                }
+                p.PlusAncien = PlusAncien(p.Titre, p.Fournisseur, p.DateBrute, p.Installes);
+            }
+        }
+
+        // « Installé : INTEL 10.1.11.3 », ou « Aucun pilote installé pour cet appareil », pour l'infobulle d'une ligne.
+        static string TexteInstalle(PiloteWU u)
+        {
+            if (u.Installes.Count == 0) return null;
+            var l = u.Installes.Where(i => !string.IsNullOrEmpty(i.Version))
+                .Select(i => (i.Fournisseur + " " + i.Version).Trim() + (DateUtile(i.Date, i.Fournisseur) ? " (" + i.Date.Value.ToString("dd/MM/yyyy") + ")" : ""))
+                .Distinct().ToArray();
+            if (l.Length == 0) return L.T("Aucun pilote installé pour cet appareil");
+            return L.T("Installé : " + string.Join(", ", l));
+        }
+
         void MontrerWU(List<PiloteWU> liste, string erreur)
         {
             zoneWU.Children.Clear();
@@ -1475,7 +1630,9 @@ namespace Tweakium
             if (boutonInstallerWU != null) boutonInstallerWU.IsEnabled = false;
             if (erreur != null) { zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Rouge, "E7BA", "Windows Update n'a pas répondu", erreur).Cadre); return; }
             var vrais = liste.Where(x => !EstSurcouche(x)).ToList();
-            if (vrais.Count == 0)
+            // Les plus anciens que ceux installés restent dans la liste, en bas et pas cochés : ce ne sont pas des mises à jour.
+            var nouveaux = vrais.Where(x => !x.PlusAncien).ToList();
+            if (nouveaux.Count == 0)
             {
                 string msg = "Windows Update ne propose aucun pilote plus récent : tout est à jour.";
                 if (Reg.Entier(@"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate") == 1)
@@ -1483,8 +1640,9 @@ namespace Tweakium
                 zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Vert, "E73E", "Tout est à jour", msg).Cadre);
             }
             else
+                zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Orange, "E896", U.Pluriel(nouveaux.Count, "pilote plus récent", "pilotes plus récents"), "Coche ceux à installer, puis « Installer la sélection ».").Cadre);
+            if (vrais.Count > 0)
             {
-                zoneWU.Children.Add(Cartes.NouvelEtat(Coul.Orange, "E896", U.Pluriel(vrais.Count, "pilote plus récent", "pilotes plus récents"), "Coche ceux à installer, puis « Installer la sélection ».").Cadre);
                 // Une ligne par pilote : case, nom, date et taille à droite, dans un cadre arrondi.
                 var cadre = new Border();
                 cadre.CornerRadius = new CornerRadius(12);
@@ -1493,26 +1651,31 @@ namespace Tweakium
                 cadre.Background = Coul.P(Coul.Surface);
                 cadre.Margin = new Thickness(0, 0, 0, 8);
                 var pile = new StackPanel();
-                foreach (var u in vrais)
+                foreach (var u in nouveaux.Concat(vrais.Where(x => x.PlusAncien)))
                 {
+                    bool firmware = u.Classe == "Firmware";
                     var g = U.Grille("Auto", "*", "Auto");
                     var cb = new CheckBox();
                     var stc = U.Style("Case");
                     if (stc != null) cb.Style = stc;
                     cb.VerticalAlignment = VerticalAlignment.Center;
                     cb.Margin = new Thickness(0, 0, 12, 0);
-                    cb.IsChecked = u.Classe != "Firmware";
+                    cb.IsChecked = !firmware && !u.PlusAncien;
                     System.Windows.Automation.AutomationProperties.SetName(cb, u.Titre);
                     var t = U.Texte(u.Titre, Coul.Texte, Police.Corps);
                     t.TextWrapping = TextWrapping.NoWrap;
                     t.TextTrimming = TextTrimming.CharacterEllipsis;
                     t.VerticalAlignment = VerticalAlignment.Center;
-                    t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur);
-                    var info = U.Texte(string.Join("  ·  ", new[] { u.Classe == "Firmware" ? L.T("Micrologiciel") : null, u.Date, u.Taille > 0 ? Math.Round(u.Taille / 1048576.0) + " " + L.Mo : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), u.Classe == "Firmware" ? Coul.Orange : Coul.Discret, Police.Petit);
+                    string installe = TexteInstalle(u);
+                    t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur) + (installe == null ? "" : "\n" + installe);
+                    // Taille en Ko sous 1 Mo : un pilote de chipset pèse une soixantaine de Ko (« 0 Mo » avant).
+                    var info = U.Texte(string.Join("  ·  ", new[] { firmware ? L.T("Micrologiciel") : null, u.PlusAncien ? L.T("Plus ancien que le tien") : null, u.Date, u.Taille > 0 ? U.Taille(u.Taille) : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), firmware || u.PlusAncien ? Coul.Orange : Coul.Discret, Police.Petit);
                     info.TextWrapping = TextWrapping.NoWrap;
                     info.Margin = new Thickness(12, 0, 0, 0);
                     info.VerticalAlignment = VerticalAlignment.Center;
-                    if (u.Classe == "Firmware") cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
+                    if (firmware) cb.ToolTip = L.T("Mise à jour du micrologiciel (BIOS ou périphérique) : pas cochée d'avance, à faire seulement si tu sais pourquoi.");
+                    else if (u.PlusAncien) cb.ToolTip = L.T("Windows Update le propose parce qu'il classe les pilotes par date, mais celui installé est plus récent : l'installer te ferait revenir en arrière.");
+                    if (u.PlusAncien) info.ToolTip = cb.ToolTip;
                     U.Cellule(g, cb, 0); U.Cellule(g, t, 1); U.Cellule(g, info, 2);
                     var ligne = new Border();
                     ligne.Padding = new Thickness(14, 8, 14, 8);
@@ -1548,7 +1711,7 @@ namespace Tweakium
         void LireInventaire()
         {
             var classes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "Display", "Carte graphique" }, { "Net", "Réseau" }, { "MEDIA", "Son" }, { "Bluetooth", "Bluetooth" }, { "System", "Carte mère et chipset" }, { "HDC", "Stockage" }, { "SCSIAdapter", "Stockage" } };
-            var res = new List<string[]>();   // classe, nom, fournisseur, version, date, ids
+            var res = new List<string[]>();   // classe, nom, fournisseur, version, date, ids, date symbolique (non affichée)
             U.Fond(delegate
             {
                 var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -1565,50 +1728,123 @@ namespace Tweakium
                             if (Regex.IsMatch(nom, @"WAN Miniport|Virtual|Hyper-V|Kernel Debug|Teredo|ISATAP|Bluetooth Device \(Personal|RFCOMM", RegexOptions.IgnoreCase)) continue;
                             string version = Convert.ToString(d["DriverVersion"]);
                             if (!vus.Add(nom + "|" + version)) continue;
-                            string date = "";
-                            try { string dd = Convert.ToString(d["DriverDate"]); if (dd.Length >= 8) date = ManagementDateTimeConverter.ToDateTime(dd).ToString("dd/MM/yyyy"); } catch { }
-                            res.Add(new[] { clN, nom, four, version, date, Convert.ToString(d["HardWareID"]) });
+                            // 18/07/1968 (Intel), 21/06/2006 (pilotes de Windows) : pas l'âge du pilote, seulement dans l'infobulle.
+                            var dt = DateWmi(Convert.ToString(d["DriverDate"]));
+                            bool utile = DateUtile(dt, four);
+                            string date = utile ? dt.Value.ToString("dd/MM/yyyy") : "";
+                            string symbolique = !utile && dt.HasValue && dt.Value.Year != 1970 ? dt.Value.ToString("dd/MM/yyyy") : "";
+                            res.Add(new[] { clN, nom, four, version, date, Convert.ToString(d["HardWareID"]), symbolique });
                         }
             }, delegate
             {
-                zoneInventaire.Children.Clear();
-                if (res.Count == 0) { zoneInventaire.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E946", "Aucun pilote lu.", "").Cadre); return; }
-                // Un bloc repliable par composant (fermé d'office), ses pilotes collés dessous.
-                var glyphes = new Dictionary<string, string> { { "Carte graphique", "E7F4" }, { "Réseau", "E968" }, { "Son", "E767" }, { "Bluetooth", "E702" }, { "Carte mère et chipset", "E950" }, { "Stockage", "EDA2" } };
-                var groupes = res.OrderBy(x => x[0], StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x[1], StringComparer.CurrentCultureIgnoreCase).GroupBy(x => x[0]).ToList();
-                bool premier = true;
-                foreach (var grp in groupes)
-                {
-                    string gl;
-                    if (!glyphes.TryGetValue(grp.Key, out gl)) gl = "E950";
-                    bool basique = grp.Any(d => d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase));
-                    var bloc = Cartes.NouveauPliable(U.Icone(gl, CInventaire, 36, 9, 16), grp.Key, basique ? "Pilote de base de Windows : installe le vrai pilote ci-dessus" : null, Repli.Cle("Pilotes", grp.Key));
-                    if (basique) bloc.Phrase.Foreground = Coul.P(Coul.Orange);
-                    bloc.Racine.Margin = new Thickness(0, 0, 0, 8);
-                    bloc.Compte.Text = L.T(U.Pluriel(grp.Count(), "pilote", "pilotes"));
-                    // Captures d'écran : le premier bloc ouvert, pour montrer ses lignes.
-                    if (premier && BlocsTypes.EnCaptures) Repli.Mettre(bloc.Cle, false);
-                    premier = false;
-                    foreach (var d in grp)
-                    {
-                        var g = U.Grille("*", "Auto");
-                        var n = U.Texte(d[1], Coul.Texte, Police.Corps);
-                        n.TextTrimming = TextTrimming.CharacterEllipsis;
-                        n.TextWrapping = TextWrapping.NoWrap;
-                        n.VerticalAlignment = VerticalAlignment.Center;
-                        n.ToolTip = L.T(d[1] + "\nFournisseur : " + d[2] + "\n" + d[5]);
-                        var v = U.Texte(d[2] + "  ·  " + d[3] + "  ·  " + d[4], Coul.Discret, Police.Petit);
-                        v.TextWrapping = TextWrapping.NoWrap;
-                        v.Margin = new Thickness(12, 0, 0, 0);
-                        v.VerticalAlignment = VerticalAlignment.Center;
-                        if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = L.T("Pilote de base de Windows : installe le vrai pilote ci-dessus"); v.Foreground = Coul.P(Coul.Orange); }
-                        U.Cellule(g, n, 0); U.Cellule(g, v, 1);
-                        bloc.Lignes.Children.Add(Cartes.LigneBloc(g));
-                    }
-                    bloc.Maj();
-                    zoneInventaire.Children.Add(bloc.Racine);
-                }
+                if (!exemple) MontrerInventaire(res);
             });
+        }
+
+        void MontrerInventaire(List<string[]> res)
+        {
+            zoneInventaire.Children.Clear();
+            if (res.Count == 0) { zoneInventaire.Children.Add(Cartes.NouvelEtat(Coul.Discret, "E946", "Aucun pilote lu.", "").Cadre); return; }
+            // Un bloc repliable par composant (fermé d'office), ses pilotes collés dessous.
+            var glyphes = new Dictionary<string, string> { { "Carte graphique", "E7F4" }, { "Réseau", "E968" }, { "Son", "E767" }, { "Bluetooth", "E702" }, { "Carte mère et chipset", "E950" }, { "Stockage", "EDA2" } };
+            var groupes = res.OrderBy(x => x[0], StringComparer.CurrentCultureIgnoreCase).ThenBy(x => x[1], StringComparer.CurrentCultureIgnoreCase).GroupBy(x => x[0]).ToList();
+            bool premier = true;
+            foreach (var grp in groupes)
+            {
+                string gl;
+                if (!glyphes.TryGetValue(grp.Key, out gl)) gl = "E950";
+                bool basique = grp.Any(d => d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase));
+                var bloc = Cartes.NouveauPliable(U.Icone(gl, CInventaire, 36, 9, 16), grp.Key, basique ? "Pilote de base de Windows : installe le vrai pilote ci-dessus" : null, Repli.Cle("Pilotes", grp.Key));
+                if (basique) bloc.Phrase.Foreground = Coul.P(Coul.Orange);
+                bloc.Racine.Margin = new Thickness(0, 0, 0, 8);
+                bloc.Compte.Text = L.T(U.Pluriel(grp.Count(), "pilote", "pilotes"));
+                // Captures d'écran : le premier bloc ouvert, pour montrer ses lignes (l'exemple : la carte mère).
+                if (BlocsTypes.EnCaptures) Repli.Mettre(bloc.Cle, exemple ? grp.Key != "Carte mère et chipset" : !premier);
+                premier = false;
+                foreach (var d in grp)
+                {
+                    var g = U.Grille("*", "Auto");
+                    var n = U.Texte(d[1], Coul.Texte, Police.Corps);
+                    n.TextTrimming = TextTrimming.CharacterEllipsis;
+                    n.TextWrapping = TextWrapping.NoWrap;
+                    n.VerticalAlignment = VerticalAlignment.Center;
+                    n.ToolTip = L.T(d[1] + "\nFournisseur : " + d[2] + "\n" + d[5]
+                        + (d[6].Length > 0 ? "\nDate inscrite dans le pilote : " + d[6] + ". Ce n'est pas son âge : le fabricant met exprès une date très ancienne pour que Windows lui préfère tout autre pilote. Seule la version compte." : ""));
+                    var v = U.Texte(string.Join("  ·  ", new[] { d[2], d[3], d[4] }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), Coul.Discret, Police.Petit);
+                    if (d[6].Length > 0) v.ToolTip = n.ToolTip;
+                    v.TextWrapping = TextWrapping.NoWrap;
+                    v.Margin = new Thickness(12, 0, 0, 0);
+                    v.VerticalAlignment = VerticalAlignment.Center;
+                    if (d[0] == "Carte graphique" && d[2].StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) { v.Text = L.T("Pilote de base de Windows : installe le vrai pilote ci-dessus"); v.Foreground = Coul.P(Coul.Orange); }
+                    U.Cellule(g, n, 0); U.Cellule(g, v, 1);
+                    bloc.Lignes.Children.Add(Cartes.LigneBloc(g));
+                }
+                bloc.Maj();
+                zoneInventaire.Children.Add(bloc.Racine);
+            }
+        }
+
+        // ----- Captures d'écran : listes d'exemple (un PC Intel série 300 dont Windows Update propose les pilotes de chipset
+        // de 2016), passées par les mêmes comparaisons que les vraies. Rien n'est lu ni installé.
+        public void Exemple()
+        {
+            if (zoneWU == null || zoneInventaire == null) return;
+            exemple = true;
+            Func<string, string, DateTime?, long, string[][], PiloteWU> wu = delegate (string titre, string four, DateTime? date, long taille, string[][] installes)
+            {
+                var p = new PiloteWU { Id = Guid.NewGuid().ToString(), Titre = titre, Classe = "OtherHardware", Fournisseur = four, DateBrute = date, Taille = taille };
+                p.Date = DateUtile(date, four) ? date.Value.ToString("dd/MM/yyyy") : "";
+                foreach (var i in installes)
+                    p.Installes.Add(new PiloteInstalle { Fournisseur = i[0], Version = i[1], Date = i[2].Length > 0 ? (DateTime?)DateTime.ParseExact(i[2], "yyyy-MM-dd", CultureInfo.InvariantCulture) : null });
+                p.PlusAncien = PlusAncien(p.Titre, p.Fournisseur, p.DateBrute, p.Installes);
+                return p;
+            };
+            var d16 = new DateTime(2016, 10, 3);
+            var chipset = new[] { new[] { "INTEL", "10.1.11.3", "1968-07-18" } };
+            var l = new List<PiloteWU>
+            {
+                wu("Intel - Other hardware - Intel(R) 200 Series Chipset Family PCI Express Root Port #17 - A2E7", "Intel", d16, 60161, chipset),
+                wu("Intel - Other hardware - Intel(R) Xeon(R) E3 - 1200/1500 v5/6th Gen Intel(R) Core(TM) PCIe Controller (x16) - 1901", "Intel", d16, 60161, new[] { new[] { "INTEL", "10.1.7.4", "1968-07-18" } }),
+                wu("INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38", "INTEL", d16, 59579, chipset),
+                wu("Intel - Other hardware - Intel(R) Xeon(R) E3 - 1200/1500 v5/6th Gen Intel(R) Core(TM) Gaussian Mixture Model - 1911", "Intel", new DateTime(1970, 1, 1), 60161, new[] { new[] { "", "", "" } }),
+                wu("ASMedia Technology Inc - USB - 8/29/2016 12:00:00 AM - 1.16.38.1", "ASMedia Technology Inc", new DateTime(2016, 8, 29), 972952, new[] { new[] { "Microsoft", "10.0.26100.9974", "2026-08-11" } }),
+                wu("Intel - Other hardware - Intel(R) 200 Series Chipset Family LPC Controller - A2C9", "Intel", d16, 60161, chipset),
+                wu("INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38", "INTEL", d16, 59579, new[] { chipset[0], chipset[0] }),
+                wu("Intel - Other hardware - Intel(R) 200 Series Chipset Family PCI Express Root Port #8 - A297", "Intel", d16, 60161, chipset),
+                wu("Intel - Other hardware - Intel(R) 200 Series Chipset Family PCI Express Root Port #1 - A290", "Intel", d16, 60161, chipset),
+            };
+            MontrerWU(l, null);
+            Func<string, string, string, string, string[]> ligne = delegate (string nom, string four, string version, string date)
+            {
+                var dt = DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                bool utile = DateUtile(dt, four);
+                return new[] { "Carte mère et chipset", nom, four, version, utile ? dt.ToString("dd/MM/yyyy") : "", "PCI\\VEN_8086", utile ? "" : dt.ToString("dd/MM/yyyy") };
+            };
+            var inv = new List<string[]>
+            {
+                new[] { "Carte graphique", "NVIDIA GeForce RTX", "NVIDIA", "32.0.15.8180", "01/10/2026", "PCI\\VEN_10DE", "" },
+                ligne("Intel(R) 300 Series Chipset Family LPC Controller (Z370) - A2C9", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) Host Bridge/DRAM Registers - 3EC2", "INTEL", "10.1.14.8", "1968-07-18"),
+                ligne("Intel(R) Management Engine Interface #1", "Intel", "2131.1.4.0", "2021-07-27"),
+                ligne("Intel(R) PCI Express Root Port #1 - A290", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) PCI Express Root Port #17 - A2E7", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) PCI Express Root Port #5 - A294", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) PCI Express Root Port #8 - A297", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) PCIe Controller (x16) - 1901", "INTEL", "10.1.7.4", "1968-07-18"),
+                ligne("Intel(R) PMC - A2A1", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) SMBUS - A2A3", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) Thermal subsystem - A2B1", "INTEL", "10.1.11.3", "1968-07-18"),
+                ligne("Intel(R) Watchdog Timer Driver (Intel(R) WDT)", "Intel", "11.7.0.1000", "2017-09-19"),
+            };
+            MontrerInventaire(inv);
+        }
+
+        // Haut d'une carte (« wu » : Autres pilotes, « inventaire » : Pilotes installés), pour y descendre.
+        public double PositionSection(string t)
+        {
+            var e = t == "wu" ? carteWU : t == "inventaire" ? carteInventaire : null;
+            if (Liste == null || e == null) return -1;
+            try { return Math.Max(0, e.TranslatePoint(new Point(0, 0), Liste).Y - 10); } catch { return -1; }
         }
     }
 

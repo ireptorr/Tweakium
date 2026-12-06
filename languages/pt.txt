@@ -7611,3 +7611,8 @@ le pare-feu de Windows s'arrête avec lui.	o firewall do Windows para junto com 
 •  {*}  (prudence)	•  {0}  (cuidado)
 •  {*}  (risqué)	•  {0}  (arriscado)
 Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Nenhum antivírus se funcionar: o Windows deixa de impedir programas maliciosos.
+Plus ancien que le tien	Mais antigo que o seu
+Windows Update le propose parce qu'il classe les pilotes par date, mais celui installé est plus récent : l'installer te ferait revenir en arrière.	O Windows Update oferece este driver porque ordena os drivers por data, mas o instalado é mais recente: instalá-lo faria você voltar atrás.
+Aucun pilote installé pour cet appareil	Nenhum driver instalado para este dispositivo
+Date inscrite dans le pilote : {*}. Ce n'est pas son âge : le fabricant met exprès une date très ancienne pour que Windows lui préfère tout autre pilote. Seule la version compte.	Data gravada no driver: {0}. Não é a idade dele: o fabricante coloca de propósito uma data muito antiga para que o Windows prefira qualquer outro driver. Só a versão conta.
+Fournisseur : {*}	Fornecedor: {0}

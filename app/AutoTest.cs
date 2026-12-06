@@ -806,6 +806,31 @@ exit 3
             Silencieux.Fini += surFin;
             Moteur.Appeler("Start-FenetrePowerShell", Moteur.P("Titre", "Auto-test moteur", "Code", "Write-Host 'moteur-ok' -ForegroundColor Green", "Toujours", true));
 
+            // 1 ter. Page Pilotes : dates qui ne disent pas l'âge du pilote, et pilotes de Windows Update plus anciens que ceux
+            // installés (cas réel : chipset Intel 10.1.11.3 daté du 18/07/1968 ; Windows Update propose 10.1.1.38, daté de 2016).
+            {
+                var d16 = new DateTime(2016, 10, 3);
+                Func<string, string, string, List<PagePilotes.PiloteInstalle>> inst = delegate (string four, string version, string date)
+                {
+                    return new List<PagePilotes.PiloteInstalle> { new PagePilotes.PiloteInstalle { Fournisseur = four, Version = version, Date = date == null ? (DateTime?)null : DateTime.ParseExact(date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) } };
+                };
+                Verifier(!PagePilotes.DateUtile(new DateTime(1968, 7, 18), "INTEL") && !PagePilotes.DateUtile(new DateTime(1970, 1, 1), "Intel") && !PagePilotes.DateUtile(new DateTime(2006, 6, 21), "Microsoft")
+                         && PagePilotes.DateUtile(new DateTime(2006, 6, 21), "Realtek") && PagePilotes.DateUtile(d16, "Intel") && !PagePilotes.DateUtile(null, "Intel"),
+                         "Pilotes : dates symboliques (18/07/1968, 01/01/1970, 21/06/2006 des pilotes de Windows) pas affichées");
+                var dw = PagePilotes.DateWmi("19680718000000.******+000");
+                Verifier(dw.HasValue && dw.Value == new DateTime(1968, 7, 18) && PagePilotes.DateWmi("") == null, "Pilotes : date WMI lue sans décalage horaire");
+                Verifier(PagePilotes.VersionTitre("INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38") == "10.1.1.38"
+                         && PagePilotes.VersionTitre("Intel - Other hardware - Intel(R) 200 Series Chipset Family LPC Controller - A2C9") == null, "Pilotes : version lue dans le titre Windows Update");
+                Verifier(PagePilotes.PlusAncien("INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38", "INTEL", d16, inst("INTEL", "10.1.11.3", "1968-07-18")), "Pilotes : Intel 10.1.1.38 (2016) plus ancien que le 10.1.11.3 installé (1968)");
+                Verifier(PagePilotes.PlusAncien("Intel - Other hardware - Intel(R) 200 Series Chipset Family LPC Controller - A2C9", "Intel", d16, inst("INTEL", "10.1.11.3", "1968-07-18")), "Pilotes : Intel de 2016 sans version plus ancien qu'un Intel daté de 1968");
+                Verifier(!PagePilotes.PlusAncien("INTEL - System - 10/3/2016 12:00:00 AM - 10.1.1.38", "INTEL", d16, inst("INTEL", "10.1.0.5", "1968-07-18")), "Pilotes : version plus récente gardée");
+                Verifier(!PagePilotes.PlusAncien("Intel - Other hardware - Gaussian Mixture Model - 1911", "Intel", new DateTime(1970, 1, 1), inst("", "", null)), "Pilotes : appareil sans pilote, paquet gardé");
+                Verifier(!PagePilotes.PlusAncien("ASMedia Technology Inc - USB - 8/29/2016 12:00:00 AM - 1.16.38.1", "ASMedia Technology Inc", new DateTime(2016, 8, 29), inst("Microsoft", "10.0.26100.9974", "2026-08-11")), "Pilotes : pilote de marque à la place de celui de Windows gardé, comme avant");
+                Verifier(!PagePilotes.PlusAncien("Realtek - MEDIA - 6.0.9600.1", "Realtek", new DateTime(2025, 3, 1), inst("Realtek Semiconductor Corp.", "6.0.9500.1", "2024-01-10")), "Pilotes : version plus récente du même fabricant gardée");
+                Verifier(PagePilotes.PlusAncien("Realtek - Audio", "Realtek", new DateTime(2023, 3, 1), inst("Realtek Semiconductor Corp.", "6.0.9500.1", "2024-01-10")), "Pilotes : même fabricant, date plus ancienne : pas une mise à jour");
+                Verifier(!PagePilotes.PlusAncien("Intel - System", "Intel", d16, new List<PagePilotes.PiloteInstalle>()), "Pilotes : pilote installé pas lu, paquet gardé");
+            }
+
             // 1 bis. Catalogue sain : identifiants uniques, titres et textes présents, niveaux valides, aucun réglage
             // rangé par défaut (une source mal lue finissait dans une rubrique « Divers » vide de sens).
             {
