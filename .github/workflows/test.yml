@@ -16,7 +16,7 @@ on:
         description: "yes = turn on Microsoft Defender real-time protection during the self-test and show what it detects"
         default: "no"
       compare:
-        description: "With defender = yes: another commit to build and scan too, for comparison (empty = none)"
+        description: "With defender = yes: another commit to build and scan too, for comparison (empty = none). run:<commit> = the whole test runs with the exe of that commit"
         default: ""
       languagepack:
         description: "Language to take from Microsoft's language pack ISO and add into a real Windows ISO, e.g. fr-FR (runs only that test)"
@@ -52,7 +52,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build Tweakium.exe
         shell: powershell
-        run: .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+        run: |
+          # compare = run:<commit> : the whole test runs with the exe of that commit (A/B series with Defender).
+          if ('${{ inputs.compare }}' -match '^run:([0-9a-f]{7,40})$') {
+            git fetch --quiet --depth 1 origin $Matches[1]
+            git worktree add --quiet "$env:RUNNER_TEMP\run" FETCH_HEAD
+            Write-Host "Self-test with the exe of $($Matches[1])"
+            & "$env:RUNNER_TEMP\run\build\Build-Exe.ps1" -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+          } else {
+            .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\Tweakium.exe"
+          }
       - name: Parse the USB drive script (engine, run only when a drive is made)
         shell: powershell
         run: |
