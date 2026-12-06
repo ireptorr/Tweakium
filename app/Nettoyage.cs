@@ -779,7 +779,7 @@ namespace Tweakium
             racinesDetection = null;
             var tout = Charger().Where(r => !r.Masquee).ToList();
             var garder = new bool[tout.Count];
-            Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = fils }, delegate (int i)
+            Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = Fils }, delegate (int i)
             {
                 var r = tout[i];
                 bool d = false;
