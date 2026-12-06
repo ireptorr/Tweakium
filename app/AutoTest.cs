@@ -889,6 +889,7 @@ exit 3
             foreach (var v in PackLangue.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in Progression.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in DemarrageCle.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in Surveillance.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
@@ -908,14 +909,25 @@ exit 3
                             Verifier(!Etat.Contient(id), "interrupteur direct éteint : « " + t.Nom + " » remis comme avant");
                             // « Déjà fait » sans trace : éteindre remet le réglage de base de Windows ; appli absente : réinstallation.
                             var appli = Cat.Reglages.FirstOrDefault(x => !string.IsNullOrEmpty(x.Appx) && !x.LotApplis);
+                            // Puis : ancien lot éclaté repris par ses lignes, valeurs laissées par une autre ligne (moteur, simulation).
+                            Action surveillance = delegate
+                            {
+                                Moteur.Appeler("Test-MoteurSurveillance", null, delegate (List<object> r4)
+                                {
+                                    var lignes = r4.Select(o => o as string).Where(x => x != null && x.Length > 3).ToList();
+                                    if (lignes.Count == 0) Verifier(false, "surveillance (moteur) : aucune réponse");
+                                    foreach (string x in lignes) Verifier(x.StartsWith("OK|"), "surveillance (moteur) : " + x.Substring(3));
+                                    Interlocked.Increment(ref fini);
+                                }, false);
+                            };
                             Moteur.Appeler("Reset-MoteurDefaut", Moteur.P("Ids", new[] { id }), delegate (List<object> r2)
                             {
                                 Verifier(r2.Any(o => (o as string) == "FAIT:" + id) && !Etat.Contient(id), "réglage de base de Windows remis (simulation) : « " + t.Nom + " »");
-                                if (appli == null) { L("INFO    réinstallation d'appli : aucune appli dans le catalogue"); Interlocked.Increment(ref fini); return; }
+                                if (appli == null) { L("INFO    réinstallation d'appli : aucune appli dans le catalogue"); surveillance(); return; }
                                 Moteur.Appeler("Install-MoteurApplis", Moteur.P("Ids", new[] { appli.Id }), delegate (List<object> r3)
                                 {
                                     Verifier(r3.Any(o => (o as string) == "FAIT:" + appli.Id), "appli réinstallée (simulation) : « " + appli.Nom + " »");
-                                    Interlocked.Increment(ref fini);
+                                    surveillance();
                                 }, true);
                             }, true);
                         }, true);

@@ -457,6 +457,8 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
         }
         Annuler = {
             param($d)
+            # Lot éclaté en lignes (EffetsVisuels.ps1, Update-EtatLotsEclates) : chaque case est remise par sa ligne.
+            if ($d.Eclate) { return }
             # Sans valeur gardée (réglage appliqué par une ancienne version) : la valeur de base de Windows, effets activés.
             $masque = if ($d.Masque) { [byte[]]@($d.Masque | ForEach-Object { [byte][int]$_ }) } else { [byte[]](158,30,7,128,18,0,0,0) }
             Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name UserPreferencesMask -Type Binary -Value $masque

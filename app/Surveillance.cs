@@ -25,10 +25,14 @@ namespace Tweakium
         // Un réglage n'est signalé que s'il a déjà été vu en place depuis qu'il est appliqué (« VusEnPlace ») :
         // une appli que Windows refuse de retirer, ou une valeur que Windows n'a jamais acceptée, n'est pas « défaite ».
         // Deux réglages appliqués qui veulent des valeurs différentes au même endroit ne sont pas signalés non plus.
+        // Ce que tu as changé toi-même dans Tweakium n'est jamais « défait par Windows » :
+        // - un lot éclaté en plusieurs lignes (ex. « Couper les effets visuels de Windows ») n'est pas surveillé : ce sont ses lignes
+        //   qui le sont, une par une, et « Le remettre » sur lui referait tout le lot par-dessus tes choix ligne par ligne ;
+        // - une valeur remise par une autre ligne que tu as éteinte est notée « Laisses » dans etat.json (Set-ValeursLaissees du moteur).
         public static List<Reglage> Ecarts(IEnumerable<string> ids, HashSet<string> appx)
         {
-            var liste = new List<Reglage>();
-            foreach (string id in ids) { Reglage t; if (Cat.ParId.TryGetValue(id, out t)) liste.Add(t); }
+            var liste = Surveillables(ids);
+            var laisses = LireLaisses(File.Exists(Etat.Fichier) ? J.LireFichier(Etat.Fichier) : null);
             var voulues = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             foreach (var t in liste)
             {
@@ -45,13 +49,44 @@ namespace Tweakium
             {
                 if (!string.IsNullOrEmpty(t.Appx) && appx == null) continue;   // applis pas encore lues
                 bool d;
-                try { d = Defait(t, appx, voulues, ctx); } catch { continue; }
+                HashSet<string> miens;
+                if (!laisses.TryGetValue(t.Id, out miens)) miens = null;
+                try { d = Defait(t, appx, voulues, ctx, miens); } catch { continue; }
                 if (!d) vus.Add(t.Id);
                 else if (vus.Contains(t.Id)) l.Add(t);
             }
             if (vus.Count != avant || retires > 0) { prefs["VusEnPlace"] = vus.ToArray(); EcrirePrefs(prefs); }
             return l;
         }
+
+        // Réglages appliqués qu'on surveille : ceux du catalogue, sauf les lots éclatés (leurs lignes sont surveillées une par une).
+        static List<Reglage> Surveillables(IEnumerable<string> ids)
+        {
+            var liste = new List<Reglage>();
+            foreach (string id in ids) { Reglage t; if (Cat.ParId.TryGetValue(id, out t) && !t.Eclate) liste.Add(t); }
+            return liste;
+        }
+
+        // etat.json : pour chaque réglage, les valeurs (« chemin|nom » en minuscules) que tu as changées toi-même par une autre ligne.
+        static Dictionary<string, HashSet<string>> LireLaisses(string json)
+        {
+            var r = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(json)) return r;
+            try
+            {
+                var d = J.D(J.Lire(json));
+                if (d == null) return r;
+                foreach (var e in d)
+                {
+                    var l = J.L(e.Value, "Laisses");
+                    if (l.Count > 0) r[e.Key] = new HashSet<string>(l.Select(x => x.ToLowerInvariant()), StringComparer.Ordinal);
+                }
+            }
+            catch (Exception x) { Programme.Trace("etat.json (Laisses) : " + x.Message); }
+            return r;
+        }
+
+        static string Cle(string chemin, string nom) { return (chemin + "|" + nom).ToLowerInvariant(); }
 
         static void Noter(Dictionary<string, HashSet<string>> d, string cle, string valeur)
         {
@@ -60,7 +95,7 @@ namespace Tweakium
             v.Add(valeur);
         }
 
-        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx)
+        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx, HashSet<string> laisses)
         {
             if (!string.IsNullOrEmpty(t.Appx))
                 return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
@@ -71,6 +106,7 @@ namespace Tweakium
             foreach (var o in t.Registre)
             {
                 if (voulues.TryGetValue(o.Chemin + "|" + o.Nom, out v) && v.Count > 1) continue;
+                if (laisses != null && laisses.Contains(Cle(o.Chemin, o.Nom))) continue;
                 bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
                 if (!ok) return true;
             }
@@ -78,6 +114,7 @@ namespace Tweakium
             {
                 if (voulues.TryGetValue("service|" + s.Nom, out v) && v.Count > 1) continue;
                 string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
+                if (laisses != null && laisses.Contains(Cle(cle, "Start"))) continue;
                 if (!Reg.Existe(cle)) continue;
                 if (!Reg.Teste(cle, "Start", s.Start.ToString(System.Globalization.CultureInfo.InvariantCulture))) return true;
             }
@@ -125,6 +162,28 @@ namespace Tweakium
                 r.Add(i > 0 ? k.Substring(0, i) : k);
             }
             return r;
+        }
+
+        // Auto-test : lot éclaté hors surveillance, valeurs laissées lues dans etat.json et jamais signalées.
+        public static IEnumerable<KeyValuePair<bool, string>> Verifications()
+        {
+            Reglage lot;
+            bool masque = Cat.ParId.TryGetValue("WU_WPFTweaksDisplay", out lot) && lot.Masque && lot.Eclate;
+            var visible = Cat.Reglages.FirstOrDefault(x => !x.Masque && !x.Eclate && string.IsNullOrEmpty(x.Appx));
+            var s = Surveillables(new[] { "WU_WPFTweaksDisplay", visible == null ? "" : visible.Id });
+            yield return new KeyValuePair<bool, string>(masque && visible != null && s.Count == 1 && s[0] == visible,
+                "Surveillance : ancien lot « effets visuels » (éclaté) jamais signalé, ses lignes et les autres surveillées");
+            var l = LireLaisses("{\"A\":{\"Date\":\"2026-12-06T01:00:00\",\"Registre\":[],\"Laisses\":[\"HKCU:\\\\Control Panel\\\\Desktop|DragFullWindows\"]},\"B\":{\"Date\":\"2026-12-06T01:00:00\"}}");
+            yield return new KeyValuePair<bool, string>(l.ContainsKey("A") && l["A"].Contains(Cle(@"HKCU:\Control Panel\Desktop", "DragFullWindows")) && !l.ContainsKey("B"),
+                "Surveillance : valeurs laissées lues dans etat.json");
+            // Valeur absente (clé d'essai qui n'existe pas) : défaite, sauf si elle a été laissée par une autre ligne.
+            var essai = new Reglage { Id = "ESSAI_Surveillance", Nom = "essai" };
+            essai.Registre.Add(new OpRegistre { Chemin = @"HKCU:\Software\Tweakium-essai-" + Guid.NewGuid().ToString("N"), Nom = "Valeur", Type = "DWord", Valeur = 1 });
+            var voulues = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            var ctx = new Detection.Contexte();
+            bool sans = Defait(essai, null, voulues, ctx, null);
+            bool avec = Defait(essai, null, voulues, ctx, new HashSet<string>(new[] { Cle(essai.Registre[0].Chemin, "Valeur") }, StringComparer.Ordinal));
+            yield return new KeyValuePair<bool, string>(sans && !avec, "Surveillance : une valeur changée par toi dans Tweakium n'est pas « défaite par Windows » (sans : " + sans + ", laissée : " + avec + ")");
         }
 
         // ----- Préférences -----
