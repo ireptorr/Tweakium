@@ -8287,3 +8287,11 @@ Nettoyer ce qui est coché ici	Clean what is checked here
 Ses choix	Its choices
 Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Click a choice to see what goes, what happens afterwards and its risk.
 pas coché	not checked
+L'icône de Tweakium est derrière la flèche ^	Tweakium's icon is behind the ^ arrow
+Windows range les nouvelles icônes derrière la flèche ^, près de l'horloge : Tweakium t'y attend.	Windows puts new icons behind the ^ arrow next to the clock: Tweakium is waiting for you there.
+Pour l'avoir toujours en vue : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	To always see it: Windows Settings > Personalization > Taskbar, then turn on Tweakium under the other icons.
+Windows cache l'icône de Tweakium	Windows is hiding Tweakium's icon
+Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la flèche ^ des icônes cachées est coupée : en fond, Tweakium serait introuvable. Sa fenêtre reste donc réduite dans la barre des tâches.	On this PC, Windows doesn't show Tweakium's icon next to the clock, and the ^ arrow for hidden icons is turned off: in the background, you couldn't find Tweakium. So its window stays minimized in the taskbar.
+Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	To have it next to the clock: Windows Settings > Personalization > Taskbar, then turn on Tweakium under the other icons.
+Compris	Got it
+Ouvrir les paramètres	Open Settings
