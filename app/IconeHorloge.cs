@@ -51,6 +51,12 @@ namespace Tweakium
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr processus, int options, System.Text.StringBuilder chemin, ref int taille);
         [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct IdentiteIcone { public int cbSize; public IntPtr hWnd; public int uID; public Guid guidItem; }   // NOTIFYICONIDENTIFIER
+        [StructLayout(LayoutKind.Sequential)]
+        public struct Rect { public int Left, Top, Right, Bottom; }
+        [DllImport("shell32.dll")] static extern int Shell_NotifyIconGetRect(ref IdentiteIcone icone, out Rect rect);
+
         static readonly int TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
 
         // Toute la fenêtre de Tweakium (dès le lancement) : le message de l'Explorateur qui renaît passe le filtre de Windows.
@@ -114,6 +120,31 @@ namespace Tweakium
         }
 
         public static bool Lire(WF.NotifyIcon icone, out IntPtr fenetre, out int numero) { return Identite(icone, out fenetre, out numero); }
+
+        // Où Windows dessine l'icône (HRESULT, 0 = S_OK). Sert à savoir si elle se voit vraiment près de l'horloge.
+        public static int Emplacement(WF.NotifyIcon icone, out Rect r)
+        {
+            r = new Rect();
+            IntPtr h; int n;
+            if (!Identite(icone, out h, out n)) return -1;
+            try
+            {
+                var id = new IdentiteIcone();
+                id.cbSize = Marshal.SizeOf(typeof(IdentiteIcone));
+                id.hWnd = h;
+                id.uID = n;
+                return Shell_NotifyIconGetRect(ref id, out r);
+            }
+            catch { return -1; }
+        }
+
+        public static string DecrireEmplacement(WF.NotifyIcon icone)
+        {
+            Rect r;
+            int hr = Emplacement(icone, out r);
+            var b = WF.Screen.PrimaryScreen.Bounds;
+            return string.Format("GetRect hr=0x{0:X8} rect=({1},{2})-({3},{4}) screen={5}x{6}", hr, r.Left, r.Top, r.Right, r.Bottom, b.Width, b.Height);
+        }
 
         // Retirée puis reposée : Windows la reprend comme une nouvelle icône (et relit son réglage « à côté de l'horloge »).
         public static void Reposer(WF.NotifyIcon icone)

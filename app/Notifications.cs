@@ -830,14 +830,17 @@ namespace Tweakium
                     r.Add("Windows knows the icon after " + (k * 250) + " ms: " + IconeHorloge.Decrire());
                     Pomper(1500);
                     ImageBarre(Path.Combine(dossier, "icone-0-cachee.png"));
+                    r.Add("Hidden (before): " + IconeHorloge.DecrireEmplacement(i));
                     var e = IconeHorloge.MettreEnAvant(new string[0]);
                     r.Add("Moved next to the clock: " + (e == null ? "Windows does not know the icon" : (e.Count == 0 ? "nothing to do" : string.Join(", ", e.ToArray()))));
                     ok &= e != null && e.Count > 0;
                     Pomper(3000);
                     ImageBarre(Path.Combine(dossier, "icone-1-direct.png"));
+                    r.Add("After the setting (live): " + IconeHorloge.DecrireEmplacement(i));
                     IconeHorloge.Reposer(i);
                     Pomper(2000);
                     ImageBarre(Path.Combine(dossier, "icone-2-reposee.png"));
+                    r.Add("After putting it back: " + IconeHorloge.DecrireEmplacement(i));
                     r.Add(IconeHorloge.Decrire());
                     // Déjà mise en avant par Tweakium : on n'y retouche plus (le choix fait ensuite dans les Paramètres reste).
                     var encore = IconeHorloge.MettreEnAvant(new HashSet<string>(e ?? new List<string>()));
