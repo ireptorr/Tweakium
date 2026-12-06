@@ -5,7 +5,10 @@
 //   Tweakium ne nettoie jamais le registre ;
 // - Politique : ce que Tweakium montre, le risque de chaque ligne (Sans risque / Prudence / Risqué), ce qui part et ce qui
 //   se passe après, en clair. Les mots de passe, cookies, historique, sessions et formulaires des navigateurs ne sont
-//   jamais montrés, et leurs fichiers ne sont jamais touchés, même par une autre règle ;
+//   jamais montrés, et leurs fichiers ne sont jamais touchés, même par une autre règle. Coché d'office comme dans
+//   FluentCleaner (Default de Winapp2, la corbeille comprise), sauf les lignes rouges, celles que Winapp2 avertit et les
+//   rapports de plantage de Windows (la page Diagnostic s'en sert) ;
+// - Analyser : plusieurs règles à la fois (le disque répond plus vite), les nettoyeurs de Windows un par un à côté ;
 // - Protege / Sensible : dossiers jamais touchés (Documents, Images, Bureau, Téléchargements, OneDrive, Defender, journaux
 //   d'événements, dossier de Tweakium…) ;
 // - Gestionnaires : les nettoyeurs de Windows (ceux du « Nettoyage de disque ») appelés directement par COM, chacun avec
@@ -18,6 +21,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Windows;
 using Microsoft.Win32;
 
@@ -58,8 +64,11 @@ namespace Tweakium
         public long Octets;             // -1 : taille inconnue (nettoyeur de Windows trop long)
         public int Fichiers, EnCours;
         public readonly Dictionary<string, long[]> Dossiers = new Dictionary<string, long[]>(StringComparer.OrdinalIgnoreCase);   // dossier -> { octets, fichiers }
-        public readonly List<string> Exemples = new List<string>();
+        public readonly List<string> Exemples = new List<string>();          // les premiers fichiers trouvés (chemin complet)
+        public readonly List<long> TaillesExemples = new List<long>();
+        public long Millisecondes;      // temps de l'analyse de cette règle
         public string Erreur;
+        public const int MaxExemples = 300;
     }
 
     public class BilanNettoyage
@@ -211,13 +220,13 @@ namespace Tweakium
             { "Windows Logs", new[] { "Journaux de Windows", "Journaux", "Le suivi que Windows écrit (installations, diagnostics, mises à jour).", "Seulement utiles pour chercher une panne. L'Observateur d'événements n'est pas touché.", "S", "1" } },
             { "Windows Update", new[] { "Restes de Windows Update", "Restes d'installation", "Les journaux de Windows Update et les morceaux de mises à jour déjà installées.", "Ce qui manque se retélécharge si besoin.", "S", "1" } },
             { "Windows Error Reporting", new[] { "Rapports d'erreurs de Windows", "Plantages", "Les rapports écrits quand Windows ou une appli plante.", "La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté.", "A", "0" } },
-            { "Microsoft DirectX Shader Cache", new[] { "Cache des shaders DirectX", "Shaders", "Les shaders compilés par les jeux.", "Les jeux peuvent saccader quelques minutes, le temps de les refaire.", "A", "0" } },
+            { "Microsoft DirectX Shader Cache", new[] { "Cache des shaders DirectX", "Shaders", "Les shaders compilés par les jeux.", "Les jeux peuvent saccader quelques minutes, le temps de les refaire.", "A", "1" } },
             { "Windows Font Cache", new[] { "Cache des polices", "Cache", "La liste des polices que Windows garde pour aller plus vite.", "Ça se refait tout seul.", "S", "1" } },
-            { "Windows Recycle Bin", new[] { "Corbeille", "Corbeille", "Les fichiers mis à la corbeille, sur tous les disques.", "Ce qui est dans la corbeille ne pourra plus être récupéré.", "C", "0" } },
+            { "Windows Recycle Bin", new[] { "Corbeille", "Corbeille", "Les fichiers mis à la corbeille, sur tous les disques.", "Ce qui est dans la corbeille ne pourra plus être récupéré.", "A", "1" } },
             { "Windows Shell", new[] { "Caches des icônes et de l'Explorateur", "Cache", "Les caches des icônes, des miniatures et de la barre des tâches.", "Les icônes peuvent rester noires ou vides jusqu'au prochain redémarrage.", "A", "0" } },
             { "Windows Installer", new[] { "Restes de Windows Installer", "Restes d'installation", "Les fichiers temporaires laissés par les installations.", "Plus utilisés.", "S", "1" } },
             { "System Driver Installation Files", new[] { "Dossier C:\\Drivers", "Restes d'installation", "Les pilotes décompressés par le fabricant du PC dans C:\\Drivers.", "Pour réinstaller un pilote, il faudra le retélécharger.", "A", "0" } },
-            { "Windows Notifications", new[] { "Notifications reçues", "Historique", "La liste des notifications reçues et leur cache.", "Les notifications passées disparaissent. Tes réglages de notifications restent.", "A", "0" } },
+            { "Windows Notifications", new[] { "Notifications reçues", "Historique", "La liste des notifications reçues et leur cache.", "Les notifications passées disparaissent. Tes réglages de notifications restent.", "A", "1" } },
             { "Windows Cryptographic Services", new[] { "Cache des certificats", "Cache", "Les listes de certificats que Windows a téléchargées.", "Ça se retélécharge tout seul.", "S", "1" } }
         };
 
@@ -225,12 +234,12 @@ namespace Tweakium
         // { mots, nature, ce qui part, après, risque, coché d'office }.
         static readonly string[][] natures =
         {
-            new[] { @"recycle bin", "Corbeille", "Les fichiers mis à la corbeille.", "Ils ne pourront plus être récupérés.", "C", "0" },
-            new[] { @"shader", "Shaders", "Les shaders compilés par les jeux et la carte graphique.", "Les jeux peuvent saccader quelques minutes, le temps de les refaire.", "A", "0" },
+            new[] { @"recycle bin", "Corbeille", "Les fichiers mis à la corbeille.", "Ils ne pourront plus être récupérés.", "A", "1" },
+            new[] { @"shader", "Shaders", "Les shaders compilés par les jeux et la carte graphique.", "Les jeux peuvent saccader quelques minutes, le temps de les refaire.", "A", "1" },
             new[] { @"thumbnail", "Miniatures", "Les petites images des photos et vidéos.", "Elles se refont toutes seules.", "S", "1" },
             new[] { @"crash|\bdumps?\b|error report", "Plantages", "Les rapports écrits quand l'appli plante.", "Seulement utiles pour comprendre un plantage.", "S", "1" },
             new[] { @"telemetry|usage data|\bmetrics\b", "Télémétrie", "Les données d'utilisation préparées pour l'éditeur.", "Aucun effet sur l'appli.", "S", "1" },
-            new[] { @"history|\bmru\b|\brecent\b|jump ?lists?|\bactivity\b", "Historique", "La liste des fichiers ou éléments ouverts récemment.", "La liste de l'appli est vidée. Tes fichiers restent.", "A", "0" },
+            new[] { @"history|\bmru\b|\brecent\b|jump ?lists?|\bactivity\b", "Historique", "La liste des fichiers ou éléments ouverts récemment.", "La liste de l'appli est vidée. Tes fichiers restent.", "A", "1" },
             new[] { @"\btemp(orary)?\b|\btmp\b", "Temporaires", "Les fichiers laissés par l'appli et plus utilisés. Ceux des 2 dernières heures sont gardés.", "Plus utilisés par personne.", "S", "1" },
             new[] { @"\blogs?\b|\blog ?files?\b", "Journaux", "Les fichiers où l'appli note ce qu'elle fait.", "Seulement utiles pour chercher une panne.", "S", "1" },
             new[] { @"cache", "Cache", "Des copies que l'appli garde pour aller plus vite.", "Ça se refait tout seul. L'appli peut être un peu plus lente au prochain lancement.", "S", "1" },
@@ -286,12 +295,14 @@ namespace Tweakium
             // Navigateurs (et Thunderbird) : seulement les caches et la télémétrie. Le reste, ce sont tes données.
             if (r.Categorie == "Navigateurs")
             {
-                string appli = Regex.Replace(r.Nom, @"\s+(Caches|Telemetry)$", "", RegexOptions.IgnoreCase);
+                string appli = Regex.Replace(r.Nom, @"\s+(Caches|Telemetry|Shopping Insights|Privacy Sandbox|Storage Quota Manager|Autoplay Preferences)$", "", RegexOptions.IgnoreCase);
                 r.Appli = appli;
                 if (Regex.IsMatch(r.Nom, @"\sCaches$", RegexOptions.IgnoreCase))
                     Poser(r, "Cache", "Des copies des pages et des images des sites, pour les ouvrir plus vite. Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Ça se refait tout seul. Les sites s'ouvrent un peu moins vite la première fois.", "S", true);
                 else if (Regex.IsMatch(r.Nom, @"\sTelemetry$", RegexOptions.IgnoreCase))
                     Poser(r, "Télémétrie", "Les rapports d'utilisation que le navigateur prépare pour son éditeur.", "Aucun effet sur le navigateur.", "S", true);
+                else if (Regex.IsMatch(r.Nom, @"\s(Shopping Insights|Privacy Sandbox|Storage Quota Manager|Autoplay Preferences)$", RegexOptions.IgnoreCase))
+                    Poser(r, "Cache", "Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.", "Aucun effet visible.", "S", true);
                 else { Masquer(r, "données personnelles du navigateur"); return; }
                 if (!r.DefautIni) r.ParDefaut = false;
                 return;
@@ -319,7 +330,9 @@ namespace Tweakium
                 // Nom de l'appli seulement : d'après ce que la règle efface.
                 bool toutJetable = r.Fichiers.All(k => reJetable.IsMatch(reVariable.Replace(k.Chemin, "")) || k.Motifs.All(x => reJetable.IsMatch(x)));
                 if (toutJetable) Poser(r, "Caches et journaux", "Les caches, journaux et fichiers temporaires de l'appli.", "L'appli les refait si besoin.", "S", true);
-                else Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'autres fichiers de l'appli partent aussi (liste dans Détails) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.", "A", false);
+                else if (r.DefautIni && string.IsNullOrEmpty(r.Avertissement))
+                    Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'après Winapp2, l'appli n'en a pas besoin ou les refait. La liste des fichiers est à droite. Mots de passe et cookies restent protégés.", "S", true);
+                else Poser(r, "Fichiers de l'appli", "Des caches, des journaux et d'autres fichiers que les auteurs de Winapp2 jugent inutiles.", "D'autres fichiers de l'appli partent aussi (la liste est à droite) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.", "A", false);
             }
             // Avertissement ou « pas par défaut » dans Winapp2 : au moins Prudence, jamais coché d'office.
             if (!string.IsNullOrEmpty(r.Avertissement) || !r.DefautIni)
@@ -328,6 +341,8 @@ namespace Tweakium
                 r.ParDefaut = false;
             }
             if (r.Categorie == "Windows" && r.Nature == "Plantages") { r.Niveau = "A"; r.ParDefaut = false; r.Consequence = "La page Diagnostic ne pourra plus dire pourquoi le PC ou une appli a planté."; }
+            // Coché d'office comme dans FluentCleaner (Default de Winapp2), sauf une règle avec un avertissement ou rouge.
+            if (!r.DefautIni || !string.IsNullOrEmpty(r.Avertissement) || r.Niveau == "C") r.ParDefaut = false;
         }
 
         // ===================== Chemins : variables, jokers, dossiers protégés =====================
@@ -371,7 +386,14 @@ namespace Tweakium
         static readonly Regex reVariable = new Regex(@"%([A-Za-z0-9()_ ]+)%", RegexOptions.Compiled);
 
         // %ProgramFiles% vaut les deux Program Files : un chemin peut donner plusieurs dossiers.
+        // Gardé en mémoire (les exclusions le demandent pour chaque fichier) : ne pas modifier la liste rendue.
+        static readonly ConcurrentDictionary<string, List<string>> developpes = new ConcurrentDictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         public static List<string> Developper(string chemin)
+        {
+            return developpes.GetOrAdd(chemin ?? "", DevelopperSansCache);
+        }
+
+        static List<string> DevelopperSansCache(string chemin)
         {
             var res = new List<string> { chemin };
             for (int garde = 0; garde < 4; garde++)
@@ -392,6 +414,24 @@ namespace Tweakium
             return res.Where(x => x.IndexOf('%') < 0 && Regex.IsMatch(x, @"^[A-Za-z]:(\\|$)")).Select(x => Norm(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
+        // Disques où l'on peut chercher : fixes ou amovibles, et prêts. Jamais un lecteur réseau (il peut bloquer plusieurs
+        // secondes s'il est débranché) ni un lecteur de CD. Relu à chaque détection (une clé USB a pu être branchée).
+        static ConcurrentDictionary<char, bool> lecteurs = new ConcurrentDictionary<char, bool>();
+        static bool LecteurPret(string chemin)
+        {
+            if (string.IsNullOrEmpty(chemin) || chemin.Length < 2 || chemin[1] != ':') return !string.IsNullOrEmpty(chemin) && !chemin.StartsWith(@"\\");
+            char l = char.ToUpperInvariant(chemin[0]);
+            return lecteurs.GetOrAdd(l, delegate (char x)
+            {
+                try
+                {
+                    var d = new DriveInfo(x.ToString());
+                    return (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable) && d.IsReady;
+                }
+                catch { return false; }
+            });
+        }
+
         // Sans « \ » final, sauf pour la racine d'un disque (« C: » seul voudrait dire le dossier courant de C).
         public static string Norm(string chemin)
         {
@@ -400,19 +440,28 @@ namespace Tweakium
             return c.Length == 2 && c[1] == ':' ? c + "\\" : c;
         }
 
-        static readonly Dictionary<string, Regex> jokers = new Dictionary<string, Regex>(StringComparer.OrdinalIgnoreCase);
+        static readonly ConcurrentDictionary<string, Regex> jokers = new ConcurrentDictionary<string, Regex>(StringComparer.OrdinalIgnoreCase);
+        // Les motifs simples (« *.log », « Cache* », « *cache* », nom exact) sans expression régulière : c'est l'essentiel du temps d'une analyse.
         public static bool Correspond(string nom, string motif)
         {
             if (motif == "*" || motif == "*.*") return true;
-            Regex re;
-            lock (jokers)
+            int etoile = motif.IndexOf('*');
+            if (motif.IndexOf('?') < 0)
             {
-                if (!jokers.TryGetValue(motif, out re))
+                if (etoile < 0) return nom.Equals(motif, StringComparison.OrdinalIgnoreCase);
+                int autre = motif.IndexOf('*', etoile + 1);
+                if (autre < 0)
                 {
-                    re = new Regex("^" + Regex.Escape(motif).Replace(@"\*", ".*").Replace(@"\?", ".") + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-                    jokers[motif] = re;
+                    if (etoile == 0) return nom.EndsWith(motif.Substring(1), StringComparison.OrdinalIgnoreCase);
+                    if (etoile == motif.Length - 1) return nom.StartsWith(motif.Substring(0, etoile), StringComparison.OrdinalIgnoreCase);
                 }
+                else if (etoile == 0 && autre == motif.Length - 1 && motif.Length > 2)
+                    return nom.IndexOf(motif.Substring(1, motif.Length - 2), StringComparison.OrdinalIgnoreCase) >= 0;
             }
+            Regex re = jokers.GetOrAdd(motif, delegate (string m)
+            {
+                return new Regex("^" + Regex.Escape(m).Replace(@"\*", ".*").Replace(@"\?", ".") + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            });
             return re.IsMatch(nom);
         }
 
@@ -424,6 +473,7 @@ namespace Tweakium
         {
             var res = new List<string>();
             chemin = Norm(chemin);
+            if (!LecteurPret(chemin)) return res;
             if (!Joker(chemin)) { try { if (Directory.Exists(chemin)) res.Add(chemin); } catch { } return res; }
             string[] parts = chemin.Split('\\');
             var courants = new List<string> { parts[0] + "\\" };
@@ -457,8 +507,10 @@ namespace Tweakium
         static readonly Regex reNomSensible = new Regex(@"^(cookies|login data|web data|history|local state|preferences|secure preferences|bookmarks|top sites|visited links|shortcuts|current session|current tabs|last session|last tabs|key[34]\.db|logins(-backup)?\.json|cookies\.sqlite|places\.sqlite|formhistory\.sqlite|signons\.sqlite|cert[89]\.db|sessionstore.*|session_.*|tabs_.*|wallet\.dat|.*\.kdbx|.*\.pfx|.*\.p12|.*\.ovpn)(-journal|-wal|-shm)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         static readonly Regex reNomSensible2 = new Regex(@"cookie|login data|web data|password|credential|device bound sessions|trust tokens", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        static volatile bool protegesPrets;   // lu sans verrou : Protege est appelé pour chaque dossier, par plusieurs fils
         static void PreparerProteges()
         {
+            if (protegesPrets) return;
             lock (verrou)
             {
                 if (proteges != null) return;
@@ -516,6 +568,7 @@ namespace Tweakium
                     A(r, s);
                 interieurs = i; racines = r;
                 proteges = p;
+                protegesPrets = true;
             }
         }
 
@@ -595,6 +648,7 @@ namespace Tweakium
             {
                 try
                 {
+                    if (!LecteurPret(c)) continue;
                     if (!Joker(c)) { if (Directory.Exists(c) || File.Exists(c)) return true; continue; }
                     string parent = Path.GetDirectoryName(c), nom = Path.GetFileName(c);
                     if (string.IsNullOrEmpty(parent)) continue;
@@ -621,21 +675,31 @@ namespace Tweakium
             return false;
         }
 
-        // Les règles montrées pour ce PC (applis présentes), dans l'ordre des catégories puis du nom.
+        // Les règles montrées pour ce PC (applis présentes), dans l'ordre des règles. Plusieurs à la fois : c'est surtout
+        // de l'attente du registre et du disque.
         public static List<RegleNettoyage> Detectees()
         {
-            var l = new List<RegleNettoyage>();
-            foreach (var r in Charger())
+            var chrono = Stopwatch.StartNew();
+            lecteurs = new ConcurrentDictionary<char, bool>();
+            var tout = Charger().Where(r => !r.Masquee).ToList();
+            var garder = new bool[tout.Count];
+            Parallel.For(0, tout.Count, new ParallelOptions { MaxDegreeOfParallelism = Fils }, delegate (int i)
             {
-                if (r.Masquee) continue;
+                var r = tout[i];
                 bool d = false;
                 try { d = Detecter(r); } catch { }
                 r.Detectee = d;
-                if (d && r.Gestionnaire == null && !r.Fichiers.Any(k => Developper(k.Chemin).Any(c => !Protege(BaseSansJoker(c))))) continue;   // tout est dans tes dossiers
-                if (d) l.Add(r);
-            }
+                if (d && r.Gestionnaire == null && !r.Fichiers.Any(k => Developper(k.Chemin).Any(c => !Protege(BaseSansJoker(c))))) d = false;   // tout est dans tes dossiers
+                garder[i] = d;
+            });
+            var l = new List<RegleNettoyage>();
+            for (int i = 0; i < tout.Count; i++) if (garder[i]) l.Add(tout[i]);
+            Programme.Trace("Nettoyage : " + l.Count + " règles pour ce PC, trouvées en " + chrono.ElapsedMilliseconds + " ms");
             return l;
         }
+
+        // Fils de l'analyse : le disque répond plus vite à plusieurs demandes à la fois (SSD surtout).
+        static int Fils { get { return Math.Max(4, Math.Min(16, Environment.ProcessorCount * 2)); } }
 
         static string BaseSansJoker(string c)
         {
@@ -685,12 +749,15 @@ namespace Tweakium
                     if (sd != null)
                     {
                         if (!k.Recurse || Lien(sd) || Protege(sd.FullName) || Sensible(sd.FullName + "\\x")) continue;
+                        // Corbeille : seulement la tienne (celle que Windows vide), pas celle des autres comptes du PC.
+                        if (profondeur == 0 && r.Id == IdCorbeille && sd.Name.StartsWith("S-", StringComparison.OrdinalIgnoreCase) && !sd.Name.Equals(MonSid, StringComparison.OrdinalIgnoreCase)) continue;
                         Descendre(r, k, baseDossier, sd.FullName, surFichier, dossiers, arret, limite, a, profondeur + 1);
                         if (k.RetirerDossiers && dossiers != null) dossiers.Add(sd.FullName);
                         continue;
                     }
                     var f = i as FileInfo;
                     if (f == null || Lien(f)) continue;
+                    if (f.Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;   // apparence du dossier : jamais
                     if (!k.Motifs.Any(m => Correspond(f.Name, m))) continue;
                     if (Sensible(f.FullName) || Exclu(r, f)) continue;
                     if (r.Recents && f.LastWriteTime > limite) continue;
@@ -726,21 +793,56 @@ namespace Tweakium
         }
 
         // ===================== Analyse : ce qui partirait, sans rien effacer =====================
+        // Les règles de fichiers sur plusieurs fils à la fois ; les nettoyeurs de Windows un par un sur un fil à part, en même
+        // temps (cochés d'abord, les anciennes mises à jour en dernier : c'est le plus long). progres(faites, total, règle
+        // qui vient de finir) après chaque règle, depuis un fil de fond ; une dernière fois avec null quand tout est fini.
         public static void Analyser(IList<RegleNettoyage> liste, Action<int, int, RegleNettoyage> progres, Func<bool> arret)
         {
-            for (int n = 0; n < liste.Count; n++)
+            var chrono = Stopwatch.StartNew();
+            int total = liste.Count, faites = 0;
+            object vp = new object();
+            Action<RegleNettoyage> fini = delegate (RegleNettoyage r)
             {
-                if (arret != null && arret()) return;
-                var r = liste[n];
-                if (progres != null) { try { progres(n, liste.Count, r); } catch { } }
-                r.Analyse = AnalyserUne(r, arret);
+                int n = Interlocked.Increment(ref faites);
+                if (progres == null) return;
+                lock (vp) { try { progres(n, total, r); } catch { } }
+            };
+            var gest = liste.Where(r => r.Gestionnaire != null)
+                            .OrderBy(r => r.Gestionnaire.Equals("Update Cleanup", StringComparison.OrdinalIgnoreCase) ? 2 : r.ParDefaut ? 0 : 1).ToList();
+            var fich = liste.Where(r => r.Gestionnaire == null).OrderBy(r => r.ParDefaut ? 0 : 1).ToList();
+            var tg = Task.Factory.StartNew(delegate ()
+            {
+                foreach (var r in gest)
+                {
+                    if (arret != null && arret()) return;
+                    r.Analyse = AnalyserUne(r, arret);
+                    fini(r);
+                }
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            try
+            {
+                Parallel.ForEach(Partitioner.Create(fich, EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = Fils },
+                    delegate (RegleNettoyage r, ParallelLoopState etat)
+                    {
+                        if (arret != null && arret()) { etat.Stop(); return; }
+                        r.Analyse = AnalyserUne(r, arret);
+                        fini(r);
+                    });
             }
-            if (progres != null) { try { progres(liste.Count, liste.Count, null); } catch { } }
+            catch (AggregateException x) { Programme.Trace("Nettoyage : analyse, " + x.InnerException.Message); }
+            long tFichiers = chrono.ElapsedMilliseconds;
+            try { tg.Wait(); } catch { }
+            var lentes = liste.Where(r => r.Analyse != null && r.Analyse.Millisecondes >= 400).OrderByDescending(r => r.Analyse.Millisecondes).Take(8)
+                              .Select(r => r.Nom + " " + r.Analyse.Millisecondes + " ms").ToArray();
+            Programme.Trace("Nettoyage : " + total + " règles analysées en " + chrono.ElapsedMilliseconds + " ms (fichiers : " + tFichiers + " ms, " + Fils + " fils)"
+                            + (lentes.Length > 0 ? " ; les plus lentes : " + string.Join(", ", lentes) : ""));
+            if (progres != null) { lock (vp) { try { progres(total, total, null); } catch { } } }
         }
 
         public static AnalyseNettoyage AnalyserUne(RegleNettoyage r, Func<bool> arret)
         {
             var a = new AnalyseNettoyage();
+            var chrono = Stopwatch.StartNew();
             try
             {
                 if (r.Gestionnaire != null)
@@ -750,6 +852,7 @@ namespace Tweakium
                     a.Erreur = err;
                     return a;
                 }
+                bool corbeille = r.Id == IdCorbeille;
                 Parcourir(r, delegate (FileInfo f, string b)
                 {
                     long t = 0;
@@ -759,12 +862,53 @@ namespace Tweakium
                     long[] v;
                     if (!a.Dossiers.TryGetValue(b, out v)) { v = new long[2]; a.Dossiers[b] = v; }
                     v[0] += t; v[1]++;
-                    if (a.Exemples.Count < 40) a.Exemples.Add(f.FullName);
+                    if (a.Exemples.Count >= AnalyseNettoyage.MaxExemples) return;
+                    if (!corbeille) { a.Exemples.Add(f.FullName); a.TaillesExemples.Add(t); return; }
+                    // Corbeille : le vrai nom du fichier supprimé est écrit dans son fichier $I.
+                    long taille = 0;
+                    string vrai = f.Name.StartsWith("$I", StringComparison.OrdinalIgnoreCase) ? NomDansCorbeille(f.FullName, out taille) : null;
+                    if (vrai != null) { a.Exemples.Add(vrai); a.TaillesExemples.Add(taille); }
                 }, null, arret, a);
             }
             catch (Exception e) { a.Erreur = e.Message; }
+            finally { a.Millisecondes = chrono.ElapsedMilliseconds; }
             return a;
         }
+
+        public const string IdCorbeille = "Winapp2:Windows Recycle Bin";
+        static string monSid;
+        static string MonSid
+        {
+            get
+            {
+                if (monSid == null) { try { monSid = System.Security.Principal.WindowsIdentity.GetCurrent().User.Value; } catch { monSid = ""; } }
+                return monSid;
+            }
+        }
+
+        // Fichier $I de la corbeille : version (8 octets), taille (8), date (8), puis le chemin d'origine (version 1 :
+        // 260 caractères fixes ; version 2 : longueur sur 4 octets puis le chemin). null si illisible.
+        public static string NomDansCorbeille(string fichierI, out long taille)
+        {
+            taille = 0;
+            try
+            {
+                byte[] o = File.ReadAllBytes(fichierI);
+                if (o.Length < 28 || o.Length > 70000) return null;
+                long version = BitConverter.ToInt64(o, 0);
+                taille = BitConverter.ToInt64(o, 8);
+                string nom;
+                if (version == 2 && o.Length >= 28) { int n = BitConverter.ToInt32(o, 24); if (n <= 0 || 28 + n * 2 > o.Length) return null; nom = Encoding.Unicode.GetString(o, 28, n * 2); }
+                else if (version == 1) nom = Encoding.Unicode.GetString(o, 24, Math.Min(520, o.Length - 24));
+                else return null;
+                nom = nom.TrimEnd('\0');
+                return nom.Length >= 3 ? nom : null;
+            }
+            catch { return null; }
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern int SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);
 
         // ===================== Nettoyage =====================
         // o : l'opération à faire avancer (peut être null). Une seule à la fois (page ou tuile).
@@ -800,6 +944,11 @@ namespace Tweakium
                             if (err != null) b.Erreurs.Add(r.Titre + " · " + err);
                             if (libere > 0) b.Octets = base0 + libere;
                             else if (err == null && r.Analyse != null && r.Analyse.Octets > 0) b.Octets = base0 + r.Analyse.Octets;
+                        }
+                        else if (r.Id == IdCorbeille && SHEmptyRecycleBin(IntPtr.Zero, null, 0x7) == 0)
+                        {
+                            // Corbeille vidée par Windows lui-même (tous les disques, icône du Bureau mise à jour).
+                            if (r.Analyse != null && r.Analyse.Octets > 0) { b.Octets += r.Analyse.Octets; b.Fichiers += r.Analyse.Fichiers; }
                         }
                         else
                         {
@@ -839,10 +988,11 @@ namespace Tweakium
             return b;
         }
 
-        // ===================== Sélection sûre (tuile de l'Accueil) et confirmation =====================
+        // ===================== Sélection d'office (tuile de l'Accueil) et confirmation =====================
+        // Ce qui est coché d'office sur la page, comme dans FluentCleaner : la corbeille et les caches des shaders compris.
         public static List<RegleNettoyage> SelectionSure()
         {
-            return Detectees().Where(r => r.ParDefaut && r.Niveau == "S").ToList();
+            return Detectees().Where(r => r.ParDefaut).ToList();
         }
 
         public const string TexteJamais = "Tes documents, images, vidéos, Bureau, téléchargements et OneDrive. Les mots de passe, cookies, historique et onglets des navigateurs. Les réglages, le registre, Defender et l'Observateur d'événements.";
@@ -858,9 +1008,11 @@ namespace Tweakium
             c.Glyphe = Glyphe;
             c.Couleur = Couleur;
             c.CouleurPrincipal = Couleur;
-            bool risque = avec.Any(r => r.Niveau != "S");
-            c.Intro = risque ? "Environ " + U.Taille(total) + " vont partir. Les lignes orange ou rouges, c'est toi qui les as cochées."
-                             : "Environ " + U.Taille(total) + " vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.";
+            bool rouge = avec.Any(r => r.Niveau == "C");
+            bool orange = avec.Any(r => r.Niveau == "A");
+            c.Intro = rouge ? "Environ " + U.Taille(total) + " vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider."
+                    : orange ? "Environ " + U.Taille(total) + " vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir »."
+                    : "Environ " + U.Taille(total) + " vont partir, sans risque : tout ce qui part se refait tout seul ou ne sert plus.";
             var lignes = new List<string>();
             foreach (var r in avec.Take(8))
                 lignes.Add("• " + Libelle(r) + " : " + (r.Analyse.Octets < 0 ? "taille inconnue" : U.Taille(r.Analyse.Octets)));
@@ -870,8 +1022,12 @@ namespace Tweakium
                 lignes.Add("• et " + (avec.Count - 8) + " autres petites choses : " + U.Taille(reste));
             }
             c.Blocs.Add(new[] { "Ce qui part", string.Join("\n", lignes.ToArray()) });
+            // Les lignes orange ou rouges : leur conséquence, une fois chacune.
+            var savoir = avec.Where(r => r.Niveau != "S" && !string.IsNullOrEmpty(r.Consequence)).OrderByDescending(r => r.Niveau == "C")
+                             .Select(r => "• " + Libelle(r) + " : " + r.Consequence).Distinct().Take(6).ToArray();
+            if (savoir.Length > 0) c.Blocs.Add(new[] { "À savoir", string.Join("\n", savoir) });
             c.Blocs.Add(new[] { "Jamais touché", TexteJamais });
-            if (depuisAccueil) c.Blocs.Add(new[] { "Pas coché ici", "La corbeille, les rapports de plantage, les anciens pilotes et mises à jour, les caches des shaders : tu peux les choisir sur la page Nettoyage." });
+            if (depuisAccueil) c.Blocs.Add(new[] { "Pas coché ici", "Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage." });
             if (depuisAccueil) c.Choix.Add(new Choix("Choisir sur la page", MessageBoxResult.No) { Lien = true, Glyphe = "E8FD" });
             c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Nettoyer (" + U.Taille(total) + ")", MessageBoxResult.Yes) { Principal = true, Glyphe = Glyphe });
@@ -886,14 +1042,15 @@ namespace Tweakium
                 { "Winapp2:Windows Temporary Files", 1524629504L }, { "Winapp2:Google Chrome Caches", 851443712L }, { "Winapp2:Windows Update", 671088640L },
                 { "Winapp2:Microsoft Edge Caches", 398458880L }, { "Winsys2:Thumbnails", 220200960L }, { "Winapp2:Windows Logs", 125829120L },
                 { "Winapp2:Mozilla Firefox Caches", 157286400L }, { "Winsys:Windows Upgrade Log Files", 100663296L }, { "Winapp2:Windows Font Cache", 31457280L },
-                { "Winapp2:Windows Installer", 20971520L }, { "Winapp2:Windows Cryptographic Services", 15728640L }
+                { "Winapp2:Windows Installer", 20971520L }, { "Winapp2:Windows Cryptographic Services", 15728640L },
+                { IdCorbeille, 2147483648L }, { "Winapp2:Microsoft DirectX Shader Cache", 314572800L }
             };
             var l = new List<RegleNettoyage>();
             foreach (var kv in tailles)
             {
                 var r = Charger().FirstOrDefault(x => x.Id == kv.Key && !x.Masquee);
                 if (r == null) continue;
-                var copie = new RegleNettoyage { Id = r.Id, Nom = r.Nom, Source = r.Source, Appli = r.Appli, Nature = r.Nature, Niveau = r.Niveau, Analyse = new AnalyseNettoyage() };
+                var copie = new RegleNettoyage { Id = r.Id, Nom = r.Nom, Source = r.Source, Appli = r.Appli, Nature = r.Nature, Niveau = r.Niveau, Consequence = r.Consequence, Analyse = new AnalyseNettoyage() };
                 copie.Analyse.Octets = kv.Value;
                 l.Add(copie);
             }
@@ -948,7 +1105,12 @@ namespace Tweakium
                 var montrees = tout.Where(x => !x.Masquee).ToList();
                 V(montrees.All(x => !string.IsNullOrEmpty(x.Explication) && !string.IsNullOrEmpty(x.Consequence) && !string.IsNullOrEmpty(x.Nature) && Categories.Contains(x.Categorie)),
                   montrees.Count + " règles montrables, chacune avec ce qui part, ce qui se passe après et sa catégorie");
-                V(montrees.All(x => x.Niveau == "S" || !x.ParDefaut), "rien d'orange ou de rouge coché d'office");
+                V(montrees.All(x => !x.ParDefaut || (x.Niveau != "C" && (x.Gestionnaire != null || (x.DefautIni && string.IsNullOrEmpty(x.Avertissement))))), "rien de rouge, ni d'averti par Winapp2, coché d'office");
+                var corb = R(IdCorbeille);
+                var shad = R("Winapp2:Microsoft DirectX Shader Cache");
+                V(corb != null && !corb.Masquee && corb.ParDefaut && corb.Niveau == "A" && shad != null && shad.ParDefaut, "corbeille et cache des shaders cochés d'office, comme dans FluentCleaner");
+                var werF = R("Winapp2:Windows Error Reporting");
+                V(werF == null || !werF.ParDefaut, "rapports de plantage pas cochés d'office (la page Diagnostic s'en sert)");
 
                 string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 V(Protege(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\My Games\\x") && Protege(Telechargements.DossierTelechargements) && Protege(Programme.Dossier)
@@ -983,8 +1145,16 @@ namespace Tweakium
                 Analyser(sel, null, delegate { return chrono.ElapsedMilliseconds > 240000; });
                 long total = sel.Where(x => x.Analyse != null && x.Analyse.Octets > 0).Sum(x => x.Analyse.Octets);
                 var lents = sel.Where(x => x.Gestionnaire != null && x.Analyse != null && x.Analyse.Erreur != null).Select(x => x.Gestionnaire + " (" + x.Analyse.Erreur + ")").ToList();
-                V(sel.All(x => x.Analyse != null) && chrono.ElapsedMilliseconds < 240000, "analyse de la sélection sûre : " + U.Taille(total) + " en " + chrono.ElapsedMilliseconds + " ms"
+                V(sel.All(x => x.Analyse != null) && chrono.ElapsedMilliseconds < 240000, "analyse de la sélection d'office : " + U.Taille(total) + " en " + chrono.ElapsedMilliseconds + " ms"
                   + (lents.Count > 0 ? " ; nettoyeurs de Windows en erreur : " + string.Join(", ", lents.ToArray()) : ""));
+                // Toute la page (tout ce qui est détecté), comme quand on l'ouvre : le temps compte (FluentCleaner : quelques secondes).
+                chrono.Restart();
+                var toutes = Detectees();
+                long tD = chrono.ElapsedMilliseconds;
+                int vues = 0;
+                Analyser(toutes, delegate (int i, int n, RegleNettoyage r) { if (r != null) Interlocked.Increment(ref vues); }, delegate { return chrono.ElapsedMilliseconds > 240000; });
+                var lentes = toutes.Where(x => x.Analyse != null).OrderByDescending(x => x.Analyse.Millisecondes).Take(5).Select(x => x.Nom + " " + x.Analyse.Millisecondes + " ms").ToArray();
+                V(toutes.All(x => x.Analyse != null) && vues == toutes.Count, "analyse de toute la page : " + toutes.Count + " lignes en " + chrono.ElapsedMilliseconds + " ms (détection " + tD + " ms) ; les plus lentes : " + string.Join(", ", lentes));
             }
             catch (Exception x) { V(false, "erreur : " + x.Message); }
             return res;
@@ -1043,6 +1213,7 @@ namespace Tweakium
         }
 
         class Etat { public volatile bool Abandon; public long Resultat = -1; public string Erreur; }
+        static readonly object verrouCom = new object();
 
         // Taille (vider = false) ou place libérée (vider = true) ; -1 si inconnue. Sur un fil STA à part, avec un temps
         // maximum : au-delà, le nettoyeur est prié de s'arrêter ; s'il ne répond plus, il est laissé de côté.
@@ -1052,8 +1223,17 @@ namespace Tweakium
             Func<bool> stop = delegate { return e.Abandon || (arret != null && arret()); };
             var t = new Thread(delegate ()
             {
-                try { e.Resultat = Appeler(nom, vider, progres, stop, out e.Erreur); }
+                // Un seul nettoyeur à la fois dans Tweakium (page et tuile peuvent analyser en même temps).
+                bool pris = false;
+                try
+                {
+                    pris = Monitor.TryEnter(verrouCom, delaiMs);
+                    if (!pris) { e.Erreur = L.T("trop long, laissé de côté"); return; }
+                    if (stop()) { e.Erreur = L.T("arrêté"); return; }
+                    e.Resultat = Appeler(nom, vider, progres, stop, out e.Erreur);
+                }
                 catch (Exception x) { e.Erreur = x.Message; }
+                finally { if (pris) Monitor.Exit(verrouCom); }
             });
             t.SetApartmentState(ApartmentState.STA);
             t.IsBackground = true;
@@ -1104,7 +1284,7 @@ namespace Tweakium
                     if (hr < 0) { erreur = "0x" + hr.ToString("X8"); return -1; }
                     var cache = (IEmptyVolumeCache)o;
                     var rappel = new RappelVolume(progres, stop);
-                    long taille;
+                    long taille = 0;
                     hr = cache.GetSpaceUsed(out taille, rappel);
                     long res = hr < 0 ? -1 : taille;
                     if (hr == E_ABORT) erreur = L.T("trop long, arrêté");

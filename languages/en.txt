@@ -8236,3 +8236,30 @@ Ouvrir la page {*}	Open the {0} page
 Notes complètes sur GitHub	Full release notes on GitHub
 Nouveautés de la {*}	What's new in {0}
 Corrections	Fixes
+Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.	Caches, logs and temporary files of the apps on this PC. Click a line to see its files. A line without a label is risk-free.
+Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.	Puts the boxes back the way Tweakium checks them by default, like the “Clean up the PC” tile on the Home page.
+Tout cocher, sauf les lignes rouges (elles demandent avant).	Check everything except red lines (they ask first).
+Pourquoi ?	Why?
+Voir ce qui part et la liste des fichiers	See what goes and the list of files
+Nettoyeur de Windows	Windows cleaner
+Nettoyer seulement ça	Clean only this
+et {*} autres dossiers	and {0} more folders
+et {*} autres fichiers	and {0} more files
+Ce qui est dans la corbeille	What's in the Recycle Bin
+Les fichiers qui partent	The files that go
+Trier par nom	Sort by name
+Trier par taille	Sort by size
+coché pour l'instant	checked so far
+coché sur {*}	checked out of {0}
+Nettoyage en cours…	Cleaning up…
+Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes.	Follow it just below. What's already deleted stays deleted if you stop.
+Analyse terminée en {*} s	Scan finished in {0} s
+Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.	Check or uncheck, then “Clean”. Click a line to see its files.
+Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Data the browser rebuilds by itself (shopping suggestions, Privacy Sandbox, quotas, autoplay). Passwords, cookies, history and tabs are never touched.
+Aucun effet visible.	No visible effect.
+D'après Winapp2, l'appli n'en a pas besoin ou les refait. La liste des fichiers est à droite. Mots de passe et cookies restent protégés.	According to Winapp2, the app doesn't need them or rebuilds them. The list of files is on the right. Passwords and cookies stay protected.
+D'autres fichiers de l'appli partent aussi (la liste est à droite) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Other files of the app go too (the list is on the right): it may forget a setting or ask you to sign in again. Passwords and cookies stay protected.
+Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider.	About {0} will go. You checked at least one red line: read “Good to know” again before you confirm.
+Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	About {0} will go. Almost everything rebuilds by itself or is no longer used; what changes for you is under “Good to know”.
+À savoir	Good to know
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, the copy for “Reset this PC”, old drivers and updates, crash reports (the Diagnostics page uses them): you can pick them on the Cleanup page.

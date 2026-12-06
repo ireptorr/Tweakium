@@ -7529,3 +7529,30 @@ Ouvrir la page {*}	Seite {0} öffnen
 Notes complètes sur GitHub	Vollständige Versionshinweise auf GitHub
 Nouveautés de la {*}	Neu in {0}
 Corrections	Korrekturen
+Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.	Caches, Protokolle und temporäre Dateien der Apps auf diesem PC. Klicke auf eine Zeile, um ihre Dateien zu sehen. Eine Zeile ohne Etikett ist risikolos.
+Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.	Setzt die Häkchen so, wie Tweakium sie standardmäßig setzt, wie die Kachel „PC bereinigen“ auf der Startseite.
+Tout cocher, sauf les lignes rouges (elles demandent avant).	Alles auswählen außer roten Zeilen (sie fragen vorher).
+Pourquoi ?	Warum?
+Voir ce qui part et la liste des fichiers	Sehen, was gelöscht wird, und die Liste der Dateien
+Nettoyeur de Windows	Windows-Bereiniger
+Nettoyer seulement ça	Nur das bereinigen
+et {*} autres dossiers	und {0} weitere Ordner
+et {*} autres fichiers	und {0} weitere Dateien
+Ce qui est dans la corbeille	Was im Papierkorb liegt
+Les fichiers qui partent	Die Dateien, die gelöscht werden
+Trier par nom	Nach Name sortieren
+Trier par taille	Nach Größe sortieren
+coché pour l'instant	bisher ausgewählt
+coché sur {*}	ausgewählt von {0}
+Nettoyage en cours…	Bereinigung läuft…
+Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes.	Verfolge es gleich darunter. Was schon gelöscht ist, bleibt gelöscht, wenn du abbrichst.
+Analyse terminée en {*} s	Analyse fertig in {0} s
+Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.	Aus- oder abwählen, dann „Bereinigen“. Klicke auf eine Zeile, um ihre Dateien zu sehen.
+Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Daten, die der Browser selbst neu anlegt (Einkaufsvorschläge, Privacy Sandbox, Kontingente, automatische Wiedergabe). Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Aucun effet visible.	Keine sichtbare Wirkung.
+D'après Winapp2, l'appli n'en a pas besoin ou les refait. La liste des fichiers est à droite. Mots de passe et cookies restent protégés.	Laut Winapp2 braucht die App sie nicht oder legt sie neu an. Die Liste der Dateien steht rechts. Passwörter und Cookies bleiben geschützt.
+D'autres fichiers de l'appli partent aussi (la liste est à droite) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Auch andere Dateien der App werden gelöscht (die Liste steht rechts): Sie kann eine Einstellung vergessen oder dich bitten, dich neu anzumelden. Passwörter und Cookies bleiben geschützt.
+Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider.	Etwa {0} werden gelöscht. Du hast mindestens eine rote Zeile ausgewählt: Lies „Gut zu wissen“ noch einmal, bevor du bestätigst.
+Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Etwa {0} werden gelöscht. Fast alles legt sich selbst neu an oder wird nicht mehr gebraucht; was sich für dich ändert, steht unter „Gut zu wissen“.
+À savoir	Gut zu wissen
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, die Kopie für „Diesen PC zurücksetzen“, alte Treiber und Updates, Absturzberichte (die Seite Diagnose nutzt sie): Du kannst sie auf der Seite Bereinigung auswählen.

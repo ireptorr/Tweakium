@@ -1,8 +1,10 @@
-﻿// Tweakium : page « Nettoyage » (catégorie Système). Les règles de Winapp2 et de FluentCleaner, seulement pour les
-// applis de ce PC, rangées par catégorie dans des blocs repliables. Chaque ligne dit ce qui part, ce qui se passe après
-// et son risque (Sans risque / Prudence / Risqué), avec sa taille. Détails : les dossiers et quelques fichiers.
-// Cocher une ligne orange ou rouge demande d'abord ; rien de risqué n'est coché d'office. Le moteur est dans Nettoyage.cs.
+﻿// Tweakium : page « Nettoyage » (catégorie Système), en une seule liste comme FluentCleaner. Les règles de Winapp2 et de
+// FluentCleaner, seulement pour les applis de ce PC : une ligne par appli et par type de fichiers, triable par nom ou par
+// taille. Un clic sur une ligne ouvre à droite ce qui part, ce qui se passe après, son risque et la liste des fichiers.
+// Coché d'office comme dans FluentCleaner (la corbeille comprise) ; seules les lignes rouges demandent avant d'être
+// cochées. Les lignes arrivent pendant l'analyse (plusieurs règles à la fois). Le moteur est dans Nettoyage.cs.
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -10,6 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Tweakium
 {
@@ -20,81 +23,279 @@ namespace Tweakium
             public RegleNettoyage R;
             public Border Cadre;
             public CheckBox Case;
-            public BlocsTypes.Element E;
-            public string Texte;
+            public string Nom;        // nom affiché (traduit), pour le tri
+            public string Texte;      // pour la recherche
+            public bool Visible = true;
+            public long Octets { get { return R.Analyse == null ? 0 : Math.Max(0, R.Analyse.Octets); } }
         }
 
         readonly List<Ligne> lignes = new List<Ligne>();
         readonly HashSet<string> coches = new HashSet<string>();
-        BlocsTypes blocs;
-        Cartes.Bandeau bandeau;
+        readonly Dictionary<string, bool> choix = new Dictionary<string, bool>();   // ce que la personne a coché ou décoché elle-même
+        readonly ConcurrentQueue<RegleNettoyage> arrivees = new ConcurrentQueue<RegleNettoyage>();
+        DispatcherTimer minuteur;
+        Grid corps, gauche;
+        StackPanel pileLignes, piedListe, pilePanneau;
+        ScrollViewer defileLignes, defilePanneau;
+        Border carteListe, panneau, enteteListe;
+        CheckBox caseTout;
+        Button enteteNom, enteteTaille;
+        TextBlock tEtat, tSousEtat, tTotal, tTotalSous;
         BarreProgression barre;
-        Cartes.Chiffre cCoche, cTrouve, cApplis;
         Button boutonNettoyer, boutonAnalyser, boutonConseil;
-        bool analysee, enAnalyse, maj;
+        Ligne choisie;
+        bool triNom, decroissant = true, analysee, enAnalyse, maj;
         volatile bool arreter;
+        volatile int faites, totalRegles;
         int vides;
+        long tempsAnalyse;
+        Stopwatch chrono = new Stopwatch();
 
-        // Blocs : même ordre que Nettoyage.Categories, icônes de la couleur de la page.
-        static readonly string[][] TypesBlocs =
+        // Une icône par catégorie de règle (même ordre que Nettoyage.Categories), de la couleur de la page.
+        static readonly Dictionary<string, string> glyphes = new Dictionary<string, string>
         {
-            new[] { "Windows", "E770", "Fichiers temporaires, journaux et caches de Windows" },
-            new[] { "Nettoyage de disque de Windows", "EDA2", "Les nettoyeurs de Windows, appelés directement" },
-            new[] { "Navigateurs", "E774", "Caches seulement : mots de passe, cookies, historique et onglets ne sont jamais touchés" },
-            new[] { "Jeux", "E7FC", "Lanceurs et jeux : caches, journaux, rapports de plantage" },
-            new[] { "Internet et messagerie", "E8BD", "Messageries, partage et appels" },
-            new[] { "Multimédia", "E8B2", "Musique, vidéo, photo et dessin" },
-            new[] { "Applications", "E71D", "Les autres applis de ce PC" },
-            new[] { "Utilitaires", "E90F", "Petits outils, pilotes et logiciels des fabricants" }
+            { "Windows", "E770" }, { "Nettoyage de disque de Windows", "EDA2" }, { "Navigateurs", "E774" }, { "Jeux", "E7FC" },
+            { "Internet et messagerie", "E8BD" }, { "Multimédia", "E8B2" }, { "Applications", "E71D" }, { "Utilitaires", "E90F" }
         };
+        static string GlypheDe(RegleNettoyage r)
+        {
+            if (r.Id == Nettoyage.IdCorbeille) return "E74D";
+            string g;
+            return glyphes.TryGetValue(r.Categorie ?? "", out g) ? g : "E71D";
+        }
 
         public PageNettoyage()
         {
             Cle = Nettoyage.Cle; Titre = "Nettoyage"; Glyphe = Nettoyage.Glyphe;
-            SousTitre = "Caches, journaux et fichiers temporaires des applis de ce PC. Chaque ligne dit ce qui part, ce qui se passe après, et si c'est risqué.";
+            SousTitre = "Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.";
             AvecRecherche = true;
-            AvecLegende = true;
         }
 
+        // ===================== Construction =====================
         protected override void Remplir()
         {
-            bandeau = Cartes.NouveauBandeau(Couleur, "Je regarde ce qui peut partir…", "Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.");
-            Liste.Children.Add(bandeau.Cadre);
-            barre = new BarreProgression(6, 3);
-            barre.Margin = new Thickness(0, -4, 0, 14);
-            barre.Poser(-1, Couleur, null);
-            Liste.Children.Add(barre);
-            cCoche = Cartes.NouveauChiffre("Coché, à libérer", "E73E");
-            cTrouve = Cartes.NouveauChiffre("Trouvé en tout", "E721");
-            cApplis = Cartes.NouveauChiffre("Applis reconnues", "E71D");
-            Liste.Children.Add(Cartes.Rangee(cCoche, cTrouve, cApplis));
+            // La liste défile seule (l'en-tête des colonnes et le panneau de droite restent en place) : la zone qui défile
+            // de la page est remplacée par une grille liste + panneau.
+            Grille.Children.Remove(Defile);
+            corps = U.Grille("*", "Auto");
+            gauche = new Grid();
+            U.Lignes(gauche, "Auto", "Auto", "*");
+            U.Rang(gauche, CarteEtat(), 0);
             var zone = Progression.Zone(Nettoyage.Cle, Nettoyage.CleTuile);
-            zone.Margin = new Thickness(0, 2, 0, 10);
-            Liste.Children.Add(zone);
+            zone.Margin = new Thickness(0, 0, 0, 12);
+            U.Rang(gauche, zone, 1);
+            U.Rang(gauche, CarteListe(), 2);
+            U.Cellule(corps, gauche, 0);
+            U.Cellule(corps, Panneau(), 1);
+            corps.SizeChanged += delegate { Disposer(); };
+            U.Rang(Grille, corps, 2);
+            Defile = defileLignes;     // captures, molette dans les marges
+            Liste = pileLignes;
 
-            blocs = new BlocsTypes("Nettoyage");
-            blocs.Couleur = Couleur;
-            blocs.Fige = delegate { return TexteRecherche.Length > 0; };
-            blocs.TexteCompte = delegate (BlocsTypes.Bloc b, bool fige)
-            {
-                var ls = b.Elements.Where(x => !fige || x.Visible).Select(x => (Ligne)x.Objet).ToList();
-                long t = ls.Where(l => l.R.Analyse != null && l.R.Analyse.Octets > 0).Sum(l => l.R.Analyse.Octets);
-                int k = ls.Count(l => coches.Contains(l.R.Id));
-                return L.T(U.Pluriel(ls.Count, "ligne", "lignes")) + "  ·  " + U.Taille(t) + (k > 0 ? "  ·  " + L.T(U.Pluriel(k, "cochée", "cochées")) : "");
-            };
-            blocs.Construire(TypesBlocs.Select(t => new TypeLogiciel(t[0], t[1], Couleur, t[2])));
-            Liste.Children.Add(blocs.Zone);
-            Liste.Children.Add(CarteJamais());
-
-            AjouterBouton(blocs.CreerBoutonTout());
             boutonConseil = U.Bouton("Sélection conseillée", Conseillee, "BoutonLien", "E73E");
-            boutonConseil.ToolTip = L.T("Coche seulement les lignes sans risque, comme la tuile « Nettoyer le PC » de l'Accueil.");
+            boutonConseil.ToolTip = L.T("Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.");
             AjouterBouton(boutonConseil);
             boutonAnalyser = U.Bouton("Analyser à nouveau", Analyser, null, "E72C");
             AjouterBouton(boutonAnalyser);
-            boutonNettoyer = Etapes.Principal("Nettoyer", Lancer, Nettoyage.Glyphe, Couleur);
+            boutonNettoyer = Etapes.Principal("Nettoyer", delegate { Lancer(lignes.Where(l => coches.Contains(l.R.Id)).Select(l => l.R).ToList()); }, Nettoyage.Glyphe, Couleur);
             AjouterBouton(boutonNettoyer);
+
+            minuteur = new DispatcherTimer(DispatcherPriority.Background);
+            minuteur.Interval = TimeSpan.FromMilliseconds(150);
+            minuteur.Tick += delegate { U.Proteger(Arrivees); };
+            MajEtat();
             MajCompteur();
+        }
+
+        // Carte du haut : où en est l'analyse à gauche, ce qui est coché (grand, de la couleur de la page) à droite.
+        UIElement CarteEtat()
+        {
+            var cadre = new Border();
+            cadre.CornerRadius = new CornerRadius(12);
+            cadre.Padding = new Thickness(18, 12, 18, 12);
+            cadre.Margin = new Thickness(0, 0, 0, 12);
+            cadre.Background = Coul.PA(Couleur, 0x14);
+            cadre.BorderBrush = Coul.PA(Couleur, 0x59);
+            cadre.BorderThickness = new Thickness(1);
+            var g = U.Grille("*", "Auto");
+            U.Lignes(g, "Auto", "Auto");
+            var txt = new StackPanel();
+            txt.VerticalAlignment = VerticalAlignment.Center;
+            tEtat = U.Gras("", Coul.Texte, Police.Nom);
+            tSousEtat = U.Texte("", Coul.Neutre, Police.Petit, new Thickness(0, 3, 0, 0));
+            txt.Children.Add(tEtat);
+            txt.Children.Add(tSousEtat);
+            var droite = new StackPanel();
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            droite.Margin = new Thickness(18, 0, 0, 0);
+            tTotal = U.Gras("", Couleur, Police.Section);
+            tTotal.HorizontalAlignment = HorizontalAlignment.Right;
+            tTotal.TextWrapping = TextWrapping.NoWrap;
+            tTotalSous = U.Texte("", Coul.Sous, Police.Petit);
+            tTotalSous.HorizontalAlignment = HorizontalAlignment.Right;
+            tTotalSous.TextWrapping = TextWrapping.NoWrap;
+            droite.Children.Add(tTotal);
+            droite.Children.Add(tTotalSous);
+            U.Cellule(g, txt, 0); U.Cellule(g, droite, 1);
+            barre = new BarreProgression(4, 2);
+            barre.Margin = new Thickness(0, 10, 0, 0);
+            barre.Poser(-1, Couleur, null);
+            Grid.SetRow(barre, 1); Grid.SetColumnSpan(barre, 2);
+            g.Children.Add(barre);
+            cadre.Child = g;
+            return cadre;
+        }
+
+        // Colonnes d'une ligne et de l'en-tête : case, icône, nom, risque, taille.
+        static Grid Colonnes() { return U.Grille("34", "42", "*", "104", "96"); }
+
+        UIElement CarteListe()
+        {
+            carteListe = new Border();
+            carteListe.Background = Coul.P(Coul.Carte);
+            carteListe.BorderBrush = Coul.P(Coul.Bord);
+            carteListe.BorderThickness = new Thickness(1);
+            carteListe.CornerRadius = new CornerRadius(12);
+            carteListe.Padding = new Thickness(0, 4, 0, 6);
+            var g = new Grid();
+            U.Lignes(g, "Auto", "*");
+
+            // En-tête : tout cocher, « Nom » et « Taille » pour trier (flèche sur la colonne du tri).
+            enteteListe = new Border();
+            enteteListe.Padding = new Thickness(16, 4, 18, 6);
+            enteteListe.BorderBrush = Coul.P(Coul.Bord);
+            enteteListe.BorderThickness = new Thickness(0, 0, 0, 1);
+            var e = Colonnes();
+            caseTout = new CheckBox();
+            var stc = U.Style("Case");
+            if (stc != null) caseTout.Style = stc;
+            caseTout.IsThreeState = false;
+            caseTout.VerticalAlignment = VerticalAlignment.Center;
+            caseTout.ToolTip = L.T("Tout cocher, sauf les lignes rouges (elles demandent avant).");
+            System.Windows.Automation.AutomationProperties.SetName(caseTout, L.T("Tout cocher"));
+            caseTout.Click += delegate { U.Proteger(delegate { ToutCocher(caseTout.IsChecked == true); }); };
+            enteteNom = BoutonEntete("Nom", delegate { Trier(true); });
+            enteteTaille = BoutonEntete("Taille", delegate { Trier(false); });
+            enteteTaille.HorizontalAlignment = HorizontalAlignment.Right;
+            U.Cellule(e, caseTout, 0);
+            Grid.SetColumnSpan(enteteNom, 2); Grid.SetColumn(enteteNom, 1); e.Children.Add(enteteNom);
+            var risque = U.Texte("Risque", Coul.Sous, Police.Petit);
+            risque.FontWeight = FontWeights.SemiBold;
+            risque.VerticalAlignment = VerticalAlignment.Center;
+            U.Cellule(e, risque, 3);
+            U.Cellule(e, enteteTaille, 4);
+            enteteListe.Child = e;
+            U.Rang(g, enteteListe, 0);
+
+            defileLignes = new ScrollViewer();
+            defileLignes.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            defileLignes.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            // L'en-tête garde la place de la barre de défilement : ses colonnes restent au-dessus de celles des lignes.
+            defileLignes.ScrollChanged += delegate { AlignerEntete(); };
+            defileLignes.SizeChanged += delegate { AlignerEntete(); };
+            pileLignes = new StackPanel();
+            pileLignes.Margin = new Thickness(0, 4, 0, 0);
+            defileLignes.Content = pileLignes;
+            piedListe = PiedListe();
+            U.Rang(g, defileLignes, 1);
+            carteListe.Child = g;
+            return carteListe;
+        }
+
+        void AlignerEntete()
+        {
+            if (enteteListe == null || defileLignes == null) return;
+            double barreV = Math.Max(0, defileLignes.ActualWidth - defileLignes.ViewportWidth);
+            enteteListe.Padding = new Thickness(16, 4, 18 + barreV, 6);
+        }
+
+        Button BoutonEntete(string texte, Action clic)
+        {
+            // Bouton à plat (pas U.Bouton « BoutonLien » : il soulignerait la flèche au survol).
+            var b = new Button();
+            var st = U.Style("BoutonLien");
+            if (st != null) b.Style = st;
+            b.Click += delegate { U.Proteger(clic); };
+            System.Windows.Automation.AutomationProperties.SetName(b, L.T("Trier par " + texte.ToLowerInvariant()));
+            var sp = U.Pile(Orientation.Horizontal);
+            var t = U.Texte(texte, Coul.Sous, Police.Petit);
+            t.FontWeight = FontWeights.SemiBold;
+            t.VerticalAlignment = VerticalAlignment.Center;
+            var fl = U.Glyphe("E70D", 10, Coul.Sous);
+            fl.Margin = new Thickness(6, 1, 0, 0);
+            sp.Children.Add(t);
+            sp.Children.Add(fl);
+            b.Content = sp;
+            b.HorizontalAlignment = HorizontalAlignment.Left;
+            b.Padding = new Thickness(0, 2, 0, 2);
+            b.ToolTip = L.T("Trier par " + texte.ToLowerInvariant());
+            return b;
+        }
+
+        // Bas de la liste : ce qui n'est jamais touché, en une ligne ; le reste derrière « Pourquoi ? ».
+        StackPanel PiedListe()
+        {
+            var p = new StackPanel();
+            p.Margin = new Thickness(18, 14, 18, 8);
+            var g = U.Grille("Auto", "*");
+            var ic = U.Glyphe("E72E", 14, Coul.Sous);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            ic.Margin = new Thickness(0, 2, 10, 0);
+            var t = new TextBlock();
+            t.TextWrapping = TextWrapping.Wrap;
+            t.FontSize = Police.Petit;
+            t.Foreground = Coul.P(Coul.Sous);
+            var gras = new System.Windows.Documents.Run(L.T("Jamais touché") + " · ");
+            gras.FontWeight = FontWeights.SemiBold;
+            gras.Foreground = Coul.P(Coul.Texte);
+            t.Inlines.Add(gras);
+            t.Inlines.Add(new System.Windows.Documents.Run(L.T(Nettoyage.TexteJamais)));
+            U.Cellule(g, ic, 0); U.Cellule(g, t, 1);
+            p.Children.Add(g);
+            var plus = U.Texte("Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.", Coul.Sous, Police.Petit, new Thickness(24, 8, 0, 0));
+            plus.LineHeight = 17;
+            plus.Visibility = Visibility.Collapsed;
+            var pourquoi = U.Bouton("Pourquoi ?", null, "BoutonLien", null);
+            pourquoi.HorizontalAlignment = HorizontalAlignment.Left;
+            pourquoi.Margin = new Thickness(20, 4, 0, 0);
+            pourquoi.Click += delegate { plus.Visibility = plus.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; };
+            p.Children.Add(pourquoi);
+            p.Children.Add(plus);
+            return p;
+        }
+
+        UIElement Panneau()
+        {
+            panneau = new Border();
+            panneau.Width = 400;
+            panneau.Margin = new Thickness(14, 0, 0, 0);
+            panneau.Background = Coul.P(Coul.Carte);
+            panneau.BorderBrush = Coul.P(Coul.Bord);
+            panneau.BorderThickness = new Thickness(1);
+            panneau.CornerRadius = new CornerRadius(12);
+            panneau.Visibility = Visibility.Collapsed;
+            defilePanneau = new ScrollViewer();
+            defilePanneau.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            defilePanneau.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            pilePanneau = new StackPanel();
+            pilePanneau.Margin = new Thickness(18, 16, 14, 16);
+            defilePanneau.Content = pilePanneau;
+            panneau.Child = defilePanneau;
+            return panneau;
+        }
+
+        // Fenêtre étroite : le panneau prend la place de la liste tant qu'il est ouvert.
+        void Disposer()
+        {
+            if (corps == null || panneau == null) return;
+            bool etroit = corps.ActualWidth > 0 && corps.ActualWidth < 900;
+            bool ouvert = choisie != null;
+            panneau.Visibility = ouvert ? Visibility.Visible : Visibility.Collapsed;
+            gauche.Visibility = etroit && ouvert ? Visibility.Collapsed : Visibility.Visible;
+            Grid.SetColumn(panneau, etroit ? 0 : 1);
+            Grid.SetColumnSpan(panneau, etroit ? 2 : 1);
+            panneau.Width = etroit ? double.NaN : 400;
+            panneau.Margin = etroit ? new Thickness(0) : new Thickness(14, 0, 0, 0);
         }
 
         public bool EnAnalyse { get { return enAnalyse; } }
@@ -104,80 +305,117 @@ namespace Tweakium
             if (!analysee && !enAnalyse) Analyser();
         }
 
-        // ----- Analyse : applis présentes, puis la taille de chaque règle (rien n'est supprimé) -----
+        // ===================== Analyse : les lignes arrivent au fil de l'eau =====================
         void Analyser()
         {
-            if (enAnalyse || Nettoyage.EnCours || bandeau == null) return;
+            if (enAnalyse || Nettoyage.EnCours || pileLignes == null) return;
             enAnalyse = true;
             arreter = false;
-            bandeau.Poser("Je regarde ce qui peut partir…", "Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.");
-            barre.Visibility = Visibility.Visible;
-            barre.Poser(-1, Couleur, null);
+            faites = 0; totalRegles = 0; vides = 0;
+            RegleNettoyage x;
+            while (arrivees.TryDequeue(out x)) { }
+            lignes.Clear();
+            coches.Clear();
+            FermerPanneau();
+            Placer();
+            chrono.Restart();
+            MajEtat();
             MajCompteur();
-            List<RegleNettoyage> liste = null;
-            var chrono = Stopwatch.StartNew();
-            long dernier = -1000;
+            minuteur.Start();
             U.Fond(delegate
             {
-                liste = Nettoyage.Detectees();
-                // Les nettoyeurs de Windows (parfois lents) en dernier : les lignes de fichiers avancent vite.
-                var ordre = liste.Where(r => r.Gestionnaire == null).Concat(liste.Where(r => r.Gestionnaire != null)).ToList();
-                Nettoyage.Analyser(ordre, delegate (int i, int n, RegleNettoyage r)
+                var liste = Nettoyage.Detectees();
+                totalRegles = liste.Count;
+                Nettoyage.Analyser(liste, delegate (int i, int n, RegleNettoyage r)
                 {
-                    if (chrono.ElapsedMilliseconds - dernier < 120 && r != null) return;
-                    dernier = chrono.ElapsedMilliseconds;
-                    string nom = r != null ? Nettoyage.Libelle(r) : "";
-                    U.SurUI(delegate
-                    {
-                        barre.Poser(n > 0 ? (double)i / n : -1, Couleur, null);
-                        bandeau.Poser("Je regarde ce qui peut partir…", "Analyse : " + i + " sur " + n + (nom.Length > 0 ? "  ·  " + nom : ""));
-                    });
+                    faites = i;
+                    if (r != null) arrivees.Enqueue(r);
                 }, delegate { return arreter; });
             }, delegate
             {
+                minuteur.Stop();
                 enAnalyse = false;
                 analysee = true;
-                Programme.Trace("Nettoyage : " + (liste == null ? 0 : liste.Count) + " règles pour ce PC, analysées en " + chrono.ElapsedMilliseconds + " ms");
-                Montrer(liste ?? new List<RegleNettoyage>());
+                tempsAnalyse = chrono.ElapsedMilliseconds;
+                Arrivees();
+                Programme.Trace("Nettoyage : page prête en " + tempsAnalyse + " ms (" + lignes.Count + " lignes, " + vides + " règles sans rien)");
+                MajEtat();
+                MajCompteur();
             });
         }
 
-        void Montrer(List<RegleNettoyage> liste)
+        // Les règles qui viennent de finir : une ligne pour celles qui ont quelque chose, puis la liste remise dans l'ordre.
+        void Arrivees()
         {
-            lignes.Clear();
-            coches.Clear();
-            var avec = liste.Where(r => r.Analyse != null && (r.Analyse.Octets > 0 || (r.Analyse.Octets < 0 && r.Gestionnaire != null))).ToList();
-            vides = liste.Count - avec.Count;
-            var elements = new List<BlocsTypes.Element>();
-            foreach (var r in avec.OrderBy(x => Array.IndexOf(Nettoyage.Categories, x.Categorie)).ThenByDescending(x => x.Analyse.Octets))
+            RegleNettoyage r;
+            bool nouvelles = false;
+            while (arrivees.TryDequeue(out r))
             {
-                if (r.ParDefaut && r.Niveau == "S" && r.Analyse.Octets > 0) coches.Add(r.Id);
+                var a = r.Analyse;
+                if (a == null || !(a.Octets > 0 || (a.Octets < 0 && r.Gestionnaire != null))) { vides++; continue; }
+                bool c;
+                if (!choix.TryGetValue(r.Id, out c)) c = r.ParDefaut;
+                if (c) coches.Add(r.Id);
                 var l = CreerLigne(r);
+                l.Visible = Correspond(l, TexteRecherche.ToLowerInvariant());
                 lignes.Add(l);
-                elements.Add(l.E);
+                nouvelles = true;
             }
-            blocs.Placer(elements);
-            barre.Visibility = Visibility.Collapsed;
-            long sur = avec.Where(r => coches.Contains(r.Id)).Sum(r => r.Analyse.Octets);
-            if (avec.Count == 0) bandeau.Poser("Ton PC est déjà propre.", "Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer.");
-            else bandeau.Poser(sur > 0 ? U.Taille(sur) + " peuvent partir sans risque." : "Rien de sans risque à supprimer.",
-                               "Coche ou décoche, puis « Nettoyer ». Les lignes orange ou rouges te demandent avant.");
-            QuandFiltre();
-            MajCompteur();
+            if (nouvelles) { Placer(); MajCompteur(); }
+            MajEtat();
         }
 
-        // ----- Une ligne : case, nom et nature, ce qui part, risque et ce qui se passe après, taille, Détails -----
+        IEnumerable<Ligne> Ordre()
+        {
+            var cmp = StringComparer.Create(L.Culture, true);
+            if (triNom) return decroissant ? lignes.OrderByDescending(l => l.Nom, cmp) : lignes.OrderBy(l => l.Nom, cmp);
+            return decroissant ? lignes.OrderByDescending(l => l.Octets).ThenBy(l => l.Nom, cmp) : lignes.OrderBy(l => l.Octets).ThenBy(l => l.Nom, cmp);
+        }
+
+        void Placer()
+        {
+            if (pileLignes == null) return;
+            pileLignes.Children.Clear();
+            foreach (var l in Ordre()) { l.Cadre.Visibility = l.Visible ? Visibility.Visible : Visibility.Collapsed; pileLignes.Children.Add(l.Cadre); }
+            pileLignes.Children.Add(piedListe);
+            MajEntetes();
+        }
+
+        // Comme FluentCleaner : un clic sur la colonne du tri inverse le sens ; l'autre colonne part du plus gros, ou de A.
+        void Trier(bool parNom)
+        {
+            if (triNom == parNom) decroissant = !decroissant;
+            else { triNom = parNom; decroissant = !parNom; }
+            Placer();
+        }
+
+        void MajEntetes()
+        {
+            Action<Button, bool> P = delegate (Button b, bool actif)
+            {
+                var sp = b.Content as StackPanel;
+                if (sp == null || sp.Children.Count < 2) return;
+                var t = (TextBlock)sp.Children[0];
+                var fl = (TextBlock)sp.Children[1];
+                t.Foreground = Coul.P(actif ? Coul.Texte : Coul.Sous);
+                fl.Visibility = actif ? Visibility.Visible : Visibility.Hidden;
+                fl.Text = U.Chr(decroissant ? "E70D" : "E70E");
+                fl.Foreground = Coul.P(actif ? Coul.Texte : Coul.Sous);
+            };
+            P(enteteNom, triNom);
+            P(enteteTaille, !triNom);
+        }
+
+        // ===================== Une ligne =====================
         Ligne CreerLigne(RegleNettoyage r)
         {
             var l = new Ligne { R = r };
-            var cadre = Cartes.LigneBloc(null);
-            cadre.Padding = new Thickness(16, 10, 12, 10);
-            var g = U.Grille("Auto", "*", "Auto", "Auto");
+            l.Nom = L.T(r.Titre);
+            var g = Colonnes();
             var cb = new CheckBox();
             var stc = U.Style("Case");
             if (stc != null) cb.Style = stc;
-            cb.Margin = new Thickness(0, 2, 12, 0);
-            cb.VerticalAlignment = VerticalAlignment.Top;
+            cb.VerticalAlignment = VerticalAlignment.Center;
             System.Windows.Automation.AutomationProperties.SetName(cb, L.T(Nettoyage.Libelle(r)));
             cb.IsChecked = coches.Contains(r.Id);
             cb.Checked += delegate
@@ -185,66 +423,81 @@ namespace Tweakium
                 if (maj) return;
                 if (!Confirmer(r)) { maj = true; cb.IsChecked = false; maj = false; return; }
                 coches.Add(r.Id);
+                choix[r.Id] = true;
                 MajCompteur();
+                MajEtat();
             };
-            cb.Unchecked += delegate { if (maj) return; coches.Remove(r.Id); MajCompteur(); };
+            cb.Unchecked += delegate { if (maj) return; coches.Remove(r.Id); choix[r.Id] = false; MajCompteur(); MajEtat(); };
+            cb.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Ouvrir(l); } };
+
+            var ic = U.Icone(GlypheDe(r), Couleur, 30, 8, 14);
+            ic.HorizontalAlignment = HorizontalAlignment.Left;
 
             var textes = new StackPanel();
-            var haut = new WrapPanel();
-            var nom = U.Gras("", Coul.Texte, Police.Nom);
-            nom.Text = L.T(r.Titre);
-            nom.TextWrapping = TextWrapping.Wrap;
-            nom.Margin = new Thickness(0, 0, 10, 0);
-            nom.VerticalAlignment = VerticalAlignment.Center;
-            haut.Children.Add(nom);
-            if (!string.IsNullOrEmpty(r.Nature) && r.Nature != "Windows" && r.Titre.IndexOf(r.Nature, StringComparison.OrdinalIgnoreCase) < 0)
-            {
-                var pn = U.Pastille(r.Nature, Coul.Sous);
-                pn.Margin = new Thickness(0, 1, 6, 1);
-                haut.Children.Add(pn);
-            }
-            textes.Children.Add(haut);
-            var quoi = U.Texte(r.Explication, Coul.Sous, Police.Petit, new Thickness(0, 3, 0, 0));
-            quoi.LineHeight = 17;
-            textes.Children.Add(quoi);
-            // Le risque en toutes lettres, puis ce qui se passe après : c'est ce qu'il faut lire avant de cocher.
-            var ligneRisque = U.Grille("Auto", "*");
-            ligneRisque.Margin = new Thickness(0, 5, 0, 0);
-            var risque = U.Risque(r.Niveau);
-            risque.VerticalAlignment = VerticalAlignment.Top;
-            risque.Margin = new Thickness(0, 0, 8, 0);
-            var apres = U.Texte(r.Consequence, r.Niveau == "S" ? Coul.Sous : Coul.Neutre, Police.Petit);
-            apres.LineHeight = 17;
-            U.Cellule(ligneRisque, risque, 0); U.Cellule(ligneRisque, apres, 1);
-            textes.Children.Add(ligneRisque);
+            textes.VerticalAlignment = VerticalAlignment.Center;
+            textes.Margin = new Thickness(0, 0, 12, 0);
+            var nom = U.Gras("", Coul.Texte, Police.Corps);
+            nom.Text = l.Nom;
+            nom.TextWrapping = TextWrapping.NoWrap;
+            nom.TextTrimming = TextTrimming.CharacterEllipsis;
+            var sous = U.Texte("", Coul.Sous, Police.Petit, new Thickness(0, 1, 0, 0));
+            sous.Text = SousTitreLigne(r);
+            sous.TextWrapping = TextWrapping.NoWrap;
+            sous.TextTrimming = TextTrimming.CharacterEllipsis;
+            textes.Children.Add(nom);
+            textes.Children.Add(sous);
 
-            var taille = U.Gras("", Coul.Texte, Police.Nom);
+            var taille = U.Gras("", Coul.Texte, Police.Corps);
             taille.Text = TexteTaille(r);
             taille.TextWrapping = TextWrapping.NoWrap;
-            taille.Margin = new Thickness(16, 0, 8, 0);
-            taille.VerticalAlignment = VerticalAlignment.Top;
-            var det = U.Bouton("Détails", delegate { Details(r); }, "BoutonLien", null);
-            det.VerticalAlignment = VerticalAlignment.Top;
-            det.Margin = new Thickness(0, -6, 0, 0);
-            System.Windows.Automation.AutomationProperties.SetName(det, L.T("Détails") + " : " + L.T(Nettoyage.Libelle(r)));
-            U.Cellule(g, cb, 0); U.Cellule(g, textes, 1); U.Cellule(g, taille, 2); U.Cellule(g, det, 3);
+            taille.HorizontalAlignment = HorizontalAlignment.Right;
+            taille.VerticalAlignment = VerticalAlignment.Center;
+
+            U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, textes, 2);
+            if (r.Niveau != "S") { var rq = U.Risque(r.Niveau); rq.HorizontalAlignment = HorizontalAlignment.Left; U.Cellule(g, rq, 3); }
+            U.Cellule(g, taille, 4);
+
+            var cadre = new Border();
+            cadre.CornerRadius = new CornerRadius(8);
+            cadre.Padding = new Thickness(10, 7, 12, 7);
+            cadre.Margin = new Thickness(6, 1, 6, 1);
+            cadre.Background = Brushes.Transparent;
             cadre.Child = g;
             cadre.Cursor = Cursors.Hand;
+            cadre.ToolTip = L.T("Voir ce qui part et la liste des fichiers");
+            ToolTipService.SetInitialShowDelay(cadre, 900);
+            cadre.MouseEnter += delegate { if (!ReferenceEquals(choisie, l)) cadre.Background = Coul.P(Coul.Survol); };
+            cadre.MouseLeave += delegate { Fond(l); };
             cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
             {
                 var src = e.OriginalSource as DependencyObject;
                 while (src != null && !ReferenceEquals(src, cadre))
                 {
-                    if (src is System.Windows.Controls.Primitives.ButtonBase) return;
+                    if (src is System.Windows.Controls.Primitives.ToggleButton || src is System.Windows.Controls.Primitives.ButtonBase) return;
                     src = src is Visual ? VisualTreeHelper.GetParent(src) : null;
                 }
-                cb.IsChecked = cb.IsChecked != true;
+                U.Proteger(delegate { Ouvrir(l); });
             };
             l.Cadre = cadre;
             l.Case = cb;
-            l.E = new BlocsTypes.Element { Type = r.Categorie, Carte = cadre, Objet = l };
-            l.Texte = (L.T(r.Titre) + " " + r.Titre + " " + r.Nom + " " + L.T(r.Nature ?? "") + " " + L.T(r.Explication ?? "") + " " + L.T(r.Categorie ?? "") + " " + L.T(Coul.NomNiveau(r.Niveau))).ToLowerInvariant();
+            l.Texte = (l.Nom + " " + r.Titre + " " + r.Nom + " " + L.T(r.Nature ?? "") + " " + L.T(r.Explication ?? "") + " " + L.T(r.Categorie ?? "") + " " + L.T(Coul.NomNiveau(r.Niveau))).ToLowerInvariant();
             return l;
+        }
+
+        void Fond(Ligne l)
+        {
+            if (l == null || l.Cadre == null) return;
+            l.Cadre.Background = ReferenceEquals(choisie, l) ? (Brush)Coul.PA(Couleur, 0x24) : Brushes.Transparent;
+        }
+
+        // « Cache · 1 234 fichiers », « Nettoyeur de Windows » (déjà traduit : chaque morceau à part, sinon « Fichiers de
+        // l'appli · 33 fichiers » serait pris pour « Fichiers {*} »).
+        static string SousTitreLigne(RegleNettoyage r)
+        {
+            var a = r.Analyse;
+            if (r.Gestionnaire != null) return L.T("Nettoyeur de Windows");
+            string nature = string.IsNullOrEmpty(r.Nature) || r.Titre.IndexOf(r.Nature, StringComparison.OrdinalIgnoreCase) >= 0 ? "" : L.T(r.Nature) + " · ";
+            return nature + (a == null ? "…" : L.T(U.Pluriel(a.Fichiers, "fichier", "fichiers")));
         }
 
         static string TexteTaille(RegleNettoyage r)
@@ -254,10 +507,15 @@ namespace Tweakium
             return U.Taille(r.Analyse.Octets);
         }
 
-        // Cocher une ligne orange ou rouge : ce qui se passe après, d'abord.
+        // Seules les lignes rouges demandent avant d'être cochées (Windows.old, la copie pour réinitialiser le PC).
         static bool Confirmer(RegleNettoyage r)
         {
-            if (r.Niveau == "S") return true;
+            if (r.Niveau != "C") return true;
+            return Boite.Montrer(ContenuConfirmer(r)) == MessageBoxResult.Yes;
+        }
+
+        static ContenuBoite ContenuConfirmer(RegleNettoyage r)
+        {
             var c = new ContenuBoite();
             c.Titre = "Cocher « " + Nettoyage.Libelle(r) + " » ?";
             c.Niveau = r.Niveau;
@@ -265,93 +523,202 @@ namespace Tweakium
             c.Blocs.Add(new[] { "Ce qui se passe après", r.Consequence });
             c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
             c.Choix.Add(new Choix("Cocher", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
-            return Boite.Montrer(c) == MessageBoxResult.Yes;
-        }
-
-        // Détails d'une ligne : ce qui part, après, les dossiers (les plus gros d'abord), quelques fichiers, la règle d'origine.
-        public static ContenuBoite ContenuDetails(RegleNettoyage r)
-        {
-            var c = new ContenuBoite();
-            c.Titre = Nettoyage.Libelle(r);
-            c.Niveau = r.Niveau;
-            c.Glyphe = Nettoyage.Glyphe;
-            c.Couleur = Coul.Rubrique(Nettoyage.Cle);
-            c.Largeur = 760;
-            c.Intro = r.Explication;
-            c.Blocs.Add(new[] { "Ce qui se passe après", r.Consequence });
-            var a = r.Analyse;
-            if (r.Gestionnaire != null)
-                c.Blocs.Add(new[] { "Comment", "Tweakium appelle le nettoyeur « " + r.Gestionnaire + " » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers." });
-            else if (a != null && a.Dossiers.Count > 0)
-            {
-                var ds = a.Dossiers.OrderByDescending(x => x.Value[0]).ToList();
-                var lignesD = ds.Take(15).Select(x => "• " + x.Key + " · " + U.Taille(x.Value[0]) + " · " + U.Pluriel((int)x.Value[1], "fichier", "fichiers")).ToList();
-                if (ds.Count > 15) lignesD.Add("• et " + (ds.Count - 15) + " autres dossiers");
-                c.Blocs.Add(new[] { "Où (" + U.Pluriel(a.Fichiers, "fichier", "fichiers") + ")", string.Join("\n", lignesD.ToArray()) });
-                if (a.Exemples.Count > 0) c.Blocs.Add(new[] { "Quelques fichiers", string.Join("\n", a.Exemples.Take(10).ToArray()) + (a.Fichiers > 10 ? "\n…" : "") });
-            }
-            if (a != null && a.Erreur != null) c.Blocs.Add(new[] { "Pas tout lu", a.Erreur });
-            c.Blocs.Add(new[] { "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé." });
-            if (!string.IsNullOrEmpty(r.Avertissement)) c.Blocs.Add(new[] { "Note des auteurs de la règle (en anglais)", r.Avertissement });
-            c.Choix.Add(new Choix("Fermer", MessageBoxResult.Cancel) { Principal = true });
             return c;
         }
 
-        static void Details(RegleNettoyage r) { Boite.Montrer(ContenuDetails(r)); }
-
-        // Captures : Détails de la plus grosse ligne affichée.
-        public ContenuBoite DetailsPremier()
-        {
-            var l = lignes.Where(x => x.R.Gestionnaire == null && x.R.Analyse != null).OrderByDescending(x => x.R.Analyse.Octets).FirstOrDefault();
-            return l == null ? null : ContenuDetails(l.R);
-        }
-
-        // Captures : la question posée quand on coche une ligne orange.
+        // Captures : la question posée quand on coche une ligne rouge.
         public static ContenuBoite ExempleConfirmer()
         {
-            var r = Nettoyage.Charger().FirstOrDefault(x => x.Id == "Winapp2:Microsoft DirectX Shader Cache") ?? Nettoyage.Charger().First(x => !x.Masquee && x.Niveau == "A");
-            var c = new ContenuBoite();
-            c.Titre = "Cocher « " + Nettoyage.Libelle(r) + " » ?";
-            c.Niveau = r.Niveau;
-            c.Intro = r.Explication;
-            c.Blocs.Add(new[] { "Ce qui se passe après", r.Consequence });
-            c.Choix.Add(new Choix("Annuler", MessageBoxResult.Cancel));
-            c.Choix.Add(new Choix("Cocher", MessageBoxResult.Yes) { Principal = true, Glyphe = "E73E" });
-            return c;
+            var r = Nettoyage.Charger().FirstOrDefault(x => x.Id == "Winsys:Previous Windows Installation" && !x.Masquee) ?? Nettoyage.Charger().First(x => !x.Masquee && x.Niveau == "C");
+            return ContenuConfirmer(r);
         }
 
-        UIElement CarteJamais()
+        void ToutCocher(bool oui)
         {
-            StackPanel corps;
-            var carte = Cartes.Carte("E72E", Couleur, "Jamais touché", Nettoyage.TexteJamais,
-                "Tweakium ne garde que les règles qui effacent des caches, des journaux et des fichiers temporaires. Celles qui touchent aux mots de passe, cookies, historique, sessions, formulaires, sauvegardes, licences ou à Defender ne sont jamais montrées, et ces fichiers restent protégés même si une autre règle les vise. Le registre n'est jamais nettoyé : on n'y gagne rien et le risque est réel. Les fichiers ouverts par une appli sont laissés.\n\nLes règles viennent de Winapp2 (licence CC BY-SA 4.0) et de FluentCleaner (licence MIT) : voir la page Crédits.",
-                out corps);
-            carte.Margin = new Thickness(0, 6, 0, 0);
-            return carte;
+            maj = true;
+            try
+            {
+                foreach (var l in lignes.Where(x => x.Visible))
+                {
+                    bool c = oui && l.R.Niveau != "C";
+                    if (c) coches.Add(l.R.Id); else coches.Remove(l.R.Id);
+                    choix[l.R.Id] = c;
+                    l.Case.IsChecked = c;
+                }
+            }
+            finally { maj = false; }
+            MajCompteur();
+            MajEtat();
         }
 
-        // ----- Choix -----
         void Conseillee()
         {
             maj = true;
             try
             {
+                choix.Clear();
                 coches.Clear();
                 foreach (var l in lignes)
                 {
-                    bool c = l.R.ParDefaut && l.R.Niveau == "S" && l.R.Analyse != null && l.R.Analyse.Octets > 0;
-                    if (c) coches.Add(l.R.Id);
-                    if (l.Case != null) l.Case.IsChecked = c;
+                    if (l.R.ParDefaut) coches.Add(l.R.Id);
+                    l.Case.IsChecked = l.R.ParDefaut;
                 }
             }
             finally { maj = false; }
             MajCompteur();
+            MajEtat();
         }
 
-        void Lancer()
+        // ===================== Panneau de droite : ce qui part, après, risque, fichiers =====================
+        void Ouvrir(Ligne l)
+        {
+            if (l == null) return;
+            var avant = choisie;
+            choisie = l;
+            Fond(avant);
+            Fond(l);
+            RemplirPanneau(l.R);
+            Disposer();
+            defilePanneau.ScrollToHome();
+        }
+
+        void FermerPanneau()
+        {
+            var avant = choisie;
+            choisie = null;
+            Fond(avant);
+            Disposer();
+            if (avant != null && avant.Case != null && avant.Cadre.IsVisible) avant.Case.Focus();
+        }
+
+        void RemplirPanneau(RegleNettoyage r)
+        {
+            var p = pilePanneau;
+            p.Children.Clear();
+            var a = r.Analyse;
+            var tete = U.Grille("Auto", "*", "Auto");
+            var ic = U.Icone(GlypheDe(r), Couleur, 40, 10, 18);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            ic.Margin = new Thickness(0, 2, 12, 0);
+            var titres = new StackPanel();
+            var titre = U.Gras("", Coul.Texte, Police.Carte);
+            titre.Text = L.T(r.Titre);
+            titre.TextWrapping = TextWrapping.Wrap;
+            titres.Children.Add(titre);
+            titres.Children.Add(U.Texte(r.Gestionnaire != null ? "Nettoyeur de Windows" : (r.Nature ?? ""), Coul.Sous, Police.Petit, new Thickness(0, 2, 0, 0)));
+            var fermer = U.BoutonIcone("E711", "Fermer", FermerPanneau);
+            fermer.VerticalAlignment = VerticalAlignment.Top;
+            U.Cellule(tete, ic, 0); U.Cellule(tete, titres, 1); U.Cellule(tete, fermer, 2);
+            p.Children.Add(tete);
+
+            // Taille et nombre de fichiers, risque, puis le bouton pour ne nettoyer que ça.
+            var chiffres = new WrapPanel();
+            chiffres.Margin = new Thickness(0, 14, 0, 0);
+            var t = U.Gras("", Couleur, Police.Section);
+            t.Text = TexteTaille(r);
+            t.Margin = new Thickness(0, 0, 10, 0);
+            chiffres.Children.Add(t);
+            if (a != null && r.Gestionnaire == null)
+            {
+                var n = U.Texte(U.Pluriel(a.Fichiers, "fichier", "fichiers"), Coul.Sous, Police.Corps);
+                n.VerticalAlignment = VerticalAlignment.Bottom;
+                n.Margin = new Thickness(0, 0, 0, 3);
+                chiffres.Children.Add(n);
+            }
+            p.Children.Add(chiffres);
+            var rq = U.Risque(r.Niveau);
+            rq.HorizontalAlignment = HorizontalAlignment.Left;
+            rq.Margin = new Thickness(0, 8, 0, 0);
+            p.Children.Add(rq);
+            var seul = U.Bouton("Nettoyer seulement ça", delegate { Lancer(new List<RegleNettoyage> { r }); }, null, Nettoyage.Glyphe);
+            seul.HorizontalAlignment = HorizontalAlignment.Left;
+            seul.Margin = new Thickness(0, 14, 0, 4);
+            seul.IsEnabled = !enAnalyse && !Nettoyage.EnCours && a != null && a.Octets != 0;
+            p.Children.Add(seul);
+
+            Bloc(p, "Ce qui part", r.Explication, Coul.Texte);
+            Bloc(p, "Ce qui se passe après", r.Consequence, r.Niveau == "S" ? Coul.Texte : Coul.Niveau(r.Niveau));
+            if (r.Gestionnaire != null)
+                Bloc(p, "Comment", "Tweakium appelle le nettoyeur « " + r.Gestionnaire + " » de Windows, le même que le Nettoyage de disque. C'est lui qui trouve et supprime ses fichiers.", Coul.Texte);
+            else if (a != null && a.Dossiers.Count > 0)
+            {
+                // Où est la place (les plus gros dossiers d'abord), puis les fichiers un par un.
+                var ds = a.Dossiers.OrderByDescending(x => x.Value[0]).ToList();
+                p.Children.Add(TitreBloc(ds.Count > 1 ? "Dossiers" : "Dossier"));
+                foreach (var d in ds.Take(6)) p.Children.Add(ElementFichier(d.Key, null, d.Value[0], U.Pluriel((int)d.Value[1], "fichier", "fichiers")));
+                if (ds.Count > 6) p.Children.Add(U.Texte("et " + (ds.Count - 6) + " autres dossiers", Coul.Sous, Police.Petit, new Thickness(0, 4, 0, 0)));
+                bool corbeille = r.Id == Nettoyage.IdCorbeille;
+                p.Children.Add(TitreBloc(corbeille ? "Ce qui est dans la corbeille" : "Les fichiers qui partent"));
+                int montres = Math.Min(a.Exemples.Count, 200);
+                for (int i = 0; i < montres; i++)
+                {
+                    string f = a.Exemples[i];
+                    int s = f.LastIndexOf('\\');
+                    p.Children.Add(ElementFichier(s < 0 ? f : f.Substring(s + 1), s < 0 ? null : f.Substring(0, s), i < a.TaillesExemples.Count ? a.TaillesExemples[i] : -1, null));
+                }
+                int reste = corbeille ? a.Exemples.Count - montres : a.Fichiers - montres;
+                if (reste > 0) p.Children.Add(U.Texte("et " + reste + " autres fichiers", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)));
+            }
+            if (a != null && a.Erreur != null) Bloc(p, "Pas tout lu", a.Erreur, Coul.Sous);
+            Bloc(p, "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé.", Coul.Sous);
+            if (!string.IsNullOrEmpty(r.Avertissement)) Bloc(p, "Note des auteurs de la règle (en anglais)", r.Avertissement, Coul.Sous);
+        }
+
+        static TextBlock TitreBloc(string texte)
+        {
+            var t = U.Gras(texte, Coul.Sous, Police.Petit);
+            t.Margin = new Thickness(0, 18, 0, 6);
+            return t;
+        }
+
+        static void Bloc(StackPanel p, string titre, string texte, string couleur)
+        {
+            if (string.IsNullOrEmpty(texte)) return;
+            p.Children.Add(TitreBloc(titre));
+            var t = U.Texte(texte, couleur, Police.Corps);
+            t.LineHeight = 19;
+            p.Children.Add(t);
+        }
+
+        // Un fichier (ou un dossier) : son nom, sa taille à droite, son dossier en dessous ; le chemin entier en infobulle.
+        static UIElement ElementFichier(string nom, string dossier, long octets, string plus)
+        {
+            var g = U.Grille("*", "Auto");
+            g.Margin = new Thickness(0, 3, 0, 3);
+            var pile = new StackPanel();
+            var n = U.Texte("", Coul.Texte, Police.Corps);
+            n.Text = nom ?? "";
+            // Un dossier se lit en entier (la fin du chemin est ce qui compte) ; un fichier tient sur une ligne.
+            n.TextWrapping = dossier == null ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            n.TextTrimming = TextTrimming.CharacterEllipsis;
+            pile.Children.Add(n);
+            string bas = dossier ?? plus;
+            if (!string.IsNullOrEmpty(bas))
+            {
+                var d = U.Texte("", Coul.Discret, Police.Petit);
+                d.Text = dossier != null ? dossier : L.T(plus);
+                d.TextWrapping = TextWrapping.NoWrap;
+                d.TextTrimming = TextTrimming.CharacterEllipsis;
+                pile.Children.Add(d);
+            }
+            g.ToolTip = dossier != null ? dossier + "\\" + nom : nom;
+            U.Cellule(g, pile, 0);
+            if (octets >= 0)
+            {
+                var t = U.Texte("", Coul.Sous, Police.Petit);
+                t.Text = U.Taille(octets);
+                t.Margin = new Thickness(12, 2, 0, 0);
+                t.VerticalAlignment = VerticalAlignment.Top;
+                U.Cellule(g, t, 1);
+            }
+            return g;
+        }
+
+        // ===================== Nettoyer =====================
+        void Lancer(List<RegleNettoyage> sel)
         {
             if (enAnalyse || Nettoyage.EnCours) return;
-            var sel = lignes.Where(l => coches.Contains(l.R.Id)).Select(l => l.R).ToList();
+            sel = sel.Where(r => r.Analyse != null && r.Analyse.Octets != 0).ToList();
             if (sel.Count == 0) return;
             if (Boite.Montrer(Nettoyage.Confirmation(sel, false)) != MessageBoxResult.Yes) return;
             var o = Progression.Commencer(Nettoyage.Cle, "Nettoyage", Couleur, Nettoyage.Glyphe);
@@ -360,56 +727,82 @@ namespace Tweakium
             arreter = false;
             BilanNettoyage b = null;
             MajCompteur();
+            MajEtat();
             U.Fond(delegate { b = Nettoyage.Nettoyer(sel, o, delegate { return arreter; }); }, delegate
             {
-                if (b == null) { Progression.Finir(o, 2, "Le nettoyage n'a pas pu se faire : voir le journal."); MajCompteur(); return; }
+                if (b == null) { Progression.Finir(o, 2, "Le nettoyage n'a pas pu se faire : voir le journal."); MajCompteur(); MajEtat(); return; }
                 Progression.Finir(o, b.Arrete ? 3 : (b.Octets == 0 && b.Erreurs.Count > 0 ? 2 : 1), Nettoyage.Fin(b));
                 analysee = false;
                 Analyser();   // ce qui reste, à jour
             });
         }
 
+        // ===================== Recherche, compteur, état =====================
+        static bool Correspond(Ligne l, string q) { return q.Length == 0 || l.Texte.Contains(q); }
+
         public override void QuandFiltre()
         {
-            if (blocs == null) return;
             string q = TexteRecherche.ToLowerInvariant();
             foreach (var l in lignes)
             {
-                bool ok = q.Length == 0 || l.Texte.Contains(q);
-                l.E.Visible = ok;
-                l.Cadre.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
+                l.Visible = Correspond(l, q);
+                l.Cadre.Visibility = l.Visible ? Visibility.Visible : Visibility.Collapsed;
             }
-            blocs.Maj();
+            MajCompteur();
+        }
+
+        long TotalCoche() { return lignes.Where(l => coches.Contains(l.R.Id)).Sum(l => l.Octets); }
+
+        void MajEtat()
+        {
+            if (tEtat == null) return;
+            long tCoche = TotalCoche();
+            long tTout = lignes.Sum(l => l.Octets);
+            if (enAnalyse)
+            {
+                int n = totalRegles, i = faites;
+                tEtat.Text = L.T("Je regarde ce qui peut partir…");
+                tSousEtat.Text = L.T(n > 0 ? "Analyse : " + i + " sur " + n : "Seulement les applis installées sur ce PC. Rien n'est supprimé pendant ce temps.");
+                barre.Visibility = Visibility.Visible;
+                barre.Poser(n > 0 ? (double)i / n : -1, Couleur, null);
+                tTotal.Text = U.Taille(tCoche);
+                tTotalSous.Text = L.T("coché pour l'instant");
+                return;
+            }
+            barre.Visibility = Visibility.Collapsed;
+            if (Nettoyage.EnCours) { tEtat.Text = L.T("Nettoyage en cours…"); tSousEtat.Text = L.T("Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes."); }
+            else if (!analysee) { tEtat.Text = L.T("Je regarde ce qui peut partir…"); tSousEtat.Text = ""; }
+            else if (lignes.Count == 0) { tEtat.Text = L.T("Ton PC est déjà propre."); tSousEtat.Text = L.T("Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer."); }
+            else
+            {
+                tEtat.Text = L.T("Analyse terminée en " + (tempsAnalyse / 1000.0).ToString("0.0", L.Culture) + " s");
+                tSousEtat.Text = L.T("Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.");
+            }
+            tTotal.Text = U.Taille(tCoche);
+            tTotalSous.Text = L.T("coché sur " + U.Taille(tTout));
         }
 
         public override void MajCompteur()
         {
-            if (Compteur == null || cCoche == null) return;
-            if (blocs != null) blocs.Maj();
-            var avec = lignes.Where(l => l.R.Analyse != null && l.R.Analyse.Octets > 0).ToList();
+            if (Compteur == null || boutonNettoyer == null) return;
             var cochees = lignes.Where(l => coches.Contains(l.R.Id)).ToList();
-            long tCoche = cochees.Where(l => l.R.Analyse != null && l.R.Analyse.Octets > 0).Sum(l => l.R.Analyse.Octets);
-            long tTout = avec.Sum(l => l.R.Analyse.Octets);
-            long tSur = avec.Where(l => l.R.Niveau == "S").Sum(l => l.R.Analyse.Octets);
+            long tCoche = cochees.Sum(l => l.Octets);
             bool pret = analysee && !enAnalyse;
-            if (pret)
-            {
-                Cartes.PoserBrut(cCoche, U.Taille(tCoche), L.T(U.Pluriel(cochees.Count, "ligne cochée", "lignes cochées")), Couleur);
-                Cartes.PoserBrut(cTrouve, U.Taille(tTout), L.T("dont " + U.Taille(tSur) + " sans risque"), Coul.Discret);
-                Cartes.PoserBrut(cApplis, lignes.Select(l => l.R.Titre).Distinct().Count().ToString(), vides > 0 ? L.T(U.Pluriel(vides, "règle sans rien à nettoyer", "règles sans rien à nettoyer")) : L.T("reconnues sur ce PC"), Coul.Discret);
-            }
-            else
-            {
-                cCoche.Poser("…", "", Coul.Discret); cTrouve.Poser("…", "", Coul.Discret); cApplis.Poser("…", "", Coul.Discret);
-            }
-            Compteur.Text = !pret ? L.T("Analyse en cours…") : (cochees.Count == 0 ? L.T("Coche ce que tu veux supprimer.") : L.T(U.Pluriel(cochees.Count, "ligne cochée", "lignes cochées")) + "  ·  " + U.Taille(tCoche));
-            if (boutonNettoyer != null)
-            {
-                Libelle(boutonNettoyer, tCoche > 0 ? "Nettoyer (" + U.Taille(tCoche) + ")" : "Nettoyer");
-                boutonNettoyer.IsEnabled = pret && cochees.Count > 0 && !Nettoyage.EnCours;
-            }
+            Compteur.Text = !pret && enAnalyse ? L.T("Analyse en cours…")
+                          : cochees.Count == 0 ? L.T("Coche ce que tu veux supprimer.")
+                          : L.T(U.Pluriel(cochees.Count, "ligne cochée", "lignes cochées")) + "  ·  " + U.Taille(tCoche);
+            Libelle(boutonNettoyer, tCoche > 0 ? "Nettoyer (" + U.Taille(tCoche) + ")" : "Nettoyer");
+            boutonNettoyer.IsEnabled = pret && cochees.Count > 0 && !Nettoyage.EnCours;
             if (boutonAnalyser != null) boutonAnalyser.IsEnabled = !enAnalyse && !Nettoyage.EnCours;
-            if (boutonConseil != null) boutonConseil.IsEnabled = pret;
+            if (boutonConseil != null) boutonConseil.IsEnabled = lignes.Count > 0;
+            if (caseTout != null)
+            {
+                var vis = lignes.Where(l => l.Visible && l.R.Niveau != "C").ToList();
+                maj = true;
+                caseTout.IsChecked = vis.Count > 0 && vis.All(l => coches.Contains(l.R.Id));
+                maj = false;
+                caseTout.IsEnabled = vis.Count > 0;
+            }
         }
 
         static void Libelle(Button b, string texte)
@@ -417,6 +810,27 @@ namespace Tweakium
             var sp = b.Content as StackPanel;
             if (sp != null && sp.Children.Count > 1 && sp.Children[1] is TextBlock) ((TextBlock)sp.Children[1]).Text = L.T(texte);
             else b.Content = L.T(texte);
+        }
+
+        // ===================== Captures =====================
+        // null : panneau fermé, tri par taille ; « panneau » : la plus grosse ligne de fichiers ouverte ; « tri-nom » : tri par nom.
+        public void PourCapture(string quoi)
+        {
+            if (pileLignes == null) return;
+            if (quoi == null)
+            {
+                if (choisie != null) FermerPanneau();
+                if (triNom || !decroissant) { triNom = false; decroissant = true; Placer(); }
+                if (defileLignes != null) defileLignes.ScrollToHome();
+                return;
+            }
+            if (quoi == "panneau")
+            {
+                var l = lignes.Where(x => x.R.Gestionnaire == null && x.R.Analyse != null && x.R.Analyse.Exemples.Count > 0).OrderByDescending(x => x.Octets).FirstOrDefault()
+                        ?? lignes.OrderByDescending(x => x.Octets).FirstOrDefault();
+                if (l != null) Ouvrir(l);
+            }
+            else if (quoi == "tri-nom") { triNom = true; decroissant = false; Placer(); }
         }
     }
 }

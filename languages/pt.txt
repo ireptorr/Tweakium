@@ -7529,3 +7529,30 @@ Ouvrir la page {*}	Abrir a página {0}
 Notes complètes sur GitHub	Notas completas no GitHub
 Nouveautés de la {*}	Novidades da {0}
 Corrections	Correções
+Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.	Caches, logs e arquivos temporários dos aplicativos deste PC. Clique em uma linha para ver os arquivos dela. Uma linha sem etiqueta não tem risco.
+Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.	Deixa as caixas como o Tweakium as marca por padrão, como o bloco «Limpar o PC» do Início.
+Tout cocher, sauf les lignes rouges (elles demandent avant).	Marcar tudo, menos as linhas vermelhas (elas perguntam antes).
+Pourquoi ?	Por quê?
+Voir ce qui part et la liste des fichiers	Ver o que é apagado e a lista de arquivos
+Nettoyeur de Windows	Limpador do Windows
+Nettoyer seulement ça	Limpar só isto
+et {*} autres dossiers	e mais {0} pastas
+et {*} autres fichiers	e mais {0} arquivos
+Ce qui est dans la corbeille	O que está na Lixeira
+Les fichiers qui partent	Os arquivos que são apagados
+Trier par nom	Ordenar por nome
+Trier par taille	Ordenar por tamanho
+coché pour l'instant	marcado até agora
+coché sur {*}	marcado de {0}
+Nettoyage en cours…	Limpando…
+Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes.	Acompanhe logo abaixo. O que já foi apagado continua apagado se você parar.
+Analyse terminée en {*} s	Análise concluída em {0} s
+Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.	Marque ou desmarque e depois «Limpar». Clique em uma linha para ver os arquivos dela.
+Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Dados que o navegador refaz sozinho (compras sugeridas, Privacy Sandbox, cotas, reprodução automática). Senhas, cookies, histórico e abas nunca são tocados.
+Aucun effet visible.	Nenhum efeito visível.
+D'après Winapp2, l'appli n'en a pas besoin ou les refait. La liste des fichiers est à droite. Mots de passe et cookies restent protégés.	Segundo o Winapp2, o aplicativo não precisa deles ou os refaz. A lista de arquivos está à direita. Senhas e cookies continuam protegidos.
+D'autres fichiers de l'appli partent aussi (la liste est à droite) : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Outros arquivos do aplicativo também são apagados (a lista está à direita): ele pode esquecer uma configuração ou pedir que você entre de novo. Senhas e cookies continuam protegidos.
+Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider.	Cerca de {0} serão apagados. Você marcou pelo menos uma linha vermelha: releia «Bom saber» antes de confirmar.
+Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Cerca de {0} serão apagados. Quase tudo se refaz sozinho ou não é mais usado; o que muda para você está em «Bom saber».
+À savoir	Bom saber
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, a cópia para «Restaurar o PC», os drivers e atualizações antigos, os relatórios de falhas (a página Diagnóstico usa eles): você pode escolhê-los na página Limpeza.
