@@ -7556,3 +7556,4 @@ Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À sav
 Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Se borrarán unos {0}. Casi todo se rehace solo o ya no se usa; lo que cambia para ti está en «Para saber».
 À savoir	Para saber
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, la copia para «Restablecer este PC», los controladores y actualizaciones antiguos, los informes de fallos (la página Diagnóstico los usa): puedes elegirlos en la página Limpieza.
+Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Todavía mido las líneas no marcadas (actualizaciones antiguas, controladores…). Ya puedes limpiar.

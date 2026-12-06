@@ -45,7 +45,12 @@ namespace Tweakium
         Button boutonNettoyer, boutonAnalyser, boutonConseil;
         Ligne choisie;
         bool triNom, decroissant = true, analysee, enAnalyse, maj;
-        volatile bool arreter;
+        volatile bool arreter, arreterAnalyse;
+        // Les lignes cochées d'office sont mesurées d'abord : dès qu'elles sont là, l'analyse est « terminée » pour toi
+        // (on peut nettoyer) ; les lignes non cochées les plus lentes (anciennes mises à jour, pilotes) finissent après.
+        volatile List<RegleNettoyage> listeAnalyse;
+        readonly HashSet<string> arrivesIds = new HashSet<string>();
+        bool pretCoches;
         volatile int faites, totalRegles;
         int vides;
         long tempsAnalyse;
@@ -310,7 +315,11 @@ namespace Tweakium
         {
             if (enAnalyse || Nettoyage.EnCours || pileLignes == null) return;
             enAnalyse = true;
-            arreter = false;
+            arreterAnalyse = false;
+            pretCoches = false;
+            listeAnalyse = null;
+            arrivesIds.Clear();
+            tempsAnalyse = 0;
             faites = 0; totalRegles = 0; vides = 0;
             RegleNettoyage x;
             while (arrivees.TryDequeue(out x)) { }
@@ -326,19 +335,20 @@ namespace Tweakium
             {
                 var liste = Nettoyage.Detectees();
                 totalRegles = liste.Count;
+                listeAnalyse = liste;
                 Nettoyage.Analyser(liste, delegate (int i, int n, RegleNettoyage r)
                 {
                     faites = i;
                     if (r != null) arrivees.Enqueue(r);
-                }, delegate { return arreter; });
+                }, delegate { return arreterAnalyse; });
             }, delegate
             {
                 minuteur.Stop();
+                Arrivees();
                 enAnalyse = false;
                 analysee = true;
-                tempsAnalyse = chrono.ElapsedMilliseconds;
-                Arrivees();
-                Programme.Trace("Nettoyage : page prête en " + tempsAnalyse + " ms (" + lignes.Count + " lignes, " + vides + " règles sans rien)");
+                if (tempsAnalyse == 0) tempsAnalyse = chrono.ElapsedMilliseconds;
+                Programme.Trace("Nettoyage : page prête en " + chrono.ElapsedMilliseconds + " ms, lignes cochées prêtes en " + tempsAnalyse + " ms (" + lignes.Count + " lignes, " + vides + " règles sans rien)");
                 MajEtat();
                 MajCompteur();
             });
@@ -351,6 +361,7 @@ namespace Tweakium
             bool nouvelles = false;
             while (arrivees.TryDequeue(out r))
             {
+                arrivesIds.Add(r.Id);
                 var a = r.Analyse;
                 if (a == null || !(a.Octets > 0 || (a.Octets < 0 && r.Gestionnaire != null))) { vides++; continue; }
                 bool c;
@@ -361,9 +372,24 @@ namespace Tweakium
                 lignes.Add(l);
                 nouvelles = true;
             }
+            if (!pretCoches && listeAnalyse != null && listeAnalyse.All(x => arrivesIds.Contains(x.Id) || !CocheDOffice(x)))
+            {
+                pretCoches = true;
+                tempsAnalyse = chrono.ElapsedMilliseconds;
+                MajCompteur();
+            }
             if (nouvelles) { Placer(); MajCompteur(); }
             MajEtat();
         }
+
+        bool CocheDOffice(RegleNettoyage r)
+        {
+            bool c;
+            return choix.TryGetValue(r.Id, out c) ? c : r.ParDefaut;
+        }
+
+        // Prêt à nettoyer : analyse finie, ou du moins tout ce qui est coché est mesuré.
+        bool Pret { get { return analysee && !enAnalyse || enAnalyse && pretCoches; } }
 
         IEnumerable<Ligne> Ordre()
         {
@@ -633,7 +659,7 @@ namespace Tweakium
             var seul = U.Bouton("Nettoyer seulement ça", delegate { Lancer(new List<RegleNettoyage> { r }); }, null, Nettoyage.Glyphe);
             seul.HorizontalAlignment = HorizontalAlignment.Left;
             seul.Margin = new Thickness(0, 14, 0, 4);
-            seul.IsEnabled = !enAnalyse && !Nettoyage.EnCours && a != null && a.Octets != 0;
+            seul.IsEnabled = Pret && !Nettoyage.EnCours && a != null && a.Octets != 0;
             p.Children.Add(seul);
 
             Bloc(p, "Ce qui part", r.Explication, Coul.Texte);
@@ -717,10 +743,11 @@ namespace Tweakium
         // ===================== Nettoyer =====================
         void Lancer(List<RegleNettoyage> sel)
         {
-            if (enAnalyse || Nettoyage.EnCours) return;
+            if (!Pret || Nettoyage.EnCours) return;
             sel = sel.Where(r => r.Analyse != null && r.Analyse.Octets != 0).ToList();
             if (sel.Count == 0) return;
             if (Boite.Montrer(Nettoyage.Confirmation(sel, false)) != MessageBoxResult.Yes) return;
+            arreterAnalyse = true;   // les dernières lignes non cochées : pas la peine de finir de les mesurer
             var o = Progression.Commencer(Nettoyage.Cle, "Nettoyage", Couleur, Nettoyage.Glyphe);
             o.Arreter = delegate { arreter = true; };
             o.QuestionArret = "Arrêter le nettoyage ? Ce qui est déjà supprimé le reste.";
@@ -733,8 +760,16 @@ namespace Tweakium
                 if (b == null) { Progression.Finir(o, 2, "Le nettoyage n'a pas pu se faire : voir le journal."); MajCompteur(); MajEtat(); return; }
                 Progression.Finir(o, b.Arrete ? 3 : (b.Octets == 0 && b.Erreurs.Count > 0 ? 2 : 1), Nettoyage.Fin(b));
                 analysee = false;
+                if (enAnalyse) { U.Plus_tard(Reanalyser); return; }
                 Analyser();   // ce qui reste, à jour
             });
+        }
+
+        // Après un nettoyage lancé pendant la fin d'une analyse : la nouvelle analyse attend que l'ancienne s'arrête.
+        void Reanalyser()
+        {
+            if (enAnalyse) { var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; t.Tick += delegate { t.Stop(); Reanalyser(); }; t.Start(); return; }
+            Analyser();
         }
 
         // ===================== Recherche, compteur, état =====================
@@ -758,7 +793,7 @@ namespace Tweakium
             if (tEtat == null) return;
             long tCoche = TotalCoche();
             long tTout = lignes.Sum(l => l.Octets);
-            if (enAnalyse)
+            if (enAnalyse && !pretCoches)
             {
                 int n = totalRegles, i = faites;
                 tEtat.Text = L.T("Je regarde ce qui peut partir…");
@@ -769,14 +804,16 @@ namespace Tweakium
                 tTotalSous.Text = L.T("coché pour l'instant");
                 return;
             }
-            barre.Visibility = Visibility.Collapsed;
+            barre.Visibility = enAnalyse ? Visibility.Visible : Visibility.Collapsed;
+            if (enAnalyse) barre.Poser(totalRegles > 0 ? (double)faites / totalRegles : -1, Couleur, null);
             if (Nettoyage.EnCours) { tEtat.Text = L.T("Nettoyage en cours…"); tSousEtat.Text = L.T("Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes."); }
-            else if (!analysee) { tEtat.Text = L.T("Je regarde ce qui peut partir…"); tSousEtat.Text = ""; }
-            else if (lignes.Count == 0) { tEtat.Text = L.T("Ton PC est déjà propre."); tSousEtat.Text = L.T("Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer."); }
+            else if (!analysee && !enAnalyse) { tEtat.Text = L.T("Je regarde ce qui peut partir…"); tSousEtat.Text = ""; }
+            else if (lignes.Count == 0 && !enAnalyse) { tEtat.Text = L.T("Ton PC est déjà propre."); tSousEtat.Text = L.T("Aucune appli de ce PC n'a de cache, de journal ou de fichier temporaire à supprimer."); }
             else
             {
                 tEtat.Text = L.T("Analyse terminée en " + (tempsAnalyse / 1000.0).ToString("0.0", L.Culture) + " s");
-                tSousEtat.Text = L.T("Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.");
+                tSousEtat.Text = L.T(enAnalyse ? "Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer."
+                                               : "Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.");
             }
             tTotal.Text = U.Taille(tCoche);
             tTotalSous.Text = L.T("coché sur " + U.Taille(tTout));
@@ -787,7 +824,7 @@ namespace Tweakium
             if (Compteur == null || boutonNettoyer == null) return;
             var cochees = lignes.Where(l => coches.Contains(l.R.Id)).ToList();
             long tCoche = cochees.Sum(l => l.Octets);
-            bool pret = analysee && !enAnalyse;
+            bool pret = Pret;
             Compteur.Text = !pret && enAnalyse ? L.T("Analyse en cours…")
                           : cochees.Count == 0 ? L.T("Coche ce que tu veux supprimer.")
                           : L.T(U.Pluriel(cochees.Count, "ligne cochée", "lignes cochées")) + "  ·  " + U.Taille(tCoche);

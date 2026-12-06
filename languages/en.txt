@@ -8263,3 +8263,4 @@ Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À sav
 Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	About {0} will go. Almost everything rebuilds by itself or is no longer used; what changes for you is under “Good to know”.
 À savoir	Good to know
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, the copy for “Reset this PC”, old drivers and updates, crash reports (the Diagnostics page uses them): you can pick them on the Cleanup page.
+Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Still measuring the unchecked lines (old updates, drivers…). You can already clean up.

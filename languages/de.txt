@@ -7556,3 +7556,4 @@ Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À sav
 Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Etwa {0} werden gelöscht. Fast alles legt sich selbst neu an oder wird nicht mehr gebraucht; was sich für dich ändert, steht unter „Gut zu wissen“.
 À savoir	Gut zu wissen
 Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, die Kopie für „Diesen PC zurücksetzen“, alte Treiber und Updates, Absturzberichte (die Seite Diagnose nutzt sie): Du kannst sie auf der Seite Bereinigung auswählen.
+Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Ich messe noch die nicht ausgewählten Zeilen (alte Updates, Treiber…). Du kannst schon bereinigen.
