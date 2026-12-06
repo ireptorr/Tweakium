@@ -148,13 +148,18 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Applis Windows", Fichier = "boite-prudence-blanc", Boite = "reglage:WU_WPFTweaksRemoveOneDrive", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Services", Fichier = "boite-service-noir", Boite = "reglage:SVC_Spooler", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "boite-question-noir", Boite = "question", Attente = 1400 });
-            // Page Nettoyage (règles de Winapp2 pour les applis de la machine), Détails d'une ligne, question avant de cocher
-            // une ligne orange, et la confirmation de la tuile « Nettoyer le PC » (tailles d'exemple, rien n'est lu).
+            // Page Nettoyage (une liste des règles de Winapp2 pour les applis de la machine), le panneau des fichiers d'une ligne,
+            // le tri par nom, la question avant de cocher une ligne rouge, et la confirmation de la tuile « Nettoyer le PC »
+            // (tailles d'exemple, rien n'est lu).
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
                 plan.Add(new Etape { Theme = th[0], Page = "Nettoyage", Fichier = "nettoyage-" + th[1], Attente = 2500 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-milieu-noir", Defiler = 700, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-bas-noir", Bas = true, Attente = 1600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-details-noir", Boite = "nettoyage:details", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-panneau-noir", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-panneau-blanc", Boite = "nettoyage:panneau", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-tri-nom-noir", Boite = "nettoyage:tri-nom", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-groupe-noir", Boite = "nettoyage:groupe", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-groupe-blanc", Boite = "nettoyage:groupe", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "nettoyage-confirmer-blanc", Boite = "nettoyage:confirmer", Attente = 1400 });
@@ -369,6 +374,8 @@ namespace Tweakium
                 f.MontrerAscenseurMenu(e.Ascenseur);
                 f.Montrer(e.Page);
                 var p = f.PageDe(e.Page);
+                var pntc = p as PageNettoyage;
+                if (pntc != null) pntc.PourCapture(null);   // panneau fermé, tri par taille
                 var pmc = p as PageMenu;
                 if (pmc != null && e.Deplier != null) pmc.Deplier(e.Deplier);
                 if (p != null && p.Recherche != null)
@@ -692,11 +699,10 @@ namespace Tweakium
             {
                 Boite.Construire(Nettoyage.ConfirmationExemple(), null).Show();
             }
-            else if (e.Boite == "nettoyage:details")
+            else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom" || e.Boite == "nettoyage:groupe")
             {
                 var pnt = f.PageDe("Nettoyage") as PageNettoyage;
-                var c = pnt == null ? null : pnt.DetailsPremier();
-                if (c != null) Boite.Construire(c, null).Show();
+                if (pnt != null) pnt.PourCapture(e.Boite.Substring(10));
             }
             else if (e.Boite == "nettoyage:cocher")
             {

@@ -194,6 +194,13 @@
                 <Setter TargetName="boite" Property="BorderBrush" Value="#FAFAFA"/>
                 <Setter TargetName="coche" Property="Visibility" Value="Visible"/>
               </Trigger>
+              <!-- Case à trois états (une appli dont une partie des choix est cochée) : un trait au lieu de la coche. -->
+              <Trigger Property="IsChecked" Value="{x:Null}">
+                <Setter TargetName="boite" Property="Background" Value="#FAFAFA"/>
+                <Setter TargetName="boite" Property="BorderBrush" Value="#FAFAFA"/>
+                <Setter TargetName="coche" Property="Text" Value="&#xE738;"/>
+                <Setter TargetName="coche" Property="Visibility" Value="Visible"/>
+              </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>

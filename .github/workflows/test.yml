@@ -36,6 +36,9 @@ on:
       uninstall:
         description: "yes = install Notepad++ (NSIS), WinMerge (Inno Setup) and PuTTY (MSI) first, then the self-test really uninstalls them, follows each uninstaller to its real end and lists the leftovers"
         default: "no"
+      cleanup:
+        description: "Cleanup page analysis, for Defender tests: seq = one rule at a time, sansnav = without the browser rules (empty = normal)"
+        default: ""
 
 permissions:
   contents: read
@@ -310,6 +313,7 @@ jobs:
           # Real uninstalls (inputs.uninstall): the apps installed by the step above, silently, followed to their real end.
           if ('${{ inputs.uninstall }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_DESINSTALLATION = 'Notepad++|/S;WinMerge|/VERYSILENT /SUPPRESSMSGBOXES /NORESTART;PuTTY|/qn' }
           Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
+          if ('${{ inputs.cleanup }}' -ne '') { $env:TWEAKIUM_ESSAI_NETTOYAGE = '${{ inputs.cleanup }}' }
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {
@@ -351,7 +355,7 @@ jobs:
           if (-not $t.HasExited) { Stop-Process -Id $t.Id -Force }
           if (-not $ok) { throw 'The hidden start near the clock did not work.' }
       - name: What Defender saw
-        if: inputs.defender == 'yes'
+        if: always() && inputs.defender == 'yes'
         shell: powershell
         run: |
           Start-Sleep 10

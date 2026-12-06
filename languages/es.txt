@@ -7529,3 +7529,54 @@ Ouvrir la page {*}	Abrir la página {0}
 Notes complètes sur GitHub	Notas completas en GitHub
 Nouveautés de la {*}	Novedades de la {0}
 Corrections	Correcciones
+Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.	Cachés, registros y archivos temporales de las aplicaciones de este PC. Haz clic en una línea para ver sus archivos. Una línea sin etiqueta no tiene riesgo.
+Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.	Deja las casillas como Tweakium las marca por defecto, como la tarjeta «Limpiar el PC» del Inicio.
+Tout cocher, sauf les lignes rouges (elles demandent avant).	Marcar todo, salvo las líneas rojas (preguntan antes).
+Pourquoi ?	¿Por qué?
+Voir ce qui part et la liste des fichiers	Ver qué se borra y la lista de archivos
+Nettoyeur de Windows	Limpiador de Windows
+Nettoyer seulement ça	Limpiar solo esto
+et {*} autres dossiers	y {0} carpetas más
+et {*} autres fichiers	y {0} archivos más
+Ce qui est dans la corbeille	Lo que hay en la Papelera
+Les fichiers qui partent	Los archivos que se borran
+Trier par nom	Ordenar por nombre
+Trier par taille	Ordenar por tamaño
+coché pour l'instant	marcado por ahora
+coché sur {*}	marcado de {0}
+Nettoyage en cours…	Limpiando…
+Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes.	Síguelo justo debajo. Lo que ya se borró sigue borrado si paras.
+Analyse terminée en {*} s	Análisis terminado en {0} s
+Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.	Marca o desmarca y luego «Limpiar». Haz clic en una línea para ver sus archivos.
+Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Datos que el navegador rehace solo (compras sugeridas, Privacy Sandbox, cuotas, reproducción automática). Las contraseñas, cookies, historial y pestañas nunca se tocan.
+Aucun effet visible.	Ningún efecto visible.
+D'après Winapp2, l'appli n'en a pas besoin ou les refait. Mots de passe et cookies restent protégés.	Según Winapp2, la aplicación no los necesita o los rehace. Las contraseñas y cookies siguen protegidas.
+D'autres fichiers de l'appli partent aussi : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	También se borran otros archivos de la aplicación: puede olvidar un ajuste o pedirte que vuelvas a iniciar sesión. Las contraseñas y cookies siguen protegidas.
+Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider.	Se borrarán unos {0}. Marcaste al menos una línea roja: vuelve a leer «Para saber» antes de confirmar.
+Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Se borrarán unos {0}. Casi todo se rehace solo o ya no se usa; lo que cambia para ti está en «Para saber».
+À savoir	Para saber
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, la copia para «Restablecer este PC», los controladores y actualizaciones antiguos, los informes de fallos (la página Diagnóstico los usa): puedes elegirlos en la página Limpieza.
+Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Todavía mido las líneas no marcadas (actualizaciones antiguas, controladores…). Ya puedes limpiar.
+Achats suggérés	Compras sugeridas
+Lecture automatique	Reproducción automática
+Quotas de stockage	Cuotas de almacenamiento
+Privacy Sandbox	Privacy Sandbox
+Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Las sugerencias de compra y de precios que guarda el navegador. Contraseñas, cookies, historial y pestañas nunca se tocan.
+Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Los intereses que el navegador ha deducido para la publicidad. Contraseñas, cookies, historial y pestañas nunca se tocan.
+Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	La cuenta del espacio que ocupa cada sitio. Contraseñas, cookies, historial y pestañas nunca se tocan.
+Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Los sitios donde el navegador aprendió a iniciar los vídeos solo. Contraseñas, cookies, historial y pestañas nunca se tocan.
+Le navigateur les refait tout seul. Aucun effet visible.	El navegador las rehace solo. Ningún efecto visible.
+Le navigateur le refait tout seul. Aucun effet visible.	El navegador lo rehace solo. Ningún efecto visible.
+Le navigateur le réapprend en quelques visites.	El navegador lo vuelve a aprender en pocas visitas.
+choix	opciones
+tout coché	todo marcado
+rien de coché	nada marcado
+Musique téléchargée	Música descargada
+La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.	La música que descargaste en la aplicación para escucharla sin conexión.
+Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.	Tendrás que volver a descargarla en la aplicación para escucharla sin Internet.
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage.	Windows.old, la copia para «Restablecer este PC», los controladores y actualizaciones antiguos: puedes elegirlos en la página Limpieza.
+Voir cette appli et ses choix	Ver esta aplicación y sus opciones
+Nettoyer ce qui est coché ici	Limpiar lo que está marcado aquí
+Ses choix	Sus opciones
+Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Haz clic en una opción para ver lo que se borra, lo que pasa después y su riesgo.
+pas coché	sin marcar

@@ -706,9 +706,10 @@ namespace Tweakium
             return w;
         }
 
-        // « Nettoyer le PC » : la sélection sans risque de la page Nettoyage (fichiers temporaires de Windows, journaux, caches
-        // des applis et des navigateurs, restes de Windows Update, nettoyeurs de Windows sans risque). D'abord la taille, puis
-        // la confirmation, puis le nettoyage, sans cleanmgr.exe (il restait bloqué sur les rapports d'erreurs de Windows).
+        // « Nettoyer le PC » : ce que la page Nettoyage coche d'office, comme FluentCleaner (fichiers temporaires, journaux,
+        // caches des applis et des navigateurs, corbeille, caches des shaders, restes de Windows Update, nettoyeurs de Windows
+        // sans risque). D'abord la taille, puis la confirmation (ce qui change pour toi dans « À savoir »), puis le nettoyage,
+        // sans cleanmgr.exe (il restait bloqué sur les rapports d'erreurs de Windows).
         void Nettoyer()
         {
             if (tuilesOccupees.Contains("Nettoyer") || Nettoyage.EnCours) { Journal.Ecrire("Un nettoyage est déjà en cours : suis-le sur la tuile ou dans le journal en bas.", "Attention"); return; }

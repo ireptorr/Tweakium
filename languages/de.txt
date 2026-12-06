@@ -7529,3 +7529,54 @@ Ouvrir la page {*}	Seite {0} öffnen
 Notes complètes sur GitHub	Vollständige Versionshinweise auf GitHub
 Nouveautés de la {*}	Neu in {0}
 Corrections	Korrekturen
+Caches, journaux et fichiers temporaires des applis de ce PC. Clique sur une ligne pour voir ses fichiers. Une ligne sans étiquette est sans risque.	Caches, Protokolle und temporäre Dateien der Apps auf diesem PC. Klicke auf eine Zeile, um ihre Dateien zu sehen. Eine Zeile ohne Etikett ist risikolos.
+Remet les cases comme Tweakium les coche d'office, comme la tuile « Nettoyer le PC » de l'Accueil.	Setzt die Häkchen so, wie Tweakium sie standardmäßig setzt, wie die Kachel „PC bereinigen“ auf der Startseite.
+Tout cocher, sauf les lignes rouges (elles demandent avant).	Alles auswählen außer roten Zeilen (sie fragen vorher).
+Pourquoi ?	Warum?
+Voir ce qui part et la liste des fichiers	Sehen, was gelöscht wird, und die Liste der Dateien
+Nettoyeur de Windows	Windows-Bereiniger
+Nettoyer seulement ça	Nur das bereinigen
+et {*} autres dossiers	und {0} weitere Ordner
+et {*} autres fichiers	und {0} weitere Dateien
+Ce qui est dans la corbeille	Was im Papierkorb liegt
+Les fichiers qui partent	Die Dateien, die gelöscht werden
+Trier par nom	Nach Name sortieren
+Trier par taille	Nach Größe sortieren
+coché pour l'instant	bisher ausgewählt
+coché sur {*}	ausgewählt von {0}
+Nettoyage en cours…	Bereinigung läuft…
+Suis-le juste en dessous. Ce qui est déjà supprimé le reste si tu arrêtes.	Verfolge es gleich darunter. Was schon gelöscht ist, bleibt gelöscht, wenn du abbrichst.
+Analyse terminée en {*} s	Analyse fertig in {0} s
+Coche ou décoche, puis « Nettoyer ». Clique sur une ligne pour voir ses fichiers.	Aus- oder abwählen, dann „Bereinigen“. Klicke auf eine Zeile, um ihre Dateien zu sehen.
+Des données que le navigateur refait tout seul (achats suggérés, Privacy Sandbox, quotas, lecture auto). Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Daten, die der Browser selbst neu anlegt (Einkaufsvorschläge, Privacy Sandbox, Kontingente, automatische Wiedergabe). Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Aucun effet visible.	Keine sichtbare Wirkung.
+D'après Winapp2, l'appli n'en a pas besoin ou les refait. Mots de passe et cookies restent protégés.	Laut Winapp2 braucht die App sie nicht oder legt sie neu an. Passwörter und Cookies bleiben geschützt.
+D'autres fichiers de l'appli partent aussi : elle peut oublier un réglage ou te demander de te reconnecter. Mots de passe et cookies restent protégés.	Auch andere Dateien der App werden gelöscht: Sie kann eine Einstellung vergessen oder dich bitten, dich neu anzumelden. Passwörter und Cookies bleiben geschützt.
+Environ {*} vont partir. Tu as coché au moins une ligne rouge : relis « À savoir » avant de valider.	Etwa {0} werden gelöscht. Du hast mindestens eine rote Zeile ausgewählt: Lies „Gut zu wissen“ noch einmal, bevor du bestätigst.
+Environ {*} vont partir. Presque tout se refait tout seul ou ne sert plus ; ce qui change pour toi est dans « À savoir ».	Etwa {0} werden gelöscht. Fast alles legt sich selbst neu an oder wird nicht mehr gebraucht; was sich für dich ändert, steht unter „Gut zu wissen“.
+À savoir	Gut zu wissen
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour, les rapports de plantage (la page Diagnostic s'en sert) : tu peux les choisir sur la page Nettoyage.	Windows.old, die Kopie für „Diesen PC zurücksetzen“, alte Treiber und Updates, Absturzberichte (die Seite Diagnose nutzt sie): Du kannst sie auf der Seite Bereinigung auswählen.
+Je mesure encore les lignes non cochées (anciennes mises à jour, pilotes…). Tu peux déjà nettoyer.	Ich messe noch die nicht ausgewählten Zeilen (alte Updates, Treiber…). Du kannst schon bereinigen.
+Achats suggérés	Kaufvorschläge
+Lecture automatique	Automatische Wiedergabe
+Quotas de stockage	Speicherkontingente
+Privacy Sandbox	Privacy Sandbox
+Les suggestions d'achat et de prix que le navigateur garde. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Kauf- und Preisvorschläge, die der Browser speichert. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Les centres d'intérêt que le navigateur a devinés pour la publicité. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Interessen, die der Browser für Werbung erraten hat. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Le compte de la place prise par chaque site. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Zählung des Platzes, den jede Website belegt. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Les sites où le navigateur a appris à lancer les vidéos tout seul. Mots de passe, cookies, historique et onglets ne sont jamais touchés.	Die Websites, auf denen der Browser gelernt hat, Videos von selbst zu starten. Passwörter, Cookies, Verlauf und Tabs werden nie angefasst.
+Le navigateur les refait tout seul. Aucun effet visible.	Der Browser baut sie selbst neu auf. Keine sichtbare Wirkung.
+Le navigateur le refait tout seul. Aucun effet visible.	Der Browser baut ihn selbst neu auf. Keine sichtbare Wirkung.
+Le navigateur le réapprend en quelques visites.	Der Browser lernt es in ein paar Besuchen wieder.
+choix	Optionen
+tout coché	alles ausgewählt
+rien de coché	nichts ausgewählt
+Musique téléchargée	Heruntergeladene Musik
+La musique que tu as téléchargée dans l'appli pour l'écouter hors ligne.	Die Musik, die du in der App heruntergeladen hast, um sie offline zu hören.
+Il faudra la retélécharger dans l'appli pour l'écouter sans Internet.	Du musst sie in der App erneut herunterladen, um sie ohne Internet zu hören.
+Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage.	Windows.old, die Kopie für „Diesen PC zurücksetzen“, alte Treiber und Updates: Du kannst sie auf der Seite Bereinigung auswählen.
+Voir cette appli et ses choix	Diese App und ihre Optionen anzeigen
+Nettoyer ce qui est coché ici	Hier Ausgewähltes bereinigen
+Ses choix	Ihre Optionen
+Clique sur un choix pour voir ce qui part, ce qui se passe après et son risque.	Klicke auf eine Option, um zu sehen, was entfernt wird, was danach passiert und wie riskant es ist.
+pas coché	nicht ausgewählt
