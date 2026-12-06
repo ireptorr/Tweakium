@@ -28,7 +28,7 @@
 1. Download **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)**: one file, nothing to install.
 2. Double-click it and accept the administrator prompt.
 
-That's it. On first launch, Tweakium opens in your Windows language (English, French, Spanish, Portuguese or German). You can change the language and the theme at any time at the bottom of the menu. To find it in the Start menu, turn on *Tweakium in the Start menu* in **About › Notifications**.
+That's it. On first launch, Tweakium adds itself to the Start menu and opens in your Windows language (English, French, Spanish, Portuguese or German). You can change the language and the theme at any time at the bottom of the menu.
 
 🔄 **Tweakium keeps itself up to date.** When a new version comes out, a banner (and a Windows notification) offers to install it. Tweakium replaces itself and restarts on its own, and everything you did is kept.
 
@@ -145,15 +145,15 @@ Tweakium runs entirely from its .exe and only writes to:
 
 ## 🔒 Privacy
 
-Tweakium has no telemetry and sends no personal data. It only goes online to check GitHub for a new version and to download what you ask for.
+Tweakium has no telemetry and sends no personal data. It only goes online to check GitHub for a new version, to download what you ask for, to ask Nvidia for the latest driver of your graphics card, and to look up unknown programs on Wikidata (only the program's name is sent; untick *Look up unknown ones online* on the Uninstall and Startup pages to stop it).
 
 ## 🗑️ Uninstall
 
 Tweakium installs nothing, so removing it takes three steps:
 
 1. Turn off the settings you want to undo, or use **Undo all** on the home screen.
-2. If you turned them on: *Start Tweakium with Windows* and *Tweakium in the Start menu* in **About › Notifications**. Tweakium's scheduled tasks (start with Windows, monitoring, Nvidia colours) are in the *Tweakium* folder of Task Scheduler.
-3. Delete `Tweakium.exe`, then the `C:\ProgramData\Tweakium` folder (and `C:\Program Files\Tweakium` if it exists).
+2. If you turned it on: *Start Tweakium with Windows* in **About › Notifications**. Tweakium's scheduled tasks (start with Windows, monitoring, Nvidia colours) are in the *Tweakium* folder of Task Scheduler.
+3. Delete `Tweakium.exe` and its Start menu shortcut, then the `C:\ProgramData\Tweakium` folder (and `C:\Program Files\Tweakium` if it exists).
 
 ## 🔨 Build the .exe
 

@@ -17,6 +17,6 @@ Only the latest release gets fixes. Tweakium updates itself: the banner at the t
 
 - Its data folder, `C:\ProgramData\Tweakium`, can only be written by administrators: another account on the PC can't plant a file that Tweakium (which runs as administrator) would read or run.
 - Updates come only from this repository's releases. Tweakium checks the size, the SHA-256 published by GitHub and the product name before replacing itself, and once the exe is signed, that the new version is signed by the same publisher.
-- Tools it downloads (PresentMon, Autologon, O&O ShutUp10++, UEFI:NTFS) are checked by digital signature or fixed SHA-256 before use. The only scripts it runs from the internet are the two Chris Titus tools (his PowerShell profile and the original WinUtil), from their official addresses and only when you start them. It never starts a hidden `powershell.exe`: its own scripts run inside the app.
+- Tools it downloads (PresentMon, Autologon, O&O ShutUp10++, UEFI:NTFS) are checked by digital signature or fixed SHA-256 before use. The only scripts it runs from the internet are the two Chris Titus tools (his PowerShell profile and the original WinUtil), from their official addresses and only when you start them. Its own scripts run inside the app, not in a separate `powershell.exe`.
 - Right-click entries it adds never put a file name inside a command line, so a file name can't inject code.
-- Scheduled tasks that start Tweakium as administrator (start with Windows, monitoring, Nvidia colours) are only created when you turn them on, and are never moved to another copy of Tweakium without you.
+- Scheduled tasks that start Tweakium as administrator (start with Windows, monitoring, Nvidia colours) are only created when you turn them on.

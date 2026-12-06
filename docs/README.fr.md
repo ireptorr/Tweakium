@@ -28,7 +28,7 @@
 1. Télécharge **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)** : un seul fichier, rien à installer.
 2. Double-clique dessus et accepte la demande administrateur.
 
-C'est tout. Au premier lancement, Tweakium s'ouvre dans la langue de ton Windows (français, anglais, espagnol, portugais ou allemand). La langue et le thème se changent à tout moment en bas du menu. Pour le retrouver dans le menu Démarrer, allume *Tweakium dans le menu Démarrer* dans **À propos › Notifications**.
+C'est tout. Au premier lancement, Tweakium s'ajoute au menu Démarrer et s'ouvre dans la langue de ton Windows (français, anglais, espagnol, portugais ou allemand). La langue et le thème se changent à tout moment en bas du menu.
 
 🔄 **Tweakium se met à jour tout seul.** Quand une nouvelle version sort, un bandeau (et une notification Windows) te propose de l'installer. Tweakium se remplace et se rouvre de lui-même, et tout ce que tu as fait est gardé.
 
@@ -145,15 +145,15 @@ Tweakium tourne entièrement depuis son .exe et n'écrit que dans :
 
 ## 🔒 Confidentialité
 
-Tweakium n'a aucune télémétrie et n'envoie aucune donnée personnelle. Il ne va sur Internet que pour vérifier sur GitHub s'il existe une nouvelle version et pour télécharger ce que tu demandes.
+Tweakium n'a aucune télémétrie et n'envoie aucune donnée personnelle. Il ne va sur Internet que pour vérifier sur GitHub s'il existe une nouvelle version, télécharger ce que tu demandes, demander à Nvidia le dernier pilote de ta carte graphique et chercher les programmes inconnus sur Wikidata (seul le nom du programme est envoyé ; décoche *Chercher les inconnus sur internet* sur les pages Désinstaller et Démarrage pour l'arrêter).
 
 ## 🗑️ Désinstaller
 
 Tweakium n'installe rien : le retirer se fait en trois étapes.
 
 1. Éteins les réglages que tu veux défaire, ou utilise **Tout annuler** sur l'accueil.
-2. Si tu les avais allumés : *Lancer Tweakium avec Windows* et *Tweakium dans le menu Démarrer* dans **À propos › Notifications**. Les tâches planifiées de Tweakium (lancement avec Windows, surveillance, couleurs Nvidia) sont dans le dossier *Tweakium* du Planificateur de tâches.
-3. Supprime `Tweakium.exe`, puis le dossier `C:\ProgramData\Tweakium` (et `C:\Program Files\Tweakium` s'il existe).
+2. Si tu l'avais allumé : *Lancer Tweakium avec Windows* dans **À propos › Notifications**. Les tâches planifiées de Tweakium (lancement avec Windows, surveillance, couleurs Nvidia) sont dans le dossier *Tweakium* du Planificateur de tâches.
+3. Supprime `Tweakium.exe` et son raccourci du menu Démarrer, puis le dossier `C:\ProgramData\Tweakium` (et `C:\Program Files\Tweakium` s'il existe).
 
 ## 🔨 Fabriquer le .exe
 

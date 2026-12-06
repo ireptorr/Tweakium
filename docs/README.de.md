@@ -28,7 +28,7 @@
 1. Lade **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)** herunter: eine einzige Datei, keine Installation.
 2. Doppelklicke darauf und bestätige die Administrator-Abfrage.
 
-Das war's. Beim ersten Start öffnet sich Tweakium in der Sprache deines Windows (Deutsch, Englisch, Französisch, Spanisch oder Portugiesisch). Sprache und Design lassen sich jederzeit unten im Menü ändern. Damit es im Startmenü erscheint, schalte *Tweakium im Startmenü* unter **Über › Benachrichtigungen** ein.
+Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet sich in der Sprache deines Windows (Deutsch, Englisch, Französisch, Spanisch oder Portugiesisch). Sprache und Design lassen sich jederzeit unten im Menü ändern.
 
 🔄 **Tweakium hält sich selbst aktuell.** Erscheint eine neue Version, bietet ein Banner (und eine Windows-Benachrichtigung) die Installation an. Tweakium ersetzt sich selbst und startet von allein neu, und alles, was du eingestellt hast, bleibt erhalten.
 
@@ -145,15 +145,15 @@ Tweakium läuft komplett aus seiner .exe und schreibt nur nach:
 
 ## 🔒 Datenschutz
 
-Tweakium hat keine Telemetrie und sendet keine persönlichen Daten. Es geht nur online, um auf GitHub nach einer neuen Version zu sehen und um herunterzuladen, worum du bittest.
+Tweakium hat keine Telemetrie und sendet keine persönlichen Daten. Es geht nur online, um auf GitHub nach einer neuen Version zu sehen, herunterzuladen, worum du bittest, bei Nvidia den neuesten Treiber deiner Grafikkarte abzufragen und unbekannte Programme auf Wikidata nachzuschlagen (nur der Programmname wird gesendet; entferne auf den Seiten Deinstallieren und Autostart das Häkchen bei *Unbekannte im Internet nachschlagen*, um das zu stoppen).
 
 ## 🗑️ Deinstallieren
 
 Tweakium installiert nichts, das Entfernen dauert drei Schritte:
 
 1. Schalte die Einstellungen aus, die du rückgängig machen willst, oder nutze **Alles rückgängig machen** auf dem Startbildschirm.
-2. Falls eingeschaltet: *Tweakium mit Windows starten* und *Tweakium im Startmenü* unter **Über › Benachrichtigungen**. Die geplanten Aufgaben von Tweakium (Start mit Windows, Überwachung, Nvidia-Farben) liegen im Ordner *Tweakium* der Aufgabenplanung.
-3. Lösche `Tweakium.exe`, dann den Ordner `C:\ProgramData\Tweakium` (und `C:\Program Files\Tweakium`, falls vorhanden).
+2. Falls eingeschaltet: *Tweakium mit Windows starten* unter **Über › Benachrichtigungen**. Die geplanten Aufgaben von Tweakium (Start mit Windows, Überwachung, Nvidia-Farben) liegen im Ordner *Tweakium* der Aufgabenplanung.
+3. Lösche `Tweakium.exe` und seine Verknüpfung im Startmenü, dann den Ordner `C:\ProgramData\Tweakium` (und `C:\Program Files\Tweakium`, falls vorhanden).
 
 ## 🔨 Die .exe selbst erstellen
 

@@ -207,66 +207,25 @@ namespace Tweakium
         }
 
         // Raccourci « Tweakium » dans le menu Démarrer (tous les utilisateurs), mis à jour si le .exe a bougé.
-        // ----- Raccourci du menu Démarrer (tous les utilisateurs) -----
-        // Posé seulement quand tu le demandes (À propos > Notifications), jamais en douce au lancement : un programme
-        // inconnu qui pose un raccourci vers lui-même à chaque démarrage ressemble, pour un antivirus, à un programme qui
-        // s'installe pour revenir. Au lancement, un raccourci déjà là est seulement remis sur ce Tweakium.exe quand celui
-        // qu'il visait n'existe plus (exe déplacé ou renommé) : lancer une autre copie ne le détourne pas.
-        public static string FichierRaccourci { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweakium.lnk"); } }
-        public static bool RaccourciPresent { get { try { return File.Exists(FichierRaccourci); } catch { return false; } } }
-
-        static object OuvrirRaccourci(out Type tr)
-        {
-            tr = null;
-            Type type = Type.GetTypeFromProgID("WScript.Shell");
-            if (type == null) return null;
-            object shell = Activator.CreateInstance(type);
-            object raccourci = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { FichierRaccourci });
-            tr = raccourci.GetType();
-            return raccourci;
-        }
-
-        static void EcrireRaccourci()
-        {
-            Type tr;
-            object raccourci = OuvrirRaccourci(out tr);
-            if (raccourci == null) throw new Exception("WScript.Shell");
-            tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
-            tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
-            tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
-            tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Tweakium : " + L.T("réglages de Windows simples et réversibles") });
-            tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
-        }
-
-        // null = fait ; sinon le message d'erreur. En simulation, rien n'est écrit.
-        public static string RaccourciMenu(bool oui)
-        {
-            if (Simulation) return null;
-            try
-            {
-                if (oui) EcrireRaccourci();
-                else if (File.Exists(FichierRaccourci)) File.Delete(FichierRaccourci);
-                Trace("Raccourci du menu Démarrer " + (oui ? "posé : " + Exe : "retiré."));
-                return null;
-            }
-            catch (Exception e) { Trace("Raccourci du menu Démarrer : " + e.Message); return e.Message; }
-        }
-
-        static void VerifierRaccourci()
+        static void RaccourciMenuDemarrer()
         {
             try
             {
-                if (Simulation || !File.Exists(FichierRaccourci)) return;
-                Type tr;
-                object raccourci = OuvrirRaccourci(out tr);
-                if (raccourci == null) return;
+                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Tweakium.lnk");
+                Type type = Type.GetTypeFromProgID("WScript.Shell");
+                if (type == null) return;
+                object shell = Activator.CreateInstance(type);
+                object raccourci = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+                Type tr = raccourci.GetType();
                 string cible = tr.InvokeMember("TargetPath", BindingFlags.GetProperty, null, raccourci, null) as string;
-                if (string.Equals(cible, Exe, StringComparison.OrdinalIgnoreCase)) return;
-                if (!string.IsNullOrEmpty(cible) && File.Exists(cible)) return;
-                EcrireRaccourci();
-                Trace("Raccourci du menu Démarrer remis sur " + Exe + " (l'ancien Tweakium.exe n'existe plus).");
+                if (File.Exists(lnk) && string.Equals(cible, Exe, StringComparison.OrdinalIgnoreCase)) return;
+                tr.InvokeMember("TargetPath", BindingFlags.SetProperty, null, raccourci, new object[] { Exe });
+                tr.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, raccourci, new object[] { Path.GetDirectoryName(Exe) });
+                tr.InvokeMember("IconLocation", BindingFlags.SetProperty, null, raccourci, new object[] { Exe + ",0" });
+                tr.InvokeMember("Description", BindingFlags.SetProperty, null, raccourci, new object[] { "Tweakium : " + L.T("réglages de Windows simples et réversibles") });
+                tr.InvokeMember("Save", BindingFlags.InvokeMethod, null, raccourci, null);
             }
-            catch (Exception e) { Trace("Raccourci du menu Démarrer non vérifié : " + e.Message); }
+            catch (Exception e) { Trace("Raccourci du menu Démarrer non créé : " + e.Message); }
         }
 
         // ----- Droits du dossier de données (C:\ProgramData\Tweakium) -----
@@ -461,7 +420,7 @@ namespace Tweakium
                 Trace("fichiers lus en mémoire (empreinte " + Empreinte + ")");
                 L.Charger();
                 Environment.SetEnvironmentVariable("TWEAKIUM_EXE", Exe);
-                VerifierRaccourci();
+                RaccourciMenuDemarrer();
 
                 var app = new System.Windows.Application();
                 app.ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;

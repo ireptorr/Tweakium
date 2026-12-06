@@ -26,24 +26,14 @@ namespace Tweakium
         public static readonly LecteurRegistre Reel = new LecteurRegistre();
 
         // Clé ouverte en lecture ; null si elle n'existe pas. Un refus d'accès remonte (lecture « inconnue »).
-        // Les clés de Microsoft Defender ne sont JAMAIS lues : un programme inconnu qui lit les réglages de l'antivirus au
-        // démarrage est pris pour un logiciel malveillant (Bearfoos.A!ml, vu quand Tweakium lisait « Accès contrôlé aux dossiers »).
-        // Ces lignes restent « je ne sais pas » ; leur état vient seulement de ce que Tweakium a lui-même fait.
         static RegistryKey Ouvrir(string chemin)
         {
-            if (CleDefender(chemin)) throw new UnauthorizedAccessException("réglage de Microsoft Defender : jamais lu par Tweakium");
             string sous;
             RegistryKey r = Reg.Racine(chemin, out sous);
             if (r == null) throw new ArgumentException("racine de registre inconnue : " + chemin);
             if (sous.Length == 0) return r;
             try { return r.OpenSubKey(sous, false); }
             finally { r.Dispose(); }
-        }
-
-        public static bool CleDefender(string chemin)
-        {
-            return chemin != null && (chemin.IndexOf(@"\Windows Defender", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                      chemin.IndexOf(@"\Microsoft Antimalware", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         public virtual bool CleExiste(string chemin)
@@ -219,8 +209,6 @@ namespace Tweakium
         static bool? Un(object v, Contexte c)
         {
             string sorte = Sorte(v);
-            // Réglage de Microsoft Defender : pas lu (voir LecteurRegistre.Ouvrir), « je ne sais pas » sans erreur.
-            if (c.Simule == null && LecteurRegistre.CleDefender(J.S(v, "Chemin"))) return null;
             int n; c.Comptes.TryGetValue(sorte, out n); c.Comptes[sorte] = n + 1;
             try
             {

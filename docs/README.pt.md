@@ -28,7 +28,7 @@ O **Tweakium** reúne os melhores ajustes dos otimizadores de Windows mais conhe
 1. Baixe o **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)**: um só arquivo, nada para instalar.
 2. Clique duas vezes nele e aceite o pedido de administrador.
 
-Pronto. Na primeira abertura, o Tweakium abre no idioma do seu Windows (português, inglês, francês, espanhol ou alemão). O idioma e o tema podem ser trocados a qualquer momento na parte de baixo do menu. Para tê-lo no menu Iniciar, ligue *Tweakium no menu Iniciar* em **Sobre › Notificações**.
+Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no idioma do seu Windows (português, inglês, francês, espanhol ou alemão). O idioma e o tema podem ser trocados a qualquer momento na parte de baixo do menu.
 
 🔄 **O Tweakium se atualiza sozinho.** Quando sai uma nova versão, um aviso (e uma notificação do Windows) oferece instalá-la. O Tweakium se substitui e reabre sozinho, e tudo o que você fez é mantido.
 
@@ -145,15 +145,15 @@ O Tweakium roda inteiramente a partir do .exe e só grava em:
 
 ## 🔒 Privacidade
 
-O Tweakium não tem telemetria e não envia nenhum dado pessoal. Ele só acessa a internet para verificar no GitHub se há uma versão nova e para baixar o que você pede.
+O Tweakium não tem telemetria e não envia nenhum dado pessoal. Ele só acessa a internet para verificar no GitHub se há uma versão nova, baixar o que você pede, pedir à Nvidia o driver mais recente da sua placa de vídeo e procurar programas desconhecidos no Wikidata (só o nome do programa é enviado; desmarque *Pesquisar os desconhecidos na internet* nas páginas Desinstalar e Inicialização para parar).
 
 ## 🗑️ Desinstalar
 
 O Tweakium não instala nada: removê-lo leva três passos.
 
 1. Desligue os ajustes que quer desfazer, ou use **Desfazer tudo** na tela inicial.
-2. Se você os ligou: *Iniciar o Tweakium com o Windows* e *Tweakium no menu Iniciar* em **Sobre › Notificações**. As tarefas agendadas do Tweakium (início com o Windows, monitoramento, cores da Nvidia) ficam na pasta *Tweakium* do Agendador de Tarefas.
-3. Apague o `Tweakium.exe` e depois a pasta `C:\ProgramData\Tweakium` (e `C:\Program Files\Tweakium`, se existir).
+2. Se você o ligou: *Iniciar o Tweakium com o Windows* em **Sobre › Notificações**. As tarefas agendadas do Tweakium (início com o Windows, monitoramento, cores da Nvidia) ficam na pasta *Tweakium* do Agendador de Tarefas.
+3. Apague o `Tweakium.exe` e o atalho dele no menu Iniciar, e depois a pasta `C:\ProgramData\Tweakium` (e `C:\Program Files\Tweakium`, se existir).
 
 ## 🔨 Compilar o .exe
 

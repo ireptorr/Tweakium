@@ -2277,6 +2277,7 @@ Installe le Lecteur Windows Media et les anciens composants multimédias dont ce
 Installe le module officiel Microsoft.WinGet.Client (PowerShell Gallery) puis répare winget. Nécessaire pour l'onglet Logiciels sur LTSC.	Installiert das offizielle Modul Microsoft.WinGet.Client (PowerShell Gallery) und repariert dann winget. Nötig für den Reiter Programme unter LTSC.
 Installe le pilote Nvidia en choisissant précisément ce qui est installé.	Installiert den Nvidia-Treiber mit genauer Auswahl der Komponenten.
 Installe le pilote depuis la page Pilotes, puis rouvre cette page.	Installiere den Treiber über die Seite Treiber und öffne diese Seite dann erneut.
+Installe le profil PowerShell 7 de l'auteur de WinUtil, depuis son dépôt GitHub officiel. Nécessite PowerShell 7.	Installiert das PowerShell-7-Profil des WinUtil-Autors aus seinem offiziellen GitHub-Repository. Benötigt PowerShell 7.
 Installe les applis du Store et de l'appli Xbox.	Installiert Apps aus dem Store und der Xbox-App.
 Installe les briques de Windows dont beaucoup de jeux d'avant 2015 ont besoin pour démarrer : .NET Framework 3.5 (une bibliothèque de programmes) et DirectPlay (l'ancien jeu en réseau). Téléchargées chez Microsoft.	Installiert Windows-Bausteine, die viele Spiele von vor 2015 zum Starten brauchen: .NET Framework 3.5 (eine Programmbibliothek) und DirectPlay (das alte Netzwerkspiel). Von Microsoft heruntergeladen.
 Installe les langues de Windows.	Installiert die Sprachen von Windows.
@@ -2546,6 +2547,7 @@ Lance Linux et ses outils dans Windows.	Führt Linux und seine Werkzeuge in Wind
 Lance le Nettoyage de disque de Windows et supprime les anciennes versions des fichiers système gardées après chaque mise à jour.	Startet die Datenträgerbereinigung von Windows und löscht die alten Versionen der Systemdateien, die nach jedem Update aufbewahrt werden.
 Lance le désinstalleur du logiciel, puis cherche ce qu'il oublie (dossiers, raccourcis, registre, tâches, services). Tu vois tout avant : les fichiers vont dans la Corbeille, le reste est sauvegardé.	Startet das Deinstallationsprogramm der Software und sucht dann, was es vergisst (Ordner, Verknüpfungen, Registry, Aufgaben, Dienste). Du siehst alles vorher: Dateien landen im Papierkorb, der Rest wird gesichert.
 Lance le nettoyage de disque classique sur toutes les catégories sauf la Corbeille, le dossier Téléchargements et l'ancienne installation de Windows.	Startet die klassische Datenträgerbereinigung für alle Kategorien außer Papierkorb, Downloads-Ordner und alter Windows-Installation.
+Lance le vrai WinUtil depuis son adresse officielle (christitus.com/win), en anglais, pour MicroWin (ISO Windows allégée) et ce qui n'a pas de sens dans un outil déjà installé.	Startet das echte WinUtil von seiner offiziellen Adresse (christitus.com/win), auf Englisch, für MicroWin (abgespecktes Windows-ISO) und alles, was in einem bereits installierten Tool keinen Sinn ergibt.
 Lance ton jeu et mets-toi toujours au même endroit (même carte, même scène). Choisis-le ici puis clique sur « Mesurer » : tu as 10 secondes pour revenir dans le jeu, la mesure se fait ensuite toute seule. Refais-la après tes réglages pour comparer.	Starte dein Spiel und stell dich immer an dieselbe Stelle (gleiche Karte, gleiche Szene). Wähle es hier aus und klicke auf „Messen“: Du hast 10 Sekunden, um ins Spiel zurückzukehren, dann misst Tweakium von selbst. Wiederhole die Messung nach deinen Änderungen zum Vergleich.
 Lance tout seul des dépannages que Windows juge utiles (son, réseau, mises à jour) ou te les propose.	Startet selbstständig Problembehandlungen, die Windows für nützlich hält (Ton, Netzwerk, Updates), oder schlägt sie dir vor.
 Lance tout seul des dépannages.	Startet von selbst Problembehandlungen.
@@ -7584,14 +7586,6 @@ Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la 
 Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Damit es neben der Uhr erscheint: Windows-Einstellungen > Personalisierung > Taskleiste, dann Tweakium bei den anderen Symbolen einschalten.
 Compris	Verstanden
 Ouvrir les paramètres	Einstellungen öffnen
-Tweakium dans le menu Démarrer	Tweakium im Startmenü
-Ajoute Tweakium à la liste des applis du menu Démarrer, pour l'ouvrir sans chercher son dossier.	Fügt Tweakium zur App-Liste des Startmenüs hinzu, damit du es öffnen kannst, ohne seinen Ordner zu suchen.
-Le raccourci du menu Démarrer n'a pas pu être créé : {*}	Die Startmenü-Verknüpfung konnte nicht erstellt werden: {0}
-Le raccourci du menu Démarrer n'a pas pu être supprimé : {*}	Die Startmenü-Verknüpfung konnte nicht entfernt werden: {0}
-Tweakium est dans le menu Démarrer.	Tweakium ist im Startmenü.
-Tweakium n'est plus dans le menu Démarrer.	Tweakium ist nicht mehr im Startmenü.
-(simulation) Tweakium est dans le menu Démarrer. Rien n'est écrit.	(Simulation) Tweakium ist im Startmenü. Es wird nichts geschrieben.
-(simulation) Tweakium n'est plus dans le menu Démarrer. Rien n'est écrit.	(Simulation) Tweakium ist nicht mehr im Startmenü. Es wird nichts geschrieben.
 GitHub n'a pas donné l'empreinte de ce fichier : mise à jour refusée par prudence.	GitHub hat den Fingerabdruck dieser Datei nicht angegeben: Update sicherheitshalber abgelehnt.
 Le fichier reçu n'est pas signé par le même éditeur que ce Tweakium.	Die heruntergeladene Datei ist nicht vom selben Herausgeber signiert wie dieses Tweakium.
 Service TrustedInstaller remis comme Windows le livre (Tweakium avait été coupé en plein réglage).	Dienst TrustedInstaller so wiederhergestellt, wie Windows ihn ausliefert (Tweakium wurde mitten in einer Änderung beendet).

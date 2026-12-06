@@ -23,11 +23,15 @@
       - ChrisTitusTech/winutil   (Copyright (c) 2022 CT Tech Group LLC)
       - FR33THYFR33THY/Ultimate  (Copyright (c) FR33THY)
 
+.PARAMETER Console
+    Menu texte au lieu de la fenêtre graphique.
+
 .PARAMETER Simulation
     N'écrit rien : affiche seulement ce qui serait fait.
 #>
 [CmdletBinding()]
 param(
+    [switch]$Console,
     [switch]$Simulation,
     # Tweakium : l'interface est en C#. Ce script ne sert plus que de « moteur » (appliquer, annuler,
     # scripts), chargé sans fenêtre en arrière-plan par Tweakium.exe.
@@ -38,13 +42,28 @@ $Script:Version = '1.0'
 
 # ---------------------------------------------------------------------------
 # 1. Démarrage : Windows PowerShell 5.1, en administrateur
-#    Tweakium.exe charge ce script dans son propre PowerShell (jamais de powershell.exe), déjà en administrateur :
-#    il ne se relance pas lui-même. Ailleurs (PowerShell 7, sans les droits), il s'arrête avec un message clair.
+#    (Checkpoint-Computer n'existe pas dans PowerShell 7, d'où la relance.)
 # ---------------------------------------------------------------------------
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $estAdmin  = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if ($PSVersionTable.PSEdition -eq 'Core') { throw 'Le moteur de Tweakium tourne dans Windows PowerShell 5.1 (lancé par Tweakium.exe).' }
-if (-not $estAdmin) { throw 'Le moteur de Tweakium a besoin des droits administrateur (Tweakium.exe les demande au lancement).' }
+
+if ($PSVersionTable.PSEdition -eq 'Core' -or -not $estAdmin) {
+    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    # Relance via Demarrer.ps1 : la fenêtre reste ouverte et affiche l'erreur si quelque chose plante.
+    $lanceur = Join-Path $PSScriptRoot 'Demarrer.ps1'
+    if (-not (Test-Path -LiteralPath $lanceur)) { $lanceur = $PSCommandPath }
+    $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', "`"$lanceur`"")
+    if ($Console)    { $arguments += '-Console' }
+    if ($Simulation) { $arguments += '-Simulation' }
+    try {
+        if ($estAdmin) { Start-Process -FilePath $ps -ArgumentList $arguments }
+        else           { Start-Process -FilePath $ps -ArgumentList $arguments -Verb RunAs }
+    } catch {
+        Write-Host "Le Tweaker a besoin des droits administrateur. Lancement annulé." -ForegroundColor Red
+        Start-Sleep -Seconds 4
+    }
+    exit
+}
 
 $ErrorActionPreference = 'Stop'
 $Script:Chrono = if ((Get-Variable -Name TweakiumChrono -Scope Global -ErrorAction SilentlyContinue) -and $Global:TweakiumChrono -is [System.Diagnostics.Stopwatch]) { $Global:TweakiumChrono } else { [System.Diagnostics.Stopwatch]::StartNew() }
@@ -443,12 +462,13 @@ function Invoke-Externe([string]$Fichier, [string[]]$Arguments) {
 # d'état, Rufus…) : elles marchent aussi en mode simulation.
 function Start-FenetrePowerShell([string]$Titre, [string]$Code, [switch]$Toujours) {
     if ($Script:Simulation -and -not $Toujours) { Write-Journal "(simulation) « $Titre » non lancé : cette action modifie Windows. Relance sans simulation pour la faire vraiment." 'Attention'; return }
-    # Dans le .exe : le script tourne dans Tweakium, sans fenêtre, et son texte va dans le journal du bas (questions dans
-    # une fenêtre de Tweakium). Jamais de powershell.exe lancé par Tweakium : un programme qui lance PowerShell en
-    # cachette inquiète les antivirus. Hors du .exe (essais de GitHub qui chargent ce script tel quel) : ici même.
+    # Dans le .exe : le script tourne caché et son texte va dans le journal du bas (questions dans une fenêtre de Tweakium).
     if ($Global:TweakiumSilencieux) { $Global:TweakiumSilencieux.Invoke($Titre, $Code); return }
-    Write-Journal "▶ $Titre"
-    & ([scriptblock]::Create($Code))
+    $complet = "`$Host.UI.RawUI.WindowTitle = '" + ($Titre -replace "'", "''") + "'`r`n" + $Code +
+               "`r`nWrite-Host ''`r`nRead-Host 'Appuie sur Entrée pour fermer cette fenêtre' | Out-Null"
+    $encode = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($complet))
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encode)
+    Write-Journal "Fenêtre ouverte : $Titre"
 }
 
 # La liste des applis installées est lue en arrière-plan (Get-AppxPackage prend plusieurs secondes).
@@ -1366,8 +1386,79 @@ try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état 
 try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
 try { Update-CommandesMenuPS } catch { }
 
-# (8. L'ancien mode console a été retiré : l'interface est dans Tweakium.exe.)
+# ---------------------------------------------------------------------------
+# 8. Mode console
+# ---------------------------------------------------------------------------
+function Start-ListeConsole([string]$Titre, [object[]]$Liste) {
+    $confirmer = { param($msg) (Read-Host "$msg (o/n)") -match '^[oOyY]' }
+    $choisir = {
+        param($t)
+        Write-Host ''
+        Write-Host (Get-TexteConfirmation $t) -ForegroundColor $(if ($t.Niveau -eq 'C') { 'Red' } else { 'Yellow' })
+        $r = Read-Host 'o = oui, n = non, s = tout arrêter'
+        if ($r -match '^[oOyY]') { 'Oui' } elseif ($r -match '^[sS]') { 'Stop' } else { 'Non' }
+    }
+    while ($true) {
+        Clear-Host
+        Write-Host "TWEAKIUM $Script:Version : $Titre" -ForegroundColor Cyan -NoNewline
+        if ($Script:Simulation) { Write-Host '   [SIMULATION : rien n''est écrit]' -ForegroundColor Yellow } else { Write-Host '' }
+        $categorie = ''
+        for ($i = 0; $i -lt $Liste.Count; $i++) {
+            $t = $Liste[$i]
+            $groupe = if ($t.Section) { $t.Section } else { $t.Categorie }
+            if ($groupe -ne $categorie) { $categorie = $groupe; Write-Host "`n  $categorie" -ForegroundColor Cyan }
+            $statut = Get-StatutTweak $t
+            $couleur = switch ($t.Niveau) { 'A' { 'Yellow' } 'C' { 'Red' } default { 'Gray' } }
+            if ($statut -eq 'Appliqué') { $couleur = 'Green' }
+            Write-Host ('  {0,3}. {1,-58} {2,-10} {3,-14} {4}' -f ($i + 1), $t.Nom, $Script:NomsNiveau[$t.Niveau], ($t.Sources -join '+'), $statut) -ForegroundColor $couleur
+        }
+        Write-Host "`n  a 1,3,5  appliquer     u 2,4  annuler     i 7  explications     q  retour"
+        Write-Host '  r  cocher le profil Recommandé de cette page   g  profil Agressif'
+        $saisie = (Read-Host '>').Trim()
+        if ($saisie -eq 'q') { return }
+        $choix = @()
+        if ($saisie -match '^[aui]\s+([\d,\s]+)$') {
+            foreach ($n in ($Matches[1] -split '[,\s]+' | Where-Object { $_ })) {
+                $k = [int]$n - 1
+                if ($k -ge 0 -and $k -lt $Liste.Count) { $choix += $Liste[$k] }
+            }
+        }
+        switch -Regex ($saisie) {
+            '^a\s' { Invoke-Selection $choix $confirmer $choisir; Read-Host 'Entrée pour continuer' | Out-Null }
+            '^u\s' { Undo-Selection $choix; Read-Host 'Entrée pour continuer' | Out-Null }
+            '^i\s' {
+                foreach ($t in $choix) {
+                    Write-Host "`n$($t.Nom)  [$($Script:NomsNiveau[$t.Niveau])]" -ForegroundColor Cyan
+                    Write-Host $t.Description
+                    Write-Host "Risque : $($t.Risque)" -ForegroundColor Yellow
+                }
+                Read-Host "`nEntrée pour continuer" | Out-Null
+            }
+            '^[rg]$' {
+                $nom = if ($saisie -eq 'r') { 'Recommande' } else { 'Agressif' }
+                $sel = @($Liste | Where-Object { $_.Presets -contains $nom })
+                if ($sel.Count -and (& $confirmer "Appliquer les $($sel.Count) réglages du preset $nom ?")) { Invoke-Selection $sel $confirmer $choisir }
+                Read-Host 'Entrée pour continuer' | Out-Null
+            }
+        }
+    }
+}
 
+function Start-ModeConsole {
+    while ($true) {
+        Clear-Host
+        Write-Host "TWEAKIUM $Script:Version" -ForegroundColor Cyan
+        $cles = @($Script:Catalogues.Keys)
+        for ($i = 0; $i -lt $cles.Count; $i++) { Write-Host ('  {0,2}. {1} ({2})' -f ($i + 1), $cles[$i], @($Script:Catalogues[$cles[$i]]).Count) }
+        Write-Host "  (Scripts Ultimate, Logiciels et Outils : utilise la fenêtre graphique.)"
+        Write-Host "`n  q. Quitter"
+        $r = (Read-Host '>').Trim()
+        if ($r -eq 'q') { return }
+        if ($r -match '^\d+$' -and [int]$r -ge 1 -and [int]$r -le $cles.Count) { Start-ListeConsole $cles[[int]$r - 1] @($Script:Catalogues[$cles[[int]$r - 1]]) }
+    }
+}
+
+if ($Console) { Start-ModeConsole; exit }
 
 # ---------------------------------------------------------------------------
 # 9. Mode moteur : pas de fenêtre. L'interface est dans Tweakium.exe (C#) : elle charge ce
@@ -2699,5 +2790,7 @@ try {
     return
 }
 
-# Lancé à la main sans -Moteur : l'interface est dans Tweakium.exe.
-Write-Host "Tweakium s'utilise depuis Tweakium.exe : ce script est son moteur." -ForegroundColor Yellow
+# Lancé à la main sans -Moteur ni -Console : l'interface graphique est dans Tweakium.exe ; menu texte en attendant.
+Write-Host "L'interface graphique de Tweakium est dans Tweakium.exe. Menu texte :" -ForegroundColor Yellow
+Start-Sleep -Seconds 2
+Start-ModeConsole
