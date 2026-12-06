@@ -384,6 +384,16 @@ jobs:
               Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
             }
           }
+      - name: Icon near the clock (shown, moved next to the clock on Windows 11, lost then put back, Explorer restarted)
+        shell: powershell
+        run: |
+          # Last: Explorer is really stopped here (the taskbar comes back empty, as after a crash or a setting).
+          $d = "$env:RUNNER_TEMP\icone"
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\Tweakium.exe" -ArgumentList '-EssaiIcone', $d -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Host 'Timed out.' }
+          Get-Content -LiteralPath "$d\icone.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+          Get-ChildItem $d -Filter '*.png' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "IMAGE|$($_.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))" }
+          if ($p.ExitCode -ne 0) { throw "Icon near the clock: test failed (code $($p.ExitCode))." }
       - name: Catalog (gzip, base64)
         shell: powershell
         run: |

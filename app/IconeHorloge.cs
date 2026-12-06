@@ -1,0 +1,228 @@
+﻿// Tweakium : l'icône près de l'horloge, qui doit toujours se voir quand Tweakium reste en fond (sinon il tourne sans
+// qu'on puisse le rouvrir). Trois pièges de Windows, réglés ici :
+// 1. Windows 11 range toute nouvelle icône derrière la flèche ^ (et sans flèche du tout si le « menu des icônes cachées »
+//    est coupé). Tweakium met la sienne à côté de l'horloge, une seule fois : si tu la remets derrière la flèche
+//    (Paramètres > Personnalisation > Barre des tâches > Autres icônes), il ne la ressort plus.
+// 2. Quand l'Explorateur redémarre (un réglage, un plantage), la barre des tâches renaît vide et prévient les programmes
+//    (message « TaskbarCreated »). Tweakium tourne en administrateur : Windows bloque ce message venu de l'Explorateur,
+//    qui n'est pas administrateur. Il est autorisé ici, et l'icône est de toute façon vérifiée toutes les 15 secondes.
+// 3. Windows peut refuser l'icône sans le dire (Explorateur pas encore prêt à l'ouverture de session, ou occupé) :
+//    la vérification la remet.
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+using WF = System.Windows.Forms;
+
+namespace Tweakium
+{
+    public static class IconeHorloge
+    {
+        const int NIM_MODIFY = 1, NIF_TIP = 4, MSGFLT_ADD = 1, MSGFLT_ALLOW = 1;
+        const string CleReglages = @"Control Panel\NotifyIconSettings";   // Windows 11 : une sous-clé par icône connue
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DonneesIcone   // NOTIFYICONDATAW
+        {
+            public int cbSize;
+            public IntPtr hWnd;
+            public int uID;
+            public int uFlags;
+            public int uCallbackMessage;
+            public IntPtr hIcon;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
+            public int dwState;
+            public int dwStateMask;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
+            public int uVersion;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
+            public int dwInfoFlags;
+            public Guid guidItem;
+            public IntPtr hBalloonIcon;
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern bool Shell_NotifyIcon(int message, ref DonneesIcone donnees);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string nom);
+        [DllImport("user32.dll")] static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, int message, int action, IntPtr infos);
+        [DllImport("user32.dll")] static extern bool ChangeWindowMessageFilter(int message, int action);
+        [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid dossier, uint options, IntPtr jeton, out IntPtr chemin);
+
+        static readonly int TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
+
+        // Toute la fenêtre de Tweakium (dès le lancement) : le message de l'Explorateur qui renaît passe le filtre de Windows.
+        public static void AutoriserBarreRecreee()
+        {
+            try { if (TaskbarCreated != 0) ChangeWindowMessageFilter(TaskbarCreated, MSGFLT_ADD); }
+            catch (Exception e) { Programme.Trace("Icône près de l'horloge : filtre TaskbarCreated : " + e.Message); }
+        }
+
+        // La fenêtre invisible de l'icône (créée par Windows Forms au premier affichage) et son numéro.
+        // Champs privés de NotifyIcon, les mêmes depuis .NET 2 : si un jour ils manquent, on fait sans vérifier.
+        static bool Identite(WF.NotifyIcon icone, out IntPtr fenetre, out int numero)
+        {
+            fenetre = IntPtr.Zero; numero = 0;
+            if (icone == null) return false;
+            try
+            {
+                var t = typeof(WF.NotifyIcon);
+                var fw = t.GetField("window", BindingFlags.Instance | BindingFlags.NonPublic);
+                var fi = t.GetField("id", BindingFlags.Instance | BindingFlags.NonPublic);
+                var w = fw != null ? fw.GetValue(icone) as WF.NativeWindow : null;
+                if (w == null || fi == null) return false;
+                fenetre = w.Handle;
+                numero = (int)fi.GetValue(icone);
+                return fenetre != IntPtr.Zero;
+            }
+            catch { return false; }
+        }
+
+        // Appelé après chaque affichage : la fenêtre de l'icône accepte le message de l'Explorateur qui renaît.
+        public static void Brancher(WF.NotifyIcon icone)
+        {
+            IntPtr h; int n;
+            if (!Identite(icone, out h, out n) || TaskbarCreated == 0) return;
+            try { ChangeWindowMessageFilterEx(h, TaskbarCreated, MSGFLT_ALLOW, IntPtr.Zero); } catch { }
+        }
+
+        // true = Windows a bien l'icône (visible, ou rangée derrière la flèche). On lui demande de la modifier sans rien
+        // changer : il répond non si elle n'existe pas. Sans moyen de vérifier, on répond oui (rien n'est retiré à tort).
+        public static bool Presente(WF.NotifyIcon icone)
+        {
+            IntPtr h; int n;
+            if (!Identite(icone, out h, out n)) return true;
+            return Presente(h, n, icone.Text);
+        }
+
+        // Même chose depuis un autre fil (fenêtre et numéro lus avant, sur le fil de l'interface).
+        public static bool Presente(IntPtr fenetre, int numero, string texte)
+        {
+            try
+            {
+                var d = new DonneesIcone();
+                d.cbSize = Marshal.SizeOf(typeof(DonneesIcone));
+                d.hWnd = fenetre;
+                d.uID = numero;
+                d.uFlags = NIF_TIP;
+                d.szTip = texte ?? "";
+                return Shell_NotifyIcon(NIM_MODIFY, ref d);
+            }
+            catch { return true; }
+        }
+
+        public static bool Lire(WF.NotifyIcon icone, out IntPtr fenetre, out int numero) { return Identite(icone, out fenetre, out numero); }
+
+        // Retirée puis reposée : Windows la reprend comme une nouvelle icône (et relit son réglage « à côté de l'horloge »).
+        public static void Reposer(WF.NotifyIcon icone)
+        {
+            icone.Visible = false;
+            icone.Visible = true;
+            Brancher(icone);
+        }
+
+        // Essai (-EssaiIcone) : l'icône retirée dans le dos de Windows Forms, comme quand l'Explorateur la perd.
+        public static bool RetirerEnDouce(WF.NotifyIcon icone)
+        {
+            IntPtr h; int n;
+            if (!Identite(icone, out h, out n)) return false;
+            var d = new DonneesIcone();
+            d.cbSize = Marshal.SizeOf(typeof(DonneesIcone));
+            d.hWnd = h;
+            d.uID = n;
+            return Shell_NotifyIcon(2, ref d);   // NIM_DELETE
+        }
+
+        // Essai : ce que Windows 11 a noté pour l'icône de Tweakium (chemin, mise en avant).
+        public static string Decrire()
+        {
+            var r = new List<string>();
+            try
+            {
+                using (var racine = Registry.CurrentUser.OpenSubKey(CleReglages))
+                {
+                    if (racine == null) return "No NotifyIconSettings key (Windows 10 tray).";
+                    foreach (string nom in racine.GetSubKeyNames())
+                        using (var k = racine.OpenSubKey(nom))
+                        {
+                            string chemin = k != null ? k.GetValue("ExecutablePath") as string : null;
+                            if (!EstTweakium(chemin)) continue;
+                            r.Add(nom + " | ExecutablePath=" + chemin + " | IsPromoted=" + Convert.ToString(k.GetValue("IsPromoted") ?? "(none)") + " | UID=" + Convert.ToString(k.GetValue("UID") ?? "(none)"));
+                        }
+                }
+            }
+            catch (Exception e) { r.Add("Read: " + e.Message); }
+            return r.Count == 0 ? "No entry for this Tweakium.exe." : string.Join(Environment.NewLine, r.ToArray());
+        }
+
+        // ----- Windows 11 : l'icône à côté de l'horloge plutôt que derrière la flèche ^ -----
+        // deja : les sous-clés déjà mises en avant par Tweakium (on n'y retouche jamais : ton choix dans les Paramètres
+        // reste le tien). Renvoie les sous-clés de Tweakium nouvellement mises en avant (vide : rien à faire), null si
+        // Windows ne connaît pas encore l'icône (il crée sa sous-clé juste après l'avoir reçue), ou si ce Windows n'a pas
+        // ces réglages (Windows 10 : flèche ^ seulement).
+        public static List<string> MettreEnAvant(ICollection<string> deja)
+        {
+            try
+            {
+                using (var racine = Registry.CurrentUser.OpenSubKey(CleReglages, true))
+                {
+                    if (racine == null) return null;
+                    var nouvelles = new List<string>();
+                    bool trouvee = false;
+                    foreach (string nom in racine.GetSubKeyNames())
+                    {
+                        using (var k = racine.OpenSubKey(nom, true))
+                        {
+                            if (k == null || !EstTweakium(k.GetValue("ExecutablePath") as string)) continue;
+                            trouvee = true;
+                            if (deja.Contains(nom)) continue;
+                            object v = k.GetValue("IsPromoted");
+                            if (!(v is int && (int)v == 1)) k.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
+                            nouvelles.Add(nom);
+                        }
+                    }
+                    return trouvee ? nouvelles : null;
+                }
+            }
+            catch (Exception e) { Programme.Trace("Icône près de l'horloge : mise en avant impossible : " + e.Message); return null; }
+        }
+
+        // Ce Windows range-t-il les icônes une par une (Windows 11) ?
+        public static bool ReglagesParIcone
+        {
+            get
+            {
+                try { using (var k = Registry.CurrentUser.OpenSubKey(CleReglages)) return k != null; }
+                catch { return false; }
+            }
+        }
+
+        // Le chemin vu par Windows est-il celui de ce Tweakium.exe ? Windows l'écrit parfois avec un dossier connu au début :
+        // « {B4BFCC3A-DB2C-424C-B029-7FE99A87C641}\Tweakium\Tweakium.exe » pour le Bureau.
+        static bool EstTweakium(string chemin)
+        {
+            if (string.IsNullOrEmpty(chemin) || string.IsNullOrEmpty(Programme.Exe)) return false;
+            var m = Regex.Match(chemin, @"^\{([0-9A-Fa-f\-]{36})\}\\(.*)$");
+            if (m.Success)
+            {
+                string dossier = DossierConnu(new Guid(m.Groups[1].Value));
+                if (dossier == null) return false;
+                chemin = System.IO.Path.Combine(dossier, m.Groups[2].Value);
+            }
+            try { chemin = System.IO.Path.GetFullPath(chemin); } catch { }
+            return string.Equals(chemin, Programme.Exe, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static string DossierConnu(Guid g)
+        {
+            IntPtr p = IntPtr.Zero;
+            try
+            {
+                if (SHGetKnownFolderPath(g, 0, IntPtr.Zero, out p) != 0) return null;
+                return Marshal.PtrToStringUni(p);
+            }
+            catch { return null; }
+            finally { if (p != IntPtr.Zero) Marshal.FreeCoTaskMem(p); }
+        }
+    }
+}

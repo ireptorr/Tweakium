@@ -86,6 +86,7 @@ namespace Tweakium
         {
             fp = f;
             var w = f.Fenetre;
+            IconeHorloge.AutoriserBarreRecreee();   // l'Explorateur qui redémarre prévient Tweakium (administrateur), voir IconeHorloge.cs
             w.Closing += QuandFermeture;
             w.StateChanged += delegate { if (w.WindowState != WindowState.Minimized) dernierEtat = w.WindowState; };
             // De retour devant la fenêtre : les notifications de Tweakium n'ont plus lieu d'être (l'icône part avec elles).
@@ -335,6 +336,7 @@ namespace Tweakium
         {
             enFond = true;
             MontrerIcone();
+            MettreEnAvant();
             Programme.Trace("Lancé avec Windows : Tweakium attend en fond, près de l'horloge.");
         }
 
@@ -343,6 +345,16 @@ namespace Tweakium
             if (fp == null) return;
             enFond = true;
             MontrerIcone();
+            if (!IconeHorloge.Presente(icone))
+            {
+                // Windows refuse l'icône (pas de barre des tâches, Explorateur arrêté ou bloqué) : cachée, la fenêtre serait
+                // perdue. Elle est réduite dans la barre des tâches à la place, et l'icône reste demandée.
+                enFond = false;
+                fp.Fenetre.WindowState = WindowState.Minimized;
+                Programme.Trace("Icône près de l'horloge refusée par Windows : la fenêtre est réduite au lieu d'être cachée.");
+                return;
+            }
+            MettreEnAvant();
             fp.Fenetre.Hide();
             Programme.Trace("Tweakium reste en fond, près de l'horloge.");
             if (!J.B(Prefs, "FondExplique"))
@@ -369,19 +381,30 @@ namespace Tweakium
         }
 
         // ----- Icône près de l'horloge -----
+        // Windows peut la perdre (Explorateur qui redémarre) ou la refuser sans le dire (pas encore prêt à l'ouverture de
+        // session) : tant qu'elle doit se voir, elle est vérifiée toutes les 15 secondes et remise si besoin (IconeHorloge.cs).
+        static DispatcherTimer garde;
+        static bool verificationEnCours, enAvantFait;
+
+        static WF.NotifyIcon NouvelleIcone()
+        {
+            var i = new WF.NotifyIcon();
+            try
+            {
+                using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tweakium.ico"))
+                    if (flux != null) i.Icon = new SD.Icon(flux, WF.SystemInformation.SmallIconSize);
+            }
+            catch { }
+            if (i.Icon == null) { try { i.Icon = SD.Icon.ExtractAssociatedIcon(Programme.Exe); } catch { i.Icon = SD.SystemIcons.Application; } }
+            i.Text = "Tweakium";
+            return i;
+        }
+
         static void MontrerIcone()
         {
             if (icone == null)
             {
-                icone = new WF.NotifyIcon();
-                try
-                {
-                    using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tweakium.ico"))
-                        if (flux != null) icone.Icon = new SD.Icon(flux, WF.SystemInformation.SmallIconSize);
-                }
-                catch { }
-                if (icone.Icon == null) { try { icone.Icon = SD.Icon.ExtractAssociatedIcon(Programme.Exe); } catch { icone.Icon = SD.SystemIcons.Application; } }
-                icone.Text = "Tweakium";
+                icone = NouvelleIcone();
                 icone.MouseClick += delegate (object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Left) U.Plus_tard(delegate { Ramener(null, null); }); };
                 icone.BalloonTipClicked += delegate
                 {
@@ -391,16 +414,96 @@ namespace Tweakium
                 };
                 icone.ContextMenuStrip = MenuIcone();
             }
-            icone.Visible = true;
+            if (!icone.Visible)
+            {
+                icone.Visible = true;
+                IconeHorloge.Brancher(icone);
+            }
+            // Windows Forms croit l'icône posée même quand Windows l'a refusée : on vérifie, et on la redemande.
+            if (!IconeHorloge.Presente(icone)) Remettre("refusée par Windows");
+            Garder();
+        }
+
+        // Retirée puis reposée : Windows la reprend comme une nouvelle icône.
+        static void Remettre(string pourquoi)
+        {
+            if (icone == null) return;
+            try
+            {
+                IconeHorloge.Reposer(icone);
+                Programme.Trace("Icône près de l'horloge remise (" + pourquoi + ") : " + (IconeHorloge.Presente(icone) ? "elle est là." : "Windows la refuse encore, nouvel essai dans 15 s."));
+            }
+            catch (Exception e) { Programme.Trace("Icône près de l'horloge : " + e.Message); }
+        }
+
+        static void Garder()
+        {
+            if (Essais) return;
+            if (garde == null)
+            {
+                garde = new DispatcherTimer();
+                garde.Tick += delegate { Verifier(); };
+            }
+            if (!garde.IsEnabled)
+            {
+                garde.Interval = TimeSpan.FromSeconds(2);   // un 1er tour vite (Windows 11 vient de découvrir l'icône), puis toutes les 15 s
+                garde.Start();
+            }
+        }
+
+        static void Verifier()
+        {
+            garde.Interval = TimeSpan.FromSeconds(15);
+            if (icone == null || !icone.Visible) { garde.Stop(); return; }
+            if (enFond) MettreEnAvant();
+            if (verificationEnCours) return;
+            IntPtr h; int n;
+            if (!IconeHorloge.Lire(icone, out h, out n)) return;
+            string texte = icone.Text;
+            verificationEnCours = true;
+            // Hors du fil de l'interface : si l'Explorateur est bloqué, c'est ce fil-là qui attend, pas la fenêtre.
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                bool la = IconeHorloge.Presente(h, n, texte);
+                U.SurUI(delegate
+                {
+                    verificationEnCours = false;
+                    if (!la && icone != null && icone.Visible) Remettre("disparue de la barre des tâches");
+                });
+            });
+        }
+
+        // Windows 11 : l'icône à côté de l'horloge, pas derrière la flèche ^ (une seule fois : ton choix dans les Paramètres
+        // de Windows reste le tien). Windows ne connaît l'icône qu'après l'avoir reçue : la garde réessaie si besoin.
+        static void MettreEnAvant()
+        {
+            if (enAvantFait || Essais || icone == null) return;
+            var deja = new HashSet<string>(J.L(Prefs, "IconesEnAvant"), StringComparer.OrdinalIgnoreCase);
+            var nouvelles = IconeHorloge.MettreEnAvant(deja);
+            if (nouvelles == null)
+            {
+                if (!IconeHorloge.ReglagesParIcone) enAvantFait = true;   // Windows 10 : il n'y a que la flèche ^
+                return;
+            }
+            enAvantFait = true;
+            if (nouvelles.Count == 0) return;
+            foreach (string n in nouvelles) deja.Add(n);
+            Prefs["IconesEnAvant"] = deja.ToArray();
+            Enregistrer();
+            Programme.Trace("Icône près de l'horloge mise à côté de l'horloge (Windows 11, " + string.Join(", ", nouvelles.ToArray()) + ").");
+            Remettre("mise à côté de l'horloge");   // reposée : Windows relit son réglage
         }
 
         static void RetirerIcone()
         {
-            if (icone != null && !enFond) icone.Visible = false;
+            if (icone == null || enFond) return;
+            icone.Visible = false;
+            if (garde != null) garde.Stop();
         }
 
         static void Fin()
         {
+            if (garde != null) garde.Stop();
             if (icone == null) return;
             try { icone.Visible = false; icone.Dispose(); } catch { }
             icone = null;
@@ -688,6 +791,94 @@ namespace Tweakium
             r.Add(ok ? "RESULT: OK" : "RESULT: FAILED");
             try { File.WriteAllLines(fichier, r.ToArray(), new UTF8Encoding(false)); } catch { }
             return ok ? 0 : 1;
+        }
+
+        // Essai sur une machine de GitHub (-EssaiIcone <dossier>) : la vraie icône près de l'horloge, mise à côté de l'horloge
+        // (Windows 11), perdue dans le dos de Windows Forms puis l'Explorateur arrêté : elle doit revenir à chaque fois.
+        // Images de la barre des tâches : icone-1-posee.png, icone-2-apres-explorateur.png.
+        public static int EssaiIcone(string dossier)
+        {
+            var r = new List<string>();
+            bool ok = true;
+            WF.NotifyIcon i = null;
+            try
+            {
+                Directory.CreateDirectory(dossier);
+                IconeHorloge.AutoriserBarreRecreee();
+                i = NouvelleIcone();
+                i.Visible = true;
+                IconeHorloge.Brancher(i);
+                IntPtr h; int n;
+                bool lu = IconeHorloge.Lire(i, out h, out n);
+                r.Add("Icon window and number read: " + lu + " (window " + h + ", number " + n + ")");
+                ok &= lu;
+                bool la = IconeHorloge.Presente(i);
+                r.Add("Shown near the clock: " + la);
+                ok &= la;
+                r.Add("Per-icon settings (Windows 11 tray): " + IconeHorloge.ReglagesParIcone);
+                if (IconeHorloge.ReglagesParIcone)
+                {
+                    List<string> e = null;
+                    for (int k = 0; k < 20 && e == null; k++) { Pomper(250); e = IconeHorloge.MettreEnAvant(new string[0]); }
+                    r.Add("Moved next to the clock: " + (e == null ? "Windows does not know the icon" : (e.Count == 0 ? "already there" : string.Join(", ", e.ToArray()))));
+                    ok &= e != null;
+                    IconeHorloge.Reposer(i);
+                    r.Add(IconeHorloge.Decrire());
+                }
+                Pomper(1500);
+                ImageBarre(Path.Combine(dossier, "icone-1-posee.png"));
+                // Perdue sans que Windows Forms le sache (il la croit toujours là) : la garde la voit et la remet.
+                bool retiree = IconeHorloge.RetirerEnDouce(i);
+                bool absente = !IconeHorloge.Presente(i);
+                if (absente) IconeHorloge.Reposer(i);
+                bool remise = IconeHorloge.Presente(i);
+                r.Add("Lost behind Windows Forms' back: removed " + retiree + ", seen missing " + absente + ", put back " + remise);
+                ok &= retiree && absente && remise;
+                // L'Explorateur qui redémarre : la barre des tâches renaît vide et envoie « TaskbarCreated ».
+                foreach (var p in System.Diagnostics.Process.GetProcessesByName("explorer")) { try { p.Kill(); } catch { } }
+                r.Add("Explorer stopped.");
+                Pomper(4000);
+                if (System.Diagnostics.Process.GetProcessesByName("explorer").Length == 0)
+                {
+                    System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
+                    r.Add("Explorer started again by the test (Windows did not restart it).");
+                }
+                int s = 0;
+                bool revenue = false;
+                for (; s < 45 && !revenue; s++) { Pomper(1000); revenue = IconeHorloge.Presente(i); }
+                r.Add("Back after Explorer restarted, on its own (TaskbarCreated): " + (revenue ? "yes, after " + s + " s" : "NO"));
+                ok &= revenue;
+                Pomper(3000);
+                ImageBarre(Path.Combine(dossier, "icone-2-apres-explorateur.png"));
+            }
+            catch (Exception e) { r.Add("ERROR: " + e); ok = false; }
+            finally { if (i != null) { try { i.Visible = false; i.Dispose(); } catch { } } }
+            r.Add(ok ? "RESULT: OK" : "RESULT: FAILED");
+            try { File.WriteAllLines(Path.Combine(dossier, "icone.txt"), r.ToArray(), new UTF8Encoding(false)); } catch { }
+            return ok ? 0 : 1;
+        }
+
+        // Laisse passer les messages de Windows (TaskbarCreated, clics) pendant ms millisecondes.
+        static void Pomper(int ms)
+        {
+            var fin = DateTime.Now.AddMilliseconds(ms);
+            while (DateTime.Now < fin) { WF.Application.DoEvents(); Thread.Sleep(50); }
+        }
+
+        // Le bas de l'écran principal (la barre des tâches et l'horloge).
+        static void ImageBarre(string fichier)
+        {
+            try
+            {
+                var b = WF.Screen.PrimaryScreen.Bounds;
+                int haut = Math.Min(b.Height, 120), large = Math.Min(b.Width, 900);
+                using (var bmp = new SD.Bitmap(large, haut))
+                {
+                    using (var g = SD.Graphics.FromImage(bmp)) g.CopyFromScreen(b.Right - large, b.Bottom - haut, 0, 0, bmp.Size);
+                    bmp.Save(fichier, SD.Imaging.ImageFormat.Png);
+                }
+            }
+            catch { }
         }
 
         static string XmlLancement()
