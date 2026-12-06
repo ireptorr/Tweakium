@@ -1,0 +1,121 @@
+# Prepares a new version as a DRAFT release: nobody sees it until the maintainer publishes it on GitHub.
+# Run it by hand: Actions > "Prepare a release (draft)" > Run workflow, with the tag (e.g. v1.0.1).
+# - Builds Tweakium.exe on a GitHub Windows machine from the chosen branch (main by default), like build.yml.
+# - Checks that the tag matches the version written in app/Programme.cs (AssemblyVersion and Programme.Version).
+# - Signs the exe with SignPath once signing is set up (docs/CODE-SIGNING.md). Until then the draft holds the unsigned exe.
+# - Creates the draft release with Tweakium.exe as its only file and the exe's SHA-256 in the notes.
+# Publishing stays a manual step on GitHub (Releases > the draft > Edit > Publish release).
+name: Prepare a release (draft)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the new version, e.g. v1.0.1 (must match AssemblyVersion in app/Programme.cs)"
+        required: true
+      title:
+        description: "Release title (default: Tweakium <version>)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.exe.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag against the app version
+        shell: powershell
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:TAG -notmatch '^v(\d+)\.(\d+)\.(\d+)$') { throw "The tag must look like v1.0.1 (got '$env:TAG')." }
+          $tag = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
+          $src = [IO.File]::ReadAllText("$PWD\app\Programme.cs")
+          $a = [regex]::Match($src, 'AssemblyVersion\("(\d+)\.(\d+)\.(\d+)')
+          if (-not $a.Success) { throw 'AssemblyVersion not found in app/Programme.cs.' }
+          $asm = @([int]$a.Groups[1].Value, [int]$a.Groups[2].Value, [int]$a.Groups[3].Value)
+          if (($asm -join '.') -ne ($tag -join '.')) { throw "AssemblyVersion is $($asm -join '.') but the tag is $env:TAG. Update app/Programme.cs first." }
+          $v = [regex]::Match($src, 'public const string Version = "([\d.]+)"')
+          if (-not $v.Success) { throw 'Programme.Version not found in app/Programme.cs.' }
+          $pv = @($v.Groups[1].Value.Split('.') | ForEach-Object { [int]$_ }); while ($pv.Count -lt 3) { $pv += 0 }
+          if (($pv[0..2] -join '.') -ne ($tag -join '.')) { throw "Programme.Version is $($v.Groups[1].Value) but the tag is $env:TAG." }
+          Write-Host "Version $($tag -join '.') matches the tag."
+      - name: Build Tweakium.exe
+        shell: powershell
+        run: .\build\Build-Exe.ps1 -Sortie "$env:GITHUB_WORKSPACE\Tweakium.exe"
+      - name: Keep the exe
+        id: exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tweakium-release
+          path: Tweakium.exe
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    if: vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign with SignPath (the maintainer approves the request on signpath.io)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: tweakium
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: Keep the signed exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tweakium-release-signed
+          path: signed
+          if-no-files-found: error
+
+  draft:
+    needs: [build, sign]
+    # Runs after "sign", or right after "build" when signing is not set up yet ("sign" skipped).
+    if: always() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the exe (signed when signing is set up)
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.sign.result == 'success' && 'Tweakium-release-signed' || 'Tweakium-release' }}
+          path: out
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          SIGNED: ${{ needs.sign.result == 'success' }}
+        run: |
+          set -euo pipefail
+          exe=$(find out -name 'Tweakium.exe' | head -n 1)
+          [ -n "$exe" ] || { echo "Tweakium.exe not found in the artifact."; exit 1; }
+          sha=$(sha256sum "$exe" | cut -d' ' -f1)
+          version="${TAG#v}"
+          title="${TITLE:-Tweakium $version}"
+          if [ "$SIGNED" = "true" ]; then signature="Signed by SignPath Foundation (free code signing for open source)."; else signature="Not signed yet."; fi
+          {
+            echo "## ✨ What's new"
+            echo
+            echo "_Write the main changes here before publishing._"
+            echo
+            echo "## 🔒 Checksum"
+            echo
+            echo "SHA-256 of \`Tweakium.exe\`: \`$sha\`"
+            echo
+            echo "Built by GitHub Actions from commit ${GITHUB_SHA}. $signature"
+          } > notes.md
+          cp "$exe" Tweakium.exe
+          gh release create "$TAG" Tweakium.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md --draft
+          echo "Draft release $TAG created with Tweakium.exe ($sha). Publish it on GitHub when the notes are ready."

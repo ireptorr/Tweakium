@@ -28,6 +28,32 @@ $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 $polSys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
 $bloques = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
 $classes = 'HKLM:\SOFTWARE\Classes'
+# Commandes du clic droit qui passent le chemin à PowerShell. Le chemin n'est JAMAIS mis dans le texte de la commande :
+# un fichier téléchargé nommé « a'; programme; '.zip » lancerait sinon son propre code. Il est relu dans la ligne de
+# commande ([Environment]::GetCommandLineArgs()[-1]) et le « # » final fait de la copie que PowerShell y ajoute un commentaire.
+$Script:CommandesMenuPS = @{
+    "$classes\*\shell\TweakiumDebloquer\command"         = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Unblock-File -LiteralPath ([Environment]::GetCommandLineArgs()[-1]) #" "%1"'
+    "$classes\Directory\shell\TweakiumDebloquer\command" = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Get-ChildItem -LiteralPath ([Environment]::GetCommandLineArgs()[-1]) -Recurse -File | Unblock-File #" "%1"'
+    "$classes\*\shell\TweakiumEmpreinte\command"         = 'powershell.exe -NoProfile -NoExit -Command "Get-FileHash -LiteralPath ([Environment]::GetCommandLineArgs()[-1]) -Algorithm SHA256 | Format-List #" "%1"'
+    # Prendre possession : demande les droits administrateur (sinon takeown échoue justement sur les fichiers protégés)
+    # et laisse takeown poser sa question s'il en a une, au lieu d'une réponse « o » qui n'existe que sous Windows en français.
+    "$classes\*\shell\TweakiumTakeown\command"           = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "$p = [Environment]::GetCommandLineArgs()[-1]; $q = [char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList (''/c takeown /f '' + $q + $p + $q + '' && icacls '' + $q + $p + $q + '' /grant *S-1-5-32-544:F'') #" "%1"'
+    "$classes\Directory\shell\TweakiumTakeown\command"   = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "$p = [Environment]::GetCommandLineArgs()[-1]; $q = [char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList (''/c takeown /f '' + $q + $p + $q + '' /r && icacls '' + $q + $p + $q + '' /grant *S-1-5-32-544:F /t /c'') #" "%1"'
+}
+# Menus posés par Tweakium 1.0 avec l'ancienne commande (chemin entre apostrophes) : remis avec la nouvelle au démarrage.
+function Update-CommandesMenuPS {
+    if ($Script:Simulation) { return }
+    foreach ($cle in @($Script:CommandesMenuPS.Keys)) {
+        if (-not (Test-Path -LiteralPath $cle)) { continue }
+        $actuelle = [string](Get-Item -LiteralPath $cle).GetValue('')
+        if ($actuelle -like "*'%1'*" -or $actuelle -like 'cmd.exe /c takeown /f "%1"*') {
+            Set-Item -LiteralPath $cle -Value $Script:CommandesMenuPS[$cle]
+            if ($null -ne (Get-Item -LiteralPath $cle).GetValue('IsolatedCommand')) { New-ItemProperty -LiteralPath $cle -Name IsolatedCommand -Value $Script:CommandesMenuPS[$cle] -PropertyType String -Force | Out-Null }
+            Write-Journal 'Clic droit de Tweakium : commande remise à jour (un nom de fichier ne peut plus y glisser de code).'
+        }
+    }
+}
+
 
 # ----- Apparence ---------------------------------------------------------------
 Add-Winaero 'TitresColores' 'apparence' 'S' 'Barres de titre colorées' 'Les barres de titre et bordures des fenêtres prennent ta couleur d''accentuation (Paramètres > Personnalisation > Couleurs).' 'Aucun.' @{
@@ -218,9 +244,9 @@ Add-Winaero 'MenuPossession' 'menu contextuel' 'A' '« Prendre possession » au 
     )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumTakeown" @{ '' = 'Prendre possession'; HasLUAShield = ''; NoWorkingDirectory = '' }
-        Add-CleMenu $d "$classes\*\shell\TweakiumTakeown\command" @{ '' = 'cmd.exe /c takeown /f "%1" && icacls "%1" /grant *S-1-5-32-544:F'; IsolatedCommand = 'cmd.exe /c takeown /f "%1" && icacls "%1" /grant *S-1-5-32-544:F' }
+        Add-CleMenu $d "$classes\*\shell\TweakiumTakeown\command" @{ '' = $Script:CommandesMenuPS["$classes\*\shell\TweakiumTakeown\command"]; IsolatedCommand = $Script:CommandesMenuPS["$classes\*\shell\TweakiumTakeown\command"] }
         Add-CleMenu $d "$classes\Directory\shell\TweakiumTakeown" @{ '' = 'Prendre possession'; HasLUAShield = ''; NoWorkingDirectory = '' }
-        Add-CleMenu $d "$classes\Directory\shell\TweakiumTakeown\command" @{ '' = 'cmd.exe /c takeown /f "%1" /r /d o && icacls "%1" /grant *S-1-5-32-544:F /t'; IsolatedCommand = 'cmd.exe /c takeown /f "%1" /r /d o && icacls "%1" /grant *S-1-5-32-544:F /t' } }
+        Add-CleMenu $d "$classes\Directory\shell\TweakiumTakeown\command" @{ '' = $Script:CommandesMenuPS["$classes\Directory\shell\TweakiumTakeown\command"]; IsolatedCommand = $Script:CommandesMenuPS["$classes\Directory\shell\TweakiumTakeown\command"] } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 foreach ($e in @(
     @('Partager', 'Partager', '{e2bf9676-5f8f-435c-97eb-11607a5bedf7}', 'Le partage vers des applis et appareils proches.'),
@@ -293,7 +319,7 @@ Add-Winaero 'UACAdmin' 'comptes' 'S' 'UAC aussi pour l''Administrateur intégré
     Registre = @( RegVal $polSys 'FilterAdministratorToken' 1 ); Redemarrage = $true }
 
 # ----- Windows Defender -----------------------------------------------------------------
-Add-Winaero 'DefenderOff' 'Windows Defender' 'C' 'Désactiver Windows Defender (méthode Winaero)' 'Pose les stratégies DisableAntiSpyware et DisableRealtimeMonitoring. Sur Windows 11, Defender les ignore tant que la « Protection contre les falsifications » est active : désactive-la d''abord dans Sécurité Windows.' 'Plus d''antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.' @{
+Add-Winaero 'DefenderOff' 'Windows Defender' 'C' 'Désactiver Windows Defender (méthode Winaero)' 'Pose les stratégies DisableAntiSpyware et DisableRealtimeMonitoring. Sur Windows 11, Defender les ignore tant que la « Protection contre les falsifications » est active : désactive-la d''abord dans Sécurité Windows.' 'Plus d''antivirus du tout si ça marche : un programme malveillant n''est plus arrêté par Windows.' @{
     Registre = @(
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiSpyware' 1
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection' 'DisableRealtimeMonitoring' 1 )
@@ -362,9 +388,9 @@ Add-Winaero 'MenuDebloquer' 'menu contextuel' 'S' '« Débloquer » les fichiers
     )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumDebloquer" @{ MUIVerb = 'Débloquer (fichier téléchargé)'; Icon = 'imageres.dll,-102' }
-        Add-CleMenu $d "$classes\*\shell\TweakiumDebloquer\command" @{ '' = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Unblock-File -LiteralPath ''%1''"' }
+        Add-CleMenu $d "$classes\*\shell\TweakiumDebloquer\command" @{ '' = $Script:CommandesMenuPS["$classes\*\shell\TweakiumDebloquer\command"] }
         Add-CleMenu $d "$classes\Directory\shell\TweakiumDebloquer" @{ MUIVerb = 'Débloquer tout le dossier'; Icon = 'imageres.dll,-102' }
-        Add-CleMenu $d "$classes\Directory\shell\TweakiumDebloquer\command" @{ '' = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Get-ChildItem -LiteralPath ''%1'' -Recurse -File | Unblock-File"' } }
+        Add-CleMenu $d "$classes\Directory\shell\TweakiumDebloquer\command" @{ '' = $Script:CommandesMenuPS["$classes\Directory\shell\TweakiumDebloquer\command"] } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuEmpreinte' 'menu contextuel' 'S' '« Empreinte SHA-256 » au clic droit' 'Affiche l''empreinte SHA-256 d''un fichier, pour vérifier qu''un téléchargement n''a pas été modifié (comparer avec celle du site officiel).' 'Aucun.' @{
     Verifier = @(
@@ -372,7 +398,7 @@ Add-Winaero 'MenuEmpreinte' 'menu contextuel' 'S' '« Empreinte SHA-256 » au cl
     )
     Appliquer = { param($d) $d.Cles = @()
         Add-CleMenu $d "$classes\*\shell\TweakiumEmpreinte" @{ MUIVerb = 'Empreinte SHA-256'; Icon = 'imageres.dll,-5302' }
-        Add-CleMenu $d "$classes\*\shell\TweakiumEmpreinte\command" @{ '' = 'powershell.exe -NoProfile -NoExit -Command "Get-FileHash -LiteralPath ''%1'' -Algorithm SHA256 | Format-List"' } }
+        Add-CleMenu $d "$classes\*\shell\TweakiumEmpreinte\command" @{ '' = $Script:CommandesMenuPS["$classes\*\shell\TweakiumEmpreinte\command"] } }
     Annuler = { param($d) Remove-ClesMenu $d } }
 Add-Winaero 'MenuFigees' 'menu contextuel' 'S' '« Fermer les applis figées » sur le bureau' 'Clic droit sur le bureau > ferme d''un coup toutes les applis qui ne répondent plus.' 'Ce qui n''était pas enregistré dans ces applis est perdu.' @{
     Verifier = @(

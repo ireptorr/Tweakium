@@ -139,9 +139,21 @@ La première version stable, après deux bêtas.
 
 Tweakium tourne entièrement depuis son .exe et n'écrit que dans :
 
-- `C:\ProgramData\Tweakium` : l'état avant tes réglages (pour pouvoir annuler), tes profils, ton thème, ta langue et tes choix de notifications, le journal `dernier-lancement.txt`, les outils officiels téléchargés à ta demande, et les sauvegardes faites avant une désinstallation ;
+- `C:\ProgramData\Tweakium` : l'état avant tes réglages (pour pouvoir annuler), tes profils, ton thème, ta langue et tes choix de notifications, le journal `dernier-lancement.txt`, les outils officiels téléchargés à ta demande, et les sauvegardes faites avant une désinstallation. Seuls les administrateurs peuvent y écrire (les autres comptes peuvent seulement le lire) ;
 - `C:\Program Files\Tweakium\WebView2` : les bibliothèques de la fenêtre web intégrée, copiées là la première fois qu'une page d'hébergeur s'ouvre ;
 - `%TEMP%` : des fichiers temporaires (un ISO en cours de création, par exemple), effacés ensuite.
+
+## 🔒 Confidentialité
+
+Tweakium n'a aucune télémétrie et n'envoie aucune donnée personnelle. Il ne va sur Internet que pour vérifier sur GitHub s'il existe une nouvelle version, télécharger ce que tu demandes, demander à Nvidia le dernier pilote de ta carte graphique et chercher les programmes inconnus sur Wikidata (seul le nom du programme est envoyé ; décoche *Chercher les inconnus sur internet* sur les pages Désinstaller et Démarrage pour l'arrêter).
+
+## 🗑️ Désinstaller
+
+Tweakium n'installe rien : le retirer se fait en trois étapes.
+
+1. Éteins les réglages que tu veux défaire, ou utilise **Tout annuler** sur l'accueil.
+2. Si tu l'avais allumé : *Lancer Tweakium avec Windows* dans **À propos › Notifications**. Les tâches planifiées de Tweakium (lancement avec Windows, surveillance, couleurs Nvidia) sont dans le dossier *Tweakium* du Planificateur de tâches.
+3. Supprime `Tweakium.exe` et son raccourci du menu Démarrer, puis le dossier `C:\ProgramData\Tweakium` (et `C:\Program Files\Tweakium` s'il existe).
 
 ## 🔨 Fabriquer le .exe
 

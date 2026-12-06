@@ -444,6 +444,7 @@ namespace Tweakium
             c.Blocs.Add(new[] { t.EstService ? "Si tu le coupes" : "Ce que tu perds", string.IsNullOrEmpty(perds) ? "Rien de connu." : perds });
             c.Blocs.Add(new[] { "Revenir en arrière", Infos.Retour(t) });
             var alertes = new List<string>();
+            if (t.Protection != null) alertes.Add("Affaiblit la sécurité de Windows : " + t.Protection);
             string inc = t.Incompatible;
             if (inc != null) alertes.Add("Pas pour ce PC : " + inc);
             if (t.Irreversible) alertes.Add("C'est définitif : l'interrupteur ne pourra pas revenir en arrière. Un point de restauration est créé juste avant.");

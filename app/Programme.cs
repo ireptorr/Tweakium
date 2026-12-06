@@ -2,8 +2,8 @@
 // L'interface ne fait jamais tourner PowerShell : elle lit le registre, les services et le matériel directement,
 // en arrière-plan. PowerShell (Tweakium.ps1 -Moteur, intégré au .exe) est chargé dans un fil à part et ne sert
 // qu'à appliquer / annuler les réglages et à lancer les actions (scripts Ultimate, winget, clé USB…).
-// Seuls sont écrits : tes réglages, journaux et profils (C:\ProgramData\Tweakium), et les scripts
-// Ultimate dans un dossier temporaire, uniquement quand tu en lances un.
+// Seuls sont écrits : tes réglages, journaux et profils (C:\ProgramData\Tweakium, réservé aux administrateurs),
+// et une copie des scripts Ultimate dans un dossier temporaire, seulement quand tu demandes à les voir.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -11,7 +11,9 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 
@@ -226,6 +228,59 @@ namespace Tweakium
             catch (Exception e) { Trace("Raccourci du menu Démarrer non créé : " + e.Message); }
         }
 
+        // ----- Droits du dossier de données (C:\ProgramData\Tweakium) -----
+        // Dans ProgramData, tout compte du PC peut créer des fichiers par défaut. Tweakium tourne en administrateur et
+        // relit ce dossier (état des réglages, préférences, outils téléchargés comme PresentMon) : un compte sans droits
+        // pourrait y poser un fichier que Tweakium lirait ou lancerait avec ses droits. Le dossier est donc réservé aux
+        // administrateurs et à Windows ; les autres comptes peuvent seulement le lire. Fait une fois (vérifié à chaque
+        // lancement), dans un fil à part qui finit son travail même si la fenêtre est fermée entre-temps.
+        static void ProtegerDossier()
+        {
+            try
+            {
+                var di = new DirectoryInfo(Dossier);
+                if (!di.Exists) return;
+                var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+                var systeme = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+                // Le fichier témoin n'est écrit qu'une fois tout le dossier passé : un travail interrompu (dossier verrouillé, PC
+                // éteint) est repris au lancement suivant.
+                string temoin = Path.Combine(Dossier, "droits-proteges.txt");
+                if (File.Exists(temoin) && DejaProtege(di.GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner), admins, systeme)) return;
+                var neuf = new DirectorySecurity();
+                neuf.SetOwner(admins);
+                neuf.SetAccessRuleProtection(true, false);
+                var h = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+                neuf.AddAccessRule(new FileSystemAccessRule(systeme, FileSystemRights.FullControl, h, PropagationFlags.None, AccessControlType.Allow));
+                neuf.AddAccessRule(new FileSystemAccessRule(admins, FileSystemRights.FullControl, h, PropagationFlags.None, AccessControlType.Allow));
+                neuf.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.ReadAndExecute, h, PropagationFlags.None, AccessControlType.Allow));
+                // OWNER RIGHTS : le compte qui a créé un fichier n'a pas plus de droits que les autres (il ne peut pas les rouvrir).
+                neuf.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier("S-1-3-4"), FileSystemRights.ReadAndExecute, h, PropagationFlags.None, AccessControlType.Allow));
+                var chrono = Stopwatch.StartNew();
+                di.SetAccessControl(neuf);
+                File.WriteAllText(temoin, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                Trace("Dossier de données réservé aux administrateurs, lecture seule pour les autres comptes (" + chrono.ElapsedMilliseconds + " ms).");
+            }
+            catch (Exception e) { Trace("Droits du dossier de données non changés : " + e.Message); }
+        }
+
+        static bool DejaProtege(DirectorySecurity s, SecurityIdentifier admins, SecurityIdentifier systeme)
+        {
+            if (!s.AreAccessRulesProtected) return false;
+            var o = s.GetOwner(typeof(SecurityIdentifier)) as SecurityIdentifier;
+            if (o == null || !(o.Equals(admins) || o.Equals(systeme))) return false;
+            const FileSystemRights ecrire = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.WriteAttributes |
+                FileSystemRights.WriteExtendedAttributes | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles |
+                FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+            foreach (FileSystemAccessRule r in s.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                if (r.AccessControlType != AccessControlType.Allow) continue;
+                var sid = r.IdentityReference as SecurityIdentifier;
+                if (sid != null && (sid.Equals(admins) || sid.Equals(systeme))) continue;
+                if ((r.FileSystemRights & ecrire) != 0) return false;
+            }
+            return true;
+        }
+
         static void Erreur(string texte)
         {
             System.Windows.Forms.MessageBox.Show(texte, "Tweakium", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
@@ -345,6 +400,11 @@ namespace Tweakium
                 Directory.CreateDirectory(Dossier);
                 trace = new StreamWriter(FichierTrace, false, new UTF8Encoding(true));
                 trace.WriteLine("Tweakium " + Version + " : démarrage (" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + ")" + (Simulation ? " en simulation" : ""));
+            }
+            catch { }
+            try
+            {
+                new Thread(ProtegerDossier) { IsBackground = false, Name = "Droits du dossier" }.Start();
             }
             catch { }
             try { Trace(string.Format("avant le programme : {0} ms (démarrage Windows, .NET, antivirus)", (int)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds)); } catch { }

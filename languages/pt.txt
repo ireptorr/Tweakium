@@ -5347,8 +5347,6 @@ Tâche planifiée	Tarefa agendada
 Tâches : bloquer les applis du Store	Tarefas: bloquear os aplicativos da Store
 Tâches planifiées	Tarefas agendadas
 Tâches planifiées : fichiers .xml (Planificateur de tâches > Importer). Pare-feu : pare-feu.txt.	Tarefas agendadas: arquivos .xml (Agendador de Tarefas > Importar). Firewall: pare-feu.txt.
-Télécharge Autologon depuis live.sysinternals.com (Microsoft) et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Baixa o Autologon de live.sysinternals.com (Microsoft) e o abre: sua sessão abre sem senha. Qualquer pessoa que ligar o PC entra na sua sessão.
-Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Baixa o O&O ShutUp10++ do site oficial oo-software.com e o abre. Os ajustes vermelhos dele quebram coisas: fique nos recomendados.
 Télécharge discrètement en tâche de fond pour Windows Update, le Store, Defender, Edge et certains launchers.	Baixa discretamente em segundo plano para o Windows Update, a Store, o Defender, o Edge e alguns launchers.
 Télécharge et installe les langues supplémentaires de Windows (affichage, clavier, voix).	Baixa e instala os idiomas adicionais do Windows (exibição, teclado, voz).
 Télécharge et met à jour les cartes de l'appli Cartes de Windows pour les consulter sans Internet.	Baixa e atualiza os mapas do aplicativo Mapas do Windows para consultá-los sem internet.
@@ -7588,3 +7586,28 @@ Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la 
 Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para tê-lo ao lado do relógio: Configurações do Windows > Personalização > Barra de tarefas e ative o Tweakium nos outros ícones.
 Compris	Entendi
 Ouvrir les paramètres	Abrir Configurações
+GitHub n'a pas donné l'empreinte de ce fichier : mise à jour refusée par prudence.	O GitHub não informou a impressão digital deste arquivo: atualização recusada por precaução.
+Le fichier reçu n'est pas signé par le même éditeur que ce Tweakium.	O arquivo baixado não é assinado pelo mesmo editor deste Tweakium.
+Service TrustedInstaller remis comme Windows le livre (Tweakium avait été coupé en plein réglage).	Serviço TrustedInstaller restaurado como o Windows o entrega (o Tweakium foi interrompido no meio de um ajuste).
+Clic droit de Tweakium : commande remise à jour (un nom de fichier ne peut plus y glisser de code).	Clique direito do Tweakium: comando atualizado (um nome de arquivo não consegue mais inserir código).
+Télécharge Autologon depuis live.sysinternals.com (Microsoft), vérifie sa signature numérique et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Baixa o Autologon de live.sysinternals.com (Microsoft), verifica a assinatura digital e o abre: sua sessão abre sem senha. Qualquer pessoa que ligar o PC entra na sua sessão.
+Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com, vérifie sa signature numérique et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Baixa o O&O ShutUp10++ do site oficial oo-software.com, verifica a assinatura digital e o abre. Os ajustes vermelhos dele quebram coisas: fique nos recomendados.
+Autologon : signature de Microsoft valide.	Autologon: assinatura da Microsoft válida.
+O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: assinatura da O&O Software válida.
+Signature numérique invalide ({*}) : fichier rejeté.	Assinatura digital inválida ({0}): arquivo rejeitado.
+Affaiblit la sécurité de Windows : {*}	Enfraquece a segurança do Windows: {0}
+plus aucun antivirus n'arrête un programme malveillant.	nenhum antivírus impede mais um programa malicioso.
+un programme obtient les droits administrateur sans te demander.	um programa obtém direitos de administrador sem te perguntar.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	O Defender deixa de analisar as pastas de jogos e os caches de shaders.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	O SmartScreen deixa de avisar antes de abrir um arquivo vindo da Internet.
+plus de protection contre les pilotes malveillants.	sem proteção contra drivers maliciosos.
+plus de protection contre les failles Spectre et Meltdown du processeur.	sem proteção contra as falhas Spectre e Meltdown do processador.
+un pilote piégé peut s'installer sans être bloqué.	um driver malicioso pode ser instalado sem ser bloqueado.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	O SmartScreen e a proteção na nuvem do Defender deixam de contactar a Microsoft.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	sem atualizações de segurança nem novas assinaturas para o Defender.
+plus de pare-feu : le PC est exposé sur le réseau.	sem firewall: o PC fica exposto na rede.
+le pare-feu de Windows s'arrête avec lui.	o firewall do Windows para junto com ele.
+•  {*}  (affaiblit la sécurité)	•  {0}  (enfraquece a segurança)
+•  {*}  (prudence)	•  {0}  (cuidado)
+•  {*}  (risqué)	•  {0}  (arriscado)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Nenhum antivírus se funcionar: o Windows deixa de impedir programas maliciosos.

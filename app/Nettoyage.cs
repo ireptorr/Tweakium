@@ -1231,7 +1231,7 @@ namespace Tweakium
                 listes = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
                 racinesDetection = null;
                 string absent = "Tweakium-absent-" + Guid.NewGuid().ToString("N").Substring(0, 8);
-                V(!PeutExister(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\" + absent + "\\x") && PeutExister(Programme.Dossier + "\\x")
+                V(!PeutExister(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\" + absent + "\\x") && PeutExister(Programme.Dossier)
                   && !PeutExisterCle("HKCU", Registry.CurrentUser, @"Software\" + absent) && PeutExisterCle("HKCU", Registry.CurrentUser, @"Software\Microsoft"),
                   "détection : une appli absente est vue dans la liste de son dossier parent, sans essayer d'ouvrir son dossier");
 

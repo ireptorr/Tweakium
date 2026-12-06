@@ -408,6 +408,26 @@ $Script:Profils = [ordered]@{
     'Minimal' = @{ Glyphe = 'E945'; Description = 'Le plus léger possible, pour un PC dédié au jeu. Coupe aussi impression, effets et notifications.'; Preset = 'Agressif'; Reglages = @('FinDeTache', 'WPBT', 'AppsCompagnons', 'EcranBleuDetaille', 'Telemetrie', 'HistoriqueActivite', 'Localisation', 'OptimisationDistribution', 'Suggestions', 'RechercheWeb', 'AppsArrierePlan', 'AssistantStockage', 'EdgeAlleger', 'Extensions', 'ThemeSombre', 'DossiersAuto', 'FichiersTemp', 'WU_WPFTweaksConsumerFeatures', 'WU_WPFTweaksDisableStoreSearch', 'CAP_TIW_Astuces', 'WA_NouvellesApplis', 'WA_RechercheStore', 'WU_WPFToggleStartMenuRecommendations', 'CAP_TIW_Telemetrie', 'CAP_TIW_ChromeRapport', 'CAP_TIW_FirefoxTelemetrie', 'CAP_TIW_Office', 'CAP_TIW_MediaPlayer', 'WU_WPFTweaksWidget', 'WA_PasDeRedemarrage', 'CAP_MenuClassique', 'WA_Cortana', 'WU_WPFTweaksLogiBlock', 'Hibernation', 'ModeJeu', 'GameDVR', 'PlanUltime', 'EconomiesUSB', 'AccelSouris', 'PollingArrierePlan', 'TouchesRemanentes', 'VieuxJeux', 'CAP_MenuRapide', 'WA_DemarrageApplis', 'RapportsErreurs', 'ProfilMultimedia', 'Indexation', 'EcranVerrouillage', 'WU_WPFTweaksDisableNotifications', 'CAP_TIW_Transparence', 'CAP_TIW_EffetsVisuels', 'WA_MasquerAccueil', 'WA_MasquerGalerie', 'WA_OuvrirCePC', 'WU_WPFToggleTaskbarSearch', 'WU_WPFToggleTaskView', 'TIW_BoutonChat', 'TIW_BoutonWidgets', 'CAP_Maintenance', 'WU_WPFTweaksDiskCleanup', 'SonAppels', 'TrimSSD'); CouperUsages = @('Imprimante', 'Scanner', 'Cast', 'VR', 'MIDI', 'Bureau à distance', 'Téléphone', 'Partage de connexion', 'Assistant vocal', 'Localisation', 'Windows Hello', 'Chiffrement', 'Appareils connectés', 'Dépannage', 'Multimédia', 'Recherche', 'Courrier et calendrier') }
 }
 
+# Réglages qui affaiblissent une protection de Windows (antivirus, contrôle de compte, SmartScreen, pare-feu, mises à
+# jour de sécurité…). Ils restent dans Tweakium, mais chaque ligne le dit en couleur sous son nom, Tweakium demande
+# toujours avant (jamais vert, jamais « Activer les réglages sans risque ») et la fenêtre de confirmation le répète.
+# Le texte dit en une phrase ce que le PC perd.
+$Script:Protections = @{
+    'WA_DefenderOff'            = 'plus aucun antivirus n''arrête un programme malveillant.'
+    'WA_UACOff'                 = 'un programme obtient les droits administrateur sans te demander.'
+    'ExclusionsJeux'            = 'Defender n''analyse plus les dossiers de jeux ni les caches de shaders.'
+    'WA_BlocageTelechargements' = 'SmartScreen ne prévient plus avant d''ouvrir un fichier venu d''Internet.'
+    'HVCI'                      = 'plus de protection contre les pilotes malveillants.'
+    'ULT_Spectre'               = 'plus de protection contre les failles Spectre et Meltdown du processeur.'
+    'ULT_SignaturePilotes'      = 'un pilote piégé peut s''installer sans être bloqué.'
+    'WSB_Annexes'               = 'SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.'
+    'WSB_MisesAJour'            = 'plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.'
+    'WU_MAJDesactiver'          = 'plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.'
+    'SVC_wuauserv'              = 'plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.'
+    'SVC_mpssvc'                = 'plus de pare-feu : le PC est exposé sur le réseau.'
+    'SVC_BFE'                   = 'le pare-feu de Windows s''arrête avec lui.'
+}
+
 # Au choix : réglages de goût (apparence, barre des tâches, clic droit, Explorateur…) ou de choix personnel (DNS,
 # permissions, fonctions à installer). Sans risque, mais personne ne veut TOUS les avoir : « Activer les réglages sans
 # risque » d'une page et « Où en est ton PC » les laissent de côté. Ils restent dans les profils qui les citent.

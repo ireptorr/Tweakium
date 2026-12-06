@@ -216,12 +216,6 @@ function global:Write-Progress {
             }
         }
 
-        // Script .ps1 existant (Ultimate…), lancé depuis son dossier.
-        public static void LancerFichier(string titre, string chemin)
-        {
-            Lancer(titre, "& " + U.PSChaine(chemin), Path.GetDirectoryName(chemin), null, null);
-        }
-
         static void Changer(int delta)
         {
             int n = Interlocked.Add(ref enCours, delta);

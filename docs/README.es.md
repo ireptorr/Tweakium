@@ -139,9 +139,21 @@ La primera versión estable, después de dos betas.
 
 Tweakium funciona por completo desde su .exe y solo escribe en:
 
-- `C:\ProgramData\Tweakium`: el estado anterior a tus ajustes (para poder deshacerlos), tus perfiles, tu tema, tu idioma y tus preferencias de notificaciones, el registro `dernier-lancement.txt`, las herramientas oficiales descargadas a petición tuya y las copias de seguridad hechas antes de una desinstalación;
+- `C:\ProgramData\Tweakium`: el estado anterior a tus ajustes (para poder deshacerlos), tus perfiles, tu tema, tu idioma y tus preferencias de notificaciones, el registro `dernier-lancement.txt`, las herramientas oficiales descargadas a petición tuya y las copias de seguridad hechas antes de una desinstalación. Solo los administradores pueden escribir ahí (las demás cuentas solo pueden leerlo);
 - `C:\Program Files\Tweakium\WebView2`: las bibliotecas de la ventana web integrada, copiadas ahí la primera vez que se abre la página de un servicio de alojamiento;
 - `%TEMP%`: archivos temporales (una ISO en preparación, por ejemplo), borrados después.
+
+## 🔒 Privacidad
+
+Tweakium no tiene telemetría y no envía ningún dato personal. Solo se conecta a Internet para comprobar en GitHub si hay una versión nueva, descargar lo que pides, pedir a Nvidia el último controlador de tu tarjeta gráfica y buscar los programas desconocidos en Wikidata (solo se envía el nombre del programa; desmarca *Buscar los desconocidos en internet* en las páginas Desinstalar e Inicio para detenerlo).
+
+## 🗑️ Desinstalar
+
+Tweakium no instala nada: quitarlo se hace en tres pasos.
+
+1. Apaga los ajustes que quieras deshacer, o usa **Deshacer todo** en la pantalla de inicio.
+2. Si lo activaste: *Iniciar Tweakium con Windows* en **Acerca de › Notificaciones**. Las tareas programadas de Tweakium (inicio con Windows, vigilancia, colores de Nvidia) están en la carpeta *Tweakium* del Programador de tareas.
+3. Borra `Tweakium.exe` y su acceso directo del menú Inicio, y luego la carpeta `C:\ProgramData\Tweakium` (y `C:\Program Files\Tweakium` si existe).
 
 ## 🔨 Compilar el .exe
 

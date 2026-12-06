@@ -4166,7 +4166,6 @@ Plus d'alerte d'imprimante, et certains pilotes d'imprimante peuvent mal marcher
 Plus d'alerte de baisse de prix dans Chrome.	No more price drop alerts in Chrome.
 Plus d'alerte pour un disque rempli exprès.	No more warnings for a drive filled on purpose.
 Plus d'antivirus du tout : un virus peut s'installer sans être vu.	No antivirus at all anymore: a virus can install itself unseen.
-Plus d'antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.	No antivirus at all if it works. Ultimate (Ultimate page > Defender) has a more radical method.
 Plus d'antivirus du tout, sauf si tu en as un autre.	No antivirus at all, unless you have another one.
 Plus d'aperçu du téléphone dans le menu Démarrer. L'appli Mobile connecté reste utilisable.	No more phone preview in the Start menu. The Phone Link app is still usable.
 Plus d'appels téléphoniques depuis le PC.	No more phone calls from the PC.
@@ -5982,8 +5981,6 @@ Tâche {*} : {*}	Task {0}: {1}
 Tâches : bloquer les applis du Store	Tasks: block Store apps
 Tâches planifiées	Scheduled tasks
 Tâches planifiées : fichiers .xml (Planificateur de tâches > Importer). Pare-feu : pare-feu.txt.	Scheduled tasks: .xml files (Task Scheduler > Import). Firewall: pare-feu.txt.
-Télécharge Autologon depuis live.sysinternals.com (Microsoft) et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Downloads Autologon from live.sysinternals.com (Microsoft) and opens it: your session opens without a password. Anyone who turns on the PC gets into your session.
-Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Downloads O&O ShutUp10++ from the official site oo-software.com and launches it. Its red settings break things: stick to the recommended ones.
 Télécharge discrètement en tâche de fond pour Windows Update, le Store, Defender, Edge et certains launchers.	Downloads quietly in the background for Windows Update, the Store, Defender, Edge and some launchers.
 Télécharge et installe les langues supplémentaires de Windows (affichage, clavier, voix).	Downloads and installs additional Windows languages (display, keyboard, voice).
 Télécharge et met à jour les cartes de l'appli Cartes de Windows pour les consulter sans Internet.	Downloads and updates maps for the Windows Maps app so you can view them without internet.
@@ -8295,3 +8292,28 @@ Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la 
 Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	To have it next to the clock: Windows Settings > Personalization > Taskbar, then turn on Tweakium under the other icons.
 Compris	Got it
 Ouvrir les paramètres	Open Settings
+GitHub n'a pas donné l'empreinte de ce fichier : mise à jour refusée par prudence.	GitHub didn't give this file's fingerprint: update refused to be safe.
+Le fichier reçu n'est pas signé par le même éditeur que ce Tweakium.	The downloaded file isn't signed by the same publisher as this Tweakium.
+Service TrustedInstaller remis comme Windows le livre (Tweakium avait été coupé en plein réglage).	TrustedInstaller service put back the way Windows ships it (Tweakium had been stopped in the middle of a change).
+Clic droit de Tweakium : commande remise à jour (un nom de fichier ne peut plus y glisser de code).	Tweakium right-click entry: command updated (a file name can no longer slip code into it).
+Télécharge Autologon depuis live.sysinternals.com (Microsoft), vérifie sa signature numérique et l'ouvre : ta session s'ouvre sans mot de passe. Quiconque allume le PC entre dans ta session.	Downloads Autologon from live.sysinternals.com (Microsoft), checks its digital signature and opens it: your session opens without a password. Anyone who turns on the PC gets into your session.
+Télécharge O&O ShutUp10++ depuis le site officiel oo-software.com, vérifie sa signature numérique et le lance. Ses réglages rouges cassent des choses : reste sur les recommandés.	Downloads O&O ShutUp10++ from the official site oo-software.com, checks its digital signature and launches it. Its red settings break things: stick to the recommended ones.
+Autologon : signature de Microsoft valide.	Autologon: valid Microsoft signature.
+O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: valid O&O Software signature.
+Signature numérique invalide ({*}) : fichier rejeté.	Invalid digital signature ({0}): file rejected.
+Affaiblit la sécurité de Windows : {*}	Weakens Windows security: {0}
+plus aucun antivirus n'arrête un programme malveillant.	no antivirus stops malware any more.
+un programme obtient les droits administrateur sans te demander.	a program gets administrator rights without asking you.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	Defender no longer scans game folders or shader caches.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	SmartScreen no longer warns you before opening a file from the Internet.
+plus de protection contre les pilotes malveillants.	no more protection against malicious drivers.
+plus de protection contre les failles Spectre et Meltdown du processeur.	no more protection against the Spectre and Meltdown processor flaws.
+un pilote piégé peut s'installer sans être bloqué.	a malicious driver can be installed without being blocked.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	SmartScreen and Defender's cloud protection can no longer reach Microsoft.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	no more security updates or new signatures for Defender.
+plus de pare-feu : le PC est exposé sur le réseau.	no more firewall: the PC is exposed on the network.
+le pare-feu de Windows s'arrête avec lui.	the Windows firewall stops with it.
+•  {*}  (affaiblit la sécurité)	•  {0}  (weakens security)
+•  {*}  (prudence)	•  {0}  (caution)
+•  {*}  (risqué)	•  {0}  (risky)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	No antivirus at all if it works: malware is no longer stopped by Windows.

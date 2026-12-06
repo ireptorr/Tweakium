@@ -139,9 +139,21 @@ The first stable version, after two betas.
 
 Tweakium runs entirely from its .exe and only writes to:
 
-- `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme, language and notification choices, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall;
+- `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme, language and notification choices, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall. Only administrators can write there (other accounts can only read it);
 - `C:\Program Files\Tweakium\WebView2`: the libraries of the in-app web window, copied there the first time a file host's page opens;
 - `%TEMP%`: temporary files (an ISO being built, for example), deleted afterwards.
+
+## 🔒 Privacy
+
+Tweakium has no telemetry and sends no personal data. It only goes online to check GitHub for a new version, to download what you ask for, to ask Nvidia for the latest driver of your graphics card, and to look up unknown programs on Wikidata (only the program's name is sent; untick *Look up unknown ones online* on the Uninstall and Startup pages to stop it).
+
+## 🗑️ Uninstall
+
+Tweakium installs nothing, so removing it takes three steps:
+
+1. Turn off the settings you want to undo, or use **Undo all** on the home screen.
+2. If you turned it on: *Start Tweakium with Windows* in **About › Notifications**. Tweakium's scheduled tasks (start with Windows, monitoring, Nvidia colours) are in the *Tweakium* folder of Task Scheduler.
+3. Delete `Tweakium.exe` and its Start menu shortcut, then the `C:\ProgramData\Tweakium` folder (and `C:\Program Files\Tweakium` if it exists).
 
 ## 🔨 Build the .exe
 
