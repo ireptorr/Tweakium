@@ -60,6 +60,7 @@ try {
     # 3. Compile the interface, with the archive and the window as resources.
     $references = @(
         (Join-Path $wpf 'PresentationFramework.dll'), (Join-Path $wpf 'PresentationCore.dll'), (Join-Path $wpf 'WindowsBase.dll'),
+        (Join-Path $wpf 'UIAutomationClient.dll'), (Join-Path $wpf 'UIAutomationTypes.dll'),
         (Join-Path $net 'System.Xaml.dll'), ([psobject].Assembly.Location),
         (Join-Path $net 'System.Management.dll'), (Join-Path $net 'System.ServiceProcess.dll'), (Join-Path $net 'System.Web.Extensions.dll'),
         (Join-Path $net 'System.IO.Compression.dll'), (Join-Path $net 'System.IO.Compression.FileSystem.dll'),

@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using System.Windows.Automation;
 using Microsoft.Win32;
 using WF = System.Windows.Forms;
 
@@ -56,6 +57,7 @@ namespace Tweakium
         [StructLayout(LayoutKind.Sequential)]
         public struct Rect { public int Left, Top, Right, Bottom; }
         [DllImport("shell32.dll")] static extern int Shell_NotifyIconGetRect(ref IdentiteIcone icone, out Rect rect);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string classe, string titre);
 
         static readonly int TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
 
@@ -188,7 +190,62 @@ namespace Tweakium
             return r.Count == 0 ? "No entry for this Tweakium.exe." : string.Join(Environment.NewLine, r.ToArray());
         }
 
+        // ----- Se voit-elle vraiment ? -----
+        // Windows peut poser l'icône sans la montrer : rangée derrière la flèche ^, ou nulle part si la flèche est coupée.
+        // Rien ne le dit (Shell_NotifyIconGetRect répond même pour une icône cachée) : on regarde la barre des tâches comme
+        // un lecteur d'écran (UI Automation). Une icône visible y est un bouton nommé comme son info-bulle, dans la zone de
+        // notification (Windows 11 : AutomationId « NotifyItemIcon » ; Windows 10 : sous « TrayNotifyWnd »). Les boutons
+        // des fenêtres ouvertes (« Tweakium - 1 fenêtre… ») ne comptent pas. true / false, null : impossible à savoir.
+        // À appeler hors du fil de l'interface (l'Explorateur peut tarder à répondre).
+        public static bool? Visible(string texte)
+        {
+            try
+            {
+                IntPtr h = FindWindow("Shell_TrayWnd", null);
+                if (h == IntPtr.Zero) return false;
+                var barre = AutomationElement.FromHandle(h);
+                var boutons = barre.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+                foreach (AutomationElement e in boutons)
+                {
+                    var c = e.Current;
+                    string nom = c.Name ?? "", ida = c.AutomationId ?? "", classe = c.ClassName ?? "";
+                    if (!(nom == texte || nom.StartsWith(texte + " ") || nom.StartsWith(texte + "\n"))) continue;
+                    if (classe == "Taskbar.TaskListButtonAutomationPeer" || ida.StartsWith("Appid:")) continue;
+                    if (ida == "NotifyItemIcon" || classe == "SystemTray.NormalButton") return true;
+                    var marche = TreeWalker.ControlViewWalker;
+                    for (var p = marche.GetParent(e); p != null; p = marche.GetParent(p))
+                    {
+                        string cp = p.Current.ClassName ?? "";
+                        if (cp == "TrayNotifyWnd") return true;
+                        if (cp == "Shell_TrayWnd") break;
+                    }
+                }
+                return false;
+            }
+            catch (Exception e) { Programme.Trace("Icône près de l'horloge : lecture de la barre des tâches impossible : " + e.Message); return null; }
+        }
+
+        // La flèche ^ des icônes cachées est-elle là ? (Paramètres > Barre des tâches > « Menu des icônes cachées »)
+        public static bool FlecheIconesCachees
+        {
+            get
+            {
+                try
+                {
+                    using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\TrayNotify"))
+                    {
+                        object v = k != null ? k.GetValue("SystemTrayChevronVisibility") : null;
+                        return !(v is int && (int)v == 0);
+                    }
+                }
+                catch { return true; }
+            }
+        }
+
         // ----- Windows 11 : l'icône à côté de l'horloge plutôt que derrière la flèche ^ -----
+        // Écrit comme le fait Paramètres > Barre des tâches > Autres icônes. Selon la version de Windows, l'Explorateur
+        // le prend tout de suite, ou seulement à son prochain démarrage (il garde ces réglages en mémoire) : Tweakium vérifie
+        // donc ensuite si l'icône se voit vraiment (Visible).
         // deja : les sous-clés déjà mises en avant par Tweakium (on n'y retouche jamais : ton choix dans les Paramètres
         // reste le tien). Renvoie les sous-clés de Tweakium nouvellement mises en avant (vide : rien à faire), null si
         // Windows ne connaît pas encore l'icône (il crée sa sous-clé juste après l'avoir reçue), ou si ce Windows n'a pas

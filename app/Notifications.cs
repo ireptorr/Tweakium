@@ -355,6 +355,27 @@ namespace Tweakium
                 return;
             }
             MettreEnAvant();
+            // Posée ne veut pas dire visible : Windows range les nouvelles icônes derrière la flèche ^, ou nulle part quand
+            // cette flèche est coupée. Introuvable, Tweakium tournerait sans qu'on puisse le rouvrir : on regarde d'abord.
+            if (VueApres(1500) == false)
+            {
+                bool fleche = IconeHorloge.FlecheIconesCachees;
+                Programme.Trace("Icône près de l'horloge posée mais cachée par Windows (" + (fleche ? "derrière la flèche ^)." : "flèche ^ coupée : elle ne se voit nulle part)."));
+                if (!J.B(Prefs, "IconeCacheeExpliquee"))
+                {
+                    Prefs["IconeCacheeExpliquee"] = true;
+                    Enregistrer();
+                    if (Boite.Montrer(ContenuIconeCachee(fleche)) == MessageBoxResult.Yes) U.Lancer("ms-settings:taskbar", null);
+                }
+                if (!fleche)
+                {
+                    // Rien près de l'horloge : la fenêtre reste réduite dans la barre des tâches, là où on la retrouve.
+                    enFond = false;
+                    fp.Fenetre.WindowState = WindowState.Minimized;
+                    Programme.Trace("La fenêtre est réduite au lieu d'être cachée.");
+                    return;
+                }
+            }
             fp.Fenetre.Hide();
             Programme.Trace("Tweakium reste en fond, près de l'horloge.");
             if (!J.B(Prefs, "FondExplique"))
@@ -364,6 +385,57 @@ namespace Tweakium
                 Envoyer(Taches, L.T("Tweakium reste en fond"), L.T("Clique sur son icône près de l'horloge pour le rouvrir, ou fais un clic droit pour le quitter."), true, null, null, true);
             }
             GC.Collect();   // l'interface n'est plus dessinée : la mémoire qu'elle tenait est rendue
+        }
+
+        // L'icône se voit-elle près de l'horloge ? Regardé hors du fil de l'interface (l'Explorateur dessine une nouvelle
+        // icône un peu après l'avoir reçue, et peut tarder à répondre) ; la fenêtre continue d'être dessinée pendant ce temps.
+        static bool? VueApres(int maxMs)
+        {
+            if (icone == null) return null;
+            string texte = icone.Text;
+            bool? vue = null;
+            var cadre = new DispatcherFrame();
+            var limite = new DispatcherTimer();
+            limite.Interval = TimeSpan.FromMilliseconds(maxMs + 3000);   // Explorateur bloqué : on ne reste pas coincé
+            limite.Tick += delegate { limite.Stop(); cadre.Continue = false; };
+            var t = new Thread(delegate ()
+            {
+                var fin = DateTime.Now.AddMilliseconds(maxMs);
+                bool? v;
+                do { Thread.Sleep(300); v = IconeHorloge.Visible(texte); } while (v == false && DateTime.Now < fin);
+                U.SurUI(delegate { vue = v; limite.Stop(); cadre.Continue = false; });
+            });
+            t.IsBackground = true;
+            t.Name = "Icône près de l'horloge";
+            t.Start();
+            limite.Start();
+            Dispatcher.PushFrame(cadre);
+            return vue;
+        }
+
+        // Fenêtre (une seule fois) : l'icône de Tweakium est cachée par Windows, et comment la montrer.
+        public static ContenuBoite ContenuIconeCachee(bool fleche)
+        {
+            var c = new ContenuBoite();
+            c.Barre = "Fermer Tweakium";
+            c.Glyphe = "EA8F";
+            c.Couleur = Coul.Rubrique("À propos");
+            c.CouleurPrincipal = c.Couleur;
+            c.SiFerme = MessageBoxResult.No;
+            if (fleche)
+            {
+                c.Titre = "L'icône de Tweakium est derrière la flèche ^";
+                c.Intro = "Windows range les nouvelles icônes derrière la flèche ^, près de l'horloge : Tweakium t'y attend.\n\nPour l'avoir toujours en vue : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.";
+            }
+            else
+            {
+                c.Titre = "Windows cache l'icône de Tweakium";
+                c.Intro = "Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la flèche ^ des icônes cachées est coupée : en fond, Tweakium serait introuvable. Sa fenêtre reste donc réduite dans la barre des tâches.\n\nPour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.";
+            }
+            c.Choix.Add(new Choix("Compris", MessageBoxResult.No) { Glyphe = "E73E" });
+            c.Choix.Add(new Choix("Ouvrir les paramètres", MessageBoxResult.Yes) { Principal = true, Glyphe = "E713" });
+            c.Largeur = 560;
+            return c;
         }
 
         // « Quitter Tweakium » (menu de l'icône) : vraie fermeture, même si une tâche tourne encore (on demande d'abord).
@@ -830,17 +902,17 @@ namespace Tweakium
                     r.Add("Windows knows the icon after " + (k * 250) + " ms: " + IconeHorloge.Decrire());
                     Pomper(1500);
                     ImageBarre(Path.Combine(dossier, "icone-0-cachee.png"));
-                    r.Add("Hidden (before): " + IconeHorloge.DecrireEmplacement(i));
+                    r.Add("Hidden (before): " + IconeHorloge.DecrireEmplacement(i) + " | seen in the taskbar (UI Automation): " + VisibleEssai(i));
                     var e = IconeHorloge.MettreEnAvant(new string[0]);
                     r.Add("Moved next to the clock: " + (e == null ? "Windows does not know the icon" : (e.Count == 0 ? "nothing to do" : string.Join(", ", e.ToArray()))));
                     ok &= e != null && e.Count > 0;
                     Pomper(3000);
                     ImageBarre(Path.Combine(dossier, "icone-1-direct.png"));
-                    r.Add("After the setting (live): " + IconeHorloge.DecrireEmplacement(i));
+                    r.Add("After the setting (live): " + IconeHorloge.DecrireEmplacement(i) + " | seen in the taskbar (UI Automation): " + VisibleEssai(i));
                     IconeHorloge.Reposer(i);
                     Pomper(2000);
                     ImageBarre(Path.Combine(dossier, "icone-2-reposee.png"));
-                    r.Add("After putting it back: " + IconeHorloge.DecrireEmplacement(i));
+                    r.Add("After putting it back: " + IconeHorloge.DecrireEmplacement(i) + " | seen in the taskbar (UI Automation): " + VisibleEssai(i));
                     r.Add(IconeHorloge.Decrire());
                     // Déjà mise en avant par Tweakium : on n'y retouche plus (le choix fait ensuite dans les Paramètres reste).
                     var encore = IconeHorloge.MettreEnAvant(new HashSet<string>(e ?? new List<string>()));
@@ -870,6 +942,9 @@ namespace Tweakium
                 ok &= revenue;
                 Pomper(4000);
                 ImageBarre(Path.Combine(dossier, "icone-3-apres-explorateur.png"));
+                bool? vue = VisibleEssai(i);
+                r.Add("Seen in the taskbar after Explorer restarted (UI Automation): " + vue + ", hidden icon menu (^) on: " + IconeHorloge.FlecheIconesCachees);
+                if (IconeHorloge.ReglagesParIcone) ok &= vue == true;   // réglage écrit plus haut : l'Explorateur neuf l'a lu
             }
             catch (Exception e) { r.Add("ERROR: " + e); ok = false; }
             finally { if (i != null) { try { i.Visible = false; i.Dispose(); } catch { } } }
@@ -891,6 +966,20 @@ namespace Tweakium
                 Pomper(250);
             } while (DateTime.Now < fin);
             return false;
+        }
+
+        // UI Automation depuis un autre fil (comme dans l'appli), en laissant passer les messages de Windows.
+        static bool? VisibleEssai(WF.NotifyIcon i)
+        {
+            string texte = i.Text;
+            bool? v = null;
+            bool fini = false;
+            var t = new Thread(delegate () { v = IconeHorloge.Visible(texte); fini = true; });
+            t.IsBackground = true;
+            t.Start();
+            var fin = DateTime.Now.AddSeconds(10);
+            while (!fini && DateTime.Now < fin) Pomper(100);
+            return v;
         }
 
         // Laisse passer les messages de Windows (TaskbarCreated, clics) pendant ms millisecondes.

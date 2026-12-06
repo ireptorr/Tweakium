@@ -7529,3 +7529,11 @@ Ouvrir la page {*}	Seite {0} öffnen
 Notes complètes sur GitHub	Vollständige Versionshinweise auf GitHub
 Nouveautés de la {*}	Neu in {0}
 Corrections	Korrekturen
+L'icône de Tweakium est derrière la flèche ^	Das Tweakium-Symbol ist hinter dem Pfeil ^
+Windows range les nouvelles icônes derrière la flèche ^, près de l'horloge : Tweakium t'y attend.	Windows legt neue Symbole hinter den Pfeil ^ neben der Uhr: Dort wartet Tweakium auf dich.
+Pour l'avoir toujours en vue : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Damit du es immer siehst: Windows-Einstellungen > Personalisierung > Taskleiste, dann Tweakium bei den anderen Symbolen einschalten.
+Windows cache l'icône de Tweakium	Windows blendet das Tweakium-Symbol aus
+Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la flèche ^ des icônes cachées est coupée : en fond, Tweakium serait introuvable. Sa fenêtre reste donc réduite dans la barre des tâches.	Auf diesem PC zeigt Windows das Tweakium-Symbol nicht neben der Uhr an, und der Pfeil ^ für ausgeblendete Symbole ist ausgeschaltet: Im Hintergrund wäre Tweakium nicht mehr zu finden. Sein Fenster bleibt deshalb in der Taskleiste minimiert.
+Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Damit es neben der Uhr erscheint: Windows-Einstellungen > Personalisierung > Taskleiste, dann Tweakium bei den anderen Symbolen einschalten.
+Compris	Verstanden
+Ouvrir les paramètres	Einstellungen öffnen

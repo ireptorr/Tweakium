@@ -112,6 +112,9 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-fermer-noir", Boite = "fermer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "notifications-fermer-blanc", Boite = "fermer", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Réinstallation", Fichier = "notifications-fermer-tache-noir", Boite = "fermer-tache", Section = "1", Barres = "Réinstallation", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-icone-cachee-noir", Boite = "icone-cachee", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "notifications-icone-cachee-blanc", Boite = "icone-cachee", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-icone-fleche-noir", Boite = "icone-fleche", Attente = 1400 });
             // (Les notifications elles-mêmes ne se voient pas sur les machines de GitHub : « Ne pas déranger » y est allumé.)
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
@@ -577,6 +580,10 @@ namespace Tweakium
             else if (e.Boite == "fermer" || e.Boite == "fermer-tache")
             {
                 Boite.Construire(Notifications.ContenuFermeture(e.Boite == "fermer" ? null : L.T("Téléchargement de Windows") + " (" + L.F("{0} %", 45) + ")", true), null).Show();
+            }
+            else if (e.Boite == "icone-cachee" || e.Boite == "icone-fleche")
+            {
+                Boite.Construire(Notifications.ContenuIconeCachee(e.Boite == "icone-fleche"), null).Show();
             }
             else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
             {

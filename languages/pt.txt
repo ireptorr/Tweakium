@@ -7529,3 +7529,11 @@ Ouvrir la page {*}	Abrir a página {0}
 Notes complètes sur GitHub	Notas completas no GitHub
 Nouveautés de la {*}	Novidades da {0}
 Corrections	Correções
+L'icône de Tweakium est derrière la flèche ^	O ícone do Tweakium está atrás da seta ^
+Windows range les nouvelles icônes derrière la flèche ^, près de l'horloge : Tweakium t'y attend.	O Windows coloca os ícones novos atrás da seta ^, ao lado do relógio: o Tweakium está esperando por você lá.
+Pour l'avoir toujours en vue : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para vê-lo sempre: Configurações do Windows > Personalização > Barra de tarefas e ative o Tweakium nos outros ícones.
+Windows cache l'icône de Tweakium	O Windows está escondendo o ícone do Tweakium
+Sur ce PC, Windows ne montre pas l'icône de Tweakium près de l'horloge, et la flèche ^ des icônes cachées est coupée : en fond, Tweakium serait introuvable. Sa fenêtre reste donc réduite dans la barre des tâches.	Neste PC, o Windows não mostra o ícone do Tweakium ao lado do relógio, e a seta ^ dos ícones ocultos está desativada: em segundo plano, você não conseguiria encontrar o Tweakium. Por isso a janela dele fica minimizada na barra de tarefas.
+Pour l'avoir près de l'horloge : Paramètres de Windows > Personnalisation > Barre des tâches, puis allume Tweakium dans les autres icônes.	Para tê-lo ao lado do relógio: Configurações do Windows > Personalização > Barra de tarefas e ative o Tweakium nos outros ícones.
+Compris	Entendi
+Ouvrir les paramètres	Abrir Configurações
