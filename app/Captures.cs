@@ -194,6 +194,9 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "ultimate-graphismes-noir", Recherche = "ULT_", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "ultimate-jeu-noir", Recherche = "ULT_", Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "ultimate-securite-noir", Recherche = "ULT_", Attente = 1600 });
+            // Réglages qui affaiblissent une protection de Windows : la ligne le dit en couleur, la fenêtre de confirmation le répète.
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "protection-defender-noir", Recherche = "Defender", Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "boite-protection-noir", Boite = "reglage:WA_DefenderOff", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Graphismes", Fichier = "graphismes-bas-noir", Bas = true, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-noir", Attente = 1800 });
             plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-bios-noir", Recherche = "BIOS", Attente = 1600 });
