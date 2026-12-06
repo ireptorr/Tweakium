@@ -28,7 +28,7 @@
 1. Lade **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)** herunter: eine einzige Datei, keine Installation.
 2. Doppelklicke darauf und bestätige die Administrator-Abfrage.
 
-Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet sich in der Sprache deines Windows (Deutsch, Englisch, Französisch, Spanisch oder Portugiesisch). Sprache und Design lassen sich jederzeit unten im Menü ändern.
+Das war's. Beim ersten Start öffnet sich Tweakium in der Sprache deines Windows (Deutsch, Englisch, Französisch, Spanisch oder Portugiesisch). Sprache und Design lassen sich jederzeit unten im Menü ändern. Damit es im Startmenü erscheint, schalte *Tweakium im Startmenü* unter **Über › Benachrichtigungen** ein.
 
 🔄 **Tweakium hält sich selbst aktuell.** Erscheint eine neue Version, bietet ein Banner (und eine Windows-Benachrichtigung) die Installation an. Tweakium ersetzt sich selbst und startet von allein neu, und alles, was du eingestellt hast, bleibt erhalten.
 
@@ -139,9 +139,21 @@ Die erste stabile Version, nach zwei Betas.
 
 Tweakium läuft komplett aus seiner .exe und schreibt nur nach:
 
-- `C:\ProgramData\Tweakium`: den Zustand vor deinen Einstellungen (zum Rückgängigmachen), deine Profile, Design, Sprache und Benachrichtigungswahl, das Protokoll `dernier-lancement.txt`, die auf deinen Wunsch geladenen offiziellen Tools und die Sicherungen vor einer Deinstallation;
+- `C:\ProgramData\Tweakium`: den Zustand vor deinen Einstellungen (zum Rückgängigmachen), deine Profile, Design, Sprache und Benachrichtigungswahl, das Protokoll `dernier-lancement.txt`, die auf deinen Wunsch geladenen offiziellen Tools und die Sicherungen vor einer Deinstallation. Nur Administratoren können dort schreiben (andere Konten können es nur lesen);
 - `C:\Program Files\Tweakium\WebView2`: die Bibliotheken des eingebauten Webfensters, dorthin kopiert, wenn sich zum ersten Mal die Seite eines Datei-Hosters öffnet;
 - `%TEMP%`: temporäre Dateien (zum Beispiel eine ISO, die gerade erstellt wird), danach gelöscht.
+
+## 🔒 Datenschutz
+
+Tweakium hat keine Telemetrie und sendet keine persönlichen Daten. Es geht nur online, um auf GitHub nach einer neuen Version zu sehen und um herunterzuladen, worum du bittest.
+
+## 🗑️ Deinstallieren
+
+Tweakium installiert nichts, das Entfernen dauert drei Schritte:
+
+1. Schalte die Einstellungen aus, die du rückgängig machen willst, oder nutze **Alles rückgängig machen** auf dem Startbildschirm.
+2. Falls eingeschaltet: *Tweakium mit Windows starten* und *Tweakium im Startmenü* unter **Über › Benachrichtigungen**. Die geplanten Aufgaben von Tweakium (Start mit Windows, Überwachung, Nvidia-Farben) liegen im Ordner *Tweakium* der Aufgabenplanung.
+3. Lösche `Tweakium.exe`, dann den Ordner `C:\ProgramData\Tweakium` (und `C:\Program Files\Tweakium`, falls vorhanden).
 
 ## 🔨 Die .exe selbst erstellen
 

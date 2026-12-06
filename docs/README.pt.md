@@ -28,7 +28,7 @@ O **Tweakium** reúne os melhores ajustes dos otimizadores de Windows mais conhe
 1. Baixe o **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)**: um só arquivo, nada para instalar.
 2. Clique duas vezes nele e aceite o pedido de administrador.
 
-Pronto. Na primeira abertura, o Tweakium se adiciona ao menu Iniciar e abre no idioma do seu Windows (português, inglês, francês, espanhol ou alemão). O idioma e o tema podem ser trocados a qualquer momento na parte de baixo do menu.
+Pronto. Na primeira abertura, o Tweakium abre no idioma do seu Windows (português, inglês, francês, espanhol ou alemão). O idioma e o tema podem ser trocados a qualquer momento na parte de baixo do menu. Para tê-lo no menu Iniciar, ligue *Tweakium no menu Iniciar* em **Sobre › Notificações**.
 
 🔄 **O Tweakium se atualiza sozinho.** Quando sai uma nova versão, um aviso (e uma notificação do Windows) oferece instalá-la. O Tweakium se substitui e reabre sozinho, e tudo o que você fez é mantido.
 
@@ -139,9 +139,21 @@ A primeira versão estável, depois de duas betas.
 
 O Tweakium roda inteiramente a partir do .exe e só grava em:
 
-- `C:\ProgramData\Tweakium`: o estado antes dos seus ajustes (para poder desfazer), seus perfis, tema, idioma e escolhas de notificações, o log `dernier-lancement.txt`, as ferramentas oficiais baixadas a seu pedido e os backups feitos antes de uma desinstalação;
+- `C:\ProgramData\Tweakium`: o estado antes dos seus ajustes (para poder desfazer), seus perfis, tema, idioma e escolhas de notificações, o log `dernier-lancement.txt`, as ferramentas oficiais baixadas a seu pedido e os backups feitos antes de uma desinstalação. Só administradores podem gravar ali (as outras contas só podem ler);
 - `C:\Program Files\Tweakium\WebView2`: as bibliotecas da janela web integrada, copiadas para lá na primeira vez que a página de um serviço de hospedagem abre;
 - `%TEMP%`: arquivos temporários (uma ISO sendo criada, por exemplo), apagados depois.
+
+## 🔒 Privacidade
+
+O Tweakium não tem telemetria e não envia nenhum dado pessoal. Ele só acessa a internet para verificar no GitHub se há uma versão nova e para baixar o que você pede.
+
+## 🗑️ Desinstalar
+
+O Tweakium não instala nada: removê-lo leva três passos.
+
+1. Desligue os ajustes que quer desfazer, ou use **Desfazer tudo** na tela inicial.
+2. Se você os ligou: *Iniciar o Tweakium com o Windows* e *Tweakium no menu Iniciar* em **Sobre › Notificações**. As tarefas agendadas do Tweakium (início com o Windows, monitoramento, cores da Nvidia) ficam na pasta *Tweakium* do Agendador de Tarefas.
+3. Apague o `Tweakium.exe` e depois a pasta `C:\ProgramData\Tweakium` (e `C:\Program Files\Tweakium`, se existir).
 
 ## 🔨 Compilar o .exe
 

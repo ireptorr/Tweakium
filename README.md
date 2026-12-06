@@ -28,7 +28,7 @@
 1. Download **[Tweakium.exe](https://github.com/ireptorr/Tweakium/releases/latest/download/Tweakium.exe)**: one file, nothing to install.
 2. Double-click it and accept the administrator prompt.
 
-That's it. On first launch, Tweakium adds itself to the Start menu and opens in your Windows language (English, French, Spanish, Portuguese or German). You can change the language and the theme at any time at the bottom of the menu.
+That's it. On first launch, Tweakium opens in your Windows language (English, French, Spanish, Portuguese or German). You can change the language and the theme at any time at the bottom of the menu. To find it in the Start menu, turn on *Tweakium in the Start menu* in **About › Notifications**.
 
 🔄 **Tweakium keeps itself up to date.** When a new version comes out, a banner (and a Windows notification) offers to install it. Tweakium replaces itself and restarts on its own, and everything you did is kept.
 
@@ -139,9 +139,21 @@ The first stable version, after two betas.
 
 Tweakium runs entirely from its .exe and only writes to:
 
-- `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme, language and notification choices, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall;
+- `C:\ProgramData\Tweakium`: the state before your changes (to undo them), your profiles, theme, language and notification choices, the `dernier-lancement.txt` log, the official tools downloaded at your request, and the backups made before an uninstall. Only administrators can write there (other accounts can only read it);
 - `C:\Program Files\Tweakium\WebView2`: the libraries of the in-app web window, copied there the first time a file host's page opens;
 - `%TEMP%`: temporary files (an ISO being built, for example), deleted afterwards.
+
+## 🔒 Privacy
+
+Tweakium has no telemetry and sends no personal data. It only goes online to check GitHub for a new version and to download what you ask for.
+
+## 🗑️ Uninstall
+
+Tweakium installs nothing, so removing it takes three steps:
+
+1. Turn off the settings you want to undo, or use **Undo all** on the home screen.
+2. If you turned them on: *Start Tweakium with Windows* and *Tweakium in the Start menu* in **About › Notifications**. Tweakium's scheduled tasks (start with Windows, monitoring, Nvidia colours) are in the *Tweakium* folder of Task Scheduler.
+3. Delete `Tweakium.exe`, then the `C:\ProgramData\Tweakium` folder (and `C:\Program Files\Tweakium` if it exists).
 
 ## 🔨 Build the .exe
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Tweakium (copy it into the SignPath project once it is accepted).
+  The GitHub artifact uploaded by build.yml / release.yml is a zip with Tweakium.exe at its root.
+  Only that one file is signed, and only if it really is Tweakium (product name and file name checked by SignPath).
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="Tweakium.exe" product-name="Tweakium">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
