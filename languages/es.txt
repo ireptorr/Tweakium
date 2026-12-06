@@ -7605,3 +7605,19 @@ O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: firma de O&O S
 Signature numérique invalide ({*}) : fichier rejeté.	Firma digital no válida ({0}): archivo rechazado.
 Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Comando copiado. Abre PowerShell 7 (Terminal), pégalo (clic derecho) y pulsa Intro. Su página de GitHub se acaba de abrir.
 Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Comando copiado. Clic derecho en el botón Inicio > Terminal (administrador), pégalo y pulsa Intro. La página de WinUtil se acaba de abrir.
+Affaiblit la sécurité de Windows : {*}	Debilita la seguridad de Windows: {0}
+plus aucun antivirus n'arrête un programme malveillant.	ya ningún antivirus detiene un programa malicioso.
+un programme obtient les droits administrateur sans te demander.	un programa obtiene derechos de administrador sin preguntarte.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	Defender ya no analiza las carpetas de juegos ni las cachés de shaders.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	SmartScreen ya no avisa antes de abrir un archivo descargado de Internet.
+plus de protection contre les pilotes malveillants.	sin protección contra controladores maliciosos.
+plus de protection contre les failles Spectre et Meltdown du processeur.	sin protección contra los fallos Spectre y Meltdown del procesador.
+un pilote piégé peut s'installer sans être bloqué.	un controlador malicioso puede instalarse sin ser bloqueado.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	SmartScreen y la protección en la nube de Defender ya no pueden contactar con Microsoft.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	sin actualizaciones de seguridad ni nuevas firmas para Defender.
+plus de pare-feu : le PC est exposé sur le réseau.	sin cortafuegos: el PC queda expuesto en la red.
+le pare-feu de Windows s'arrête avec lui.	el cortafuegos de Windows se detiene con él.
+•  {*}  (affaiblit la sécurité)	•  {0}  (debilita la seguridad)
+•  {*}  (prudence)	•  {0}  (precaución)
+•  {*}  (risqué)	•  {0}  (arriesgado)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Ningún antivirus si funciona: Windows ya no detiene los programas maliciosos.

@@ -96,6 +96,7 @@ namespace Tweakium
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
         public bool AltTab;   // peut casser l'Alt+Tab ou les overlays en jeu : jamais conseillé (rouge, hors préréglages et profils)
         public bool AuChoix;  // goût ou choix personnel (catalogue\Themes.ps1) : jamais allumé par « Activer les réglages sans risque »
+        public string Protection;   // affaiblit une protection de Windows : ce que le PC perd, en une phrase (catalogue\Themes.ps1)
         public List<OpRegistre> Registre = new List<OpRegistre>();
         public List<OpService> Services = new List<OpService>();
         // Ce qu'il faut lire sur le PC pour savoir s'il est déjà fait (app\Detection.cs) ; NonVerifiable : rien à lire
@@ -185,6 +186,8 @@ namespace Tweakium
                 t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
                 t.Explorateur = J.B(o, "Explorateur"); t.Console = J.B(o, "Console"); t.Script = J.B(o, "Script");
                 t.AltTab = J.B(o, "AltTab"); t.AuChoix = J.B(o, "AuChoix");
+                t.Protection = J.S(o, "Protection"); if (t.Protection.Length == 0) t.Protection = null;
+                if (t.Protection != null && t.Niveau == "S") t.Niveau = "A";   // jamais vert (le moteur fait déjà pareil)
                 if (t.AltTab) { t.Niveau = "C"; t.Presets.Clear(); }   // règle pour les joueurs (le moteur fait déjà pareil)
                 foreach (object r in J.A(o, "Registre"))
                 {

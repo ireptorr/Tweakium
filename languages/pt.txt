@@ -7605,3 +7605,19 @@ O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: assinatura da 
 Signature numérique invalide ({*}) : fichier rejeté.	Assinatura digital inválida ({0}): arquivo rejeitado.
 Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Comando copiado. Abra o PowerShell 7 (Terminal), cole-o (clique direito) e aperte Enter. A página dele no GitHub acabou de abrir.
 Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Comando copiado. Clique direito no botão Iniciar > Terminal (administrador), cole-o e aperte Enter. A página do WinUtil acabou de abrir.
+Affaiblit la sécurité de Windows : {*}	Enfraquece a segurança do Windows: {0}
+plus aucun antivirus n'arrête un programme malveillant.	nenhum antivírus impede mais um programa malicioso.
+un programme obtient les droits administrateur sans te demander.	um programa obtém direitos de administrador sem te perguntar.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	O Defender deixa de analisar as pastas de jogos e os caches de shaders.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	O SmartScreen deixa de avisar antes de abrir um arquivo vindo da Internet.
+plus de protection contre les pilotes malveillants.	sem proteção contra drivers maliciosos.
+plus de protection contre les failles Spectre et Meltdown du processeur.	sem proteção contra as falhas Spectre e Meltdown do processador.
+un pilote piégé peut s'installer sans être bloqué.	um driver malicioso pode ser instalado sem ser bloqueado.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	O SmartScreen e a proteção na nuvem do Defender deixam de contactar a Microsoft.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	sem atualizações de segurança nem novas assinaturas para o Defender.
+plus de pare-feu : le PC est exposé sur le réseau.	sem firewall: o PC fica exposto na rede.
+le pare-feu de Windows s'arrête avec lui.	o firewall do Windows para junto com ele.
+•  {*}  (affaiblit la sécurité)	•  {0}  (enfraquece a segurança)
+•  {*}  (prudence)	•  {0}  (cuidado)
+•  {*}  (risqué)	•  {0}  (arriscado)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Nenhum antivírus se funcionar: o Windows deixa de impedir programas maliciosos.

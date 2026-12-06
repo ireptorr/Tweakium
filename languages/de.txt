@@ -7605,3 +7605,19 @@ O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: gültige Signa
 Signature numérique invalide ({*}) : fichier rejeté.	Ungültige digitale Signatur ({0}): Datei abgelehnt.
 Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Befehl kopiert. Öffne PowerShell 7 (Terminal), füge ihn ein (Rechtsklick) und drücke Enter. Seine GitHub-Seite wurde gerade geöffnet.
 Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Befehl kopiert. Rechtsklick auf die Start-Schaltfläche > Terminal (Administrator), einfügen und Enter drücken. Die Seite von WinUtil wurde gerade geöffnet.
+Affaiblit la sécurité de Windows : {*}	Schwächt die Sicherheit von Windows: {0}
+plus aucun antivirus n'arrête un programme malveillant.	kein Virenschutz hält Schadprogramme mehr auf.
+un programme obtient les droits administrateur sans te demander.	ein Programm erhält Administratorrechte, ohne dich zu fragen.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	Defender prüft Spieleordner und Shader-Caches nicht mehr.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	SmartScreen warnt nicht mehr, bevor eine Datei aus dem Internet geöffnet wird.
+plus de protection contre les pilotes malveillants.	kein Schutz mehr vor bösartigen Treibern.
+plus de protection contre les failles Spectre et Meltdown du processeur.	kein Schutz mehr vor den Prozessorlücken Spectre und Meltdown.
+un pilote piégé peut s'installer sans être bloqué.	ein manipulierter Treiber kann sich installieren, ohne blockiert zu werden.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	SmartScreen und der Cloudschutz von Defender erreichen Microsoft nicht mehr.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	keine Sicherheitsupdates und keine neuen Signaturen für Defender mehr.
+plus de pare-feu : le PC est exposé sur le réseau.	keine Firewall mehr: der PC ist im Netzwerk ungeschützt.
+le pare-feu de Windows s'arrête avec lui.	die Windows-Firewall wird mit ihm beendet.
+•  {*}  (affaiblit la sécurité)	•  {0}  (schwächt die Sicherheit)
+•  {*}  (prudence)	•  {0}  (Vorsicht)
+•  {*}  (risqué)	•  {0}  (riskant)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	Gar kein Virenschutz, wenn es klappt: Windows hält Schadprogramme nicht mehr auf.

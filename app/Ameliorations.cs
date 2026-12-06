@@ -106,7 +106,7 @@ namespace Tweakium
                 {
                     sp.Children.Add(U.Gras(g.Key, Coul.Texte, Police.Petit));
                     foreach (var t in g.OrderBy(x => x.Nom))
-                        sp.Children.Add(U.Texte("•  " + t.Nom + (t.Niveau == "A" ? "  (prudence)" : t.Niveau == "C" ? "  (risqué)" : ""), t.Niveau == "S" ? Coul.Sous : Coul.Niveau(t.Niveau), Police.Petit, new Thickness(0, 1, 0, 1)));
+                        sp.Children.Add(U.Texte("•  " + t.Nom + (t.Protection != null ? "  (affaiblit la sécurité)" : t.Niveau == "A" ? "  (prudence)" : t.Niveau == "C" ? "  (risqué)" : ""), t.Niveau == "S" ? Coul.Sous : Coul.Niveau(t.Niveau), Police.Petit, new Thickness(0, 1, 0, 1)));
                     sp.Children.Add(new Border { Height = 6 });
                 }
                 var sv = new ScrollViewer();

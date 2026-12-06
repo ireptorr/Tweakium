@@ -616,6 +616,14 @@ if ($Script:AuChoix) {
         foreach ($m in $Script:AuChoix) { if ([string]$t.Id -like $m) { $t.AuChoix = $true; break } }
     }
 }
+# Réglages qui affaiblissent une protection de Windows (liste dans Themes.ps1) : jamais verts, l'appli l'écrit sous la ligne.
+if ($Script:Protections) {
+    foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) {
+        if (-not $t -or -not $t.Id -or -not $Script:Protections.ContainsKey([string]$t.Id)) { continue }
+        $t.Protection = $Script:Protections[[string]$t.Id]
+        if ($t.Niveau -eq 'S') { $t.Niveau = 'A' }
+    }
+}
 $Script:ParId = @{}
 foreach ($t in ($Script:TousReglages + @($Script:TweaksServices))) { $t.Sources = @($t.Source); $Script:ParId[$t.Id] = $t }
 # Les sources ne s'affichent plus à l'écran (elles sont dans la page Crédits).
@@ -1497,7 +1505,7 @@ if ($Moteur) {
             $o.Sources = Get-ListeTexte $t.Sources
             $o.Usages = Get-ListeTexte $t.Usages
             $o.Masque = [bool]$t.Masque; $o.Irreversible = [bool]$t.Irreversible; $o.Redemarrage = [bool]$t.Redemarrage
-            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab; $o.AuChoix = [bool]$t.AuChoix
+            $o.Explorateur = [bool]$t.Explorateur; $o.Console = [bool]$t.Console; $o.AltTab = [bool]$t.AltTab; $o.AuChoix = [bool]$t.AuChoix; $o.Protection = [string]$t.Protection
             $o.Script =[bool]($t.Appliquer -or $t.RegistreDynamique -or $t.Fonctions)
             $o.Registre = @(foreach ($r in @($t.Registre)) {
                 if (-not $r) { continue }

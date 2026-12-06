@@ -319,7 +319,7 @@ Add-Winaero 'UACAdmin' 'comptes' 'S' 'UAC aussi pour l''Administrateur intégré
     Registre = @( RegVal $polSys 'FilterAdministratorToken' 1 ); Redemarrage = $true }
 
 # ----- Windows Defender -----------------------------------------------------------------
-Add-Winaero 'DefenderOff' 'Windows Defender' 'C' 'Désactiver Windows Defender (méthode Winaero)' 'Pose les stratégies DisableAntiSpyware et DisableRealtimeMonitoring. Sur Windows 11, Defender les ignore tant que la « Protection contre les falsifications » est active : désactive-la d''abord dans Sécurité Windows.' 'Plus d''antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.' @{
+Add-Winaero 'DefenderOff' 'Windows Defender' 'C' 'Désactiver Windows Defender (méthode Winaero)' 'Pose les stratégies DisableAntiSpyware et DisableRealtimeMonitoring. Sur Windows 11, Defender les ignore tant que la « Protection contre les falsifications » est active : désactive-la d''abord dans Sécurité Windows.' 'Plus d''antivirus du tout si ça marche : un programme malveillant n''est plus arrêté par Windows.' @{
     Registre = @(
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiSpyware' 1
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection' 'DisableRealtimeMonitoring' 1 )

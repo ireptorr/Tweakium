@@ -563,10 +563,11 @@ namespace Tweakium
             }, true);
         }
 
-        // Orange, rouge, définitif ou « pas pour ce PC » : je demande avant. Vert : c'est fait tout de suite.
+        // Orange, rouge, définitif, « pas pour ce PC » ou qui affaiblit une protection de Windows : je demande avant.
+        // Vert : c'est fait tout de suite.
         static bool Confirmer(Reglage t)
         {
-            if (t.Niveau == "S" && !t.Irreversible && t.Incompatible == null) return true;
+            if (t.Niveau == "S" && !t.Irreversible && t.Incompatible == null && t.Protection == null) return true;
             return Boite.Reglage(t, false) == MessageBoxResult.Yes;
         }
 
@@ -959,7 +960,11 @@ namespace Tweakium
             // ou ce qui le rend inutile (un autre réglage déjà fait) : la ligne est alors grisée.
             string inc = T.Incompatible;
             string inutile = inc == null ? Direct.Inutile(T) : null;
-            note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : inutile != null ? L.T(inutile) : "";
+            // Un réglage qui affaiblit une protection de Windows le dit toujours, en orange ou en rouge.
+            bool protection = inc == null && inutile == null && T.Protection != null;
+            note.Text = inc != null ? L.T("Pas pour ce PC : " + inc) : inutile != null ? L.T(inutile)
+                      : protection ? L.T("Affaiblit la sécurité de Windows : " + T.Protection) : "";
+            note.Foreground = Coul.P(protection ? Coul.Niveau(T.Niveau == "C" ? "C" : "A") : Coul.Discret);
             note.Visibility = note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             if (textes != null) textes.Opacity = inutile != null ? 0.55 : 1;
             if (detailFait && panneau.Visibility == Visibility.Visible) panneau.Child = Infos.Details(T, Couleur);

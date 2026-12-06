@@ -4164,7 +4164,6 @@ Plus d'alerte d'imprimante, et certains pilotes d'imprimante peuvent mal marcher
 Plus d'alerte de baisse de prix dans Chrome.	No more price drop alerts in Chrome.
 Plus d'alerte pour un disque rempli exprès.	No more warnings for a drive filled on purpose.
 Plus d'antivirus du tout : un virus peut s'installer sans être vu.	No antivirus at all anymore: a virus can install itself unseen.
-Plus d'antivirus du tout si ça marche. Ultimate (page Ultimate > Defender) a une méthode plus radicale.	No antivirus at all if it works. Ultimate (Ultimate page > Defender) has a more radical method.
 Plus d'antivirus du tout, sauf si tu en as un autre.	No antivirus at all, unless you have another one.
 Plus d'aperçu du téléphone dans le menu Démarrer. L'appli Mobile connecté reste utilisable.	No more phone preview in the Start menu. The Phone Link app is still usable.
 Plus d'appels téléphoniques depuis le PC.	No more phone calls from the PC.
@@ -8312,3 +8311,19 @@ O&O ShutUp10++ : signature d'O&O Software valide.	O&O ShutUp10++: valid O&O Soft
 Signature numérique invalide ({*}) : fichier rejeté.	Invalid digital signature ({0}): file rejected.
 Commande copiée. Ouvre PowerShell 7 (Terminal), colle-la (clic droit) puis Entrée. Sa page GitHub vient de s'ouvrir.	Command copied. Open PowerShell 7 (Terminal), paste it (right-click) then press Enter. Its GitHub page just opened.
 Commande copiée. Clic droit sur le bouton Démarrer > Terminal (administrateur), colle-la puis Entrée. La page de WinUtil vient de s'ouvrir.	Command copied. Right-click the Start button > Terminal (Admin), paste it then press Enter. WinUtil's page just opened.
+Affaiblit la sécurité de Windows : {*}	Weakens Windows security: {0}
+plus aucun antivirus n'arrête un programme malveillant.	no antivirus stops malware any more.
+un programme obtient les droits administrateur sans te demander.	a program gets administrator rights without asking you.
+Defender n'analyse plus les dossiers de jeux ni les caches de shaders.	Defender no longer scans game folders or shader caches.
+SmartScreen ne prévient plus avant d'ouvrir un fichier venu d'Internet.	SmartScreen no longer warns you before opening a file from the Internet.
+plus de protection contre les pilotes malveillants.	no more protection against malicious drivers.
+plus de protection contre les failles Spectre et Meltdown du processeur.	no more protection against the Spectre and Meltdown processor flaws.
+un pilote piégé peut s'installer sans être bloqué.	a malicious driver can be installed without being blocked.
+SmartScreen et la protection cloud de Defender ne joignent plus Microsoft.	SmartScreen and Defender's cloud protection can no longer reach Microsoft.
+plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.	no more security updates or new signatures for Defender.
+plus de pare-feu : le PC est exposé sur le réseau.	no more firewall: the PC is exposed on the network.
+le pare-feu de Windows s'arrête avec lui.	the Windows firewall stops with it.
+•  {*}  (affaiblit la sécurité)	•  {0}  (weakens security)
+•  {*}  (prudence)	•  {0}  (caution)
+•  {*}  (risqué)	•  {0}  (risky)
+Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arrêté par Windows.	No antivirus at all if it works: malware is no longer stopped by Windows.
