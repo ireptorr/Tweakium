@@ -1669,7 +1669,7 @@ namespace Tweakium
                     string installe = TexteInstalle(u);
                     t.ToolTip = u.Titre + (string.IsNullOrEmpty(u.Fournisseur) ? "" : "\n" + u.Fournisseur) + (installe == null ? "" : "\n" + installe);
                     // Taille en Ko sous 1 Mo : un pilote de chipset pèse une soixantaine de Ko (« 0 Mo » avant).
-                    var info = U.Texte(string.Join("  ·  ", new[] { firmware ? L.T("Micrologiciel") : null, u.PlusAncien ? L.T("Plus ancien que celui installé") : null, u.Date, u.Taille > 0 ? U.Taille(u.Taille) : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), firmware || u.PlusAncien ? Coul.Orange : Coul.Discret, Police.Petit);
+                    var info = U.Texte(string.Join("  ·  ", new[] { firmware ? L.T("Micrologiciel") : null, u.PlusAncien ? L.T("Plus ancien que le tien") : null, u.Date, u.Taille > 0 ? U.Taille(u.Taille) : null }.Where(x => !string.IsNullOrEmpty(x)).ToArray()), firmware || u.PlusAncien ? Coul.Orange : Coul.Discret, Police.Petit);
                     info.TextWrapping = TextWrapping.NoWrap;
                     info.Margin = new Thickness(12, 0, 0, 0);
                     info.VerticalAlignment = VerticalAlignment.Center;
