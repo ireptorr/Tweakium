@@ -22,7 +22,7 @@ Without a signature, Windows SmartScreen shows "Windows protected your PC" on fi
    If SignPath picks other names than `tweakium` (project) and `release-signing` (signing policy), change them in `build.yml`.
 4. Add the section below to the README (required by SignPath), then make each release with **Actions › Prepare a release (draft)**: approve the signing request on signpath.io, check the draft on GitHub, then publish it.
 
-Before applying, read SignPath's terms once more: they refuse software that changes system settings **without proper warnings**. Every orange or red Tweakium setting asks before applying; settings that turn off or weaken Microsoft Defender are the ones a reviewer is most likely to question.
+Before applying, read SignPath's terms once more: they refuse software that changes system settings **without proper warnings**. Every orange or red Tweakium setting asks before applying, and the 13 settings that weaken a Windows protection (Defender, UAC, SmartScreen, firewall, security updates…) say so in orange or red under their name and again in the confirmation window (`$Script:Protections` in `engine/catalogue/Themes.ps1`). The setting that turns off Microsoft Defender is still the one a reviewer is most likely to question.
 
 Every signature must be **approved by hand** by the maintainer on the SignPath website: nothing is signed without them.
 
