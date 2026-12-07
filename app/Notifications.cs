@@ -484,7 +484,8 @@ namespace Tweakium
                     pageAuClic = null; actionAuClic = null;
                     U.Plus_tard(delegate { Ramener(p, a); });
                 };
-                icone.ContextMenuStrip = MenuIcone();
+                // Clic droit : le menu de Tweakium (MenuTweakium.cs), pas celui de Windows Forms.
+                icone.MouseUp += delegate (object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Right) OuvrirMenu(SourisEcran()); };
             }
             if (!icone.Visible)
             {
@@ -581,59 +582,28 @@ namespace Tweakium
             icone = null;
         }
 
-        static WF.ContextMenuStrip MenuIcone()
+        // Menu de l'icône : le logo et la version en tête, puis ouvrir, rechercher une mise à jour, quitter.
+        static MenuTweakium OuvrirMenu(System.Windows.Point ecran)
         {
-            var m = new WF.ContextMenuStrip();
-            m.ShowImageMargin = false;
-            m.Renderer = new Rendu();
-            m.Font = new SD.Font("Segoe UI", 9.75f);
-            m.Padding = new WF.Padding(2, 4, 2, 4);
-            var ouvrir = Element(L.T("Ouvrir Tweakium"), delegate { Ramener(null, null); });
-            ouvrir.Font = new SD.Font(m.Font, SD.FontStyle.Bold);
-            m.Items.Add(ouvrir);
-            m.Items.Add(Element(L.T("Rechercher une mise à jour"), delegate
+            var choix = new List<ChoixMenu>();
+            var ouvrir = new ChoixMenu("E8A7", "Ouvrir Tweakium", true, delegate { Ramener(null, null); });
+            ouvrir.Gras = true;
+            choix.Add(ouvrir);
+            choix.Add(new ChoixMenu("E895", "Rechercher une mise à jour", true, delegate
             {
                 if (MiseAJour.Depot() == null) { Ramener("À propos", null); return; }
                 rechercheDepuisMenu = true;
                 MiseAJour.Verifier(false);
             }));
-            m.Items.Add(new WF.ToolStripSeparator());
-            m.Items.Add(Element(L.T("Quitter Tweakium"), Quitter));
-            m.Opening += delegate { m.BackColor = Apparence.Forms(Coul.Surface); m.Invalidate(); };
-            return m;
+            choix.Add(ChoixMenu.Separation());
+            choix.Add(new ChoixMenu("E7E8", "Quitter Tweakium", true, Quitter));
+            return MenuTweakium.Ouvrir(choix, ecran, false, null, MenuTweakium.Entete());
         }
 
-        static WF.ToolStripMenuItem Element(string texte, Action clic)
+        static System.Windows.Point SourisEcran()
         {
-            var e = new WF.ToolStripMenuItem(texte);
-            e.Padding = new WF.Padding(8, 5, 18, 5);
-            e.Click += delegate { U.Plus_tard(clic); };
-            return e;
-        }
-
-        // Menu aux couleurs du thème de Tweakium (lues à chaque ouverture : il suit le thème choisi).
-        class Rendu : WF.ToolStripProfessionalRenderer
-        {
-            public Rendu() : base(new Couleurs()) { RoundedEdges = false; }
-            protected override void OnRenderItemText(WF.ToolStripItemTextRenderEventArgs e)
-            {
-                e.TextColor = Apparence.Forms(Coul.Texte);
-                base.OnRenderItemText(e);
-            }
-        }
-        class Couleurs : WF.ProfessionalColorTable
-        {
-            public override SD.Color ToolStripDropDownBackground { get { return Apparence.Forms(Coul.Surface); } }
-            public override SD.Color ImageMarginGradientBegin { get { return Apparence.Forms(Coul.Surface); } }
-            public override SD.Color ImageMarginGradientMiddle { get { return Apparence.Forms(Coul.Surface); } }
-            public override SD.Color ImageMarginGradientEnd { get { return Apparence.Forms(Coul.Surface); } }
-            public override SD.Color MenuBorder { get { return Apparence.Forms(Coul.BordMoyen); } }
-            public override SD.Color MenuItemBorder { get { return Apparence.Forms(Coul.Survol); } }
-            public override SD.Color MenuItemSelected { get { return Apparence.Forms(Coul.Survol); } }
-            public override SD.Color MenuItemSelectedGradientBegin { get { return Apparence.Forms(Coul.Survol); } }
-            public override SD.Color MenuItemSelectedGradientEnd { get { return Apparence.Forms(Coul.Survol); } }
-            public override SD.Color SeparatorDark { get { return Apparence.Forms(Coul.Bord); } }
-            public override SD.Color SeparatorLight { get { return Apparence.Forms(Coul.Bord); } }
+            var p = WF.Control.MousePosition;
+            return new System.Windows.Point(p.X, p.Y);
         }
 
         // ----- Carte « Notifications » de la page À propos -----
@@ -1052,7 +1022,7 @@ namespace Tweakium
             {
                 MontrerIcone();
                 var zone = WF.Screen.PrimaryScreen.WorkingArea;
-                icone.ContextMenuStrip.Show(new SD.Point(zone.Right - 260, zone.Bottom - 150));
+                OuvrirMenu(new System.Windows.Point(zone.Right - 120, zone.Bottom + 20));   // comme un clic droit sur l'icône, dans la barre des tâches
                 return;
             }
             if (quoi == "tache")
@@ -1072,7 +1042,7 @@ namespace Tweakium
             try
             {
                 if (icone == null) return;
-                if (etait) icone.ContextMenuStrip.Close();
+                if (etait && MenuTweakium.Ouvert != null) MenuTweakium.Ouvert.Fermer();
                 if (!enFond) icone.Visible = false;
             }
             catch { }
