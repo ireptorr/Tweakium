@@ -84,55 +84,7 @@ namespace Tweakium
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processus);
     }
 
-    // Petit écran de démarrage, affiché tout de suite au clic, fermé quand la fenêtre est affichée.
-    public class EcranDemarrage
-    {
-        System.Windows.Forms.Form fenetre;
-        volatile bool ferme;
-
-        public void Lancer()
-        {
-            var t = new Thread(delegate ()
-            {
-                if (ferme) return;
-                var f = new System.Windows.Forms.Form();
-                fenetre = f;
-                f.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-                f.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-                f.Size = new Size(360, 130);
-                f.BackColor = Apparence.Forms(Coul.Barre);
-                f.ShowInTaskbar = true;
-                f.Text = "Tweakium";
-                try { f.Icon = Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath); } catch { }
-                var titre = new System.Windows.Forms.Label();
-                titre.Text = "Tweakium"; titre.ForeColor = Apparence.Forms(Coul.Texte); titre.Font = new Font("Segoe UI Semibold", 16f);
-                titre.AutoSize = true; titre.Location = new Point(24, 26); titre.BackColor = Color.Transparent;
-                var sous = new System.Windows.Forms.Label();
-                sous.Text = L.Fr ? "Chargement…" : L.Code == "es" ? "Cargando…" : L.Code == "pt" ? "Carregando…" : L.Code == "de" ? "Wird geladen…" : "Loading…"; sous.ForeColor = Apparence.Forms(Coul.Sous); sous.Font = new Font("Segoe UI", 10f);
-                sous.AutoSize = true; sous.Location = new Point(26, 70); sous.BackColor = Color.Transparent;
-                var barre = new System.Windows.Forms.ProgressBar();
-                barre.Style = System.Windows.Forms.ProgressBarStyle.Marquee; barre.MarqueeAnimationSpeed = 25;
-                barre.Location = new Point(26, 100); barre.Size = new Size(308, 6);
-                f.Controls.Add(titre); f.Controls.Add(sous); f.Controls.Add(barre);
-                f.Shown += delegate { if (ferme) f.Close(); };
-                System.Windows.Forms.Application.Run(f);
-            });
-            t.IsBackground = true;
-            t.SetApartmentState(ApartmentState.STA);
-            t.Start();
-        }
-
-        public void Fermer()
-        {
-            ferme = true;
-            try
-            {
-                var f = fenetre;
-                if (f != null && f.IsHandleCreated) f.BeginInvoke(new Action(delegate { f.Close(); }));
-            }
-            catch { }
-        }
-    }
+    // Petit écran de démarrage : EcranDemarrage.cs.
 
     public static class Programme
     {

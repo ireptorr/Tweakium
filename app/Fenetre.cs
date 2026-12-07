@@ -39,6 +39,7 @@ namespace Tweakium
         // Le moteur, un script ou un téléchargement travaille encore (on ne redémarre pas Tweakium au milieu).
         public bool Occupe { get { return occupeMoteur + occupeScripts > 0 || texteTelechargement != null; } }
         public Window Fenetre;
+        public BarreTitre Barre;
         public readonly List<Page> Pages = new List<Page>();
         public Page Courante;
         Grid zonePages;
@@ -103,6 +104,8 @@ namespace Tweakium
                 if (e != null && e.ToolTip is string) e.ToolTip = L.T((string)e.ToolTip);
             }
             ((Button)Fenetre.FindName("BoutonReduire")).Click += delegate { ReduireMenu(!menuReduit); };
+            // Barre de titre maison à la place de celle de Windows (BarreTitre.cs) : boutons en haut à droite, la bande du haut déplace la fenêtre.
+            Barre = BarreTitre.Brancher(Fenetre, (Panel)Fenetre.FindName("BoutonsFenetre"), 48, 8, (FrameworkElement)Fenetre.FindName("ZoneTitre"));
             PanneauProfil.Init(Fenetre);
             Toast.Init((Grid)zonePages.Parent);
             BandeauMaj.Init((Grid)zonePages.Parent);   // « Une nouvelle version est disponible » (NouvelleVersion.cs)
@@ -190,6 +193,7 @@ namespace Tweakium
             if (Math.Abs(e - echelle) < 0.005 && racine.LayoutTransform is ScaleTransform) return;
             echelle = e;
             racine.LayoutTransform = new ScaleTransform(e, e);
+            if (Barre != null) Barre.Echelle(e);
         }
 
         // Lancé avec Windows (-Fond) : tout se prépare sans fenêtre (catalogue, pages, recherche de mise à jour, réglages
@@ -516,7 +520,7 @@ namespace Tweakium
             if (col != null) col.Width = new GridLength(reduire ? 70 : 280);
             var cadre = Fenetre.FindName("CadreMenu") as DockPanel;
             // Réduit : icônes dans une barre de 70 px ; l'ascenseur fin passe dans la marge de droite, sans toucher aux icônes.
-            if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 26, 6, 14) : new Thickness(16, 26, 16, 14);
+            if (cadre != null) cadre.Margin = reduire ? new Thickness(14, 7, 6, 14) : new Thickness(16, 7, 16, 14);   // en-tête centré dans la barre de titre (48)
             var marque = Fenetre.FindName("MarqueMenu") as FrameworkElement;
             if (marque != null) marque.Visibility = vis;
             var bouton = Fenetre.FindName("BoutonReduire") as Button;

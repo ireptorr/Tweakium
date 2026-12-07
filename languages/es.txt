@@ -7614,3 +7614,7 @@ Plus d'antivirus du tout si ça marche : un programme malveillant n'est plus arr
 Aucun pilote installé pour cet appareil	Ningún controlador instalado para este dispositivo
 Date inscrite dans le pilote : {*}. Ce n'est pas son âge : le fabricant met exprès une date très ancienne pour que Windows lui préfère tout autre pilote. Seule la version compte.	Fecha escrita en el controlador: {0}. No es su antigüedad: el fabricante pone a propósito una fecha muy antigua para que Windows prefiera cualquier otro controlador. Solo cuenta la versión.
 Fournisseur : {*}	Proveedor: {0}
+Réduire	Minimizar
+Agrandir	Maximizar
+Niveau inférieur	Restaurar
+Restaurer	Restaurar
