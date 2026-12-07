@@ -295,6 +295,8 @@ namespace Tweakium
                 case Key.End: e.Handled = true; Aller(boutons.LastOrDefault(b => b.IsEnabled)); break;
                 case Key.Enter: case Key.Space:
                     {
+                        // Pas la touche gardée enfoncée ni Alt+Espace qui vient d'ouvrir le menu : seulement un vrai appui.
+                        if (e.IsRepeat || e.Key == Key.System) break;
                         var b = Keyboard.FocusedElement as Button;
                         if (b != null && boutons.Contains(b)) { e.Handled = true; b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, b)); }
                         break;
