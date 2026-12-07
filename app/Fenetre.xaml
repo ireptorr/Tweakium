@@ -449,7 +449,7 @@
 
     <!-- Barre latérale -->
     <Border Grid.Column="0" Background="#0A0A0A" BorderBrush="#1F1F1F" BorderThickness="0,0,1,0">
-      <DockPanel x:Name="CadreMenu" Margin="16,26,16,14">
+      <DockPanel x:Name="CadreMenu" Margin="16,7,16,14">
         <!-- En-tête du menu : le logo, puis le bouton qui réduit le menu à une barre d'icônes (Ctrl+B). -->
         <Grid x:Name="EnteteMenu" DockPanel.Dock="Top" Margin="0,0,0,24">
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -494,32 +494,42 @@
       </DockPanel>
     </Border>
 
-    <!-- Pages -->
+    <!-- Barre de titre maison (BarreTitre.cs) : en haut à droite les boutons réduire / agrandir / fermer ; le vide de la bande
+         du haut (logo du menu compris) déplace la fenêtre, comme la barre de Windows. -->
     <Grid Grid.Column="1">
       <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="48"/>
         <RowDefinition Height="*"/>
-        <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
-      <Grid x:Name="ZonePages" Grid.Row="1" Margin="44,30,28,18"/>
-      <Border x:Name="PanneauProfil" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,22" Padding="20,14"
-              Background="#1A1A1A" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Visibility="Collapsed">
-        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/></Border.Effect>
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <TextBlock Text="&#xE716;" FontFamily="{StaticResource Icones}" FontSize="18" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="0,0,14,0"/>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,18,0">
-            <TextBlock x:Name="ProfilTitre" FontSize="14" FontWeight="SemiBold" Foreground="#FAFAFA" TextWrapping="Wrap"/>
-            <TextBlock x:Name="ProfilDetail" FontSize="12" Foreground="#A3A3A3" TextWrapping="Wrap" Margin="0,2,0,0"/>
-          </StackPanel>
-          <WrapPanel x:Name="ProfilBoutons" Grid.Column="2" VerticalAlignment="Center"/>
-        </Grid>
-      </Border>
-      <Border x:Name="ZoneJournal" Grid.Row="2" Height="150" Background="#0A0A0A" BorderBrush="#1F1F1F" BorderThickness="0,1,0,0" Visibility="Collapsed">
-        <TextBox x:Name="Journal" IsReadOnly="True" Background="Transparent" Foreground="#D4D4D4" BorderThickness="0" Padding="18,10"
-                 FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
-      </Border>
+      <StackPanel x:Name="BoutonsFenetre" Orientation="Horizontal" HorizontalAlignment="Right"/>
+      <!-- Pages -->
+      <Grid Grid.Row="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid x:Name="ZonePages" Grid.Row="1" Margin="44,16,28,18"/>
+        <Border x:Name="PanneauProfil" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20,0,20,22" Padding="20,14"
+                Background="#1A1A1A" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Visibility="Collapsed">
+          <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/></Border.Effect>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock Text="&#xE716;" FontFamily="{StaticResource Icones}" FontSize="18" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="0,0,14,0"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,18,0">
+              <TextBlock x:Name="ProfilTitre" FontSize="14" FontWeight="SemiBold" Foreground="#FAFAFA" TextWrapping="Wrap"/>
+              <TextBlock x:Name="ProfilDetail" FontSize="12" Foreground="#A3A3A3" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+            <WrapPanel x:Name="ProfilBoutons" Grid.Column="2" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+        <Border x:Name="ZoneJournal" Grid.Row="2" Height="150" Background="#0A0A0A" BorderBrush="#1F1F1F" BorderThickness="0,1,0,0" Visibility="Collapsed">
+          <TextBox x:Name="Journal" IsReadOnly="True" Background="Transparent" Foreground="#D4D4D4" BorderThickness="0" Padding="18,10"
+                   FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+        </Border>
+      </Grid>
     </Grid>
+    <Border x:Name="ZoneTitre" Grid.ColumnSpan="2" Height="48" VerticalAlignment="Top" IsHitTestVisible="False"/>
 
   </Grid>
 </Window>

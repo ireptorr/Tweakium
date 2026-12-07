@@ -154,10 +154,27 @@ namespace Tweakium
                 try { Icon = U.Fenetre.Icon; } catch { }
                 if (U.Fenetre.IsVisible) { Owner = U.Fenetre; WindowStartupLocation = WindowStartupLocation.CenterOwner; }
             }
-            try { MaxHeight = SystemParameters.WorkArea.Height; } catch { }
+            // Pas de MaxHeight : la taille de départ tient déjà dans l'écran, et une hauteur maximale empêcherait la fenêtre
+            // agrandie de remplir l'écran (elle déborde de l'épaisseur du cadre, comme toute fenêtre agrandie).
 
             var g = new Grid();
-            U.Lignes(g, "Auto", "*");
+            U.Lignes(g, "40", "Auto", "*");
+
+            // Barre de titre maison (BarreTitre.cs), de la couleur du bandeau : le titre, puis réduire / agrandir / fermer.
+            var barre = U.Grille("*", "Auto");
+            barre.Background = Coul.P(Coul.Carte);
+            var titreBarre = U.Texte(Title, Coul.Discret, Police.Petit);
+            titreBarre.TextWrapping = TextWrapping.NoWrap;
+            titreBarre.TextTrimming = TextTrimming.CharacterEllipsis;
+            titreBarre.VerticalAlignment = VerticalAlignment.Center;
+            titreBarre.Margin = new Thickness(20, 0, 12, 0);
+            titreBarre.IsHitTestVisible = false;
+            U.Cellule(barre, titreBarre, 0);
+            var boutonsBarre = U.Pile(Orientation.Horizontal);
+            U.Cellule(barre, boutonsBarre, 1);
+            U.Rang(g, barre, 0);
+            BarreTitre.Brancher(this, boutonsBarre, 40, 4, barre);
+            SourceInitialized += delegate { U.BarreSombre(this); };   // bord de Windows 11 sombre ou clair, selon le thème
 
             // Bandeau : ce qu'il faut faire, où va le fichier, et deux boutons.
             var bandeau = new Border();
@@ -200,7 +217,7 @@ namespace Tweakium
             boutons.Children.Add(annuler);
             U.Cellule(bg, boutons, 2);
             bandeau.Child = bg;
-            U.Rang(g, bandeau, 0);
+            U.Rang(g, bandeau, 1);
 
             vue = new WebView2();
             try
@@ -209,7 +226,7 @@ namespace Tweakium
                 vue.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, c.R, c.G, c.B);
             }
             catch { }
-            U.Rang(g, vue, 1);
+            U.Rang(g, vue, 2);
             Content = g;
 
             Loaded += delegate { Demarrer(); };

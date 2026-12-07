@@ -81,7 +81,10 @@ namespace Tweakium
             titreBarre.VerticalAlignment = VerticalAlignment.Center;
             titreBarre.TextWrapping = TextWrapping.NoWrap;
             titreBarre.TextTrimming = TextTrimming.CharacterEllipsis;
-            var fermer = U.BoutonIcone("E711", "Fermer", delegate { Close(); });
+            // Même bouton Fermer que la barre de titre de la fenêtre principale (BarreTitre.cs) : rouge du bouton « danger » au survol.
+            var fermer = new BoutonLegende("E8BB", "Fermer", true, new Thickness(0));
+            fermer.Height = BoutonLegende.HauteurVisible;
+            fermer.Click += delegate { Close(); };
             U.Cellule(barre, titreBarre, 0);
             U.Cellule(barre, fermer, 1);
             barre.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)

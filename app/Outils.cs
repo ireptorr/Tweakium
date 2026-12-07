@@ -26,6 +26,8 @@ namespace Tweakium
         public const string Fond = "#050505", Barre = "#0A0A0A", Surface = "#0E0E0E", Carte = "#111111", Survol = "#1A1A1A", Bord = "#1F1F1F", BordMoyen = "#2E2E2E", BordFort = "#626262";
         public const string Texte = "#FAFAFA", Sous = "#A3A3A3", Discret = "#8F8F8F", Accent = "#FAFAFA", Vert = "#3DDC97", Orange = "#FFB547", Rouge = "#FF6B6B";
         public const string Script = "#D4D4D4", Menu = "#D4D4D4", Noir = "#050505", Neutre = "#D4D4D4";
+        // Bouton « danger » (--danger-bg, --danger-border, --danger-fg) : aussi le bouton Fermer de la barre de titre au survol.
+        public const string DangerFond = "#1F0F10", DangerBord = "#4A2326", DangerTexte = "#FF8A8A";
         static readonly Dictionary<string, SolidColorBrush> cache = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
         static readonly Dictionary<string, SolidColorBrush> fixes = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
 
