@@ -295,6 +295,9 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 | Mark chip (`U.PastilleRubrique`) | Filled mark colour, glyph in `--mark-ink`, fixed in every theme |
 | Toast | Inverted (text-colour background, canvas-colour text), radius 12, coloured square mark |
 | Focus | 2 px outline in `--focus-ring`, 3 px outside the control, radius 10, on every focusable control |
+| Title bar (`BarreTitre.cs`) | Replaces the Windows bar. Main window: a 48 px band, the left menu runs to the top (its logo row sits in the band), the pages start under it. Window buttons (`BoutonLegende`): visible 40 × 32, radius 8, glyphs `E921` / `E922` / `E923` / `E8BB` at 10 in `--text-nav` (`--text-muted` when the window is in the background), 8 % text-colour overlay on hover (16 % pressed), 120 ms; Close turns `--danger-bg` with a `--danger-fg` glyph. The click area runs to the window edge (a maximized window closes from the corner). Same Close button on every Tweakium dialog |
+| Menu (`MenuTweakium.cs`) | Right-click menus drawn by Tweakium (icon near the clock, title bar, Alt+Space, taskbar): `--bg-elevated` card, `--border-default` edge, radius 12, padding 4, the overlay shadow; rows 34 high, radius 8, glyph 14 in `--text-nav`, text `--text-sm` in `--text-primary`, shortcut `--text-xs` in `--text-muted`; hover and keyboard choice share `--bg-hover`; disabled rows at 0.4; separators 1 px `--border-subtle`. Enters with a 4 px slide and fade, 160 ms |
+| Startup screen (`EcranDemarrage.cs`) | Drawn by hand before WPF loads: `--bg-surface` card 320 × 100, logo 36, "Tweakium" `--text-xl` and the version in `--text-secondary`, "Chargement…" `--text-sm`, a 3 px `--border-default` track with a 72 px `--text-primary` segment that slides (`--ease-in-out-sine`, 1.6 s each way). Windows 11 rounds it and draws its edge in `--border-default`; Windows 10 gets a 1 px edge |
 
 ## 5. Implementation (WPF / C#)
 
@@ -331,6 +334,13 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 **Checking:** `node contrast.mjs DESIGN.md` measures section 3 (exit code 1 when a check fails). The checker is not in the repository; it is kept with the project files.
 
 ## 6. Journal
+
+### 2026-12-07 · Custom title bar, startup screen and right-click menus
+
+The owner asked for the Windows title bar to go, replaced by one that belongs to the design, then for a cleaner startup screen and a right-click menu of the icon near the clock in the same style.
+- **Title bar.** Windows keeps its frame on the left, right and bottom (invisible resize borders, 1 px edge, shadow, rounded corners on Windows 11); only the top of the frame is removed (`WM_NCCALCSIZE`). The bar tells Windows what is under the mouse (`WM_NCHITTEST`): empty parts of the band move the window (drag, double-click, Aero Snap, Win+arrows, shake), the Maximize button is reported as Windows' own so Windows 11 shows its Snap layouts on hover, and the top 8 px resize the window. On Windows 10, Tweakium draws the 1 px top edge (`--border-default`) that Windows no longer draws. The in-app download window gets the same bar on its `--bg-elevated` header; dialogs keep their own small bar with the same Close button.
+- **Right-click menus.** The menu of the icon near the clock (logo and version in its header) and the window menu (right-click on the bar, Alt+Space, Shift+right-click on the taskbar button) are drawn by Tweakium instead of Windows Forms and Windows.
+- **Startup screen.** No more green Windows progress bar: the logo, the name and version as at the top of the menu, and a thin bar that slides.
 
 ### 2026-12-05 · "What's new" window after an update
 
