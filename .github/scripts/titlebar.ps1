@@ -7,7 +7,7 @@ param([string]$Exe, [string]$Out, [string]$Nom)
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
 if (-not ('Ecran' -as [type])) {
-Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+Add-Type -ReferencedAssemblies System.Drawing, System.Windows.Forms -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text; using System.Drawing;
 public static class Ecran {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
