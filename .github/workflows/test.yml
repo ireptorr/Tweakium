@@ -39,13 +39,16 @@ on:
       cleanup:
         description: "Cleanup page analysis, for Defender tests: seq = one rule at a time, sansnav = without the browser rules (empty = normal)"
         default: ""
+      titlebar:
+        description: "before-after = drive the window of main then of this branch with the real mouse and keyboard (title bar, maximize, Snap, double-click, drag, resize, Win+arrows, right-click menus, startup screen) and print real screen images (runs only that test)"
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   test:
-    if: inputs.languagepack == '' && inputs.vm == ''
+    if: inputs.languagepack == '' && inputs.vm == '' && inputs.titlebar == ''
     runs-on: windows-latest
     timeout-minutes: ${{ inputs.iso == 'yes' && 90 || 30 }}
     steps:
@@ -471,6 +474,31 @@ jobs:
               Write-Host "IMAGE|$v-$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
             }
           }
+
+  titlebar:
+    if: inputs.titlebar == 'before-after'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Tweakium.exe of this branch (after) and of main (before)
+        shell: powershell
+        run: |
+          .\build\Build-Exe.ps1 -Sortie "$env:RUNNER_TEMP\After.exe"
+          git fetch --quiet --depth 1 origin main
+          git worktree add --quiet "$env:RUNNER_TEMP\main" FETCH_HEAD
+          & "$env:RUNNER_TEMP\main\build\Build-Exe.ps1" -Sortie "$env:RUNNER_TEMP\Before.exe"
+      - name: Title bar, startup screen and right-click menus, before then after (real mouse, keyboard and screen)
+        shell: powershell
+        run: |
+          foreach ($v in 'before', 'after') {
+            $exe = if ($v -eq 'before') { "$env:RUNNER_TEMP\Before.exe" } else { "$env:RUNNER_TEMP\After.exe" }
+            & "$PWD\.github\scripts\titlebar.ps1" -Exe $exe -Out "$env:RUNNER_TEMP\titlebar" -Nom $v
+          }
+          Write-Host '===== STARTUP LOG (after) ====='
+          Get-Content 'C:\ProgramData\Tweakium\dernier-lancement.txt' -Encoding UTF8 -ErrorAction SilentlyContinue | Select-Object -First 40
+          Write-Host '===== IMAGES ====='
+          foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\titlebar" -Filter '*.png') { Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))" }
 
   language-pack:
     if: inputs.languagepack != '' && inputs.vm != 'check'
