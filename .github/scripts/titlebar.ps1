@@ -189,6 +189,14 @@ if ($b['max']) {
   Start-Sleep 1
   [Ecran]::Image($ecran.Bounds.Left, $ecran.Bounds.Top, $ecran.Bounds.Width, $ecran.Bounds.Height, (Join-Path $Out "$Nom-4-maximized.png"))
   $vm = [Ecran]::Visible($fen)
+  # Mouse thrown into the top-right corner of the screen: it must land on Close
+  [Ecran]::Aller($zone.Right - 1, $zone.Top)
+  Start-Sleep -Milliseconds 600
+  $sous = [Windows.Automation.AutomationElement]::FromPoint((New-Object Windows.Point(($zone.Right - 1), $zone.Top)))
+  Note "Maximized, mouse in the top-right corner of the screen: on '$($sous.Current.Name)' ($($sous.Current.ControlType.ProgrammaticName))"
+  [Ecran]::Image($zone.Right - 520, $zone.Top, 520, 160, (Join-Path $Out "$Nom-4b-corner-close-hover.png"))
+  [Ecran]::Aller($zone.Left + 5, $zone.Bottom - 5)
+  Start-Sleep -Milliseconds 400
   Note ("Maximized, under the mouse: top-right corner of the screen = " + (Code ([Ecran]::Sous($fen, $zone.Right - 1, $zone.Top))) + ", bar = " + (Code ([Ecran]::Sous($fen, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 20))) + ", top edge = " + (Code ([Ecran]::Sous($fen, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 1))))
   # 5. Double-click on the bar: back to normal size
   [Ecran]::DoubleClic([int](($vm.Left + $vm.Right) / 2), $zone.Top + 20)
@@ -240,6 +248,13 @@ Start-Sleep 1
 Start-Sleep 2
 $s = [Ecran]::Visible($fen)
 Note "Win+Left: snapped to $s (work area $zone)"
+if ($s.Left -ne $zone.Left) {
+  [Ecran]::Clic([int](($s.Left + $s.Right) / 2), ($s.Top + 20), $false)
+  Start-Sleep 1
+  [Ecran]::Touches([byte[]](0x5B, 0x25))
+  Start-Sleep 2
+  Note "Win+Left after a click on the bar: snapped to $([Ecran]::Visible($fen))"
+}
 [Ecran]::ShowWindow($fen, 9) | Out-Null
 [Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
 Start-Sleep 1
