@@ -193,6 +193,7 @@ namespace Tweakium
             if (Math.Abs(e - echelle) < 0.005 && racine.LayoutTransform is ScaleTransform) return;
             echelle = e;
             racine.LayoutTransform = new ScaleTransform(e, e);
+            if (Barre != null) Barre.Echelle(e);
         }
 
         // Lancé avec Windows (-Fond) : tout se prépare sans fenêtre (catalogue, pages, recherche de mise à jour, réglages

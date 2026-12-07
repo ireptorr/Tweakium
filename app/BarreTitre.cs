@@ -126,6 +126,13 @@ namespace Tweakium
 
         // Survol et appui : venus de WPF, ou de la barre pour le bouton Agrandir (Windows le gère alors comme le sien).
         public void Survol(bool oui) { if (dessus == oui) return; dessus = oui; Peindre(); }
+        // Symbole toujours à 10 px, comme ceux de Windows, même quand Tweakium réduit tout son contenu (fenêtre étroite).
+        public void TailleSymbole(double echelle)
+        {
+            double t = 10 / Math.Max(0.5, echelle);
+            glyphe.FontSize = t;
+            if (glypheRouge != null) glypheRouge.FontSize = t;
+        }
         public void Appui(bool oui) { if (appui == oui) return; appui = oui; Peindre(); }
 
         protected override void OnMouseEnter(MouseEventArgs e) { base.OnMouseEnter(e); Survol(true); }
@@ -214,6 +221,12 @@ namespace Tweakium
                 try { Dwm.DwmSetWindowAttribute(h, 33, ref rond, 4); } catch { }
             }
             Programme.Trace("barre de titre maison branchée (" + (Windows11 ? "Windows 11" : "Windows 10") + ", cadre " + bordHaut + " px)");
+        }
+
+        // Échelle du contenu de la fenêtre (Fenetre.Adapter) : les symboles des boutons n'en dépendent pas.
+        public void Echelle(double e)
+        {
+            foreach (var b in new[] { Reduire, Agrandir, Fermer }) b.TailleSymbole(e);
         }
 
         void Actif(bool oui)
