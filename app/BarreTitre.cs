@@ -78,6 +78,7 @@ namespace Tweakium
         static TextBlock Glyphe(string code, string couleur)
         {
             var t = U.Glyphe(code, 10, couleur);
+            TextOptions.SetTextRenderingMode(t, TextRenderingMode.Grayscale);   // traits nets sans franges de couleur, comme ceux de Windows
             t.HorizontalAlignment = HorizontalAlignment.Center;
             t.VerticalAlignment = VerticalAlignment.Center;
             return t;

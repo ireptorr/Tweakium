@@ -16,6 +16,11 @@ public static class Ecran {
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll", EntryPoint = "SendMessage")] static extern IntPtr SendTbi(IntPtr h, int m, IntPtr w, ref TBI l);
+  [StructLayout(LayoutKind.Sequential)] struct TBI { public int cb; public RECT bar; public int s0, s1, s2, s3, s4, s5; public RECT r0, r1, r2, r3, r4, r5; }
+  // Windows' own caption buttons (WM_GETTITLEBARINFOEX): minimize, maximize, close
+  public static RECT[] Natifs(IntPtr h) { var t = new TBI(); t.cb = Marshal.SizeOf(typeof(TBI)); SendTbi(h, 0x33F, IntPtr.Zero, ref t); return new RECT[] { t.r2, t.r3, t.r5 }; }
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int dx, int dy, uint d, IntPtr e);
@@ -94,6 +99,7 @@ $PosX = $zone.Left + [int](($zone.Width - $Larg) / 2); $PosY = $zone.Top + 30
 Set-Content -LiteralPath "$d\langue.txt" -Value 'fr' -Encoding ASCII
 Set-Content -LiteralPath "$d\theme.txt" -Value 'Noir' -Encoding ASCII
 Set-Content -LiteralPath "$d\fenetre.txt" -Value @("X=$PosX", "Y=$PosY", "Largeur=$Larg", "Hauteur=$Haut", 'Agrandie=0', 'Page=Accueil', 'MenuReduit=0') -Encoding ASCII
+Set-Content -LiteralPath "$d\derniere-version.txt" -Value '99.0' -Encoding ASCII   # no "What's new" window
 Remove-Item -LiteralPath "$d\dernier-lancement.txt" -Force -ErrorAction SilentlyContinue
 [Ecran]::Aller($zone.Left + 5, $zone.Bottom - 5)
 
@@ -146,6 +152,13 @@ function Boutons {
     if ($br.IsEmpty -or $br.Top -gt $v.Top + 70 -or $br.Right -lt $v.Right - 320) { continue }
     foreach ($k in $noms.Keys) { if ($noms[$k] -contains $n) { $r[$k] = @{ X = [int]($br.Left + $br.Width / 2); Y = [int]($br.Top + $br.Height / 2); Nom = $n; R = $br } } }
   }
+  if ($r.Count -eq 0) {
+    $i = 0
+    foreach ($nr in [Ecran]::Natifs($fen)) {
+      $k = @('min', 'max', 'close')[$i]; $i++
+      if ($nr.W -gt 0) { $r[$k] = @{ X = [int](($nr.Left + $nr.Right) / 2); Y = [int](($nr.Top + $nr.Bottom) / 2); Nom = "Windows' own $k"; R = "$nr" } }
+    }
+  }
   $r
 }
 $b = Boutons
@@ -154,12 +167,12 @@ foreach ($k in 'min', 'max', 'close') { if ($b[$k]) { Note "Button $k : '$($b[$k
 # 3. What Windows sees under the mouse
 $cx = [int](($v.Left + $v.Right) / 2)
 $points = [ordered]@{
-  'title bar, middle' = @($cx, $v.Top + 20)
-  'title bar, above the menu logo' = @($v.Left + 150, $v.Top + 20)
-  'top edge (2 px)' = @($cx, $v.Top + 2)
-  'left edge (invisible border)' = @($c.Left + 3, [int](($v.Top + $v.Bottom) / 2))
-  'bottom-right corner' = @($c.Right - 3, $c.Bottom - 3)
-  'page content' = @($cx, $v.Top + 320)
+  'title bar, middle' = @($cx, ($v.Top + 20))
+  'title bar, above the menu logo' = @(($v.Left + 150), ($v.Top + 20))
+  'top edge (2 px)' = @($cx, ($v.Top + 2))
+  'left edge (invisible border)' = @(($c.Left + 3), [int](($v.Top + $v.Bottom) / 2))
+  'bottom-right corner' = @(($c.Right - 3), ($c.Bottom - 3))
+  'page content' = @($cx, ($v.Top + 320))
 }
 foreach ($k in 'min', 'max', 'close') { if ($b[$k]) { $points["button $k"] = @($b[$k].X, $b[$k].Y) } }
 foreach ($k in $points.Keys) { Note ("Under the mouse, $k : " + (Code ([Ecran]::Sous($fen, $points[$k][0], $points[$k][1])))) }
@@ -201,16 +214,27 @@ $n = [Ecran]::Visible($fen)
 Note "Drag the top edge by -40: top $($a.Top) -> $($n.Top), height $($a.H) -> $($n.H)"
 
 # 7. Windows keys
-[Ecran]::Devant($fen)
+function Devant([string]$quoi) { [Ecran]::Devant($fen); $g = [Ecran]::GetForegroundWindow(); Note "$quoi : Tweakium in front = $($g -eq $fen) ($([Ecran]::Classe($g)) '$([Ecran]::Titre($g))')" }
+Devant 'Before Win+Up'
 [Ecran]::Touches([byte[]](0x5B, 0x26))
 Start-Sleep 2
 Note "Win+Up: maximized = $([Ecran]::IsZoomed($fen))"
+if (-not [Ecran]::IsZoomed($fen)) {
+  [Ecran]::Image($ecran.Bounds.Left, $ecran.Bounds.Top, $ecran.Bounds.Width, $ecran.Bounds.Height, (Join-Path $Out "$Nom-7-win-up.png"))
+  $a = [Ecran]::Visible($fen)
+  [Ecran]::Clic([int](($a.Left + $a.Right) / 2), ($a.Top + 20), $false)
+  Start-Sleep 1
+  $g = [Ecran]::GetForegroundWindow(); Note "Click on the bar: Tweakium in front = $($g -eq $fen) ($([Ecran]::Classe($g)))"
+  [Ecran]::Touches([byte[]](0x5B, 0x26))
+  Start-Sleep 2
+  Note "Win+Up after a click on the bar: maximized = $([Ecran]::IsZoomed($fen))"
+}
 [Ecran]::Touches([byte[]](0x5B, 0x28))
 Start-Sleep 2
 Note "Win+Down: maximized = $([Ecran]::IsZoomed($fen)), minimized = $([Ecran]::IsIconic($fen))"
 if ([Ecran]::IsIconic($fen) -or [Ecran]::IsZoomed($fen)) { [Ecran]::ShowWindow($fen, 9) | Out-Null; Start-Sleep 1 }
 [Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
-[Ecran]::Devant($fen)
+Devant 'Before Win+Left'
 Start-Sleep 1
 [Ecran]::Touches([byte[]](0x5B, 0x25))
 Start-Sleep 2
