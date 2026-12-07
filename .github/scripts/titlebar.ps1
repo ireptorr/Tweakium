@@ -89,11 +89,11 @@ Start-Sleep 2
 $ecran = [System.Windows.Forms.Screen]::PrimaryScreen
 Note "Primary screen: $($ecran.Bounds), work area $($ecran.WorkingArea)"
 $zone = $ecran.WorkingArea
-$L = [Math]::Min(1280, $zone.Width - 160); $H = [Math]::Min(800, $zone.Height - 120)
-$X = $zone.Left + 80; $Y = $zone.Top + 50
+$Larg = [Math]::Min(1280, $zone.Width - 40); $Haut = [Math]::Min(800, $zone.Height - 60)
+$PosX = $zone.Left + [int](($zone.Width - $Larg) / 2); $PosY = $zone.Top + 30
 Set-Content -LiteralPath "$d\langue.txt" -Value 'fr' -Encoding ASCII
 Set-Content -LiteralPath "$d\theme.txt" -Value 'Noir' -Encoding ASCII
-Set-Content -LiteralPath "$d\fenetre.txt" -Value @("X=$X", "Y=$Y", "Largeur=$L", "Hauteur=$H", 'Agrandie=0', 'Page=Accueil', 'MenuReduit=0') -Encoding ASCII
+Set-Content -LiteralPath "$d\fenetre.txt" -Value @("X=$PosX", "Y=$PosY", "Largeur=$Larg", "Hauteur=$Haut", 'Agrandie=0', 'Page=Accueil', 'MenuReduit=0') -Encoding ASCII
 Remove-Item -LiteralPath "$d\dernier-lancement.txt" -Force -ErrorAction SilentlyContinue
 [Ecran]::Aller($zone.Left + 5, $zone.Bottom - 5)
 
@@ -102,9 +102,9 @@ $chrono = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $Exe -ArgumentList '-Simulation' -PassThru
 $vu = $false
 while ($chrono.ElapsedMilliseconds -lt 20000 -and -not $vu) {
-  foreach ($h in [Ecran]::Fenetres($p.Id)) {
-    $r = [Ecran]::Visible($h)
-    if ([Ecran]::Classe($h) -like 'WindowsForms10*' -and $r.W -gt 100 -and $r.W -lt 900) {
+  foreach ($w1 in [Ecran]::Fenetres($p.Id)) {
+    $r = [Ecran]::Visible($w1)
+    if ([Ecran]::Classe($w1) -like 'WindowsForms10*' -and $r.W -gt 100 -and $r.W -lt 900) {
       Start-Sleep -Milliseconds 250
       [Ecran]::Image($r.Left - 40, $r.Top - 40, $r.W + 80, $r.H + 80, (Join-Path $Out "$Nom-1-startup.png"))
       Note "Startup screen: $r, seen after $($chrono.ElapsedMilliseconds) ms"
@@ -117,27 +117,27 @@ while ($chrono.ElapsedMilliseconds -lt 20000 -and -not $vu) {
 if (-not $vu) { Note 'Startup screen: not seen' }
 
 # 2. The window
-$h = [IntPtr]::Zero
-while ($chrono.Elapsed.TotalSeconds -lt 120 -and $h -eq [IntPtr]::Zero) {
-  foreach ($x in [Ecran]::Fenetres($p.Id)) { if ([Ecran]::Classe($x) -like 'HwndWrapper*' -and [Ecran]::Titre($x) -eq 'Tweakium' -and [Ecran]::Visible($x).W -gt 700) { $h = $x } }
+$fen = [IntPtr]::Zero
+while ($chrono.Elapsed.TotalSeconds -lt 120 -and $fen -eq [IntPtr]::Zero) {
+  foreach ($w in [Ecran]::Fenetres($p.Id)) { if ([Ecran]::Classe($w) -like 'HwndWrapper*' -and [Ecran]::Titre($w) -eq 'Tweakium' -and [Ecran]::Visible($w).W -gt 700) { $fen = $w } }
   Start-Sleep -Milliseconds 200
 }
-if ($h -eq [IntPtr]::Zero) { Note 'Window: not found'; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; return }
+if ($fen -eq [IntPtr]::Zero) { Note 'Window: not found'; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; return }
 function Trace { try { $s = [IO.File]::Open("$d\dernier-lancement.txt", 'Open', 'Read', 'ReadWrite'); $r = New-Object IO.StreamReader($s, [Text.Encoding]::UTF8); $t = $r.ReadToEnd(); $r.Close(); $t } catch { '' } }
 for ($i = 0; $i -lt 120; $i++) { if ((Trace) -match 'pages pr') { break }; Start-Sleep 1 }
 Start-Sleep 3
-[Ecran]::ShowWindow($h, 9) | Out-Null
-[Ecran]::SetWindowPos($h, [IntPtr]::Zero, $X, $Y, $L, $H, 0x4) | Out-Null
-[Ecran]::Devant($h)
+[Ecran]::ShowWindow($fen, 9) | Out-Null
+[Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
+[Ecran]::Devant($fen)
 Start-Sleep 2
-$v = [Ecran]::Visible($h); $c = [Ecran]::Cadre($h)
+$v = [Ecran]::Visible($fen); $c = [Ecran]::Cadre($fen)
 Note "Window: visible $v, with the invisible borders $c, $(((Trace) -split "`n" | Select-String 'barre de titre') -join ' ')"
 [Ecran]::Image($v.Left - 40, $v.Top - 40, $v.W + 80, $v.H + 80, (Join-Path $Out "$Nom-2-window.png"))
 
 # Buttons of the title bar, found by their names (Windows' own in English, Tweakium's in French)
 function Boutons {
-  $v = [Ecran]::Visible($h)
-  $ae = [Windows.Automation.AutomationElement]::FromHandle($h)
+  $v = [Ecran]::Visible($fen)
+  $ae = [Windows.Automation.AutomationElement]::FromHandle($fen)
   $cond = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
   $noms = @{ min = @('Réduire', 'Minimize'); max = @('Agrandir', 'Niveau inférieur', 'Maximize', 'Restore'); close = @('Fermer', 'Close') }
   $r = @{}
@@ -162,7 +162,7 @@ $points = [ordered]@{
   'page content' = @($cx, $v.Top + 320)
 }
 foreach ($k in 'min', 'max', 'close') { if ($b[$k]) { $points["button $k"] = @($b[$k].X, $b[$k].Y) } }
-foreach ($k in $points.Keys) { Note ("Under the mouse, $k : " + (Code ([Ecran]::Sous($h, $points[$k][0], $points[$k][1])))) }
+foreach ($k in $points.Keys) { Note ("Under the mouse, $k : " + (Code ([Ecran]::Sous($fen, $points[$k][0], $points[$k][1])))) }
 
 # 4. Maximize button hovered (Windows 11 shows its Snap layouts), then clicked
 if ($b['max']) {
@@ -171,58 +171,58 @@ if ($b['max']) {
   [Ecran]::Image($v.Right - 760, $v.Top - 20, 800, 520, (Join-Path $Out "$Nom-3-maximize-hover.png"))
   [Ecran]::Clic($b['max'].X, $b['max'].Y, $false)
   Start-Sleep 2
-  Note "Click on maximize: maximized = $([Ecran]::IsZoomed($h)), visible $([Ecran]::Visible($h))"
+  Note "Click on maximize: maximized = $([Ecran]::IsZoomed($fen)), visible $([Ecran]::Visible($fen))"
   [Ecran]::Aller($zone.Left + 5, $zone.Bottom - 5)
   Start-Sleep 1
   [Ecran]::Image($ecran.Bounds.Left, $ecran.Bounds.Top, $ecran.Bounds.Width, $ecran.Bounds.Height, (Join-Path $Out "$Nom-4-maximized.png"))
-  $vm = [Ecran]::Visible($h)
-  Note ("Maximized, under the mouse: top-right corner of the screen = " + (Code ([Ecran]::Sous($h, $zone.Right - 1, $zone.Top))) + ", bar = " + (Code ([Ecran]::Sous($h, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 20))) + ", top edge = " + (Code ([Ecran]::Sous($h, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 1))))
+  $vm = [Ecran]::Visible($fen)
+  Note ("Maximized, under the mouse: top-right corner of the screen = " + (Code ([Ecran]::Sous($fen, $zone.Right - 1, $zone.Top))) + ", bar = " + (Code ([Ecran]::Sous($fen, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 20))) + ", top edge = " + (Code ([Ecran]::Sous($fen, [int](($vm.Left + $vm.Right) / 2), $zone.Top + 1))))
   # 5. Double-click on the bar: back to normal size
   [Ecran]::DoubleClic([int](($vm.Left + $vm.Right) / 2), $zone.Top + 20)
   Start-Sleep 2
-  Note "Double-click on the bar: maximized = $([Ecran]::IsZoomed($h))"
+  Note "Double-click on the bar: maximized = $([Ecran]::IsZoomed($fen))"
 }
-if ([Ecran]::IsZoomed($h)) { [Ecran]::ShowWindow($h, 9) | Out-Null; Start-Sleep 1 }
-[Ecran]::SetWindowPos($h, [IntPtr]::Zero, $X, $Y, $L, $H, 0x4) | Out-Null
+if ([Ecran]::IsZoomed($fen)) { [Ecran]::ShowWindow($fen, 9) | Out-Null; Start-Sleep 1 }
+[Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
 Start-Sleep 1
 
 # 6. Drag the bar, resize by the corner and by the top edge
-$a = [Ecran]::Visible($h)
+$a = [Ecran]::Visible($fen)
 [Ecran]::Glisser([int](($a.Left + $a.Right) / 2), $a.Top + 20, 150, 90)
-$n = [Ecran]::Visible($h)
+$n = [Ecran]::Visible($fen)
 Note "Drag the bar by +150,+90: moved by $($n.Left - $a.Left),$($n.Top - $a.Top), size $($n.W)x$($n.H) (before $($a.W)x$($a.H))"
-$a = [Ecran]::Visible($h); $ac = [Ecran]::Cadre($h)
+$a = [Ecran]::Visible($fen); $ac = [Ecran]::Cadre($fen)
 [Ecran]::Glisser($ac.Right - 3, $ac.Bottom - 3, -120, -70)
-$n = [Ecran]::Visible($h)
+$n = [Ecran]::Visible($fen)
 Note "Drag the bottom-right corner by -120,-70: size $($a.W)x$($a.H) -> $($n.W)x$($n.H)"
-$a = [Ecran]::Visible($h)
+$a = [Ecran]::Visible($fen)
 [Ecran]::Glisser([int](($a.Left + $a.Right) / 2), $a.Top + 2, 0, -40)
-$n = [Ecran]::Visible($h)
+$n = [Ecran]::Visible($fen)
 Note "Drag the top edge by -40: top $($a.Top) -> $($n.Top), height $($a.H) -> $($n.H)"
 
 # 7. Windows keys
-[Ecran]::Devant($h)
+[Ecran]::Devant($fen)
 [Ecran]::Touches([byte[]](0x5B, 0x26))
 Start-Sleep 2
-Note "Win+Up: maximized = $([Ecran]::IsZoomed($h))"
+Note "Win+Up: maximized = $([Ecran]::IsZoomed($fen))"
 [Ecran]::Touches([byte[]](0x5B, 0x28))
 Start-Sleep 2
-Note "Win+Down: maximized = $([Ecran]::IsZoomed($h)), minimized = $([Ecran]::IsIconic($h))"
-if ([Ecran]::IsIconic($h) -or [Ecran]::IsZoomed($h)) { [Ecran]::ShowWindow($h, 9) | Out-Null; Start-Sleep 1 }
-[Ecran]::SetWindowPos($h, [IntPtr]::Zero, $X, $Y, $L, $H, 0x4) | Out-Null
-[Ecran]::Devant($h)
+Note "Win+Down: maximized = $([Ecran]::IsZoomed($fen)), minimized = $([Ecran]::IsIconic($fen))"
+if ([Ecran]::IsIconic($fen) -or [Ecran]::IsZoomed($fen)) { [Ecran]::ShowWindow($fen, 9) | Out-Null; Start-Sleep 1 }
+[Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
+[Ecran]::Devant($fen)
 Start-Sleep 1
 [Ecran]::Touches([byte[]](0x5B, 0x25))
 Start-Sleep 2
-$s = [Ecran]::Visible($h)
+$s = [Ecran]::Visible($fen)
 Note "Win+Left: snapped to $s (work area $zone)"
-[Ecran]::ShowWindow($h, 9) | Out-Null
-[Ecran]::SetWindowPos($h, [IntPtr]::Zero, $X, $Y, $L, $H, 0x4) | Out-Null
+[Ecran]::ShowWindow($fen, 9) | Out-Null
+[Ecran]::SetWindowPos($fen, [IntPtr]::Zero, $PosX, $PosY, $Larg, $Haut, 0x4) | Out-Null
 Start-Sleep 1
 
 # 8. Right-click on the bar: the window menu
-$v = [Ecran]::Visible($h)
-[Ecran]::Devant($h)
+$v = [Ecran]::Visible($fen)
+[Ecran]::Devant($fen)
 [Ecran]::Clic([int](($v.Left + $v.Right) / 2), $v.Top + 20, $true)
 Start-Sleep -Milliseconds 1200
 [Ecran]::Image([int](($v.Left + $v.Right) / 2) - 60, $v.Top - 20, 520, 420, (Join-Path $Out "$Nom-5-bar-right-click.png"))
@@ -234,8 +234,8 @@ $b = Boutons
 if ($b['min']) {
   [Ecran]::Clic($b['min'].X, $b['min'].Y, $false)
   Start-Sleep 2
-  Note "Click on minimize: minimized = $([Ecran]::IsIconic($h))"
-  [Ecran]::ShowWindow($h, 9) | Out-Null
+  Note "Click on minimize: minimized = $([Ecran]::IsIconic($fen))"
+  [Ecran]::ShowWindow($fen, 9) | Out-Null
 }
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep 2
