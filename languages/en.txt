@@ -8324,3 +8324,28 @@ Réduire	Minimize
 Agrandir	Maximize
 Niveau inférieur	Restore Down
 Restaurer	Restore
+Les mises à jour sont déjà en cours : suis-les sur la tuile ou dans le journal en bas.	The updates are already running: follow them on the tile or in the log at the bottom.
+Je cherche les mises à jour…	Looking for updates…
+winget n'a pas pu donner la liste des mises à jour.	winget couldn't give the list of updates.
+winget n'a pas donné la liste	winget didn't give the list
+Simulation : rien n'a été mis à jour.	Simulation: nothing was updated.
+Pas lancé : voir le journal.	Not started: see the log.
+Tweakium n'a pas su lire la liste de winget sur ce PC.\n\nMettre à jour d'un coup tout ce que winget connaît ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Tweakium couldn't read winget's list on this PC.\n\nUpdate everything winget knows at once? Nothing pops up: progress shows in the log at the bottom.
+Annulé : rien n'a été mis à jour.	Cancelled: nothing was updated.
+Tous tes logiciels que winget connaît sont à jour.	All your software that winget knows is up to date.
+Tout est à jour à {*}.	Everything up to date at {0}.
+{*} logiciels ont une mise à jour.	{0} programs have an update.
+{*} logiciel a une mise à jour.	{0} program has an update.
+winget n'a pas répondu en 4 minutes : réessaie plus tard.	winget didn't answer within 4 minutes: try again later.
+winget n'a pas pu donner la liste des mises à jour (code 0x{*}). Vérifie ta connexion à Internet, puis réessaie.	winget couldn't give the list of updates (code 0x{0}). Check your Internet connection, then try again.
+{0} logiciels ont une mise à jour	{0} programs have an update
+{0} logiciel a une mise à jour	{0} program has an update
+Coche ceux à mettre à jour. Tout se fait en silence, l'avancement s'affiche dans Tweakium.	Check the ones to update. It all runs silently, progress shows in Tweakium.
+Mettre à jour {0} logiciels	Update {0} programs
+Mettre à jour {0} logiciel	Update {0} program
+winget le laisse de côté quand il met tout à jour : coche-le si tu le veux.	winget leaves it out when it updates everything: check it if you want it.
+=== {*} ===	=== {0} ===
+{*} sur {*} mis à jour.	{0} of {1} updated.
+Pas mis à jour : {*}	Not updated: {0}
+Montre ceux qui ont une nouvelle version : tu choisis.	Shows the ones with a new version: you choose.
+Voir les mises à jour	See the updates

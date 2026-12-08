@@ -180,17 +180,17 @@ namespace Tweakium
             }
             blocs.Placer(elements);
             // Installations, désinstallations et mises à jour winget en cours : leur barre en haut de la page.
-            var barres = Progression.Zone("Installation (winget)", "Désinstallation (winget)", "Mises à jour (winget)");
+            var barres = Progression.Zone("Installation (winget)", "Désinstallation (winget)", MisesAJourLogiciels.Titre);
             barres.Margin = new Thickness(0, 0, 0, 2);
             Liste.Children.Add(barres);
             Liste.Children.Add(blocs.Zone);
             FabriquerPaquet();
 
             AjouterBouton(blocs.CreerBoutonTout());
-            AjouterBouton(U.Bouton("Tout mettre à jour", delegate
+            // Même liste que la tuile de l'Accueil : ce qui a une nouvelle version, à cocher (MisesAJourLogiciels.cs).
+            AjouterBouton(U.Bouton("Voir les mises à jour", delegate
             {
-                if (!U.Oui("Mettre à jour TOUTES les applis installées avec winget (même celles installées sans Tweakium) ?\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas.", MessageBoxImage.Question)) return;
-                U.FenetrePS("Mises à jour (winget)", "winget upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity", false);
+                MisesAJourLogiciels.Demarrer(null, delegate (string code) { U.FenetrePS(MisesAJourLogiciels.Titre, code, false); });
             }, null, "E895"));
             boutonDesinstaller = U.Bouton("Désinstaller", delegate { Lancer("uninstall"); }, "BoutonDanger", "E74D");
             AjouterBouton(boutonDesinstaller);
@@ -351,46 +351,11 @@ namespace Tweakium
             string w = TrouverWinget();
             if (w == null) return;
             lectureInstalles = true;
-            var trouves = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            bool ok = false;
-            U.Fond(delegate
-            {
-                string f = Path.Combine(Path.GetTempPath(), "tweakium-winget-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".json");
-                try
-                {
-                    var psi = new System.Diagnostics.ProcessStartInfo(w, "export -o \"" + f + "\" --accept-source-agreements");
-                    psi.UseShellExecute = false;
-                    psi.CreateNoWindow = true;
-                    psi.RedirectStandardInput = true;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-                    using (var p = System.Diagnostics.Process.Start(psi))
-                    {
-                        p.StandardInput.Close();   // aucune question ne peut bloquer : winget lit « rien »
-                        p.OutputDataReceived += delegate { };
-                        p.ErrorDataReceived += delegate { };
-                        p.BeginOutputReadLine();
-                        p.BeginErrorReadLine();
-                        if (!p.WaitForExit(120000)) { try { p.Kill(); } catch { } }
-                    }
-                    if (File.Exists(f))
-                    {
-                        object j = J.Lire(File.ReadAllText(f));
-                        foreach (object src in J.A(j, "Sources"))
-                            foreach (object pk in J.A(src, "Packages"))
-                            {
-                                string id = J.S(pk, "PackageIdentifier");
-                                if (id.Length > 0) trouves.Add(id);
-                            }
-                        ok = true;
-                    }
-                }
-                catch (Exception e) { Programme.Trace("winget export : " + e.Message); }
-                finally { try { if (File.Exists(f)) File.Delete(f); } catch { } }
-            }, delegate
+            HashSet<string> trouves = null;
+            U.Fond(delegate { trouves = IdsInstalles(w); }, delegate
             {
                 lectureInstalles = false;
-                if (!ok) return;
+                if (trouves == null) return;
                 installes = trouves;
                 luA = DateTime.Now;
                 int n = 0;
@@ -404,6 +369,47 @@ namespace Tweakium
                 }
                 Programme.Trace("logiciels déjà installés (winget) : " + n);
             });
+        }
+
+        // Identifiants winget de tout ce qui est installé (« winget export », fil de fond) ; null si winget n'a rien donné.
+        // Aussi pour retrouver en entier un identifiant que « winget upgrade » a coupé (MisesAJourLogiciels.cs).
+        public static HashSet<string> IdsInstalles(string w)
+        {
+            var trouves = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            bool ok = false;
+            string f = Path.Combine(Path.GetTempPath(), "tweakium-winget-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".json");
+            try
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo(w, "export -o \"" + f + "\" --accept-source-agreements");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardInput = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                using (var p = System.Diagnostics.Process.Start(psi))
+                {
+                    p.StandardInput.Close();   // aucune question ne peut bloquer : winget lit « rien »
+                    p.OutputDataReceived += delegate { };
+                    p.ErrorDataReceived += delegate { };
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+                    if (!p.WaitForExit(120000)) { try { p.Kill(); } catch { } }
+                }
+                if (File.Exists(f))
+                {
+                    object j = J.Lire(File.ReadAllText(f));
+                    foreach (object src in J.A(j, "Sources"))
+                        foreach (object pk in J.A(src, "Packages"))
+                        {
+                            string id = J.S(pk, "PackageIdentifier");
+                            if (id.Length > 0) trouves.Add(id);
+                        }
+                    ok = true;
+                }
+            }
+            catch (Exception e) { Programme.Trace("winget export : " + e.Message); }
+            finally { try { if (File.Exists(f)) File.Delete(f); } catch { } }
+            return ok ? trouves : null;
         }
 
         public static string TrouverWinget()

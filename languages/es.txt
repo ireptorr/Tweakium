@@ -7618,3 +7618,28 @@ Réduire	Minimizar
 Agrandir	Maximizar
 Niveau inférieur	Restaurar
 Restaurer	Restaurar
+Les mises à jour sont déjà en cours : suis-les sur la tuile ou dans le journal en bas.	Las actualizaciones ya están en curso: síguelas en la tarjeta o en el registro de abajo.
+Je cherche les mises à jour…	Buscando actualizaciones…
+winget n'a pas pu donner la liste des mises à jour.	winget no pudo dar la lista de actualizaciones.
+winget n'a pas donné la liste	winget no dio la lista
+Simulation : rien n'a été mis à jour.	Simulación: no se actualizó nada.
+Pas lancé : voir le journal.	No se inició: mira el registro.
+Tweakium n'a pas su lire la liste de winget sur ce PC.\n\nMettre à jour d'un coup tout ce que winget connaît ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Tweakium no pudo leer la lista de winget en este PC.\n\n¿Actualizar de una vez todo lo que conoce winget? No se abre nada: el progreso se muestra en el registro de abajo.
+Annulé : rien n'a été mis à jour.	Cancelado: no se actualizó nada.
+Tous tes logiciels que winget connaît sont à jour.	Todos tus programas que conoce winget están al día.
+Tout est à jour à {*}.	Todo al día a las {0}.
+{*} logiciels ont une mise à jour.	{0} programas tienen una actualización.
+{*} logiciel a une mise à jour.	{0} programa tiene una actualización.
+winget n'a pas répondu en 4 minutes : réessaie plus tard.	winget no respondió en 4 minutos: vuelve a intentarlo más tarde.
+winget n'a pas pu donner la liste des mises à jour (code 0x{*}). Vérifie ta connexion à Internet, puis réessaie.	winget no pudo dar la lista de actualizaciones (código 0x{0}). Comprueba tu conexión a Internet y vuelve a intentarlo.
+{0} logiciels ont une mise à jour	{0} programas tienen una actualización
+{0} logiciel a une mise à jour	{0} programa tiene una actualización
+Coche ceux à mettre à jour. Tout se fait en silence, l'avancement s'affiche dans Tweakium.	Marca los que quieras actualizar. Todo se hace en silencio, el progreso se muestra en Tweakium.
+Mettre à jour {0} logiciels	Actualizar {0} programas
+Mettre à jour {0} logiciel	Actualizar {0} programa
+winget le laisse de côté quand il met tout à jour : coche-le si tu le veux.	winget lo deja de lado cuando lo actualiza todo: márcalo si lo quieres.
+=== {*} ===	=== {0} ===
+{*} sur {*} mis à jour.	{0} de {1} actualizados.
+Pas mis à jour : {*}	No actualizado: {0}
+Montre ceux qui ont une nouvelle version : tu choisis.	Muestra los que tienen una versión nueva: tú eliges.
+Voir les mises à jour	Ver las actualizaciones

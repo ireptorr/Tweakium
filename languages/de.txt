@@ -7618,3 +7618,28 @@ Réduire	Minimieren
 Agrandir	Maximieren
 Niveau inférieur	Verkleinern
 Restaurer	Wiederherstellen
+Les mises à jour sont déjà en cours : suis-les sur la tuile ou dans le journal en bas.	Die Updates laufen bereits: Verfolge sie auf der Kachel oder im Protokoll unten.
+Je cherche les mises à jour…	Ich suche nach Updates…
+winget n'a pas pu donner la liste des mises à jour.	winget konnte die Liste der Updates nicht liefern.
+winget n'a pas donné la liste	winget hat die Liste nicht geliefert
+Simulation : rien n'a été mis à jour.	Simulation: Nichts wurde aktualisiert.
+Pas lancé : voir le journal.	Nicht gestartet: siehe Protokoll.
+Tweakium n'a pas su lire la liste de winget sur ce PC.\n\nMettre à jour d'un coup tout ce que winget connaît ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Tweakium konnte die Liste von winget auf diesem PC nicht lesen.\n\nAlles, was winget kennt, auf einmal aktualisieren? Es öffnet sich nichts: Der Fortschritt steht im Protokoll unten.
+Annulé : rien n'a été mis à jour.	Abgebrochen: Nichts wurde aktualisiert.
+Tous tes logiciels que winget connaît sont à jour.	Alle deine Programme, die winget kennt, sind aktuell.
+Tout est à jour à {*}.	Alles aktuell um {0}.
+{*} logiciels ont une mise à jour.	{0} Programme haben ein Update.
+{*} logiciel a une mise à jour.	{0} Programm hat ein Update.
+winget n'a pas répondu en 4 minutes : réessaie plus tard.	winget hat in 4 Minuten nicht geantwortet: Versuche es später erneut.
+winget n'a pas pu donner la liste des mises à jour (code 0x{*}). Vérifie ta connexion à Internet, puis réessaie.	winget konnte die Liste der Updates nicht liefern (Code 0x{0}). Prüfe deine Internetverbindung, dann versuche es erneut.
+{0} logiciels ont une mise à jour	{0} Programme haben ein Update
+{0} logiciel a une mise à jour	{0} Programm hat ein Update
+Coche ceux à mettre à jour. Tout se fait en silence, l'avancement s'affiche dans Tweakium.	Hake die an, die aktualisiert werden sollen. Alles läuft still, der Fortschritt steht in Tweakium.
+Mettre à jour {0} logiciels	{0} Programme aktualisieren
+Mettre à jour {0} logiciel	{0} Programm aktualisieren
+winget le laisse de côté quand il met tout à jour : coche-le si tu le veux.	winget lässt es aus, wenn es alles aktualisiert: Hake es an, wenn du es willst.
+=== {*} ===	=== {0} ===
+{*} sur {*} mis à jour.	{0} von {1} aktualisiert.
+Pas mis à jour : {*}	Nicht aktualisiert: {0}
+Montre ceux qui ont une nouvelle version : tu choisis.	Zeigt die mit einer neuen Version: Du wählst aus.
+Voir les mises à jour	Updates anzeigen
