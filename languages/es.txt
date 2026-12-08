@@ -7645,3 +7645,9 @@ Pas mis à jour : {*}	No actualizado: {0}
 Montre ceux qui ont une nouvelle version : tu choisis.	Muestra los que tienen una versión nueva: tú eliges.
 Voir les mises à jour	Ver las actualizaciones
 ▶ Mises à jour (winget)	▶ Actualizaciones (winget)
+Ouvert en ce moment	Abierto ahora mismo
+{*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-la avant de valider pour la nettoyer aussi.	{0}: Tweakium no toca los archivos de una aplicación abierta. Ciérrala antes de confirmar para limpiarla también.
+{*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-les avant de valider pour les nettoyer aussi.	{0}: Tweakium no toca los archivos de una aplicación abierta. Ciérralas antes de confirmar para limpiarlas también.
+Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	Aplicación abierta, así que no se ha tocado: {0}. Ciérrala y vuelve a lanzar la limpieza.
+Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Aplicaciones abiertas, así que no se han tocado: {0}. Ciérralas y vuelve a lanzar la limpieza.
+Nettoyage : ouvert, donc pas touché : {*}.	Limpieza: abierto, así que no se ha tocado: {0}.

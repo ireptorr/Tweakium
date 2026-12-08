@@ -11,6 +11,10 @@
 // - Analyser : plusieurs règles à la fois (le disque répond plus vite), les nettoyeurs de Windows un par un à côté ;
 // - Protege / Sensible : dossiers jamais touchés (Documents, Images, Bureau, Téléchargements, OneDrive, Defender, journaux
 //   d'événements, dossier de Tweakium…) ;
+// - AppliOuverte / Effacer : rien n'est effacé dans le dossier d'une appli ouverte (Chrome, Edge, Firefox, Discord… : leur
+//   fichier « lockfile » ou « parent.lock » est tenu), ni un fichier qu'une appli tient ouvert, même en le laissant effaçable.
+//   Le 08/12/2026, vider le cache de Chrome pendant qu'il tournait l'a laissé écrire dans un dossier disparu : pages sans
+//   CSS ni images jusqu'à sa relance ;
 // - Gestionnaires : les nettoyeurs de Windows (ceux du « Nettoyage de disque ») appelés directement par COM, chacun avec
 //   un temps maximum. Plus de cleanmgr.exe : il restait bloqué sur les rapports d'erreurs quand leur service est coupé.
 using System;
@@ -76,6 +80,7 @@ namespace Tweakium
         public long Octets;
         public int Fichiers, EnCours, Refuses, Regles;
         public readonly List<string> Erreurs = new List<string>();
+        public readonly List<string> Ouvertes = new List<string>();   // applis ouvertes pendant le nettoyage : leurs fichiers n'ont pas été touchés
         public bool Arrete;
     }
 
@@ -538,6 +543,12 @@ namespace Tweakium
         };
         static readonly Regex reNomSensible = new Regex(@"^(cookies|login data|web data|history|local state|preferences|secure preferences|bookmarks|top sites|visited links|shortcuts|current session|current tabs|last session|last tabs|key[34]\.db|logins(-backup)?\.json|cookies\.sqlite|places\.sqlite|formhistory\.sqlite|signons\.sqlite|cert[89]\.db|sessionstore.*|session_.*|tabs_.*|wallet\.dat|.*\.kdbx|.*\.pfx|.*\.p12|.*\.ovpn)(-journal|-wal|-shm)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         static readonly Regex reNomSensible2 = new Regex(@"cookie|login data|web data|password|credential|device bound sessions|trust tokens", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Journal d'une base SQLite (« Favicons-journal », « x.db-wal »…) : il fait partie de la base tant qu'elle est là.
+        // L'effacer quand il garde une écriture pas finie (appli plantée) abîme la base.
+        static readonly Regex reJournalBase = new Regex(@"^(.+)-(journal|wal|shm)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Données des sites dans un navigateur (pas un cache) : les service workers et leurs abonnements aux notifications,
+        // le stockage « File System » des sites. Chrome les range avec les cookies (« Cookies et autres données des sites »).
+        static readonly string[] segmentsSites = { "service worker", "gcm store", "file system" };
 
         static volatile bool protegesPrets;   // lu sans verrou : Protege est appelé pour chaque dossier, par plusieurs fils
         static void PreparerProteges()
@@ -633,7 +644,114 @@ namespace Tweakium
             if (reNomSensible.IsMatch(nom) || reNomSensible2.IsMatch(nom)) return true;
             string bas = chemin.ToLowerInvariant();
             foreach (string s in segmentsSensibles) if (bas.Contains("\\" + s + "\\")) return true;
+            var j = reJournalBase.Match(nom);
+            if (j.Success)
+            {
+                try { if (File.Exists(Path.Combine(Path.GetDirectoryName(chemin) ?? "", j.Groups[1].Value))) return true; } catch { }
+            }
             return false;
+        }
+
+        // Ce qu'une règle ne touche jamais : les données de connexion (Sensible) et, pour un navigateur, les données des sites.
+        static bool Garde(RegleNettoyage r, string chemin)
+        {
+            if (Sensible(chemin)) return true;
+            if (r.Categorie != "Navigateurs") return false;
+            string bas = chemin.ToLowerInvariant();
+            foreach (string s in segmentsSites) if (bas.Contains("\\" + s + "\\")) return true;
+            return false;
+        }
+
+        // ===================== Appli ouverte : ses fichiers ne sont pas touchés =====================
+        // Une appli Chromium (Chrome, Edge, Brave, Opera, Vivaldi…), Electron (Discord, Teams…) ou WebView2 tient le fichier
+        // « lockfile » de son dossier de données tant qu'elle tourne ; Firefox et ses cousins tiennent « parent.lock » dans le
+        // dossier du profil, sous Roaming, alors que leur cache est sous Local : le même dossier de l'autre côté est regardé aussi.
+        static readonly string[] fichiersVerrou = { "lockfile", "parent.lock" };
+        static readonly ConcurrentDictionary<string, KeyValuePair<DateTime, bool>> verrous = new ConcurrentDictionary<string, KeyValuePair<DateTime, bool>>(StringComparer.OrdinalIgnoreCase);
+
+        // Le dossier de l'appli ouverte qui contient ce dossier (lui-même ou un dossier au-dessus), ou null.
+        public static string AppliOuverte(string dossier)
+        {
+            if (string.IsNullOrEmpty(dossier) || dossier.StartsWith(@"\\")) return null;
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData).TrimEnd('\\');
+            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData).TrimEnd('\\');
+            string d = dossier.TrimEnd('\\');
+            for (int i = 0; i < 12 && d != null && d.Length > 3 && !Racine(d); i++)
+            {
+                if (Tenu(d)) return d;
+                string autre = Sous(d, local) && local.Length > 0 ? roaming + d.Substring(local.Length)
+                             : Sous(d, roaming) && roaming.Length > 0 ? local + d.Substring(roaming.Length) : null;
+                if (autre != null && Tenu(autre)) return autre;
+                d = Path.GetDirectoryName(d);
+            }
+            return null;
+        }
+
+        // Vrai si un fichier de verrou de ce dossier est tenu par une appli (ouvert sans partage : refusé). Gardé 5 secondes :
+        // une règle regarde souvent les mêmes dossiers que la précédente.
+        static bool Tenu(string d)
+        {
+            KeyValuePair<DateTime, bool> v;
+            if (verrous.TryGetValue(d, out v) && (DateTime.UtcNow - v.Key).TotalSeconds < 5) return v.Value;
+            bool tenu = false;
+            foreach (string n in fichiersVerrou)
+            {
+                string f = Path.Combine(d, n);
+                try
+                {
+                    if (!File.Exists(f)) continue;
+                    using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+                }
+                catch (IOException e)
+                {
+                    int code = e.HResult & 0xFFFF;
+                    if (code == 32 || code == 33) { tenu = true; break; }   // partage refusé : l'appli le tient
+                }
+                catch { }
+            }
+            verrous[d] = new KeyValuePair<DateTime, bool>(DateTime.UtcNow, tenu);
+            return tenu;
+        }
+
+        // Applis ouvertes en ce moment parmi celles de ces règles (d'après les dossiers trouvés par l'analyse).
+        public static List<string> Ouvertes(IEnumerable<RegleNettoyage> liste)
+        {
+            var l = new List<string>();
+            foreach (var r in liste)
+            {
+                if (r.Gestionnaire != null || r.Analyse == null || l.Contains(r.Titre)) continue;
+                if (r.Analyse.Dossiers.Keys.ToList().Any(d => AppliOuverte(d) != null)) l.Add(r.Titre);
+            }
+            return l;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string nom, uint acces, uint partage, IntPtr securite, uint creation, uint options, IntPtr modele);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool SetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle h, int classe, ref byte effacer, uint taille);
+
+        public enum Effacement { Fait, EnCours, Refuse, Absent }
+
+        // Efface un fichier seulement si aucune appli ne le tient ouvert. File.Delete efface aussi un fichier ouvert par une
+        // appli qui le laisse effaçable (le cache de Chrome) : ici il est d'abord ouvert sans partage, ce qu'une appli qui le
+        // tient fait échouer, puis marqué « à effacer » et fermé.
+        public static Effacement Effacer(string chemin)
+        {
+            string p = chemin.Length >= 240 && !chemin.StartsWith(@"\\") ? @"\\?\" + chemin : chemin;
+            using (var h = CreateFileW(p, 0x00010000 /* DELETE */, 0 /* aucun partage */, IntPtr.Zero, 3 /* OPEN_EXISTING */, 0x00200000 /* le lien lui-même */, IntPtr.Zero))
+            {
+                if (h.IsInvalid)
+                {
+                    int e = Marshal.GetLastWin32Error();
+                    if (e == 32 || e == 33) return Effacement.EnCours;
+                    if (e == 2 || e == 3) return Effacement.Absent;
+                    return Effacement.Refuse;
+                }
+                byte oui = 1;
+                // Refusé ici : un programme lancé depuis ce fichier (ou en lecture seule).
+                if (!SetFileInformationByHandle(h, 4 /* FileDispositionInfo */, ref oui, 1)) return Marshal.GetLastWin32Error() == 5 ? Effacement.EnCours : Effacement.Refuse;
+            }
+            return Effacement.Fait;
         }
 
         // ===================== Détection : l'appli est-elle sur ce PC ? =====================
@@ -811,7 +929,8 @@ namespace Tweakium
 
         // ===================== Parcours des fichiers d'une règle =====================
         // surFichier(fichier, dossierDeBase) ; dossiers : les dossiers à retirer s'ils sont vides (REMOVESELF), du plus profond au moins profond.
-        static void Parcourir(RegleNettoyage r, Action<FileInfo, string> surFichier, List<string> dossiers, Func<bool> arret, AnalyseNettoyage a)
+        // sauter(dossierDeBase) : vrai pour ne pas y entrer (appli ouverte, au nettoyage).
+        static void Parcourir(RegleNettoyage r, Action<FileInfo, string> surFichier, List<string> dossiers, Func<bool> arret, AnalyseNettoyage a, Func<string, bool> sauter = null)
         {
             DateTime limite = DateTime.Now.AddHours(-2);
             foreach (var k in r.Fichiers)
@@ -828,6 +947,7 @@ namespace Tweakium
                         bool tout = k.Motifs.Any(x => x == "*" || x == "*.*");
                         if (racine && (k.Recurse || tout)) continue;   // jamais tout le contenu d'une racine
                         try { var di = new DirectoryInfo(d); if (Lien(di)) continue; } catch { continue; }
+                        if (sauter != null && sauter(d)) continue;
                         Descendre(r, k, d, d, surFichier, dossiers, arret, limite, a, 0);
                         if (k.RetirerDossiers && dossiers != null && !racine) dossiers.Add(d);
                     }
@@ -848,7 +968,7 @@ namespace Tweakium
                     var sd = i as DirectoryInfo;
                     if (sd != null)
                     {
-                        if (!k.Recurse || Lien(sd) || Protege(sd.FullName) || Sensible(sd.FullName + "\\x")) continue;
+                        if (!k.Recurse || Lien(sd) || Protege(sd.FullName) || Garde(r, sd.FullName + "\\x")) continue;
                         // Corbeille : seulement la tienne (celle que Windows vide), pas celle des autres comptes du PC.
                         if (profondeur == 0 && r.Id == IdCorbeille && sd.Name.StartsWith("S-", StringComparison.OrdinalIgnoreCase) && !sd.Name.Equals(MonSid, StringComparison.OrdinalIgnoreCase)) continue;
                         Descendre(r, k, baseDossier, sd.FullName, surFichier, dossiers, arret, limite, a, profondeur + 1);
@@ -859,7 +979,7 @@ namespace Tweakium
                     if (f == null || Lien(f)) continue;
                     if (f.Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;   // apparence du dossier : jamais
                     if (!k.Motifs.Any(m => Correspond(f.Name, m))) continue;
-                    if (Sensible(f.FullName) || Exclu(r, f)) continue;
+                    if (Garde(r, f.FullName) || Exclu(r, f)) continue;
                     if (r.Recents && f.LastWriteTime > limite) continue;
                     surFichier(f, baseDossier);
                 }
@@ -1057,6 +1177,7 @@ namespace Tweakium
                         else
                         {
                             var dossiers = new List<string>();
+                            bool ouverte = false;
                             Parcourir(r, delegate (FileInfo f, string bd)
                             {
                                 long t = 0;
@@ -1064,14 +1185,26 @@ namespace Tweakium
                                 try
                                 {
                                     if ((f.Attributes & FileAttributes.ReadOnly) != 0) f.Attributes &= ~FileAttributes.ReadOnly;
-                                    f.Delete();
-                                    b.Octets += t; b.Fichiers++;
+                                    switch (Effacer(f.FullName))
+                                    {
+                                        case Effacement.Fait: b.Octets += t; b.Fichiers++; break;
+                                        case Effacement.EnCours: b.EnCours++; break;
+                                        case Effacement.Refuse: b.Refuses++; break;
+                                    }
                                 }
                                 catch (UnauthorizedAccessException) { b.Refuses++; }
                                 catch (IOException) { b.EnCours++; }
                                 catch { b.Refuses++; }
                                 if (o != null && (b.Fichiers & 63) == 0) Progression.Octets(o, Math.Min(prevu, faitAvant + (b.Octets - avant)), prevu, true);
-                            }, dossiers, arret, null);
+                            }, dossiers, arret, null, delegate (string d)
+                            {
+                                // Appli ouverte (Chrome, Discord…) : rien dans son dossier. Vider son cache pendant qu'elle s'en sert
+                                // la laisse écrire dans un dossier disparu (pages sans CSS ni images jusqu'à sa relance).
+                                if (AppliOuverte(d) == null) return false;
+                                ouverte = true;
+                                return true;
+                            });
+                            if (ouverte && !b.Ouvertes.Contains(r.Titre)) b.Ouvertes.Add(r.Titre);
                             // Dossiers vidés (REMOVESELF) : retirés seulement s'ils sont vides, du plus profond au moins profond.
                             foreach (string d in dossiers.Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length))
                             {
@@ -1088,6 +1221,7 @@ namespace Tweakium
             }
             finally { enCours = false; }
             Journal.Ecrire("Nettoyage : " + U.Taille(b.Octets) + " libérés (" + b.Fichiers + " fichiers supprimés, " + b.EnCours + " en cours d'utilisation laissés).", "Info");
+            if (b.Ouvertes.Count > 0) Journal.Ecrire("Nettoyage : ouvert, donc pas touché : " + string.Join(", ", b.Ouvertes.ToArray()) + ".", "Info");
             foreach (string e in b.Erreurs.Take(10)) Journal.Ecrire("Nettoyage : " + e, "Attention");
             return b;
         }
@@ -1103,7 +1237,8 @@ namespace Tweakium
 
         // Fenêtre « Nettoyer le PC ? » : la taille, ce qui part (les plus gros d'abord), ce qui n'est jamais touché.
         // Textes en français : la fenêtre les traduit (les tailles sont déjà dans la langue choisie).
-        public static ContenuBoite Confirmation(IList<RegleNettoyage> liste, bool depuisAccueil)
+        // ouvertes : les applis ouvertes à signaler (null : regardées sur le disque).
+        public static ContenuBoite Confirmation(IList<RegleNettoyage> liste, bool depuisAccueil, List<string> ouvertes = null)
         {
             var avec = liste.Where(r => r.Analyse != null && r.Analyse.Octets != 0).OrderByDescending(r => r.Analyse.Octets).ToList();
             long total = avec.Where(r => r.Analyse.Octets > 0).Sum(r => r.Analyse.Octets);
@@ -1130,6 +1265,10 @@ namespace Tweakium
             var savoir = avec.Where(r => r.Niveau != "S" && !string.IsNullOrEmpty(r.Consequence)).OrderByDescending(r => r.Niveau == "C")
                              .Select(r => "• " + Libelle(r) + " : " + r.Consequence).Distinct().Take(6).ToArray();
             if (savoir.Length > 0) c.Blocs.Add(new[] { "À savoir", string.Join("\n", savoir) });
+            // Applis ouvertes : leurs fichiers seront laissés, autant le dire avant (le temps de les fermer).
+            if (ouvertes == null) ouvertes = Ouvertes(avec);
+            if (ouvertes.Count == 1) c.Blocs.Add(new[] { "Ouvert en ce moment", ouvertes[0] + " : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-la avant de valider pour la nettoyer aussi." });
+            else if (ouvertes.Count > 1) c.Blocs.Add(new[] { "Ouvert en ce moment", string.Join(", ", ouvertes.ToArray()) + " : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-les avant de valider pour les nettoyer aussi." });
             c.Blocs.Add(new[] { "Jamais touché", TexteJamais });
             if (depuisAccueil) c.Blocs.Add(new[] { "Pas coché ici", "Windows.old, la copie pour « Réinitialiser ce PC », les anciens pilotes et mises à jour : tu peux les choisir sur la page Nettoyage." });
             if (depuisAccueil) c.Choix.Add(new Choix("Choisir sur la page", MessageBoxResult.No) { Lien = true, Glyphe = "E8FD" });
@@ -1139,7 +1278,7 @@ namespace Tweakium
         }
 
         // Captures : la confirmation de la tuile avec des tailles d'exemple (rien n'est lu sur le disque).
-        public static ContenuBoite ConfirmationExemple()
+        public static ContenuBoite ConfirmationExemple(List<string> ouvertes = null)
         {
             var tailles = new Dictionary<string, long>
             {
@@ -1158,7 +1297,7 @@ namespace Tweakium
                 copie.Analyse.Octets = kv.Value;
                 l.Add(copie);
             }
-            return Confirmation(l, true);
+            return Confirmation(l, true, ouvertes ?? new List<string>());
         }
 
         // « Google Chrome · Cache », « Fichiers temporaires de Windows » (en français : traduit à l'affichage, morceau par morceau).
@@ -1173,6 +1312,8 @@ namespace Tweakium
             if (Programme.Simulation) return "Simulation : " + U.Taille(b.Octets) + " seraient partis, rien n'a été supprimé.";
             string s = U.Taille(b.Octets) + " libérés.";
             if (b.EnCours > 0) s += "\n" + b.EnCours + " fichiers ouverts par une appli sont restés : ferme-la, puis relance le nettoyage.";
+            if (b.Ouvertes.Count == 1) s += "\nAppli ouverte, donc pas touchée : " + b.Ouvertes[0] + ". Ferme-la, puis relance le nettoyage.";
+            else if (b.Ouvertes.Count > 1) s += "\nApplis ouvertes, donc pas touchées : " + string.Join(", ", b.Ouvertes.ToArray()) + ". Ferme-les, puis relance le nettoyage.";
             return s;
         }
 
@@ -1252,6 +1393,35 @@ namespace Tweakium
                     V(ok && bilan.Fichiers == 4, "nettoyage d'un dossier d'essai : " + bilan.Fichiers + " fichiers supprimés, le reste gardé, dossier vidé retiré");
                 }
                 try { Directory.Delete(d, true); } catch { }
+
+                // Appli ouverte et fichier tenu ouvert, dans un dossier à part (seulement des fichiers créés ici, même en simulation).
+                // Comme Chrome : « lockfile » ouvert en écriture, partagé en lecture ; fichiers du cache ouverts en les laissant effaçables.
+                string o = Path.Combine(Path.GetTempPath(), "tweakium-essai-ouvert-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                string ud = Path.Combine(o, "User Data"), cacheEssai = Path.Combine(ud, @"Default\Cache\Cache_Data");
+                Directory.CreateDirectory(cacheEssai);
+                Directory.CreateDirectory(Path.Combine(ud, @"Default\Service Worker\CacheStorage"));
+                string fTenu = Path.Combine(cacheEssai, "f_000001"), fLibre = Path.Combine(cacheEssai, "f_000002");
+                foreach (string f in new[] { fTenu, fLibre, Path.Combine(ud, @"Default\Favicons"), Path.Combine(ud, @"Default\Favicons-journal"), Path.Combine(ud, @"Default\Vieux-journal") })
+                    File.WriteAllText(f, "essai");
+                using (new FileStream(Path.Combine(ud, "lockfile"), FileMode.Create, FileAccess.Write, FileShare.Read))
+                {
+                    verrous.Clear();
+                    V(AppliOuverte(Path.Combine(ud, @"Default\Cache")) != null && AppliOuverte(Path.Combine(o, "autre")) == null, "appli ouverte (son « lockfile » tenu) : vue depuis ses sous-dossiers, pas ailleurs");
+                }
+                verrous.Clear();
+                V(AppliOuverte(Path.Combine(ud, @"Default\Cache")) == null, "appli fermée (« lockfile » resté, plus tenu) : plus vue comme ouverte");
+                Effacement eTenu;
+                using (new FileStream(fTenu, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) eTenu = Effacer(fTenu);
+                var eLibre = Effacer(fLibre);
+                V(eTenu == Effacement.EnCours && File.Exists(fTenu) && eLibre == Effacement.Fait && !File.Exists(fLibre) && Effacer(fLibre) == Effacement.Absent,
+                  "fichier tenu ouvert par une appli (même effaçable, comme le cache de Chrome) : laissé ; fichier libre : effacé");
+                var nav = new RegleNettoyage { Nom = "Essai", Categorie = "Navigateurs" };
+                var autreAppli = new RegleNettoyage { Nom = "Essai", Categorie = "Applications" };
+                string sw = Path.Combine(ud, @"Default\Service Worker\CacheStorage\x");
+                V(Garde(nav, sw) && !Garde(autreAppli, sw) && Garde(nav, Path.Combine(ud, @"Default\GCM Store\x")) && !Garde(nav, fTenu),
+                  "navigateur : service workers, notifications des sites et « File System » jamais touchés, son cache oui");
+                V(Sensible(Path.Combine(ud, @"Default\Favicons-journal")) && !Sensible(Path.Combine(ud, @"Default\Vieux-journal")), "journal d'une base SQLite gardé tant que sa base est là");
+                try { Directory.Delete(o, true); } catch { }
 
                 // Détection et analyse de la sélection sûre (lecture seule), avec un temps maximum.
                 var chrono = System.Diagnostics.Stopwatch.StartNew();
