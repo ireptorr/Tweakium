@@ -514,7 +514,7 @@ namespace Tweakium
             grilleTuiles.Margin = new Thickness(0, 12, -12, 0);
             grilleTuiles.Children.Add(Tuile("Jeu", "E945", Teinte.Citron, true, false, "Optimiser mon PC", "Dis-moi à quoi il sert : je coche ce qui va avec, et tu vois la liste avant.", OptimiserPC));
             grilleTuiles.Children.Add(Tuile("Nettoyer", "EA99", Teinte.Azur, false, false, "Nettoyer le PC", "Fichiers temporaires et caches. Corbeille et Téléchargements intacts.", Nettoyer));
-            grilleTuiles.Children.Add(Tuile("MAJ", "E895", Teinte.Ambre, false, false, "Mettre à jour mes logiciels", "Tout ce que winget connaît, d'un coup.", MettreAJour));
+            grilleTuiles.Children.Add(Tuile("MAJ", "E895", Teinte.Ambre, false, false, "Mettre à jour mes logiciels", "Montre ceux qui ont une nouvelle version : tu choisis.", MettreAJour));
             grilleTuiles.Children.Add(Tuile("Reparer", "E90F", Teinte.Menthe, false, false, "Réparer Windows", "Vérifie et répare les fichiers système (SFC et DISM).", Reparer));
             grilleTuiles.Children.Add(Tuile("Point", "EA18", Teinte.Pervenche, false, false, "Créer un point de restauration", "Une sauvegarde de Windows, au cas où.", CreerPoint));
             grilleTuiles.Children.Add(Tuile("Desinstaller", "E74D", Teinte.Fuchsia, false, true, "Désinstaller un logiciel", "Ouvre la page : proprement, avec les restes.", delegate { FenetrePrincipale.Instance.Montrer("Désinstaller"); }));
@@ -579,7 +579,7 @@ namespace Tweakium
             etat.Visibility = Visibility.Collapsed;
             bas.Children.Add(etat);
             // Le script lancé par cette tuile : sa barre (pourcentage, temps restant) à la place de « En cours… ».
-            string script = cle == "Nettoyer" ? "Nettoyage du PC" : (cle == "MAJ" ? "Mises à jour (winget)" : (cle == "Reparer" ? ActionReparer : null));
+            string script = cle == "Nettoyer" ? "Nettoyage du PC" : (cle == "MAJ" ? MisesAJourLogiciels.Titre : (cle == "Reparer" ? ActionReparer : null));
             if (script != null)
             {
                 var barre = new ZoneProgression(VueOperation.Taille.Mini, script);
@@ -759,12 +759,13 @@ namespace Tweakium
             });
         }
 
+        // « Mettre à jour mes logiciels » : d'abord la liste de ce qui a une nouvelle version, puis seulement ce qui est coché
+        // (MisesAJourLogiciels.cs). Avant, une question puis tout d'un coup (winget upgrade --all).
         void MettreAJour()
         {
-            string w = PageLogiciels.TrouverWinget();
-            if (w == null) { Journal.Ecrire("winget est introuvable. Page Outils : « Installer ou réparer winget », puis réessaie.", "Attention"); return; }
-            if (!U.Oui("Mettre à jour tous les logiciels que winget connaît (même ceux installés sans Tweakium) ?\n\nLes installations se font en silence : rien ne s'ouvre, l'avancement s'affiche dans le journal en bas.")) return;
-            LancerScript("MAJ", "Mises à jour (winget)", "& " + U.PSChaine(w) + " upgrade --all --silent --accept-source-agreements --accept-package-agreements --disable-interactivity");
+            if (tuilesOccupees.Contains("MAJ")) { Journal.Ecrire("Les mises à jour sont déjà en cours : suis-les sur la tuile ou dans le journal en bas.", "Attention"); return; }
+            MisesAJourLogiciels.Demarrer(delegate (string texte) { EtatTuile("MAJ", texte); },
+                                         delegate (string code) { LancerScript("MAJ", MisesAJourLogiciels.Titre, code); });
         }
 
         void Reparer()

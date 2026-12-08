@@ -335,6 +335,14 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 
 ## 6. Journal
 
+### 2026-12-08 · Software updates: a list to tick before updating
+
+The owner asked that "Mettre à jour mes logiciels" no longer updates everything at once after a yes/no question, but first shows which programs have an update.
+- **Window.** A Tweakium dialog (`FenetreTweakium`, 680 px), in the colour of the update tile (`--mark-amber`): 48 px mark chip, `--text-xl` title with the count, one `--text-secondary` sentence. The list is one card (`U.Carte`, scrolls past 420 px) with 1 px `--border-subtle` separators.
+- **Rows.** Checkbox, the program's own icon (catalogue logo, else its icon from Windows, else `E7B8`), the name in `--text-md` semi-bold, its winget id (and "Microsoft Store" when it comes from there) in `--text-muted` `--text-xs`, then on the right the current version in `--text-secondary`, arrow `E72A`, the new version in `--text-primary` semi-bold. A click anywhere on the row ticks it; `--bg-hover` on hover. Programs winget leaves out of "update all" are shown unticked with a one-line hint.
+- **Footer.** "Tout cocher" / "Tout décocher" links, "Annuler", and the only filled button (`BoutonAccent`) that says how many programs it will update; it is disabled with "Rien de coché" when nothing is ticked.
+- **States.** Searching, nothing to update and the update itself use the existing progress bar and journal; no Windows message box.
+
 ### 2026-12-07 · Custom title bar, startup screen and right-click menus
 
 The owner asked for the Windows title bar to go, replaced by one that belongs to the design, then for a cleaner startup screen and a right-click menu of the icon near the clock in the same style.

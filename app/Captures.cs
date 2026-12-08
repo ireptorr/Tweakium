@@ -172,6 +172,11 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-groupe-blanc", Boite = "nettoyage:groupe", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
+            // « Mettre à jour mes logiciels » : la liste à cocher (exemple, rien n'est lu ni lancé), dans les trois thèmes, et la
+            // question que la tuile posait avant (« maj-logiciels-avant »), pour l'avant / après.
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Accueil", Fichier = "maj-logiciels-" + th[1], Boite = "maj-logiciels", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "maj-logiciels-avant-noir", Boite = "maj-logiciels-avant", Attente = 1400 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Accueil", Fichier = "nettoyage-confirmer-blanc", Boite = "nettoyage:confirmer", Attente = 1400 });
             // Réinstallation : le profil emporté (« Changer »), l'étape 1 (source Microsoft repliée), l'étape 3 « Créer ton ISO »
             // (langue ajoutée dans l'ISO, sauvegarde à remettre, ce qui part avec Windows) et l'étape 4 « Créer la clé USB ».
@@ -721,6 +726,14 @@ namespace Tweakium
             else if (e.Boite == "editions")
             {
                 Boite.Construire(PageReinstallation.Editions(), null).Show();
+            }
+            else if (e.Boite == "maj-logiciels")
+            {
+                MisesAJourLogiciels.Exemple().Show();
+            }
+            else if (e.Boite == "maj-logiciels-avant")
+            {
+                Boite.Construire(Boite.ContenuQuestion(MisesAJourLogiciels.QuestionAvant, "Tweakium", MessageBoxButton.YesNo, MessageBoxImage.Question), null).Show();
             }
             else if (e.Boite == "nettoyage:confirmer")
             {

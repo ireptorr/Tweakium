@@ -915,6 +915,7 @@ exit 3
             foreach (var v in Progression.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in DemarrageCle.Verifications()) Verifier(v.Key, v.Value);
             foreach (var v in Surveillance.Verifications()) Verifier(v.Key, v.Value);
+            foreach (var v in MisesAJourLogiciels.Verifications()) Verifier(v.Key, v.Value);
 
             // 2 bis. Interrupteur direct, en simulation seulement : allumer un réglage vert puis l'éteindre.
             if (Programme.Simulation)
@@ -997,6 +998,7 @@ exit 3
                 TesterFenetreWeb();
                 TesterNotifications();
                 TesterSuiviDesinstalleur();
+                MisesAJourLogiciels.Essai(Verifier, L);   // vraie liste de winget ; sur GitHub, une vraie mise à jour (TWEAKIUM_ESSAI_MAJ)
                 EssaiIsoComplet();
             }, delegate
             {

@@ -39,6 +39,9 @@ on:
       cleanup:
         description: "Cleanup page analysis, for Defender tests: seq = one rule at a time, sansnav = without the browser rules (empty = normal)"
         default: ""
+      updates:
+        description: "yes = install older PuTTY and Notepad++ with winget first; the self-test lists the updates with Tweakium's own code, then really updates PuTTY only (the box left unticked keeps Notepad++ as it is)"
+        default: "no"
       titlebar:
         description: "before-after = drive the window of main then of this branch with the real mouse and keyboard (title bar, maximize, Snap, double-click, drag, resize, Win+arrows, right-click menus, startup screen) and print real screen images (runs only that test)"
         default: ""
@@ -317,6 +320,21 @@ jobs:
           }
           Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
             Where-Object { $_.DisplayName -match 'Notepad\+\+|WinMerge|PuTTY' } | Format-List DisplayName, UninstallString, InstallLocation
+      - name: Older apps to update during the self-test
+        if: inputs.updates == 'yes'
+        shell: powershell
+        run: |
+          # An older version of each (the 3rd newest that winget knows), as on a PC that has not been updated for a while.
+          foreach ($id in 'PuTTY.PuTTY', 'Notepad++.Notepad++') {
+            $v = @(winget show --id $id -e --versions --accept-source-agreements --disable-interactivity | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '^\d+(\.\d+)+$' })
+            Write-Host "$id, versions known by winget: $(($v | Select-Object -First 6) -join ', ')"
+            if ($v.Count -lt 3) { throw "No older version of $id found." }
+            winget install --id $id -e --version $v[2] --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Select-Object -Last 3
+            Write-Host "$id $($v[2]) installed: code $LASTEXITCODE"
+          }
+          # What winget itself shows (the text Tweakium reads), for the log.
+          winget upgrade --accept-source-agreements --disable-interactivity
+          exit 0
       - name: Self-test in simulation mode
         shell: powershell
         run: |
@@ -326,6 +344,8 @@ jobs:
           if ('${{ inputs.uninstall }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_DESINSTALLATION = 'Notepad++|/S;WinMerge|/VERYSILENT /SUPPRESSMSGBOXES /NORESTART;PuTTY|/qn' }
           Set-Content -LiteralPath "$d\langue.txt" -Value '${{ inputs.language }}' -Encoding ASCII
           if ('${{ inputs.cleanup }}' -ne '') { $env:TWEAKIUM_ESSAI_NETTOYAGE = '${{ inputs.cleanup }}' }
+          # Real software update (inputs.updates): PuTTY ticked and updated for real, Notepad++ left as it is.
+          if ('${{ inputs.updates }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_MAJ = 'PuTTY.PuTTY|Notepad++.Notepad++' }
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {
