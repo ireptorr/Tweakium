@@ -7624,7 +7624,8 @@ winget n'a pas pu donner la liste des mises à jour.	O winget não conseguiu dar
 winget n'a pas donné la liste	O winget não deu a lista
 Simulation : rien n'a été mis à jour.	Simulação: nada foi atualizado.
 Pas lancé : voir le journal.	Não iniciado: veja o log.
-Tweakium n'a pas su lire la liste de winget sur ce PC.\n\nMettre à jour d'un coup tout ce que winget connaît ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	O Tweakium não conseguiu ler a lista do winget neste PC.\n\nAtualizar de uma vez tudo o que o winget conhece? Nada abre: o progresso aparece no registro de baixo.
+Tweakium n'a pas su lire la liste de winget sur ce PC.	O Tweakium não conseguiu ler a lista do winget neste PC.
+Mettre à jour d'un coup tout ce que winget connaît ? Rien ne s'ouvre : l'avancement s'affiche dans le journal en bas.	Atualizar de uma vez tudo o que o winget conhece? Nada abre: o progresso aparece no registro de baixo.
 Annulé : rien n'a été mis à jour.	Cancelado: nada foi atualizado.
 Tous tes logiciels que winget connaît sont à jour.	Todos os seus programas que o winget conhece estão atualizados.
 Tout est à jour à {*}.	Tudo atualizado às {0}.
@@ -7643,3 +7644,4 @@ winget le laisse de côté quand il met tout à jour : coche-le si tu le veux.	O
 Pas mis à jour : {*}	Não atualizado: {0}
 Montre ceux qui ont une nouvelle version : tu choisis.	Mostra os que têm uma versão nova: você escolhe.
 Voir les mises à jour	Ver as atualizações
+▶ Mises à jour (winget)	▶ Atualizações (winget)
