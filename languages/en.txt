@@ -8382,3 +8382,9 @@ Désinstalleur introuvable : {*}	Uninstaller not found: {0}
 Le désinstalleur n'a pas fini au bout de 2 minutes.	The uninstaller didn't finish after 2 minutes.
 Le désinstalleur s'est arrêté avec le code {*}.	The uninstaller stopped with code {0}.
 Désinstallé : {*}	Uninstalled: {0}
+Ouvert en ce moment	Open right now
+{*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-la avant de valider pour la nettoyer aussi.	{0}: Tweakium doesn't touch the files of an open app. Close it before confirming to clean it too.
+{*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-les avant de valider pour les nettoyer aussi.	{0}: Tweakium doesn't touch the files of an open app. Close them before confirming to clean them too.
+Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	App open, so not touched: {0}. Close it, then run the cleanup again.
+Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Apps open, so not touched: {0}. Close them, then run the cleanup again.
+Nettoyage : ouvert, donc pas touché : {*}.	Cleanup: open, so not touched: {0}.
