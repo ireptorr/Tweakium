@@ -7645,6 +7645,37 @@ Pas mis à jour : {*}	No actualizado: {0}
 Montre ceux qui ont une nouvelle version : tu choisis.	Muestra los que tienen una versión nueva: tú eliges.
 Voir les mises à jour	Ver las actualizaciones
 ▶ Mises à jour (winget)	▶ Actualizaciones (winget)
+Capture d'écran ultra légère : zone, écran ou GIF, annotations, envoi en un clic ; marche aussi dans les jeux.	Capturas de pantalla ultraligeras: zona, pantalla o GIF, anotaciones, envío en un clic; funciona también en los juegos.
+Installation (GitHub)	Instalación (GitHub)
+Désinstallation (GitHub)	Desinstalación (GitHub)
+Déjà installé sur ce PC.	Ya instalado en este PC.
+Pas dans winget : téléchargé depuis les versions publiées sur GitHub (github.com/{*}), fichier vérifié par son empreinte SHA-256.	No está en winget: se descarga de las versiones publicadas en GitHub (github.com/{0}), archivo verificado por su huella SHA-256.
+Installer 1 logiciel avec winget ?	¿Instalar 1 programa con winget?
+Installer {*} logiciels avec winget ?	¿Instalar {0} programas con winget?
+Installer 1 logiciel ?	¿Instalar 1 programa?
+Installer {*} logiciels ?	¿Instalar {0} programas?
+Désinstaller 1 logiciel ?	¿Desinstalar 1 programa?
+Désinstaller {*} logiciels ?	¿Desinstalar {0} programas?
+Pas dans le catalogue de Tweakium, ignoré : {*}	No está en el catálogo de Tweakium, omitido: {0}
+{*} : déjà en cours, attends la fin.	{0}: ya en curso, espera a que termine.
+Pas installé : {*} ({*})	No instalado: {0} ({1})
+Pas désinstallé : {*} ({*})	No desinstalado: {0} ({1})
+GitHub n'a pas donné le fichier d'installation de {*}.	GitHub no dio el instalador de {0}.
+Le fichier d'installation de {*} ne vient pas de son dépôt GitHub.	El instalador de {0} no viene de su repositorio de GitHub.
+GitHub n'a pas donné l'empreinte de ce fichier : installation refusée par prudence.	GitHub no dio la huella de este archivo: instalación rechazada por precaución.
+{*} : recherche de la dernière version sur GitHub…	{0}: buscando la última versión en GitHub…
+Téléchargement de {*}…	Descargando {0}…
+Installation de {*}…	Instalando {0}…
+Désinstallation de {*}…	Desinstalando {0}…
+Le fichier reçu n'est pas l'installation de {*}.	El archivo descargado no es el instalador de {0}.
+L'installation n'a pas fini au bout de 5 minutes.	La instalación no terminó después de 5 minutos.
+L'installation s'est arrêtée avec le code {*}.	La instalación se detuvo con el código {0}.
+Introuvable dans « Programmes et fonctionnalités » après l'installation.	No aparece en «Programas y características» después de la instalación.
+{*} n'est pas installé sur ce PC.	{0} no está instalado en este PC.
+Désinstalleur introuvable : {*}	Desinstalador no encontrado: {0}
+Le désinstalleur n'a pas fini au bout de 2 minutes.	El desinstalador no terminó después de 2 minutos.
+Le désinstalleur s'est arrêté avec le code {*}.	El desinstalador se detuvo con el código {0}.
+Désinstallé : {*}	Desinstalado: {0}
 Ouvert en ce moment	Abierto ahora mismo
 {*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-la avant de valider pour la nettoyer aussi.	{0}: Tweakium no toca los archivos de una aplicación abierta. Ciérrala antes de confirmar para limpiarla también.
 {*} : Tweakium ne touche pas aux fichiers d'une appli ouverte. Ferme-les avant de valider pour les nettoyer aussi.	{0}: Tweakium no toca los archivos de una aplicación abierta. Ciérralas antes de confirmar para limpiarlas también.

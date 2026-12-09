@@ -191,7 +191,13 @@ namespace Tweakium
             }
             var logiciels = Selection.Logiciels.ToArray();
             if (logiciels.Length > 0 && U.Oui("Le profil contient aussi " + U.Pluriel(logiciels.Length, "logiciel", "logiciels") + ". Les installer maintenant (winget, sans fenêtre) ?"))
-                Moteur.Appeler("Start-MoteurWinget", Moteur.P("Ids", logiciels, "Verbe", "install"));
+            {
+                // Ceux publiés sur GitHub (hors winget) sont installés par Tweakium lui-même (LogicielsGitHub.cs).
+                var winget = logiciels.Where(x => !LogicielsGitHub.Est(x)).ToArray();
+                var github = logiciels.Where(LogicielsGitHub.Est).ToList();
+                if (winget.Length > 0) Moteur.Appeler("Start-MoteurWinget", Moteur.P("Ids", winget, "Verbe", "install"));
+                if (github.Count > 0) LogicielsGitHub.Lancer(github, true);
+            }
         }
 
         static void CompteRendu(int lances, int enAttente)

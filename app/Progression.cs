@@ -68,6 +68,8 @@ namespace Tweakium
             { "Après réinstallation", new[] { Teinte.Ciel, "E777" } },
             { "Installation (winget)", new[] { Teinte.Azur, "E896" } },
             { "Désinstallation (winget)", new[] { Teinte.Fuchsia, "E74D" } },
+            { LogicielsGitHub.TitreInstallation, new[] { Teinte.Azur, "E896" } },
+            { LogicielsGitHub.TitreDesinstallation, new[] { Teinte.Fuchsia, "E74D" } },
             { "Mises à jour (winget)", new[] { Teinte.Ambre, "E895" } },
             { "Nettoyage du PC", new[] { Teinte.Azur, "EA99" } },
             { "Nettoyage", new[] { Teinte.Azur, "EA99" } },

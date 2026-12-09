@@ -180,7 +180,9 @@ namespace Tweakium
             }
             blocs.Placer(elements);
             // Installations, désinstallations et mises à jour winget en cours : leur barre en haut de la page.
-            var barres = Progression.Zone("Installation (winget)", "Désinstallation (winget)", MisesAJourLogiciels.Titre);
+            // Logiciels publiés sur GitHub (hors winget, LogicielsGitHub.cs) : leur propre barre.
+            var barres = Progression.Zone("Installation (winget)", "Désinstallation (winget)", MisesAJourLogiciels.Titre,
+                                          LogicielsGitHub.TitreInstallation, LogicielsGitHub.TitreDesinstallation);
             barres.Margin = new Thickness(0, 0, 0, 2);
             Liste.Children.Add(barres);
             Liste.Children.Add(blocs.Zone);
@@ -258,7 +260,7 @@ namespace Tweakium
             // Étiquette « Installé » (montrée une fois la liste de winget lue).
             var badge = U.Pastille("Installé", Coul.Vert);
             badge.Margin = new Thickness(10, 0, 6, 0);
-            badge.ToolTip = L.T("Déjà installé sur ce PC (d'après winget).");
+            badge.ToolTip = L.T(LogicielsGitHub.Est(a.Winget) ? "Déjà installé sur ce PC." : "Déjà installé sur ce PC (d'après winget).");
             badge.Visibility = l.Installe ? Visibility.Visible : Visibility.Collapsed;
             l.Badge = badge;
             U.Cellule(g, cb, 0); U.Cellule(g, ic, 1); U.Cellule(g, textes, 2); U.Cellule(g, badge, 3); U.Cellule(g, lien, 4);
@@ -269,7 +271,10 @@ namespace Tweakium
             Detail.InfoBulle(cadre, a.Nom, delegate
             {
                 var pastilles = l.Installe ? new[] { Detail.P(a.Categorie, Coul.Neutre), Detail.P("Déjà installé", Coul.Neutre) } : new[] { Detail.P(a.Categorie, Coul.Neutre) };
-                return Detail.Carte(a.Nom, pastilles, a.Description, "", "Identifiant winget : " + a.Winget + "\nSite officiel : " + a.Lien);
+                string source = LogicielsGitHub.Est(a.Winget)
+                    ? "Pas dans winget : téléchargé depuis les versions publiées sur GitHub (github.com/" + LogicielsGitHub.Depot(a.Winget) + "), fichier vérifié par son empreinte SHA-256."
+                    : "Identifiant winget : " + a.Winget + "\nSite officiel : " + a.Lien;
+                return Detail.Carte(a.Nom, pastilles, a.Description, "", source);
             });
             cadre.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
             {
@@ -332,9 +337,14 @@ namespace Tweakium
             var ids = Coches();
             if (ids.Count == 0) { Journal.Ecrire("Coche au moins un logiciel.", "Attention"); return; }
             bool installer = verbe == "install";
-            string msg = (installer ? "Installer " : "Désinstaller ") + U.Pluriel(ids.Count, "logiciel", "logiciels") + (installer ? " avec winget" : "") + " ?\n\n" + string.Join("\n", ids.ToArray());
+            // Ceux publiés sur GitHub (hors winget) sont installés par Tweakium lui-même (LogicielsGitHub.cs).
+            var github = ids.Where(LogicielsGitHub.Est).ToList();
+            var winget = ids.Where(x => !LogicielsGitHub.Est(x)).ToList();
+            string msg = (installer ? "Installer " : "Désinstaller ") + U.Pluriel(ids.Count, "logiciel", "logiciels") + (installer && github.Count == 0 ? " avec winget" : "") + " ?\n\n"
+                         + string.Join("\n", winget.Concat(github.Select(x => LogicielsGitHub.Libelle(x))).ToArray());
             if (!U.Oui(msg, installer ? MessageBoxImage.Question : MessageBoxImage.Warning)) return;
-            Moteur.Appeler("Start-MoteurWinget", Moteur.P("Ids", ids.ToArray(), "Verbe", verbe));
+            if (winget.Count > 0) Moteur.Appeler("Start-MoteurWinget", Moteur.P("Ids", winget.ToArray(), "Verbe", verbe));
+            if (github.Count > 0) LogicielsGitHub.Lancer(github, installer);
         }
 
         // ----- Logiciels déjà installés : « winget export » donne leurs identifiants exacts (lu en arrière-plan) -----
@@ -349,25 +359,39 @@ namespace Tweakium
         {
             if (lectureInstalles) return;
             string w = TrouverWinget();
-            if (w == null) return;
+            // Ceux publiés sur GitHub ne sont pas dans la liste de winget : leur clé de « Programmes et fonctionnalités » est lue.
+            var idsGitHub = lignes.Select(l => l.A.Winget).Where(LogicielsGitHub.Est).ToList();
+            if (w == null && idsGitHub.Count == 0) return;
             lectureInstalles = true;
             HashSet<string> trouves = null;
-            U.Fond(delegate { trouves = IdsInstalles(w); }, delegate
+            var github = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            U.Fond(delegate
+            {
+                foreach (string id in idsGitHub) if (LogicielsGitHub.Installe(id)) github.Add(id);
+                if (w != null) trouves = IdsInstalles(w);
+            }, delegate
             {
                 lectureInstalles = false;
-                if (trouves == null) return;
-                installes = trouves;
-                luA = DateTime.Now;
+                if (trouves != null)
+                {
+                    installes = trouves;
+                    luA = DateTime.Now;
+                }
                 int n = 0;
                 foreach (var l in lignes)
                 {
                     string id = l.A.Winget ?? "";
-                    if (id.StartsWith("msstore:", StringComparison.OrdinalIgnoreCase)) id = id.Substring(8);
-                    l.Installe = installes.Contains(id);
+                    if (LogicielsGitHub.Est(id)) l.Installe = github.Contains(id);
+                    else if (trouves == null) continue;
+                    else
+                    {
+                        if (id.StartsWith("msstore:", StringComparison.OrdinalIgnoreCase)) id = id.Substring(8);
+                        l.Installe = installes.Contains(id);
+                    }
                     if (l.Installe) n++;
                     if (l.Badge != null) l.Badge.Visibility = l.Installe ? Visibility.Visible : Visibility.Collapsed;
                 }
-                Programme.Trace("logiciels déjà installés (winget) : " + n);
+                Programme.Trace("logiciels déjà installés (winget et GitHub) : " + n);
             });
         }
 
