@@ -86,6 +86,9 @@ namespace Tweakium
             // Champ de recherche rempli (la petite croix qui l'efface).
             plan.Add(new Etape { Theme = "Noir", Page = "Désinstaller", Fichier = "recherche-croix-noir", Recherche = "nv", Attente = 2600 });
             plan.Add(new Etape { Theme = "Blanc", Page = "Navigateurs", Fichier = "recherche-croix-blanc", Recherche = "Copilot", Attente = 2000 });
+            // Page Installer filtrée sur les outils de capture d'écran (ShareX, OBS, ScreenApp…).
+            plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "installer-capture-noir", Recherche = "capture", Attente = 2600 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Logiciels", Fichier = "installer-capture-blanc", Recherche = "capture", Attente = 2600 });
             // Pages refaites au style des cartes de couleur : Diagnostic, Mesures, Pilotes, Installer et Menu clic droit, en haut et en bas.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
             {
