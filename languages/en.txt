@@ -8351,3 +8351,34 @@ Pas mis à jour : {*}	Not updated: {0}
 Montre ceux qui ont une nouvelle version : tu choisis.	Shows the ones with a new version: you choose.
 Voir les mises à jour	See the updates
 ▶ Mises à jour (winget)	▶ Updates (winget)
+Capture d'écran ultra légère : zone, écran ou GIF, annotations, envoi en un clic ; marche aussi dans les jeux.	Ultra-light screenshot tool: region, screen or GIF, annotations, one-click upload; works over games too.
+Installation (GitHub)	Install (GitHub)
+Désinstallation (GitHub)	Uninstall (GitHub)
+Déjà installé sur ce PC.	Already installed on this PC.
+Pas dans winget : téléchargé depuis les versions publiées sur GitHub (github.com/{*}), fichier vérifié par son empreinte SHA-256.	Not in winget: downloaded from the releases published on GitHub (github.com/{0}), file checked by its SHA-256 fingerprint.
+Installer 1 logiciel avec winget ?	Install 1 program with winget?
+Installer {*} logiciels avec winget ?	Install {0} programs with winget?
+Installer 1 logiciel ?	Install 1 program?
+Installer {*} logiciels ?	Install {0} programs?
+Désinstaller 1 logiciel ?	Uninstall 1 program?
+Désinstaller {*} logiciels ?	Uninstall {0} programs?
+Pas dans le catalogue de Tweakium, ignoré : {*}	Not in Tweakium's catalog, skipped: {0}
+{*} : déjà en cours, attends la fin.	{0}: already running, wait until it's done.
+Pas installé : {*} ({*})	Not installed: {0} ({1})
+Pas désinstallé : {*} ({*})	Not uninstalled: {0} ({1})
+GitHub n'a pas donné le fichier d'installation de {*}.	GitHub didn't give the installer of {0}.
+Le fichier d'installation de {*} ne vient pas de son dépôt GitHub.	The installer of {0} doesn't come from its GitHub repository.
+GitHub n'a pas donné l'empreinte de ce fichier : installation refusée par prudence.	GitHub didn't give this file's fingerprint: installation refused to be safe.
+{*} : recherche de la dernière version sur GitHub…	{0}: looking for the latest version on GitHub…
+Téléchargement de {*}…	Downloading {0}…
+Installation de {*}…	Installing {0}…
+Désinstallation de {*}…	Uninstalling {0}…
+Le fichier reçu n'est pas l'installation de {*}.	The downloaded file isn't the installer of {0}.
+L'installation n'a pas fini au bout de 5 minutes.	The installation didn't finish after 5 minutes.
+L'installation s'est arrêtée avec le code {*}.	The installation stopped with code {0}.
+Introuvable dans « Programmes et fonctionnalités » après l'installation.	Not found in “Programs and Features” after the installation.
+{*} n'est pas installé sur ce PC.	{0} isn't installed on this PC.
+Désinstalleur introuvable : {*}	Uninstaller not found: {0}
+Le désinstalleur n'a pas fini au bout de 2 minutes.	The uninstaller didn't finish after 2 minutes.
+Le désinstalleur s'est arrêté avec le code {*}.	The uninstaller stopped with code {0}.
+Désinstallé : {*}	Uninstalled: {0}

@@ -7645,3 +7645,34 @@ Pas mis à jour : {*}	Nicht aktualisiert: {0}
 Montre ceux qui ont une nouvelle version : tu choisis.	Zeigt die mit einer neuen Version: Du wählst aus.
 Voir les mises à jour	Updates anzeigen
 ▶ Mises à jour (winget)	▶ Updates (winget)
+Capture d'écran ultra légère : zone, écran ou GIF, annotations, envoi en un clic ; marche aussi dans les jeux.	Ultraleichtes Screenshot-Tool: Bereich, Bildschirm oder GIF, Anmerkungen, Upload mit einem Klick; funktioniert auch in Spielen.
+Installation (GitHub)	Installation (GitHub)
+Désinstallation (GitHub)	Deinstallation (GitHub)
+Déjà installé sur ce PC.	Bereits auf diesem PC installiert.
+Pas dans winget : téléchargé depuis les versions publiées sur GitHub (github.com/{*}), fichier vérifié par son empreinte SHA-256.	Nicht in winget: aus den auf GitHub veröffentlichten Versionen heruntergeladen (github.com/{0}), Datei per SHA-256-Fingerabdruck geprüft.
+Installer 1 logiciel avec winget ?	1 Programm mit winget installieren?
+Installer {*} logiciels avec winget ?	{0} Programme mit winget installieren?
+Installer 1 logiciel ?	1 Programm installieren?
+Installer {*} logiciels ?	{0} Programme installieren?
+Désinstaller 1 logiciel ?	1 Programm deinstallieren?
+Désinstaller {*} logiciels ?	{0} Programme deinstallieren?
+Pas dans le catalogue de Tweakium, ignoré : {*}	Nicht im Katalog von Tweakium, übersprungen: {0}
+{*} : déjà en cours, attends la fin.	{0}: läuft bereits, warte, bis es fertig ist.
+Pas installé : {*} ({*})	Nicht installiert: {0} ({1})
+Pas désinstallé : {*} ({*})	Nicht deinstalliert: {0} ({1})
+GitHub n'a pas donné le fichier d'installation de {*}.	GitHub hat das Installationsprogramm von {0} nicht angegeben.
+Le fichier d'installation de {*} ne vient pas de son dépôt GitHub.	Das Installationsprogramm von {0} stammt nicht aus seinem GitHub-Repository.
+GitHub n'a pas donné l'empreinte de ce fichier : installation refusée par prudence.	GitHub hat den Fingerabdruck dieser Datei nicht angegeben: Installation sicherheitshalber abgelehnt.
+{*} : recherche de la dernière version sur GitHub…	{0}: neueste Version auf GitHub wird gesucht…
+Téléchargement de {*}…	{0} wird heruntergeladen…
+Installation de {*}…	{0} wird installiert…
+Désinstallation de {*}…	{0} wird deinstalliert…
+Le fichier reçu n'est pas l'installation de {*}.	Die heruntergeladene Datei ist nicht das Installationsprogramm von {0}.
+L'installation n'a pas fini au bout de 5 minutes.	Die Installation war nach 5 Minuten nicht fertig.
+L'installation s'est arrêtée avec le code {*}.	Die Installation wurde mit Code {0} beendet.
+Introuvable dans « Programmes et fonctionnalités » après l'installation.	Nach der Installation nicht in „Programme und Features“ zu finden.
+{*} n'est pas installé sur ce PC.	{0} ist auf diesem PC nicht installiert.
+Désinstalleur introuvable : {*}	Deinstallationsprogramm nicht gefunden: {0}
+Le désinstalleur n'a pas fini au bout de 2 minutes.	Das Deinstallationsprogramm war nach 2 Minuten nicht fertig.
+Le désinstalleur s'est arrêté avec le code {*}.	Das Deinstallationsprogramm wurde mit Code {0} beendet.
+Désinstallé : {*}	Deinstalliert: {0}
