@@ -999,6 +999,7 @@ exit 3
                 TesterNotifications();
                 TesterSuiviDesinstalleur();
                 MisesAJourLogiciels.Essai(Verifier, L);   // vraie liste de winget ; sur GitHub, une vraie mise à jour (TWEAKIUM_ESSAI_MAJ)
+                LogicielsGitHub.Essai(Verifier, L);       // logiciels publiés sur GitHub ; vraie installation avec TWEAKIUM_ESSAI_GITHUB
                 EssaiIsoComplet();
             }, delegate
             {
