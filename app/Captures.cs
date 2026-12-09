@@ -172,6 +172,8 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Blanc", Page = "Nettoyage", Fichier = "nettoyage-groupe-blanc", Boite = "nettoyage:groupe", Echelle = 0.7, Attente = 1600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "nettoyage-cocher-noir", Boite = "nettoyage:cocher", Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
+            // La même avec Chrome et Discord ouverts : leurs fichiers seront laissés (avant / après de « nettoyage-confirmer-noir »).
+            plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-ouvert-noir", Boite = "nettoyage:ouvert", Attente = 1400 });
             // « Mettre à jour mes logiciels » : la liste à cocher (exemple, rien n'est lu ni lancé), dans les trois thèmes, et la
             // question que la tuile posait avant (« maj-logiciels-avant »), pour l'avant / après.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
@@ -738,6 +740,10 @@ namespace Tweakium
             else if (e.Boite == "nettoyage:confirmer")
             {
                 Boite.Construire(Nettoyage.ConfirmationExemple(), null).Show();
+            }
+            else if (e.Boite == "nettoyage:ouvert")
+            {
+                Boite.Construire(Nettoyage.ConfirmationExemple(new List<string> { "Google Chrome", "Discord" }), null).Show();
             }
             else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom" || e.Boite == "nettoyage:groupe")
             {
