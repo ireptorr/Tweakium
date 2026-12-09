@@ -42,6 +42,9 @@ on:
       updates:
         description: "yes = install older PuTTY and Notepad++ with winget first; the self-test lists the updates with Tweakium's own code, then really updates PuTTY only (the box left unticked keeps Notepad++ as it is)"
         default: "no"
+      github:
+        description: "yes = the self-test really installs then uninstalls the apps of the Install page that come from GitHub releases (ScreenApp): latest release, SHA-256 checked, silent install. Each run counts as one download of that release"
+        default: "no"
       titlebar:
         description: "before-after = drive the window of main then of this branch with the real mouse and keyboard (title bar, maximize, Snap, double-click, drag, resize, Win+arrows, right-click menus, startup screen) and print real screen images (runs only that test)"
         default: ""
@@ -346,6 +349,8 @@ jobs:
           if ('${{ inputs.cleanup }}' -ne '') { $env:TWEAKIUM_ESSAI_NETTOYAGE = '${{ inputs.cleanup }}' }
           # Real software update (inputs.updates): PuTTY ticked and updated for real, Notepad++ left as it is.
           if ('${{ inputs.updates }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_MAJ = 'PuTTY.PuTTY|Notepad++.Notepad++' }
+          # Real install and uninstall of the apps that come from GitHub releases (inputs.github), with Tweakium's own code.
+          if ('${{ inputs.github }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_GITHUB = 'yes' }
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {
