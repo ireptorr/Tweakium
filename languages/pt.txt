@@ -7682,3 +7682,10 @@ Ouvert en ce moment	Aberto agora
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	Aplicativo aberto, então não foi tocado: {0}. Feche-o e rode a limpeza de novo.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Aplicativos abertos, então não foram tocados: {0}. Feche-os e rode a limpeza de novo.
 Nettoyage : ouvert, donc pas touché : {*}.	Limpeza: aberto, então não foi tocado: {0}.
+Pilote Nvidia {*} disponible	Driver Nvidia {0} disponível
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	Você tem o {0}. Clique aqui para instalá-lo pela página Drivers.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	Uma nova versão ou um novo driver também coloca um pequeno número no ícone do Tweakium na barra de tarefas, até ser instalado.
+Nouveau pilote Nvidia	Novo driver Nvidia
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Verificado com a Nvidia uma vez por dia, enquanto o Tweakium estiver aberto ou em segundo plano.
+Windows cache les pastilles de la barre des tâches	O Windows oculta os selos da barra de tarefas
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	O pequeno número não aparece no botão do Tweakium. Para vê-lo: Configurações do Windows > Personalização > Barra de tarefas > Comportamentos da barra de tarefas e marque a opção de selos nos aplicativos da barra de tarefas.

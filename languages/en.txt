@@ -8388,3 +8388,10 @@ Ouvert en ce moment	Open right now
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	App open, so not touched: {0}. Close it, then run the cleanup again.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Apps open, so not touched: {0}. Close them, then run the cleanup again.
 Nettoyage : ouvert, donc pas touché : {*}.	Cleanup: open, so not touched: {0}.
+Pilote Nvidia {*} disponible	Nvidia driver {0} available
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	You have {0}. Click here to install it from the Drivers page.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	A new version or a new driver also adds a small number on Tweakium's icon in the taskbar, until it's installed.
+Nouveau pilote Nvidia	New Nvidia driver
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Checked with Nvidia once a day, while Tweakium is open or in the background.
+Windows cache les pastilles de la barre des tâches	Windows hides taskbar badges
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	The small number doesn't show on Tweakium's button. To see it: Windows Settings > Personalization > Taskbar > Taskbar behaviors, then check "Show badges on taskbar apps".

@@ -128,6 +128,9 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "notifications-icone-fleche-noir", Boite = "icone-fleche", Attente = 1400 });
             // (Les notifications elles-mêmes ne se voient pas sur les machines de GitHub : « Ne pas déranger » y est allumé.)
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
+            // Un nouveau pilote Nvidia (exemple) : le petit chiffre sur l'icône de Tweakium, dans la barre des tâches et près
+            // de l'horloge, la ligne du menu de l'icône, et « Nouveau » à côté de Pilotes.
+            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "pastille-ecran-noir", Boite = "pastille", Ecran = true, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Premier lancement après une mise à jour : la fenêtre des nouveautés, dans les trois thèmes (avant : seulement le petit
             // message en bas, « nouveautes-avant »), et son bouton dans À propos.
@@ -387,6 +390,7 @@ namespace Tweakium
                 if (avait || faitsCapture.Count > 0) { f.ToutActualiser(); f.MajNombres(); }
                 BandeauMaj.FinExemple();
                 Notifications.FinExemple();
+                VeilleNvidia.Exemple(false);
                 Surveillance.Exemple(e.Defaits);
                 if (e.Barres != null) Progression.Exemples(e.Barres); else Progression.FinExemples();
                 TextesSimples.Anciens = e.Anciens;
@@ -657,6 +661,11 @@ namespace Tweakium
             else if (e.Boite == "icone-cachee" || e.Boite == "icone-fleche")
             {
                 Boite.Construire(Notifications.ContenuIconeCachee(e.Boite == "icone-fleche"), null).Show();
+            }
+            else if (e.Boite == "pastille")
+            {
+                VeilleNvidia.Exemple(true);
+                Notifications.Exemple("menu");
             }
             else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
             {

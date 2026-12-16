@@ -7682,3 +7682,10 @@ Ouvert en ce moment	Gerade geöffnet
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	App geöffnet, daher nicht angefasst: {0}. Schließe sie und starte die Bereinigung erneut.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Apps geöffnet, daher nicht angefasst: {0}. Schließe sie und starte die Bereinigung erneut.
 Nettoyage : ouvert, donc pas touché : {*}.	Bereinigung: geöffnet, daher nicht angefasst: {0}.
+Pilote Nvidia {*} disponible	Nvidia-Treiber {0} verfügbar
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	Du hast {0}. Klicke hier, um ihn über die Seite Treiber zu installieren.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	Eine neue Version oder ein neuer Treiber setzt außerdem eine kleine Zahl auf das Tweakium-Symbol in der Taskleiste, bis zur Installation.
+Nouveau pilote Nvidia	Neuer Nvidia-Treiber
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Einmal am Tag bei Nvidia geprüft, solange Tweakium geöffnet ist oder im Hintergrund läuft.
+Windows cache les pastilles de la barre des tâches	Windows blendet die Badges der Taskleiste aus
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	Die kleine Zahl ist auf der Tweakium-Schaltfläche nicht zu sehen. Damit du sie siehst: Windows-Einstellungen > Personalisierung > Taskleiste > Taskleistenverhalten, dann die Option für Badges auf Taskleisten-Apps aktivieren.

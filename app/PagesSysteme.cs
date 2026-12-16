@@ -1206,6 +1206,19 @@ namespace Tweakium
         {
             Cle = "Pilotes"; Titre = "Pilotes"; Glyphe = "E964";
             SousTitre = "Seulement les pilotes utiles, en dernière version. Pas de logiciel de marque en plus.";
+            // La vérification de chaque jour (VeilleNvidia.cs) a une réponse plus neuve de Nvidia : la tuile la montre, pour
+            // ne pas dire « à jour » quand la notification vient de dire le contraire.
+            VeilleNvidia.Change += delegate
+            {
+                var r = VeilleNvidia.Reponse;
+                if (texteNvidia == null || gpus == null || r == null || exemple) return;
+                var gpu = gpus.FirstOrDefault(g => g.Ven == "10DE");
+                string type = Etapes.C("TypeNvidia") == "Studio" ? "Studio" : "GameReady";
+                if (gpu == null || VeilleNvidia.Type != type || (dernierNvidia != null && typeDernierNvidia == type && dernierNvidia[0] == r[0])) return;
+                dernierNvidia = r;
+                typeDernierNvidia = type;
+                MontrerNvidia(gpu, r);
+            };
         }
 
         // Même présentation que Réinstallation : une carte de couleur par sujet, une phrase, le reste derrière « Détails »,
@@ -1356,16 +1369,7 @@ namespace Tweakium
         }
 
         // Version Nvidia lisible : 32.0.15.6614 -> 566.14
-        static string VersionNvidia(string v)
-        {
-            var p = (v ?? "").Split('.');
-            if (p.Length != 4) return v;
-            string c = (p[2] + p[3]);
-            if (c.Length < 2) return v;
-            c = c.Substring(1);
-            if (c.Length < 5) return v;
-            return c.Substring(0, 3) + "." + c.Substring(3, 2);
-        }
+        static string VersionNvidia(string v) { return PiloteNvidia.Lisible(v); }
 
         // Demande à Nvidia le dernier pilote pour cette carte (même service que celui de son propre logiciel).
         void ChercherNvidia()
@@ -1855,6 +1859,10 @@ namespace Tweakium
 
         public static bool Studio { get { return Etapes.C("TypeNvidia") == "Studio"; } }
 
+        // Nvidia vient de répondre (page Pilotes, page Nvidia ou la vérification de chaque jour, VeilleNvidia.cs) : studio, réponse.
+        // Appelé sur le fil qui a fait la demande, pas celui de l'interface.
+        public static event Action<bool, string[]> Repondu;
+
         // À appeler hors du fil de l'interface (accès réseau).
         public static string[] Demander(string dev, bool studio, string build, out string erreur)
         {
@@ -1873,6 +1881,8 @@ namespace Tweakium
                 if (res[0].Length == 0) { erreur = "pas de version dans la réponse de Nvidia"; return null; }
                 string type = studio ? "Studio" : "GameReady";
                 lock (derniers) { derniers[dev + type] = res; heures[dev + type] = DateTime.Now; }
+                var r = Repondu;
+                if (r != null) { try { r(studio, res); } catch (Exception e) { Programme.Trace("Pilote Nvidia : " + e.Message); } }
                 return res;
             }
             catch (Exception e) { erreur = e.Message; return null; }
@@ -1933,6 +1943,36 @@ namespace Tweakium
             }
             catch { }
             return null;
+        }
+
+        // La carte Nvidia de ce PC et son pilote : { DEV_xxxx, version lisible « 566.36 », nom }, null sans carte Nvidia.
+        // Lu par WMI, hors du fil de l'interface (la première carte Nvidia, comme la page Pilotes).
+        public static string[] Installe()
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher("SELECT Name, DriverVersion, PNPDeviceID FROM Win32_VideoController"))
+                    foreach (ManagementObject o in s.Get())
+                        using (o)
+                        {
+                            var m = Regex.Match(Convert.ToString(o["PNPDeviceID"]), "VEN_10DE&DEV_([0-9A-F]{4})", RegexOptions.IgnoreCase);
+                            if (m.Success) return new[] { m.Groups[1].Value.ToUpperInvariant(), Lisible(Convert.ToString(o["DriverVersion"])), Convert.ToString(o["Name"]) };
+                        }
+            }
+            catch (Exception e) { Programme.Trace("Pilote Nvidia : carte illisible : " + e.Message); }
+            return null;
+        }
+
+        // Version de Windows du pilote en version Nvidia : 32.0.15.6636 -> 566.36.
+        public static string Lisible(string v)
+        {
+            var p = (v ?? "").Split('.');
+            if (p.Length != 4) return v;
+            string c = (p[2] + p[3]);
+            if (c.Length < 2) return v;
+            c = c.Substring(1);
+            if (c.Length < 5) return v;
+            return c.Substring(0, 3) + "." + c.Substring(3, 2);
         }
 
         // « 621.47 » contre « 625.10 » : négatif si a est plus ancien que b.

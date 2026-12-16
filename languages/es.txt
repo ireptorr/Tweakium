@@ -7682,3 +7682,10 @@ Ouvert en ce moment	Abierto ahora mismo
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	Aplicación abierta, así que no se ha tocado: {0}. Ciérrala y vuelve a lanzar la limpieza.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Aplicaciones abiertas, así que no se han tocado: {0}. Ciérralas y vuelve a lanzar la limpieza.
 Nettoyage : ouvert, donc pas touché : {*}.	Limpieza: abierto, así que no se ha tocado: {0}.
+Pilote Nvidia {*} disponible	Controlador Nvidia {0} disponible
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	Tienes el {0}. Haz clic aquí para instalarlo desde la página Controladores.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	Una nueva versión o un nuevo controlador también añade un pequeño número al icono de Tweakium en la barra de tareas, hasta que se instale.
+Nouveau pilote Nvidia	Nuevo controlador Nvidia
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Comprobado con Nvidia una vez al día, mientras Tweakium esté abierto o en segundo plano.
+Windows cache les pastilles de la barre des tâches	Windows oculta los distintivos de la barra de tareas
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	El pequeño número no se ve en el botón de Tweakium. Para verlo: Configuración de Windows > Personalización > Barra de tareas > Comportamientos de la barra de tareas y marca la opción de los distintivos en las aplicaciones de la barra de tareas.

@@ -4,7 +4,9 @@
 // - une nouvelle version de Tweakium est sortie (une seule fois par version) ;
 // - une longue tâche est finie : téléchargement de Windows, « Créer ton ISO », clé USB, sauvegarde, installations winget,
 //   pilote, réparation de Windows… (Progression.Terminee), ou ce que la fenêtre aurait affiché en bas (Toast) ;
-// - Windows a défait des réglages (vérifié toutes les 3 heures, comme le bandeau de l'Accueil, Surveillance.cs).
+// - Windows a défait des réglages (vérifié toutes les 3 heures, comme le bandeau de l'Accueil, Surveillance.cs) ;
+// - un pilote Nvidia plus récent que le tien est sorti (vérifié une fois par jour, VeilleNvidia.cs).
+// Une nouvelle version ou un nouveau pilote met aussi un petit chiffre sur l'icône de Tweakium (PastilleBarre).
 // Un clic sur la notification ramène Tweakium devant, sur la bonne page.
 // Fermer la fenêtre : la première fois, Tweakium demande s'il doit rester en fond (icône près de l'horloge) ou quitter,
 // et garde la réponse (À propos > Notifications). Une tâche en cours peut toujours finir en fond.
@@ -30,8 +32,8 @@ namespace Tweakium
 {
     public static class Notifications
     {
-        // Les trois sortes de notifications, allumées d'office.
-        public const string Maj = "MiseAJour", Taches = "Taches", Defaits = "Defaits";
+        // Les sortes de notifications, allumées d'office.
+        public const string Maj = "MiseAJour", Taches = "Taches", Defaits = "Defaits", Pilote = "PiloteNvidia";
         public const string NomRamener = @"Global\Tweakium.Ramener";   // un 2e Tweakium lancé ramène celui qui est ouvert
         const int DureeMinTache = 15;   // secondes : en dessous, la tâche finit pendant que tu regardes encore
 
@@ -73,6 +75,10 @@ namespace Tweakium
         }
         public static bool Voulue(string sorte) { return J.V(Prefs, sorte) == null || J.B(Prefs, sorte); }
         public static void Vouloir(string sorte, bool oui) { Prefs[sorte] = oui; Enregistrer(); }
+
+        // Ce que d'autres parties de Tweakium gardent dans le même fichier (dernier pilote Nvidia vu, VeilleNvidia.cs).
+        public static string Valeur(string cle) { return J.S(Prefs, cle); }
+        public static void Garder(string cle, string valeur) { Prefs[cle] = valeur ?? ""; Enregistrer(); }
 
         // Quand on ferme la fenêtre : "" = demander (la première fois), "fond" = rester près de l'horloge, "quitter".
         public static string Fermeture
@@ -154,6 +160,20 @@ namespace Tweakium
                         true, null, delegate { BandeauMaj.Montrer(true); }, demandee))
             {
                 Prefs["VersionSignalee"] = v;
+                Enregistrer();
+            }
+        }
+
+        // Un pilote Nvidia plus récent que le tien (VeilleNvidia.cs) : une seule notification par version. Devant la fenêtre,
+        // rien ne part (la pastille et « Nouveau » à côté de Pilotes suffisent) : elle partira quand tu n'y seras plus.
+        public static void NouveauPilote(string v, string installe)
+        {
+            if (string.IsNullOrEmpty(v) || J.S(Prefs, "PiloteSignale") == v) return;
+            if (Envoyer(Pilote, L.F("Pilote Nvidia {0} disponible", v),
+                        L.F("Tu as le {0}. Clique ici pour l'installer depuis la page Pilotes.", installe ?? "?"),
+                        true, "Pilotes", null, false))
+            {
+                Prefs["PiloteSignale"] = v;
                 Enregistrer();
             }
         }
@@ -457,6 +477,28 @@ namespace Tweakium
         // session) : tant qu'elle doit se voir, elle est vérifiée toutes les 15 secondes et remise si besoin (IconeHorloge.cs).
         static DispatcherTimer garde;
         static bool verificationEnCours, sansReglagesParIcone;
+        static SD.Icon iconeSeule, iconeChiffre;   // l'icône de Tweakium, et la même avec le petit chiffre (PastilleBarre)
+        static int chiffre;
+
+        // Le petit chiffre en bas à droite de l'icône près de l'horloge : nouvelle version, nouveau pilote (0 = l'icône seule).
+        public static void Pastille(int n)
+        {
+            chiffre = n;
+            if (icone != null) PoserChiffre();
+        }
+
+        static void PoserChiffre()
+        {
+            if (iconeSeule == null) iconeSeule = icone.Icon;
+            SD.Icon avant = iconeChiffre;
+            try
+            {
+                iconeChiffre = chiffre > 0 && iconeSeule != null ? PastilleBarre.IconeAvec(iconeSeule, chiffre) : null;
+                icone.Icon = iconeChiffre ?? iconeSeule;
+            }
+            catch (Exception e) { Programme.Trace("Chiffre sur l'icône près de l'horloge : " + e.Message); iconeChiffre = null; icone.Icon = iconeSeule; }
+            if (avant != null && !ReferenceEquals(avant, iconeChiffre)) avant.Dispose();
+        }
 
         static WF.NotifyIcon NouvelleIcone()
         {
@@ -486,6 +528,7 @@ namespace Tweakium
                 };
                 // Clic droit : le menu de Tweakium (MenuTweakium.cs), pas celui de Windows Forms.
                 icone.MouseUp += delegate (object s, WF.MouseEventArgs e) { if (e.Button == WF.MouseButtons.Right) OuvrirMenu(SourisEcran()); };
+                if (chiffre > 0) PoserChiffre();
             }
             if (!icone.Visible)
             {
@@ -580,6 +623,7 @@ namespace Tweakium
             if (icone == null) return;
             try { icone.Visible = false; icone.Dispose(); } catch { }
             icone = null;
+            if (iconeChiffre != null) { iconeChiffre.Dispose(); iconeChiffre = null; }
         }
 
         // Menu de l'icône : le logo et la version en tête, puis ouvrir, rechercher une mise à jour, quitter.
@@ -589,6 +633,11 @@ namespace Tweakium
             var ouvrir = new ChoixMenu("E8A7", "Ouvrir Tweakium", true, delegate { Ramener(null, null); });
             ouvrir.Gras = true;
             choix.Add(ouvrir);
+            // Ce que compte le petit chiffre de l'icône, chacun un clic plus loin.
+            if (VeilleNvidia.Disponible)
+                choix.Add(new ChoixMenu("E7F4", "Pilote Nvidia " + VeilleNvidia.Dernier + " disponible", true, delegate { Ramener("Pilotes", null); }));
+            if (PastilleBarre.MajDisponible)
+                choix.Add(new ChoixMenu("E896", "Tweakium " + MiseAJour.Version + " est disponible", true, delegate { Ramener(null, delegate { BandeauMaj.Montrer(true); }); }));
             choix.Add(new ChoixMenu("E895", "Rechercher une mise à jour", true, delegate
             {
                 if (MiseAJour.Depot() == null) { Ramener("À propos", null); return; }
@@ -612,10 +661,14 @@ namespace Tweakium
             StackPanel corps;
             var carte = Cartes.Carte("EA8F", couleur, "Notifications", "Windows te prévient quand Tweakium n'est pas devant toi : nouvelle version, téléchargement fini, réglages défaits.",
                 "Seulement quand la fenêtre de Tweakium est réduite, cachée derrière une autre ou gardée en fond près de l'horloge : devant toi, la fenêtre suffit.\n" +
-                "Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.", out corps);
+                "Un clic sur la notification ramène Tweakium sur la bonne page. Rien n'est envoyé sur Internet : c'est Windows qui affiche la notification.\n" +
+                "Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.", out corps);
             var lignes = new StackPanel();
             lignes.Margin = new Thickness(0, 2, 0, 10);
             lignes.Children.Add(Ligne("E895", "Nouvelle version de Tweakium", "Une seule fois par version.", Maj, true));
+            // Seulement sur un PC avec une carte Nvidia (pas encore lue : la ligne reste, comme sur les captures).
+            if (!Materiel.Pret || Materiel.Nvidia || Materiel.ToutAfficher || Captures.Dossier != null)
+                lignes.Children.Add(Ligne("E7F4", "Nouveau pilote Nvidia", "Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.", Pilote, false));
             lignes.Children.Add(Ligne("E896", "Fin d'un téléchargement ou d'une longue tâche", "ISO de Windows, « Créer ton ISO », clé USB, sauvegarde, installations, pilote, réparation de Windows…", Taches, false));
             lignes.Children.Add(Ligne("E7BA", "Réglages défaits par Windows", "Vérifié toutes les 3 heures quand Tweakium reste ouvert ou en fond.", Defaits, false));
             lignes.Children.Add(LigneFermeture());
@@ -625,6 +678,13 @@ namespace Tweakium
             if (CoupeesDansWindows())
             {
                 var note = Cartes.NouvelEtat(Coul.Orange, "E7BA", "Windows n'affiche aucune notification", "Elles sont coupées dans les paramètres de Windows : Tweakium ne peut pas te prévenir tant qu'elles le restent.");
+                note.Cadre.Margin = new Thickness(0, 0, 0, 10);
+                corps.Children.Add(note.Cadre);
+            }
+            // Pastilles de la barre des tâches coupées dans Windows : le petit chiffre ne se verra pas sur le bouton de Tweakium.
+            if (PastilleBarre.CacheesDansWindows)
+            {
+                var note = Cartes.NouvelEtat(Coul.Orange, "E7BA", "Windows cache les pastilles de la barre des tâches", "Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».");
                 note.Cadre.Margin = new Thickness(0, 0, 0, 10);
                 corps.Children.Add(note.Cadre);
             }
@@ -652,7 +712,12 @@ namespace Tweakium
             cb.VerticalAlignment = VerticalAlignment.Center;
             cb.IsChecked = Voulue(sorte);
             System.Windows.Automation.AutomationProperties.SetName(cb, L.T(titre));
-            cb.Click += delegate { Vouloir(sorte, cb.IsChecked == true); };
+            cb.Click += delegate
+            {
+                Vouloir(sorte, cb.IsChecked == true);
+                if (sorte == Pilote) VeilleNvidia.Rallumer();   // rallumé : on regarde tout de suite ; coupé : le chiffre part
+                else if (sorte == Maj) PastilleBarre.Rafraichir();
+            };
             U.Cellule(g, ic, 0); U.Cellule(g, tx, 1); U.Cellule(g, cb, 2);
             return Separer(g, premiere);
         }
