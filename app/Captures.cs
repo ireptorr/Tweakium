@@ -673,6 +673,7 @@ namespace Tweakium
                 var w = f.Fenetre;
                 w.Topmost = true;
                 w.Topmost = false;
+                Notifications.ExempleBarre();
                 VeilleNvidia.Exemple(e.Boite == "pastille");
                 Notifications.Exemple("menu");
                 Notifications.ExempleEnAvant();

@@ -1105,19 +1105,29 @@ namespace Tweakium
         public static void ExempleEnAvant()
         {
             if (icone == null || !IconeHorloge.ReglagesParIcone) return;
-            int essais = 0;
+            int essais = 0;   // 40 x 200 ms : l'Explorateur vient peut-être de redémarrer (ExempleBarre)
             var t = new DispatcherTimer();
             t.Interval = TimeSpan.FromMilliseconds(200);
             t.Tick += delegate
             {
                 var e = icone != null ? IconeHorloge.MettreEnAvant(new string[0]) : new List<string>();
-                if ((e != null || ++essais > 12) && t.IsEnabled)
+                if ((e != null || ++essais > 40) && t.IsEnabled)
                 {
                     t.Stop();
                     if (e != null && e.Count > 0 && icone != null) IconeHorloge.Reposer(icone);
                 }
             };
             t.Start();
+        }
+
+        // Captures : la barre des tâches doit être là (une étape d'avant de l'essai GitHub peut avoir arrêté l'Explorateur).
+        public static void ExempleBarre()
+        {
+            if (AttendreBarre(1)) return;
+            try { System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")); }
+            catch (Exception e) { Programme.Trace("Captures : Explorateur pas relancé : " + e.Message); return; }
+            Programme.Trace("Captures : Explorateur relancé, barre des tâches " + (AttendreBarre(30) ? "prête." : "toujours absente."));
+            Pomper(4000);   // le temps que les boutons et les icônes près de l'horloge s'y posent
         }
 
         public static void FinExemple()
