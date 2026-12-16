@@ -129,7 +129,7 @@ namespace Tweakium
         {
             if (exemple == oui) return;
             exemple = oui;
-            if (oui) { Carte = "NVIDIA GeForce RTX 4070"; Installe = "561.09"; Dernier = "566.36"; Type = TypeChoisi; AvecNvidia = true; }
+            if (oui) { Carte = "NVIDIA GeForce RTX 4070"; Installe = "621.47"; Dernier = "625.10"; Type = TypeChoisi; AvecNvidia = true; }
             else { Carte = Installe = Dernier = Type = null; }
             if (Change != null) Change();
         }

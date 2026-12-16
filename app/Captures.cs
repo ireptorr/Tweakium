@@ -36,6 +36,7 @@ namespace Tweakium
             public string[] Faits;          // réglages comptés comme faits par Tweakium pendant cette capture (simulation)
             public string[] Defaits;        // Accueil : réglages montrés comme « défaits par Windows » (exemple, rien n'est lu)
             public double Hauteur;          // fenêtre moins haute (le menu de gauche défile)
+            public double Largeur;          // fenêtre moins large (images de tout l'écran : plus petite que l'écran, la barre des tâches reste visible)
             public double Echelle;          // < 1 : tout est réduit, comme sur un écran plus large que celui de GitHub (pages en deux colonnes)
             public bool Ascenseur;          // ascenseur du menu montré comme sous la souris
             public bool ExempleIso;         // page Réinstallation : étape 3 avec un ISO IoT LTSC anglais d'exemple, rien n'est lu sur le disque
@@ -130,7 +131,10 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "notifications-ecran-menu-noir", Boite = "notification:menu", Ecran = true, Attente = 1400 });
             // Un nouveau pilote Nvidia (exemple) : le petit chiffre sur l'icône de Tweakium, dans la barre des tâches et près
             // de l'horloge, la ligne du menu de l'icône, et « Nouveau » à côté de Pilotes.
-            plan.Add(new Etape { Theme = "Noir", Page = "À propos", Fichier = "pastille-ecran-noir", Boite = "pastille", Ecran = true, Attente = 1400 });
+            // Fenêtre plus petite que l'écran : une fenêtre qui le couvre en entier cache la barre des tâches. Sans rien à
+            // installer (pas de chiffre, comme jusqu'ici), puis avec un nouveau pilote.
+            plan.Add(new Etape { Theme = "Noir", Page = "Pilotes", Fichier = "pastille-ecran-vide-noir", Boite = "pastille-vide", Ecran = true, Largeur = 820, Hauteur = 560, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Pilotes", Fichier = "pastille-ecran-noir", Boite = "pastille", Ecran = true, Largeur = 820, Hauteur = 560, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Crédits", Fichier = "credits-bas-noir", Bas = true, Attente = 1600 });
             // Premier lancement après une mise à jour : la fenêtre des nouveautés, dans les trois thèmes (avant : seulement le petit
             // message en bas, « nouveautes-avant »), et son bouton dans À propos.
@@ -397,6 +401,7 @@ namespace Tweakium
                 f.ChoisirTheme(e.Theme);
                 if (f.MenuReduit != e.MenuReduit) f.ReduireMenu(e.MenuReduit);
                 if (w.Height != (e.Hauteur > 0 ? e.Hauteur : 1000)) w.Height = e.Hauteur > 0 ? e.Hauteur : 1000;
+                if (w.Width != (e.Largeur > 0 ? e.Largeur : 1720)) w.Width = e.Largeur > 0 ? e.Largeur : 1720;
                 if (racineFenetre != null) racineFenetre.LayoutTransform = e.Echelle > 0 ? new ScaleTransform(e.Echelle, e.Echelle) : (transfoAvant ?? Transform.Identity);
                 f.MontrerAscenseurMenu(e.Ascenseur);
                 f.Montrer(e.Page);
@@ -662,10 +667,15 @@ namespace Tweakium
             {
                 Boite.Construire(Notifications.ContenuIconeCachee(e.Boite == "icone-fleche"), null).Show();
             }
-            else if (e.Boite == "pastille")
+            else if (e.Boite == "pastille" || e.Boite == "pastille-vide")
             {
-                VeilleNvidia.Exemple(true);
+                // Tweakium devant les autres fenêtres, puis le menu de son icône près de l'horloge, mise à côté de l'horloge.
+                var w = f.Fenetre;
+                w.Topmost = true;
+                w.Topmost = false;
+                VeilleNvidia.Exemple(e.Boite == "pastille");
                 Notifications.Exemple("menu");
+                Notifications.ExempleEnAvant();
             }
             else if (e.Boite.StartsWith("notification", StringComparison.Ordinal))
             {

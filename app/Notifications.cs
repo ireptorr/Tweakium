@@ -1100,6 +1100,26 @@ namespace Tweakium
                     L.F("Tu as la {0}. Clique ici pour mettre à jour : tes réglages et tout ce que tu as fait sont gardés.", Programme.Version), true, null, null, true);
         }
 
+        // Captures : l'icône mise à côté de l'horloge dès que Windows la connaît (sinon derrière la flèche ^, invisible
+        // sur l'image). Seulement sur la machine de GitHub : MettreEnAvant n'est jamais fait en captures autrement.
+        public static void ExempleEnAvant()
+        {
+            if (icone == null || !IconeHorloge.ReglagesParIcone) return;
+            int essais = 0;
+            var t = new DispatcherTimer();
+            t.Interval = TimeSpan.FromMilliseconds(200);
+            t.Tick += delegate
+            {
+                var e = icone != null ? IconeHorloge.MettreEnAvant(new string[0]) : new List<string>();
+                if ((e != null || ++essais > 12) && t.IsEnabled)
+                {
+                    t.Stop();
+                    if (e != null && e.Count > 0 && icone != null) IconeHorloge.Reposer(icone);
+                }
+            };
+            t.Start();
+        }
+
         public static void FinExemple()
         {
             bool etait = exemple;
