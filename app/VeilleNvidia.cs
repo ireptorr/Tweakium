@@ -336,11 +336,18 @@ namespace Tweakium
                         var a = DepuisIcone(ic); var b = DepuisIcone(avec);
                         var pa = new byte[s * s * 4]; var pb = new byte[s * s * 4];
                         a.CopyPixels(pa, s * 4, 0); b.CopyPixels(pb, s * 4, 0);
+                        // Transparence à 8 près ; couleur seulement sur les pixels presque opaques (sur les bords à demi
+                        // transparents, l'arrondi de l'alpha prémultiplié change la couleur sans que ça se voie).
                         differents = 0;
                         for (int y = 0; y < s - t; y++)
                             for (int x = 0; x < s; x++)
-                                for (int c = 0; c < 4; c++)
-                                    if (Math.Abs(pa[(y * s + x) * 4 + c] - pb[(y * s + x) * 4 + c]) > 8) { differents++; c = 4; }
+                            {
+                                int i = (y * s + x) * 4;
+                                bool opaque = pa[i + 3] >= 200 && pb[i + 3] >= 200;
+                                bool pareil = Math.Abs(pa[i + 3] - pb[i + 3]) <= 8;
+                                for (int c = 0; c < 3 && pareil && opaque; c++) pareil = Math.Abs(pa[i + c] - pb[i + c]) <= 8;
+                                if (!pareil) differents++;
+                            }
                         horloge = differents == 0;
                     }
                 }
