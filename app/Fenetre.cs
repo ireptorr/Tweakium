@@ -110,6 +110,8 @@ namespace Tweakium
             Toast.Init((Grid)zonePages.Parent);
             BandeauMaj.Init((Grid)zonePages.Parent);   // « Une nouvelle version est disponible » (NouvelleVersion.cs)
             Notifications.Init(this);   // notifications de Windows quand tu n'es pas devant, icône près de l'horloge (Notifications.cs)
+            VeilleNvidia.Init();        // nouveau pilote Nvidia, vérifié une fois par jour (VeilleNvidia.cs)
+            PastilleBarre.Init();       // petit chiffre sur l'icône de Tweakium : nouvelle version, nouveau pilote
 
             // Journal en bas : s'ouvre tout seul en cas d'erreur ou d'avertissement.
             Journal.Boite = (TextBox)Fenetre.FindName("Journal");

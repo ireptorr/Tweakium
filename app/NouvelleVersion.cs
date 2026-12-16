@@ -289,6 +289,7 @@ namespace Tweakium
             try { Directory.CreateDirectory(Programme.Dossier); File.WriteAllText(FichierIgnoree, v, new UTF8Encoding(false)); } catch { }
             if (FenetrePrincipale.Instance != null) FenetrePrincipale.Instance.Pastille("À propos", null);
             Cacher();
+            if (Change != null) Change();   // le petit chiffre de l'icône ne la compte plus (PastilleBarre)
             Toast.Montrer("Version " + v + " ignorée. Tu seras prévenu à la suivante (À propos > Mettre à jour pour l'installer quand même).", null, Couleur, true);
         }
 

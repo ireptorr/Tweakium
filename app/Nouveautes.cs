@@ -51,6 +51,25 @@ namespace Tweakium
         {
             new Bloc { Version = Programme.Version, Liste = new[]
             {
+                new Nouveaute(Nouveau, "Pilotes", "E964", "Prévenu des nouveaux pilotes Nvidia",
+                    "Vérifié une fois par jour : une notification de Windows et un petit chiffre sur l'icône de Tweakium.") { Une = true },
+                new Nouveaute(Ameliore, "Logiciels", "E896", "Mettre à jour mes logiciels : tu choisis",
+                    "La liste des mises à jour s'affiche d'abord, de ta version à la nouvelle. Seules celles que tu coches sont faites."),
+                new Nouveaute(Nouveau, "Logiciels", "E896", "ScreenApp dans Installer",
+                    "L'outil de captures d'écran, installé depuis sa page GitHub et vérifié avant l'installation."),
+                new Nouveaute(Ameliore, null, "E7C4", "Une fenêtre plus soignée",
+                    "Nouvelle barre de titre, écran de chargement et menus du clic droit, avec Snap et Win+flèches gardés."),
+                new Nouveaute(Ameliore, "Nettoyage", "EA99", "Nettoyage appli par appli",
+                    "Une ligne par appli avec ses fichiers, et rien n'est touché dans une appli encore ouverte."),
+                new Nouveaute(Corrige, null, null, "Les dates de la page Pilotes sont justes",
+                    "et les pilotes plus anciens que les tiens ne sont plus proposés."),
+                new Nouveaute(Corrige, null, null, "Tweakium ne disparaît plus en fond",
+                    "quand Windows cache son icône près de l'horloge."),
+                new Nouveaute(Corrige, null, null, "Les interrupteurs suivent ton clic tout de suite",
+                    "sans revenir sur « Déjà fait ».")
+            } },
+            new Bloc { Version = "1.0", Liste = new[]
+            {
                 new Nouveaute(Nouveau, "Nettoyage", "EA99", "Une page Nettoyage",
                     "Les règles de Winapp2 et de FluentCleaner, seulement pour les applis de ton PC, avec la taille avant de supprimer. Rien de risqué n'est coché d'office.") { Une = true },
                 new Nouveaute(Nouveau, "Interface", "E771", "Effets visuels, un interrupteur par case",

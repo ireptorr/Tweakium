@@ -284,6 +284,18 @@ exit 3
             Verifier(envoyee && fenetre && erreur == null, "Notifications : notification de Windows envoyée par l'icône près de l'horloge, fenêtre de la première fermeture prête" + (erreur != null ? " (" + erreur + ")" : ""));
         }
 
+        // Petit chiffre sur l'icône de Tweakium (barre des tâches et près de l'horloge), sur le fil de la fenêtre.
+        static void TesterPastille()
+        {
+            var fin = new ManualResetEvent(false);
+            U.SurUI(delegate
+            {
+                try { PastilleBarre.Essai(Verifier); }
+                finally { fin.Set(); }
+            });
+            if (!fin.WaitOne(10000)) Verifier(false, "Pastille de la barre des tâches : pas de réponse de la fenêtre en 10 s");
+        }
+
         // Image d'une fenêtre prise à l'écran (avec ce que dessinent les autres processus, comme WebView2).
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
@@ -997,6 +1009,8 @@ exit 3
                 TesterCopiesIso();
                 TesterFenetreWeb();
                 TesterNotifications();
+                VeilleNvidia.Essai(Verifier, L);   // vraie demande à Nvidia, comme celle de chaque jour
+                TesterPastille();
                 TesterSuiviDesinstalleur();
                 MisesAJourLogiciels.Essai(Verifier, L);   // vraie liste de winget ; sur GitHub, une vraie mise à jour (TWEAKIUM_ESSAI_MAJ)
                 LogicielsGitHub.Essai(Verifier, L);       // logiciels publiés sur GitHub ; vraie installation avec TWEAKIUM_ESSAI_GITHUB

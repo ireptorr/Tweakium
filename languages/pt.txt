@@ -7682,3 +7682,26 @@ Ouvert en ce moment	Aberto agora
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	Aplicativo aberto, então não foi tocado: {0}. Feche-o e rode a limpeza de novo.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Aplicativos abertos, então não foram tocados: {0}. Feche-os e rode a limpeza de novo.
 Nettoyage : ouvert, donc pas touché : {*}.	Limpeza: aberto, então não foi tocado: {0}.
+Pilote Nvidia {*} disponible	Driver Nvidia {0} disponível
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	Você tem o {0}. Clique aqui para instalá-lo pela página Drivers.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	Uma nova versão ou um novo driver também coloca um pequeno número no ícone do Tweakium na barra de tarefas, até ser instalado.
+Nouveau pilote Nvidia	Novo driver Nvidia
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Verificado com a Nvidia uma vez por dia, enquanto o Tweakium estiver aberto ou em segundo plano.
+Windows cache les pastilles de la barre des tâches	O Windows oculta os selos da barra de tarefas
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	O pequeno número não aparece no botão do Tweakium. Para vê-lo: Configurações do Windows > Personalização > Barra de tarefas > Comportamentos da barra de tarefas e marque a opção de selos nos aplicativos da barra de tarefas.
+Prévenu des nouveaux pilotes Nvidia	Avisado dos novos drivers Nvidia
+Vérifié une fois par jour : une notification de Windows et un petit chiffre sur l'icône de Tweakium.	Verificado uma vez por dia: uma notificação do Windows e um pequeno número no ícone do Tweakium.
+Mettre à jour mes logiciels : tu choisis	Atualizar meus programas: você escolhe
+La liste des mises à jour s'affiche d'abord, de ta version à la nouvelle. Seules celles que tu coches sont faites.	A lista de atualizações aparece primeiro, da sua versão para a nova. Só as que você marcar são feitas.
+ScreenApp dans Installer	ScreenApp em Instalar
+L'outil de captures d'écran, installé depuis sa page GitHub et vérifié avant l'installation.	A ferramenta de capturas de tela, instalada pela página dela no GitHub e verificada antes da instalação.
+Une fenêtre plus soignée	Uma janela mais caprichada
+Nouvelle barre de titre, écran de chargement et menus du clic droit, avec Snap et Win+flèches gardés.	Nova barra de título, tela de carregamento e menus do clique direito, mantendo o Snap e Win+setas.
+Nettoyage appli par appli	Limpeza aplicativo por aplicativo
+Une ligne par appli avec ses fichiers, et rien n'est touché dans une appli encore ouverte.	Uma linha por aplicativo com os arquivos dele, e nada é mexido em um aplicativo ainda aberto.
+Les dates de la page Pilotes sont justes	As datas da página Drivers estão certas
+et les pilotes plus anciens que les tiens ne sont plus proposés.	e drivers mais antigos que os seus não são mais oferecidos.
+Tweakium ne disparaît plus en fond	O Tweakium não some mais em segundo plano
+quand Windows cache son icône près de l'horloge.	quando o Windows esconde o ícone dele perto do relógio.
+Les interrupteurs suivent ton clic tout de suite	Os interruptores seguem seu clique na hora
+sans revenir sur « Déjà fait ».	sem voltar para “Já feito”.

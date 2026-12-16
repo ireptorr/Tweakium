@@ -8388,3 +8388,26 @@ Ouvert en ce moment	Open right now
 Appli ouverte, donc pas touchée : {*}. Ferme-la, puis relance le nettoyage.	App open, so not touched: {0}. Close it, then run the cleanup again.
 Applis ouvertes, donc pas touchées : {*}. Ferme-les, puis relance le nettoyage.	Apps open, so not touched: {0}. Close them, then run the cleanup again.
 Nettoyage : ouvert, donc pas touché : {*}.	Cleanup: open, so not touched: {0}.
+Pilote Nvidia {*} disponible	Nvidia driver {0} available
+Tu as le {*}. Clique ici pour l'installer depuis la page Pilotes.	You have {0}. Click here to install it from the Drivers page.
+Une nouvelle version ou un nouveau pilote ajoute aussi un petit chiffre sur l'icône de Tweakium, dans la barre des tâches, jusqu'à ce qu'il soit installé.	A new version or a new driver also adds a small number on Tweakium's icon in the taskbar, until it's installed.
+Nouveau pilote Nvidia	New Nvidia driver
+Vérifié une fois par jour chez Nvidia, tant que Tweakium est ouvert ou en fond.	Checked with Nvidia once a day, while Tweakium is open or in the background.
+Windows cache les pastilles de la barre des tâches	Windows hides taskbar badges
+Le petit chiffre ne se voit pas sur le bouton de Tweakium. Pour le voir : Paramètres de Windows > Personnalisation > Barre des tâches > Comportements de la barre des tâches, puis coche « Afficher les badges sur les applications de la barre des tâches ».	The small number doesn't show on Tweakium's button. To see it: Windows Settings > Personalization > Taskbar > Taskbar behaviors, then check "Show badges on taskbar apps".
+Prévenu des nouveaux pilotes Nvidia	Told about new Nvidia drivers
+Vérifié une fois par jour : une notification de Windows et un petit chiffre sur l'icône de Tweakium.	Checked once a day: a Windows notification and a small number on Tweakium's icon.
+Mettre à jour mes logiciels : tu choisis	Update my software: you choose
+La liste des mises à jour s'affiche d'abord, de ta version à la nouvelle. Seules celles que tu coches sont faites.	The list of updates shows first, from your version to the new one. Only the ones you check are done.
+ScreenApp dans Installer	ScreenApp in Install
+L'outil de captures d'écran, installé depuis sa page GitHub et vérifié avant l'installation.	The screenshot tool, installed from its GitHub page and checked before it is installed.
+Une fenêtre plus soignée	A more polished window
+Nouvelle barre de titre, écran de chargement et menus du clic droit, avec Snap et Win+flèches gardés.	New title bar, startup screen and right-click menus, with Snap and Win+arrows kept.
+Nettoyage appli par appli	Cleanup app by app
+Une ligne par appli avec ses fichiers, et rien n'est touché dans une appli encore ouverte.	One row per app with its files, and nothing is touched in an app that is still open.
+Les dates de la page Pilotes sont justes	The dates on the Drivers page are right
+et les pilotes plus anciens que les tiens ne sont plus proposés.	and drivers older than yours are no longer offered.
+Tweakium ne disparaît plus en fond	Tweakium no longer vanishes in the background
+quand Windows cache son icône près de l'horloge.	when Windows hides its icon next to the clock.
+Les interrupteurs suivent ton clic tout de suite	Toggles follow your click right away
+sans revenir sur « Déjà fait ».	without jumping back to "Already done".
