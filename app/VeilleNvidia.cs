@@ -254,24 +254,38 @@ namespace Tweakium
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
 
         // L'icône près de l'horloge avec le chiffre en bas à droite. La nouvelle icône est à toi : Dispose quand elle est remplacée.
+        // L'icône de départ est lue par son HICON, celui que Windows montre déjà (Icon.ToBitmap lit mal les icônes en PNG).
         public static SD.Icon IconeAvec(SD.Icon icone, int n)
         {
             int s = icone.Width, t = (int)Math.Round(s * 0.65);
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawImage(DepuisIcone(icone), new Rect(0, 0, s, s));
+                dc.PushTransform(new TranslateTransform(s - t, s - t));
+                Dessiner(dc, t, n);
+                dc.Pop();
+            }
+            var rtb = new RenderTargetBitmap(s, s, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(dv);
             var png = new PngBitmapEncoder();
-            png.Frames.Add(BitmapFrame.Create(Chiffre(n, t)));
+            png.Frames.Add(BitmapFrame.Create(rtb));
             using (var flux = new MemoryStream())
             {
                 png.Save(flux);
                 flux.Position = 0;
-                using (var chiffre = new SD.Bitmap(flux))
-                using (var bmp = icone.ToBitmap())
+                using (var bmp = new SD.Bitmap(flux))
                 {
-                    using (var g = SD.Graphics.FromImage(bmp)) g.DrawImage(chiffre, s - t, s - t, t, t);
                     IntPtr h = bmp.GetHicon();
                     try { using (var tmp = SD.Icon.FromHandle(h)) return (SD.Icon)tmp.Clone(); }
                     finally { DestroyIcon(h); }
                 }
             }
+        }
+
+        static BitmapSource DepuisIcone(SD.Icon icone)
+        {
+            return System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icone.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
         }
 
         // Windows peut cacher toutes les pastilles de la barre des tâches (Paramètres > Personnalisation > Barre des tâches >
@@ -308,13 +322,27 @@ namespace Tweakium
                     if (px[i] > 200 && px[i + 2] < 120) bleus++;              // Teinte.Azur : beaucoup de bleu, peu de rouge (BGRA)
                     else if (px[i] < 60 && px[i + 1] < 60 && px[i + 2] < 60) fonces++;   // Coul.Encre : le chiffre et le liseré
                 }
+                // Icône près de l'horloge : en dehors du coin du chiffre, les mêmes pixels que l'icône de départ.
                 SD.Icon ic = null, avec = null;
                 bool horloge = false;
+                int differents = -1;
                 try
                 {
                     ic = new SD.Icon(SD.SystemIcons.Application, 16, 16);
                     avec = IconeAvec(ic, 2);
-                    horloge = avec != null && avec.Width == ic.Width && avec.Handle != IntPtr.Zero;
+                    if (avec != null && avec.Width == ic.Width && avec.Handle != IntPtr.Zero)
+                    {
+                        int s = ic.Width, t = (int)Math.Round(s * 0.65);
+                        var a = DepuisIcone(ic); var b = DepuisIcone(avec);
+                        var pa = new byte[s * s * 4]; var pb = new byte[s * s * 4];
+                        a.CopyPixels(pa, s * 4, 0); b.CopyPixels(pb, s * 4, 0);
+                        differents = 0;
+                        for (int y = 0; y < s - t; y++)
+                            for (int x = 0; x < s; x++)
+                                for (int c = 0; c < 4; c++)
+                                    if (Math.Abs(pa[(y * s + x) * 4 + c] - pb[(y * s + x) * 4 + c]) > 8) { differents++; c = 4; }
+                        horloge = differents == 0;
+                    }
                 }
                 finally { if (avec != null) avec.Dispose(); if (ic != null) ic.Dispose(); }
                 bool pose = false, retire = false;
@@ -329,7 +357,7 @@ namespace Tweakium
                     Rafraichir();
                 }
                 verifier(bleus > 300 && fonces > 40 && horloge && pose && retire,
-                    "Pastille : chiffre dessiné (" + bleus + " px bleus, " + fonces + " px foncés), icône près de l'horloge avec le chiffre, posée puis retirée sur le bouton de la barre des tâches");
+                    "Pastille : chiffre dessiné (" + bleus + " px bleus, " + fonces + " px foncés), icône près de l'horloge avec le chiffre (" + differents + " px changés hors du coin), posée puis retirée sur le bouton de la barre des tâches");
             }
             catch (Exception e) { verifier(false, "Pastille de la barre des tâches : " + e.Message); }
         }
