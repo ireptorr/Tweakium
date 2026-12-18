@@ -140,6 +140,15 @@ Add-ReglageExplorateur 'EXP_ExecutionAuto' 'Copier, ouvrir, supprimer' 'S' `
     'Tu ouvres la clé toi-même dans l''Explorateur.' `
     'Une clé branchée ne lance plus rien toute seule.' `
     @{ Registre = @( RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers' 'DisableAutoplay' 1 ) }
+# Stratégie « Désactiver l'exécution automatique » (Configuration ordinateur), tous les lecteurs : 255 = 0xFF, chaque type de
+# lecteur. Celle de l'ordinateur l'emporte sur celle de l'utilisateur. Idée reprise de Windows-11-Fix-Tweaks (kubaam, MIT).
+Add-ReglageExplorateur 'EXP_AutoRunTousLecteurs' 'Copier, ouvrir, supprimer' 'S' `
+    'Bloquer l''exécution automatique sur tous les lecteurs' `
+    'La stratégie de Windows « Désactiver l''exécution automatique », pour tous les lecteurs (clés USB, disques, CD et DVD, lecteurs réseau) et tous les comptes du PC. Plus rien ne se lance seul quand tu branches ou insères quelque chose, et Paramètres ne peut plus la rallumer.' `
+    'Tout le monde, surtout un PC partagé ou qui reçoit les clés USB d''autres personnes.' `
+    'Tu ouvres toi-même chaque clé, disque ou CD dans l''Explorateur : le menu d''installation d''un CD de jeu ne s''ouvre plus tout seul.' `
+    'Plus rien ne se lance seul, sur aucun lecteur ni aucun compte.' `
+    @{ Registre = @( RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun' 255 ); Explorateur = $true; SourceReelle = 'Windows-11-Fix-Tweaks' }
 
 # ----- Menu clic droit -------------------------------------------------------------------------------------
 Add-ReglageExplorateur 'EXP_NouveauAllege' 'Menu clic droit' 'S' `
@@ -174,6 +183,9 @@ Add-ReglageExplorateur 'EXP_NouveauAllege' 'Menu clic droit' 'S' `
         }
         Explorateur = $true
     }
+
+# La stratégie coupe déjà l'exécution automatique partout : le réglage de Paramètres n'y change plus rien.
+$Script:Inutiles['EXP_ExecutionAuto'] = @{ Si = @('EXP_AutoRunTousLecteurs'); Note = 'Peu utile : l''exécution automatique est déjà bloquée sur tous les lecteurs.' }
 
 # Réglages qui ne retirent quelque chose que d'« Accueil » : peu utiles quand « Accueil » est masqué.
 # (Les listes de raccourcis et le menu Démarrer dépendent d'un autre réglage, qui n'est pas ici.)

@@ -581,6 +581,7 @@ foreach ($t in $Script:CatalogueThisIsWin11) { $t.Source = 'ThisIsWin11' }
 foreach ($t in $Script:CatalogueWindowsSpyBlocker) { $t.Source = 'WindowsSpyBlocker' }
 foreach ($t in $Script:CatalogueWin11Debloat) { $t.Source = 'Win11Debloat' }
 foreach ($t in $Script:TweaksServices)   { $t.Source = 'Services' }
+foreach ($t in $Script:Tweaks)           { if ($t.SourceReelle) { $t.Source = $t.SourceReelle } }   # idée d'un autre projet, écrite dans un fichier de Tweakium
 $Script:TousReglages = @(@($Script:Tweaks) + @($Script:CatalogueWinUtil) + @($Script:CatalogueCapet) + @($Script:CatalogueWinaero) + @($Script:CatalogueThisIsWin11) + @($Script:CatalogueWindowsSpyBlocker) + @($Script:CatalogueWin11Debloat) | Where-Object { $_ -is [hashtable] -and $_.Id })
 
 # Textes simples (catalogue\Textes.ps1) : titre plus clair (N), ce que c'est (L), pour qui (P), ce que tu perds (R).
@@ -1511,7 +1512,7 @@ if ($Moteur) {
     ) + @($Script:OutilsCapet | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E7FC'; $o.Nom = $o.Nom; $o }) + @($Script:OutilsThisIsWin11 | ForEach-Object { $o = $_.Clone(); $o.Glyphe = 'E771'; $o })
     $Script:ActionsToutes = @($Script:ActionsWinUtil) + @($Script:ActionsCapet) + @($Script:ActionsWinaero) + @($Script:ActionsThisIsWin11) + @($Script:ActionsUltimate) + @($Script:ActionsTweakium)
     foreach ($x in $Script:ActionsToutes) { if ($x -is [hashtable] -and $x.Nom) { $x.Nom = $x.Nom -replace $Script:MotifSource, '' } }
-    $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' }, @{ Nom = 'Comptes utilisateurs (netplwiz)'; Cmd = 'netplwiz.exe' })
+    $Script:PanneauxTous = @($Script:PanneauxWindows) + @($Script:PanneauxCapet) + @(@{ Nom = 'Tous les paramètres (Mode Dieu)'; Cmd = 'shell:::{ED7BA470-8E54-465E-825C-99712043E01C}' }, @{ Nom = 'Gestionnaire des tâches classique'; Cmd = 'taskmgr.exe'; Args = '-d' }, @{ Nom = 'Optimiser les lecteurs (TRIM)'; Cmd = 'dfrgui.exe' }, @{ Nom = 'Paramètres graphiques'; Cmd = 'ms-settings:display-advancedgraphics' }, @{ Nom = 'Isolation du noyau'; Cmd = 'windowsdefender://coreisolation' }, @{ Nom = 'Comptes utilisateurs (netplwiz)'; Cmd = 'netplwiz.exe' })
     $Script:ElementsSauvegarde = @(
         @{ Cle = 'Bureau'; Nom = 'Bureau'; Dossier = { [Environment]::GetFolderPath('Desktop') }; Defaut = $true }
         @{ Cle = 'Documents'; Nom = 'Documents (dont les sauvegardes de beaucoup de jeux, dans « My Games »)'; Dossier = { [Environment]::GetFolderPath('MyDocuments') }; Defaut = $true }

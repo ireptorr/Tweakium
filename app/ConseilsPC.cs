@@ -16,10 +16,14 @@ namespace Tweakium
     public class TemperatureGpu { public string Nom = ""; public double Degres; }
 
     // Une ligne de conseil : un titre, une phrase, l'importance (couleur) et un bouton facultatif.
+    // Corriger (au lieu de Clic) : le bouton règle le problème hors du fil de la fenêtre ; réussi, la ligne passe au vert
+    // avec TitreFait et TexteFait.
     public class Conseil
     {
         public string Titre, Texte, Couleur, TexteBouton, Glyphe;
         public Action Clic;
+        public Func<bool> Corriger;
+        public string TitreFait, TexteFait;
     }
 
     public static class PC
@@ -324,6 +328,9 @@ namespace Tweakium
             if (PC.SystemeSurDisqueDur())
                 l.Add(C(Coul.Orange, "EDA2", "Windows est sur un disque dur",
                     "C'est le plus gros frein possible : démarrage, chargements et petites saccades. Un SSD, même d'entrée de gamme, change tout. En attendant, garde le service SysMain : il précharge tes applis."));
+            // Minuteries du démarrage posées par un script ou un tweaker (bcdedit) : à remettre comme Windows d'origine.
+            var minuteries = MinuteriesDemarrage.ConseilDiagnostic();
+            if (minuteries != null) l.Add(minuteries);
             if (PC.X3DDeuxBlocs)
                 l.Add(C(Coul.Sous, "E950", "Ryzen 9 X3D : aide Windows à mettre les jeux sur les bons cœurs",
                     "Seul un de tes deux blocs de cœurs a le grand cache qui accélère les jeux. Installe le pilote chipset d'AMD (il contient « 3D V-Cache Performance Optimizer »), garde le plan d'alimentation Équilibré, et laisse la Game Bar et le Mode Jeu activés : c'est ainsi que Windows reconnaît un jeu. Tweakium cache les réglages qui l'en empêcheraient.",

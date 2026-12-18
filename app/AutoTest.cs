@@ -1012,6 +1012,7 @@ exit 3
                 VeilleNvidia.Essai(Verifier, L);   // vraie demande à Nvidia, comme celle de chaque jour
                 TesterPastille();
                 TesterSuiviDesinstalleur();
+                MinuteriesDemarrage.Essai(Verifier, L);   // magasin BCD ; sur GitHub, vraie remise des minuteries (TWEAKIUM_ESSAI_MINUTERIES)
                 MisesAJourLogiciels.Essai(Verifier, L);   // vraie liste de winget ; sur GitHub, une vraie mise à jour (TWEAKIUM_ESSAI_MAJ)
                 LogicielsGitHub.Essai(Verifier, L);       // logiciels publiés sur GitHub ; vraie installation avec TWEAKIUM_ESSAI_GITHUB
                 EssaiIsoComplet();

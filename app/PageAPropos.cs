@@ -250,6 +250,7 @@ namespace Tweakium
             new[] { "ThisIsWin11", "builtbybel/ThisIsWin11, Copyright (c) 2021 Builtbybel. Tous ses réglages (OpenTweaks), plugins et scripts, réécrits ici.", "Licence MIT", "https://github.com/builtbybel/ThisIsWin11" },
             new[] { "WindowsSpyBlocker", "crazy-max/WindowsSpyBlocker, Copyright (c) 2016-2022 CrazyMax. Listes de blocage « spy », « extra » et « update » (pare-feu et fichier hosts).", "Licence MIT", "https://github.com/crazy-max/WindowsSpyBlocker" },
             new[] { "Win11Debloat", "Raphire/Win11Debloat, Copyright (c) 2020 Raphire. Réglages, listes d'applis à supprimer, tâches de télémétrie et modèle de menu Démarrer vide, réécrits ici.", "Licence MIT", "https://github.com/Raphire/Win11Debloat" },
+            new[] { "Windows-11-Fix-Tweaks", "kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).", "Licence MIT", "https://github.com/kubaam/Windows-11-Fix-Tweaks" },
             new[] { "Winaero", "Winaero Tweaker, Sergey Tkachenko. Fonctions recréées à la main : aucun fichier de Winaero n'est inclus (sa licence interdit la redistribution).", "Logiciel gratuit, non redistribuable", "https://winaero.com/winaero-tweaker/" },
             new[] { "Services", "Liste des services : reprise d'Ultimate et de WinUtil, avec les explications de cet outil.", "MIT", "" },
             new[] { "NVAPI", "SDK NVAPI de Nvidia, Copyright (c) 2019-2026 NVIDIA Corporation. Liste des réglages publics du pilote (pages Nvidia).", "Licence MIT", "https://github.com/NVIDIA/nvapi" },
@@ -272,7 +273,7 @@ namespace Tweakium
         static readonly object[][] Groupes =
         {
             new object[] { "Réglages de Windows", "Les projets d'où viennent les réglages, réécrits et expliqués ici.", "E770", null,
-                           new[] { "Ma sélection", "WinUtil", "Ultimate", "CAPET", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "Winaero", "Services" } },
+                           new[] { "Ma sélection", "WinUtil", "Ultimate", "CAPET", "ThisIsWin11", "WindowsSpyBlocker", "Win11Debloat", "Windows-11-Fix-Tweaks", "Winaero", "Services" } },
             new object[] { "Carte graphique et réseau", "Ce qui sert aux pages Nvidia, Nvidia Profile Inspector et Carte réseau.", "E950", null,
                            new[] { "NVAPI", "Profile Inspector", "RTX Video Tuner", "Cartes réseau", "GamingPCSetup" } },
             new object[] { "Outils pris au besoin", "Pas inclus dans Tweakium : pris sur leur site officiel, seulement quand tu en as besoin.", "E896", null,

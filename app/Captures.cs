@@ -250,6 +250,14 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-ce-pc-noir", Recherche = "Ce PC", Attente = 2000 });
             // « Accueil » masqué : les réglages qui ne touchent qu'« Accueil » sont grisés, avec une note.
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-inutile-noir", Deplier = "Accueil et fichiers récents", Faits = new[] { "WA_MasquerAccueil" }, Attente = 4000 });
+            // Idées reprises de Windows-11-Fix-Tweaks : AutoRun coupé par la stratégie (catégorie « Copier, ouvrir, supprimer »),
+            // « Tous les paramètres (Mode Dieu) » dans les raccourcis Windows de la page Outils.
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-copier-noir", Deplier = "Copier, ouvrir, supprimer", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Outils", Fichier = "outils-raccourcis-noir", Recherche = "paramètres", Attente = 1600 });
+            // Les deux réglages d'exécution automatique, celui de la stratégie compté comme fait : l'autre est grisé (« Peu utile »).
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-autorun-noir", Recherche = "exécution automatique", Faits = new[] { "EXP_AutoRunTousLecteurs" }, Attente = 2000 });
+            // Diagnostic, section « Ce qui freine ton PC » (avec windows=timers-changed : minuteries du démarrage changées).
+            plan.Add(new Etape { Theme = "Noir", Page = "Diagnostic", Fichier = "diagnostic-conseils-noir", Defiler = 520, Attente = 5000 });
             // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
