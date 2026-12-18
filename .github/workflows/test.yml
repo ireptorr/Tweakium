@@ -25,7 +25,7 @@ on:
         description: "With languagepack: install = then install Windows from that ISO in a virtual machine (Linux runner, KVM) and check its language. check = only show whether a Linux runner can run a virtual machine"
         default: ""
       windows:
-        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings. transparency-off = transparency effects turned off (with screenshots: interrupteur, the toggle is clicked off for real)"
+        description: "Windows settings made BEFORE Tweakium starts, as on a user's PC (detection of what is already done). mouse-off = mouse acceleration turned off in Windows Settings. transparency-off = transparency effects turned off (with screenshots: interrupteur, the toggle is clicked off for real). timers-changed = boot timers set as scripts and tweakers do (forced HPET, no dynamic tick: bcdedit), seen by the Diagnostic page"
         default: ""
       iso:
         description: "yes = the self-test also downloads the Windows 11 IoT LTSC ISO with Tweakium's own code (verified archive.org copy, in parts, SHA-256 checked). Screenshots fenetre-web / iso-direct: real screen images of the in-app download window and of the download"
@@ -305,6 +305,12 @@ jobs:
                 Set-ItemProperty -LiteralPath $t -Name EnableTransparency -Type DWord -Value 0
                 Get-ItemProperty -LiteralPath $t | Format-List EnableTransparency
               }
+              'timers-changed' {
+                # What scripts and tweakers write with bcdedit (Windows never sets these itself): forced HPET, no dynamic tick.
+                bcdedit /set '{current}' useplatformclock yes
+                bcdedit /set '{current}' disabledynamictick yes
+                bcdedit /enum '{current}' | Select-String -Pattern 'identifier|useplatformclock|disabledynamictick'
+              }
               default { Write-Host "Unknown: $w" }
             }
           }
@@ -351,6 +357,9 @@ jobs:
           if ('${{ inputs.updates }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_MAJ = 'PuTTY.PuTTY|Notepad++.Notepad++' }
           # Real install and uninstall of the apps that come from GitHub releases (inputs.github), with Tweakium's own code.
           if ('${{ inputs.github }}' -eq 'yes') { $env:TWEAKIUM_ESSAI_GITHUB = 'yes' }
+          # Boot timers set by the step above (inputs.windows timers-changed): the self-test really puts back Windows' own
+          # values with Tweakium's code, checks they are gone, then sets them again for the screenshots.
+          if ('${{ inputs.windows }}' -match 'timers-changed') { $env:TWEAKIUM_ESSAI_MINUTERIES = 'yes' }
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {
