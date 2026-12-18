@@ -30,7 +30,7 @@ namespace Tweakium
 
         public static bool Uefi { get { try { int t; return GetFirmwareType(out t) && t == 2; } catch { return false; } } }
 
-        static string Bcdedit(string arguments, out int code)
+        internal static string Bcdedit(string arguments, out int code)
         {
             code = -1;
             var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "bcdedit.exe"), arguments);

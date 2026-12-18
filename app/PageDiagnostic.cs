@@ -206,7 +206,8 @@ namespace Tweakium
             }
             foreach (var c in conseils)
             {
-                zoneConseils.Children.Add(Ligne(c.Couleur, c.Glyphe, c.Titre, c.Texte, c.TexteBouton, c.Clic));
+                if (c.Corriger != null) zoneConseils.Children.Add(LigneACorriger(c));
+                else zoneConseils.Children.Add(Ligne(c.Couleur, c.Glyphe, c.Titre, c.Texte, c.TexteBouton, c.Clic));
                 r.AppendLine(L.T("- " + c.Titre + " : " + c.Texte));
             }
             rConseils = r.ToString();
@@ -216,6 +217,24 @@ namespace Tweakium
         static Border Ligne(string couleur, string glyphe, string titre, string texte, string bouton, Action clic)
         {
             return Cartes.NouvelEtat(couleur, glyphe ?? "E946", titre, texte, null, bouton, clic).Cadre;
+        }
+
+        // Un conseil que le bouton règle lui-même : le travail se fait en fond, puis la ligne passe au vert (ou le bouton revient).
+        static Border LigneACorriger(Conseil c)
+        {
+            Cartes.Etat e = null;
+            e = Cartes.NouvelEtat(c.Couleur, c.Glyphe ?? "E946", c.Titre, c.Texte, null, c.TexteBouton, delegate
+            {
+                e.Action.IsEnabled = false;
+                bool ok = false;
+                U.Fond(delegate { try { ok = c.Corriger(); } catch (Exception x) { Journal.Ecrire(c.Titre + " : " + x.Message, "Erreur"); } }, delegate
+                {
+                    if (!ok) { e.Action.IsEnabled = true; return; }
+                    e.Poser(Coul.Vert, "E73E", c.TitreFait, c.TexteFait);
+                    e.Action.Visibility = Visibility.Collapsed;
+                });
+            });
+            return e.Cadre;
         }
 
         // ----- Journaux de Windows -----

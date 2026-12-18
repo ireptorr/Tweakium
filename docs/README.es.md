@@ -156,6 +156,7 @@ Tweakium no existiría sin estos proyectos. ¡Gracias a sus autores!
 - **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** de Builtbybel, licencia MIT: todos sus ajustes, plugins y scripts están reescritos en Tweakium.
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** de CrazyMax, licencia MIT: sus listas de bloqueo (cortafuegos y archivo hosts).
 - **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** de Raphire, licencia MIT: sus ajustes, listas de aplicaciones y tareas de telemetría están reescritos en Tweakium, y su plantilla de menú Inicio vacío se usa tal cual.
+- **[Windows-11-Fix-Tweaks](https://github.com/kubaam/Windows-11-Fix-Tweaks)** de kubaam, licencia MIT: tres ideas reescritas en Tweakium (reproducción automática bloqueada en todas las unidades, el acceso directo «Todos los ajustes (Modo Dios)», temporizadores de arranque devueltos a los valores de Windows desde la página Diagnóstico).
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** de Sergey Tkachenko: solo se retoman y reescriben las ideas. No se incluye ningún archivo de Winaero.
 - **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** de djdallmann: las mediciones independientes detrás de los consejos de la página Adaptador de red y de varios ajustes (sonido en llamadas, TRIM del SSD, NetBIOS, cachés de shaders, tareas en segundo plano). Ningún archivo copiado.
 - La documentación de **Microsoft** e **Intel** sobre adaptadores de red: consejos reescritos para la página Adaptador de red.

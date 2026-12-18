@@ -156,6 +156,7 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** by Builtbybel, MIT license: all its tweaks, plugins and scripts are rewritten in Tweakium.
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** by CrazyMax, MIT license: its block lists (firewall and hosts file).
 - **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** by Raphire, MIT license: its tweaks, app lists and telemetry tasks are rewritten in Tweakium, and its empty Start menu template is used as is.
+- **[Windows-11-Fix-Tweaks](https://github.com/kubaam/Windows-11-Fix-Tweaks)** by kubaam, MIT license: three ideas rewritten in Tweakium (AutoRun blocked on every drive, the "All settings (God Mode)" shortcut, boot timers put back to Windows' own values from the Diagnostics page).
 - **[Winaero Tweaker](https://winaero.com/winaero-tweaker/)** by Sergey Tkachenko: only the ideas are taken and rewritten. No Winaero file is included.
 - **[GamingPCSetup](https://github.com/djdallmann/GamingPCSetup)** by djdallmann: independent measurements behind the Network adapter advice and several settings (call audio, SSD TRIM, NetBIOS, shader caches, idle tasks). No file copied.
 - **Microsoft** and **Intel** documentation on network adapters: advice rewritten for the Network adapter page.

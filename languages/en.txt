@@ -8411,3 +8411,20 @@ Tweakium ne disparaît plus en fond	Tweakium no longer vanishes in the backgroun
 quand Windows cache son icône près de l'horloge.	when Windows hides its icon next to the clock.
 Les interrupteurs suivent ton clic tout de suite	Toggles follow your click right away
 sans revenir sur « Déjà fait ».	without jumping back to "Already done".
+Bloquer l'exécution automatique sur tous les lecteurs	Block AutoPlay on every drive
+La stratégie de Windows « Désactiver l'exécution automatique », pour tous les lecteurs (clés USB, disques, CD et DVD, lecteurs réseau) et tous les comptes du PC. Plus rien ne se lance seul quand tu branches ou insères quelque chose, et Paramètres ne peut plus la rallumer.	Windows' “Turn off AutoPlay” policy, for every drive (USB drives, disks, CDs and DVDs, network drives) and every account on the PC. Nothing starts on its own when you plug in or insert something, and Settings can no longer turn it back on.
+Tout le monde, surtout un PC partagé ou qui reçoit les clés USB d'autres personnes.	Everyone, especially a shared PC or one that gets other people's USB drives.
+Tu ouvres toi-même chaque clé, disque ou CD dans l'Explorateur : le menu d'installation d'un CD de jeu ne s'ouvre plus tout seul.	You open each USB drive, disk or CD yourself in File Explorer: a game CD's install menu no longer opens on its own.
+Plus rien ne se lance seul, sur aucun lecteur ni aucun compte.	Nothing starts on its own, on any drive or account.
+Peu utile : l'exécution automatique est déjà bloquée sur tous les lecteurs.	Not very useful: AutoPlay is already blocked on every drive.
+Tous les paramètres (Mode Dieu)	All settings (God Mode)
+Minuteries du démarrage changées par un autre outil	Boot timers changed by another tool
+Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	Set here: {0}. Windows never sets these values itself: a script or an optimization tool did. No independent measurement finds a gain, and a forced HPET clock (useplatformclock) can make games stutter.
+Remettre celles de Windows	Restore Windows defaults
+Minuteries du démarrage remises comme Windows d'origine	Boot timers put back to Windows defaults
+C'est pris en compte au prochain redémarrage du PC. Les anciennes valeurs sont notées dans le journal.	Takes effect the next time the PC restarts. The old values are noted in the log.
+(simulation) Minuteries du démarrage laissées telles quelles : {*}.	(simulation) Boot timers left as they are: {0}.
+Minuterie du démarrage remise comme Windows d'origine : {*} (avant : {*}). Pour la remettre : bcdedit /set {*} {*} {*}	Boot timer put back to its Windows default: {0} (before: {1}). To set it again: bcdedit /set {2} {3} {4}
+Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Boot timer {0}: bcdedit refused (code {1}).
+kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideas rewritten here: AutoPlay blocked on every drive, the “All settings (God Mode)” shortcut and boot timers put back to Windows defaults (Diagnostics page).
+- Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Boot timers changed by another tool: Set here: {0}. Windows never sets these values itself: a script or an optimization tool did. No independent measurement finds a gain, and a forced HPET clock (useplatformclock) can make games stutter.
