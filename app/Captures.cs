@@ -258,6 +258,21 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "explorateur-autorun-noir", Recherche = "exécution automatique", Faits = new[] { "EXP_AutoRunTousLecteurs" }, Attente = 2000 });
             // Diagnostic, section « Ce qui freine ton PC » (avec windows=timers-changed : minuteries du démarrage changées).
             plan.Add(new Etape { Theme = "Noir", Page = "Diagnostic", Fichier = "diagnostic-conseils-noir", Defiler = 520, Attente = 5000 });
+            // Veille des sources (19/12/2026) : catégories qui gagnent des lignes (Bloatynosy, Winaero 1.66), textes changés
+            // (« Détails » ouvert) et page Installer (DuckDuckGo, Krita, WinDirStat). Même nom avant et après.
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille-telemetrie-noir", Deplier = "Télémétrie et diagnostic", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "veille-verrouillage-noir", Deplier = "Connexion et verrouillage", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Interface", Fichier = "veille-demarrer-noir", Recherche = "épingl", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille-store-noir", Deplier = "Store et applis", Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille-edge-noir", Recherche = "NAV_Edge_", Bas = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille-chrome-ia-noir", Recherche = "NAV_Chrome_IA", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille-edge-copilot-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille-copilot-noir", Recherche = "W11D_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille-recherche-store-noir", Recherche = "WU_WPFTweaksDisableStoreSearch", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Explorateur Windows", Fichier = "veille-dossiers-noir", Recherche = "DossiersAuto", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-disques-noir", Recherche = "place sur tes disques", Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-navigateurs-noir", Recherche = "Navigateur", Attente = 2600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-dessin-noir", Recherche = "dessin", Attente = 2600 });
             // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
