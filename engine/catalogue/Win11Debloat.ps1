@@ -109,7 +109,7 @@ New-ReglageW11D 'W11D_PubsParametres' 'Confidentialité|Pubs et suggestions' 'S'
 # ----- Copilot et IA (nouvelle section de Confidentialité) -----
 New-ReglageW11D 'W11D_Copilot' 'Confidentialité|Copilot et IA' 'S' $false `
     "Couper Copilot dans Windows" `
-    "Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton de la barre des tâches et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows." `
+    "Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton et l'appli Copilot épinglée de la barre des tâches, ses suggestions, « Demander à Copilot » dans le clic droit, et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows." `
     "Pour toi si tu n'utilises pas Copilot." `
     "Plus de Copilot dans Windows. Il reste utilisable sur son site." `
     @{
@@ -117,6 +117,12 @@ New-ReglageW11D 'W11D_Copilot' 'Confidentialité|Copilot et IA' 'S' $false `
             $(RegVal $W11Adv 'ShowCopilotButton' 0) | ForEach-Object { $_.Tolerant = $true; $_ }
             RegVal 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1
             RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1
+            # Ajouts de Win11Debloat (PR #924, 09/12/2026) : appli Copilot épinglée, « compagnon » de la barre des tâches,
+            # suggestions de Copilot, et « Demander à Copilot » dans le clic droit.
+            $(RegVal $W11Adv 'CopilotPWAPin' 0) | ForEach-Object { $_.Tolerant = $true; $_ }
+            $(RegVal $W11Adv 'TaskbarCompanion' 0) | ForEach-Object { $_.Tolerant = $true; $_ }
+            $(RegVal $W11Adv 'ShowCopilotNudges' 0) | ForEach-Object { $_.Tolerant = $true; $_ }
+            RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked' '{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}' '' 'String'
         )
         Explorateur = $true
     }
@@ -131,6 +137,7 @@ New-ReglageW11D 'W11D_Recall' 'Confidentialité|Copilot et IA' 'S' $true `
         RegVal $W11AIm 'DisableAIDataAnalysis' 1
         RegVal $W11AIm 'AllowRecallEnablement' 0
         RegVal $W11AIm 'TurnOffSavingSnapshots' 1
+        $(RegVal $W11Adv 'RecallPin' 0) | ForEach-Object { $_.Tolerant = $true; $_ }   # Recall épinglé dans la barre des tâches (PR #924)
     ) }
 
 New-ReglageW11D 'W11D_ClickToDo' 'Confidentialité|Copilot et IA' 'S' $false `
@@ -562,6 +569,14 @@ New-ComplementW11D 'W11D_Suggestions' 'Astuces, pubs et suggestions dans Windows
     RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Mobility' 'OptedIn' 0
     RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableCopilotPinScreen' 1
     RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'HideRecommendedPersonalizedSites' 1
+    # Ajouts du 09/12/2026 (PR #923) : applis suggérées dans la fenêtre Partager, page « Bien démarrer ».
+    RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CDP' 'EnablePromotionalAppsForShare' 0
+    RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableGetStarted' 1
+) }
+# Télémétrie (PR #923) : télémétrie des applications, et la liste de tes langues donnée aux sites web.
+New-ComplementW11D 'W11D_TelemetrieAjouts' 'Télémétrie des applications et langues données aux sites' @{ Registre = @(
+    RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppCompat' 'AITEnable' 0
+    RegVal 'HKCU:\Control Panel\International\User Profile' 'HttpAcceptLanguageOptOut' 1
 ) }
 New-ComplementW11D 'W11D_Localisation' 'Services de localisation' @{ Registre = @(
     RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors' 'DisableLocation' 1
@@ -598,6 +613,7 @@ $fusionsW11D = [ordered]@{
     'W11D_VeilleReseau'    = 'WU_WPFToggleStandbyFix'
     'W11D_DemarrageRapide' = 'Hibernation'
     'W11D_MenuClassique'   = 'CAP_MenuClassique'
+    'W11D_TelemetrieAjouts' = 'Telemetrie'
 }
 foreach ($k in $fusionsW11D.Keys) { $Script:Fusions[$k] = $fusionsW11D[$k] }
 

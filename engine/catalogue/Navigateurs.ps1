@@ -74,7 +74,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Chrome_IA' 'Google Chrome' 'S' $false `
         "Couper Gemini et les fonctions d'IA de Chrome" `
-        "Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison d'onglets ; les thèmes créés par IA ; le remplissage des formulaires par IA et l'IA des outils pour développeurs." `
+        "Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison et le rangement automatique des onglets ; la recherche par IA dans l'historique ; les thèmes créés par IA ; le remplissage et les prédictions des formulaires par IA et l'IA des outils pour développeurs." `
         "Pour toi si tu n'utilises pas Gemini dans Chrome." `
         "Plus de Gemini ni de mode IA dans Chrome. Gemini reste utilisable sur son site." `
         @(
@@ -92,6 +92,10 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavChrome 'CreateThemesSettings' 2
             RegVal $NavChrome 'AutofillGenAiSettings' 2
             RegVal $NavChrome 'DevToolsGenAiSettings' 2
+            # Ajoutés le 19/12/2026 (veille des sources, idée de Bloatynosy) : 2 = fonction coupée.
+            RegVal $NavChrome 'HistorySearchSettings' 2
+            RegVal $NavChrome 'AutofillPredictionSettings' 2
+            RegVal $NavChrome 'TabOrganizerSettings' 2
         )
 
     New-ReglageNavigateur 'NAV_Chrome_Prechargement' 'Google Chrome' 'S' $false `
@@ -437,7 +441,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Edge_Copilot' 'Microsoft Edge' 'S' $false `
         "Retirer Copilot et la barre latérale d'Edge" `
-        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA et les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft)." `
+        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA, les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft) et, avec un compte de travail, le partage de ton historique avec la recherche Copilot." `
         "Pour toi si tu ne te sers pas de Copilot dans Edge." `
         "Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site." `
         @(
@@ -450,6 +454,9 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavEdge 'AIGenThemesEnabled' 0
             RegVal $NavEdge 'NewTabPageBingChatEnabled' 0
             RegVal $NavEdge 'TabServicesEnabled' 0
+            # Ajouté le 19/12/2026 (veille des sources, Bloatynosy). Son autre ajout, CopilotCDPPageContext, n'est pas repris :
+            # Microsoft l'a rendu obsolète à la version 133 d'Edge, remplacé par EdgeEntraCopilotPageContext (déjà ci-dessus).
+            RegVal $NavEdge 'ShareBrowsingHistoryWithCopilotSearchAllowed' 0
         )
 
     New-ReglageNavigateur 'NAV_Edge_ModeleIA' 'Microsoft Edge' 'S' $true `
