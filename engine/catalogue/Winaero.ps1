@@ -94,13 +94,13 @@ Add-Winaero 'PasDeRedemarrage' 'comportement' 'S' 'Pas de redémarrage automatiq
     # Microsoft : cette règle n'agit que si Windows Update est en installation planifiée (AUOptions = 4). Correction reprise de
     # Win11Debloat (PR #928) ; la règle qui force le redémarrage à l'heure prévue est aussi coupée (Bloatynosy).
     # AUOptions n'est posé que s'il n'y est pas : un autre choix (ex. 3, « me prévenir avant d'installer ») est gardé.
+    # « Déjà fait » se lit sur les deux règles seulement (comme pour toute ligne, ses propres valeurs suffisent).
     Registre = @(
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AlwaysAutoRebootAtScheduledTime' 0
     )
     Verifier = @(
         RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1
-        ((RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AUOptions' 4) + @{ Parmi = @(2, 3, 4) })
         ((RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AlwaysAutoRebootAtScheduledTime' 0) + @{ SiAbsente = $true })
     )
     Appliquer = {
