@@ -457,6 +457,15 @@ function Invoke-Externe([string]$Fichier, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Fichier $($Arguments -join ' ') a échoué (code $LASTEXITCODE)." }
 }
 
+# reg.exe export / import, sans erreur bloquante : « reg import » écrit son message de réussite dans le flux
+# d'erreur, que PowerShell 5.1 change en erreur quand $ErrorActionPreference vaut Stop. Renvoie le code de sortie.
+function Invoke-RegExe([string[]]$Arguments) {
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & reg.exe @Arguments 2>&1 | Out-Null } finally { $ErrorActionPreference = $eap }
+    return $LASTEXITCODE
+}
+
 # Lance du code PowerShell dans une fenêtre séparée (l'outil ne se fige pas, et on voit tout).
 # -Toujours : actions qui ne touchent pas aux réglages de Windows (téléchargement, sauvegarde, lecture
 # d'état, Rufus…) : elles marchent aussi en mode simulation.

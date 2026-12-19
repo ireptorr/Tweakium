@@ -493,8 +493,7 @@ $Script:Tweaks = @(
                     $f = Join-Path $copie "$n.reg"
                     if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force }
                     if (Test-Path -LiteralPath "$base\$n") {
-                        & reg.exe export "HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\$n" $f /y 2>$null | Out-Null
-                        if ($LASTEXITCODE -ne 0) { $ok = $false }
+                        if ((Invoke-RegExe @('export', "HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\$n", $f, '/y')) -ne 0) { $ok = $false }
                     }
                 }
             } catch { $ok = $false }
@@ -522,8 +521,8 @@ $Script:Tweaks = @(
                 $cles = @([regex]::Matches((Get-Content -LiteralPath $f -Raw), '(?m)^\[([^\]\r\n]+)\]') | ForEach-Object { $_.Groups[1].Value })
                 if (@($cles | Where-Object { $_ -notmatch $permis }).Count) { Write-Journal "  $f contient d'autres clés : affichages non remis." 'Attention'; continue }
                 if (Test-Path -LiteralPath "$base\$n") { Remove-Item -LiteralPath "$base\$n" -Recurse -Force -ErrorAction SilentlyContinue }
-                & reg.exe import $f 2>$null | Out-Null
-                if ($LASTEXITCODE -ne 0) { Write-Journal "  Affichages de dossiers ($n) : reg import a refusé (code $LASTEXITCODE)." 'Attention' }
+                $code = Invoke-RegExe @('import', $f)
+                if ($code -ne 0) { Write-Journal "  Affichages de dossiers ($n) : reg import a refusé (code $code)." 'Attention' }
             }
             Remove-Item -LiteralPath $d.Copie -Recurse -Force -ErrorAction SilentlyContinue
         }

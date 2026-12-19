@@ -188,8 +188,7 @@ New-ReglageW11D 'W11D_GameBarLiens' 'Jeu et performances|Jeu' 'A' $false `
                 $cle = "Registry::HKEY_CLASSES_ROOT\$nom"
                 if (Test-Path -LiteralPath $cle) {
                     $f = Join-Path $Script:Dossier ("$nom-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.reg')
-                    & reg.exe export "HKCR\$nom" $f /y 2>$null | Out-Null
-                    if ($LASTEXITCODE -eq 0) { $d.Sauvegardes += $f } else { Write-Journal "  Sauvegarde de $nom impossible." 'Attention' }
+                    if ((Invoke-RegExe @('export', "HKCR\$nom", $f, '/y')) -eq 0) { $d.Sauvegardes += $f } else { Write-Journal "  Sauvegarde de $nom impossible." 'Attention' }
                 }
                 # New-Item -Force vide une clé qui existe déjà : on ne crée que ce qui manque.
                 if (-not (Test-Path -LiteralPath "$cle\shell\open\command")) { New-Item -Path "$cle\shell\open\command" -Force | Out-Null }
@@ -205,7 +204,7 @@ New-ReglageW11D 'W11D_GameBarLiens' 'Jeu et performances|Jeu' 'A' $false `
                 Remove-Item -LiteralPath "Registry::HKEY_CLASSES_ROOT\$nom" -Recurse -Force -ErrorAction SilentlyContinue
             }
             foreach ($f in @($d.Sauvegardes)) {
-                if ($f -and (Test-Path -LiteralPath $f)) { & reg.exe import $f 2>$null | Out-Null }
+                if ($f -and (Test-Path -LiteralPath $f)) { [void](Invoke-RegExe @('import', $f)) }
             }
         }
     }
