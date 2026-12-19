@@ -129,19 +129,19 @@
 					<HexValue>0x00000009</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset J (Transformer Gen 1)</UserfriendlyName>
+					<UserfriendlyName>Preset J (TF1)</UserfriendlyName>
 					<HexValue>0x0000000A</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset K (Transformer Gen 1)</UserfriendlyName>
+					<UserfriendlyName>Preset K (TF1)</UserfriendlyName>
 					<HexValue>0x0000000B</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset L (Transformer Gen 2)</UserfriendlyName>
+					<UserfriendlyName>Preset L (TF2)</UserfriendlyName>
 					<HexValue>0x0000000C</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset M (Transformer Gen 2)</UserfriendlyName>
+					<UserfriendlyName>Preset M (TF2)</UserfriendlyName>
 					<HexValue>0x0000000D</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
@@ -183,15 +183,15 @@
 					<HexValue>0x00000003</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset D (Transformer Gen 1)</UserfriendlyName>
+					<UserfriendlyName>Preset D (TF1)</UserfriendlyName>
 					<HexValue>0x00000004</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset E (Transformer Gen 1)</UserfriendlyName>
+					<UserfriendlyName>Preset E (TF1)</UserfriendlyName>
 					<HexValue>0x00000005</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset F (Transformer Gen 2)</UserfriendlyName>
+					<UserfriendlyName>Preset F (TF2)</UserfriendlyName>
 					<HexValue>0x00000006</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
@@ -1881,6 +1881,34 @@ When any driver flags are set HDR will be applied via driver instead of through 
 			</SettingValues>
 		</CustomSetting>
 		<CustomSetting>
+			<UserfriendlyName>Shader Heap - Virtual Memory Size (Bytes)</UserfriendlyName>
+			<HexSettingID>0x001ABC0F</HexSettingID>
+			<Description>Controls the GPU virtual address (VA) space in bytes reserved for executing compiled shaders. Leave at Default (0x00000000) for automatic driver management; increase only in heavy DX12/Vulkan titles experiencing shader heap exhaustion or crashes.</Description>
+			<GroupName>07 - System, Memory and Compute</GroupName>
+			<SettingValues>
+				<CustomSettingValue>
+					<UserfriendlyName>Default</UserfriendlyName>
+					<HexValue>0x00000000</HexValue>
+				</CustomSettingValue>
+				<CustomSettingValue>
+					<UserfriendlyName>256 MB (268435456 - DX11 Default Size)</UserfriendlyName>
+					<HexValue>0x10000000</HexValue>
+				</CustomSettingValue>
+				<CustomSettingValue>
+					<UserfriendlyName>512 MB (536870912 - DX12 Default Size)</UserfriendlyName>
+					<HexValue>0x20000000</HexValue>
+				</CustomSettingValue>
+				<CustomSettingValue>
+					<UserfriendlyName>1 GB (1073741824)</UserfriendlyName>
+					<HexValue>0x40000000</HexValue>
+				</CustomSettingValue>
+				<CustomSettingValue>
+					<UserfriendlyName>2 GB (2147483648)</UserfriendlyName>
+					<HexValue>0x80000000</HexValue>
+				</CustomSettingValue>
+			</SettingValues>
+		</CustomSetting>
+		<CustomSetting>
 			<UserfriendlyName>rBAR - Enable</UserfriendlyName>
 			<HexSettingID>0x000F00BA</HexSettingID>
 			<Description>Enables or disables profile-controlled Resizable BAR behavior.</Description>
@@ -1925,6 +1953,23 @@ When any driver flags are set HDR will be applied via driver instead of through 
 			<Description>Defines the primary Resizable BAR option bitfield used by the driver.</Description>
 			<GroupName>07 - System, Memory and Compute</GroupName>
 			<AlternateNames>ReBAR - Options, Resizable Bar - Options</AlternateNames>
+		</CustomSetting>
+		<CustomSetting>
+			<UserfriendlyName>rBAR - Mode</UserfriendlyName>
+			<HexSettingID>0x00C09D09</HexSettingID>
+			<Description>Conservative mode is the standard and Optimized mode is aggressive driver scheduling and it's used by NVIDIA in Whitelisted Titles</Description>
+			<GroupName>07 - System, Memory and Compute</GroupName>
+			<AlternateNames>ReBAR - Mode, Resizable Bar - Mode</AlternateNames>
+			<SettingValues>
+				<CustomSettingValue>
+					<UserfriendlyName>Conservative</UserfriendlyName>
+					<HexValue>0x00000000</HexValue>
+				</CustomSettingValue>
+				<CustomSettingValue>
+					<UserfriendlyName>Optimized</UserfriendlyName>
+					<HexValue>0x00000002</HexValue>
+				</CustomSettingValue>
+			</SettingValues>
 		</CustomSetting>
 		<CustomSetting>
 			<UserfriendlyName>rBAR - Intel CPU Exclusion</UserfriendlyName>
@@ -8801,15 +8846,15 @@ When any driver flags are set HDR will be applied via driver instead of through 
 					<HexValue>0x00FFFFFE</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset A (Default Preset)</UserfriendlyName>
+					<UserfriendlyName>Preset A</UserfriendlyName>
 					<HexValue>0x00000001</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset B (UI Focus)</UserfriendlyName>
+					<UserfriendlyName>Preset B (Better Quality)</UserfriendlyName>
 					<HexValue>0x00000002</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
-					<UserfriendlyName>Preset C (Performance Focus)</UserfriendlyName>
+					<UserfriendlyName>Preset C (Better Performance)</UserfriendlyName>
 					<HexValue>0x00000003</HexValue>
 				</CustomSettingValue>
 				<CustomSettingValue>
