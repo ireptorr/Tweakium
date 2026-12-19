@@ -91,7 +91,34 @@ Add-Winaero 'BlocageTelechargements' 'comportement' 'C' 'Ne plus marquer les fic
 Add-Winaero 'PilotesWU' 'comportement' 'A' 'Pas de pilotes via Windows Update' 'Windows Update n''installe plus de pilotes. Ton pilote graphique n''est plus remplacé dans ton dos.' 'Tu mets tes pilotes à jour toi-même.' @{
     Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'ExcludeWUDriversInQualityUpdate' 1 ) }
 Add-Winaero 'PasDeRedemarrage' 'comportement' 'S' 'Pas de redémarrage automatique après les mises à jour' 'Windows ne redémarre plus tout seul tant que tu es connecté (pratique pendant une partie ou un téléchargement de nuit).' 'Pense à redémarrer toi-même pour finir les mises à jour.' @{
-    Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1 ) }
+    # Microsoft : cette règle n'agit que si Windows Update est en installation planifiée (AUOptions = 4). Correction reprise de
+    # Win11Debloat (PR #928) ; la règle qui force le redémarrage à l'heure prévue est aussi coupée (Bloatynosy).
+    # AUOptions n'est posé que s'il n'y est pas : un autre choix (ex. 3, « me prévenir avant d'installer ») est gardé.
+    Registre = @(
+        RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1
+        RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AlwaysAutoRebootAtScheduledTime' 0
+    )
+    Verifier = @(
+        RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1
+        ((RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AUOptions' 4) + @{ Parmi = @(2, 3, 4) })
+        ((RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AlwaysAutoRebootAtScheduledTime' 0) + @{ SiAbsente = $true })
+    )
+    Appliquer = {
+        param($d)
+        $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+        if ($null -eq (Get-ItemProperty -LiteralPath $au -Name 'AUOptions' -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path -LiteralPath $au)) { New-Item -Path $au -Force | Out-Null }
+            New-ItemProperty -LiteralPath $au -Name 'AUOptions' -Value 4 -PropertyType DWord -Force | Out-Null
+            $d.AUOptionsPose = $true
+        }
+    }
+    Annuler = {
+        param($d)
+        if (-not $d.AUOptionsPose) { return }
+        $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+        $v = (Get-ItemProperty -LiteralPath $au -Name 'AUOptions' -ErrorAction SilentlyContinue).AUOptions
+        if ($v -eq 4) { Remove-ItemProperty -LiteralPath $au -Name 'AUOptions' -ErrorAction SilentlyContinue }
+    } }
 Add-Winaero 'CrashClavier' 'comportement' 'A' 'Écran bleu volontaire avec Ctrl droit + Arrêt défil x2' 'Permet de provoquer un écran bleu pour générer un fichier de vidage (utile pour diagnostiquer un PC qui se fige).' 'Un appui involontaire plante le PC et fait perdre le travail en cours.' @{
     Registre = @(
         RegVal 'HKLM:\SYSTEM\CurrentControlSet\Services\kbdhid\Parameters' 'CrashOnCtrlScroll' 1

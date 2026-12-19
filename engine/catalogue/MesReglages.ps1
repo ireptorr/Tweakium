@@ -479,11 +479,27 @@ $Script:Tweaks = @(
         Verifier = @( RegVal 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell' 'FolderType' 'NotSpecified' 'String' )
         Nom = 'Explorateur plus rapide (pas de détection du type de dossier)'
         Description = "L'explorateur arrête d'analyser le contenu de chaque dossier pour deviner s'il contient des images, de la musique... Les gros dossiers (jeux, téléchargements) s'ouvrent plus vite. Les affichages mémorisés des dossiers sont remis à zéro."
-        Risque = "Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection, mais pas les affichages effacés."
+        Risque = "Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection et les affichages d'avant."
         Presets = @('Recommande', 'Agressif')
         Appliquer = {
             param($d)
             $base = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell'
+            # Copie des affichages déjà mémorisés, remise par l'annulation (idée reprise de WinUtil, PR #5282).
+            $copie = Join-Path $Script:Dossier ('affichages-dossiers\' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
+            $ok = $true
+            try {
+                New-Item -ItemType Directory -Path $copie -Force | Out-Null
+                foreach ($n in 'Bags', 'BagMRU') {
+                    $f = Join-Path $copie "$n.reg"
+                    if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force }
+                    if (Test-Path -LiteralPath "$base\$n") {
+                        & reg.exe export "HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\$n" $f /y 2>$null | Out-Null
+                        if ($LASTEXITCODE -ne 0) { $ok = $false }
+                    }
+                }
+            } catch { $ok = $false }
+            if ($ok) { $d.Copie = $copie }
+            else { Write-Journal '  Copie des affichages de dossiers impossible : l''annulation ne pourra pas les remettre.' 'Attention' }
             foreach ($cle in "$base\Bags", "$base\BagMRU") {
                 if (Test-Path -LiteralPath $cle) { Remove-Item -LiteralPath $cle -Recurse -Force }
             }
@@ -495,6 +511,21 @@ $Script:Tweaks = @(
             param($d)
             $tous = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
             if (Test-Path -LiteralPath $tous) { Remove-ItemProperty -LiteralPath $tous -Name 'FolderType' -ErrorAction SilentlyContinue }
+            if (-not $d.Copie -or -not (Test-Path -LiteralPath $d.Copie)) { return }
+            # Les affichages d'avant remplacent ceux mémorisés depuis. La copie n'est relue que si elle ne touche
+            # qu'à Bags et BagMRU : un fichier changé entre-temps n'est pas importé.
+            $base = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell'
+            $permis = '^-?HKEY_CURRENT_USER\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\(Bags|BagMRU)(\\[^\]]*)?$'
+            foreach ($n in 'Bags', 'BagMRU') {
+                $f = Join-Path $d.Copie "$n.reg"
+                if (-not (Test-Path -LiteralPath $f)) { continue }
+                $cles = @([regex]::Matches((Get-Content -LiteralPath $f -Raw), '(?m)^\[([^\]\r\n]+)\]') | ForEach-Object { $_.Groups[1].Value })
+                if (@($cles | Where-Object { $_ -notmatch $permis }).Count) { Write-Journal "  $f contient d'autres clés : affichages non remis." 'Attention'; continue }
+                if (Test-Path -LiteralPath "$base\$n") { Remove-Item -LiteralPath "$base\$n" -Recurse -Force -ErrorAction SilentlyContinue }
+                & reg.exe import $f 2>$null | Out-Null
+                if ($LASTEXITCODE -ne 0) { Write-Journal "  Affichages de dossiers ($n) : reg import a refusé (code $LASTEXITCODE)." 'Attention' }
+            }
+            Remove-Item -LiteralPath $d.Copie -Recurse -Force -ErrorAction SilentlyContinue
         }
         Explorateur = $true
     }
