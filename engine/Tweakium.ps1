@@ -505,7 +505,7 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur', 'EffetsVisuels'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur', 'EffetsVisuels', 'Veille'
 # Réglages rendus inutiles par un autre : Id -> @{ Si = Ids qui le rendent inutile ; Note = la phrase affichée }.
 # Rempli par les catalogues (ex. Explorateur.ps1) ; l'interface grise la ligne et affiche la note.
 $Script:Inutiles = [ordered]@{}
@@ -513,7 +513,7 @@ $Script:Inutiles = [ordered]@{}
 # ses sources passent à ces lignes et les profils qui le citaient les prennent à sa place.
 $Script:Eclates = @{}
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur', 'EffetsVisuels')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur', 'EffetsVisuels', 'Veille')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
