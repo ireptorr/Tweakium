@@ -48,6 +48,9 @@ on:
       titlebar:
         description: "before-after = drive the window of main then of this branch with the real mouse and keyboard (title bar, maximize, Snap, double-click, drag, resize, Win+arrows, right-click menus, startup screen) and print real screen images (runs only that test)"
         default: ""
+      hex:
+        description: "yes = print the requested screenshots in hexadecimal (IMAGEHEX|name|hex) instead of base64. GitHub hides every secret it finds in the log: a long base64 line can contain a short one by chance, and that image is then cut"
+        default: "no"
 
 permissions:
   contents: read
@@ -557,7 +560,9 @@ jobs:
         run: |
           foreach ($n in '${{ inputs.screenshots }}'.Split(',')) {
             foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures" -Filter "$($n.Trim())*.png" -ErrorAction SilentlyContinue) {
-              Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
+              $o = [IO.File]::ReadAllBytes($f.FullName)
+              if ('${{ inputs.hex }}' -eq 'yes') { Write-Host "IMAGEHEX|$($f.Name)|$([BitConverter]::ToString($o).Replace('-', ''))" }
+              else { Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String($o))" }
             }
           }
       - name: Icon near the clock (shown, moved next to the clock on Windows 11, lost then put back, Explorer restarted)
