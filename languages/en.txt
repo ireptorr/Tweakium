@@ -515,7 +515,7 @@ Aucun. Réapplique ton fond d'écran après.	None. Set your wallpaper again afte
 Aucun. Sans WSL, l'entrée ne fait rien.	None. Without WSL, the entry does nothing.
 Aucun. Un peu de place disque.	None. A bit of disk space.
 Aucun. Win+Z ouvre toujours les dispositions.	None. Win+Z still opens layouts.
-Aucune (sans Store sur LTSC, sans effet).	None (no Store on LTSC, no effect).
+Peut gêner d'autres fonctions du Store (sans Store sur LTSC, sans effet).	May get in the way of other Store features (no Store on LTSC, no effect).
 Aucune carte Nvidia détectée.	No Nvidia card detected.
 Aucune carte graphique Nvidia en marche sur ce PC.	No Nvidia graphics card running on this PC.
 Aucune carte réseau trouvée	No network adapter found
@@ -635,7 +635,7 @@ Bloque aussi les barres d'outils et logiciels en trop.	Also blocks toolbars and 
 Bloque aussi les sites dangereux et pour adultes.	Also blocks dangerous and adult sites.
 Bloque en plus environ 1 300 adresses des services en ligne de Microsoft : OneDrive, Office, Skype, Bing, MSN, Xbox Live.	Also blocks about 1,300 addresses of Microsoft's online services: OneDrive, Office, Skype, Bing, MSN, Xbox Live.
 Bloque environ 900 adresses de Windows Update : plus aucune mise à jour ne peut être téléchargée.	Blocks about 900 Windows Update addresses: no update can be downloaded anymore.
-Bloque l'accès au fichier de suggestions du Store pour qu'aucune appli recommandée n'apparaisse dans la recherche.	Blocks access to the Store suggestions file so no recommended app shows up in search.
+Bloque l'accès aux fichiers de suggestions du Store (store*.db) et la création de nouveaux fichiers dans son dossier, pour qu'aucune appli recommandée n'apparaisse dans la recherche.	Blocks access to the Store suggestion files (store*.db) and the creation of new files in their folder, so no recommended app shows up in search.
 Bloque l'accès à environ 500 adresses Internet que Windows utilise pour envoyer ses données d'utilisation. Même si une mise à jour rallume la télémétrie, les données ne partent plus.	Blocks access to about 500 Internet addresses Windows uses to send its usage data. Even if an update turns telemetry back on, the data no longer leaves.
 Bloque les sites dangereux, sans garder ton adresse.	Blocks dangerous sites, without keeping your address.
 Bloquer	Block
@@ -1494,7 +1494,7 @@ Copier vers {*} :\n\n{*}	Copy to {0}:\n\n{1}
 Copier, ouvrir, supprimer	Copy, open, delete
 Copies hors connexion des dossiers réseau.	Offline copies of network folders.
 Copies, clés USB, Corbeille et fichiers inconnus.	Copying, USB drives, Recycle Bin and unknown files.
-Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton de la barre des tâches et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	Copilot is Microsoft's AI (artificial intelligence) assistant. This setting removes its button from the taskbar and turns on the official Windows policy that turns it off. The Copilot app itself is removed separately, in Windows apps.
+Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton et l'appli Copilot épinglée de la barre des tâches, ses suggestions, « Demander à Copilot » dans le clic droit, et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	Copilot is Microsoft's AI (artificial intelligence) assistant. This setting removes its button and the pinned Copilot app from the taskbar, its suggestions, "Ask Copilot" in the right-click menu, and turns on the official Windows policy that turns it off. The Copilot app itself is removed separately, in Windows apps.
 Copilot est l'assistant à intelligence artificielle de Microsoft.	Copilot is Microsoft's artificial intelligence assistant.
 Copilot et IA	Copilot and AI
 Copilot, Recall et les autres fonctions d'IA.	Copilot, Recall and the other AI features.
@@ -1542,7 +1542,7 @@ Coupe le « Multiplane Overlay » (MPO), une fonction d'affichage de Windows con
 Coupe le « Multiplane Overlay » (une fonction d'affichage de Windows) avec les deux réglages connus au lieu d'un seul.	Turns off "Multiplane Overlay" (a Windows display feature) with both known settings instead of one.
 Coupe les animations, les ombres et les transparences de Windows pour un affichage plus simple.	Turns off Windows animations, shadows and transparency for a simpler display.
 Coupe les fonctions d'IA (intelligence artificielle) de Firefox : le chatbot de la barre latérale, les résumés dans les aperçus de liens, le rangement « intelligent » des onglets, la description automatique des images dans les PDF et la reconnaissance vocale. Les modèles d'IA déjà téléchargés sont effacés. La traduction des pages, faite sur ton PC, reste disponible.	Turns off Firefox's AI (artificial intelligence) features: the sidebar chatbot, summaries in link previews, "smart" tab grouping, automatic image descriptions in PDFs and speech recognition. AI models already downloaded are deleted. Page translation, done on your PC, stays available.
-Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison d'onglets ; les thèmes créés par IA ; le remplissage des formulaires par IA et l'IA des outils pour développeurs.	Turns off Google's AI (artificial intelligence) features in Chrome: Gemini, the assistant that reads the open page and can act on it; "AI mode" in the address bar, with sharing of your tabs and other companies' AIs that can be plugged in; AI suggestions that show up on their own; writing help and dictation; tab comparison; AI-generated themes; AI form filling and AI in developer tools.
+Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison et le rangement automatique des onglets ; la recherche par IA dans l'historique ; les thèmes créés par IA ; le remplissage et les prédictions des formulaires par IA et l'IA des outils pour développeurs.	Turns off Google's AI (artificial intelligence) features in Chrome: Gemini, the assistant that reads the open page and can act on it; "AI mode" in the address bar, with sharing of your tabs and other companies' AIs that can be plugged in; AI suggestions that show up on their own; writing help and dictation; tab comparison and automatic tab organizing; AI history search; AI-generated themes; AI form filling and predictions and AI in developer tools.
 Coupe les messages qui poussent les services de Microsoft : conseils et recommandations, « fais d'Edge ton navigateur par défaut », « ouvre tes PDF avec Edge », le bouton d'abonnement Adobe Acrobat dans les PDF, la promotion des versions d'essai (Insider) et la barre de recherche Edge sur le Bureau.	Turns off messages pushing Microsoft services: tips and recommendations, "make Edge your default browser", "open your PDFs with Edge", the Adobe Acrobat subscription button in PDFs, promotion of preview versions (Insider) and the Edge search bar on the Desktop.
 Coupe les récompenses, l'IA Leo, le portefeuille crypto et le VPN de Brave.	Turns off Brave's rewards, Leo AI, crypto wallet and VPN.
 Coupe les « expériences consommateur » : applis promues installées toutes seules, astuces et suggestions dans Windows et dans l'appli Paramètres. Sur LTSC, la plupart sont déjà absentes ; ceci verrouille le tout.	Turns off “consumer experiences”: promoted apps installed on their own, tips and suggestions in Windows and in the Settings app. On LTSC, most are already absent; this locks it all down.
@@ -3227,7 +3227,7 @@ Les données d'usage ne partent plus, même si on rallume.	Usage data no longer 
 Les dossiers d'un NAS que tu as reliés à une lettre (comme Z:) restent visibles dans les programmes lancés en administrateur.	NAS folders you linked to a letter (like Z:) stay visible in programs run as administrator.
 Les dossiers dans un processus à part	Folders in a separate process
 Les dossiers encore ouverts quand tu éteins le PC se rouvrent à la prochaine ouverture de session.	Folders still open when you shut down the PC open again the next time you sign in.
-Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection, mais pas les affichages effacés.	Folders no longer have grouping or special columns (photos, music). Undo brings detection back, but not the erased views.
+Les dossiers n'ont plus de regroupement ni de colonnes spéciales (photos, musique). L'annulation remet la détection et les affichages d'avant.	Folders no longer have grouping or special columns (photos, music). Undo brings back detection and the earlier views.
 Les dossiers pleins de photos s'ouvrent plus vite.	Folders full of photos open faster.
 Les dossiers « réglages et données » gardent les réglages du logiciel, et parfois des sauvegardes de jeu. Décoche-les si tu comptes le réinstaller.	The "settings and data" folders keep the software's settings, and sometimes game saves. Uncheck them if you plan to reinstall it.
 Les doubles flèches bleues apparaissent sur les fichiers compressés par NTFS.	The double blue arrows appear on files compressed by NTFS.
@@ -4221,7 +4221,7 @@ Plus de chatbot ni de résumés, la traduction reste.	No more chatbot or summari
 Plus de choix du Wi-Fi avant de se connecter.	No more Wi-Fi choice before signing in.
 Plus de choix du Wi-Fi depuis l'écran de connexion.	No more Wi-Fi choice from the sign-in screen.
 Plus de colonnes spéciales pour la musique ou les photos.	No more special columns for music or photos.
-Plus de colonnes spéciales pour la musique ou les photos. Les affichages déjà mémorisés des dossiers sont remis à zéro, et éteindre l'interrupteur ne les ramène pas.	No more special columns for music or photos. Folder views already remembered are reset, and turning the switch off doesn't bring them back.
+Plus de colonnes spéciales pour la musique ou les photos. Les affichages déjà mémorisés des dossiers sont remis à zéro ; éteindre l'interrupteur les remet comme avant.	No more special columns for music or photos. Folder views already remembered are reset; turning the switch off puts them back as they were.
 Plus de comparaison de prix, de coupons ni de points Rewards dans Edge.	No more price comparison, coupons or Rewards points in Edge.
 Plus de connexion par empreinte ni par visage. Le code PIN marche toujours.	No more fingerprint or face sign-in. The PIN still works.
 Plus de connexion par le visage ni l'empreinte.	No more face or fingerprint sign-in.
@@ -4843,7 +4843,7 @@ Retire l'option du clic droit qui envoie une image à un service de recherche vi
 Retire l'option et le composant Tor.	Removes the Tor option and component.
 Retire l'option et ses invitations.	Removes the option and its invitations.
 Retire la Galerie de photos de la colonne de gauche de l'Explorateur.	Removes the photo Gallery from the File Explorer left pane.
-Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA et les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft).	Removes the sidebar on the right of Edge (Copilot, search, tools) and turns off its AI (artificial intelligence) features: Copilot reading the open page, Copilot on the New Tab page, writing help, “smart” history search, AI-generated themes and tab group suggestions (which send your open tabs to Microsoft).
+Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA, les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft) et, avec un compte de travail, le partage de ton historique avec la recherche Copilot.	Removes the sidebar on the right of Edge (Copilot, search, tools) and turns off its AI (artificial intelligence) features: Copilot reading the open page, Copilot on the New Tab page, writing help, “smart” history search, AI-generated themes, tab group suggestions (which send your open tabs to Microsoft) and, with a work account, sharing your history with Copilot search.
 Retire la fonction et son bouton.	Removes the feature and its button.
 Retire la loupe et la zone de recherche de la barre des tâches.	Removes the magnifier and search box from the taskbar.
 Retire la partie « Recommandé » du menu Démarrer (fichiers récents et applis suggérées).	Removes the “Recommended” section of the Start menu (recent files and suggested apps).
@@ -6402,7 +6402,7 @@ Vérifie les licences des applis et jeux du Store.	Checks licenses for Store app
 Vérifie que Windows n'a pas été modifié.	Checks that Windows hasn't been tampered with.
 Vérifier	Check
 Vérifier et réparer Windows (SFC + DISM)	Check and repair Windows (SFC + DISM)
-Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), SFC puis DISM vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.	Check and repair Windows?\n\nchkdsk (read-only), SFC then DISM check the system files and repair damaged ones. 10 to 30 minutes.\n\nNothing pops up: progress shows in the log at the bottom. You can keep using the PC.
+Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), DISM puis SFC vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.	Check and repair Windows?\n\nchkdsk (read-only), DISM then SFC check the system files and repair damaged ones. 10 to 30 minutes.\n\nNothing pops up: progress shows in the log at the bottom. You can keep using the PC.
 Vérifier les blocs défectueux (long)	Check for bad blocks (slow)
 Vérifier winget	Check winget
 WARP dessine les images avec le processeur quand il n'y a pas de carte graphique. Ce service accélère ce mode de secours.	WARP draws images with the processor when there's no graphics card. This service speeds up this fallback mode.
@@ -6590,7 +6590,7 @@ ce réglage	this setting
 ces {*} réglages	these {0} settings
 ces {*} services :	these {0} services:
 chemin protégé, laissé en place	protected path, left in place
-chkdsk en lecture, SFC et DISM (WinUtil « System Corruption Scan »). 10 à 30 minutes.	chkdsk in read mode, SFC and DISM (WinUtil “System Corruption Scan”). 10 to 30 minutes.
+chkdsk en lecture, puis DISM répare l'image de Windows et SFC les fichiers (WinUtil « System Corruption Scan »). 10 à 30 minutes.	chkdsk in read mode, then DISM repairs the Windows image and SFC the files (WinUtil “System Corruption Scan”). 10 to 30 minutes.
 chose	thing
 choses	things
 clé inaccessible : {*}	key unreachable: {0}
@@ -8428,3 +8428,64 @@ Minuterie du démarrage remise comme Windows d'origine : {*} (avant : {*}). Pour
 Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Boot timer {0}: bcdedit refused (code {1}).
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideas rewritten here: AutoPlay blocked on every drive, the “All settings (God Mode)” shortcut and boot timers put back to Windows defaults (Diagnostics page).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Boot timers changed by another tool: Set here: {0}. Windows never sets these values itself: a script or an optimization tool did. No independent measurement finds a gain, and a forced HPET clock (useplatformclock) can make games stutter.
+Couper l'éclairage dynamique de Windows	Turn off Windows Dynamic Lighting
+Windows 11 peut piloter lui-même les lumières RGB du clavier, de la souris et du boîtier (« Éclairage dynamique »). Ce réglage le coupe et rend la main au logiciel de la marque : les deux ne se disputent plus les couleurs.	Windows 11 can drive the RGB lights of your keyboard, mouse and case itself ("Dynamic Lighting"). This setting turns it off and hands control back to the brand's software: the two no longer fight over the colors.
+Ceux qui règlent leurs lumières RGB avec le logiciel de la marque (iCUE, G HUB, Synapse, Armoury Crate…).	Those who set their RGB lights with the brand's software (iCUE, G HUB, Synapse, Armoury Crate…).
+Les lumières ne se règlent plus depuis les Paramètres de Windows, ni selon l'appli ouverte.	Lights can no longer be set from Windows Settings, nor follow the open app.
+Le logiciel de ta marque garde la main sur tes lumières RGB.	Your brand's software keeps control of your RGB lights.
+Garder le presse-papiers sur ce PC	Keep the clipboard on this PC
+Ce que tu copies ne passe plus par ton compte Microsoft pour aller sur tes autres appareils. L'historique du presse-papiers (Windows + V) marche toujours, sur ce PC.	What you copy no longer goes through your Microsoft account to your other devices. Clipboard history (Windows + V) still works, on this PC.
+Pour toi si tu ne colles pas ailleurs (autre PC, téléphone) ce que tu as copié ici.	For you if you don't paste elsewhere (another PC, your phone) what you copied here.
+Plus de copier sur un appareil pour coller sur un autre.	No more copying on one device to paste on another.
+Ce que tu copies ne part plus dans le cloud de Microsoft.	What you copy no longer goes to Microsoft's cloud.
+Identifiant publicitaire et expériences personnalisées coupés pour tous les comptes	Advertising ID and tailored experiences turned off for all accounts
+Plus de photos « Windows à la une » sur l'écran de verrouillage	No more "Windows Spotlight" photos on the lock screen
+L'écran de verrouillage ne télécharge plus chaque jour une photo de Microsoft avec ses textes : il garde une image fixe, que tu choisis dans Paramètres > Personnalisation > Écran de verrouillage.	The lock screen no longer downloads a Microsoft photo with its texts every day: it keeps a fixed picture, which you choose in Settings > Personalization > Lock screen.
+Ceux qui préfèrent leur propre image, ou un écran de verrouillage sans contenu de Microsoft.	Those who prefer their own picture, or a lock screen without Microsoft content.
+Plus de nouvelle photo chaque jour sur l'écran de verrouillage.	No new photo every day on the lock screen.
+Une image fixe au lieu des photos du jour de Microsoft.	A fixed picture instead of Microsoft's daily photos.
+Peu utile : l'écran de verrouillage est déjà retiré.	Not very useful: the lock screen is already removed.
+Plus d'applis épinglées dans le menu Démarrer	More pinned apps in the Start menu
+Choisit la disposition « Plus d'épingles » du menu Démarrer : une rangée d'applis épinglées en plus, et moins de place pour la partie « Recommandé ».	Picks the "More pins" layout of the Start menu: one more row of pinned apps, and less room for the "Recommended" part.
+Ceux qui lancent leurs applis depuis les épingles du menu Démarrer.	Those who start their apps from the pins of the Start menu.
+Moins de fichiers récents et de recommandations visibles dans le menu Démarrer.	Fewer recent files and recommendations visible in the Start menu.
+Une rangée d'épingles en plus, moins de recommandations.	One more row of pins, fewer recommendations.
+Panneau du téléphone fermé dans le menu Démarrer	Phone panel closed in the Start menu
+Ouvrir l'ancien Bloc-notes	Open the old Notepad
+Quand un programme ou la commande « notepad » (Windows + R) ouvre le Bloc-notes, c'est l'ancien qui s'ouvre : instantané, sans onglets, sans Copilot ni compte. Le nouveau reste dans le menu Démarrer, et tes fichiers .txt s'ouvrent toujours avec l'appli choisie dans Applications par défaut.	When a program or the "notepad" command (Windows + R) opens Notepad, the old one opens: instant, no tabs, no Copilot or account. The new one stays in the Start menu, and your .txt files still open with the app chosen in Default apps.
+Ceux qui préfèrent le Bloc-notes classique, plus léger.	Those who prefer the classic, lighter Notepad.
+Pas d'onglets ni de brouillons gardés quand c'est l'ancien qui s'ouvre. S'il manque à ce Windows, il est ajouté par Windows Update (fonction « Bloc-notes (système) ») et reste installé si tu éteins l'interrupteur.	No tabs or saved drafts when the old one opens. If this Windows lacks it, it is added through Windows Update ("Notepad (system)" feature) and stays installed if you turn the switch off.
+L'ancien Bloc-notes, plus léger, au lieu du nouveau.	The old, lighter Notepad instead of the new one.
+Ancien Bloc-notes absent : ajout de la fonction « Bloc-notes (système) » de Windows…	Old Notepad missing: adding the Windows "Notepad (system)" feature…
+Windows n'a pas pu ajouter l'ancien Bloc-notes.	Windows could not add the old Notepad.
+Le nouveau Bloc-notes ne prend pas la place de l'ancien sur ce PC : rien à changer.	The new Notepad doesn't take the place of the old one on this PC: nothing to change.
+Edge ne reprend plus les données de Chrome à chaque lancement	Edge no longer imports Chrome's data at every launch
+Edge peut proposer de copier tes favoris, mots de passe et historique de Chrome, puis le refaire à chaque ouverture. Ce réglage coupe cette copie automatique.	Edge can offer to copy your Chrome favorites, passwords and history, then do it again at every launch. This setting turns that automatic copy off.
+Rien. Tu peux toujours importer tes données une fois, à la main, dans les paramètres d'Edge.	Nothing. You can still import your data once, by hand, in Edge's settings.
+Plus de copie de Chrome vers Edge à chaque ouverture.	No more copying from Chrome to Edge at every launch.
+Interdire la connexion à un compte dans Edge	Block signing in to an account in Edge
+Personne ne peut se connecter à un compte Microsoft ou professionnel dans Edge : rien n'est synchronisé ni relié à un compte, Edge reste un navigateur local.	Nobody can sign in to a Microsoft or work account in Edge: nothing is synced or tied to an account, Edge stays a local browser.
+Ceux qui utilisent Edge sans compte, ou seulement pour dépanner.	Those who use Edge without an account, or only as a backup.
+Plus de synchronisation des favoris, mots de passe et onglets entre tes appareils, ni de connexion automatique aux sites de Microsoft dans Edge.	No more syncing of favorites, passwords and tabs between your devices, and no automatic sign-in to Microsoft sites in Edge.
+Edge sans compte : rien n'est synchronisé.	Edge without an account: nothing is synced.
+Masquer les liens rapides du Nouvel onglet d'Edge	Hide the quick links of Edge's New Tab page
+La page Nouvel onglet d'Edge n'affiche plus sa rangée de liens rapides (sites épinglés et sites sponsorisés), ni les sites les plus visités sous la barre de recherche.	Edge's New Tab page no longer shows its row of quick links (pinned and sponsored sites), nor the most visited sites under the search box.
+Ceux qui veulent un Nouvel onglet avec seulement la recherche.	Those who want a New Tab page with search only.
+Tes propres liens rapides disparaissent aussi du Nouvel onglet. Tes favoris ne sont pas touchés.	Your own quick links disappear from the New Tab page too. Your favorites are not touched.
+Un Nouvel onglet avec seulement la recherche.	A New Tab page with search only.
+Télémétrie des applications et langues données aux sites	App telemetry and languages given to websites
+Rien de visible. Si le Store se comporte mal, éteins l'interrupteur.	Nothing visible. If the Store misbehaves, turn the switch off.
+Copie des affichages de dossiers impossible : l'annulation ne pourra pas les remettre.	Folder views could not be copied: undo won't be able to put them back.
+{*} contient d'autres clés : affichages non remis.	{0} contains other keys: views not put back.
+Affichages de dossiers ({*}) : reg import a refusé (code {*}).	Folder views ({0}): reg import refused (code {1}).
+Krita (Image Editor)	Krita (image editor)
+Navigateur de DuckDuckGo pensé pour protéger tes données : recherche privée, blocage des traqueurs et des pubs (même sur YouTube), IA privée et facultative.	DuckDuckGo's browser, built to protect your data: private search, tracker and ad blocking (even on YouTube), private and optional AI.
+Logiciel de dessin et de peinture numérique libre, pour l'illustration, la bande dessinée et les textures.	Free and open-source drawing and digital painting software, for illustration, comics and textures.
+Montre ce qui prend de la place sur tes disques, en liste et en carte de couleurs, et aide à faire le ménage.	Shows what takes up space on your drives, as a list and a color map, and helps you clean up.
+rBAR : mode	rBAR: mode
+Prudent (le mode normal) ou Optimisé : le pilote gère la mémoire de façon plus agressive, comme Nvidia le fait pour les jeux de sa liste.	Conservative (the normal mode) or Optimized: the driver handles memory more aggressively, as Nvidia does for the games on its list.
+Shader Heap : mémoire réservée aux shaders	Shader Heap: memory reserved for shaders
+Laisse « Par défaut » : le pilote choisit seul. À augmenter seulement si un jeu DirectX 12 ou Vulkan plante faute de place pour ses shaders.	Leave it on "Default": the driver chooses by itself. Raise it only if a DirectX 12 or Vulkan game crashes for lack of room for its shaders.
+Prudent	Conservative
+Optimisé	Optimized
+builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). Le successeur de ThisIsWin11 : ses idées récentes réécrites ici (éclairage dynamique, presse-papiers dans le cloud, Windows à la une sur l'écran de verrouillage, menu Démarrer, connexion, import et liens rapides d'Edge) et des valeurs ajoutées à des réglages existants.	builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). The successor of ThisIsWin11: its newer ideas rewritten here (Dynamic Lighting, cloud clipboard, Windows Spotlight on the lock screen, Start menu, Edge sign-in, import and quick links) and values added to existing settings.
