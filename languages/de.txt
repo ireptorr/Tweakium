@@ -7824,3 +7824,9 @@ chemin trop long pour la Corbeille de Windows	Pfad zu lang für den Windows-Papi
 c'est un raccourci vers un autre dossier	es ist eine Verknüpfung zu einem anderen Ordner
 protégé par Tweakium	von Tweakium geschützt
 Windows a refusé	Windows hat es abgelehnt
+Une page Espace disque	Eine Seite Speicherplatz
+Tout ce qui prend de la place, en blocs de couleur : plus un bloc est grand, plus il en prend. Un disque entier se lit en quelques secondes.	Alles, was Platz belegt, als farbige Blöcke: Je größer ein Block, desto mehr belegt er. Ein ganzes Laufwerk ist in wenigen Sekunden gelesen.
+Tes plus gros fichiers, tout de suite	Deine größten Dateien, sofort
+Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Die 500 größten auf dem Laufwerk, nach Typ (Spiele, Videos, Fotos…), und eine Suche nach Namen.
+De la place, sans casser Windows	Mehr Platz, ohne Windows zu beschädigen
+Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	Was du auswählst, kommt in den Papierkorb. Windows, deine Programme und deine Spiele sind geschützt.
