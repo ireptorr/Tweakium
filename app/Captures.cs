@@ -273,6 +273,15 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-disques-noir", Recherche = "place sur tes disques", Attente = 2600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-navigateurs-noir", Recherche = "Navigateur", Attente = 2600 });
             plan.Add(new Etape { Theme = "Noir", Page = "Logiciels", Fichier = "veille-installer-dessin-noir", Recherche = "dessin", Attente = 2600 });
+            // Veille des sources (26/12/2026) : l'envoi des fichiers suspects de Defender en ligne à part (orange, avec sa fenêtre de
+            // confirmation), textes de la télémétrie, de « Désinstaller OneDrive » et des applis sponsorisées (« Détails » ouvert).
+            // Même nom avant et après ; la ligne Defender et sa fenêtre n'existent qu'après.
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "veille2-defender-noir", Recherche = "Defender", Bas = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "veille2-defender-details-noir", Recherche = "W11D_EnvoiEchantillons", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Sécurité", Fichier = "veille2-defender-boite-noir", Boite = "reglage:W11D_EnvoiEchantillons", Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille2-telemetrie-noir", Recherche = "Telemetrie", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille2-onedrive-noir", Recherche = "WU_WPFTweaksRemoveOneDrive", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille2-sponsorisees-noir", Recherche = "W11D_AppxSponsorisees", Details = true, Attente = 2000 });
             // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
