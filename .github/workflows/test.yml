@@ -257,11 +257,17 @@ jobs:
         if: inputs.defender == 'yes'
         shell: powershell
         run: |
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
+          # The update can replace Defender itself: its service stops for a while. Wait until it is back before setting it.
+          foreach ($i in 1..40) {
+            if ((Get-MpComputerStatus -ErrorAction SilentlyContinue).AMServiceEnabled) { break }
+            Start-Sleep 3
+            Start-Service WinDefend -ErrorAction SilentlyContinue
+          }
           $p = Get-MpPreference
           foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
           foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
           Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
-          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
           Start-Sleep 5
           Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AntivirusSignatureVersion
           Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring, MAPSReporting
