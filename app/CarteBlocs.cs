@@ -128,8 +128,9 @@ namespace Tweakium
                 double premiere = a.Octets(enfants[k]) * parOctet;
                 if (premiere < AireMin || l.Count >= MaxBlocs)
                 {
-                    // Trop petits pour se voir un par un : un seul bloc gris, qui montre leur dossier.
-                    if (premiere > 0 && w >= 3 && h >= 3) l.Add(new Bloc { I = d, R = Aligner(new Rect(x, y, w, h), niveau), Reste = true, Type = TypesFichiers.Autres, Niveau = (byte)niveau });
+                    // Trop petits pour se voir un par un : un seul bloc pâle, de la couleur du type qui y prend le plus de place, et qui
+                    // montre leur dossier.
+                    if (premiere > 0 && w >= 3 && h >= 3) l.Add(new Bloc { I = d, R = Aligner(new Rect(x, y, w, h), niveau), Reste = true, Type = (byte)TypeDuReste(a, enfants, k), Niveau = (byte)niveau });
                     break;
                 }
                 double cote = Math.Min(w, h), somme = 0, pire = double.MaxValue;
@@ -151,6 +152,16 @@ namespace Tweakium
                 }
                 if (w >= h) { x += epais; w = Math.Max(0, w - epais); } else { y += epais; h = Math.Max(0, h - epais); }
             }
+        }
+
+        // Les 200 plus gros suffisent : ils sont rangés du plus gros au plus petit.
+        static int TypeDuReste(ArbreDisque a, List<int> enfants, int debut)
+        {
+            var place = new long[TypesFichiers.Nombre];
+            for (int k = debut; k < enfants.Count && k < debut + 200; k++) place[a.TypeDominant(enfants[k])] += a.Octets(enfants[k]);
+            int t = 0;
+            for (int k = 1; k < place.Length; k++) if (place[k] > place[t]) t = k;
+            return t;
         }
 
         // Bords posés sur des pixels entiers, avec un espace entre deux blocs (plus large entre deux grands dossiers).
@@ -202,8 +213,9 @@ namespace Tweakium
                         continue;
                     }
                     double rc = b.R.Width > 10 && b.R.Height > 10 ? 2 : 0;
-                    bool eteint = type >= 0 && (b.Reste || b.Type != type);
-                    Brush f = b.Reste ? (Brush)Coul.P(Coul.BordMoyen) : eteint ? Coul.PA("=" + TypesFichiers.Couleurs[b.Type], 0x2E) : Coul.Fixe(TypesFichiers.Couleurs[b.Type]);
+                    bool eteint = type >= 0 && b.Type != type;
+                    Brush f = eteint ? Coul.PA("=" + TypesFichiers.Couleurs[b.Type], b.Reste ? (byte)0x1F : (byte)0x2E)
+                                     : b.Reste ? Coul.PA("=" + TypesFichiers.Couleurs[b.Type], 0x80) : (Brush)Coul.Fixe(TypesFichiers.Couleurs[b.Type]);
                     dc.DrawRoundedRectangle(f, null, b.R, rc, rc);
                     if (!b.Reste && b.R.Width >= 54 && b.R.Height >= 20 && textes < MaxTextes) TitreFichier(dc, b, eteint);
                 }

@@ -7723,7 +7723,7 @@ Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Start-Timer {0}: bcd
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Hier neu geschriebene Ideen: automatische Wiedergabe auf allen Laufwerken gesperrt, die Verknüpfung „Alle Einstellungen (GodMode)“ und Start-Timer auf die Werte von Windows zurückgesetzt (Seite Diagnose).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Start-Timer von einem anderen Tool geändert: Hier gesetzt: {0}. Windows setzt diese Werte nie selbst: Ein Skript oder ein Optimierungstool hat es getan. Keine unabhängige Messung findet einen Gewinn, und ein erzwungener HPET-Zeitgeber (useplatformclock) kann Spiele ruckeln lassen.
 Espace disque	Speicherplatz
-Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend. Rien n'est supprimé tant que tu ne le demandes pas.	Was auf deinen Laufwerken Platz belegt. Je größer ein Block, desto mehr belegt er. Nichts wird gelöscht, solange du es nicht verlangst.
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	Was auf deinen Laufwerken Platz belegt. Je größer ein Block, desto mehr belegt er.
 Chercher dans ce disque…  (Ctrl+F)	Dieses Laufwerk durchsuchen…  (Strg+F)
 Plus gros fichiers	Größte Dateien
 Ouvrir l'emplacement	Speicherort öffnen
@@ -7816,7 +7816,5 @@ Les réglages, caches et données de tes logiciels. La page Nettoyage enlève le
 Les données des applis du Microsoft Store.	Daten der Microsoft-Store-Apps.
 Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	In OneDrive: Hier gelöscht, wird es auch online und auf deinen anderen Geräten gelöscht.
 Photos et images	Fotos und Bilder
-Musique et sons	Musik und Töne
 Programmes	Programme
-Archives et disques virtuels	Archive und virtuelle Laufwerke
-Documents et autres	Dokumente und Sonstiges
+Archives	Archive

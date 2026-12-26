@@ -187,10 +187,10 @@ namespace Tweakium
             // Page Espace disque : le vrai disque de la machine, un bloc choisi, un dossier ouvert, les plus gros fichiers, un type de la
             // légende, une petite fenêtre, et la question avant la Corbeille (rien n'est supprimé).
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
-                plan.Add(new Etape { Theme = th[0], Page = "Espace disque", Fichier = "espace-disque-" + th[1], Boite = "espace:choisi", Attente = 1600 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-dossier-noir", Boite = "espace:dossier", Attente = 1400 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-fichiers-noir", Boite = "espace:fichiers", Attente = 1400 });
-            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-type-noir", Boite = "espace:type", Attente = 1400 });
+                plan.Add(new Etape { Theme = th[0], Page = "Espace disque", Fichier = "espace-disque-" + th[1], Boite = "espace:choisi", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-dossier-noir", Boite = "espace:dossier", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-fichiers-noir", Boite = "espace:fichiers", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-type-noir", Boite = "espace:type", Echelle = 0.7, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-petit-noir", Boite = "espace:choisi", Largeur = 1100, Hauteur = 760, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-confirmer-noir", Boite = "espace:confirmer", Attente = 1400 });
             // « Mettre à jour mes logiciels » : la liste à cocher (exemple, rien n'est lu ni lancé), dans les trois thèmes, et la

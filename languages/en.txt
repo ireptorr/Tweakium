@@ -8429,7 +8429,7 @@ Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Boot timer {0}: bcde
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideas rewritten here: AutoPlay blocked on every drive, the “All settings (God Mode)” shortcut and boot timers put back to Windows defaults (Diagnostics page).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Boot timers changed by another tool: Set here: {0}. Windows never sets these values itself: a script or an optimization tool did. No independent measurement finds a gain, and a forced HPET clock (useplatformclock) can make games stutter.
 Espace disque	Disk space
-Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend. Rien n'est supprimé tant que tu ne le demandes pas.	What takes up space on your drives. The bigger the block, the more it takes. Nothing is deleted unless you ask for it.
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	What takes up space on your drives. The bigger the block, the more it takes.
 Chercher dans ce disque…  (Ctrl+F)	Search this drive…  (Ctrl+F)
 Plus gros fichiers	Biggest files
 Ouvrir l'emplacement	Open location
@@ -8522,7 +8522,5 @@ Les réglages, caches et données de tes logiciels. La page Nettoyage enlève le
 Les données des applis du Microsoft Store.	Data of the Microsoft Store apps.
 Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	In OneDrive: deleted here, it is also deleted online and on your other devices.
 Photos et images	Photos and images
-Musique et sons	Music and sounds
 Programmes	Programs
-Archives et disques virtuels	Archives and virtual disks
-Documents et autres	Documents and other
+Archives	Archives

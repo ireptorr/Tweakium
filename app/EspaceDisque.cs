@@ -23,7 +23,7 @@ namespace Tweakium
         public const int Autres = 6, Nombre = 7;
         // Teintes choisies parmi celles de DESIGN.md pour rester distinctes deux à deux, daltonisme compris.
         public static readonly string[] Couleurs = { Teinte.VertNvidia, Teinte.Corail, Teinte.Ambre, Teinte.Menthe, Teinte.Bleu, Teinte.Orchidee, Teinte.Ardoise };
-        public static readonly string[] Noms = { "Jeux", "Vidéos", "Photos et images", "Musique et sons", "Programmes", "Archives et disques virtuels", "Documents et autres" };
+        public static readonly string[] Noms = { "Jeux", "Vidéos", "Photos et images", "Musique", "Programmes", "Archives", "Autres" };
         public static readonly string[] Glyphes = { "E7FC", "E714", "EB9F", "E8D6", "E756", "E7B8", "E8A5" };
 
         static readonly string[] extensions =
@@ -32,7 +32,7 @@ namespace Tweakium
             "mp4 mkv avi mov wmv webm flv m4v mpg mpeg m2ts mts ts vob 3gp ogv insv lrv braw mxf",
             "jpg jpeg png gif bmp tif tiff webp heic heif avif raw cr2 cr3 nef arw dng orf rw2 raf psd psb ai svg ico xcf kra clip exr hdr tga",
             "mp3 flac wav m4a aac ogg opus wma aif aiff alac ape mid midi flp als cpr",
-            "exe dll sys msi msp msix appx msixbundle appxbundle cab ocx drv com scr mui jar apk pdb lib obj o a so pyd pyc node nupkg whl class winmd efi cat manifest",
+            "exe dll msi msp msix appx msixbundle appxbundle cab ocx drv com scr mui jar apk pdb lib obj o a so pyd pyc node nupkg whl class winmd efi cat manifest",
             "zip rar 7z gz tgz tar bz2 xz zst lz4 iso img wim esd swm vhd vhdx avhdx vmdk vdi qcow2 vmem bak old dmp mdmp sys_ tib gho ghs mdf nrg bin_ cue"
         };
         static readonly Dictionary<ulong, byte> parExtension = Construire();
@@ -473,6 +473,33 @@ namespace Tweakium
             public int Cluster, Fiche;
             // Suites de la table quand elle est en beaucoup de morceaux : numéro du 1er bloc -> morceaux.
             public readonly Dictionary<long, List<long[]>> Suites = new Dictionary<long, List<long[]>>();
+            public readonly List<AutreNom> AutresNoms = new List<AutreNom>();
+        }
+        // Un fichier à plusieurs noms (liens physiques) : les noms après le premier.
+        struct AutreNom { public int I, Parent; public long Pos; public byte Lg; }
+
+        // Presque tous les fichiers de Windows ont deux noms : un dans WinSxS (la réserve de composants), un là où il sert (System32,
+        // Fonts…). Un fichier n'est compté qu'une fois : là où il sert, sinon ces dossiers paraîtraient vides et WinSxS énorme.
+        static void ChoisirNoms(Lecture x)
+        {
+            var a = x.A;
+            foreach (var n in x.AutresNoms)
+            {
+                if ((a.etat[n.I] & ArbreDisque.Existe) == 0 || !DansWinSxS(a, a.parent[n.I]) || DansWinSxS(a, n.Parent)) continue;
+                a.parent[n.I] = n.Parent; a.posNom[n.I] = n.Pos; a.lgNom[n.I] = n.Lg;
+            }
+        }
+        static bool DansWinSxS(ArbreDisque a, int d)
+        {
+            for (int tours = 0; d >= 0 && d < a.N && d != a.R && tours < 64; d = a.parent[d], tours++)
+                if (EstNomme(a, d, "WinSxS") && a.parent[d] >= 0 && a.parent[a.parent[d]] == a.R) return true;
+            return false;
+        }
+        static bool EstNomme(ArbreDisque a, int i, string nom)
+        {
+            if (a.lgNom[i] != nom.Length) return false;
+            for (int k = 0; k < nom.Length; k++) if (char.ToUpperInvariant(a.noms[a.posNom[i] + k]) != char.ToUpperInvariant(nom[k])) return false;
+            return true;
         }
 
         public static ArbreDisque LireTable(IVolume v, string lettre, SuiviAnalyse s)
@@ -529,6 +556,7 @@ namespace Tweakium
                 if (!x.Suites.TryGetValue(lus / cluster, out morceaux) || morceaux.Count == 0) throw new InvalidDataException("table incomplète (" + num + " fiches sur " + n + ")");
             }
             a.etat[5] |= ArbreDisque.Existe | ArbreDisque.Dossier;
+            ChoisirNoms(x);
             a.Relier();
             return a;
         }
@@ -574,16 +602,16 @@ namespace Tweakium
                 {
                     int f = p + BitConverter.ToUInt16(t, p + 0x14);
                     byte lgNom = t[f + 0x40];
-                    // 2 : nom court du temps de MS-DOS, le vrai nom est à côté. Un seul nom gardé : un fichier à plusieurs noms (liens
-                    // physiques, fréquents dans Windows) n'est compté qu'une fois.
-                    if (t[f + 0x41] != 2 && a.lgNom[i] == 0 && lgNom > 0)
+                    // 2 : nom court du temps de MS-DOS, le vrai nom est à côté. Un fichier à plusieurs noms (liens physiques) n'est
+                    // compté qu'une fois : ChoisirNoms garde le bon.
+                    if (t[f + 0x41] != 2 && lgNom > 0)
                     {
                         long pr = BitConverter.ToInt64(t, f) & 0xFFFFFFFFFFFFL;
-                        a.parent[i] = pr < a.N ? (int)pr : -1;
+                        int pere = pr < a.N ? (int)pr : -1;
                         if (x.FinNoms + lgNom > a.noms.Length) Array.Resize(ref a.noms, (int)Math.Min(2000000000L / 2, a.noms.Length * 3L / 2));
                         for (int k = 0, c = f + 0x42; k < lgNom; k++, c += 2) a.noms[x.FinNoms + k] = (char)(t[c] | t[c + 1] << 8);
-                        a.posNom[i] = x.FinNoms;
-                        a.lgNom[i] = lgNom;
+                        if (a.lgNom[i] == 0) { a.parent[i] = pere; a.posNom[i] = x.FinNoms; a.lgNom[i] = lgNom; }
+                        else x.AutresNoms.Add(new AutreNom { I = i, Parent = pere, Pos = x.FinNoms, Lg = lgNom });
                         x.FinNoms += lgNom;
                     }
                 }

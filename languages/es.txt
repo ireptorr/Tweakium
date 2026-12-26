@@ -7723,7 +7723,7 @@ Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Temporizador de arra
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideas reescritas aquí: la reproducción automática bloqueada en todas las unidades, el acceso directo «Todos los ajustes (Modo Dios)» y los temporizadores de arranque devueltos a los valores de Windows (página Diagnóstico).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Temporizadores de arranque cambiados por otra herramienta: Ajustado aquí: {0}. Windows nunca ajusta estos valores por sí mismo: lo hizo un script o una herramienta de optimización. Ninguna medición independiente encuentra ganancia, y forzar el reloj HPET (useplatformclock) puede provocar tirones en los juegos.
 Espace disque	Espacio en disco
-Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend. Rien n'est supprimé tant que tu ne le demandes pas.	Lo que ocupa espacio en tus discos. Cuanto más grande es un bloque, más ocupa. No se borra nada si no lo pides.
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	Lo que ocupa espacio en tus discos. Cuanto más grande es un bloque, más ocupa.
 Chercher dans ce disque…  (Ctrl+F)	Buscar en este disco…  (Ctrl+F)
 Plus gros fichiers	Archivos más grandes
 Ouvrir l'emplacement	Abrir ubicación
@@ -7816,7 +7816,5 @@ Les réglages, caches et données de tes logiciels. La page Nettoyage enlève le
 Les données des applis du Microsoft Store.	Los datos de las apps de Microsoft Store.
 Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	En OneDrive: si lo borras aquí, también se borra en línea y en tus otros dispositivos.
 Photos et images	Fotos e imágenes
-Musique et sons	Música y sonidos
 Programmes	Programas
-Archives et disques virtuels	Archivos comprimidos y discos virtuales
-Documents et autres	Documentos y otros
+Archives	Comprimidos

@@ -7723,7 +7723,7 @@ Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Temporizador de inic
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideias reescritas aqui: a reprodução automática bloqueada em todas as unidades, o atalho "Todas as configurações (Modo Deus)" e os temporizadores de inicialização de volta aos valores do Windows (página Diagnóstico).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Temporizadores de inicialização alterados por outra ferramenta: Definido aqui: {0}. O Windows nunca define esses valores sozinho: um script ou uma ferramenta de otimização fez isso. Nenhuma medição independente encontra ganho, e forçar o relógio HPET (useplatformclock) pode causar engasgos nos jogos.
 Espace disque	Espaço em disco
-Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend. Rien n'est supprimé tant que tu ne le demandes pas.	O que ocupa espaço nos seus discos. Quanto maior o bloco, mais ele ocupa. Nada é apagado se você não pedir.
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	O que ocupa espaço nos seus discos. Quanto maior o bloco, mais ele ocupa.
 Chercher dans ce disque…  (Ctrl+F)	Buscar neste disco…  (Ctrl+F)
 Plus gros fichiers	Maiores arquivos
 Ouvrir l'emplacement	Abrir local
@@ -7816,7 +7816,5 @@ Les réglages, caches et données de tes logiciels. La page Nettoyage enlève le
 Les données des applis du Microsoft Store.	Os dados dos apps da Microsoft Store.
 Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	No OneDrive: apagado aqui, também é apagado on-line e nos seus outros dispositivos.
 Photos et images	Fotos e imagens
-Musique et sons	Música e sons
 Programmes	Programas
-Archives et disques virtuels	Arquivos compactados e discos virtuais
-Documents et autres	Documentos e outros
+Archives	Compactados

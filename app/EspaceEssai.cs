@@ -30,8 +30,8 @@ namespace Tweakium
 
         static void Types(Action<bool, string> verifier)
         {
-            var cas = new[] { new[] { "film.MKV", "Vidéos" }, new[] { "photo.jpeg", "Photos et images" }, new[] { "son.flac", "Musique et sons" }, new[] { "Appli.exe", "Programmes" },
-                              new[] { "sauvegarde.zip", "Archives et disques virtuels" }, new[] { "jeu.pak", "Jeux" }, new[] { "lettre.docx", "Documents et autres" }, new[] { "sansextension", "Documents et autres" } };
+            var cas = new[] { new[] { "film.MKV", "Vidéos" }, new[] { "photo.jpeg", "Photos et images" }, new[] { "son.flac", "Musique" }, new[] { "Appli.exe", "Programmes" },
+                              new[] { "sauvegarde.zip", "Archives" }, new[] { "jeu.pak", "Jeux" }, new[] { "lettre.docx", "Autres" }, new[] { "sansextension", "Autres" } };
             var faux = cas.Where(c => TypesFichiers.Noms[TypesFichiers.De(c[0])] != c[1]).Select(c => c[0] + " = " + TypesFichiers.Noms[TypesFichiers.De(c[0])]).ToList();
             verifier(faux.Count == 0, "espace disque : type de fichier selon l'extension (" + cas.Length + " cas)" + (faux.Count > 0 ? " : " + string.Join(", ", faux) : ""));
         }
@@ -98,10 +98,12 @@ namespace Tweakium
             if (d.Rapide) verifier(a.Rapide && Math.Abs(ecart) < 2, quoi); else l("INFO    " + quoi);
             l("INFO    espace disque : mémoire " + (GC.GetTotalMemory(true) >> 20) + " Mo ; " + string.Join(", ", Enumerable.Range(0, TypesFichiers.Nombre).Select(k => TypesFichiers.Noms[k] + " " + U.Taille(a.PlaceType[k]))));
 
-            // Un dossier qui ne bouge pas pendant l'essai, compté aussi par Windows.
-            string pilotes = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\Fonts";
-            int i = a.Trouver(pilotes), vrais = Directory.GetFiles(pilotes, "*", SearchOption.AllDirectories).Length;
-            verifier(i > 0 && a.EstDossier(i) && a.Fichiers(i) == vrais, "espace disque : " + pilotes + " = " + (i > 0 ? a.Fichiers(i) : 0) + " fichiers (Windows : " + vrais + ")");
+            // Des dossiers qui ne bougent pas pendant l'essai, comptés aussi par Windows. Les polices ont toutes un 2e nom dans WinSxS.
+            foreach (string f in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\Fonts", Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles) })
+            {
+                int i = a.Trouver(f), lus = i > 0 ? a.Fichiers(i) : 0, vrais = Directory.GetFiles(f, "*", SearchOption.AllDirectories).Length;
+                verifier(i > 0 && a.EstDossier(i) && Math.Abs(lus - vrais) <= vrais / 50, "espace disque : " + f + " = " + lus + " fichiers (Windows : " + vrais + ")");
+            }
 
             // Chaque dossier fait la somme de ce qu'il contient, du plus gros au plus petit.
             int dossiers = 0, faux = 0;

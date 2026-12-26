@@ -25,7 +25,7 @@ namespace Tweakium
         ArbreDisque arbre;
         SuiviAnalyse suivi;
         int dossier = -1, choisi = -1, typeVoulu = -1, versionListe;
-        bool enAnalyse, supprime, disquesLus;
+        bool enAnalyse, supprime, disquesLus, sansBarres;
         string echec;
         Vue vue = Vue.Dossier;
 
@@ -45,7 +45,7 @@ namespace Tweakium
         public PageEspaceDisque()
         {
             Cle = EspaceDisque.Cle; Titre = "Espace disque"; Glyphe = EspaceDisque.Glyphe;
-            SousTitre = "Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend. Rien n'est supprimé tant que tu ne le demandes pas.";
+            SousTitre = "Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.";
             AvecRecherche = true;
         }
 
@@ -73,6 +73,11 @@ namespace Tweakium
                 Recherche.Tag = L.T("Chercher dans ce disque…  (Ctrl+F)");
                 DockPanel.SetDock(Recherche, Dock.Right);
                 outils.Children.Add(Recherche);
+                boutonRelire = U.BoutonIcone("E72C", "Analyser à nouveau", delegate { Analyser(disque); });
+                boutonRelire.VerticalAlignment = VerticalAlignment.Center;
+                boutonRelire.Margin = new Thickness(0, 0, 6, 0);
+                DockPanel.SetDock(boutonRelire, Dock.Right);
+                outils.Children.Add(boutonRelire);
                 var puces = U.Pile(Orientation.Horizontal);
                 puces.VerticalAlignment = VerticalAlignment.Center;
                 puceDossiers = Puce("Dossiers", "VueEspace", delegate { typeVoulu = -1; ChoisirVue(Vue.Dossier); });
@@ -92,8 +97,6 @@ namespace Tweakium
             U.Rang(corps, Fiche(), 4);
             U.Rang(Grille, corps, 2);
 
-            boutonRelire = U.Bouton("Analyser à nouveau", delegate { Analyser(disque); }, null, "E72C");
-            AjouterBouton(boutonRelire);
             boutonOuvrir = U.Bouton("Ouvrir l'emplacement", delegate { OuvrirEmplacement(choisi); }, null, "E838");
             AjouterBouton(boutonOuvrir);
             boutonSupprimer = U.Bouton("Envoyer à la Corbeille", delegate { Supprimer(choisi); }, "BoutonDanger", "E74D");
@@ -243,27 +246,31 @@ namespace Tweakium
             return fiche;
         }
 
-        // Large : liste à gauche, carte à droite. Étroit : la carte au-dessus de la liste.
+        // Large : liste à gauche, carte plus grande à droite. Moins large : moitié-moitié. Très étroit : la carte au-dessus de la liste.
         void Disposer()
         {
             if (contenu == null) return;
-            bool etroit = contenu.ActualWidth > 0 && contenu.ActualWidth < 820;
-            if (contenu.Tag is bool && (bool)contenu.Tag == etroit) return;
-            contenu.Tag = etroit;
+            double l = contenu.ActualWidth;
+            int forme = l <= 0 || l >= 900 ? 2 : l >= 560 ? 1 : 0;
+            if (contenu.Tag is int && (int)contenu.Tag == forme) return;
+            contenu.Tag = forme;
             contenu.ColumnDefinitions.Clear();
             contenu.RowDefinitions.Clear();
             var conv = new GridLengthConverter();
-            if (etroit) U.Lignes(contenu, "5*", "4*");
-            else foreach (string l in new[] { "5*", "7*" })
+            if (forme == 0) U.Lignes(contenu, "5*", "4*");
+            else foreach (string x in forme == 2 ? new[] { "5*", "7*" } : new[] { "*", "*" })
             {
                 var c = new ColumnDefinition();
-                c.Width = (GridLength)conv.ConvertFromInvariantString(l);
+                c.Width = (GridLength)conv.ConvertFromInvariantString(x);
                 contenu.ColumnDefinitions.Add(c);
             }
-            Grid.SetColumn(colonneListe, 0); Grid.SetRow(colonneListe, etroit ? 1 : 0);
-            Grid.SetColumn(colonneCarte, etroit ? 0 : 1); Grid.SetRow(colonneCarte, 0);
+            Grid.SetColumn(colonneListe, 0); Grid.SetRow(colonneListe, forme == 0 ? 1 : 0);
+            Grid.SetColumn(colonneCarte, forme == 0 ? 0 : 1); Grid.SetRow(colonneCarte, 0);
             // La carte commence à la hauteur de la liste, sous le chemin.
-            colonneCarte.Margin = etroit ? new Thickness(0) : new Thickness(12, 34, 0, 0);
+            colonneCarte.Margin = forme == 0 ? new Thickness(0) : new Thickness(12, 34, 0, 0);
+            // Moins de place : pas de barre dans les lignes, le nom d'abord.
+            sansBarres = forme == 1;
+            if (arbre != null) AfficherListe();
         }
 
         // ===================== Disques et analyse =====================
@@ -647,7 +654,8 @@ namespace Tweakium
                 if (a == null || !a.Vivant(I)) return new Border();
                 bool dossier = a.EstDossier(I);
                 var info = ReglesEspace.De(a, I);
-                var g = U.Grille("30", "*", "84", "84", "34");
+                bool barre = !page.sansBarres;
+                var g = U.Grille("30", "*", "Auto", barre ? "84" : "0", "Auto", "34");
 
                 UIElement marque;
                 if (dossier) { var gl = U.Glyphe("E8B7", 16, Coul.Menu); gl.HorizontalAlignment = HorizontalAlignment.Left; marque = gl; }
@@ -668,30 +676,27 @@ namespace Tweakium
                 var textes = new StackPanel();
                 textes.VerticalAlignment = VerticalAlignment.Center;
                 textes.Margin = new Thickness(0, 0, 12, 0);
-                var haut = U.Grille("Auto", "*");
                 var nom = U.NomBrut(a.Nom(I), Coul.Texte, Police.Corps);
                 nom.FontWeight = FontWeights.SemiBold;
-                // Le nom garde la place, le cadenas le suit.
-                haut.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-                haut.ColumnDefinitions[1].Width = GridLength.Auto;
-                U.Cellule(haut, nom, 0);
                 if (info.Protege)
                 {
-                    var c = U.Glyphe("E72E", 11, Coul.Discret);
-                    c.Margin = new Thickness(8, 0, 0, 0);
+                    var c = U.Glyphe("E72E", 12, Coul.Discret);
+                    c.Margin = new Thickness(0, 0, 12, 0);
                     c.ToolTip = L.T("Ne se supprime pas d'ici");
-                    U.Cellule(haut, c, 1);
+                    U.Cellule(g, c, 2);
                 }
                 TextBlock sous;
                 if (page.vue != Vue.Dossier) { int p = a.Parent(I); sous = U.NomBrut(p >= 0 ? a.Chemin(p) : "", Coul.Sous, Police.Petit); }
                 else
                 {
-                    sous = U.Texte(info.Texte ?? (dossier ? U.Pluriel(a.Fichiers(I), "fichier", "fichiers") : TypesFichiers.Noms[a.Type(I)]), Coul.Sous, Police.Petit);
+                    // Ce que c'est, sauf si le dossier ouvert le dit déjà pour tout ce qu'il contient.
+                    bool dit = info.Texte != null && page.dossier != a.R && ReglesEspace.De(a, page.dossier).Texte == info.Texte;
+                    sous = U.Texte(!dit && info.Texte != null ? info.Texte : (dossier ? U.Pluriel(a.Fichiers(I), "fichier", "fichiers") : TypesFichiers.Noms[a.Type(I)]), Coul.Sous, Police.Petit);
                     sous.TextWrapping = TextWrapping.NoWrap;
                     sous.TextTrimming = TextTrimming.CharacterEllipsis;
                 }
                 sous.Margin = new Thickness(0, 1, 0, 0);
-                textes.Children.Add(haut);
+                textes.Children.Add(nom);
                 textes.Children.Add(sous);
                 U.Cellule(g, textes, 1);
 
@@ -709,14 +714,15 @@ namespace Tweakium
                 plein.HorizontalAlignment = HorizontalAlignment.Left;
                 plein.Width = Math.Round(76 * part);
                 piste.Child = plein;
-                U.Cellule(g, piste, 2);
+                if (barre) U.Cellule(g, piste, 3);
 
                 var taille = U.Gras("", Coul.Texte, Police.Corps);
                 taille.Text = U.Taille(a.Octets(I));
                 taille.TextWrapping = TextWrapping.NoWrap;
                 taille.HorizontalAlignment = HorizontalAlignment.Right;
                 taille.VerticalAlignment = VerticalAlignment.Center;
-                U.Cellule(g, taille, 3);
+                taille.Margin = new Thickness(0, 0, 2, 0);
+                U.Cellule(g, taille, 4);
 
                 if (dossier && !a.EstLien(I) && a.Fichiers(I) > 0)
                 {
@@ -725,7 +731,7 @@ namespace Tweakium
                     b.HorizontalAlignment = HorizontalAlignment.Right;
                     b.VerticalAlignment = VerticalAlignment.Center;
                     b.Focusable = false;       // au clavier : Entrée sur la ligne
-                    U.Cellule(g, b, 4);
+                    U.Cellule(g, b, 5);
                 }
 
                 cadre = new Border();
@@ -1009,7 +1015,7 @@ namespace Tweakium
             if (quoi == "choisi") Choisir(gros.First(), true);
             else if (quoi == "dossier") { OuvrirDossier(gros.First()); Choisir(arbre.Enfants(dossier).Skip(1).First(), true); }
             else if (quoi == "fichiers") { puceFichiers.IsChecked = true; ChoisirVue(Vue.Fichiers); }
-            else if (quoi == "type") { int t = Enumerable.Range(0, TypesFichiers.Autres).OrderByDescending(x => arbre.PlaceType[x]).First(); ChoisirType(t); }
+            else if (quoi == "type") { int t = Enumerable.Range(0, TypesFichiers.Autres).OrderByDescending(x => arbre.PlaceType[x]).Skip(1).First(); ChoisirType(t); }
             else if (quoi == "confirmer")
             {
                 int n;
