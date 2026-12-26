@@ -20,16 +20,3 @@ jobs:
         shell: powershell
         run: |
           & "$env:RUNNER_TEMP\Proto.exe" C:
-          & "$env:RUNNER_TEMP\Proto.exe" C: mft
-      - name: Scan then run with Defender on
-        shell: powershell
-        run: |
-          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
-          Get-MpPreference | Select-Object -ExpandProperty ExclusionPath | ForEach-Object { Remove-MpPreference -ExclusionPath $_ -ErrorAction Continue }
-          Start-Sleep 5
-          Get-MpComputerStatus | Format-List RealTimeProtectionEnabled, BehaviorMonitorEnabled, AntivirusSignatureVersion
-          Get-MpPreference | Format-List ExclusionPath, ExclusionProcess
-          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "$env:RUNNER_TEMP\Proto.exe" -DisableRemediation | Out-Host
-          Write-Host "Scan exit code: $LASTEXITCODE (0 = clean)"
-          1..4 | ForEach-Object { & "$env:RUNNER_TEMP\Proto.exe" C: mft | Select-String 'MFT:'; Start-Sleep 10 }
-          Write-Host 'Detections:'; Get-MpThreatDetection | Format-List InitialDetectionTime, Resources, ThreatID; exit 0

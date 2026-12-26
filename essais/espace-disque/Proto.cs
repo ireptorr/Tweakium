@@ -27,7 +27,7 @@ static unsafe class Proto
     static extern bool FindNextFileW(IntPtr h, out WIN32_FIND_DATA d);
     [DllImport("kernel32.dll")] static extern bool FindClose(IntPtr h);
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)]
     struct WIN32_FIND_DATA
     {
         public uint Attr; public long C, A, W; public uint TailleH, TailleB, R0, R1;
