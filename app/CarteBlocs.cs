@@ -24,6 +24,7 @@ namespace Tweakium
             public bool Cadre;          // dossier dont on voit le contenu (sinon : un bloc plein)
             public bool Titre;          // assez grand pour écrire son nom en haut
             public bool Reste;          // les petits éléments d'un dossier, trop petits pour un bloc chacun
+            public int Debut;           // Reste : à partir duquel (dossier rangé du plus gros au plus petit)
             public byte Type, Niveau;
         }
 
@@ -31,7 +32,7 @@ namespace Tweakium
         const int MaxBlocs = 9000, MaxTextes = 400;
 
         ArbreDisque arbre;
-        int dossier = -1, choisi = -1, survole = -1, type = -1;
+        int dossier = -1, choisi = -1, survole = -1, type = -1, extension = -1;
         List<Bloc> blocs = new List<Bloc>();
         readonly DrawingVisual fond = new DrawingVisual(), marque = new DrawingVisual();
         readonly DispatcherTimer attente;
@@ -99,7 +100,13 @@ namespace Tweakium
             FermerBulle();
             Dessiner();
         }
-        public int TypeVoulu { get { return type; } set { if (type == value) return; type = value; Dessiner(); } }
+        // Ce qui reste allumé : un type de fichier, ou une seule extension (-1 : tout). Le reste est éteint.
+        public void Allumer(int t, int ext)
+        {
+            if (type == t && extension == ext) return;
+            type = t; extension = ext;
+            Dessiner();
+        }
         public int Choisi { get { return choisi; } set { choisi = value; Marquer(); } }
         public List<Bloc> Blocs { get { return blocs; } }
 
@@ -130,7 +137,7 @@ namespace Tweakium
                 {
                     // Trop petits pour se voir un par un : un seul bloc pâle, de la couleur du type qui y prend le plus de place, et qui
                     // montre leur dossier.
-                    if (premiere > 0 && w >= 3 && h >= 3) l.Add(new Bloc { I = d, R = Aligner(new Rect(x, y, w, h), niveau), Reste = true, Type = (byte)TypeDuReste(a, enfants, k), Niveau = (byte)niveau });
+                    if (premiere > 0 && w >= 3 && h >= 3) l.Add(new Bloc { I = d, R = Aligner(new Rect(x, y, w, h), niveau), Reste = true, Debut = k, Type = (byte)TypeDuReste(a, enfants, k), Niveau = (byte)niveau });
                     break;
                 }
                 double cote = Math.Min(w, h), somme = 0, pire = double.MaxValue;
@@ -162,6 +169,24 @@ namespace Tweakium
             int t = 0;
             for (int k = 1; k < place.Length; k++) if (place[k] > place[t]) t = k;
             return t;
+        }
+
+        // Un bloc de l'extension voulue. Les petits éléments d'un dossier : si elle y prend au moins un tiers de la place.
+        bool EstVoulu(Bloc b)
+        {
+            if (extension < 0) return type < 0 || b.Type == type;
+            if (!b.Reste) { int f = arbre.FichierDominant(b.I); return f >= 0 && arbre.Extension(f) == extension; }
+            if (b.Type != arbre.Extensions[extension].Type) return false;
+            var enfants = arbre.Enfants(b.I);
+            long tout = 0, voulu = 0;
+            for (int k = b.Debut; k < enfants.Count && k < b.Debut + 200; k++)
+            {
+                int f = arbre.FichierDominant(enfants[k]);
+                long o = arbre.Octets(enfants[k]);
+                tout += o;
+                if (f >= 0 && arbre.Extension(f) == extension) voulu += o;
+            }
+            return voulu > 0 && voulu >= tout / 3;
         }
 
         // Bords posés sur des pixels entiers, avec un espace entre deux blocs (plus large entre deux grands dossiers).
@@ -213,7 +238,7 @@ namespace Tweakium
                         continue;
                     }
                     double rc = b.R.Width > 10 && b.R.Height > 10 ? 2 : 0;
-                    bool eteint = type >= 0 && b.Type != type;
+                    bool eteint = !EstVoulu(b);
                     Brush f = eteint ? Coul.PA("=" + TypesFichiers.Couleurs[b.Type], b.Reste ? (byte)0x1F : (byte)0x2E)
                                      : b.Reste ? Coul.PA("=" + TypesFichiers.Couleurs[b.Type], 0x80) : (Brush)Coul.Fixe(TypesFichiers.Couleurs[b.Type]);
                     dc.DrawRoundedRectangle(f, null, b.R, rc, rc);

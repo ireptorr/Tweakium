@@ -7830,3 +7830,20 @@ Tes plus gros fichiers, tout de suite	Tus archivos más grandes, al instante
 Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Los 500 más grandes del disco, por tipo (juegos, vídeos, fotos…), y una búsqueda por nombre.
 De la place, sans casser Windows	Más espacio, sin romper Windows
 Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	Lo que eliges va a la Papelera. Windows, tus programas y tus juegos están protegidos.
+Extensions	Extensiones
+Modifié le {*} à {*}	Modificado el {0} a las {1}
+dossier	carpeta
+dossiers	carpetas
+extension	extensión
+extensions	extensiones
+autre extension, plus petite	otra extensión, más pequeña
+autres extensions, plus petites	otras extensiones, más pequeñas
+Revenir à la liste des extensions	Volver a la lista de extensiones
+Part de « {*} »	Parte de «{0}»
+C'est la date du dernier fichier modifié dans ce dossier.	Es la fecha del último archivo modificado en esta carpeta.
+Déplié	Desplegado
+Replié	Plegado
+Part de tout ce qui est pris sur ce disque	Parte de todo lo ocupado en este disco
+Voir ces fichiers	Ver estos archivos
+Sans extension	Sin extensión
+Clique sur une extension : la carte n'allume que ses fichiers. Un double-clic en montre la liste.	Haz clic en una extensión: el mapa solo ilumina sus archivos. Con doble clic se ve la lista.

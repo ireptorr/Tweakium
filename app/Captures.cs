@@ -184,10 +184,16 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
             // La même avec Chrome et Discord ouverts : leurs fichiers seront laissés (avant / après de « nettoyage-confirmer-noir »).
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-ouvert-noir", Boite = "nettoyage:ouvert", Attente = 1400 });
-            // Page Espace disque : le vrai disque de la machine, un bloc choisi, un dossier ouvert, les plus gros fichiers, un type de la
-            // légende, une petite fenêtre, et la question avant la Corbeille (rien n'est supprimé).
+            // Page Espace disque : le vrai disque de la machine, un dossier choisi, l'arbre déplié, un bloc de la carte choisi, un dossier
+            // ouvert, les plus gros fichiers, les extensions, un type de la légende, une petite fenêtre, et la question avant la
+            // Corbeille (rien n'est supprimé).
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
                 plan.Add(new Etape { Theme = th[0], Page = "Espace disque", Fichier = "espace-disque-" + th[1], Boite = "espace:choisi", Echelle = 0.7, Attente = 1600 });
+            foreach (string quoi in new[] { "arbre", "bloc", "extensions", "extension" })
+                plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-" + quoi + "-noir", Boite = "espace:" + quoi, Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Blanc", Page = "Espace disque", Fichier = "espace-disque-extensions-blanc", Boite = "espace:extensions", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-petit-arbre-noir", Boite = "espace:arbre", Largeur = 1100, Hauteur = 760, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-petit-extensions-noir", Boite = "espace:extensions", Largeur = 1100, Hauteur = 760, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-dossier-noir", Boite = "espace:dossier", Echelle = 0.7, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-fichiers-noir", Boite = "espace:fichiers", Echelle = 0.7, Attente = 1400 });
             plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-type-noir", Boite = "espace:type", Echelle = 0.7, Attente = 1400 });
