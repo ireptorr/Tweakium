@@ -371,6 +371,63 @@ jobs:
             Remove-Item -LiteralPath 'HKCU:\Software\WinUtil' -Recurse -Force -ErrorAction SilentlyContinue
             Write-Host 'Store search: folder and catalogs denied, other files untouched, then put back (also the 1.1 way).'
           }
+          # 5. Defender's sample submission (own line since the watch of December 26): the earlier value comes back on undo.
+          #    Read here by the test only; Tweakium itself never reads Defender's settings to show a state.
+          $mp = $null
+          try { $mp = [int](Get-MpPreference -ErrorAction Stop).SubmitSamplesConsent } catch { Write-Host "Defender is not available on this machine: $($_.Exception.Message)" }
+          if ($null -eq $mp) { Write-Host 'Defender sample submission not tested.' }
+          else {
+            Write-Host "This machine: SubmitSamplesConsent = $mp"
+            if ($mp -eq 2) { Set-MpPreference -SubmitSamplesConsent 1; $mp = 1 }
+            Invoke-MoteurDirect @('W11D_EnvoiEchantillons') | Out-Host
+            if ([int](Get-MpPreference).SubmitSamplesConsent -ne 2) { throw 'Apply did not turn off sample submission.' }
+            Rouvrir
+            Undo-MoteurIds @('W11D_EnvoiEchantillons')
+            if ([int](Get-MpPreference).SubmitSamplesConsent -ne $mp) { throw "Undo did not put back SubmitSamplesConsent = $mp." }
+            Write-Host 'Defender sample submission: turned off, then put back after Tweakium was opened again.'
+          }
+          # 6. Telemetry applied by an earlier Tweakium (it also turned off sample submission): the Defender line takes it over,
+          #    once, and the telemetry line no longer touches Defender.
+          $Script:Etat['Telemetrie'] = [pscustomobject]@{ Date = '2026-12-01T10:00:00'; Registre = @(); Donnees = [pscustomobject]@{ Absorbe_WU_WPFTweaksTelemetry = [pscustomobject]@{} } }
+          Rouvrir
+          Update-EtatEchantillonsDefender
+          Rouvrir
+          $repris = $Script:Etat['W11D_EnvoiEchantillons']
+          if (-not $repris -or [int]$repris.Donnees.Avant -ne 1) { throw 'The Defender line did not take over the old telemetry state.' }
+          if (-not $Script:Etat['Telemetrie'].Donnees.Absorbe_WU_WPFTweaksTelemetry.SansDefender) { throw 'The telemetry line was not marked as leaving Defender alone.' }
+          $date = [string]$repris.Date
+          $Script:Etat.Remove('W11D_EnvoiEchantillons')
+          Update-EtatEchantillonsDefender
+          if ($Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) { throw 'The Defender line took over the old state a second time.' }
+          $Script:Etat.Remove('Telemetrie')
+          Save-Etat
+          Write-Host "Old telemetry state: taken over by the Defender line (date $date), once."
+          # 7. OneDrive at first sign-in: the OneDriveSetup entry of the profile for new accounts goes away, undo puts it back.
+          $ruche = Join-Path ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList').Default)) 'NTUSER.DAT'
+          function RunDefaut([scriptblock]$Faire) {
+            if ((Invoke-RegExe @('load', 'HKU\TweakiumTest', $ruche)) -ne 0) { throw "reg load of $ruche failed." }
+            try { $k = [Microsoft.Win32.Registry]::Users.CreateSubKey('TweakiumTest\Software\Microsoft\Windows\CurrentVersion\Run'); try { & $Faire $k } finally { $k.Close() } }
+            finally { [GC]::Collect(); [GC]::WaitForPendingFinalizers(); if ((Invoke-RegExe @('unload', 'HKU\TweakiumTest')) -ne 0) { throw 'reg unload failed.' } }
+          }
+          $avant = $null
+          RunDefaut { param($k) $script:avant = $k.GetValue('OneDriveSetup', $null, 'DoNotExpandEnvironmentNames') }
+          Write-Host "This machine: OneDriveSetup in the profile for new accounts = $avant"
+          $essai = '%SystemRoot%\System32\OneDriveSetup.exe /thfirstsetup'
+          RunDefaut { param($k) $k.SetValue('OneDriveSetup', $essai, [Microsoft.Win32.RegistryValueKind]::ExpandString) }
+          $ligne = $Script:ParId['W11D_OneDriveNouveauxComptes']
+          if (-not $Script:ParId['WU_WPFTweaksRemoveOneDrive'].Absorbes -or @($Script:ParId['WU_WPFTweaksRemoveOneDrive'].Absorbes | Where-Object { $_.Id -eq 'W11D_OneDriveNouveauxComptes' }).Count -ne 1) { throw 'Uninstall OneDrive does not run the new accounts part.' }
+          $d = @{}
+          & $ligne.Appliquer $d
+          $lu = 'x'; RunDefaut { param($k) $script:lu = $k.GetValue('OneDriveSetup') }
+          if ($null -ne $lu) { throw 'Apply left OneDriveSetup in the profile for new accounts.' }
+          if ($d.Valeur -ne $essai -or $d.Sorte -ne 'ExpandString') { throw "Apply did not keep the value: $($d.Valeur) ($($d.Sorte))" }
+          $d = $d | ConvertTo-Json | ConvertFrom-Json   # as read back from etat.json
+          & $ligne.Annuler $d
+          $lu = $null; $sorte = $null; RunDefaut { param($k) $script:lu = $k.GetValue('OneDriveSetup', $null, 'DoNotExpandEnvironmentNames'); if ($null -ne $script:lu) { $script:sorte = $k.GetValueKind('OneDriveSetup') } }
+          if ($lu -ne $essai -or [string]$sorte -ne 'ExpandString') { throw "Undo did not put back OneDriveSetup: $lu ($sorte)" }
+          RunDefaut { param($k) if ($null -ne $script:avant) { $k.SetValue('OneDriveSetup', $script:avant) } else { $k.DeleteValue('OneDriveSetup', $false) } }
+          if (@(Get-ChildItem 'Registry::HKEY_USERS' | Where-Object { $_.PSChildName -like 'Tweakium*' }).Count) { throw 'A profile hive is still loaded.' }
+          Write-Host 'OneDrive for new accounts: entry removed from the profile for new accounts, then put back.'
           Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
           Write-Host 'Source watch settings: apply and undo all OK.'
       - name: Turn on Microsoft Defender
