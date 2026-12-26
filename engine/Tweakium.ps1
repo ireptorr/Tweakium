@@ -457,6 +457,15 @@ function Invoke-Externe([string]$Fichier, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Fichier $($Arguments -join ' ') a échoué (code $LASTEXITCODE)." }
 }
 
+# reg.exe export / import, sans erreur bloquante : « reg import » écrit son message de réussite dans le flux
+# d'erreur, que PowerShell 5.1 change en erreur quand $ErrorActionPreference vaut Stop. Renvoie le code de sortie.
+function Invoke-RegExe([string[]]$Arguments) {
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & reg.exe @Arguments 2>&1 | Out-Null } finally { $ErrorActionPreference = $eap }
+    return $LASTEXITCODE
+}
+
 # Lance du code PowerShell dans une fenêtre séparée (l'outil ne se fige pas, et on voit tout).
 # -Toujours : actions qui ne touchent pas aux réglages de Windows (téléchargement, sauvegarde, lecture
 # d'état, Rufus…) : elles marchent aussi en mode simulation.
@@ -505,7 +514,7 @@ function Test-AppxPresente([string]$Nom) {
 # ---------------------------------------------------------------------------
 # 6. Catalogues (dossier « catalogue »)
 # ---------------------------------------------------------------------------
-$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur', 'EffetsVisuels'
+$fichiersCatalogue = 'MesReglages', 'WinUtil-Fonctions', 'WinUtil', 'DNS', 'WinUtil-Extras', 'Capet', 'Winaero', 'ThisIsWin11', 'WindowsSpyBlocker', 'Services', 'Ultimate', 'Logiciels', 'Themes', 'Navigateurs', 'Win11Debloat', 'Apercus', 'Textes', 'TextesCourts', 'Explorateur', 'EffetsVisuels', 'Veille'
 # Réglages rendus inutiles par un autre : Id -> @{ Si = Ids qui le rendent inutile ; Note = la phrase affichée }.
 # Rempli par les catalogues (ex. Explorateur.ps1) ; l'interface grise la ligne et affiche la note.
 $Script:Inutiles = [ordered]@{}
@@ -513,7 +522,7 @@ $Script:Inutiles = [ordered]@{}
 # ses sources passent à ces lignes et les profils qui le citaient les prennent à sa place.
 $Script:Eclates = @{}
 # Facultatifs : s'ils manquent, Tweakium démarre quand même.
-$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur', 'EffetsVisuels')
+$fichiersFacultatifs = @('Navigateurs', 'Win11Debloat', 'TextesCourts', 'Explorateur', 'EffetsVisuels', 'Veille')
 foreach ($nomFichier in $fichiersCatalogue) {
     $chemin = "catalogue\$nomFichier.ps1"
     try {
@@ -1384,6 +1393,22 @@ function Update-EtatLotsEclates {
 try { Update-EtatLotsEclates } catch { Write-Journal "Lots éclatés : reprise de l'état impossible ($($_.Exception.Message))." 'Attention' }
 
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
+
+# Veille du 26/12 : avant, « Couper la télémétrie » coupait aussi l'envoi des fichiers suspects par Defender (script de
+# WinUtil absorbé par la ligne). Cet envoi a maintenant sa ligne à part (W11D_EnvoiEchantillons). Sur un PC où l'ancienne
+# télémétrie l'a coupé, cette ligne s'affiche donc faite par Tweakium (son interrupteur remet l'envoi), et annuler la
+# télémétrie n'y touche plus. Rien n'est lu dans Defender : seul etat.json dit ce que Tweakium a fait.
+function Update-EtatEchantillonsDefender {
+    $tele = $Script:Etat['Telemetrie']
+    if (-not $tele -or -not $tele.Donnees -or $Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) { return }
+    $da = $tele.Donnees.'Absorbe_WU_WPFTweaksTelemetry'
+    if ($null -eq $da -or $da.SansDefender) { return }
+    if ($da -is [hashtable]) { $da.SansDefender = $true } else { $da | Add-Member -NotePropertyName SansDefender -NotePropertyValue $true -Force }
+    $Script:Etat['W11D_EnvoiEchantillons'] = [pscustomobject]@{ Date = [string]$tele.Date; Registre = @(); Donnees = @{ Avant = 1; Repris = $true } }
+    Save-Etat
+    Write-Journal 'L''envoi des fichiers suspects par Defender, coupé avec la télémétrie, a maintenant sa propre ligne (Sécurité > Defender et protections).'
+}
+try { Update-EtatEchantillonsDefender } catch { Write-Journal "Envoi des échantillons de Defender : reprise de l'état impossible ($($_.Exception.Message))." 'Attention' }
 try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
 try { Update-CommandesMenuPS } catch { }
 
