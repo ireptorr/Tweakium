@@ -360,6 +360,8 @@ jobs:
           # Boot timers set by the step above (inputs.windows timers-changed): the self-test really puts back Windows' own
           # values with Tweakium's code, checks they are gone, then sets them again for the screenshots.
           if ('${{ inputs.windows }}' -match 'timers-changed') { $env:TWEAKIUM_ESSAI_MINUTERIES = 'yes' }
+          # Disk space page: a folder made for the test really goes to the Recycle Bin, which is then emptied.
+          $env:TWEAKIUM_ESSAI_CORBEILLE = 'yes'
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {

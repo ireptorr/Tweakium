@@ -122,7 +122,7 @@ namespace Tweakium
         public const string Encre = "#111216";      // glyphe et texte posés sur une couleur de rubrique (toujours foncé)
         static readonly Dictionary<string, string> rubriques = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail }, { "Nettoyage", Teinte.Azur },
+            { "Accueil", Teinte.Blanc }, { "Diagnostic", Teinte.Corail }, { "Nettoyage", Teinte.Azur }, { "Espace disque", Teinte.Lavande },
             { "Jeu et performances", Teinte.Citron }, { "Graphismes", Teinte.Azur }, { "Alimentation et démarrage", Teinte.Ambre },
             { "Confidentialité et réseau", Teinte.Violet }, { "Confidentialité", Teinte.Violet }, { "Interface", Teinte.Fuchsia }, { "Explorateur Windows", Teinte.Or },
             { "Mises à jour", Teinte.Pervenche }, { "Sécurité", Teinte.Menthe }, { "Applis Windows", Teinte.Peche }, { "Services", Teinte.Gris },
@@ -231,10 +231,21 @@ namespace Tweakium
                 e.Handled = true;
             }));
         }
+        // Nom de fichier ou chemin : affiché tel quel, jamais traduit ni corrigé (un dossier « Jeux » reste « Jeux » en anglais).
+        public static readonly object Brut = new object();
+        public static TextBlock NomBrut(string nom, string couleur, double taille)
+        {
+            var t = Texte("", couleur, taille);
+            t.Tag = Brut;
+            t.Text = nom ?? "";
+            t.TextWrapping = TextWrapping.NoWrap;
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            return t;
+        }
         static void TypoCharge(object sender, RoutedEventArgs e)
         {
             var tb = sender as TextBlock;
-            if (tb == null) return;
+            if (tb == null || ReferenceEquals(tb.Tag, Brut)) return;
             try { TypoInlines(tb.Inlines); } catch { }
         }
         static void TypoInlines(System.Windows.Documents.InlineCollection liste)
