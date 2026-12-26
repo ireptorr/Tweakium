@@ -59,7 +59,7 @@ Eso es todo. En el primer inicio, Tweakium se añade al menú Inicio y se abre e
 | 🔒 **Privacidad** | Telemetría, anuncios, rastreo, **Copilot y Recall**, sugerencias, DNS, listas de bloqueo del firewall. |
 | 🌐 **Navegadores** | Chrome, Brave, Firefox y Edge más ligeros gracias a sus directivas oficiales. |
 | 🎨 **Apariencia** | Barra de tareas, menú Inicio, **efectos visuales**, Explorador y una vista previa en directo de tu menú contextual. |
-| ⚙️ **Sistema** | **Limpieza** de cachés y registros de las aplicaciones, aplicaciones de Windows (lotes para quitar de una vez), servicios ordenados por riesgo, actualizaciones, seguridad, reparaciones. |
+| ⚙️ **Sistema** | **Limpieza** de cachés y registros de las aplicaciones, mapa del **espacio en disco** (lo que ocupa espacio en cada disco), aplicaciones de Windows (lotes para quitar de una vez), servicios ordenados por riesgo, actualizaciones, seguridad, reparaciones. |
 | 🩺 **Diagnóstico** | Por qué tu PC se congela o falla, salud de los discos, temperaturas, prueba de memoria y **FPS en tus juegos** antes y después de tus ajustes. |
 | 📦 **Software** | Cientos de aplicaciones instaladas con winget, desinstalaciones limpias con sus restos, inicio ordenado y solo los controladores que necesitas. |
 | 💿 **Reinstalar** | Qué versión elegir, la ISO, la copia de seguridad, tu propia ISO, la memoria USB y volver a dejarlo todo como estaba. |

@@ -214,7 +214,7 @@ When a mark colour is used as **text or icon colour** (not filled), it goes thro
 | `--mark-blue` | Navigateurs |
 | `--mark-nvidia` | Nvidia, Nvidia avancé |
 | `--mark-mauve` | Carte réseau |
-| `--mark-lavender` | À propos |
+| `--mark-lavender` | À propos, Espace disque |
 | `--mark-grey` | Services, and any unknown key |
 
 Reinstall steps (sky, mint, periwinkle, rose, lavender, orchid), colour cards (`Cartes`), home tiles, software types (pearl, slate and grey included) and task progress pick from the same palette.
@@ -334,6 +334,15 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 **Checking:** `node contrast.mjs DESIGN.md` measures section 3 (exit code 1 when a check fails). The checker is not in the repository; it is kept with the project files.
 
 ## 6. Journal
+
+### 2026-12-26 · Disk space page (treemap)
+
+The owner asked for an analyser like WizTree inside Tweakium: a new page next to Nettoyage, in `--mark-lavender`.
+- **Layout.** Drives in a row of tiles (name, used bar, free space; `--warning` text and bar when less than 10 % is free), then the list on the left and the map on the right (5 to 7), and one card at the bottom that says what the selected item is. Below 820 px of content, the map goes above the list.
+- **Colour exception.** The map is a chart: its block colours say the **type of file**, not the page. Seven `Teinte` marks in a fixed order (Nvidia green games, coral videos, amber images, mint music, blue programs, orchid archives, slate the rest), always with the named legend, checked for colour blindness (smallest gap between any two: ΔE 6.5, so never colour alone). The page colour stays on the selected drive, the selected row and the progress bar; the bars of the list are neutral.
+- **Map.** Blocks are filled with the mark colour and written in `--mark-ink`; folders are `--bg-hover` / `--border-default` frames with their name and size in the usual text colours, radius 6 (2 for files), 1 to 3 px gaps. Hover and selection are an outline in `--text-primary`, never a new colour. Everything the map shows is also in the list, which works with the keyboard.
+- **List.** 48 px rows (name in `--text-sm` semi-bold, one line under it, bar, size), lock glyph `E72E` when the item can't be deleted from here. Click selects, double-click or Enter opens, Backspace goes back up.
+- **Deleting.** One `BoutonDanger`, always followed by a Tweakium dialog that says what goes and what happens next. Windows, installed programs, games and personal folders are refused, with the reason and a button to the page that handles them.
 
 ### 2026-12-08 · Software updates: a list to tick before updating
 

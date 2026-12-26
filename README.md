@@ -59,7 +59,7 @@ That's it. On first launch, Tweakium adds itself to the Start menu and opens in 
 | 🔒 **Privacy** | Telemetry, ads, tracking, **Copilot and Recall**, suggestions, DNS, firewall block lists. |
 | 🌐 **Browsers** | Chrome, Brave, Firefox and Edge made lighter through their official policies. |
 | 🎨 **Appearance** | Taskbar, Start menu, **visual effects**, File Explorer, and a live preview of your right-click menu. |
-| ⚙️ **System** | **Cleanup** of app caches and logs, Windows apps (bundles to remove in one go), services sorted by risk, updates, security, repairs. |
+| ⚙️ **System** | **Cleanup** of app caches and logs, **disk space** map (what takes up space on each drive), Windows apps (bundles to remove in one go), services sorted by risk, updates, security, repairs. |
 | 🩺 **Diagnostics** | Why your PC freezes or crashes, disk health, temperatures, memory test, and **FPS in your games** before and after your tweaks. |
 | 📦 **Software** | Hundreds of apps installed with winget, clean uninstalls with their leftovers, startup programs sorted, only the drivers you need. |
 | 💿 **Reinstall** | Which version to pick, the ISO, backup, your own ISO, the USB stick, and putting everything back afterwards. |

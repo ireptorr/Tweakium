@@ -59,7 +59,7 @@ C'est tout. Au premier lancement, Tweakium s'ajoute au menu Démarrer et s'ouvre
 | 🔒 **Confidentialité** | Télémétrie, pubs, pistage, **Copilot et Recall**, suggestions, DNS, listes de blocage du pare-feu. |
 | 🌐 **Navigateurs** | Chrome, Brave, Firefox et Edge allégés par leurs stratégies officielles. |
 | 🎨 **Apparence** | Barre des tâches, menu Démarrer, **effets visuels**, Explorateur, et l'aperçu en direct de ton menu clic droit. |
-| ⚙️ **Système** | **Nettoyage** des caches et journaux des applis, applis Windows (lots à retirer d'un coup), services rangés par risque, mises à jour, sécurité, réparations. |
+| ⚙️ **Système** | **Nettoyage** des caches et journaux des applis, carte de l'**espace disque** (ce qui prend de la place sur chaque disque), applis Windows (lots à retirer d'un coup), services rangés par risque, mises à jour, sécurité, réparations. |
 | 🩺 **Diagnostic** | Pourquoi ton PC gèle ou plante, santé des disques, températures, test de la mémoire, et **FPS dans tes jeux** avant et après tes réglages. |
 | 📦 **Logiciels** | Des centaines d'applis installées avec winget, désinstallations propres avec leurs restes, démarrage trié, et seulement les pilotes utiles. |
 | 💿 **Réinstaller** | Quelle version choisir, l'ISO, la sauvegarde, ton propre ISO, la clé USB, et tout remettre en place après. |

@@ -272,8 +272,11 @@ namespace Tweakium
             if (enAnalyse) return;
             LireDisques(delegate
             {
-                // La lecture rapide du disque de Windows se lance seule ; un parcours normal, bien plus long, attend un clic.
-                if (arbre == null && !enAnalyse && echec == null && disque == null) { var d = disques.FirstOrDefault(x => x.Systeme && x.Rapide); if (d != null) Analyser(d); }
+                // La lecture rapide du disque de Windows (ou du dernier montré) se lance seule ; un parcours normal, bien plus long,
+                // attend un clic.
+                if (arbre != null || enAnalyse || echec != null) return;
+                var d = disque ?? disques.FirstOrDefault(x => x.Systeme);
+                if (d != null && d.Rapide) Analyser(d);
             });
         }
 
@@ -389,7 +392,6 @@ namespace Tweakium
             if (suivi != null) suivi.Arreter = true;
             if (arbre == null) return;
             arbre = null;
-            disque = null;
             dossier = choisi = -1;
             lignes.Clear();
             carte.Montrer(null, -1);
@@ -959,17 +961,20 @@ namespace Tweakium
             if (Programme.Simulation) { Toast.Montrer(L.F("Simulation : « {0} » serait parti, rien n'a été supprimé.", nom), null, Couleur, true); return; }
             supprime = true;
             MajFiche(); MajCompteur(); MajDisques();
-            string err = null;
+            string err = null, libere = taille;
             U.FondSta(delegate
             {
+                // Corbeille vidée : ce que le disque a vraiment regagné (celle des autres comptes de ce PC reste).
+                long avant = corbeille ? LibreSur(disque.Racine) : 0;
                 try { err = corbeille ? (ReglesEspace.ViderCorbeille(disque.Racine) ? null : "Windows a refusé") : ReglesEspace.Supprimer(c, d); }
                 catch (Exception e) { err = e.Message; }
+                if (corbeille) libere = U.Taille(Math.Max(0, LibreSur(disque.Racine) - avant));
             }, delegate
             {
                 supprime = false;
                 if (err == null)
                 {
-                    Journal.Ecrire(corbeille ? "Corbeille de " + disque.Lettre + " vidée (" + taille + ")." : (cle ? "Supprimé : " : "Envoyé à la Corbeille : ") + c + " (" + taille + ").", "OK");
+                    Journal.Ecrire(corbeille ? "Corbeille de " + disque.Lettre + " vidée (" + libere + ")." : (cle ? "Supprimé : " : "Envoyé à la Corbeille : ") + c + " (" + taille + ").", "OK");
                     if (ReferenceEquals(a, arbre))
                     {
                         int parent = a.Parent(i);
@@ -979,7 +984,7 @@ namespace Tweakium
                         MajLegende();
                         AfficherDossier();
                     }
-                    Toast.Montrer(corbeille ? L.F("Corbeille vidée : {0} libérés.", taille) : cle ? L.F("Supprimé : {0} libérés.", taille) : L.F("« {0} » est dans la Corbeille. Vide-la pour libérer {1}.", U.Resume(nom, 50), taille), null, Couleur, true);
+                    Toast.Montrer(corbeille ? L.F("Corbeille vidée : {0} libérés.", libere) : cle ? L.F("Supprimé : {0} libérés.", taille) : L.F("« {0} » est dans la Corbeille. Vide-la pour libérer {1}.", U.Resume(nom, 50), taille), null, Couleur, true);
                     LireDisques(null);
                 }
                 else if (err != "annulé")
@@ -990,6 +995,8 @@ namespace Tweakium
                 MajFiche(); MajCompteur(); MajDisques();
             });
         }
+
+        static long LibreSur(string racine) { try { return new System.IO.DriveInfo(racine).TotalFreeSpace; } catch { return 0; } }
 
         // ===================== Captures et auto-test =====================
         // null : la racine, rien de choisi ; « choisi » : le plus gros dossier choisi ; « dossier » : dedans ; « fichiers » : les plus

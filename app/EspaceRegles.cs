@@ -43,21 +43,21 @@ namespace Tweakium
             { "Boot", P(TexteWindows) }, { "EFI", P(TexteWindows) }, { "bootmgr", P(TexteWindows) }, { "BOOTNXT", P(TexteWindows) }, { "BOOTSECT.BAK", P(TexteWindows) },
             { "DumpStack.log", P(TexteWindows) }, { "DumpStack.log.tmp", P(TexteWindows) }, { "Config.Msi", P(TexteWindows) }, { "OneDriveTemp", P(TexteWindows) },
             { "Documents and Settings", P(TexteWindows) }, { "$WinREAgent", P(TexteWindows) }, { "$GetCurrent", P(TexteWindows) }, { "$SysReset", P(TexteWindows) },
-            { "$Windows.~BT", P("Les fichiers d'une mise à jour de Windows. Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
-            { "$Windows.~WS", P("Les fichiers d'une mise à jour de Windows. Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
-            { "Windows.old", P("Ton ancien Windows, gardé pour revenir en arrière. Nettoyage l'enlève proprement.", "Nettoyage", VersNettoyage) },
+            { "$Windows.~BT", P("Les fichiers d'une mise à jour de Windows. La page Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
+            { "$Windows.~WS", P("Les fichiers d'une mise à jour de Windows. La page Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
+            { "Windows.old", P("Ton ancien Windows, gardé pour revenir en arrière. La page Nettoyage l'enlève proprement.", "Nettoyage", VersNettoyage) },
             { "WindowsApps", P("Des applis du Microsoft Store : enlève-les avec leur désinstalleur.", "Désinstaller", VersDesinstaller) },
             { "XboxGames", P("Des jeux de l'appli Xbox : désinstalle-les depuis l'appli Xbox.") }
         };
         // Dans le dossier de Windows.
         static readonly Dictionary<string, InfoEspace> windows = new Dictionary<string, InfoEspace>(StringComparer.OrdinalIgnoreCase)
         {
-            { "", P("Windows lui-même. Nettoyage sait ce qu'on peut y enlever sans risque.", "Nettoyage", VersNettoyage) },
-            { "WinSxS", P("Les composants de Windows, gardés pour les mises à jour. Nettoyage enlève les vieilles versions.", "Nettoyage", VersNettoyage) },
+            { "", P("Windows lui-même. La page Nettoyage sait ce qu'on peut y enlever sans risque.", "Nettoyage", VersNettoyage) },
+            { "WinSxS", P("Les composants de Windows, gardés pour les mises à jour. La page Nettoyage enlève les vieilles versions.", "Nettoyage", VersNettoyage) },
             { "Installer", P("Ce qui sert à réparer, mettre à jour et désinstaller tes logiciels.") },
-            { "SoftwareDistribution", P("Les mises à jour de Windows téléchargées. Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
-            { "Temp", P("Des fichiers temporaires. Nettoyage enlève ceux qui ne servent plus.", "Nettoyage", VersNettoyage) },
-            { "System32\\DriverStore", P("Les pilotes de tes appareils, anciens et actuels. Nettoyage enlève les anciens.", "Nettoyage", VersNettoyage) }
+            { "SoftwareDistribution", P("Les mises à jour de Windows téléchargées. La page Nettoyage les enlève proprement.", "Nettoyage", VersNettoyage) },
+            { "Temp", P("Des fichiers temporaires. La page Nettoyage enlève ceux qui ne servent plus.", "Nettoyage", VersNettoyage) },
+            { "System32\\DriverStore", P("Les pilotes de tes appareils, anciens et actuels. La page Nettoyage enlève les anciens.", "Nettoyage", VersNettoyage) }
         };
         static readonly InfoEspace dansWindows = P(TexteWindows);
         static readonly InfoEspace interne = P("Les fichiers internes du disque (table des fichiers, journal), tenus par Windows.");
@@ -131,8 +131,8 @@ namespace Tweakium
                 if (u.Length == 2 && personnels.Contains(u[1], StringComparer.OrdinalIgnoreCase)) return P("Un dossier personnel : ouvre-le pour voir ce qui prend de la place.");
                 if (string.Equals(u[1], "AppData", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (u.Length <= 3) return P("Les réglages, caches et données de tes logiciels. Nettoyage enlève les caches.", "Nettoyage", VersNettoyage);
-                    if (string.Equals(u[3], "Temp", StringComparison.OrdinalIgnoreCase)) return P("Des fichiers temporaires. Nettoyage enlève ceux qui ne servent plus.", "Nettoyage", VersNettoyage);
+                    if (u.Length <= 3) return P("Les réglages, caches et données de tes logiciels. La page Nettoyage enlève les caches.", "Nettoyage", VersNettoyage);
+                    if (string.Equals(u[3], "Temp", StringComparison.OrdinalIgnoreCase)) return P("Des fichiers temporaires. La page Nettoyage enlève ceux qui ne servent plus.", "Nettoyage", VersNettoyage);
                     if (u.Length == 4 && string.Equals(u[3], "Packages", StringComparison.OrdinalIgnoreCase)) return P("Les données des applis du Microsoft Store.");
                     if (string.Equals(u[3], "Microsoft", StringComparison.OrdinalIgnoreCase) && (u.Length == 4 || u.Length <= 5 && string.Equals(u[4], "Windows", StringComparison.OrdinalIgnoreCase))) return dansWindows;
                     if (Contient(chemin)) return contient;
