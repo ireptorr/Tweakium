@@ -4,8 +4,8 @@ Cleaning rules read by the **Cleanup** page (`app/Nettoyage.cs`, `app/PageNettoy
 
 | File | From | License |
 |---|---|---|
-| `Winapp2.ini` | [Winapp2](https://github.com/MoscaDotTo/Winapp2), version `261208-custom` as shipped with FluentCleaner 26.12.26 (commit `58c1c0a`) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `Winsys.ini`, `Winsys2.ini` | [FluentCleaner](https://github.com/builtbybel/FluentCleaner) 26.12.26 (commit `58c1c0a`), Copyright (c) 2026 A Belim app creation | MIT |
+| `Winapp2.ini` | [Winapp2](https://github.com/MoscaDotTo/Winapp2), version `261208-custom` as shipped with FluentCleaner 26.12.26 (commit `b222001`) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `Winsys.ini`, `Winsys2.ini` | [FluentCleaner](https://github.com/builtbybel/FluentCleaner) 26.12.26 (commit `b222001`), Copyright (c) 2026 A Belim app creation | MIT |
 
 The files are not modified. Their licenses stay theirs: `Winapp2.ini` remains under CC BY-SA 4.0 even inside Tweakium, the rest of Tweakium stays under MIT.
 

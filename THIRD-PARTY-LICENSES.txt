@@ -191,7 +191,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Winsys.ini and Winsys2.ini (FluentCleaner 26.12.26, commit 58c1c0a) are
+Winsys.ini and Winsys2.ini (FluentCleaner 26.12.26, commit b222001) are
 included unchanged in Tweakium.exe (engine/nettoyage). The cleaning engine of
 the Cleanup page is Tweakium's own; FluentCleaner's exe is neither included
 nor run.
@@ -203,9 +203,9 @@ Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
 Winapp2.ini, (c) the Winapp2 project and its contributors, version
-"261208-custom" as shipped with FluentCleaner 26.12.26, is included
-unchanged in Tweakium.exe (engine/nettoyage/Winapp2.ini), with its own
-license notice at the top of the file. It remains under CC BY-SA 4.0: you
+"261208-custom" as shipped with FluentCleaner 26.12.26 (commit b222001), is
+included unchanged in Tweakium.exe (engine/nettoyage/Winapp2.ini), with its
+own license notice at the top of the file. It remains under CC BY-SA 4.0: you
 may copy, share and adapt it if you give credit to the Winapp2 project and
 share your changes under the same license. This license covers Winapp2.ini
 only, not the rest of Tweakium (MIT). Tweakium reads the file and shows only
