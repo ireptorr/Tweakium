@@ -91,9 +91,9 @@ Add-ReglageVeille 'W11D_EnvoiEchantillons' 'Sécurité|Defender et protections' 
         }
         Annuler = {
             param($d)
-            # « Jamais envoyer » avant Tweakium : l'annulation remet quand même l'envoi (1 : réglage de base de Windows).
+            # La valeur d'avant, telle quelle ; inconnue (Defender arrêté au moment d'appliquer) : 1, le réglage de base de Windows.
             $v = 1
-            if ($null -ne $d.Avant -and [int]$d.Avant -ne 2) { $v = [int]$d.Avant }
+            if ($null -ne $d.Avant) { $v = [int]$d.Avant }
             try { Set-MpPreference -SubmitSamplesConsent $v -ErrorAction Stop }
             catch {
                 if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) { throw }
