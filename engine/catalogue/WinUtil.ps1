@@ -202,8 +202,8 @@ if (Test-Path -LiteralPath $ancien) { icacls $ancien /remove:d *S-1-1-0 | Out-Nu
     @{
         Id = 'WU_WPFTweaksTelemetry'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
         Nom = 'Couper la télémétrie (version WinUtil)'
-        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie, l''envoi d''échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
-        Risque = 'Moins de traces en cas de plantage. Defender n''envoie plus d''échantillons suspects à Microsoft (sa protection cloud reste active).'
+        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
+        Risque = 'Moins de traces en cas de plantage.'
         Presets = @()
         Registre = @(
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' 0 'DWord'
@@ -224,17 +224,10 @@ if (Test-Path -LiteralPath $ancien) { icacls $ancien /remove:d *S-1-1-0 | Out-Nu
         Appliquer = {
             param($d)
 
-      # Disable Defender Auto Sample Submission
-      try {
-          Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop
-      } catch {
-          # Skip Defender error 0x800106ba when its service is unavailable; other errors must fail.
-          if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) {
-              throw
-          }
-          Write-Warning 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-          Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-      }
+      # Tweakium : WinUtil coupe aussi l'envoi des échantillons de Defender (Set-MpPreference -SubmitSamplesConsent 2),
+      # ce qui coupe le blocage dès la première détection. C'est maintenant une ligne à part, orange et hors des profils
+      # (W11D_EnvoiEchantillons, Veille.ps1). SansDefender : cette télémétrie-là n'a pas touché à Defender.
+      $d.SansDefender = $true
 
       # Disable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '1', 'Machine')
@@ -243,6 +236,9 @@ if (Test-Path -LiteralPath $ancien) { icacls $ancien /remove:d *S-1-1-0 | Out-Nu
         Annuler = {
             param($d)
 
+      # Tweakium : appliquée avant le 26/12, la télémétrie coupait aussi l'envoi des échantillons. Au chargement, cet envoi
+      # passe à sa ligne à part (Update-EtatEchantillonsDefender) ; sinon (état d'avant sans cette reprise), on le remet ici.
+      if (-not $d.SansDefender -and -not $Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) {
       # Enable Defender Auto Sample Submission
       try {
           Set-MpPreference -SubmitSamplesConsent 1 -ErrorAction Stop
@@ -253,6 +249,7 @@ if (Test-Path -LiteralPath $ancien) { icacls $ancien /remove:d *S-1-1-0 | Out-Nu
           }
           Write-Warning 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
           Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
+      }
       }
 
       # Enable PowerShell 7 telemetry
@@ -609,7 +606,9 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
             param($d)
 
       $Appx = (Get-AppxPackage MicrosoftWindows.Client.CoreAI).PackageFullName
-      $Sid = (Get-LocalUser $Env:UserName).Sid.Value
+      # The SID of the account this runs as; Get-LocalUser only finds local accounts,
+      # so it fails for domain and Microsoft Entra ID accounts
+      $Sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 
       New-Item "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\EndOfLife\$Sid\$Appx" -Force
 

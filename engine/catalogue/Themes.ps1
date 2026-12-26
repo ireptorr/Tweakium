@@ -426,6 +426,7 @@ $Script:Protections = @{
     'SVC_wuauserv'              = 'plus de mises à jour de sécurité ni de nouvelles signatures pour Defender.'
     'SVC_mpssvc'                = 'plus de pare-feu : le PC est exposé sur le réseau.'
     'SVC_BFE'                   = 'le pare-feu de Windows s''arrête avec lui.'
+    'W11D_EnvoiEchantillons'    = 'Defender ne bloque plus en quelques secondes un programme malveillant tout nouveau.'
 }
 
 # Au choix : réglages de goût (apparence, barre des tâches, clic droit, Explorateur…) ou de choix personnel (DNS,

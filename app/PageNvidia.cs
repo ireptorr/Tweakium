@@ -331,7 +331,7 @@ namespace Tweakium
                 .C(null, "Désactivé, sauf si tu utilises le MSAA dans un jeu", "Il n'agit qu'avec le MSAA, que peu de jeux récents proposent encore."));
 
             l.Add(new NvLigne(SYS, "Taille du cache des shaders", "Place réservée sur le disque pour garder les effets graphiques déjà préparés. Plus il y a de place, moins les jeux saccadent au lancement et quand ils découvrent un nouvel endroit.", 0x00AC8497)
-                .O("Désactivé", 0).O("4 Go", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("16 Go", 0x4000).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF)
+                .O("Désactivé", 0).O("4 Go", 0x1000).O("5 Go", 0x1400).O("10 Go", 0x2800).O("16 Go", 0x4000).O("24 Go", 0x6000).O("32 Go", 0x8000).O("48 Go", 0xC000).O("64 Go", 0x10000).O("100 Go", 0x19000).O("Illimitée", 0xFFFFFFFF)
                 .C(null, "La valeur de Nvidia, ou 100 Go si tu as beaucoup de jeux et de la place sur le disque", "Quand la place manque, Nvidia efface les plus vieux effets et le jeu doit les refaire : ça saccade. Ne choisis jamais « Désactivé »."));
             l.Add(new NvLigne(SYS, "Optimisation de threads", "Laisse le pilote répartir son travail sur plusieurs cœurs du processeur.", 0x20C1221E).O("Auto", 0).O("Activée", 1).O("Désactivée", 2)
                 .C(null, "Auto", "Nvidia sait pour quels jeux ça aide. Forcé, ça peut ralentir quelques vieux jeux."));

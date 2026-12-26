@@ -522,13 +522,13 @@ New-LotApplisW11D 'W11D_AppxXboxOverlay' 'A' `
 
 New-LotApplisW11D 'W11D_AppxSponsorisees' 'A' `
     "Supprimer les applis sponsorisées (Netflix, Spotify, TikTok…)" `
-    "Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres." `
+    "Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Photoshop Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres." `
     "Ceux qui n'utilisent pas ces applis, ou qui passent par leur site." `
     "Celles que tu utilises disparaissent aussi, par exemple Spotify ou Netflix installés depuis le Microsoft Store. Les versions téléchargées sur leur site ne sont pas touchées." `
     @('*4DF9E0F8.Netflix*', '*SpotifyAB.SpotifyMusic*', '*Disney.37853FC22B2CE*', '*AmazonVideo.PrimeVideo*', '*HULULLC.HULUPLUS*', '*SlingTV*',
       '*BytedancePte.Ltd.TikTok*', '*FACEBOOK.FACEBOOK*', '*Facebook.Instagram*', '*LinkedInforWindows*', '*Amazon.com.Amazon*',
       '*Duolingo-LearnLanguagesforFree*', '*Flipboard*', '*PandoraMediaInc*', '*iHeartRadio*', '*TuneInRadio*',
-      '*AdobeSystemsIncorporated.AdobePhotoshopExpress*', '*PicsArt-PhotoStudio*', '*PolarrPhotoEditorAcademicEdition*', '*PhototasticCollage*',
+      '*AdobeSystemsIncorporated.AdobePhotoshopExpress*', '*AdobeSystemsIncorporated.AdobeCreativeCloudExpress*', '*PicsArt-PhotoStudio*', '*PolarrPhotoEditorAcademicEdition*', '*PhototasticCollage*',
       '*AutodeskSketchBook*', '*DrawboardPDF*', '*WinZipUniversal*', '*OneCalendar*', '*ACGMediaPlayer*', '*CyberLinkMediaSuiteEssentials*',
       '*ActiproSoftwareLLC*', '*Sidia.LiveWallpaper*')
 

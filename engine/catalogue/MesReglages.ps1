@@ -251,7 +251,7 @@ $Script:Tweaks = @(
     @{
         Id = 'Telemetrie'; Categorie = 'Windows minimal'; Impact = 'Propreté (0 FPS)'
         Nom = 'Couper la télémétrie'
-        Description = "Passe la collecte de données au niveau minimum (« Sécurité », respecté sur les éditions Entreprise et LTSC), coupe l'identifiant publicitaire, la personnalisation par diagnostic, l'envoi des données d'écriture manuscrite et de saisie, les demandes d'avis, désactive les services DiagTrack, dmwappushservice et rapports d'erreurs. Defender n'envoie plus d'échantillons de fichiers suspects à Microsoft (sa protection en ligne reste active) et la télémétrie de PowerShell 7 est coupée."
+        Description = "Passe la collecte de données au niveau minimum (« Sécurité », respecté sur les éditions Entreprise et LTSC), coupe l'identifiant publicitaire, la personnalisation par diagnostic, l'envoi des données d'écriture manuscrite et de saisie, les demandes d'avis, désactive les services DiagTrack, dmwappushservice et rapports d'erreurs. La télémétrie de PowerShell 7 est coupée aussi."
         Risque = 'Aucun pour le jeu.'
         Presets = @('Recommande', 'Agressif')
         Registre = @(

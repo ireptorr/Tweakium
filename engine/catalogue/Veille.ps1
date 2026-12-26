@@ -5,6 +5,8 @@
 #   ajoutées à des lignes qui existaient déjà (fusions) ;
 # - Winaero Tweaker 1.66 : l'idée de rouvrir l'ancien Bloc-notes (sa façon de faire n'est pas publiée : la méthode est
 #   celle de Windows, l'alias de l'appli coupé pour notepad.exe).
+# - Win11Debloat (veille du 26/12) : l'envoi des fichiers suspects par Defender, sorti de la télémétrie en une ligne à part,
+#   et OneDrive qui ne se réinstalle plus pour chaque nouveau compte.
 # Les règles de Bloatynosy que Microsoft a rendues obsolètes (mode joueur d'Edge, retiré à la version 141, et
 # CopilotCDPPageContext, remplacé à la version 133) ne sont pas reprises.
 #
@@ -60,6 +62,45 @@ Add-ComplementVeille 'BLO_TelemetrieStrategies' 'Identifiant publicitaire et exp
     RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo' 'DisabledByGroupPolicy' 1
     RegVal 'HKCU:\Software\Policies\Microsoft\Windows\CloudContent' 'DisableTailoredExperiencesWithDiagnosticData' 1
 )
+
+# ----- Sécurité : envoi des fichiers suspects à Microsoft (veille du 26/12) -------------------------------------
+# Avant, « Couper la télémétrie » coupait aussi cet envoi (script de WinUtil repris par la ligne de télémétrie). Microsoft
+# l'écrit : sans envoi d'échantillons, le « blocage dès la première détection » de Defender est coupé aussi. Win11Debloat en
+# a fait un choix à part, jamais coché d'office (#949) : ici aussi, une ligne orange hors des profils.
+# La méthode est celle de WinUtil (Set-MpPreference, le choix reste modifiable dans Sécurité Windows) et non la règle de
+# stratégie de Win11Debloat (choix grisé, « Géré par votre organisation »). Rien n'est lu au lancement : Tweakium ne lit
+# jamais les réglages de Defender pour afficher un état (voir l'alerte Bearfoos du 05/12).
+Add-ReglageVeille 'W11D_EnvoiEchantillons' 'Sécurité|Defender et protections' 'A' 'Propreté (0 FPS)' 'Win11Debloat' `
+    'Couper l''envoi des fichiers suspects à Microsoft (Defender)' `
+    'Quand l''antivirus de Windows trouve un fichier qu''il ne connaît pas, il en envoie une copie à Microsoft pour l''analyser. Ce réglage coupe cet envoi : le fichier reste sur ton PC. C''est l''option « Envoi automatique d''échantillons » de Sécurité Windows, que tu peux toujours changer là-bas.' `
+    'Ceux qui ne veulent qu''aucun de leurs fichiers parte chez Microsoft, même suspect.' `
+    'Defender protège moins bien : le « blocage dès la première détection », qui arrête en quelques secondes un programme malveillant tout nouveau, est coupé avec l''envoi. Les mises à jour de l''antivirus et la protection en temps réel restent. Sans effet si tu utilises un autre antivirus.' `
+    'Tes fichiers suspects restent sur ton PC, mais Defender bloque moins vite.' `
+    @{
+        Verifier = 'Aucun'
+        Appliquer = {
+            param($d)
+            # Valeur d'avant (0 : demander, 1 : fichiers sûrs, 3 : tout), remise à l'annulation.
+            try { $d.Avant = [int](Get-MpPreference -ErrorAction Stop).SubmitSamplesConsent } catch { $d.Avant = $null }
+            try { Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop }
+            catch {
+                # 0x800106ba : le service de Defender ne tourne pas (autre antivirus) : rien à changer.
+                if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) { throw }
+                Write-Journal '  L''antivirus de Windows ne tourne pas sur ce PC : rien à changer.' 'Attention'
+            }
+        }
+        Annuler = {
+            param($d)
+            # « Jamais envoyer » avant Tweakium : l'annulation remet quand même l'envoi (1 : réglage de base de Windows).
+            $v = 1
+            if ($null -ne $d.Avant -and [int]$d.Avant -ne 2) { $v = [int]$d.Avant }
+            try { Set-MpPreference -SubmitSamplesConsent $v -ErrorAction Stop }
+            catch {
+                if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) { throw }
+                Write-Journal '  L''antivirus de Windows ne tourne pas sur ce PC : rien à remettre.' 'Attention'
+            }
+        }
+    }
 
 # ----- Interface --------------------------------------------------------------------------------------------
 Add-ReglageVeille 'BLO_SpotlightVerrouillage' 'Interface|Connexion et verrouillage' 'S' 'Propreté (0 FPS)' 'Bloatynosy' `
@@ -146,6 +187,57 @@ Add-ReglageVeille 'WA_BlocNotesClassique' 'Applis Windows|Store et applis' 'S' '
             }
         }
     }
+
+# ----- Applis Windows : OneDrive ne revient pas avec les nouveaux comptes (veille du 26/12) -------------------------
+# Chaque nouveau compte part d'une copie du profil « Default », dont la clé Run lance OneDriveSetup à la première connexion :
+# OneDrive revenait ainsi pour chaque compte créé après sa désinstallation. Win11Debloat retire cette entrée (#951).
+# Ligne masquée, fondue dans « Désinstaller OneDrive » : elle retire l'entrée et garde sa valeur, l'annulation la remet.
+$Script:RucheProfilDefaut = 'Tweakium_ProfilDefaut'
+# Ouvre la clé Run du profil des nouveaux comptes (ruche chargée le temps de l'action, puis refermée) et la passe à $Action.
+function Invoke-RunProfilDefaut([scriptblock]$Action, [switch]$Creer) {
+    $profil = [string](Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -Name 'Default' -ErrorAction SilentlyContinue).Default
+    $ruche = if ($profil) { Join-Path ([Environment]::ExpandEnvironmentVariables($profil)) 'NTUSER.DAT' } else { $null }
+    if (-not $ruche -or -not (Test-Path -LiteralPath $ruche)) { Write-Journal '  Profil des nouveaux comptes introuvable : rien à changer.' 'Attention'; return }
+    $code = Invoke-RegExe @('load', "HKU\$Script:RucheProfilDefaut", $ruche)
+    if ($code -ne 0) { Write-Journal "  Profil des nouveaux comptes illisible (reg load, code $code) : rien à changer." 'Attention'; return }
+    try {
+        $chemin = "$Script:RucheProfilDefaut\Software\Microsoft\Windows\CurrentVersion\Run"
+        $cle = if ($Creer) { [Microsoft.Win32.Registry]::Users.CreateSubKey($chemin) } else { [Microsoft.Win32.Registry]::Users.OpenSubKey($chemin, $true) }
+        if ($cle) { try { & $Action $cle } finally { $cle.Close() } }
+    } finally {
+        # Plus aucune clé ouverte sur la ruche, sinon « reg unload » est refusé.
+        [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+        $code = Invoke-RegExe @('unload', "HKU\$Script:RucheProfilDefaut")
+        if ($code -ne 0) { Write-Journal "  Le profil des nouveaux comptes reste ouvert jusqu'au prochain redémarrage (reg unload, code $code)." 'Attention' }
+    }
+}
+$Script:Tweaks += @{
+    Id = 'W11D_OneDriveNouveauxComptes'; Categorie = 'Complément'; Niveau = 'S'; Impact = 'Réglage'; Presets = @(); SourceReelle = 'Win11Debloat'
+    Nom = 'OneDrive ne s''installe plus pour les nouveaux comptes'
+    Description = 'Retire OneDriveSetup de la clé Run du profil des nouveaux comptes.'
+    Risque = ''
+    Appliquer = {
+        param($d)
+        Invoke-RunProfilDefaut {
+            param($cle)
+            $v = $cle.GetValue('OneDriveSetup', $null, 'DoNotExpandEnvironmentNames')
+            if ($null -eq $v) { return }
+            $d.Valeur = [string]$v
+            $d.Sorte = [string]$cle.GetValueKind('OneDriveSetup')
+            $cle.DeleteValue('OneDriveSetup', $false)
+            Write-Journal '  OneDrive ne s''installera plus pour les nouveaux comptes de ce PC.'
+        }
+    }
+    Annuler = {
+        param($d)
+        if (-not $d.Valeur) { return }
+        Invoke-RunProfilDefaut -Creer {
+            param($cle)
+            if ($null -eq $cle.GetValue('OneDriveSetup')) { $cle.SetValue('OneDriveSetup', [string]$d.Valeur, [Microsoft.Win32.RegistryValueKind][string]$d.Sorte) }
+        }
+    }
+}
+$Script:Fusions['W11D_OneDriveNouveauxComptes'] = 'WU_WPFTweaksRemoveOneDrive'
 
 # ----- Navigateurs : Microsoft Edge (règles officielles d'Edge, idées de Bloatynosy) ------------------------
 if (Get-Command New-ReglageNavigateur -ErrorAction SilentlyContinue) {

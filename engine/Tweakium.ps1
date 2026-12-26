@@ -1393,6 +1393,22 @@ function Update-EtatLotsEclates {
 try { Update-EtatLotsEclates } catch { Write-Journal "Lots éclatés : reprise de l'état impossible ($($_.Exception.Message))." 'Attention' }
 
 try { Update-EtatLignesGardees } catch { Write-Journal "Regroupement de l'état impossible : $($_.Exception.Message)" 'Attention' }
+
+# Veille du 26/12 : avant, « Couper la télémétrie » coupait aussi l'envoi des fichiers suspects par Defender (script de
+# WinUtil absorbé par la ligne). Cet envoi a maintenant sa ligne à part (W11D_EnvoiEchantillons). Sur un PC où l'ancienne
+# télémétrie l'a coupé, cette ligne s'affiche donc faite par Tweakium (son interrupteur remet l'envoi), et annuler la
+# télémétrie n'y touche plus. Rien n'est lu dans Defender : seul etat.json dit ce que Tweakium a fait.
+function Update-EtatEchantillonsDefender {
+    $tele = $Script:Etat['Telemetrie']
+    if (-not $tele -or -not $tele.Donnees -or $Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) { return }
+    $da = $tele.Donnees.'Absorbe_WU_WPFTweaksTelemetry'
+    if ($null -eq $da -or $da.SansDefender) { return }
+    if ($da -is [hashtable]) { $da.SansDefender = $true } else { $da | Add-Member -NotePropertyName SansDefender -NotePropertyValue $true -Force }
+    $Script:Etat['W11D_EnvoiEchantillons'] = [pscustomobject]@{ Date = [string]$tele.Date; Registre = @(); Donnees = @{ Avant = 1; Repris = $true } }
+    Save-Etat
+    Write-Journal 'L''envoi des fichiers suspects par Defender, coupé avec la télémétrie, a maintenant sa propre ligne (Sécurité > Defender et protections).'
+}
+try { Update-EtatEchantillonsDefender } catch { Write-Journal "Envoi des échantillons de Defender : reprise de l'état impossible ($($_.Exception.Message))." 'Attention' }
 try { Update-IconesVides } catch { Write-Journal "Flèches des icônes : correction impossible ($($_.Exception.Message)). Annule puis réapplique le réglage." 'Attention' }
 try { Update-CommandesMenuPS } catch { }
 
