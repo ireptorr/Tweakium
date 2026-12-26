@@ -7781,7 +7781,6 @@ Corbeille vidée : {*} libérés.	Papierkorb geleert: {0} frei geworden.
 Supprimé : {*} libérés.	Gelöscht: {0} frei geworden.
 « {*} » est dans la Corbeille. Vide-la pour libérer {*}.	„{0}“ liegt im Papierkorb. Leere ihn, um {1} freizugeben.
 Pas supprimé : {*} : {*}	Nicht gelöscht: {0}: {1}
-« {*} » n'a pas pu être supprimé : un programme l'utilise peut-être encore.	„{0}“ konnte nicht gelöscht werden: Vielleicht benutzt es noch ein Programm.
 Ouvrir Nettoyage	Bereinigung öffnen
 Ouvrir Désinstaller	Deinstallieren öffnen
 Ouvrir Alimentation et démarrage	Energie und Start öffnen
@@ -7818,3 +7817,10 @@ Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres 
 Photos et images	Fotos und Bilder
 Programmes	Programme
 Archives	Archive
+« {*} » n'a pas pu être supprimé : {*}.	„{0}“ konnte nicht gelöscht werden: {1}.
+un programme l'utilise peut-être encore	vielleicht benutzt es noch ein Programm
+déjà parti : analyse à nouveau	schon weg, analysiere erneut
+chemin trop long pour la Corbeille de Windows	Pfad zu lang für den Windows-Papierkorb
+c'est un raccourci vers un autre dossier	es ist eine Verknüpfung zu einem anderen Ordner
+protégé par Tweakium	von Tweakium geschützt
+Windows a refusé	Windows hat es abgelehnt

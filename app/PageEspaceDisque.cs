@@ -967,41 +967,44 @@ namespace Tweakium
             if (Programme.Simulation) { Toast.Montrer(L.F("Simulation : « {0} » serait parti, rien n'a été supprimé.", nom), null, Couleur, true); return; }
             supprime = true;
             MajFiche(); MajCompteur(); MajDisques();
-            string err = null, libere = taille;
+            string err = null;
+            long octets = a.Octets(i), gagne = 0;
             U.FondSta(delegate
             {
-                // Corbeille vidée : ce que le disque a vraiment regagné (celle des autres comptes de ce PC reste).
-                long avant = corbeille ? LibreSur(disque.Racine) : 0;
+                long avant = LibreSur(disque.Racine);
                 try { err = corbeille ? (ReglesEspace.ViderCorbeille(disque.Racine) ? null : "Windows a refusé") : ReglesEspace.Supprimer(c, d); }
                 catch (Exception e) { err = e.Message; }
-                if (corbeille) libere = U.Taille(Math.Max(0, LibreSur(disque.Racine) - avant));
+                gagne = Math.Max(0, LibreSur(disque.Racine) - avant);
             }, delegate
             {
                 supprime = false;
                 if (err == null)
                 {
-                    Journal.Ecrire(corbeille ? "Corbeille de " + disque.Lettre + " vidée (" + libere + ")." : (cle ? "Supprimé : " : "Envoyé à la Corbeille : ") + c + " (" + taille + ").", "OK");
+                    // Trop gros pour la Corbeille, ou Corbeille coupée sur ce disque : Windows l'a dit et l'a supprimé pour de bon. La place
+                    // vraiment gagnée le montre.
+                    bool definitif = cle || octets > 1 << 20 && gagne > octets / 2;
+                    if (corbeille) taille = U.Taille(gagne);      // celle des autres comptes de ce PC reste
+                    Journal.Ecrire(corbeille ? "Corbeille de " + disque.Lettre + " vidée (" + taille + ")." : (definitif ? "Supprimé : " : "Envoyé à la Corbeille : ") + c + " (" + taille + ").", "OK");
                     if (ReferenceEquals(a, arbre))
                     {
                         int parent = a.Parent(i);
-                        if (corbeille) a.ViderCorbeille(); else a.Retirer(i, !cle);
+                        if (corbeille) a.ViderCorbeille(); else a.Retirer(i, !definitif);
                         if (!a.Vivant(dossier)) dossier = parent;
                         choisi = -1;
                         MajLegende();
                         AfficherDossier();
                     }
-                    Toast.Montrer(corbeille ? L.F("Corbeille vidée : {0} libérés.", libere) : cle ? L.F("Supprimé : {0} libérés.", taille) : L.F("« {0} » est dans la Corbeille. Vide-la pour libérer {1}.", U.Resume(nom, 50), taille), null, Couleur, true);
+                    Toast.Montrer(corbeille ? L.F("Corbeille vidée : {0} libérés.", taille) : definitif ? L.F("Supprimé : {0} libérés.", taille) : L.F("« {0} » est dans la Corbeille. Vide-la pour libérer {1}.", U.Resume(nom, 50), taille), null, Couleur, true);
                     LireDisques(null);
                 }
                 else if (err != "annulé")
                 {
                     Journal.Ecrire("Pas supprimé : " + c + " : " + err, "Attention");
-                    Toast.Montrer(L.F("« {0} » n'a pas pu être supprimé : un programme l'utilise peut-être encore.", U.Resume(nom, 50)), null, Couleur, false);
+                    Toast.Montrer(L.F("« {0} » n'a pas pu être supprimé : {1}.", U.Resume(nom, 50), L.T(err.StartsWith("encore là") ? "un programme l'utilise peut-être encore" : err)), null, Couleur, false);
                 }
                 MajFiche(); MajCompteur(); MajDisques();
             });
         }
-
         static long LibreSur(string racine) { try { return new System.IO.DriveInfo(racine).TotalFreeSpace; } catch { return 0; } }
 
         // ===================== Captures et auto-test =====================

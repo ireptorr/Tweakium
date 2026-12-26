@@ -7781,7 +7781,6 @@ Corbeille vidée : {*} libérés.	Lixeira esvaziada: {0} liberados.
 Supprimé : {*} libérés.	Apagado: {0} liberados.
 « {*} » est dans la Corbeille. Vide-la pour libérer {*}.	“{0}” está na Lixeira. Esvazie-a para liberar {1}.
 Pas supprimé : {*} : {*}	Não apagado: {0}: {1}
-« {*} » n'a pas pu être supprimé : un programme l'utilise peut-être encore.	Não foi possível apagar “{0}”: talvez um programa ainda o esteja usando.
 Ouvrir Nettoyage	Abrir Limpeza
 Ouvrir Désinstaller	Abrir Desinstalar
 Ouvrir Alimentation et démarrage	Abrir Energia e inicialização
@@ -7818,3 +7817,10 @@ Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres 
 Photos et images	Fotos e imagens
 Programmes	Programas
 Archives	Compactados
+« {*} » n'a pas pu être supprimé : {*}.	Não foi possível apagar “{0}”: {1}.
+un programme l'utilise peut-être encore	talvez um programa ainda o esteja usando
+déjà parti : analyse à nouveau	já não existe, analise de novo
+chemin trop long pour la Corbeille de Windows	caminho longo demais para a Lixeira do Windows
+c'est un raccourci vers un autre dossier	é um atalho para outra pasta
+protégé par Tweakium	protegido pelo Tweakium
+Windows a refusé	o Windows recusou

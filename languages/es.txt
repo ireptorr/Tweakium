@@ -7781,7 +7781,6 @@ Corbeille vidée : {*} libérés.	Papelera vaciada: {0} liberados.
 Supprimé : {*} libérés.	Borrado: {0} liberados.
 « {*} » est dans la Corbeille. Vide-la pour libérer {*}.	«{0}» está en la Papelera. Vacíala para liberar {1}.
 Pas supprimé : {*} : {*}	No borrado: {0}: {1}
-« {*} » n'a pas pu être supprimé : un programme l'utilise peut-être encore.	No se ha podido borrar «{0}»: quizá un programa lo esté usando todavía.
 Ouvrir Nettoyage	Abrir Limpieza
 Ouvrir Désinstaller	Abrir Desinstalar
 Ouvrir Alimentation et démarrage	Abrir Energía e inicio
@@ -7818,3 +7817,10 @@ Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres 
 Photos et images	Fotos e imágenes
 Programmes	Programas
 Archives	Comprimidos
+« {*} » n'a pas pu être supprimé : {*}.	No se ha podido borrar «{0}»: {1}.
+un programme l'utilise peut-être encore	quizá un programa lo esté usando todavía
+déjà parti : analyse à nouveau	ya no está, analiza de nuevo
+chemin trop long pour la Corbeille de Windows	ruta demasiado larga para la Papelera de Windows
+c'est un raccourci vers un autre dossier	es un acceso directo a otra carpeta
+protégé par Tweakium	protegido por Tweakium
+Windows a refusé	Windows lo ha rechazado

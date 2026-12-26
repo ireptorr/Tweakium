@@ -8487,7 +8487,6 @@ Corbeille vidée : {*} libérés.	Recycle Bin emptied: {0} freed.
 Supprimé : {*} libérés.	Deleted: {0} freed.
 « {*} » est dans la Corbeille. Vide-la pour libérer {*}.	“{0}” is in the Recycle Bin. Empty it to free {1}.
 Pas supprimé : {*} : {*}	Not deleted: {0}: {1}
-« {*} » n'a pas pu être supprimé : un programme l'utilise peut-être encore.	“{0}” could not be deleted: a program may still be using it.
 Ouvrir Nettoyage	Open Cleanup
 Ouvrir Désinstaller	Open Uninstall
 Ouvrir Alimentation et démarrage	Open Power and startup
@@ -8524,3 +8523,10 @@ Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres 
 Photos et images	Photos and images
 Programmes	Programs
 Archives	Archives
+« {*} » n'a pas pu être supprimé : {*}.	“{0}” could not be deleted: {1}.
+un programme l'utilise peut-être encore	a program may still be using it
+déjà parti : analyse à nouveau	already gone, scan again
+chemin trop long pour la Corbeille de Windows	path too long for the Windows Recycle Bin
+c'est un raccourci vers un autre dossier	it is a shortcut to another folder
+protégé par Tweakium	protected by Tweakium
+Windows a refusé	Windows refused
