@@ -68,18 +68,22 @@ powercfg.exe /hibernate on
     }
     @{
         Id = 'WU_WPFTweaksDisableStoreSearch'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
-        Verifier = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db' )
+        Verifier = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState' )
+        VerifierAussi = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db' )   # ancienne façon (store.db seul)
         Nom = 'Pas d''applis du Store dans la recherche'
-        Description = 'Bloque l''accès au fichier de suggestions du Store pour qu''aucune appli recommandée n''apparaisse dans la recherche.'
-        Risque = 'Aucune (sans Store sur LTSC, sans effet).'
+        Description = 'Bloque l''accès aux fichiers de suggestions du Store (store*.db) et la création de nouveaux fichiers dans son dossier, pour qu''aucune appli recommandée n''apparaisse dans la recherche.'
+        Risque = 'Peut gêner d''autres fonctions du Store (sans Store sur LTSC, sans effet).'
         Presets = @()
         Appliquer = {
             param($d)
-icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db" /deny *S-1-1-0:F
+Set-WinUtilStoreSearch
         }
         Annuler = {
             param($d)
-icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db" /grant *S-1-1-0:F
+Set-WinUtilStoreSearch -Undo
+# Ancienne version de ce réglage (store.db seul, sans droits gardés) : on retire aussi ce refus-là.
+$ancien = "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db"
+if (Test-Path -LiteralPath $ancien) { icacls $ancien /remove:d *S-1-1-0 | Out-Null }
         }
     }
     @{
@@ -198,8 +202,8 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
     @{
         Id = 'WU_WPFTweaksTelemetry'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
         Nom = 'Couper la télémétrie (version WinUtil)'
-        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie, l''envoi d''échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
-        Risque = 'Moins de traces en cas de plantage. Defender n''envoie plus d''échantillons suspects à Microsoft (sa protection cloud reste active).'
+        Description = 'Coupe la télémétrie, l''identifiant publicitaire, les demandes d''avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d''erreurs (WerSvc).'
+        Risque = 'Moins de traces en cas de plantage.'
         Presets = @()
         Registre = @(
             RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' 0 'DWord'
@@ -220,17 +224,10 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
         Appliquer = {
             param($d)
 
-      # Disable Defender Auto Sample Submission
-      try {
-          Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop
-      } catch {
-          # Skip Defender error 0x800106ba when its service is unavailable; other errors must fail.
-          if ($_.Exception.Message -notmatch '\b0x800106ba\b' -and $_.Exception.HResult -ne 0x800106BA) {
-              throw
-          }
-          Write-Warning 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-          Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be changed; Defender may be unavailable or disabled.'
-      }
+      # Tweakium : WinUtil coupe aussi l'envoi des échantillons de Defender (Set-MpPreference -SubmitSamplesConsent 2),
+      # ce qui coupe le blocage dès la première détection. C'est maintenant une ligne à part, orange et hors des profils
+      # (W11D_EnvoiEchantillons, Veille.ps1). SansDefender : cette télémétrie-là n'a pas touché à Defender.
+      $d.SansDefender = $true
 
       # Disable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '1', 'Machine')
@@ -239,6 +236,9 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
         Annuler = {
             param($d)
 
+      # Tweakium : appliquée avant le 26/12, la télémétrie coupait aussi l'envoi des échantillons. Au chargement, cet envoi
+      # passe à sa ligne à part (Update-EtatEchantillonsDefender) ; sinon (état d'avant sans cette reprise), on le remet ici.
+      if (-not $d.SansDefender -and -not $Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) {
       # Enable Defender Auto Sample Submission
       try {
           Set-MpPreference -SubmitSamplesConsent 1 -ErrorAction Stop
@@ -249,6 +249,7 @@ icacls "$Env:LocalAppData\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalSta
           }
           Write-Warning 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
           Write-WinUtilLog -Level 'WARN' -Component 'Script' -Message 'Defender sample submission preference could not be restored; Defender may be unavailable or disabled.'
+      }
       }
 
       # Enable PowerShell 7 telemetry
@@ -351,48 +352,113 @@ Enable-BitLocker -MountPoint $Env:SystemDrive
         Appliquer = {
             param($d)
 
-      $OneDrivePath = $Env:OneDrive
-      $OneDriveFolderExists = -not [string]::IsNullOrWhiteSpace($OneDrivePath) -and (Test-Path -LiteralPath $OneDrivePath -PathType Container -ErrorAction Stop)
-
-      if ($OneDriveFolderExists) {
-          $OneDriveAcl = Get-Acl -LiteralPath $OneDrivePath -ErrorAction Stop
-      } else {
-          Write-Host "OneDrive folder is already absent; skipping folder permissions and cleanup."
+      $OneDriveSetupPath = $null
+      $OneDriveStagingDir = $null
+      if (-not [string]::IsNullOrWhiteSpace($Env:SystemRoot)) {
+          $OneDriveSetupPath = @(
+              (Join-Path $Env:SystemRoot "System32\OneDriveSetup.exe"),
+              (Join-Path $Env:SystemRoot "SysWOW64\OneDriveSetup.exe")
+          ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
       }
 
       try {
-          if ($OneDriveFolderExists) {
-              # Protect user files while the uninstaller runs.
-              icacls $OneDrivePath /deny "*S-1-5-32-544:(D,DC)"
-              if ($LASTEXITCODE -ne 0) { throw "Unable to protect the OneDrive folder (icacls exit code $LASTEXITCODE)." }
-          }
+          if (-not $OneDriveSetupPath -and -not [string]::IsNullOrWhiteSpace($Env:SystemRoot) -and -not [string]::IsNullOrWhiteSpace($Env:LocalAppData)) {
+              $PerUserOneDriveRoot = Join-Path $Env:LocalAppData "Microsoft\OneDrive"
+              if (Test-Path -LiteralPath $PerUserOneDriveRoot -PathType Container) {
+                  $PerUserCandidates = @(Get-ChildItem -LiteralPath $PerUserOneDriveRoot -Directory -ErrorAction SilentlyContinue |
+                      Where-Object { $v = $null; [version]::TryParse($_.Name, [ref]$v) } |
+                      Sort-Object { [version]$_.Name } -Descending |
+                      ForEach-Object { Join-Path $_.FullName "OneDriveSetup.exe" } |
+                      Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
 
-          Write-Host "Uninstalling OneDrive..."
-          Start-Process -FilePath (Join-Path $Env:SystemRoot "System32\OneDriveSetup.exe") -ArgumentList '/uninstall' -Wait -ErrorAction Stop
+                  if ($PerUserCandidates.Count -gt 0) {
+                      $OneDriveStagingDir = Join-Path $Env:SystemRoot ("Temp\WinUtil_OneDriveSetup_" + [guid]::NewGuid().ToString('N'))
+                      [System.IO.Directory]::CreateDirectory($OneDriveStagingDir) | Out-Null
+                      $StagingAcl = [System.Security.AccessControl.DirectorySecurity]::new()
+                      $StagingAcl.SetSecurityDescriptorSddlForm('D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)', [System.Security.AccessControl.AccessControlSections]::Access)
+                      Set-Acl -LiteralPath $OneDriveStagingDir -AclObject $StagingAcl -ErrorAction Stop
 
-          # Some of OneDrive files use explorer, and OneDrive uses FileCoAuth
-          Write-Host "Removing leftover OneDrive Files..."
-
-          Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'FileCoAuth' | Stop-Process -ErrorAction Stop
-          Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'Explorer' | Stop-Process -ErrorAction Stop
-
-          $OneDriveLeftovers = @("$Env:LocalAppData\Microsoft\OneDrive", "$Env:ProgramData\Microsoft OneDrive")
-          foreach ($LeftoverPath in $OneDriveLeftovers) {
-              if (Test-Path -LiteralPath $LeftoverPath -ErrorAction Stop) {
-                  Remove-Item -LiteralPath $LeftoverPath -Recurse -Force -ErrorAction Stop
+                      $StagedSetupPath = Join-Path $OneDriveStagingDir "OneDriveSetup.exe"
+                      foreach ($Candidate in $PerUserCandidates) {
+                          try {
+                              Copy-Item -LiteralPath $Candidate -Destination $StagedSetupPath -Force -ErrorAction Stop
+                              $sig = Get-AuthenticodeSignature -LiteralPath $StagedSetupPath -ErrorAction SilentlyContinue
+                              if ($sig -and $sig.Status -eq 'Valid' -and $sig.SignerCertificate -and $sig.SignerCertificate.Subject -match '(^|,\s*)CN=Microsoft Corporation(,|$)') {
+                                  $OneDriveSetupPath = $StagedSetupPath
+                                  break
+                              }
+                          } catch {
+                              Write-Warning "Skipping OneDrive uninstaller candidate '$Candidate': $($_.Exception.Message)"
+                          }
+                          if (Test-Path -LiteralPath $StagedSetupPath -PathType Leaf) {
+                              try {
+                                  [System.IO.File]::SetAttributes($StagedSetupPath, [System.IO.FileAttributes]::Normal)
+                                  [System.IO.File]::Delete($StagedSetupPath)
+                              } catch { }
+                          }
+                      }
+                  }
               }
           }
-      } finally {
-          if ($OneDriveFolderExists) {
-              # Restore access even when uninstall or leftover cleanup fails.
-              Set-Acl -LiteralPath $OneDrivePath -AclObject $OneDriveAcl -ErrorAction Stop
-          }
-      }
 
-      if ($OneDriveFolderExists -and -not (Get-ChildItem -LiteralPath $OneDrivePath -Force -ErrorAction Stop)) {
-          # Refuse to delete if files appeared after the emptiness check.
-          [System.IO.Directory]::Delete($OneDrivePath, $false)
-          [Environment]::SetEnvironmentVariable('OneDrive', $null, 'User')
+          if ($OneDriveSetupPath) {
+              $OneDrivePath = $Env:OneDrive
+              $OneDriveFolderExists = -not [string]::IsNullOrWhiteSpace($OneDrivePath) -and (Test-Path -LiteralPath $OneDrivePath -PathType Container -ErrorAction Stop)
+
+              if ($OneDriveFolderExists) {
+                  $OneDriveAcl = Get-Acl -LiteralPath $OneDrivePath -ErrorAction Stop
+              } else {
+                  Write-Host "OneDrive folder is already absent; skipping folder permissions and cleanup."
+              }
+
+              try {
+                  if ($OneDriveFolderExists) {
+                      # Protect user files while the uninstaller runs.
+                      icacls $OneDrivePath /deny "*S-1-5-32-544:(D,DC)"
+                      if ($LASTEXITCODE -ne 0) { throw "Unable to protect the OneDrive folder (icacls exit code $LASTEXITCODE)." }
+                  }
+
+                  Write-Host "Uninstalling OneDrive..."
+                  Start-Process -FilePath $OneDriveSetupPath -ArgumentList '/uninstall' -Wait -ErrorAction Stop
+
+                  # Some of OneDrive files use explorer, and OneDrive uses FileCoAuth
+                  Write-Host "Removing leftover OneDrive Files..."
+
+                  Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'FileCoAuth' -ErrorAction Stop | Stop-Process -ErrorAction Stop
+                  Get-Process -ErrorAction Stop | Where-Object ProcessName -eq 'Explorer' -ErrorAction Stop | Stop-Process -ErrorAction Stop
+
+                  $OneDriveLeftovers = @("$Env:LocalAppData\Microsoft\OneDrive", "$Env:ProgramData\Microsoft OneDrive")
+                  foreach ($LeftoverPath in $OneDriveLeftovers) {
+                      if (Test-Path -LiteralPath $LeftoverPath -ErrorAction Stop) {
+                          Remove-Item -LiteralPath $LeftoverPath -Recurse -Force -ErrorAction Stop
+                      }
+                  }
+              } finally {
+                  if ($OneDriveFolderExists) {
+                      # Restore access even when uninstall or leftover cleanup fails.
+                      Set-Acl -LiteralPath $OneDrivePath -AclObject $OneDriveAcl -ErrorAction Stop
+                  }
+              }
+
+              if ($OneDriveFolderExists -and -not (Get-ChildItem -LiteralPath $OneDrivePath -Force -ErrorAction Stop)) {
+                  # Refuse to delete if files appeared after the emptiness check.
+                  [System.IO.Directory]::Delete($OneDrivePath, $false)
+                  [Environment]::SetEnvironmentVariable('OneDrive', $null, 'User')
+              }
+          } else {
+              Write-Host "OneDriveSetup.exe not found; skipping uninstaller and leftover cleanup."
+          }
+      } finally {
+          if ($OneDriveStagingDir -and (Test-Path -LiteralPath $OneDriveStagingDir -PathType Container)) {
+              try {
+                  foreach ($StagedEntry in [System.IO.Directory]::EnumerateFiles($OneDriveStagingDir, '*', [System.IO.SearchOption]::AllDirectories)) {
+                      [System.IO.File]::SetAttributes($StagedEntry, [System.IO.FileAttributes]::Normal)
+                  }
+                  [System.IO.Directory]::Delete($OneDriveStagingDir, $true)
+              } catch {
+                  Write-Warning "Unable to remove temporary OneDrive staging directory '$OneDriveStagingDir': $($_.Exception.Message)"
+              }
+          }
       }
 
       # OneSyncSvc is a per-user template; Get-Service only exposes user instances.
@@ -540,7 +606,9 @@ DISM /Online /Set-ReservedStorageState /State:Enabled
             param($d)
 
       $Appx = (Get-AppxPackage MicrosoftWindows.Client.CoreAI).PackageFullName
-      $Sid = (Get-LocalUser $Env:UserName).Sid.Value
+      # The SID of the account this runs as; Get-LocalUser only finds local accounts,
+      # so it fails for domain and Microsoft Entra ID accounts
+      $Sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 
       New-Item "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\EndOfLife\$Sid\$Appx" -Force
 
