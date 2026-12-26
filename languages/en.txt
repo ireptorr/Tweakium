@@ -8617,3 +8617,20 @@ Tes plus gros fichiers, tout de suite	Your biggest files, right away
 Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	The 500 biggest on the drive, by type (games, videos, photos…), and a search by name.
 De la place, sans casser Windows	More space, without breaking Windows
 Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	What you choose goes to the Recycle Bin. Windows, your programs and your games are protected.
+Extensions	Extensions
+Modifié le {*} à {*}	Modified {0} at {1}
+dossier	folder
+dossiers	folders
+extension	extension
+extensions	extensions
+autre extension, plus petite	other extension, smaller
+autres extensions, plus petites	other extensions, smaller
+Revenir à la liste des extensions	Back to the list of extensions
+Part de « {*} »	Share of “{0}”
+C'est la date du dernier fichier modifié dans ce dossier.	This is the date of the file changed last in this folder.
+Déplié	Expanded
+Replié	Collapsed
+Part de tout ce qui est pris sur ce disque	Share of all the used space on this drive
+Voir ces fichiers	See these files
+Sans extension	No extension
+Clique sur une extension : la carte n'allume que ses fichiers. Un double-clic en montre la liste.	Click an extension: the map only lights up its files. Double-click to list them.

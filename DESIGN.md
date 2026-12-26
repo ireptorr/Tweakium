@@ -335,6 +335,14 @@ Text roles are checked at 4.5:1 on the four surfaces (`--bg-canvas`, `--bg-subtl
 
 ## 6. Journal
 
+### 2026-12-26 · Disk space page: folder tree and extensions
+
+The owner compared the page with WizTree and asked for what was missing: a tree that unfolds, the date, the number of folders, the list by extension.
+- **Tree.** The folder list unfolds in place: chevron `E76C` / `E70D` at 10 in `--text-muted` (`--text-primary` on hover), 16 px of indent per level up to the 8th. Choosing a block on the map unfolds the tree down to it, and folds back what the previous block had unfolded. Right and Left arrows do the same from the keyboard.
+- **Row.** Still 48 px and two lines, now read as two columns on the right: the share of its folder ("43 %" in `--text-secondary` `--text-xs` over the neutral bar), then the size over the last modification date. A folder's second line is what it holds ("192 508 fichiers · 12 031 dossiers"); its explanation moved to the lock tooltip and to the card at the bottom. "Ouvrir ce dossier" (`E8A3`) shows on the hovered or selected row only: one arrow per row is enough.
+- **Extensions.** A third chip next to "Dossiers" and "Plus gros fichiers". Same rows: the square in the colour of its type, the extension, the name Windows gives it, its share of the used space, its size over its number of files. Choosing one dims every other block of the map; the legend filters the list.
+- **Widths.** From 900 px of content the list and the map now share 4 to 5 (it was 5 to 7).
+
 ### 2026-12-26 · Disk space page (treemap)
 
 The owner asked for an analyser like WizTree inside Tweakium: a new page next to Nettoyage, in `--mark-lavender`.

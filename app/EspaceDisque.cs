@@ -35,46 +35,105 @@ namespace Tweakium
             "exe dll msi msp msix appx msixbundle appxbundle cab ocx drv com scr mui jar apk pdb lib obj o a so pyd pyc node nupkg whl class winmd efi cat manifest",
             "zip rar 7z gz tgz tar bz2 xz zst lz4 iso img wim esd swm vhd vhdx avhdx vmdk vdi qcow2 vmem bak old dmp mdmp sys_ tib gho ghs mdf nrg bin_ cue"
         };
-        static readonly Dictionary<ulong, byte> parExtension = Construire();
+        static readonly Dictionary<CleExtension, byte> parExtension = Construire();
 
-        static Dictionary<ulong, byte> Construire()
+        static Dictionary<CleExtension, byte> Construire()
         {
-            var d = new Dictionary<ulong, byte>();
+            var d = new Dictionary<CleExtension, byte>();
             for (int t = 0; t < extensions.Length; t++)
                 foreach (string e in extensions[t].Split(' '))
                 {
-                    ulong k = Cle(e.ToCharArray(), 0, e.Length);
-                    if (k != 0 && !d.ContainsKey(k)) d[k] = (byte)t;
+                    var k = new CleExtension();
+                    if (k.Lire(e.ToCharArray(), 0, e.Length) && !d.ContainsKey(k)) d[k] = (byte)t;
                 }
             return d;
         }
 
-        // Une extension de 1 à 8 lettres tient dans un nombre : pas de texte à créer pour chaque fichier.
-        static ulong Cle(char[] c, long debut, int n)
+        public static byte De(CleExtension k)
         {
-            if (n < 1 || n > 8) return 0;
-            ulong k = 0;
+            byte t;
+            return parExtension.TryGetValue(k, out t) ? t : (byte)Autres;
+        }
+        public static byte De(string nom)
+        {
+            var k = new CleExtension();
+            return k.LireNom(nom.ToCharArray(), 0, nom.Length) ? De(k) : (byte)Autres;
+        }
+    }
+
+    // Une extension de 1 à 16 lettres tient dans deux nombres : pas de texte à créer pour chaque fichier.
+    public struct CleExtension : IEquatable<CleExtension>
+    {
+        const int Max = 16;
+        ulong a, b;
+        // Plus longue, avec un espace ou des lettres accentuées : c'est la fin d'une phrase, pas une extension.
+        public bool Lire(char[] c, long debut, int n)
+        {
+            a = b = 0;
+            if (n < 1 || n > Max) return false;
             for (int i = 0; i < n; i++)
             {
                 char x = c[debut + i];
-                if (x > 127) return 0;
+                if (x <= ' ' || x > 126) return false;
                 if (x >= 'A' && x <= 'Z') x = (char)(x + 32);
-                k = (k << 8) | x;
+                if (i < 8) a = (a << 8) | x; else b = (b << 8) | x;
             }
-            return k;
+            return true;
         }
-
-        public static byte De(char[] noms, long debut, int n)
+        // Ce qui suit le dernier point d'un nom de fichier (« .gitignore » n'a pas d'extension).
+        public bool LireNom(char[] noms, long debut, int n)
         {
-            for (int i = n - 1; i > 0 && i >= n - 9; i--)
-            {
-                if (noms[debut + i] != '.') continue;
-                byte t;
-                return parExtension.TryGetValue(Cle(noms, debut + i + 1, n - i - 1), out t) ? t : (byte)Autres;
-            }
-            return Autres;
+            for (int i = n - 1; i > 0 && i >= n - 1 - Max; i--)
+                if (noms[debut + i] == '.') return Lire(noms, debut + i + 1, n - i - 1);
+            return false;
         }
-        public static byte De(string nom) { return De(nom.ToCharArray(), 0, nom.Length); }
+        public bool Equals(CleExtension x) { return a == x.a && b == x.b; }
+        public override bool Equals(object o) { return o is CleExtension && Equals((CleExtension)o); }
+        public override int GetHashCode() { return a.GetHashCode() * 31 + b.GetHashCode(); }
+        public override string ToString()
+        {
+            string t = "";
+            foreach (ulong k in new[] { a, b })
+                for (int d = 56; d >= 0; d -= 8) { char x = (char)((k >> d) & 0xFF); if (x != 0) t += x; }
+            return t;
+        }
+    }
+
+    // Une extension présente sur le disque : sa place et son nombre de fichiers.
+    public class ExtensionDisque
+    {
+        public string Nom;                  // « .mkv » ; vide : les fichiers sans extension
+        public int Type;
+        public long Place;
+        public int Nombre;
+        string description;
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct InfosFichier
+        {
+            public IntPtr Icone;
+            public int NumeroIcone;
+            public uint Attributs;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string NomAffiche;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string NomType;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SHGetFileInfoW(string chemin, uint attributs, ref InfosFichier i, int taille, uint options);
+
+        // Comment Windows appelle ce type de fichier (« Fichier MKV », « Extension de l'application »). Aucun fichier n'est ouvert :
+        // Windows répond d'après l'extension seule. Demandé seulement pour les lignes affichées.
+        public string Description
+        {
+            get
+            {
+                if (description != null) return description;
+                description = "";
+                if (Nom.Length == 0) return description;
+                var i = new InfosFichier();
+                if (SHGetFileInfoW(Nom, 0x80 /* fichier ordinaire */, ref i, Marshal.SizeOf(typeof(InfosFichier)), 0x410 /* le nom du type, d'après l'extension */) != IntPtr.Zero) description = i.NomType ?? "";
+                return description;
+            }
+        }
     }
 
     // ----- Un disque du PC -----
@@ -103,11 +162,14 @@ namespace Tweakium
         public double Secondes;
         public int Refuses;                 // dossiers que Windows n'a pas laissé lire (parcours normal)
         internal byte[] etat, type, lgNom;
-        internal int[] parent, enfant, suivant, fichiers;
+        internal int[] parent, enfant, suivant, fichiers, dossiers;
+        internal uint[] modifie;            // secondes depuis 1970 (heure universelle), 0 : inconnu
+        internal ushort[] extension;
         internal long[] place, total, posNom;
         internal char[] noms;
         public readonly long[] PlaceType = new long[TypesFichiers.Nombre];
         public readonly int[] NombreType = new int[TypesFichiers.Nombre];
+        public readonly List<ExtensionDisque> Extensions = new List<ExtensionDisque>();   // la première : sans extension
 
         public bool EstDossier(int i) { return (etat[i] & Dossier) != 0; }
         public bool EstLien(int i) { return (etat[i] & Lien) != 0; }
@@ -115,6 +177,22 @@ namespace Tweakium
         public bool Vivant(int i) { return i >= 0 && i < N && (etat[i] & Existe) != 0; }
         public long Octets(int i) { return total[i]; }
         public int Fichiers(int i) { return fichiers[i]; }
+        public int Dossiers(int i) { return dossiers[i]; }            // tous ceux qu'il contient, à tous les étages
+        public bool Vide(int i) { return enfant[i] < 0; }
+        public int Extension(int i) { return extension[i]; }
+        // Dernière modification (heure du PC). Pour un dossier : celle de son fichier modifié en dernier, comme WizTree.
+        public DateTime? Modifie(int i)
+        {
+            if (modifie[i] == 0) return null;
+            return Depart.AddSeconds(modifie[i]).ToLocalTime();
+        }
+        static readonly DateTime Depart = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        // Une date de Windows (dixièmes de microseconde depuis 1601).
+        internal static uint EnSecondes(long date)
+        {
+            long s = (date - 116444736000000000L) / 10000000L;
+            return s <= 0 || s > uint.MaxValue ? 0 : (uint)s;
+        }
         public int Parent(int i) { return i == R ? -1 : parent[i]; }
         public int Type(int i) { return type[i]; }
         public string Nom(int i) { return i == R ? Lecteur + "\\" : new string(noms, (int)posNom[i], lgNom[i]); }
@@ -159,23 +237,40 @@ namespace Tweakium
             return false;
         }
 
-        // Le type du plus gros fichier d'un dossier : la couleur d'un dossier trop petit pour montrer ses fichiers.
-        public int TypeDominant(int i)
+        // Le plus gros fichier d'un dossier (-1 : vide). Son type est la couleur d'un dossier trop petit pour montrer ses fichiers.
+        public int FichierDominant(int i)
         {
-            while (EstDossier(i))
+            while (i >= 0 && EstDossier(i))
             {
                 int gros = -1;
                 for (int e = enfant[i]; e >= 0; e = suivant[e]) if (gros < 0 || total[e] > total[gros]) gros = e;
-                if (gros < 0) return TypesFichiers.Autres;
                 i = gros;
             }
-            return type[i];
+            return i;
         }
+        public int TypeDominant(int i) { i = FichierDominant(i); return i < 0 ? TypesFichiers.Autres : type[i]; }
+
+        // Le numéro de l'extension d'un fichier, ajoutée à la liste la première fois.
+        ushort NumeroExtension(Dictionary<CleExtension, ushort> connues, int i)
+        {
+            var k = new CleExtension();
+            ushort x;
+            if ((etat[i] & Interne) != 0 || !k.LireNom(noms, posNom[i], lgNom[i])) return 0;
+            if (connues.TryGetValue(k, out x)) return x;
+            if (Extensions.Count >= ushort.MaxValue) return 0;
+            x = (ushort)Extensions.Count;
+            Extensions.Add(new ExtensionDisque { Nom = "." + k, Type = TypesFichiers.De(k) });
+            connues[k] = x;
+            return x;
+        }
+
+        // Une date dans le futur (horloge déréglée, fichier mal daté) ne compte pas pour son dossier : elle cacherait les vraies.
+        static uint Demain { get { return EnSecondes(DateTime.UtcNow.AddDays(1).ToFileTimeUtc()); } }
 
         // Une fois tous les éléments posés : les enfants de chaque dossier, puis les totaux des dossiers.
         internal void Relier()
         {
-            enfant = new int[N]; suivant = new int[N]; total = new long[N]; fichiers = new int[N]; type = new byte[N];
+            enfant = new int[N]; suivant = new int[N]; total = new long[N]; fichiers = new int[N]; dossiers = new int[N]; type = new byte[N]; extension = new ushort[N];
             for (int i = 0; i < N; i++) { enfant[i] = -1; suivant[i] = -1; }
             for (int i = 0; i < N; i++)
             {
@@ -194,6 +289,11 @@ namespace Tweakium
             for (int k = 0; k < fin; k++)
                 for (int e = enfant[ordre[k]]; e >= 0; e = suivant[e]) ordre[fin++] = e;
             var atteint = new bool[N];
+            var recent = new uint[N];       // par dossier : son fichier modifié en dernier
+            var connues = new Dictionary<CleExtension, ushort>();
+            Extensions.Clear();
+            Extensions.Add(new ExtensionDisque { Nom = "", Type = TypesFichiers.Autres });
+            uint demain = Demain;
             for (int k = fin - 1; k >= 0; k--)
             {
                 int i = ordre[k];
@@ -202,21 +302,29 @@ namespace Tweakium
                 if ((etat[i] & Dossier) == 0)
                 {
                     fichiers[i] = 1;
-                    byte t = TypesFichiers.De(noms, posNom[i], lgNom[i]);
-                    if ((etat[i] & Interne) != 0) t = TypesFichiers.Autres;
-                    type[i] = t;
-                    PlaceType[t] += place[i];
-                    NombreType[t]++;
+                    extension[i] = NumeroExtension(connues, i);
+                    var x = Extensions[extension[i]];
+                    x.Place += place[i];
+                    x.Nombre++;
+                    type[i] = (byte)x.Type;
+                    PlaceType[x.Type] += place[i];
+                    NombreType[x.Type]++;
+                    if (modifie[i] < demain) recent[i] = modifie[i];
                 }
+                else if (recent[i] != 0) modifie[i] = recent[i];      // sinon (aucun fichier dedans) : sa propre date
                 if (i == R) continue;
-                total[parent[i]] += total[i];
-                fichiers[parent[i]] += fichiers[i];
+                int p = parent[i];
+                total[p] += total[i];
+                fichiers[p] += fichiers[i];
+                if ((etat[i] & Dossier) != 0) dossiers[p] += dossiers[i] + 1;
+                if (recent[i] > recent[p]) recent[p] = recent[i];
             }
             for (int i = 0; i < N; i++) if (!atteint[i]) etat[i] = 0;
         }
 
-        // Les plus gros fichiers du disque (ou d'un type), ou tout ce dont le nom contient le texte, du plus gros au plus petit.
-        public List<int> PlusGros(int typeVoulu, string texte, int combien, out int trouves)
+        // Les plus gros fichiers du disque (ou d'un type, ou d'une extension), ou tout ce dont le nom contient le texte, du plus gros
+        // au plus petit.
+        public List<int> PlusGros(int typeVoulu, string texte, int combien, out int trouves, int extensionVoulue = -1)
         {
             string q = string.IsNullOrEmpty(texte) ? null : texte.ToLowerInvariant();
             var tas = new SortedSet<long[]>(Comparer<long[]>.Create(delegate (long[] a, long[] b) { int c = a[0].CompareTo(b[0]); return c != 0 ? c : b[1].CompareTo(a[1]); }));
@@ -228,6 +336,7 @@ namespace Tweakium
                 bool dossier = (e & Dossier) != 0;
                 if (q == null && dossier) continue;
                 if (typeVoulu >= 0 && (dossier || type[i] != typeVoulu)) continue;
+                if (extensionVoulue >= 0 && (dossier || extension[i] != extensionVoulue)) continue;
                 if (q != null && !Contient(i, q)) continue;
                 trouves++;
                 if (tas.Count >= combien)
@@ -267,9 +376,10 @@ namespace Tweakium
             int p = parent[i];
             if (enfant[p] == i) enfant[p] = suivant[i];
             else for (int e = enfant[p]; e >= 0; e = suivant[e]) if (suivant[e] == i) { suivant[e] = suivant[i]; break; }
-            Ajouter(p, -total[i], -fichiers[i]);
+            int d = EstDossier(i) ? dossiers[i] + 1 : 0;
+            Ajouter(p, -total[i], -fichiers[i], -d);
             int corbeille = versCorbeille ? EnfantNomme(R, "$Recycle.Bin") : -1;
-            if (corbeille >= 0) Ajouter(corbeille, total[i], fichiers[i]);
+            if (corbeille >= 0) Ajouter(corbeille, total[i], fichiers[i], d);
             // Le disque entier : ses fichiers ne sont plus trouvés par la recherche ni par type.
             var pile = new Stack<int>();
             pile.Push(i);
@@ -277,14 +387,33 @@ namespace Tweakium
             {
                 int x = pile.Pop();
                 for (int e = enfant[x]; e >= 0; e = suivant[e]) pile.Push(e);
-                if ((etat[x] & Dossier) == 0) { PlaceType[type[x]] -= place[x]; NombreType[type[x]]--; }
+                if ((etat[x] & Dossier) == 0)
+                {
+                    PlaceType[type[x]] -= place[x];
+                    NombreType[type[x]]--;
+                    Extensions[extension[x]].Place -= place[x];
+                    Extensions[extension[x]].Nombre--;
+                }
                 etat[x] = 0;
             }
+            Redater(p);
             if (!versCorbeille) Pris = Math.Max(0, Pris - total[i]);
         }
-        void Ajouter(int d, long octets, int n)
+        void Ajouter(int d, long octets, int f, int sous)
         {
-            while (d >= 0) { total[d] += octets; fichiers[d] += n; d = Parent(d); }
+            while (d >= 0) { total[d] += octets; fichiers[d] += f; dossiers[d] += sous; d = Parent(d); }
+        }
+        // Un fichier est parti : la dernière modification de ses dossiers est peut-être plus ancienne.
+        void Redater(int d)
+        {
+            uint demain = Demain;
+            for (; d >= 0; d = Parent(d))
+            {
+                uint m = 0;
+                for (int e = enfant[d]; e >= 0; e = suivant[e])
+                    if (modifie[e] > m && modifie[e] < demain && (!EstDossier(e) || fichiers[e] > 0)) m = modifie[e];
+                if (m != 0) modifie[d] = m;
+            }
         }
         // La Corbeille vient d'être vidée.
         public void ViderCorbeille()
@@ -295,7 +424,7 @@ namespace Tweakium
             while (enfant[c] >= 0) Retirer(enfant[c], false);
             // Ce qui y était arrivé depuis la lecture (Retirer(…, true)) n'a pas d'élément : le reste part d'un coup.
             Pris = Math.Max(0, Pris - total[c]);
-            Ajouter(c, -total[c], -fichiers[c]);
+            Ajouter(c, -total[c], -fichiers[c], -dossiers[c]);
             Programme.Trace("Espace disque : Corbeille vidée, " + U.Taille(avant));
         }
     }
@@ -511,7 +640,7 @@ namespace Tweakium
             int n = (int)(longueur / fiche);
             s.Recommencer(longueur);
             var a = new ArbreDisque { Lecteur = lettre, R = 5, N = n, Rapide = true };
-            a.etat = new byte[n]; a.lgNom = new byte[n]; a.parent = new int[n]; a.place = new long[n]; a.posNom = new long[n];
+            a.etat = new byte[n]; a.lgNom = new byte[n]; a.parent = new int[n]; a.place = new long[n]; a.posNom = new long[n]; a.modifie = new uint[n];
             a.noms = new char[Math.Max(1 << 16, Math.Min(n, 40000000) * 24)];
             var x = new Lecture { A = a, Cluster = cluster, Fiche = fiche };
             var t = new byte[Bloc];
@@ -598,6 +727,11 @@ namespace Tweakium
                         x.Suites[premier] = Morceaux(t, p + BitConverter.ToUInt16(t, p + 0x20), p + lg, x.Cluster);
                     }
                 }
+                else if (genre == 0x10)
+                {
+                    // Ses dates : création, puis dernière modification du contenu.
+                    if (!suite) a.modifie[i] = ArbreDisque.EnSecondes(BitConverter.ToInt64(t, p + BitConverter.ToUInt16(t, p + 0x14) + 8));
+                }
                 else if (genre == 0x30)
                 {
                     int f = p + BitConverter.ToUInt16(t, p + 0x14);
@@ -653,14 +787,15 @@ namespace Tweakium
             public readonly List<byte> Etat = new List<byte>(), LgNom = new List<byte>();
             public readonly List<int> Parent = new List<int>();
             public readonly List<long> Place = new List<long>(), PosNom = new List<long>();
+            public readonly List<uint> Modifie = new List<uint>();
             public char[] Noms = new char[1 << 16];
             public int FinNoms;
-            public int Ajouter(string nom, int parent, byte etat, long place)
+            public int Ajouter(string nom, int parent, byte etat, long place, uint modifie)
             {
                 int n = Math.Min(255, nom.Length);
                 if (FinNoms + n > Noms.Length) Array.Resize(ref Noms, Noms.Length * 2);
                 nom.CopyTo(0, Noms, FinNoms, n);
-                Etat.Add(etat); LgNom.Add((byte)n); Parent.Add(parent); Place.Add(place); PosNom.Add(FinNoms);
+                Etat.Add(etat); LgNom.Add((byte)n); Parent.Add(parent); Place.Add(place); PosNom.Add(FinNoms); Modifie.Add(modifie);
                 FinNoms += n;
                 return Etat.Count - 1;
             }
@@ -673,7 +808,7 @@ namespace Tweakium
             long bloc = 4096;
             if (GetDiskFreeSpaceW(Path.GetPathRoot(racine + "\\"), out a1, out b1, out c1, out d1) && a1 > 0 && b1 > 0) bloc = (long)a1 * b1;
             var r = new Recolte();
-            r.Ajouter("", -1, ArbreDisque.Existe | ArbreDisque.Dossier, 0);
+            r.Ajouter("", -1, ArbreDisque.Existe | ArbreDisque.Dossier, 0, 0);
             var file = new BlockingCollection<KeyValuePair<int, string>>(new ConcurrentStack<KeyValuePair<int, string>>());
             int reste = 1, refuses = 0;
             file.Add(new KeyValuePair<int, string>(0, @"\\?\" + racine));
@@ -700,7 +835,7 @@ namespace Tweakium
                                     bool estDossier = (e.Attributs & 0x10) != 0;
                                     // Un lien (jonction, lien symbolique) n'est pas suivi : ce qu'il montre est compté ailleurs.
                                     bool lien = (e.Attributs & 0x400) != 0 && (e.Marque == 0xA0000003 || e.Marque == 0xA000000C);
-                                    int num = r.Ajouter(e.Nom, dossier.Key, (byte)(ArbreDisque.Existe | (estDossier ? ArbreDisque.Dossier : 0) | (lien ? ArbreDisque.Lien : 0)), places[i]);
+                                    int num = r.Ajouter(e.Nom, dossier.Key, (byte)(ArbreDisque.Existe | (estDossier ? ArbreDisque.Dossier : 0) | (lien ? ArbreDisque.Lien : 0)), places[i], ArbreDisque.EnSecondes(e.Ecrit));
                                     somme += places[i];
                                     if (estDossier && !lien) sous.Add(new KeyValuePair<int, string>(num, dossier.Value + "\\" + e.Nom));
                                 }
@@ -721,7 +856,7 @@ namespace Tweakium
             foreach (var th in fils) th.Join();
             if (s.Arreter) return null;
             var a = new ArbreDisque { Lecteur = lecteur, R = 0, N = r.Etat.Count, Refuses = refuses };
-            a.etat = r.Etat.ToArray(); a.lgNom = r.LgNom.ToArray(); a.parent = r.Parent.ToArray(); a.place = r.Place.ToArray(); a.posNom = r.PosNom.ToArray(); a.noms = r.Noms;
+            a.etat = r.Etat.ToArray(); a.lgNom = r.LgNom.ToArray(); a.parent = r.Parent.ToArray(); a.place = r.Place.ToArray(); a.posNom = r.PosNom.ToArray(); a.modifie = r.Modifie.ToArray(); a.noms = r.Noms;
             a.Relier();
             return a;
         }

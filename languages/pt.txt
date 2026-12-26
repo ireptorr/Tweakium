@@ -7911,3 +7911,20 @@ Tes plus gros fichiers, tout de suite	Seus maiores arquivos, na hora
 Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Os 500 maiores do disco, por tipo (jogos, vídeos, fotos…), e uma busca por nome.
 De la place, sans casser Windows	Mais espaço, sem quebrar o Windows
 Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	O que você escolhe vai para a Lixeira. O Windows, seus programas e seus jogos ficam protegidos.
+Extensions	Extensões
+Modifié le {*} à {*}	Modificado em {0} às {1}
+dossier	pasta
+dossiers	pastas
+extension	extensão
+extensions	extensões
+autre extension, plus petite	outra extensão, menor
+autres extensions, plus petites	outras extensões, menores
+Revenir à la liste des extensions	Voltar à lista de extensões
+Part de « {*} »	Parte de “{0}”
+C'est la date du dernier fichier modifié dans ce dossier.	É a data do último arquivo modificado nesta pasta.
+Déplié	Expandido
+Replié	Recolhido
+Part de tout ce qui est pris sur ce disque	Parte de tudo o que está usado neste disco
+Voir ces fichiers	Ver estes arquivos
+Sans extension	Sem extensão
+Clique sur une extension : la carte n'allume que ses fichiers. Un double-clic en montre la liste.	Clique em uma extensão: o mapa acende só os arquivos dela. Um clique duplo mostra a lista.

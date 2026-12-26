@@ -1,5 +1,5 @@
 ﻿// Tweakium : page « Espace disque » (catégorie Système) : ce qui prend de la place, à la façon de WizTree.
-// En haut les disques du PC ; à gauche le contenu du dossier ouvert, du plus gros au plus petit (ou les plus gros fichiers, ou
+// En haut les disques du PC ; à gauche l'arbre des dossiers, du plus gros au plus petit (ou les plus gros fichiers, les extensions,
 // une recherche) ; à droite la carte en blocs (CarteBlocs.cs), colorée par type de fichier ; en dessous, ce qu'est l'élément choisi.
 // Lecture seule : rien n'est supprimé sans un choix et une question, et ce dont Windows a besoin est refusé (EspaceRegles.cs).
 using System;
@@ -18,29 +18,35 @@ namespace Tweakium
     public class PageEspaceDisque : Page
     {
         const int MaxLignes = 500;
-        enum Vue { Dossier, Fichiers, Recherche }
+        enum Vue { Dossier, Fichiers, Extensions, Recherche }
 
         List<DisquePC> disques = new List<DisquePC>();
         DisquePC disque;                    // celui qui est montré
         ArbreDisque arbre;
         SuiviAnalyse suivi;
         int dossier = -1, choisi = -1, typeVoulu = -1, versionListe;
+        int extChoisie = -1, extOuverte = -1;       // vue Extensions : celle qui est choisie, celle dont on voit les fichiers
         bool enAnalyse, supprime, disquesLus, sansBarres;
         string echec;
         Vue vue = Vue.Dossier;
+
+        // L'arbre : les dossiers dépliés, ceux que la carte a dépliés pour montrer un bloc (refermés au bloc suivant), et les lignes
+        // déjà faites (gardées quand un dossier se déplie : la liste ne bouge pas).
+        readonly HashSet<int> deplies = new HashSet<int>(), deroules = new HashSet<int>();
+        readonly Dictionary<int, Element> rangees = new Dictionary<int, Element>();
 
         readonly ListeObservable lignes = new ListeObservable();
         Grid corps, contenu, colonneListe, colonneCarte;
         WrapPanel rangDisques, legende;
         StackPanel chemin;
-        TextBlock titreListe, tEtat, tSousEtat, fNom, fChemin, fTexte, fTaille;
+        TextBlock titreListe, tEtat, tSousEtat, fNom, fChemin, fTexte, fTaille, fDate;
         Border carteEtat, fiche, fIcone, fCadenas;
         Button boutonArreter, boutonRelire, boutonOuvrir, boutonSupprimer, fLien;
         BarreProgression barre;
         CarteBlocs carte;
-        RadioButton puceDossiers, puceFichiers;
+        RadioButton puceDossiers, puceFichiers, puceExtensions;
         DispatcherTimer minuteur;
-        string pageLien;
+        Action actionLien;
 
         public PageEspaceDisque()
         {
@@ -64,7 +70,7 @@ namespace Tweakium
             U.Rang(corps, rangDisques, 0);
             U.Rang(corps, CarteEtat(), 1);
 
-            // « Dossiers » ou « Plus gros fichiers » à gauche, la recherche à droite (elle cherche dans tout le disque).
+            // « Dossiers », « Plus gros fichiers » ou « Extensions » à gauche, la recherche à droite (elle cherche dans tout le disque).
             var outils = Grille.Children.OfType<DockPanel>().FirstOrDefault(x => x.Children.Contains(Recherche));
             if (outils != null)
             {
@@ -85,6 +91,8 @@ namespace Tweakium
                 puceDossiers.IsChecked = true;
                 puces.Children.Add(puceDossiers);
                 puces.Children.Add(puceFichiers);
+                puceExtensions = Puce("Extensions", "VueEspace", delegate { ChoisirVue(Vue.Extensions); });
+                puces.Children.Add(puceExtensions);
                 outils.Children.Add(puces);
                 U.Rang(corps, outils, 2);
             }
@@ -210,7 +218,7 @@ namespace Tweakium
         UIElement Fiche()
         {
             fiche = U.Carte(new Thickness(0, 12, 0, 0), new Thickness(14, 10, 14, 10));
-            fiche.MinHeight = 62;
+            fiche.MinHeight = 68;       // avec la date sous la taille : la hauteur ne change pas d'un choix à l'autre
             var g = U.Grille("Auto", "*", "Auto", "Auto");
             fIcone = new Border();
             fIcone.VerticalAlignment = VerticalAlignment.Center;
@@ -233,20 +241,27 @@ namespace Tweakium
             fTexte = U.Texte("", Coul.Sous, Police.Corps, new Thickness(0, 2, 0, 0));
             p.Children.Add(haut);
             p.Children.Add(fTexte);
-            fLien = U.Bouton("", delegate { if (pageLien != null) FenetrePrincipale.Instance.Montrer(pageLien); }, null, null);
+            fLien = U.Bouton("", delegate { if (actionLien != null) actionLien(); }, null, null);
             fLien.VerticalAlignment = VerticalAlignment.Center;
             fLien.Padding = new Thickness(12, 6, 12, 6);
             fLien.Margin = new Thickness(12, 0, 0, 0);
             fTaille = U.Gras("", Coul.Texte, Police.Section);
             fTaille.TextWrapping = TextWrapping.NoWrap;
-            fTaille.VerticalAlignment = VerticalAlignment.Center;
-            fTaille.Margin = new Thickness(18, 0, 4, 0);
-            U.Cellule(g, fIcone, 0); U.Cellule(g, p, 1); U.Cellule(g, fLien, 2); U.Cellule(g, fTaille, 3);
+            fTaille.HorizontalAlignment = HorizontalAlignment.Right;
+            fDate = U.Texte("", Coul.Sous, Police.Petit);
+            fDate.TextWrapping = TextWrapping.NoWrap;
+            fDate.HorizontalAlignment = HorizontalAlignment.Right;
+            var droite = new StackPanel();
+            droite.VerticalAlignment = VerticalAlignment.Center;
+            droite.Margin = new Thickness(18, 0, 4, 0);
+            droite.Children.Add(fTaille);
+            droite.Children.Add(fDate);
+            U.Cellule(g, fIcone, 0); U.Cellule(g, p, 1); U.Cellule(g, fLien, 2); U.Cellule(g, droite, 3);
             fiche.Child = g;
             return fiche;
         }
 
-        // Large : liste à gauche, carte plus grande à droite. Moins large : moitié-moitié. Très étroit : la carte au-dessus de la liste.
+        // Large : liste à gauche, carte un peu plus grande à droite. Moins large : moitié-moitié. Très étroit : la carte au-dessus de la liste.
         void Disposer()
         {
             if (contenu == null) return;
@@ -258,7 +273,7 @@ namespace Tweakium
             contenu.RowDefinitions.Clear();
             var conv = new GridLengthConverter();
             if (forme == 0) U.Lignes(contenu, "5*", "4*");
-            else foreach (string x in forme == 2 ? new[] { "5*", "7*" } : new[] { "*", "*" })
+            else foreach (string x in forme == 2 ? new[] { "4*", "5*" } : new[] { "*", "*" })
             {
                 var c = new ColumnDefinition();
                 c.Width = (GridLength)conv.ConvertFromInvariantString(x);
@@ -268,7 +283,7 @@ namespace Tweakium
             Grid.SetColumn(colonneCarte, forme == 0 ? 0 : 1); Grid.SetRow(colonneCarte, 0);
             // La carte commence à la hauteur de la liste, sous le chemin.
             colonneCarte.Margin = forme == 0 ? new Thickness(0) : new Thickness(12, 34, 0, 0);
-            // Moins de place : pas de barre dans les lignes, le nom d'abord.
+            // Moins de place : pas de part ni de barre dans les lignes, le nom d'abord.
             sansBarres = forme == 1;
             if (arbre != null) { MajLegende(); AfficherListe(); }
         }
@@ -379,6 +394,19 @@ namespace Tweakium
             return t.StartsWith(brut) ? n.ToString("N0", L.Culture) + t.Substring(brut.Length) : t;
         }
         static string Fichiers(int n) { return Nombre(n, "fichier", "fichiers"); }
+        // Ce que contient un dossier : « 192 508 fichiers · 12 031 dossiers ».
+        string Contenu(int d)
+        {
+            int n = arbre.Dossiers(d);
+            return Fichiers(arbre.Fichiers(d)) + (n > 0 ? " · " + Nombre(n, "dossier", "dossiers") : "");
+        }
+        static string Jour(DateTime? d) { return d == null ? "" : d.Value.ToString("d", L.Culture); }
+        static string JourHeure(DateTime? d) { return d == null ? "" : L.F("Modifié le {0} à {1}", d.Value.ToString("d", L.Culture), d.Value.ToString("t", L.Culture)); }
+        static string Part(long octets, long tout)
+        {
+            double p = tout <= 0 ? 0 : 100.0 * octets / tout;
+            return p.ToString(p < 9.95 ? "0.0" : "0", L.Culture);
+        }
 
         void Analyser(DisquePC d)
         {
@@ -391,9 +419,11 @@ namespace Tweakium
             arbre = null;
             echec = null;
             enAnalyse = true;
-            dossier = choisi = typeVoulu = -1;
+            dossier = choisi = typeVoulu = extChoisie = extOuverte = -1;
             vue = Vue.Dossier;
             puceDossiers.IsChecked = true;
+            Replier();
+            carte.Allumer(-1, -1);
             carte.Montrer(null, -1);
             MajDisques();
             MajTout();
@@ -430,12 +460,15 @@ namespace Tweakium
             if (suivi != null) suivi.Arreter = true;
             if (arbre == null) return;
             arbre = null;
-            dossier = choisi = -1;
+            dossier = choisi = extChoisie = extOuverte = -1;
+            Replier();
             lignes.Clear();
             carte.Montrer(null, -1);
             MajTout();
             GC.Collect();
         }
+        // Les numéros des dossiers dépliés ne valent que pour l'analyse où ils ont été lus.
+        void Replier() { deplies.Clear(); deroules.Clear(); rangees.Clear(); }
 
         void Avancer()
         {
@@ -453,7 +486,7 @@ namespace Tweakium
             bool pret = arbre != null;
             contenu.Visibility = pret ? Visibility.Visible : Visibility.Collapsed;
             fiche.Visibility = contenu.Visibility;
-            if (puceDossiers != null) { puceDossiers.IsEnabled = puceFichiers.IsEnabled = pret; Recherche.IsEnabled = pret; }
+            if (puceDossiers != null) { puceDossiers.IsEnabled = puceFichiers.IsEnabled = puceExtensions.IsEnabled = pret; Recherche.IsEnabled = pret; }
             carteEtat.Visibility = pret || (!enAnalyse && echec == null && !disquesLus) ? Visibility.Collapsed : Visibility.Visible;
             boutonArreter.Visibility = barre.Visibility = enAnalyse ? Visibility.Visible : Visibility.Collapsed;
             if (!enAnalyse)
@@ -471,7 +504,7 @@ namespace Tweakium
             if (boutonRelire == null) return;
             boutonRelire.IsEnabled = disque != null && !enAnalyse && !supprime;
             if (arbre == null) { Compteur.Text = ""; return; }
-            Compteur.Text = Fichiers(arbre.Fichiers(arbre.R)) + " · " + L.F("{0} pris", U.Taille(arbre.Pris)) + " · " + L.F("lu en {0} s", arbre.Secondes.ToString("0.0", L.Culture));
+            Compteur.Text = Contenu(arbre.R) + " · " + L.F("{0} pris", U.Taille(arbre.Pris)) + " · " + L.F("lu en {0} s", arbre.Secondes.ToString("0.0", L.Culture));
             Compteur.ToolTip = arbre.Refuses > 0 ? L.F("{0} dossiers protégés n'ont pas pu être lus.", arbre.Refuses) : null;
         }
 
@@ -512,12 +545,14 @@ namespace Tweakium
             }
         }
 
-        // Un type de la légende : la carte éteint les autres, la liste montre ses plus gros fichiers. « Tout » : retour aux dossiers.
+        // Un type de la légende : la carte éteint les autres, la liste montre ses plus gros fichiers (ou ses extensions). « Tout » :
+        // retour aux dossiers.
         void ChoisirType(int t)
         {
             if (arbre == null) return;
             typeVoulu = t;
             if (Recherche.Text.Length > 0) Recherche.Text = "";
+            if (vue == Vue.Extensions) { ChoisirVue(Vue.Extensions); return; }
             if (t < 0) { puceDossiers.IsChecked = true; ChoisirVue(Vue.Dossier); }
             else { puceFichiers.IsChecked = true; ChoisirVue(Vue.Fichiers); }
         }
@@ -528,17 +563,41 @@ namespace Tweakium
             vue = v;
             if (v != Vue.Recherche && Recherche.Text.Length > 0) Recherche.Text = "";
             if (v == Vue.Dossier) typeVoulu = -1;
-            carte.TypeVoulu = typeVoulu;
+            else if (v == Vue.Extensions) choisi = -1;
+            extChoisie = extOuverte = -1;
+            carte.Allumer(typeVoulu, -1);
             MajLegende();
             AfficherDossier();
+        }
+
+        // Une extension de la liste : la carte n'allume qu'elle.
+        void ChoisirExtension(int x)
+        {
+            if (arbre == null || x < 0 || x >= arbre.Extensions.Count) return;
+            extChoisie = x;
+            choisi = carte.Choisi = -1;
+            carte.Allumer(typeVoulu, x);
+            foreach (var l in lignes) l.ActualiserSiConstruit();
+            MajFiche();
+        }
+        // Ses plus gros fichiers. -1 : retour à la liste des extensions, celle qu'on quitte reste choisie.
+        void OuvrirExtension(int x)
+        {
+            if (arbre == null) return;
+            if (x >= 0) ChoisirExtension(x);
+            else choisi = carte.Choisi = -1;
+            extOuverte = x;
+            AfficherListe();
+            MajFiche();
         }
 
         public override void QuandFiltre()
         {
             if (arbre == null) return;
             if (TexteRecherche.Length >= 2) vue = Vue.Recherche;
-            else if (vue == Vue.Recherche) vue = puceFichiers.IsChecked == true ? Vue.Fichiers : Vue.Dossier;
+            else if (vue == Vue.Recherche) vue = puceFichiers.IsChecked == true ? Vue.Fichiers : puceExtensions.IsChecked == true ? Vue.Extensions : Vue.Dossier;
             else return;
+            if (extChoisie >= 0) { extChoisie = extOuverte = -1; carte.Allumer(typeVoulu, -1); MajFiche(); }
             AfficherListe();
         }
 
@@ -548,9 +607,9 @@ namespace Tweakium
             int avant = dossier;
             dossier = d;
             vue = Vue.Dossier;
-            typeVoulu = -1;
+            typeVoulu = extChoisie = extOuverte = -1;
             puceDossiers.IsChecked = true;
-            carte.TypeVoulu = -1;
+            carte.Allumer(-1, -1);
             if (Recherche.Text.Length > 0) Recherche.Text = "";
             // En remontant, le dossier d'où on vient reste choisi.
             choisi = avant >= 0 && avant != d && arbre.Dans(avant, d) ? avant : -1;
@@ -571,52 +630,121 @@ namespace Tweakium
         {
             if (arbre == null) return;
             int version = ++versionListe;
-            chemin.Visibility = vue == Vue.Dossier ? Visibility.Visible : Visibility.Collapsed;
-            titreListe.Visibility = vue == Vue.Dossier ? Visibility.Collapsed : Visibility.Visible;
-            if (vue == Vue.Dossier)
-            {
-                MajChemin();
-                var enfants = arbre.Enfants(dossier);
-                Poser(enfants, enfants.Count, arbre.Octets(dossier), dossier == arbre.R);
-                return;
-            }
+            rangees.Clear();
+            bool parChemin = vue == Vue.Dossier || vue == Vue.Extensions && extOuverte >= 0;
+            chemin.Visibility = parChemin ? Visibility.Visible : Visibility.Collapsed;
+            titreListe.Visibility = parChemin ? Visibility.Collapsed : Visibility.Visible;
+            if (parChemin) MajChemin();
+            if (vue == Vue.Dossier) { PoserArbre(true); return; }
+            if (vue == Vue.Extensions && extOuverte < 0) { PoserExtensions(); return; }
             string q = vue == Vue.Recherche ? TexteRecherche : null;
-            int type = vue == Vue.Fichiers ? typeVoulu : -1;
+            int type = vue == Vue.Fichiers ? typeVoulu : -1, ext = vue == Vue.Extensions ? extOuverte : -1;
             titreListe.Text = q != null ? L.F("Recherche de « {0} »", q) + "…" : L.T(type >= 0 ? TypesFichiers.Noms[type] : "Plus gros fichiers");
             var a = arbre;
             List<int> l = null;
             int n = 0;
-            U.Fond(delegate { l = a.PlusGros(type, q, MaxLignes, out n); }, delegate
+            U.Fond(delegate { l = a.PlusGros(type, q, MaxLignes, out n, ext); }, delegate
             {
                 if (version != versionListe || l == null || !ReferenceEquals(a, arbre)) return;
                 if (q != null) titreListe.Text = n == 0 ? L.F("Rien ne s'appelle « {0} » sur ce disque", q) : Nombre(n, "résultat", "résultats") + " · " + q;
-                Poser(l, n, l.Count > 0 ? a.Octets(l[0]) : 0, false);
+                var e = new List<Element>();
+                foreach (int i in l) e.Add(new LigneEspace(this, i, 0, 0));
+                if (n > l.Count) e.Add(new ElemVisuel(delegate { return Note(Nombre(n - l.Count, "autre élément, plus petit", "autres éléments, plus petits")); }));
+                Poser(e, "Aucun fichier.");
             });
         }
 
-        void Poser(List<int> l, int total, long reference, bool racine)
+        void Poser(List<Element> e, string siVide)
         {
-            var e = new List<Element>();
-            foreach (int i in l.Take(MaxLignes)) e.Add(new LigneEspace(this, i, reference));
-            if (l.Count > MaxLignes || total > l.Count)
-            {
-                long octets = l.Skip(MaxLignes).Sum(x => arbre.Octets(x));
-                int reste = total - Math.Min(MaxLignes, l.Count);
-                string t = Nombre(reste, "autre élément, plus petit", "autres éléments, plus petits") + (octets > 0 ? " · " + U.Taille(octets) : "");
-                e.Add(new ElemVisuel(delegate { return Note(t); }));
-            }
-            // Pris selon Windows mais pas trouvé : dossiers refusés, copies de restauration.
-            long cache = arbre.Pris - arbre.Octets(arbre.R);
-            if (racine && cache > Math.Max(300L << 20, arbre.Pris / 100)) e.Add(new ElemVisuel(delegate { return Note(L.F("{0} de plus, dans des dossiers que Windows ne laisse pas lire.", U.Taille(cache))); }));
-            if (e.Count == 0) e.Add(new ElemVisuel(delegate { return Note(L.T(vue == Vue.Dossier ? "Ce dossier est vide." : "Aucun fichier.")); }));
+            if (e.Count == 0) e.Add(new ElemVisuel(delegate { return Note(L.T(siVide)); }));
             lignes.Remplacer(e);
             var sv = ListeVirtuelle.Defilement(ListeV);
             if (sv != null) sv.ScrollToHome();
             MontrerLigne();
         }
-        static UIElement Note(string texte)
+
+        // Toutes les extensions du disque (ou d'un type), de celle qui prend le plus de place à celle qui en prend le moins.
+        void PoserExtensions()
         {
-            var t = U.Texte("", Coul.Sous, Police.Petit, new Thickness(12, 10, 12, 10));
+            var l = Enumerable.Range(0, arbre.Extensions.Count).Where(x => arbre.Extensions[x].Nombre > 0 && (typeVoulu < 0 || arbre.Extensions[x].Type == typeVoulu))
+                              .OrderByDescending(x => arbre.Extensions[x].Place).ThenByDescending(x => arbre.Extensions[x].Nombre).ToList();
+            titreListe.Text = (typeVoulu >= 0 ? L.T(TypesFichiers.Noms[typeVoulu]) + " · " : "") + Nombre(l.Count, "extension", "extensions");
+            var e = l.Take(MaxLignes).Select(x => (Element)new LigneExtension(this, x)).ToList();
+            if (l.Count > MaxLignes)
+            {
+                string t = Nombre(l.Count - MaxLignes, "autre extension, plus petite", "autres extensions, plus petites") + " · " + U.Taille(l.Skip(MaxLignes).Sum(x => arbre.Extensions[x].Place));
+                e.Add(new ElemVisuel(delegate { return Note(t); }));
+            }
+            Poser(e, "Aucun fichier.");
+        }
+
+        // L'arbre du dossier ouvert. neuf : un autre dossier (la liste repart du haut) ; sinon un dossier vient de se déplier ou de se
+        // replier : les lignes déjà là restent, à leur place.
+        void PoserArbre(bool neuf)
+        {
+            var e = new List<Element>();
+            Aplatir(dossier, 0, e);
+            // Pris selon Windows mais pas trouvé : dossiers refusés, copies de restauration.
+            long cache = arbre.Pris - arbre.Octets(arbre.R);
+            if (dossier == arbre.R && cache > Math.Max(300L << 20, arbre.Pris / 100))
+                e.Add(Rangee(int.MinValue, delegate { return new ElemVisuel(delegate { return Note(L.F("{0} de plus, dans des dossiers que Windows ne laisse pas lire.", U.Taille(cache))); }); }));
+            if (neuf) { Poser(e, "Ce dossier est vide."); return; }
+            var sv = ListeVirtuelle.Defilement(ListeV);
+            double y = sv == null ? 0 : sv.VerticalOffset;
+            lignes.Remplacer(e);
+            if (sv == null) return;
+            ListeV.UpdateLayout();
+            if (Math.Abs(sv.VerticalOffset - y) > 1) { sv.ScrollToVerticalOffset(y); ListeV.UpdateLayout(); }
+        }
+        void Aplatir(int d, int niveau, List<Element> e)
+        {
+            var l = arbre.Enfants(d);
+            long tout = arbre.Octets(d);
+            for (int k = 0; k < l.Count && k < MaxLignes; k++)
+            {
+                int i = l[k];
+                e.Add(Rangee(i, delegate { return new LigneEspace(this, i, tout, niveau); }));
+                if (deplies.Contains(i)) Aplatir(i, niveau + 1, e);
+            }
+            if (l.Count <= MaxLignes) return;
+            e.Add(Rangee(-1 - d, delegate
+            {
+                string t = Nombre(l.Count - MaxLignes, "autre élément, plus petit", "autres éléments, plus petits");
+                long octets = l.Skip(MaxLignes).Sum(x => arbre.Octets(x));
+                if (octets > 0) t += " · " + U.Taille(octets);
+                return new ElemVisuel(delegate { return Note(t, niveau); });
+            }));
+        }
+        Element Rangee(int cle, Func<Element> faire)
+        {
+            Element e;
+            if (!rangees.TryGetValue(cle, out e)) rangees[cle] = e = faire();
+            return e;
+        }
+
+        bool SeDeplie(int i) { return arbre.EstDossier(i) && !arbre.EstLien(i) && !arbre.Vide(i); }
+        // Déplie ou replie un dossier de l'arbre, sur un clic : lui et ceux du dessus restent alors comme ça.
+        void Basculer(int i)
+        {
+            if (arbre == null || vue != Vue.Dossier || !arbre.Vivant(i) || !SeDeplie(i)) return;
+            for (int d = i; d >= 0; d = arbre.Parent(d)) deroules.Remove(d);
+            if (!deplies.Remove(i)) deplies.Add(i);
+            PoserArbre(false);
+            Element l;
+            if (rangees.TryGetValue(i, out l)) l.ActualiserSiConstruit();
+        }
+        // Un bloc choisi sur la carte : l'arbre se déplie jusqu'à lui. Ce que le bloc d'avant avait déplié se referme.
+        void Derouler(int i)
+        {
+            foreach (int d in deroules) deplies.Remove(d);
+            deroules.Clear();
+            for (int d = arbre.Parent(i); d >= 0 && d != dossier; d = arbre.Parent(d)) if (deplies.Add(d)) deroules.Add(d);
+            PoserArbre(false);
+        }
+
+        static UIElement Note(string texte, int niveau = 0)
+        {
+            var t = U.Texte("", Coul.Sous, Police.Petit, new Thickness(32 + Retrait(niveau), 10, 12, 10));
             t.Text = texte;
             return t;
         }
@@ -625,6 +753,13 @@ namespace Tweakium
         void MajChemin()
         {
             chemin.Children.Clear();
+            if (vue == Vue.Extensions)
+            {
+                chemin.Children.Add(LienChemin(L.T("Extensions"), "Revenir à la liste des extensions", delegate { OuvrirExtension(-1); }));
+                Fleche();
+                chemin.Children.Add(DernierMorceau(NomExtension(extOuverte)));
+                return;
+            }
             var l = new List<int>();
             for (int i = dossier; i >= 0; i = arbre.Parent(i)) l.Insert(0, i);
             int saute = Math.Max(0, l.Count - 4);
@@ -633,18 +768,18 @@ namespace Tweakium
                 if (k > 0 && k <= saute) { if (k == saute) { Fleche(); chemin.Children.Add(PointsChemin(l[k])); } continue; }
                 if (k > 0) Fleche();
                 int i = l[k];
-                if (k == l.Count - 1)
-                {
-                    var t = U.NomBrut(i == arbre.R ? disque.Titre : arbre.Nom(i), Coul.Texte, Police.Nom);
-                    t.FontWeight = FontWeights.SemiBold;
-                    t.MaxWidth = 220;
-                    t.VerticalAlignment = VerticalAlignment.Center;
-                    t.Margin = new Thickness(10, 0, 0, 0);
-                    chemin.Children.Add(t);
-                    continue;
-                }
+                if (k == l.Count - 1) { chemin.Children.Add(DernierMorceau(i == arbre.R ? disque.Titre : arbre.Nom(i))); continue; }
                 chemin.Children.Add(LienChemin(i == arbre.R ? disque.Lettre : arbre.Nom(i), i));
             }
+        }
+        static TextBlock DernierMorceau(string nom)
+        {
+            var t = U.NomBrut(nom, Coul.Texte, Police.Nom);
+            t.FontWeight = FontWeights.SemiBold;
+            t.MaxWidth = 220;
+            t.VerticalAlignment = VerticalAlignment.Center;
+            t.Margin = new Thickness(10, 0, 0, 0);
+            return t;
         }
         void Fleche()
         {
@@ -652,7 +787,8 @@ namespace Tweakium
             g.Margin = new Thickness(2, 1, 0, 0);
             chemin.Children.Add(g);
         }
-        Button LienChemin(string nom, int i)
+        Button LienChemin(string nom, int i) { return LienChemin(nom, "Remonter à ce dossier", delegate { OuvrirDossier(i); }); }
+        static Button LienChemin(string nom, string infobulle, Action clic)
         {
             var b = new Button();
             var st = U.Style("BoutonLien");
@@ -662,131 +798,241 @@ namespace Tweakium
             b.Content = t;
             b.MouseEnter += delegate { t.TextDecorations = TextDecorations.Underline; };
             b.MouseLeave += delegate { t.TextDecorations = null; };
-            b.ToolTip = L.T("Remonter à ce dossier");
+            b.ToolTip = L.T(infobulle);
             AutomationProperties.SetName(b, nom);
-            b.Click += delegate { U.Proteger(delegate { OuvrirDossier(i); }); };
+            b.Click += delegate { U.Proteger(clic); };
             return b;
         }
         Button PointsChemin(int i) { return LienChemin("…", i); }
 
         // ===================== Une ligne =====================
-        class LigneEspace : Element
+        // Ce qui est sous un dossier déplié est décalé, jusqu'au 8e étage (au-delà il ne resterait plus de place pour les noms).
+        static double Retrait(int niveau) { return 16 * Math.Min(niveau, 8); }
+
+        // Le cadre d'une ligne : survol, choix, clavier. Deux étages de texte, 48 px.
+        abstract class LigneChoix : Element
         {
-            readonly PageEspaceDisque page;
-            public readonly int I;
-            readonly long reference;
-            Border cadre;
-            public LigneEspace(PageEspaceDisque p, int i, long r) { page = p; I = i; reference = r; }
+            protected readonly PageEspaceDisque page;
+            protected Border cadre;
+            protected LigneChoix(PageEspaceDisque p) { page = p; }
+            protected abstract bool Choisie { get; }
+            protected abstract void Choisir();
+            protected abstract void Ouvrir();
+            protected virtual void Menu() { }
 
-            protected override UIElement Construire()
+            protected Border Cadre(UIElement dedans, string nom)
             {
-                var a = page.arbre;
-                if (a == null || !a.Vivant(I)) return new Border();
-                bool dossier = a.EstDossier(I);
-                var info = ReglesEspace.De(a, I);
-                bool barre = !page.sansBarres;
-                var g = U.Grille("30", "*", "Auto", barre ? "84" : "0", "68", "34");
-
-                UIElement marque;
-                if (dossier) { var gl = U.Glyphe("E8B7", 16, Coul.Menu); gl.HorizontalAlignment = HorizontalAlignment.Left; marque = gl; }
-                else
-                {
-                    var carre = new Border();
-                    carre.Width = carre.Height = 12;
-                    carre.CornerRadius = new CornerRadius(2);
-                    carre.Background = Coul.Fixe(TypesFichiers.Couleurs[a.Type(I)]);
-                    carre.HorizontalAlignment = HorizontalAlignment.Left;
-                    carre.VerticalAlignment = VerticalAlignment.Center;
-                    carre.Margin = new Thickness(2, 0, 0, 0);
-                    carre.ToolTip = L.T(TypesFichiers.Noms[a.Type(I)]);
-                    marque = carre;
-                }
-                U.Cellule(g, marque, 0);
-
-                var textes = new StackPanel();
-                textes.VerticalAlignment = VerticalAlignment.Center;
-                textes.Margin = new Thickness(0, 0, 12, 0);
-                var nom = U.NomBrut(a.Nom(I), Coul.Texte, Police.Corps);
-                nom.FontWeight = FontWeights.SemiBold;
-                if (info.Protege)
-                {
-                    var c = U.Glyphe("E72E", 12, Coul.Discret);
-                    c.Margin = new Thickness(0, 0, 12, 0);
-                    c.ToolTip = L.T("Ne se supprime pas d'ici");
-                    U.Cellule(g, c, 2);
-                }
-                TextBlock sous;
-                if (page.vue != Vue.Dossier) { int p = a.Parent(I); sous = U.NomBrut(p >= 0 ? a.Chemin(p) : "", Coul.Sous, Police.Petit); }
-                else
-                {
-                    // Ce que c'est, sauf si le dossier ouvert le dit déjà pour tout ce qu'il contient.
-                    bool dit = info.Texte != null && page.dossier != a.R && ReglesEspace.De(a, page.dossier).Texte == info.Texte;
-                    sous = U.NomBrut(!dit && info.Texte != null ? L.T(info.Texte) : dossier ? Fichiers(a.Fichiers(I)) : L.T(TypesFichiers.Noms[a.Type(I)]), Coul.Sous, Police.Petit);
-                }
-                sous.Margin = new Thickness(0, 1, 0, 0);
-                textes.Children.Add(nom);
-                textes.Children.Add(sous);
-                U.Cellule(g, textes, 1);
-
-                // La part du dossier ouvert (ou du plus gros fichier) : une barre neutre, la couleur est gardée pour les types.
-                if (barre)
-                {
-                    var piste = BarrePart(reference <= 0 ? 0 : a.Octets(I) / (double)reference, Coul.P(Coul.Sous));
-                    piste.Margin = new Thickness(0, 0, 8, 0);
-                    U.Cellule(g, piste, 3);
-                }
-
-                var taille = U.Gras("", Coul.Texte, Police.Corps);
-                taille.Text = U.Taille(a.Octets(I));
-                taille.TextWrapping = TextWrapping.NoWrap;
-                taille.HorizontalAlignment = HorizontalAlignment.Right;
-                taille.VerticalAlignment = VerticalAlignment.Center;
-                U.Cellule(g, taille, 4);
-
-                if (dossier && !a.EstLien(I) && a.Fichiers(I) > 0)
-                {
-                    var b = U.BoutonIcone("E76C", "Ouvrir ce dossier", delegate { page.OuvrirDossier(I); });
-                    b.FontSize = 11;
-                    b.HorizontalAlignment = HorizontalAlignment.Right;
-                    b.VerticalAlignment = VerticalAlignment.Center;
-                    b.Focusable = false;       // au clavier : Entrée sur la ligne
-                    U.Cellule(g, b, 5);
-                }
-
                 cadre = new Border();
                 cadre.CornerRadius = new CornerRadius(8);
-                cadre.Padding = new Thickness(10, 6, 4, 6);
+                cadre.Padding = new Thickness(4, 6, 4, 6);
                 cadre.Margin = new Thickness(0, 1, 0, 1);
                 cadre.MinHeight = 46;
-                cadre.Child = g;
+                cadre.Child = dedans;
                 cadre.Cursor = Cursors.Hand;
                 cadre.Focusable = true;
                 cadre.FocusVisualStyle = U.Style("Focus");
                 KeyboardNavigation.SetIsTabStop(cadre, true);
-                AutomationProperties.SetName(cadre, a.Nom(I) + ", " + taille.Text);
-                cadre.MouseEnter += delegate { if (page.choisi != I) cadre.Background = Coul.P(Coul.Survol); };
+                AutomationProperties.SetName(cadre, nom);
+                cadre.MouseEnter += delegate { Actualiser(); };
                 cadre.MouseLeave += delegate { Actualiser(); };
-                cadre.GotKeyboardFocus += delegate { if (page.choisi != I) page.Choisir(I, false); };
+                cadre.GotKeyboardFocus += delegate { if (!Choisie) Choisir(); };
                 cadre.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)
                 {
                     e.Handled = true;
-                    if (e.ClickCount == 2 && a.EstDossier(I)) { U.Proteger(delegate { page.OuvrirDossier(I); }); return; }
+                    if (e.ClickCount == 2) { U.Proteger(Ouvrir); return; }
                     cadre.Focus();
-                    U.Proteger(delegate { page.Choisir(I, false); });
+                    U.Proteger(Choisir);
                 };
                 cadre.MouseRightButtonUp += delegate (object s, MouseButtonEventArgs e)
                 {
                     e.Handled = true;
-                    U.Proteger(delegate { page.Choisir(I, false); page.Menu(I); });
+                    U.Proteger(delegate { Choisir(); Menu(); });
                 };
                 return cadre;
             }
             public override void Actualiser()
             {
-                if (cadre != null) cadre.Background = page.choisi == I ? (Brush)Coul.PA(page.Couleur, 0x24) : Brushes.Transparent;
+                if (cadre != null) cadre.Background = Choisie ? (Brush)Coul.PA(page.Couleur, 0x24) : cadre.IsMouseOver ? Coul.P(Coul.Survol) : Brushes.Transparent;
             }
             public void Prendre() { if (cadre != null) cadre.Focus(); }
+
+            // La couleur du type, comme sur la carte.
+            protected static Border Carre(int type)
+            {
+                var c = new Border();
+                c.Width = c.Height = 12;
+                c.CornerRadius = new CornerRadius(2);
+                c.Background = Coul.Fixe(TypesFichiers.Couleurs[type]);
+                c.HorizontalAlignment = HorizontalAlignment.Left;
+                c.VerticalAlignment = VerticalAlignment.Center;
+                c.Margin = new Thickness(2, 0, 0, 0);
+                c.ToolTip = L.T(TypesFichiers.Noms[type]);
+                return c;
+            }
+            // Deux textes l'un sous l'autre. haut : ce qu'on lit d'abord.
+            protected static StackPanel Deux(FrameworkElement haut, FrameworkElement bas, double droite)
+            {
+                var p = new StackPanel();
+                p.VerticalAlignment = VerticalAlignment.Center;
+                p.Margin = new Thickness(0, 0, droite, 0);
+                bas.Margin = new Thickness(0, 1, 0, 0);
+                p.Children.Add(haut);
+                p.Children.Add(bas);
+                return p;
+            }
+            protected static TextBlock ADroite(string texte, string couleur, double taille, bool gras)
+            {
+                var t = U.NomBrut(texte, couleur, taille);
+                if (gras) t.FontWeight = FontWeights.SemiBold;
+                t.HorizontalAlignment = HorizontalAlignment.Right;
+                return t;
+            }
+            // « 43 % » et sa barre, neutre : la couleur est gardée pour les types.
+            protected static StackPanel PartEtBarre(long octets, long tout, string quoi)
+            {
+                var piste = BarrePart(tout <= 0 ? 0 : octets / (double)tout, Coul.P(Coul.Sous));
+                var p = Deux(ADroite(Part(octets, tout) + " %", Coul.Sous, Police.Petit, false), piste, 12);
+                piste.Margin = new Thickness(0, 6, 0, 5);
+                p.ToolTip = quoi;
+                return p;
+            }
         }
+
+        // Un dossier ou un fichier. tout : la taille du dossier où il est (0 : pas de part à montrer).
+        class LigneEspace : LigneChoix
+        {
+            public readonly int I;
+            readonly long tout;
+            readonly int niveau;
+            TextBlock pointe;
+            Border caseOuvrir;
+            public LigneEspace(PageEspaceDisque p, int i, long t, int n) : base(p) { I = i; tout = t; niveau = n; }
+            protected override bool Choisie { get { return page.choisi == I; } }
+            protected override void Choisir() { page.Choisir(I, false); }
+            protected override void Ouvrir() { page.OuvrirDossier(I); }
+            protected override void Menu() { page.Menu(I); }
+
+            protected override UIElement Construire()
+            {
+                var a = page.arbre;
+                if (a == null || !a.Vivant(I)) return new Border();
+                bool dossier = a.EstDossier(I), arbre = page.vue == Vue.Dossier, part = tout > 0 && !page.sansBarres;
+                var info = ReglesEspace.De(a, I);
+                var g = U.Grille(arbre ? "24" : "8", "26", "*", part ? "66" : "0", "76", arbre ? "32" : "8");
+                g.Margin = new Thickness(Retrait(niveau), 0, 0, 0);
+
+                if (arbre && page.SeDeplie(I))
+                {
+                    pointe = U.Glyphe("E76C", 10, Coul.Discret);
+                    pointe.HorizontalAlignment = HorizontalAlignment.Center;
+                    var b = new Border();
+                    b.Background = Brushes.Transparent;      // toute la case se clique, pas seulement le dessin
+                    b.Margin = new Thickness(0, -6, 0, -6);
+                    b.Child = pointe;
+                    b.MouseEnter += delegate { pointe.Foreground = Coul.P(Coul.Texte); };
+                    b.MouseLeave += delegate { pointe.Foreground = Coul.P(Coul.Discret); };
+                    b.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; U.Proteger(delegate { page.Basculer(I); }); };
+                    U.Cellule(g, b, 0);
+                }
+                if (dossier) { var gl = U.Glyphe("E8B7", 16, Coul.Menu); gl.HorizontalAlignment = HorizontalAlignment.Left; U.Cellule(g, gl, 1); }
+                else U.Cellule(g, Carre(a.Type(I)), 1);
+
+                var nom = U.NomBrut(a.Nom(I), Coul.Texte, Police.Corps);
+                nom.FontWeight = FontWeights.SemiBold;
+                var haut = U.Grille("*", "Auto");
+                U.Cellule(haut, nom, 0);
+                if (info.Protege)
+                {
+                    var c = U.Glyphe("E72E", 12, Coul.Discret);
+                    c.Margin = new Thickness(8, 0, 0, 0);
+                    c.ToolTip = L.T(info.Texte ?? "Ne se supprime pas d'ici");
+                    U.Cellule(haut, c, 1);
+                }
+                string bas;
+                if (!arbre) { int p = a.Parent(I); bas = p >= 0 ? a.Chemin(p) : ""; }
+                else if (dossier) bas = page.Contenu(I);
+                else
+                {
+                    // Ce que c'est, sauf si le dossier où il est le dit déjà pour tout ce qu'il contient.
+                    int p = a.Parent(I);
+                    bool dit = info.Texte != null && p >= 0 && p != a.R && ReglesEspace.De(a, p).Texte == info.Texte;
+                    bas = L.T(!dit && info.Texte != null ? info.Texte : TypesFichiers.Noms[a.Type(I)]);
+                }
+                U.Cellule(g, Deux(haut, U.NomBrut(bas, Coul.Sous, Police.Petit), 12), 2);
+
+                if (part) { int p = a.Parent(I); U.Cellule(g, PartEtBarre(a.Octets(I), tout, L.F("Part de « {0} »", p == a.R ? page.disque.Lettre : a.Nom(p))), 3); }
+
+                string taille = U.Taille(a.Octets(I));
+                var date = a.Modifie(I);
+                var d = Deux(ADroite(taille, Coul.Texte, Police.Corps, true), ADroite(Jour(date), Coul.Sous, Police.Petit, false), 0);
+                if (date != null) d.ToolTip = JourHeure(date) + (dossier && a.Fichiers(I) > 0 ? "\n" + L.T("C'est la date du dernier fichier modifié dans ce dossier.") : "");
+                U.Cellule(g, d, 4);
+
+                if (arbre && page.SeDeplie(I)) { caseOuvrir = new Border(); U.Cellule(g, caseOuvrir, 5); }
+                return Cadre(g, a.Nom(I) + ", " + taille + (date != null ? ", " + JourHeure(date) : ""));
+            }
+            public override void Actualiser()
+            {
+                base.Actualiser();
+                if (cadre == null) return;
+                if (pointe != null)
+                {
+                    bool deplie = page.deplies.Contains(I);
+                    pointe.Text = U.Chr(deplie ? "E70D" : "E76C");
+                    AutomationProperties.SetItemStatus(cadre, L.T(deplie ? "Déplié" : "Replié"));
+                }
+                // « Ouvrir ce dossier » : sur la ligne choisie ou survolée. Fait la première fois seulement.
+                if (caseOuvrir == null) return;
+                bool montre = Choisie || cadre.IsMouseOver;
+                if (montre && caseOuvrir.Child == null)
+                {
+                    var b = U.BoutonIcone("E8A3", "Ouvrir ce dossier", Ouvrir);
+                    b.HorizontalAlignment = HorizontalAlignment.Right;
+                    b.VerticalAlignment = VerticalAlignment.Center;
+                    b.Focusable = false;       // au clavier : Entrée sur la ligne
+                    b.Margin = new Thickness(0, -6, 0, -6);
+                    caseOuvrir.Child = b;
+                }
+                caseOuvrir.Visibility = montre ? Visibility.Visible : Visibility.Hidden;
+            }
+        }
+
+        // Une extension : la couleur de son type, comment Windows l'appelle, sa part de ce qui est pris, sa place et ses fichiers.
+        class LigneExtension : LigneChoix
+        {
+            public readonly int X;
+            public LigneExtension(PageEspaceDisque p, int x) : base(p) { X = x; }
+            protected override bool Choisie { get { return page.extChoisie == X; } }
+            protected override void Choisir() { page.ChoisirExtension(X); }
+            protected override void Ouvrir() { page.OuvrirExtension(X); }
+
+            protected override UIElement Construire()
+            {
+                var a = page.arbre;
+                if (a == null || X >= a.Extensions.Count) return new Border();
+                var x = a.Extensions[X];
+                bool part = !page.sansBarres;
+                var g = U.Grille("8", "26", "*", part ? "78" : "0", "Auto", "32");
+                U.Cellule(g, Carre(x.Type), 1);
+                var nom = U.NomBrut(page.NomExtension(X), Coul.Texte, Police.Corps);
+                nom.FontWeight = FontWeights.SemiBold;
+                U.Cellule(g, Deux(nom, U.NomBrut(x.Description.Length > 0 ? x.Description : L.T(TypesFichiers.Noms[x.Type]), Coul.Sous, Police.Petit), 12), 2);
+                if (part) U.Cellule(g, PartEtBarre(x.Place, a.Octets(a.R), L.T("Part de tout ce qui est pris sur ce disque")), 3);
+                string taille = U.Taille(x.Place), n = Fichiers(x.Nombre);
+                var d = Deux(ADroite(taille, Coul.Texte, Police.Corps, true), ADroite(n, Coul.Sous, Police.Petit, false), 0);
+                d.MinWidth = 92;
+                U.Cellule(g, d, 4);
+                var b = U.BoutonIcone("E76C", "Voir ces fichiers", Ouvrir);
+                b.FontSize = 11;
+                b.HorizontalAlignment = HorizontalAlignment.Right;
+                b.VerticalAlignment = VerticalAlignment.Center;
+                b.Focusable = false;
+                b.Margin = new Thickness(0, -6, 0, -6);
+                U.Cellule(g, b, 5);
+                return Cadre(g, page.NomExtension(X) + ", " + taille + ", " + n);
+            }
+        }
+        string NomExtension(int x) { string n = arbre.Extensions[x].Nom; return n.Length > 0 ? n : L.T("Sans extension"); }
 
         // ===================== Choix =====================
         // montrer : la liste descend jusqu'à sa ligne (choix fait sur la carte).
@@ -795,30 +1041,38 @@ namespace Tweakium
             if (arbre == null || !arbre.Vivant(i)) return;
             choisi = i == arbre.R ? -1 : i;
             carte.Choisi = choisi;
-            foreach (var l in lignes.OfType<LigneEspace>()) l.ActualiserSiConstruit();
+            if (montrer && vue == Vue.Dossier && choisi >= 0) Derouler(choisi);
+            foreach (var l in lignes) l.ActualiserSiConstruit();
             if (montrer) MontrerLigne();
             MajFiche();
         }
 
-        // La ligne de l'élément choisi, ou du dossier de la liste qui le contient.
+        // La ligne de l'élément choisi, ou du dossier de la liste qui le contient (il est parmi les plus petits, sans ligne à lui).
         void MontrerLigne()
         {
-            if (arbre == null || choisi < 0) return;
+            if (arbre == null) return;
+            if (vue == Vue.Extensions && extOuverte < 0) { Amener(lignes.ToList().FindIndex(l => l is LigneExtension && ((LigneExtension)l).X == extChoisie)); return; }
             for (int k = choisi; k >= 0; k = arbre.Parent(k))
             {
-                for (int n = 0; n < lignes.Count; n++)
-                {
-                    var l = lignes[n] as LigneEspace;
-                    if (l == null || l.I != k) continue;
-                    var sv = ListeVirtuelle.Defilement(ListeV);
-                    if (sv == null) return;
-                    // Déjà visible : la liste ne bouge pas (48 px par ligne).
-                    double y = n * 48;
-                    if (y < sv.VerticalOffset || y + 48 > sv.VerticalOffset + sv.ViewportHeight) ListeVirtuelle.AllerA(ListeV, Math.Max(0, n - 2));
-                    return;
-                }
+                int n = lignes.ToList().FindIndex(l => l is LigneEspace && ((LigneEspace)l).I == k);
+                if (n >= 0) { Amener(n); return; }
                 if (vue != Vue.Dossier) return;
             }
+        }
+        // Déjà visible en entier : la liste ne bouge pas.
+        void Amener(int n)
+        {
+            if (n < 0) return;
+            var sv = ListeVirtuelle.Defilement(ListeV);
+            if (sv == null) return;
+            ListeV.UpdateLayout();
+            var c = ListeV.ItemContainerGenerator.ContainerFromIndex(n) as FrameworkElement;
+            if (c != null && c.IsDescendantOf(sv))
+            {
+                double y = c.TransformToAncestor(sv).Transform(new Point(0, 0)).Y;
+                if (y >= 0 && y + c.ActualHeight <= sv.ViewportHeight) return;
+            }
+            ListeVirtuelle.AllerA(ListeV, Math.Max(0, n - 2));
         }
 
         bool EstCorbeille(int i) { return arbre != null && i >= 0 && arbre.Parent(i) == arbre.R && string.Equals(arbre.Nom(i), "$Recycle.Bin", StringComparison.OrdinalIgnoreCase); }
@@ -827,19 +1081,36 @@ namespace Tweakium
         {
             if (fNom == null || boutonSupprimer == null) return;
             bool ok = arbre != null && arbre.Vivant(choisi);
-            pageLien = null;
+            actionLien = null;
             fLien.Visibility = Visibility.Collapsed;
+            fDate.Visibility = Visibility.Collapsed;
             fCadenas.Visibility = Visibility.Collapsed;
             boutonOuvrir.IsEnabled = ok && !supprime;
             boutonSupprimer.IsEnabled = false;
             boutonSupprimer.ToolTip = null;
             Repli.Libelle(boutonSupprimer, "Envoyer à la Corbeille", "E74D");
+            if (!ok && arbre != null && extChoisie >= 0)
+            {
+                var x = arbre.Extensions[extChoisie];
+                fIcone.Child = U.PastilleRubrique(TypesFichiers.Glyphes[x.Type], TypesFichiers.Couleurs[x.Type], 40, 10, 18);
+                fNom.Visibility = fChemin.Visibility = Visibility.Visible;
+                fNom.Text = NomExtension(extChoisie);
+                fNom.ToolTip = null;
+                fChemin.Text = x.Description;
+                fTaille.Text = U.Taille(x.Place);
+                fTexte.Text = L.T(TypesFichiers.Noms[x.Type]) + " · " + Fichiers(x.Nombre) + " · " + L.F("{0} % de ce qui est pris sur ce disque", Part(x.Place, arbre.Pris));
+                if (extOuverte >= 0) return;
+                int n = extChoisie;
+                Lien("Voir ces fichiers", delegate { OuvrirExtension(n); });
+                return;
+            }
             if (!ok)
             {
                 fIcone.Child = U.Glyphe("E946", 16, Coul.Discret);
                 fNom.Text = fChemin.Text = fTaille.Text = "";
                 fNom.Visibility = fChemin.Visibility = Visibility.Collapsed;
-                fTexte.Text = L.T("Clique sur une ligne ou sur un bloc pour savoir ce que c'est. Un double-clic ouvre le dossier.");
+                fTexte.Text = L.T(vue == Vue.Extensions ? "Clique sur une extension : la carte n'allume que ses fichiers. Un double-clic en montre la liste."
+                                                        : "Clique sur une ligne ou sur un bloc pour savoir ce que c'est. Un double-clic ouvre le dossier.");
                 return;
             }
             var info = ReglesEspace.De(arbre, choisi);
@@ -857,14 +1128,16 @@ namespace Tweakium
             int parent = arbre.Parent(choisi);
             fChemin.Text = parent >= 0 ? arbre.Chemin(parent) : "";
             fTaille.Text = U.Taille(arbre.Octets(choisi));
-            string quoi = d ? Fichiers(arbre.Fichiers(choisi)) : L.T(TypesFichiers.Noms[type]);
-            fTexte.Text = info.Texte != null ? L.T(info.Texte) : quoi + " · " + L.F("{0} % de ce qui est pris sur ce disque", Pourcent(arbre.Octets(choisi)));
-            if (info.Page != null)
+            string quoi = d ? Contenu(choisi) : L.T(TypesFichiers.Noms[type]);
+            fTexte.Text = info.Texte != null ? L.T(info.Texte) : quoi + " · " + L.F("{0} % de ce qui est pris sur ce disque", Part(arbre.Octets(choisi), arbre.Pris));
+            var date = arbre.Modifie(choisi);
+            if (date != null)
             {
-                pageLien = info.Page;
-                fLien.Content = L.T(info.Bouton);
-                fLien.Visibility = Visibility.Visible;
+                fDate.Text = JourHeure(date);
+                fDate.ToolTip = d && arbre.Fichiers(choisi) > 0 ? L.T("C'est la date du dernier fichier modifié dans ce dossier.") : null;
+                fDate.Visibility = Visibility.Visible;
             }
+            if (info.Page != null) Lien(info.Bouton, delegate { FenetrePrincipale.Instance.Montrer(info.Page); });
             if (EstCorbeille(choisi))
             {
                 Repli.Libelle(boutonSupprimer, "Vider la Corbeille", "E74D");
@@ -875,10 +1148,11 @@ namespace Tweakium
             boutonSupprimer.IsEnabled = !info.Protege && !supprime;
             if (info.Protege) boutonSupprimer.ToolTip = L.T(info.Texte ?? "Ne se supprime pas d'ici");
         }
-        string Pourcent(long octets)
+        void Lien(string texte, Action clic)
         {
-            double p = arbre.Pris <= 0 ? 0 : 100.0 * octets / arbre.Pris;
-            return p.ToString(p < 10 ? "0.0" : "0", L.Culture);
+            actionLien = clic;
+            fLien.Content = L.T(texte);
+            fLien.Visibility = Visibility.Visible;
         }
 
         UIElement Bulle(int i)
@@ -890,8 +1164,10 @@ namespace Tweakium
             n.FontWeight = FontWeights.SemiBold;
             sp.Children.Add(n);
             var t = U.Texte("", Coul.Neutre, Police.Petit, new Thickness(0, 2, 0, 0));
-            t.Text = U.Taille(arbre.Octets(i)) + " · " + (arbre.EstDossier(i) ? Fichiers(arbre.Fichiers(i)) : L.T(TypesFichiers.Noms[arbre.Type(i)]));
+            t.Text = U.Taille(arbre.Octets(i)) + " · " + (arbre.EstDossier(i) ? Contenu(i) : L.T(TypesFichiers.Noms[arbre.Type(i)]));
             sp.Children.Add(t);
+            var date = arbre.Modifie(i);
+            if (date != null) t.Text += "\n" + JourHeure(date);
             int p = arbre.Parent(i);
             if (p >= 0) { var c = U.NomBrut(arbre.Chemin(p), Coul.Discret, Police.Petit); c.Margin = new Thickness(0, 2, 0, 0); c.TextWrapping = TextWrapping.Wrap; sp.Children.Add(c); }
             return sp;
@@ -901,10 +1177,24 @@ namespace Tweakium
         void Touche(object s, KeyEventArgs e)
         {
             if (arbre == null || e.OriginalSource is TextBox) return;
-            if (e.Key == Key.Enter && arbre.Vivant(choisi) && e.OriginalSource is Border) { e.Handled = true; OuvrirDossier(choisi); Premiere(); }
+            bool ligne = e.OriginalSource is Border, extensions = vue == Vue.Extensions;
+            if (e.Key == Key.Enter && ligne && extensions && extOuverte < 0 && extChoisie >= 0) { e.Handled = true; OuvrirExtension(extChoisie); }
+            else if (e.Key == Key.Back && extensions && extOuverte >= 0) { e.Handled = true; OuvrirExtension(-1); PrendreChoisi(); }
+            else if (e.Key == Key.Enter && arbre.Vivant(choisi) && ligne) { e.Handled = true; OuvrirDossier(choisi); Premiere(); }
+            // Dans l'arbre : flèche droite pour déplier puis entrer, flèche gauche pour replier puis remonter.
+            else if ((e.Key == Key.Right || e.Key == Key.Left) && ligne && vue == Vue.Dossier && arbre.Vivant(choisi))
+            {
+                e.Handled = true;
+                bool deplie = deplies.Contains(choisi);
+                if (e.Key == Key.Right ? !deplie : deplie) Basculer(choisi);
+                else if (e.Key == Key.Right) { if (!arbre.Vide(choisi)) Choisir(arbre.Enfants(choisi)[0], false); }
+                else if (arbre.Parent(choisi) != dossier) Choisir(arbre.Parent(choisi), false);
+                MontrerLigne();
+                PrendreChoisi();
+            }
             else if (e.Key == Key.Back && vue == Vue.Dossier && dossier != arbre.R) { e.Handled = true; OuvrirDossier(arbre.Parent(dossier)); PrendreChoisi(); }
             else if (e.Key == Key.Delete && boutonSupprimer.IsEnabled) { e.Handled = true; Supprimer(choisi); }
-            else if ((e.Key == Key.Down || e.Key == Key.Up) && e.OriginalSource is Border)
+            else if ((e.Key == Key.Down || e.Key == Key.Up) && ligne)
             {
                 e.Handled = true;
                 ((UIElement)e.OriginalSource).MoveFocus(new TraversalRequest(e.Key == Key.Down ? FocusNavigationDirection.Down : FocusNavigationDirection.Up));
@@ -916,7 +1206,11 @@ namespace Tweakium
         }
         void PrendreChoisi()
         {
-            U.Plus_tard(delegate { var l = lignes.OfType<LigneEspace>().FirstOrDefault(x => x.I == choisi); if (l != null) l.Prendre(); });
+            U.Plus_tard(delegate
+            {
+                var l = lignes.OfType<LigneChoix>().FirstOrDefault(x => x is LigneEspace ? ((LigneEspace)x).I == choisi : ((LigneExtension)x).X == extChoisie);
+                if (l != null) l.Prendre();
+            });
         }
 
         void Menu(int i)
@@ -950,8 +1244,7 @@ namespace Tweakium
             bool corbeille = EstCorbeille(i), cle = disque.Amovible;
             var c = new ContenuBoite();
             string nom = U.Resume(arbre.Nom(i), 60);
-            int n = arbre.Fichiers(i);
-            string combien = U.Taille(arbre.Octets(i)) + (arbre.EstDossier(i) ? " · " + Fichiers(n) : "");
+            string combien = U.Taille(arbre.Octets(i)) + (arbre.EstDossier(i) ? " · " + Contenu(i) : "");
             if (corbeille)
             {
                 c.Titre = "Vider la Corbeille ?";
@@ -1011,7 +1304,11 @@ namespace Tweakium
                         if (!a.Vivant(dossier)) dossier = parent;
                         choisi = -1;
                         MajLegende();
+                        // La liste reste où elle était.
+                        var sv = ListeVirtuelle.Defilement(ListeV);
+                        double y = sv == null ? 0 : sv.VerticalOffset;
                         AfficherDossier();
+                        if (sv != null && vue == Vue.Dossier) { ListeV.UpdateLayout(); sv.ScrollToVerticalOffset(y); }
                     }
                     Toast.Montrer(corbeille ? L.F("Corbeille vidée : {0} libérés.", taille) : definitif ? L.F("Supprimé : {0} libérés.", taille) : L.F("« {0} » est dans la Corbeille. Vide-la pour libérer {1}.", U.Resume(nom, 50), taille), null, Couleur, true);
                     LireDisques(null);
@@ -1027,14 +1324,30 @@ namespace Tweakium
         static long LibreSur(string racine) { try { return new System.IO.DriveInfo(racine).TotalFreeSpace; } catch { return 0; } }
 
         // ===================== Captures et auto-test =====================
-        // null : la racine, rien de choisi ; « choisi » : le plus gros dossier choisi ; « dossier » : dedans ; « fichiers » : les plus
-        // gros fichiers ; « type » : un type de la légende ; « confirmer » : la question avant la Corbeille.
+        // null : la racine, rien de choisi ; « choisi » : le plus gros dossier choisi ; « arbre » : lui et ses plus gros dossiers dépliés ;
+        // « bloc » : un bloc de la carte choisi, l'arbre déplié jusqu'à lui ; « dossier » : le plus gros dossier ouvert ; « fichiers » :
+        // les plus gros fichiers ; « extensions » : la 2e extension choisie ; « extension » : ses fichiers ; « type » : un type de la
+        // légende ; « confirmer » : la question avant la Corbeille.
         public void PourCapture(string quoi)
         {
             if (arbre == null) return;
-            if (quoi == null) { if (Recherche.Text.Length > 0) Recherche.Text = ""; OuvrirDossier(arbre.R); choisi = -1; carte.Choisi = -1; AfficherDossier(); return; }
+            if (quoi == null) { if (Recherche.Text.Length > 0) Recherche.Text = ""; Replier(); OuvrirDossier(arbre.R); choisi = -1; carte.Choisi = -1; AfficherDossier(); return; }
             var gros = arbre.Enfants(arbre.R).Where(x => arbre.EstDossier(x)).ToList();
             if (quoi == "choisi") Choisir(gros.First(), true);
+            else if (quoi == "arbre")
+            {
+                int d = gros.First();
+                for (int k = 0; k < 3; k++) { Basculer(d); d = arbre.Enfants(d).First(x => arbre.EstDossier(x)); }
+                Choisir(d, true);
+            }
+            else if (quoi == "bloc") { int n; Choisir(arbre.PlusGros(-1, null, 60, out n).First(x => arbre.Parent(x) != arbre.R && arbre.Parent(arbre.Parent(x)) != arbre.R), true); }
+            else if (quoi == "extensions" || quoi == "extension")
+            {
+                puceExtensions.IsChecked = true;
+                ChoisirVue(Vue.Extensions);
+                int x = ((LigneExtension)lignes[1]).X;
+                if (quoi == "extension") OuvrirExtension(x); else ChoisirExtension(x);
+            }
             else if (quoi == "dossier") { OuvrirDossier(gros.First()); Choisir(arbre.Enfants(dossier).Skip(1).First(), true); }
             else if (quoi == "fichiers") { puceFichiers.IsChecked = true; ChoisirVue(Vue.Fichiers); }
             else if (quoi == "type") { int t = Enumerable.Range(0, TypesFichiers.Autres).OrderByDescending(x => arbre.PlaceType[x]).Skip(1).First(); ChoisirType(t); }
@@ -1044,6 +1357,46 @@ namespace Tweakium
                 int i = arbre.PlusGros(-1, null, 400, out n).FirstOrDefault(x => !ReglesEspace.De(arbre, x).Protege);
                 if (i > 0) { Choisir(i, true); Boite.Construire(Question(i), null).Show(); }
             }
+        }
+
+        // Auto-test, sur un disque déjà lu : l'arbre se déplie et se replie, montre un bloc de la carte, et les extensions se rangent.
+        public void Essai(ArbreDisque a, DisquePC d, Action<bool, string> verifier)
+        {
+            disque = d;
+            disquesLus = true;
+            arbre = a;
+            FenetrePrincipale.Instance.Montrer(Cle);
+            MajTout();
+            OuvrirDossier(a.R);
+            int avant = lignes.Count, gros = a.Enfants(a.R).First(x => SeDeplie(x)), dedans = Math.Min(MaxLignes, a.Enfants(gros).Count) + (a.Enfants(gros).Count > MaxLignes ? 1 : 0);
+            var premiere = lignes[0];
+            var t = Stopwatch.StartNew();
+            Basculer(gros);
+            long duree = t.ElapsedMilliseconds;
+            int deplie = lignes.Count;
+            Basculer(gros);
+            verifier(deplie == avant + dedans && lignes.Count == avant && ReferenceEquals(premiere, lignes[0]) && duree < 500,
+                     "espace disque : « " + a.Nom(gros) + " » déplié en " + duree + " ms (" + avant + " lignes, puis " + deplie + "), puis replié (" + lignes.Count + ")");
+
+            // Deux blocs choisis sur la carte, l'un après l'autre : chaque fois, l'arbre s'ouvre jusqu'au bloc, et seulement jusqu'à lui.
+            int n, rates = 0;
+            var blocs = a.PlusGros(-1, null, 40, out n).Where(x => a.Parent(x) != a.R).ToList();
+            foreach (int i in new[] { blocs.First(), blocs.Last() })
+            {
+                Choisir(i, true);
+                int etages = 0;
+                for (int k = a.Parent(i); k != a.R; k = a.Parent(k)) { etages++; if (!deplies.Contains(k)) rates++; }
+                if (deplies.Count != etages || !lignes.OfType<LigneEspace>().Any(x => x.I == i)) rates++;
+            }
+            verifier(rates == 0, "espace disque : l'arbre se déplie jusqu'au bloc choisi (" + a.Chemin(blocs.Last()) + ")");
+
+            ChoisirVue(Vue.Extensions);
+            var ext = lignes.OfType<LigneExtension>().Select(x => a.Extensions[x.X]).ToList();
+            bool ordre = ext.Count > 10 && Enumerable.Range(1, ext.Count - 1).All(k => ext[k].Place <= ext[k - 1].Place);
+            ChoisirExtension(((LigneExtension)lignes[0]).X);
+            verifier(ordre && fNom.Text.Length > 0 && carte.DureeDessin < 400, "espace disque : " + ext.Count + " lignes d'extensions, la première : " + fNom.Text + " (" + ext[0].Description + "), carte redessinée en " + carte.DureeDessin + " ms");
+            Oublier();
+            FenetrePrincipale.Instance.Montrer("Accueil");
         }
     }
 }

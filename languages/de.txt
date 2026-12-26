@@ -7911,3 +7911,20 @@ Tes plus gros fichiers, tout de suite	Deine größten Dateien, sofort
 Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Die 500 größten auf dem Laufwerk, nach Typ (Spiele, Videos, Fotos…), und eine Suche nach Namen.
 De la place, sans casser Windows	Mehr Platz, ohne Windows zu beschädigen
 Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	Was du auswählst, kommt in den Papierkorb. Windows, deine Programme und deine Spiele sind geschützt.
+Extensions	Erweiterungen
+Modifié le {*} à {*}	Geändert am {0} um {1}
+dossier	Ordner
+dossiers	Ordner
+extension	Erweiterung
+extensions	Erweiterungen
+autre extension, plus petite	weitere, kleinere Erweiterung
+autres extensions, plus petites	weitere, kleinere Erweiterungen
+Revenir à la liste des extensions	Zurück zur Liste der Erweiterungen
+Part de « {*} »	Anteil an „{0}“
+C'est la date du dernier fichier modifié dans ce dossier.	Das ist das Datum der zuletzt geänderten Datei in diesem Ordner.
+Déplié	Aufgeklappt
+Replié	Zugeklappt
+Part de tout ce qui est pris sur ce disque	Anteil am gesamten belegten Platz auf diesem Laufwerk
+Voir ces fichiers	Diese Dateien anzeigen
+Sans extension	Ohne Erweiterung
+Clique sur une extension : la carte n'allume que ses fichiers. Un double-clic en montre la liste.	Klick auf eine Erweiterung: Die Karte lässt nur ihre Dateien leuchten. Ein Doppelklick zeigt die Liste.

@@ -31,9 +31,14 @@ namespace Tweakium
         static void Types(Action<bool, string> verifier)
         {
             var cas = new[] { new[] { "film.MKV", "Vidéos" }, new[] { "photo.jpeg", "Photos et images" }, new[] { "son.flac", "Musique" }, new[] { "Appli.exe", "Programmes" },
-                              new[] { "sauvegarde.zip", "Archives" }, new[] { "jeu.pak", "Jeux" }, new[] { "lettre.docx", "Autres" }, new[] { "sansextension", "Autres" } };
+                              new[] { "sauvegarde.zip", "Archives" }, new[] { "appli.MSIXBUNDLE", "Programmes" }, new[] { "jeu.pak", "Jeux" }, new[] { "lettre.docx", "Autres" }, new[] { "sansextension", "Autres" } };
             var faux = cas.Where(c => TypesFichiers.Noms[TypesFichiers.De(c[0])] != c[1]).Select(c => c[0] + " = " + TypesFichiers.Noms[TypesFichiers.De(c[0])]).ToList();
             verifier(faux.Count == 0, "espace disque : type de fichier selon l'extension (" + cas.Length + " cas)" + (faux.Count > 0 ? " : " + string.Join(", ", faux) : ""));
+            // L'extension elle-même : ce qui suit le dernier point, sans se faire avoir par une phrase ou un nom caché.
+            var ext = new[] { new[] { "film.MKV", "mkv" }, new[] { "projet.unitypackage", "unitypackage" }, new[] { "a.b.tar.gz", "gz" }, new[] { ".gitignore", null }, new[] { "sansextension", null },
+                              new[] { "Lettre à M. Dupont", null }, new[] { "fin.", null }, new[] { "x.beaucouptroplonguepouruneextension", null }, new[] { "note.été", null } };
+            var rates = ext.Where(c => { var k = new CleExtension(); return (k.LireNom(c[0].ToCharArray(), 0, c[0].Length) ? k.ToString() : null) != c[1]; }).Select(c => c[0]).ToList();
+            verifier(rates.Count == 0, "espace disque : extension d'un nom de fichier (" + ext.Length + " cas)" + (rates.Count > 0 ? ", ratés : " + string.Join(", ", rates) : ""));
         }
 
         static void Protections(Action<bool, string> verifier)
@@ -65,19 +70,32 @@ namespace Tweakium
                 File.WriteAllBytes(d + "\\Vidéos\\Été\\plage.mp4", Octets(3000000));
                 File.WriteAllBytes(d + "\\Vidéos\\ville.mp4", Octets(1000000));
                 File.WriteAllBytes(d + "\\notes.txt", Octets(5000));
+                var recent = new DateTime(2024, 6, 15, 14, 30, 20);
+                File.SetLastWriteTime(d + "\\Vidéos\\Été\\plage.mp4", recent);
+                File.SetLastWriteTime(d + "\\Vidéos\\ville.mp4", recent.AddYears(-3));
+                File.SetLastWriteTime(d + "\\notes.txt", DateTime.Now.AddYears(30));        // date fausse : elle ne compte pas pour son dossier
                 var a = EspaceDisque.Parcourir(d, d, new SuiviAnalyse());
                 int videos = a.EnfantNomme(a.R, "vidéos"), plage = videos < 0 ? -1 : a.EnfantNomme(a.EnfantNomme(videos, "Été"), "plage.mp4");
                 long v = videos < 0 ? 0 : a.Octets(videos);
                 verifier(a.Fichiers(a.R) == 3 && v >= 4000000 && v < 4200000 && a.Enfants(a.R)[0] == videos && plage > 0 && a.Chemin(plage) == d + "\\Vidéos\\Été\\plage.mp4",
                          "espace disque : parcours normal (" + a.Fichiers(a.R) + " fichiers sur 3, « Vidéos » = " + U.Taille(v) + ", " + (plage > 0 ? a.Chemin(plage).Substring(d.Length) : "plage.mp4 introuvable") + ")");
+                verifier(a.Dossiers(a.R) == 3 && a.Dossiers(videos) == 1 && a.Dossiers(plage) == 0 && a.Vide(a.EnfantNomme(a.R, "Vide")), "espace disque : dossiers comptés à tous les étages (" + a.Dossiers(a.R) + " sur 3)");
+                verifier(a.Modifie(plage) == recent && a.Modifie(videos) == recent && a.Modifie(a.R) == recent, "espace disque : date d'un fichier, et celle du dernier fichier modifié pour ses dossiers (" + a.Modifie(plage) + ", " + a.Modifie(a.R) + ")");
+                var mp4 = a.Extensions.FirstOrDefault(x => x.Nom == ".mp4");
+                verifier(mp4 != null && mp4.Nombre == 2 && mp4.Place == v && mp4.Type == 1 && a.Extensions.Sum(x => x.Nombre) == 3 && a.Extensions.Sum(x => x.Place) == a.Octets(a.R), "espace disque : liste par extension (.mp4 : " + (mp4 == null ? "absente" : mp4.Nombre + " fichiers, " + U.Taille(mp4.Place)) + ")");
                 int n;
+                a.PlusGros(-1, null, 10, out n, a.Extension(plage));
+                verifier(n == 2, "espace disque : fichiers d'une extension");
                 var gros = a.PlusGros(1, null, 10, out n);
                 verifier(n == 2 && a.Nom(gros[0]) == "plage.mp4", "espace disque : plus gros fichiers d'un type");
                 a.PlusGros(-1, "VILLE", 10, out n);
                 verifier(n == 1, "espace disque : recherche par nom");
                 long avant = a.Octets(a.R);
                 a.Retirer(plage, false);
-                verifier(!a.Vivant(plage) && a.Fichiers(a.R) == 2 && a.Octets(a.R) < avant - 2900000 && a.Octets(videos) < 1100000, "espace disque : un fichier parti disparaît de tous ses dossiers");
+                verifier(!a.Vivant(plage) && a.Fichiers(a.R) == 2 && a.Octets(a.R) < avant - 2900000 && a.Octets(videos) < 1100000 && mp4.Nombre == 1 && a.Modifie(videos) == recent.AddYears(-3), "espace disque : un fichier parti disparaît de tous ses dossiers, de son extension et des dates");
+                int ete = a.EnfantNomme(videos, "Été");
+                a.Retirer(ete, false);
+                verifier(a.Dossiers(a.R) == 2 && a.Dossiers(videos) == 0, "espace disque : un dossier parti n'est plus compté");
                 var s = new SuiviAnalyse { Arreter = true };
                 verifier(EspaceDisque.Parcourir(d, d, s) == null, "espace disque : « Arrêter » arrête l'analyse");
             }
@@ -101,9 +119,26 @@ namespace Tweakium
             // Des dossiers qui ne bougent pas pendant l'essai, comptés aussi par Windows. Les polices ont toutes un 2e nom dans WinSxS.
             foreach (string f in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\Fonts", Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles) })
             {
-                int i = a.Trouver(f), lus = i > 0 ? a.Fichiers(i) : 0, vrais = Directory.GetFiles(f, "*", SearchOption.AllDirectories).Length;
-                verifier(i > 0 && a.EstDossier(i) && Math.Abs(lus - vrais) <= vrais / 50, "espace disque : " + f + " = " + lus + " fichiers (Windows : " + vrais + ")");
+                var vrais = Directory.GetFiles(f, "*", SearchOption.AllDirectories);
+                int i = a.Trouver(f), lus = i > 0 ? a.Fichiers(i) : 0, sous = i > 0 ? a.Dossiers(i) : 0, vraisSous = Directory.GetDirectories(f, "*", SearchOption.AllDirectories).Length;
+                verifier(i > 0 && a.EstDossier(i) && Math.Abs(lus - vrais.Length) <= vrais.Length / 50 && Math.Abs(sous - vraisSous) <= vraisSous / 50,
+                         "espace disque : " + f + " = " + lus + " fichiers et " + sous + " dossiers (Windows : " + vrais.Length + " et " + vraisSous + ")");
+                if (i <= 0) continue;
+                // Date de chaque fichier, à la seconde, et le nombre de .dll (ou de polices) du dossier.
+                int dates = 0;
+                string ext = vrais.GroupBy(x => Path.GetExtension(x).ToLowerInvariant()).OrderByDescending(x => x.Count()).First().Key;
+                foreach (string v in vrais)
+                {
+                    int k = a.Trouver(v);
+                    var m = k < 0 ? null : a.Modifie(k);
+                    if (m != null && Math.Abs((m.Value - File.GetLastWriteTime(v)).TotalSeconds) <= 1) dates++;
+                }
+                int memes = Compter(a, i, ext), vraisMemes = vrais.Count(x => Path.GetExtension(x).ToLowerInvariant() == ext);
+                verifier(dates >= vrais.Length - vrais.Length / 50, "espace disque : " + dates + " dates sur " + vrais.Length + " pareilles que dans Windows ; dernière modification du dossier : " + a.Modifie(i));
+                verifier(Math.Abs(memes - vraisMemes) <= vraisMemes / 50, "espace disque : " + memes + " fichiers " + ext + " (Windows : " + vraisMemes + ")");
             }
+            verifier(a.Extensions.Sum(x => (long)x.Nombre) == a.Fichiers(a.R) && a.Extensions.Sum(x => x.Place) == a.PlaceType.Sum(), "espace disque : " + a.Extensions.Count.ToString("N0") + " extensions = tous les fichiers ; les plus grosses : "
+                     + string.Join(", ", a.Extensions.OrderByDescending(x => x.Place).Take(5).Select(x => (x.Nom.Length > 0 ? x.Nom : "sans") + " " + U.Taille(x.Place) + " (" + x.Nombre.ToString("N0") + ")")));
 
             // Chaque dossier fait la somme de ce qu'il contient, du plus gros au plus petit.
             int dossiers = 0, faux = 0;
@@ -125,6 +160,18 @@ namespace Tweakium
             long recherche = t.ElapsedMilliseconds;
             verifier(gros.Count > 0 && recherche < 1500, "espace disque : plus gros fichiers en " + recherche + " ms, le premier : " + (gros.Count > 0 ? a.Chemin(gros[0]) + " (" + U.Taille(a.Octets(gros[0])) + ")" : "aucun"));
             Carte(a, verifier);
+            Application.Current.Dispatcher.Invoke(new Action(delegate
+            {
+                var page = FenetrePrincipale.Instance == null ? null : FenetrePrincipale.Instance.PageDe(EspaceDisque.Cle) as PageEspaceDisque;
+                try { if (page == null) l("INFO    espace disque : page pas ouverte"); else page.Essai(a, d, verifier); }
+                catch (Exception e) { verifier(false, "espace disque, page : " + e); }
+            }), DispatcherPriority.Normal);
+        }
+        static int Compter(ArbreDisque a, int dossier, string ext)
+        {
+            int n = 0;
+            foreach (int e in a.Enfants(dossier)) n += a.EstDossier(e) ? Compter(a, e, ext) : a.Extensions[a.Extension(e)].Nom == ext ? 1 : 0;
+            return n;
         }
 
         // La carte : rien ne dépasse, aucun bloc n'en cache un autre, et le dessin reste court.
