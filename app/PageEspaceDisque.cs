@@ -270,7 +270,7 @@ namespace Tweakium
             colonneCarte.Margin = forme == 0 ? new Thickness(0) : new Thickness(12, 34, 0, 0);
             // Moins de place : pas de barre dans les lignes, le nom d'abord.
             sansBarres = forme == 1;
-            if (arbre != null) AfficherListe();
+            if (arbre != null) { MajLegende(); AfficherListe(); }
         }
 
         // ===================== Disques et analyse =====================
@@ -329,10 +329,8 @@ namespace Tweakium
             var pc = U.Texte(Math.Round(100.0 * d.Pris / d.Total) + " %", plein ? Coul.Orange : Coul.Sous, Police.Petit);
             pc.VerticalAlignment = VerticalAlignment.Center;
             U.Cellule(g, ic, 0); U.Cellule(g, nom, 1); U.Cellule(g, pc, 2);
-            var bp = new BarreProgression(6, 2);
+            var bp = BarrePart(d.Pris / (double)d.Total, Coul.P(plein ? Coul.Orange : Couleur));
             bp.Margin = new Thickness(0, 8, 0, 6);
-            bp.Background = Coul.P(Coul.BordMoyen);
-            bp.Poser(d.Pris / (double)d.Total, Couleur, plein ? Coul.Orange : null);
             Grid.SetRow(bp, 1); Grid.SetColumnSpan(bp, 3);
             g.Children.Add(bp);
             string reste = L.F("{0} libres sur {1}", U.Taille(d.Libre), U.Taille(d.Total));
@@ -348,6 +346,39 @@ namespace Tweakium
             b.Click += delegate { U.Proteger(delegate { if (!ouvert || arbre == null) Analyser(d); }); };
             return b;
         }
+
+        // Une part d'un tout : piste neutre, remplie jusqu'à « part ».
+        static Border BarrePart(double part, Brush couleur)
+        {
+            part = Math.Max(0, Math.Min(1, part));
+            var piste = new Border();
+            piste.Height = 6;
+            piste.CornerRadius = new CornerRadius(2);
+            piste.Background = Coul.P(Coul.BordMoyen);
+            piste.VerticalAlignment = VerticalAlignment.Center;
+            var g = new Grid();
+            foreach (double l in new[] { part, 1 - part })
+            {
+                var c = new ColumnDefinition();
+                c.Width = new GridLength(l, GridUnitType.Star);
+                g.ColumnDefinitions.Add(c);
+            }
+            var plein = new Border();
+            plein.CornerRadius = new CornerRadius(2);
+            plein.Background = couleur;
+            if (part > 0) plein.MinWidth = 2;
+            g.Children.Add(plein);
+            piste.Child = g;
+            return piste;
+        }
+
+        // « 1 170 056 fichiers », dans la langue affichée.
+        static string Nombre(int n, string un, string plusieurs)
+        {
+            string t = L.T(U.Pluriel(n, un, plusieurs)), brut = n.ToString();
+            return t.StartsWith(brut) ? n.ToString("N0", L.Culture) + t.Substring(brut.Length) : t;
+        }
+        static string Fichiers(int n) { return Nombre(n, "fichier", "fichiers"); }
 
         void Analyser(DisquePC d)
         {
@@ -411,7 +442,7 @@ namespace Tweakium
             if (suivi == null || disque == null) return;
             tEtat.Text = L.F("Lecture de {0}", disque.Lettre) + "…";
             int n = suivi.Elements;
-            string lus = L.T(U.Pluriel(n, "fichier lu", "fichiers lus"));
+            string lus = Nombre(n, "fichier lu", "fichiers lus");
             tSousEtat.Text = disque.Rapide ? lus : lus + " · " + L.T("ce disque n'est pas en NTFS : la lecture est plus longue");
             barre.Poser(suivi.Part, Couleur, null);
         }
@@ -440,9 +471,7 @@ namespace Tweakium
             if (boutonRelire == null) return;
             boutonRelire.IsEnabled = disque != null && !enAnalyse && !supprime;
             if (arbre == null) { Compteur.Text = ""; return; }
-            string t = L.T(U.Pluriel(arbre.Fichiers(arbre.R), "fichier", "fichiers"));
-            t = arbre.Fichiers(arbre.R).ToString("N0", L.Culture) + t.Substring(arbre.Fichiers(arbre.R).ToString().Length);
-            Compteur.Text = t + " · " + L.F("{0} pris", U.Taille(arbre.Pris)) + " · " + L.F("lu en {0} s", arbre.Secondes.ToString("0.0", L.Culture));
+            Compteur.Text = Fichiers(arbre.Fichiers(arbre.R)) + " · " + L.F("{0} pris", U.Taille(arbre.Pris)) + " · " + L.F("lu en {0} s", arbre.Secondes.ToString("0.0", L.Culture));
             Compteur.ToolTip = arbre.Refuses > 0 ? L.F("{0} dossiers protégés n'ont pas pu être lus.", arbre.Refuses) : null;
         }
 
@@ -473,7 +502,8 @@ namespace Tweakium
                 taille.FontSize = Police.Petit;
                 taille.FontWeight = FontWeights.SemiBold;
                 taille.Margin = new Thickness(8, 0, 0, 0);
-                sp.Children.Add(carre); sp.Children.Add(nom); sp.Children.Add(taille);
+                sp.Children.Add(carre); sp.Children.Add(nom);
+                if (!sansBarres) sp.Children.Add(taille); else r.ToolTip = taille.Text;
                 r.Content = sp;
                 r.Margin = new Thickness(0, 0, 6, 6);
                 r.IsChecked = typeVoulu == t;
@@ -559,7 +589,7 @@ namespace Tweakium
             U.Fond(delegate { l = a.PlusGros(type, q, MaxLignes, out n); }, delegate
             {
                 if (version != versionListe || l == null || !ReferenceEquals(a, arbre)) return;
-                if (q != null) titreListe.Text = n == 0 ? L.F("Rien ne s'appelle « {0} » sur ce disque", q) : L.T(U.Pluriel(n, "résultat", "résultats")) + " · " + q;
+                if (q != null) titreListe.Text = n == 0 ? L.F("Rien ne s'appelle « {0} » sur ce disque", q) : Nombre(n, "résultat", "résultats") + " · " + q;
                 Poser(l, n, l.Count > 0 ? a.Octets(l[0]) : 0, false);
             });
         }
@@ -572,7 +602,7 @@ namespace Tweakium
             {
                 long octets = l.Skip(MaxLignes).Sum(x => arbre.Octets(x));
                 int reste = total - Math.Min(MaxLignes, l.Count);
-                string t = L.T(U.Pluriel(reste, "autre élément, plus petit", "autres éléments, plus petits")) + (octets > 0 ? " · " + U.Taille(octets) : "");
+                string t = Nombre(reste, "autre élément, plus petit", "autres éléments, plus petits") + (octets > 0 ? " · " + U.Taille(octets) : "");
                 e.Add(new ElemVisuel(delegate { return Note(t); }));
             }
             // Pris selon Windows mais pas trouvé : dossiers refusés, copies de restauration.
@@ -655,7 +685,7 @@ namespace Tweakium
                 bool dossier = a.EstDossier(I);
                 var info = ReglesEspace.De(a, I);
                 bool barre = !page.sansBarres;
-                var g = U.Grille("30", "*", "Auto", barre ? "84" : "0", "Auto", "34");
+                var g = U.Grille("30", "*", "Auto", barre ? "84" : "0", "68", "34");
 
                 UIElement marque;
                 if (dossier) { var gl = U.Glyphe("E8B7", 16, Coul.Menu); gl.HorizontalAlignment = HorizontalAlignment.Left; marque = gl; }
@@ -691,9 +721,7 @@ namespace Tweakium
                 {
                     // Ce que c'est, sauf si le dossier ouvert le dit déjà pour tout ce qu'il contient.
                     bool dit = info.Texte != null && page.dossier != a.R && ReglesEspace.De(a, page.dossier).Texte == info.Texte;
-                    sous = U.Texte(!dit && info.Texte != null ? info.Texte : (dossier ? U.Pluriel(a.Fichiers(I), "fichier", "fichiers") : TypesFichiers.Noms[a.Type(I)]), Coul.Sous, Police.Petit);
-                    sous.TextWrapping = TextWrapping.NoWrap;
-                    sous.TextTrimming = TextTrimming.CharacterEllipsis;
+                    sous = U.NomBrut(!dit && info.Texte != null ? L.T(info.Texte) : dossier ? Fichiers(a.Fichiers(I)) : L.T(TypesFichiers.Noms[a.Type(I)]), Coul.Sous, Police.Petit);
                 }
                 sous.Margin = new Thickness(0, 1, 0, 0);
                 textes.Children.Add(nom);
@@ -701,27 +729,18 @@ namespace Tweakium
                 U.Cellule(g, textes, 1);
 
                 // La part du dossier ouvert (ou du plus gros fichier) : une barre neutre, la couleur est gardée pour les types.
-                var piste = new Border();
-                piste.Height = 6;
-                piste.CornerRadius = new CornerRadius(2);
-                piste.Background = Coul.P(Coul.BordMoyen);
-                piste.VerticalAlignment = VerticalAlignment.Center;
-                piste.Margin = new Thickness(0, 0, 8, 0);
-                double part = reference <= 0 ? 0 : Math.Min(1, a.Octets(I) / (double)reference);
-                var plein = new Border();
-                plein.CornerRadius = new CornerRadius(2);
-                plein.Background = Coul.P(Coul.Sous);
-                plein.HorizontalAlignment = HorizontalAlignment.Left;
-                plein.Width = Math.Round(76 * part);
-                piste.Child = plein;
-                if (barre) U.Cellule(g, piste, 3);
+                if (barre)
+                {
+                    var piste = BarrePart(reference <= 0 ? 0 : a.Octets(I) / (double)reference, Coul.P(Coul.Sous));
+                    piste.Margin = new Thickness(0, 0, 8, 0);
+                    U.Cellule(g, piste, 3);
+                }
 
                 var taille = U.Gras("", Coul.Texte, Police.Corps);
                 taille.Text = U.Taille(a.Octets(I));
                 taille.TextWrapping = TextWrapping.NoWrap;
                 taille.HorizontalAlignment = HorizontalAlignment.Right;
                 taille.VerticalAlignment = VerticalAlignment.Center;
-                taille.Margin = new Thickness(0, 0, 2, 0);
                 U.Cellule(g, taille, 4);
 
                 if (dossier && !a.EstLien(I) && a.Fichiers(I) > 0)
@@ -838,7 +857,7 @@ namespace Tweakium
             int parent = arbre.Parent(choisi);
             fChemin.Text = parent >= 0 ? arbre.Chemin(parent) : "";
             fTaille.Text = U.Taille(arbre.Octets(choisi));
-            string quoi = d ? L.T(U.Pluriel(arbre.Fichiers(choisi), "fichier", "fichiers")) : L.T(TypesFichiers.Noms[type]);
+            string quoi = d ? Fichiers(arbre.Fichiers(choisi)) : L.T(TypesFichiers.Noms[type]);
             fTexte.Text = info.Texte != null ? L.T(info.Texte) : quoi + " · " + L.F("{0} % de ce qui est pris sur ce disque", Pourcent(arbre.Octets(choisi)));
             if (info.Page != null)
             {
@@ -871,7 +890,7 @@ namespace Tweakium
             n.FontWeight = FontWeights.SemiBold;
             sp.Children.Add(n);
             var t = U.Texte("", Coul.Neutre, Police.Petit, new Thickness(0, 2, 0, 0));
-            t.Text = U.Taille(arbre.Octets(i)) + " · " + (arbre.EstDossier(i) ? L.T(U.Pluriel(arbre.Fichiers(i), "fichier", "fichiers")) : L.T(TypesFichiers.Noms[arbre.Type(i)]));
+            t.Text = U.Taille(arbre.Octets(i)) + " · " + (arbre.EstDossier(i) ? Fichiers(arbre.Fichiers(i)) : L.T(TypesFichiers.Noms[arbre.Type(i)]));
             sp.Children.Add(t);
             int p = arbre.Parent(i);
             if (p >= 0) { var c = U.NomBrut(arbre.Chemin(p), Coul.Discret, Police.Petit); c.Margin = new Thickness(0, 2, 0, 0); c.TextWrapping = TextWrapping.Wrap; sp.Children.Add(c); }
@@ -932,7 +951,7 @@ namespace Tweakium
             var c = new ContenuBoite();
             string nom = U.Resume(arbre.Nom(i), 60);
             int n = arbre.Fichiers(i);
-            string combien = U.Taille(arbre.Octets(i)) + (arbre.EstDossier(i) ? " · " + L.T(U.Pluriel(n, "fichier", "fichiers")) : "");
+            string combien = U.Taille(arbre.Octets(i)) + (arbre.EstDossier(i) ? " · " + Fichiers(n) : "");
             if (corbeille)
             {
                 c.Titre = "Vider la Corbeille ?";
