@@ -218,7 +218,7 @@ namespace Tweakium
         UIElement Fiche()
         {
             fiche = U.Carte(new Thickness(0, 12, 0, 0), new Thickness(14, 10, 14, 10));
-            fiche.MinHeight = 62;
+            fiche.MinHeight = 68;       // avec la date sous la taille : la hauteur ne change pas d'un choix à l'autre
             var g = U.Grille("Auto", "*", "Auto", "Auto");
             fIcone = new Border();
             fIcone.VerticalAlignment = VerticalAlignment.Center;
@@ -273,7 +273,7 @@ namespace Tweakium
             contenu.RowDefinitions.Clear();
             var conv = new GridLengthConverter();
             if (forme == 0) U.Lignes(contenu, "5*", "4*");
-            else foreach (string x in forme == 2 ? new[] { "6*", "7*" } : new[] { "*", "*" })
+            else foreach (string x in forme == 2 ? new[] { "4*", "5*" } : new[] { "*", "*" })
             {
                 var c = new ColumnDefinition();
                 c.Width = (GridLength)conv.ConvertFromInvariantString(x);
