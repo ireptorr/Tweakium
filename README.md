@@ -154,6 +154,7 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[Ultimate](https://github.com/FR33THYFR33THY/Ultimate)** by FR33THY, MIT license. Its tweaks became switches and Tools buttons; three scripts remain included, for specific games.
 - **"OPTI W11" pack** by [CAPET](https://www.youtube.com/user/capetlevrai): tweaks taken over and rewritten.
 - **[ThisIsWin11](https://github.com/builtbybel/ThisIsWin11)** by Builtbybel, MIT license: all its tweaks, plugins and scripts are rewritten in Tweakium.
+- **[Bloatynosy](https://github.com/builtbybel/Bloatynosy)** by Builtbybel, MIT license (the successor of ThisIsWin11): its newer ideas rewritten in Tweakium (Dynamic Lighting handed back to the RGB software, clipboard kept on the PC, Windows Spotlight off on the lock screen, more pins in Start, Edge sign-in, import and quick links, extra values for existing lines).
 - **[WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker)** by CrazyMax, MIT license: its block lists (firewall and hosts file).
 - **[Win11Debloat](https://github.com/Raphire/Win11Debloat)** by Raphire, MIT license: its tweaks, app lists and telemetry tasks are rewritten in Tweakium, and its empty Start menu template is used as is.
 - **[Windows-11-Fix-Tweaks](https://github.com/kubaam/Windows-11-Fix-Tweaks)** by kubaam, MIT license: three ideas rewritten in Tweakium (AutoRun blocked on every drive, the "All settings (God Mode)" shortcut, boot timers put back to Windows' own values from the Diagnostics page).

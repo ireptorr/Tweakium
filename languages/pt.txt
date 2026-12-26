@@ -369,7 +369,7 @@ Appliquer {*}	Aplicar {0}
 Appliqué	Aplicado
 Applis	Apps
 Applis Windows	Apps do Windows
-Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres.	Aplicativos de parceiros instalados ou fixados por padrão: Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink e outros.
+Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Photoshop Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres.	Aplicativos de parceiros instalados ou fixados por padrão: Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Photoshop Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink e outros.
 Applis du Store	Apps da Store
 Applis exemptées du blocage	Apps isentos do bloqueio
 Applis gérées par une entreprise	Aplicativos gerenciados por uma empresa
@@ -1346,7 +1346,7 @@ Copier vers {*} :\n\n{*}	Copiar para {0}:\n\n{1}
 Copier, ouvrir, supprimer	Copiar, abrir, excluir
 Copies hors connexion des dossiers réseau.	Cópias offline das pastas de rede.
 Copies, clés USB, Corbeille et fichiers inconnus.	Cópias, pen drives, Lixeira e arquivos desconhecidos.
-Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton de la barre des tâches et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	O Copilot é o assistente de IA (inteligência artificial) da Microsoft. Este ajuste tira o botão dele da barra de tarefas e ativa a regra oficial do Windows que o desliga. O aplicativo Copilot em si é removido à parte, em Aplicativos do Windows.
+Copilot est l'assistant d'IA (intelligence artificielle) de Microsoft. Ce réglage retire son bouton et l'appli Copilot épinglée de la barre des tâches, ses suggestions, « Demander à Copilot » dans le clic droit, et active la règle officielle de Windows qui le coupe. L'appli Copilot elle-même se supprime à part, dans Applis Windows.	O Copilot é o assistente de IA (inteligência artificial) da Microsoft. Este ajuste tira o botão dele e o aplicativo Copilot fixado da barra de tarefas, as sugestões dele, «Perguntar ao Copilot» no menu do botão direito, e ativa a regra oficial do Windows que o desliga. O aplicativo Copilot em si é removido à parte, em Aplicativos do Windows.
 Copilot est l'assistant à intelligence artificielle de Microsoft.	O Copilot é o assistente de inteligência artificial da Microsoft.
 Copilot et IA	Copilot e IA
 Copilot, Recall et les autres fonctions d'IA.	Copilot, Recall e as outras funções de IA.
@@ -1376,7 +1376,7 @@ Coupe dans Edge : télémétrie, achats, récompenses, collections, widgets, acc
 Coupe l'espace de travail pour les stylets (notes manuscrites, captures annotées).	Desliga o espaço de trabalho para canetas (notas à mão, capturas anotadas).
 Coupe l'option « Recevoir les dernières mises à jour dès qu'elles sont disponibles » de Windows Update. Les nouvelles fonctions arrivent alors avec les mises à jour normales, une fois testées par plus de monde, au lieu d'être installées dès leur sortie.	Desliga a opção «Receba as atualizações mais recentes assim que estiverem disponíveis» do Windows Update. As novas funções chegam com as atualizações normais, já testadas por mais gente, em vez de serem instaladas logo no lançamento.
 Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc.	Desliga a captura de vídeo em segundo plano do Windows, também por política (uma atualização não consegue religá-la). Não impede o ShadowPlay da Nvidia, o OBS etc.
-Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie, l'envoi d'échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Desliga a telemetria, o identificador de publicidade, os pedidos de opinião, a coleta de digitação, o envio de amostras ao Defender e a telemetria do PowerShell 7. Também desativa o DiagTrack e o serviço de relatórios de erros (WerSvc).
+Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Desliga a telemetria, o identificador de publicidade, os pedidos de opinião, a coleta de digitação e a telemetria do PowerShell 7. Também desativa o DiagTrack e o serviço de relatórios de erros (WerSvc).
 Coupe la vérification de licence et l'envoi de données.	Corta a verificação de licença e o envio de dados.
 Coupe le Mode Jeu de Windows. Déconseillé pour un PC de jeu.	Desliga o Modo de Jogo do Windows. Não recomendado para um PC de jogos.
 Coupe le lancer de rayons DirectX pour ce profil.	Desativa o ray tracing DirectX para este perfil.
@@ -1385,7 +1385,7 @@ Coupe le « Multiplane Overlay » (MPO), une fonction d'affichage de Windows con
 Coupe le « Multiplane Overlay » (une fonction d'affichage de Windows) avec les deux réglages connus au lieu d'un seul.	Desliga o «Multiplane Overlay» (uma função de exibição do Windows) com os dois ajustes conhecidos em vez de um só.
 Coupe les animations, les ombres et les transparences de Windows pour un affichage plus simple.	Desliga as animações, sombras e transparências do Windows para uma exibição mais simples.
 Coupe les fonctions d'IA (intelligence artificielle) de Firefox : le chatbot de la barre latérale, les résumés dans les aperçus de liens, le rangement « intelligent » des onglets, la description automatique des images dans les PDF et la reconnaissance vocale. Les modèles d'IA déjà téléchargés sont effacés. La traduction des pages, faite sur ton PC, reste disponible.	Desliga as funções de IA (inteligência artificial) do Firefox: o chatbot da barra lateral, os resumos nas prévias de links, a organização «inteligente» das abas, a descrição automática de imagens nos PDF e o reconhecimento de voz. Os modelos de IA já baixados são apagados. A tradução de páginas, feita no seu PC, continua disponível.
-Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison d'onglets ; les thèmes créés par IA ; le remplissage des formulaires par IA et l'IA des outils pour développeurs.	Desliga as funções de IA (inteligência artificial) do Google no Chrome: o Gemini, o assistente que lê a página aberta e pode agir nela; o «modo IA» na barra de endereço, com o compartilhamento das suas abas e as IAs de outras empresas que podem ser conectadas; as sugestões de IA que aparecem sozinhas; a ajuda para escrever e o ditado; a comparação de abas; os temas criados por IA; o preenchimento de formulários por IA e a IA das ferramentas para desenvolvedores.
+Coupe les fonctions d'IA (intelligence artificielle) de Google dans Chrome : Gemini, l'assistant qui lit la page ouverte et peut agir dessus ; le « mode IA » dans la barre d'adresse, avec le partage de tes onglets et les IA d'autres sociétés qu'on peut y brancher ; les suggestions d'IA qui s'affichent d'elles-mêmes ; l'aide à l'écriture et la dictée ; la comparaison et le rangement automatique des onglets ; la recherche par IA dans l'historique ; les thèmes créés par IA ; le remplissage et les prédictions des formulaires par IA et l'IA des outils pour développeurs.	Desliga as funções de IA (inteligência artificial) do Google no Chrome: o Gemini, o assistente que lê a página aberta e pode agir nela; o «modo IA» na barra de endereço, com o compartilhamento das suas abas e as IAs de outras empresas que podem ser conectadas; as sugestões de IA que aparecem sozinhas; a ajuda para escrever e o ditado; a comparação e a organização automática de abas; a pesquisa por IA no histórico; os temas criados por IA; o preenchimento e as previsões de formulários por IA e a IA das ferramentas para desenvolvedores.
 Coupe les messages qui poussent les services de Microsoft : conseils et recommandations, « fais d'Edge ton navigateur par défaut », « ouvre tes PDF avec Edge », le bouton d'abonnement Adobe Acrobat dans les PDF, la promotion des versions d'essai (Insider) et la barre de recherche Edge sur le Bureau.	Desliga as mensagens que empurram os serviços da Microsoft: dicas e recomendações, «faça do Edge seu navegador padrão», «abra seus PDF com o Edge», o botão de assinatura do Adobe Acrobat nos PDF, a promoção das versões de teste (Insider) e a barra de pesquisa do Edge na área de trabalho.
 Coupe les récompenses, l'IA Leo, le portefeuille crypto et le VPN de Brave.	Desliga as recompensas, a IA Leo, a carteira de cripto e a VPN do Brave.
 Coupe télémétrie, achats, récompenses, collections et popups d'Edge par stratégies.	Desliga telemetria, compras, recompensas, coleções e pop-ups do Edge por políticas.
@@ -1707,7 +1707,7 @@ Désactivé, sauf si tu utilises le MSAA dans un jeu	Desativado, a não ser que 
 Désactivée	Desativada
 Désinstallation de « {*} » : {*}. Sauvegarde : {*}	Desinstalação de «{0}»: {1}. Backup: {2}
 Désinstalle OneDrive, l'empêche de revenir et le retire de l'Explorateur. Tes fichiers déjà sur le PC sont gardés.	Desinstala o OneDrive, impede que ele volte e o tira do Explorador. Seus arquivos que já estão no PC são mantidos.
-Désinstalle OneDrive, le stockage en ligne de Microsoft, en gardant d'abord une copie de tes fichiers OneDrive sur le PC.	Desinstala o OneDrive, o armazenamento online da Microsoft, guardando antes uma cópia dos seus arquivos do OneDrive no PC.
+Désinstalle OneDrive, le stockage en ligne de Microsoft, en gardant d'abord une copie de tes fichiers OneDrive sur le PC. Il ne se réinstalle pas non plus pour les comptes créés ensuite.	Desinstala o OneDrive, o armazenamento online da Microsoft, guardando antes uma cópia dos seus arquivos do OneDrive no PC. Ele também não é reinstalado nas contas criadas depois.
 Désinstalle le navigateur Microsoft Edge. WebView2, la brique dont beaucoup de programmes ont besoin pour afficher leurs fenêtres, est gardée.	Desinstala o navegador Microsoft Edge. O WebView2, a peça que muitos programas precisam para exibir suas janelas, é mantido.
 Désinstalle proprement le pilote graphique, en mode sans échec.	Desinstala o driver de vídeo de forma limpa, no modo de segurança.
 Désinstaller	Desinstalar
@@ -3204,7 +3204,7 @@ Moins de processeur réservé aux tâches de fond.	Menos processador reservado p
 Moins de processus Edge cachés en mémoire.	Menos processos ocultos do Edge na memória.
 Moins de protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) refusent de lancer le jeu sans elle.	Menos proteção contra drivers maliciosos. Alguns anticheats (FACEIT, Vanguard conforme a versão) se recusam a abrir o jogo sem ela.
 Moins de pubs et de pisteurs, sur toutes tes applis.	Menos anúncios e rastreadores, em todos os seus apps.
-Moins de traces en cas de plantage. Defender n'envoie plus d'échantillons suspects à Microsoft (sa protection cloud reste active).	Menos rastros em caso de travamento. O Defender não envia mais amostras suspeitas à Microsoft (a proteção na nuvem continua ativa).
+Moins de traces en cas de plantage.	Menos rastros em caso de travamento.
 Moins de traces pour comprendre un plantage. Éteins l'interrupteur le temps d'enquêter si ton PC se fige.	Menos rastros para entender um travamento. Desligue o interruptor enquanto investiga se seu PC travar.
 Moins de travail pour le disque et le processeur.	Menos trabalho para o disco e o processador.
 Moins de tâches cachées qui travaillent pour Microsoft.	Menos tarefas ocultas trabalhando para a Microsoft.
@@ -3782,7 +3782,7 @@ Plus de chatbot ni de résumé par IA dans Firefox.	Sem chatbot nem resumo por I
 Plus de chatbot ni de résumés, la traduction reste.	Sem chatbot nem resumos, a tradução fica.
 Plus de choix du Wi-Fi avant de se connecter.	Sem escolher o Wi-Fi antes de entrar.
 Plus de colonnes spéciales pour la musique ou les photos.	Sem colunas especiais para música ou fotos.
-Plus de colonnes spéciales pour la musique ou les photos. Les affichages déjà mémorisés des dossiers sont remis à zéro, et éteindre l'interrupteur ne les ramène pas.	Sem colunas especiais para música ou fotos. As exibições já memorizadas das pastas são zeradas, e desligar o interruptor não as traz de volta.
+Plus de colonnes spéciales pour la musique ou les photos. Les affichages déjà mémorisés des dossiers sont remis à zéro ; éteindre l'interrupteur les remet comme avant.	Sem colunas especiais para música ou fotos. As exibições já memorizadas das pastas são zeradas; desligar o interruptor as deixa como antes.
 Plus de comparaison de prix, de coupons ni de points Rewards dans Edge.	Sem comparação de preços, cupons nem pontos Rewards no Edge.
 Plus de connexion par empreinte ni par visage. Le code PIN marche toujours.	Sem login por digital nem por rosto. O PIN continua funcionando.
 Plus de connexion par le visage ni l'empreinte.	Sem entrar com o rosto nem a digital.
@@ -4365,7 +4365,7 @@ Retire l'option du clic droit qui envoie une image à un service de recherche vi
 Retire l'option et le composant Tor.	Remove a opção e o componente Tor.
 Retire l'option et ses invitations.	Remove a opção e os convites.
 Retire la Galerie de photos de la colonne de gauche de l'Explorateur.	Tira a Galeria de fotos da coluna esquerda do Explorador.
-Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA et les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft).	Tira a barra lateral direita do Edge (Copilot, pesquisa, ferramentas) e desliga as funções de IA (inteligência artificial): o Copilot que lê a página aberta, o Copilot na página Nova guia, a ajuda para escrever, a pesquisa «inteligente» no histórico, os temas criados por IA e as sugestões de grupos de guias (que enviam suas guias abertas à Microsoft).
+Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA, les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft) et, avec un compte de travail, le partage de ton historique avec la recherche Copilot.	Tira a barra lateral direita do Edge (Copilot, pesquisa, ferramentas) e desliga as funções de IA (inteligência artificial): o Copilot que lê a página aberta, o Copilot na página Nova guia, a ajuda para escrever, a pesquisa «inteligente» no histórico, os temas criados por IA, as sugestões de grupos de guias (que enviam suas guias abertas à Microsoft) e, com uma conta de trabalho, o envio do seu histórico para a pesquisa do Copilot.
 Retire la fonction et son bouton.	Remove a função e o botão.
 Retire la loupe et la zone de recherche de la barre des tâches.	Tira a lupa e a caixa de pesquisa da barra de tarefas.
 Retire la partie « Recommandé » du menu Démarrer (fichiers récents et applis suggérées).	Tira a parte «Recomendados» do menu Iniciar (arquivos recentes e aplicativos sugeridos).
@@ -4476,7 +4476,7 @@ Rien n'a été fait : le détail est dans le journal en bas.	Nada foi feito: o d
 Rien n'est encore changé sur ce PC. Tout ce que Tweakium fera sera noté ici, avec Annuler.	Nada foi alterado neste PC ainda. Tudo o que o Tweakium fizer será anotado aqui, com Desfazer.
 Rien n'est supprimé : c'est une copie. La liste des applis sert à les réinstaller d'un coup avec winget (page Après réinstallation).	Nada é apagado: é uma cópia. A lista de aplicativos serve para reinstalá-los de uma vez com winget (página Depois de reinstalar).
 Rien ne se lance avec Windows en dehors de Windows lui-même.	Nada inicia com o Windows além do próprio Windows.
-Rien pour le jeu. L'antivirus continue de te protéger en ligne, mais n'envoie plus de fichiers suspects à Microsoft pour analyse.	Nada para jogos. O antivírus continua protegendo você online, mas não envia mais arquivos suspeitos à Microsoft para análise.
+Rien pour le jeu. L'antivirus n'est pas touché : il envoie toujours les fichiers suspects à Microsoft pour les analyser.	Nada para jogos. O antivírus não é alterado: ele continua enviando arquivos suspeitos à Microsoft para análise.
 Rien pour tes mots de passe. Les clés d'accès déjà créées marchent encore : pour ne plus voir la fenêtre, connecte-toi autrement puis supprime l'ancienne clé dans les réglages du site.	Nada para suas senhas. As chaves de acesso já criadas continuam funcionando: para não ver mais a janela, entre de outra forma e apague a chave antiga nas configurações do site.
 Rien pour un usage personnel. Le contrôle parental de Windows ne marche plus.	Nada para uso pessoal. O controle dos pais do Windows deixa de funcionar.
 Rien sans Bureau à distance.	Nada sem Área de Trabalho Remota.
@@ -5764,7 +5764,7 @@ Vérifie les licences des applis et jeux du Store.	Verifica as licenças de apps
 Vérifie que Windows n'a pas été modifié.	Verifica se o Windows não foi modificado.
 Vérifier	Verificar
 Vérifier et réparer Windows (SFC + DISM)	Verificar e reparar o Windows (SFC + DISM)
-Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), SFC puis DISM vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.	Verificar e reparar o Windows?\n\nchkdsk (só leitura), SFC e depois DISM verificam os arquivos do sistema e reparam os danificados. 10 a 30 minutos.\n\nNada abre: o progresso aparece no registro de baixo. Você pode continuar usando o PC.
+Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), DISM puis SFC vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.	Verificar e reparar o Windows?\n\nchkdsk (só leitura), DISM e depois SFC verificam os arquivos do sistema e reparam os danificados. 10 a 30 minutos.\n\nNada abre: o progresso aparece no registro de baixo. Você pode continuar usando o PC.
 Vérifier les blocs défectueux (long)	Verificar setores defeituosos (demorado)
 Vérifier winget	Verificar o winget
 W32Time	W32Time
@@ -5962,7 +5962,7 @@ ce réglage	este ajuste
 ces {*} réglages	estes {0} ajustes
 ces {*} services :	estes {0} serviços:
 chemin protégé, laissé en place	caminho protegido, mantido
-chkdsk en lecture, SFC et DISM (WinUtil « System Corruption Scan »). 10 à 30 minutes.	chkdsk em leitura, SFC e DISM (WinUtil «System Corruption Scan»). De 10 a 30 minutos.
+chkdsk en lecture, puis DISM répare l'image de Windows et SFC les fichiers (WinUtil « System Corruption Scan »). 10 à 30 minutes.	chkdsk em leitura, depois o DISM repara a imagem do Windows e o SFC os arquivos (WinUtil «System Corruption Scan»). De 10 a 30 minutos.
 chose	coisa
 choses	coisas
 clé inaccessible : {*}	chave inacessível: {0}
@@ -7722,6 +7722,87 @@ Minuterie du démarrage remise comme Windows d'origine : {*} (avant : {*}). Pour
 Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Temporizador de inicialização {0}: o bcdedit recusou (código {1}).
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Ideias reescritas aqui: a reprodução automática bloqueada em todas as unidades, o atalho "Todas as configurações (Modo Deus)" e os temporizadores de inicialização de volta aos valores do Windows (página Diagnóstico).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Temporizadores de inicialização alterados por outra ferramenta: Definido aqui: {0}. O Windows nunca define esses valores sozinho: um script ou uma ferramenta de otimização fez isso. Nenhuma medição independente encontra ganho, e forçar o relógio HPET (useplatformclock) pode causar engasgos nos jogos.
+Couper l'éclairage dynamique de Windows	Desligar a iluminação dinâmica do Windows
+Windows 11 peut piloter lui-même les lumières RGB du clavier, de la souris et du boîtier (« Éclairage dynamique »). Ce réglage le coupe et rend la main au logiciel de la marque : les deux ne se disputent plus les couleurs.	O Windows 11 pode controlar sozinho as luzes RGB do teclado, do mouse e do gabinete («Iluminação dinâmica»). Este ajuste a desliga e devolve o controle ao software da marca: os dois não brigam mais pelas cores.
+Ceux qui règlent leurs lumières RGB avec le logiciel de la marque (iCUE, G HUB, Synapse, Armoury Crate…).	Quem ajusta as luzes RGB com o software da marca (iCUE, G HUB, Synapse, Armoury Crate…).
+Les lumières ne se règlent plus depuis les Paramètres de Windows, ni selon l'appli ouverte.	As luzes não são mais ajustadas pelas Configurações do Windows nem conforme o aplicativo aberto.
+Le logiciel de ta marque garde la main sur tes lumières RGB.	O software da sua marca mantém o controle das suas luzes RGB.
+Garder le presse-papiers sur ce PC	Manter a área de transferência neste PC
+Ce que tu copies ne passe plus par ton compte Microsoft pour aller sur tes autres appareils. L'historique du presse-papiers (Windows + V) marche toujours, sur ce PC.	O que você copia não passa mais pela sua conta Microsoft para ir aos seus outros aparelhos. O histórico da área de transferência (Windows + V) continua funcionando, neste PC.
+Pour toi si tu ne colles pas ailleurs (autre PC, téléphone) ce que tu as copié ici.	Para você se não cola em outro lugar (outro PC, celular) o que copiou aqui.
+Plus de copier sur un appareil pour coller sur un autre.	Não dá mais para copiar num aparelho e colar em outro.
+Ce que tu copies ne part plus dans le cloud de Microsoft.	O que você copia não vai mais para a nuvem da Microsoft.
+Identifiant publicitaire et expériences personnalisées coupés pour tous les comptes	ID de publicidade e experiências personalizadas desligados para todas as contas
+Plus de photos « Windows à la une » sur l'écran de verrouillage	Sem fotos do «Windows em destaque» na tela de bloqueio
+L'écran de verrouillage ne télécharge plus chaque jour une photo de Microsoft avec ses textes : il garde une image fixe, que tu choisis dans Paramètres > Personnalisation > Écran de verrouillage.	A tela de bloqueio não baixa mais todo dia uma foto da Microsoft com seus textos: ela mantém uma imagem fixa, que você escolhe em Configurações > Personalização > Tela de bloqueio.
+Ceux qui préfèrent leur propre image, ou un écran de verrouillage sans contenu de Microsoft.	Quem prefere a própria imagem, ou uma tela de bloqueio sem conteúdo da Microsoft.
+Plus de nouvelle photo chaque jour sur l'écran de verrouillage.	Não há mais foto nova todo dia na tela de bloqueio.
+Une image fixe au lieu des photos du jour de Microsoft.	Uma imagem fixa no lugar das fotos do dia da Microsoft.
+Peu utile : l'écran de verrouillage est déjà retiré.	Pouco útil: a tela de bloqueio já foi removida.
+Plus d'applis épinglées dans le menu Démarrer	Mais aplicativos fixados no menu Iniciar
+Choisit la disposition « Plus d'épingles » du menu Démarrer : une rangée d'applis épinglées en plus, et moins de place pour la partie « Recommandé ».	Escolhe o layout «Mais itens fixados» do menu Iniciar: uma fileira a mais de aplicativos fixados e menos espaço para a parte «Recomendado».
+Ceux qui lancent leurs applis depuis les épingles du menu Démarrer.	Quem abre os aplicativos pelos itens fixados do menu Iniciar.
+Moins de fichiers récents et de recommandations visibles dans le menu Démarrer.	Menos arquivos recentes e recomendações visíveis no menu Iniciar.
+Une rangée d'épingles en plus, moins de recommandations.	Uma fileira a mais de itens fixados, menos recomendações.
+Panneau du téléphone fermé dans le menu Démarrer	Painel do celular fechado no menu Iniciar
+Ouvrir l'ancien Bloc-notes	Abrir o Bloco de Notas antigo
+Quand un programme ou la commande « notepad » (Windows + R) ouvre le Bloc-notes, c'est l'ancien qui s'ouvre : instantané, sans onglets, sans Copilot ni compte. Le nouveau reste dans le menu Démarrer, et tes fichiers .txt s'ouvrent toujours avec l'appli choisie dans Applications par défaut.	Quando um programa ou o comando «notepad» (Windows + R) abre o Bloco de Notas, é o antigo que abre: instantâneo, sem guias, sem Copilot nem conta. O novo continua no menu Iniciar, e seus arquivos .txt continuam abrindo com o aplicativo escolhido em Aplicativos padrão.
+Ceux qui préfèrent le Bloc-notes classique, plus léger.	Quem prefere o Bloco de Notas clássico, mais leve.
+Pas d'onglets ni de brouillons gardés quand c'est l'ancien qui s'ouvre. S'il manque à ce Windows, il est ajouté par Windows Update (fonction « Bloc-notes (système) ») et reste installé si tu éteins l'interrupteur.	Sem guias nem rascunhos salvos quando é o antigo que abre. Se faltar neste Windows, ele é adicionado pelo Windows Update (recurso «Bloco de Notas (sistema)») e continua instalado se você desligar o interruptor.
+L'ancien Bloc-notes, plus léger, au lieu du nouveau.	O Bloco de Notas antigo, mais leve, no lugar do novo.
+Ancien Bloc-notes absent : ajout de la fonction « Bloc-notes (système) » de Windows…	Bloco de Notas antigo ausente: adicionando o recurso «Bloco de Notas (sistema)» do Windows…
+Windows n'a pas pu ajouter l'ancien Bloc-notes.	O Windows não conseguiu adicionar o Bloco de Notas antigo.
+Le nouveau Bloc-notes ne prend pas la place de l'ancien sur ce PC : rien à changer.	O novo Bloco de Notas não ocupa o lugar do antigo neste PC: nada a mudar.
+Edge ne reprend plus les données de Chrome à chaque lancement	O Edge não importa mais os dados do Chrome a cada abertura
+Edge peut proposer de copier tes favoris, mots de passe et historique de Chrome, puis le refaire à chaque ouverture. Ce réglage coupe cette copie automatique.	O Edge pode oferecer copiar seus favoritos, senhas e histórico do Chrome e depois repetir isso a cada abertura. Este ajuste desliga essa cópia automática.
+Rien. Tu peux toujours importer tes données une fois, à la main, dans les paramètres d'Edge.	Nada. Você ainda pode importar seus dados uma vez, manualmente, nas configurações do Edge.
+Plus de copie de Chrome vers Edge à chaque ouverture.	Não há mais cópia do Chrome para o Edge a cada abertura.
+Interdire la connexion à un compte dans Edge	Impedir o login em uma conta no Edge
+Personne ne peut se connecter à un compte Microsoft ou professionnel dans Edge : rien n'est synchronisé ni relié à un compte, Edge reste un navigateur local.	Ninguém pode entrar em uma conta Microsoft ou de trabalho no Edge: nada é sincronizado nem ligado a uma conta, o Edge continua um navegador local.
+Ceux qui utilisent Edge sans compte, ou seulement pour dépanner.	Quem usa o Edge sem conta, ou só para quebrar um galho.
+Plus de synchronisation des favoris, mots de passe et onglets entre tes appareils, ni de connexion automatique aux sites de Microsoft dans Edge.	Não há mais sincronização de favoritos, senhas e guias entre seus aparelhos, nem login automático nos sites da Microsoft no Edge.
+Edge sans compte : rien n'est synchronisé.	Edge sem conta: nada é sincronizado.
+Masquer les liens rapides du Nouvel onglet d'Edge	Ocultar os links rápidos da Nova guia do Edge
+La page Nouvel onglet d'Edge n'affiche plus sa rangée de liens rapides (sites épinglés et sites sponsorisés), ni les sites les plus visités sous la barre de recherche.	A página Nova guia do Edge não mostra mais a fileira de links rápidos (sites fixados e patrocinados) nem os sites mais visitados abaixo da barra de pesquisa.
+Ceux qui veulent un Nouvel onglet avec seulement la recherche.	Quem quer uma Nova guia só com a pesquisa.
+Tes propres liens rapides disparaissent aussi du Nouvel onglet. Tes favoris ne sont pas touchés.	Seus próprios links rápidos também somem da Nova guia. Seus favoritos não são tocados.
+Un Nouvel onglet avec seulement la recherche.	Uma Nova guia só com a pesquisa.
+Télémétrie des applications et langues données aux sites	Telemetria dos aplicativos e idiomas dados aos sites
+Rien de visible. Si le Store se comporte mal, éteins l'interrupteur.	Nada visível. Se a Store se comportar mal, desligue o interruptor.
+Copie des affichages de dossiers impossible : l'annulation ne pourra pas les remettre.	Não foi possível copiar as exibições das pastas: desfazer não poderá restaurá-las.
+{*} contient d'autres clés : affichages non remis.	{0} contém outras chaves: exibições não restauradas.
+Affichages de dossiers ({*}) : reg import a refusé (code {*}).	Exibições de pastas ({0}): reg import recusou (código {1}).
+Krita (Image Editor)	Krita (editor de imagens)
+Navigateur de DuckDuckGo pensé pour protéger tes données : recherche privée, blocage des traqueurs et des pubs (même sur YouTube), IA privée et facultative.	Navegador do DuckDuckGo feito para proteger seus dados: pesquisa privada, bloqueio de rastreadores e anúncios (até no YouTube), IA privada e opcional.
+Logiciel de dessin et de peinture numérique libre, pour l'illustration, la bande dessinée et les textures.	Programa livre de desenho e pintura digital, para ilustração, quadrinhos e texturas.
+Montre ce qui prend de la place sur tes disques, en liste et en carte de couleurs, et aide à faire le ménage.	Mostra o que ocupa espaço nos seus discos, em lista e em mapa de cores, e ajuda a fazer a limpeza.
+rBAR : mode	rBAR: modo
+Prudent (le mode normal) ou Optimisé : le pilote gère la mémoire de façon plus agressive, comme Nvidia le fait pour les jeux de sa liste.	Prudente (o modo normal) ou Otimizado: o driver gerencia a memória de forma mais agressiva, como a Nvidia faz para os jogos da lista dela.
+Shader Heap : mémoire réservée aux shaders	Shader Heap: memória reservada para os shaders
+Laisse « Par défaut » : le pilote choisit seul. À augmenter seulement si un jeu DirectX 12 ou Vulkan plante faute de place pour ses shaders.	Deixe em «Padrão»: o driver escolhe sozinho. Aumente só se um jogo DirectX 12 ou Vulkan travar por falta de espaço para os shaders.
+Prudent	Prudente
+Optimisé	Otimizado
+builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). Le successeur de ThisIsWin11 : ses idées récentes réécrites ici (éclairage dynamique, presse-papiers dans le cloud, Windows à la une sur l'écran de verrouillage, menu Démarrer, connexion, import et liens rapides d'Edge) et des valeurs ajoutées à des réglages existants.	builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). O sucessor do ThisIsWin11: suas ideias recentes reescritas aqui (iluminação dinâmica, área de transferência na nuvem, Windows em destaque na tela de bloqueio, menu Iniciar, login, importação e links rápidos do Edge) e valores adicionados a ajustes existentes.
+Couper l'envoi des fichiers suspects à Microsoft (Defender)	Parar de enviar arquivos suspeitos à Microsoft (Defender)
+Quand l'antivirus de Windows trouve un fichier qu'il ne connaît pas, il en envoie une copie à Microsoft pour l'analyser. Ce réglage coupe cet envoi : le fichier reste sur ton PC. C'est l'option « Envoi automatique d'échantillons » de Sécurité Windows, que tu peux toujours changer là-bas.	Quando o antivírus do Windows encontra um arquivo que não conhece, ele envia uma cópia à Microsoft para análise. Este ajuste corta esse envio: o arquivo fica no seu PC. É a opção “Envio automático de amostra” da Segurança do Windows, que você ainda pode mudar lá.
+Ceux qui ne veulent qu'aucun de leurs fichiers parte chez Microsoft, même suspect.	Quem não quer que nenhum arquivo seu vá para a Microsoft, mesmo suspeito.
+Defender protège moins bien : le « blocage dès la première détection », qui arrête en quelques secondes un programme malveillant tout nouveau, est coupé avec l'envoi. Les mises à jour de l'antivirus et la protection en temps réel restent. Sans effet si tu utilises un autre antivirus.	O Defender protege menos: o “bloqueio à primeira vista”, que impede em poucos segundos um programa malicioso totalmente novo, é desligado junto com o envio. As atualizações do antivírus e a proteção em tempo real continuam. Sem efeito se você usa outro antivírus.
+Tes fichiers suspects restent sur ton PC, mais Defender bloque moins vite.	Seus arquivos suspeitos ficam no seu PC, mas o Defender bloqueia mais devagar.
+L'antivirus de Windows ne tourne pas sur ce PC : rien à changer.	O antivírus do Windows não está rodando neste PC: nada a mudar.
+L'antivirus de Windows ne tourne pas sur ce PC : rien à remettre.	O antivírus do Windows não está rodando neste PC: nada a restaurar.
+Defender ne bloque plus en quelques secondes un programme malveillant tout nouveau.	O Defender não impede mais em poucos segundos um programa malicioso totalmente novo.
+L'envoi des fichiers suspects par Defender, coupé avec la télémétrie, a maintenant sa propre ligne (Sécurité > Defender et protections).	O envio de arquivos suspeitos do Defender, desligado com a telemetria, agora tem sua própria linha (Segurança > Defender e proteções).
+Envoi des échantillons de Defender : reprise de l'état impossible ({*}).	Envio de amostras do Defender: não foi possível recuperar o estado ({0}).
+OneDrive ne s'installe plus pour les nouveaux comptes	O OneDrive não é mais instalado nas contas novas
+Retire OneDriveSetup de la clé Run du profil des nouveaux comptes.	Remove o OneDriveSetup da chave Run do perfil das contas novas.
+Profil des nouveaux comptes introuvable : rien à changer.	Perfil das contas novas não encontrado: nada a mudar.
+Profil des nouveaux comptes illisible (reg load, code {*}) : rien à changer.	Perfil das contas novas ilegível (reg load, código {0}): nada a mudar.
+Le profil des nouveaux comptes reste ouvert jusqu'au prochain redémarrage (reg unload, code {*}).	O perfil das contas novas fica aberto até a próxima reinicialização (reg unload, código {0}).
+OneDrive ne s'installera plus pour les nouveaux comptes de ce PC.	O OneDrive não será mais instalado nas contas novas deste PC.
+24 Go	24 GB
+32 Go	32 GB
+48 Go	48 GB
+64 Go	64 GB
 Espace disque	Espaço em disco
 Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	O que ocupa espaço nos seus discos. Quanto maior o bloco, mais ele ocupa.
 Chercher dans ce disque…  (Ctrl+F)	Buscar neste disco…  (Ctrl+F)

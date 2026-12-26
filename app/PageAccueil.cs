@@ -772,7 +772,7 @@ namespace Tweakium
         {
             if (tuilesOccupees.Contains("Reparer")) { Journal.Ecrire("La réparation de Windows est déjà en cours : suis-la dans le journal en bas.", "Attention"); return; }
             if (!Cat.Actions.Any(a => a.Nom == ActionReparer)) { Journal.Ecrire("Action « " + ActionReparer + " » introuvable.", "Erreur"); return; }
-            if (!U.Oui("Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), SFC puis DISM vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.")) return;
+            if (!U.Oui("Vérifier et réparer Windows ?\n\nchkdsk (lecture seule), DISM puis SFC vérifient les fichiers système et réparent ceux qui sont abîmés. 10 à 30 minutes.\n\nRien ne s'ouvre : l'avancement s'affiche dans le journal en bas. Tu peux continuer à utiliser le PC.")) return;
             if (!Programme.Simulation)
             {
                 tuilesOccupees.Add("Reparer");

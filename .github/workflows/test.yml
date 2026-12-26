@@ -48,6 +48,9 @@ on:
       titlebar:
         description: "before-after = drive the window of main then of this branch with the real mouse and keyboard (title bar, maximize, Snap, double-click, drag, resize, Win+arrows, right-click menus, startup screen) and print real screen images (runs only that test)"
         default: ""
+      hex:
+        description: "yes = print the requested screenshots in hexadecimal (IMAGEHEX|name|hex) instead of base64. GitHub hides every secret it finds in the log: a long base64 line can contain a short one by chance, and that image is then cut"
+        default: "no"
 
 permissions:
   contents: read
@@ -253,6 +256,180 @@ jobs:
           if ((Lire '29') -ne '') { throw 'The Windows default was not put back.' }
           Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
           Write-Host 'Shortcut arrows: icon, apply, undo, move from 1.0 and Windows default all OK.'
+      - name: Settings changed by the source watch (really applied, then undone after Tweakium is opened again, on this machine)
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          . "$PWD\engine\Tweakium.ps1" -Moteur
+          $ErrorActionPreference = 'Stop'
+          $Script:PointSession = $true   # no restore point on this machine
+          function Rouvrir { Save-Etat; $Script:Etat = Read-Etat }   # as if Tweakium was closed and opened again (data read back from etat.json)
+          function Valeur([string]$cle, [string]$nom) { $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue; if ($k) { $k.GetValue($nom, $null, 'DoNotExpandEnvironmentNames') } }
+          function Refus([string]$p) {
+            $tous = [Security.Principal.SecurityIdentifier]::new('S-1-1-0')
+            @((Get-Acl -LiteralPath $p).GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.AccessControlType -eq 'Deny' -and $_.IdentityReference -eq $tous }).Count -gt 0
+          }
+          # 1. Classic Notepad: the new Notepad's redirects (Image File Execution Options filters, as Windows 11 writes
+          #    them, without UseFilter so nothing is really redirected here) and its App Paths entry for this user.
+          $exe = "$env:SystemRoot\System32\notepad.exe"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "$exe is missing on this machine." }
+          $ifeo = $Script:CleBlocNotesIfeo; $app = $Script:CleBlocNotesAppPaths
+          $ifeoAvant = Test-Path -LiteralPath $ifeo
+          if (Test-Path -LiteralPath $app) { throw "$app already exists on this machine." }
+          $filtres = @{ '0' = $exe; '1' = "$env:SystemRoot\SysWOW64\notepad.exe" }
+          foreach ($n in $filtres.Keys) {
+            $k = "$ifeo\$n"
+            if (Test-Path -LiteralPath $k) { throw "$k already exists on this machine." }
+            New-Item -Path $k -Force | Out-Null
+            Set-ItemProperty -LiteralPath $k -Name 'FilterFullPath' -Value $filtres[$n]
+            Set-ItemProperty -LiteralPath $k -Name 'AppExecutionAliasRedirect' -Value 1 -Type DWord
+            Set-ItemProperty -LiteralPath $k -Name 'AppExecutionAliasRedirectPackages' -Value '*'
+          }
+          $nouveau = 'C:\Program Files\WindowsApps\Microsoft.WindowsNotepad_11.2410.21.0_x64__8wekyb3d8bbwe\Notepad'
+          New-Item -Path $app -Force | Out-Null
+          Set-Item -LiteralPath $app -Value "$nouveau\Notepad.exe"
+          Set-ItemProperty -LiteralPath $app -Name 'Path' -Value $nouveau
+          Invoke-MoteurDirect @('WA_BlocNotesClassique') | Out-Host
+          foreach ($n in $filtres.Keys) { if ((Valeur "$ifeo\$n" 'AppExecutionAliasRedirect') -ne 0) { throw "Apply left $ifeo\$n redirected." } }
+          Write-Host "Applied: App Paths = $(Valeur $app ''), Path = $(Valeur $app 'Path')"
+          if ((Valeur $app '') -ne $exe -or (Valeur $app 'Path') -ne "$env:SystemRoot\System32") { throw 'Apply did not point App Paths to the classic Notepad.' }
+          Rouvrir
+          Undo-MoteurIds @('WA_BlocNotesClassique')
+          foreach ($n in $filtres.Keys) { if ((Valeur "$ifeo\$n" 'AppExecutionAliasRedirect') -ne 1) { throw "Undo did not put back the redirect of $ifeo\$n." } }
+          if ((Valeur $app '') -ne "$nouveau\Notepad.exe" -or (Valeur $app 'Path') -ne $nouveau) { throw "Undo did not put back App Paths: $(Valeur $app '')" }
+          if ($Script:Etat.ContainsKey('WA_BlocNotesClassique')) { throw 'Still recorded after undo.' }
+          Remove-Item -LiteralPath $app -Recurse -Force
+          if ($ifeoAvant) { foreach ($n in $filtres.Keys) { Remove-Item -LiteralPath "$ifeo\$n" -Recurse -Force } } else { Remove-Item -LiteralPath $ifeo -Recurse -Force }
+          Write-Host 'Classic Notepad: redirects and App Paths changed, then put back after Tweakium was opened again.'
+          # 2. No restart after updates: AUOptions = 4 (scheduled install, needed by the policy) only when it is missing.
+          $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+          $auAvant = Test-Path -LiteralPath $au
+          $machine = @{}
+          foreach ($n in 'AUOptions', 'NoAutoRebootWithLoggedOnUsers', 'AlwaysAutoRebootAtScheduledTime') { $machine[$n] = Valeur $au $n }
+          Write-Host "This machine: AU key $(if ($auAvant) { 'present' } else { 'missing' }), AUOptions = $($machine.AUOptions)"
+          if ($null -ne $machine.AUOptions) { Remove-ItemProperty -LiteralPath $au -Name 'AUOptions' }
+          Invoke-MoteurDirect @('WA_PasDeRedemarrage') | Out-Host
+          if ((Valeur $au 'AUOptions') -ne 4 -or (Valeur $au 'NoAutoRebootWithLoggedOnUsers') -ne 1 -or (Valeur $au 'AlwaysAutoRebootAtScheduledTime') -ne 0) { throw 'Apply did not write AUOptions = 4 and the two policies.' }
+          Rouvrir
+          Undo-MoteurIds @('WA_PasDeRedemarrage')
+          if ($null -ne (Valeur $au 'AUOptions')) { throw 'Undo left the AUOptions it had set.' }
+          foreach ($n in 'NoAutoRebootWithLoggedOnUsers', 'AlwaysAutoRebootAtScheduledTime') { if ((Valeur $au $n) -ne $machine[$n]) { throw "Undo did not put back $n." } }
+          Set-ItemProperty -LiteralPath $au -Name 'AUOptions' -Value 3 -Type DWord   # the user's own choice: "notify before installing"
+          Invoke-MoteurDirect @('WA_PasDeRedemarrage') | Out-Host
+          if ((Valeur $au 'AUOptions') -ne 3) { throw 'Apply changed the AUOptions = 3 chosen by the user.' }
+          Rouvrir
+          Undo-MoteurIds @('WA_PasDeRedemarrage')
+          if ((Valeur $au 'AUOptions') -ne 3) { throw 'Undo removed the AUOptions = 3 chosen by the user.' }
+          if ($null -ne $machine.AUOptions) { Set-ItemProperty -LiteralPath $au -Name 'AUOptions' -Value $machine.AUOptions -Type DWord }
+          elseif ($auAvant) { Remove-ItemProperty -LiteralPath $au -Name 'AUOptions' }
+          else { Remove-Item -LiteralPath $au -Recurse -Force }
+          Write-Host 'No restart after updates: AUOptions set then removed when missing, kept when the user had chosen 3.'
+          # 3. Folder views: the saved views (Bags, BagMRU) are copied before they are cleared, and undo puts them back.
+          $shell = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell'
+          $vue = "$shell\Bags\4242\Shell\{5C4F28B5-F869-4E84-8E60-F11DB97C5CC7}"
+          New-Item -Path $vue -Force | Out-Null
+          Set-ItemProperty -LiteralPath $vue -Name 'Mode' -Value 4 -Type DWord
+          New-Item -Path "$shell\BagMRU" -Force | Out-Null
+          Set-ItemProperty -LiteralPath "$shell\BagMRU" -Name 'TweakiumTest' -Value 4242 -Type DWord
+          Invoke-MoteurDirect @('DossiersAuto') | Out-Host
+          if ((Test-Path -LiteralPath "$shell\Bags\4242") -or $null -ne (Valeur "$shell\BagMRU" 'TweakiumTest')) { throw 'Apply did not clear the saved folder views.' }
+          if ((Valeur "$shell\Bags\AllFolders\Shell" 'FolderType') -ne 'NotSpecified') { throw 'Apply did not write FolderType.' }
+          $copie = [string]$Script:Etat['DossiersAuto'].Donnees.Copie
+          Write-Host "Copy of the folder views: $copie ($(@(Get-ChildItem -LiteralPath $copie -ErrorAction SilentlyContinue).Name -join ', '))"
+          Rouvrir
+          Undo-MoteurIds @('DossiersAuto')
+          if ((Valeur $vue 'Mode') -ne 4 -or (Valeur "$shell\BagMRU" 'TweakiumTest') -ne 4242) { throw 'Undo did not put back the saved folder views.' }
+          if ($null -ne (Valeur "$shell\Bags\AllFolders\Shell" 'FolderType')) { throw 'Undo left FolderType.' }
+          if ($copie -and (Test-Path -LiteralPath $copie)) { throw 'Undo left the copy of the folder views.' }
+          Remove-Item -LiteralPath "$shell\Bags\4242" -Recurse -Force
+          Remove-ItemProperty -LiteralPath "$shell\BagMRU" -Name 'TweakiumTest'
+          Write-Host 'Folder views: copied, cleared, then put back after Tweakium was opened again.'
+          # 4. No Store apps in search: no new file in the Store folder, no access to store*.db, other files untouched.
+          $paquet = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe"
+          $ls = "$paquet\LocalState"
+          if (Test-Path -LiteralPath $paquet) { Write-Host 'The Store is on this machine: Store search not tested.' }
+          else {
+            New-Item -ItemType Directory -Path $ls -Force | Out-Null
+            foreach ($f in 'store.db', 'store-1.db', 'autre.dat') { Set-Content -LiteralPath "$ls\$f" -Value 'test' }
+            Invoke-MoteurDirect @('WU_WPFTweaksDisableStoreSearch') | Out-Host
+            if (-not (Refus $ls) -or -not (Refus "$ls\store.db") -or -not (Refus "$ls\store-1.db")) { throw 'Apply did not deny the Store folder or a store*.db file.' }
+            if (Refus "$ls\autre.dat") { throw 'Apply denied a file that is not a Store catalog.' }
+            $cree = $true
+            try { Set-Content -LiteralPath "$ls\store-2.db" -Value 'test' -ErrorAction Stop } catch { $cree = $false }
+            if ($cree) { throw 'A new catalog could still be created in the Store folder.' }
+            Rouvrir
+            Undo-MoteurIds @('WU_WPFTweaksDisableStoreSearch')
+            foreach ($p in $ls, "$ls\store.db", "$ls\store-1.db") { if (Refus $p) { throw "Undo left a deny rule on $p." } }
+            if (@((Get-Item -LiteralPath 'HKCU:\Software\WinUtil\StoreSearch' -ErrorAction SilentlyContinue).Property).Count) { throw 'Undo left the saved permissions.' }
+            # Applied with Tweakium 1.1 (store.db only, through icacls): undo also takes that deny rule away.
+            & icacls.exe "$ls\store.db" /deny '*S-1-1-0:(F)' | Out-Null
+            $Script:Etat['WU_WPFTweaksDisableStoreSearch'] = [pscustomobject]@{ Date = (Get-Date).ToString('s'); Registre = @(); Donnees = @{} }
+            Rouvrir
+            Undo-MoteurIds @('WU_WPFTweaksDisableStoreSearch')
+            if (Refus "$ls\store.db") { throw 'Undo left the deny rule of Tweakium 1.1.' }
+            Remove-Item -LiteralPath $paquet -Recurse -Force
+            Remove-Item -LiteralPath 'HKCU:\Software\WinUtil' -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host 'Store search: folder and catalogs denied, other files untouched, then put back (also the 1.1 way).'
+          }
+          # 5. Defender's sample submission (own line since the watch of December 26): the earlier value comes back on undo.
+          #    Read here by the test only; Tweakium itself never reads Defender's settings to show a state.
+          $mp = $null
+          try { $mp = [int](Get-MpPreference -ErrorAction Stop).SubmitSamplesConsent } catch { Write-Host "Defender is not available on this machine: $($_.Exception.Message)" }
+          if ($null -eq $mp) { Write-Host 'Defender sample submission not tested.' }
+          else {
+            Write-Host "This machine: SubmitSamplesConsent = $mp"
+            if ($mp -eq 2) { Set-MpPreference -SubmitSamplesConsent 1; $mp = 1 }
+            Invoke-MoteurDirect @('W11D_EnvoiEchantillons') | Out-Host
+            if ([int](Get-MpPreference).SubmitSamplesConsent -ne 2) { throw 'Apply did not turn off sample submission.' }
+            Rouvrir
+            Undo-MoteurIds @('W11D_EnvoiEchantillons')
+            if ([int](Get-MpPreference).SubmitSamplesConsent -ne $mp) { throw "Undo did not put back SubmitSamplesConsent = $mp." }
+            Write-Host 'Defender sample submission: turned off, then put back after Tweakium was opened again.'
+          }
+          # 6. Telemetry applied by an earlier Tweakium (it also turned off sample submission): the Defender line takes it over,
+          #    once, and the telemetry line no longer touches Defender.
+          $Script:Etat['Telemetrie'] = [pscustomobject]@{ Date = '2026-12-01T10:00:00'; Registre = @(); Donnees = [pscustomobject]@{ Absorbe_WU_WPFTweaksTelemetry = [pscustomobject]@{} } }
+          Rouvrir
+          Update-EtatEchantillonsDefender
+          Rouvrir
+          $repris = $Script:Etat['W11D_EnvoiEchantillons']
+          if (-not $repris -or [int]$repris.Donnees.Avant -ne 1) { throw 'The Defender line did not take over the old telemetry state.' }
+          if (-not $Script:Etat['Telemetrie'].Donnees.Absorbe_WU_WPFTweaksTelemetry.SansDefender) { throw 'The telemetry line was not marked as leaving Defender alone.' }
+          $date = [string]$repris.Date
+          $Script:Etat.Remove('W11D_EnvoiEchantillons')
+          Update-EtatEchantillonsDefender
+          if ($Script:Etat.ContainsKey('W11D_EnvoiEchantillons')) { throw 'The Defender line took over the old state a second time.' }
+          $Script:Etat.Remove('Telemetrie')
+          Save-Etat
+          Write-Host "Old telemetry state: taken over by the Defender line (date $date), once."
+          # 7. OneDrive at first sign-in: the OneDriveSetup entry of the profile for new accounts goes away, undo puts it back.
+          $ruche = Join-Path ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList').Default)) 'NTUSER.DAT'
+          function RunDefaut([scriptblock]$Faire) {
+            if ((Invoke-RegExe @('load', 'HKU\TweakiumTest', $ruche)) -ne 0) { throw "reg load of $ruche failed." }
+            try { $k = [Microsoft.Win32.Registry]::Users.CreateSubKey('TweakiumTest\Software\Microsoft\Windows\CurrentVersion\Run'); try { & $Faire $k } finally { $k.Close() } }
+            finally { [GC]::Collect(); [GC]::WaitForPendingFinalizers(); if ((Invoke-RegExe @('unload', 'HKU\TweakiumTest')) -ne 0) { throw 'reg unload failed.' } }
+          }
+          $avant = $null
+          RunDefaut { param($k) $script:avant = $k.GetValue('OneDriveSetup', $null, 'DoNotExpandEnvironmentNames') }
+          Write-Host "This machine: OneDriveSetup in the profile for new accounts = $avant"
+          $essai = '%SystemRoot%\System32\OneDriveSetup.exe /thfirstsetup'
+          RunDefaut { param($k) $k.SetValue('OneDriveSetup', $essai, [Microsoft.Win32.RegistryValueKind]::ExpandString) }
+          $ligne = $Script:ParId['W11D_OneDriveNouveauxComptes']
+          if (-not $Script:ParId['WU_WPFTweaksRemoveOneDrive'].Absorbes -or @($Script:ParId['WU_WPFTweaksRemoveOneDrive'].Absorbes | Where-Object { $_.Id -eq 'W11D_OneDriveNouveauxComptes' }).Count -ne 1) { throw 'Uninstall OneDrive does not run the new accounts part.' }
+          $d = @{}
+          & $ligne.Appliquer $d
+          $lu = 'x'; RunDefaut { param($k) $script:lu = $k.GetValue('OneDriveSetup') }
+          if ($null -ne $lu) { throw 'Apply left OneDriveSetup in the profile for new accounts.' }
+          if ($d.Valeur -ne $essai -or $d.Sorte -ne 'ExpandString') { throw "Apply did not keep the value: $($d.Valeur) ($($d.Sorte))" }
+          $d = $d | ConvertTo-Json | ConvertFrom-Json   # as read back from etat.json
+          & $ligne.Annuler $d
+          $lu = $null; $sorte = $null; RunDefaut { param($k) $script:lu = $k.GetValue('OneDriveSetup', $null, 'DoNotExpandEnvironmentNames'); if ($null -ne $script:lu) { $script:sorte = $k.GetValueKind('OneDriveSetup') } }
+          if ($lu -ne $essai -or [string]$sorte -ne 'ExpandString') { throw "Undo did not put back OneDriveSetup: $lu ($sorte)" }
+          RunDefaut { param($k) if ($null -ne $script:avant) { $k.SetValue('OneDriveSetup', $script:avant) } else { $k.DeleteValue('OneDriveSetup', $false) } }
+          if (@(Get-ChildItem 'Registry::HKEY_USERS' | Where-Object { $_.PSChildName -like 'Tweakium*' }).Count) { throw 'A profile hive is still loaded.' }
+          Write-Host 'OneDrive for new accounts: entry removed from the profile for new accounts, then put back.'
+          Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
+          Write-Host 'Source watch settings: apply and undo all OK.'
       - name: Turn on Microsoft Defender
         if: inputs.defender == 'yes'
         shell: powershell
@@ -448,7 +625,9 @@ jobs:
         run: |
           foreach ($n in '${{ inputs.screenshots }}'.Split(',')) {
             foreach ($f in Get-ChildItem "$env:RUNNER_TEMP\captures" -Filter "$($n.Trim())*.png" -ErrorAction SilentlyContinue) {
-              Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)))"
+              $o = [IO.File]::ReadAllBytes($f.FullName)
+              if ('${{ inputs.hex }}' -eq 'yes') { Write-Host "IMAGEHEX|$($f.Name)|$([BitConverter]::ToString($o).Replace('-', ''))" }
+              else { Write-Host "IMAGE|$($f.Name)|$([Convert]::ToBase64String($o))" }
             }
           }
       - name: Icon near the clock (shown, moved next to the clock on Windows 11, lost then put back, Explorer restarted)

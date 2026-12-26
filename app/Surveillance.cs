@@ -4,6 +4,7 @@
 // Option : une tâche planifiée lance « Tweakium.exe -Verifier » à l'ouverture de session (rien ne reste en mémoire) ;
 // s'il y a du nouveau, une notification de Windows le dit, et un clic ouvre Tweakium.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -29,10 +30,14 @@ namespace Tweakium
         // - un lot éclaté en plusieurs lignes (ex. « Couper les effets visuels de Windows ») n'est pas surveillé : ce sont ses lignes
         //   qui le sont, une par une, et « Le remettre » sur lui referait tout le lot par-dessus tes choix ligne par ligne ;
         // - une valeur remise par une autre ligne que tu as éteinte est notée « Laisses » dans etat.json (Set-ValeursLaissees du moteur).
+        // Une valeur que Tweakium n'a pas écrite n'est pas « défaite » non plus : quand une mise à jour de Tweakium ajoute des valeurs
+        // à une ligne déjà allumée, seules celles sauvées dans etat.json au moment où tu l'as allumée sont surveillées.
         public static List<Reglage> Ecarts(IEnumerable<string> ids, HashSet<string> appx)
         {
             var liste = Surveillables(ids);
-            var laisses = LireLaisses(File.Exists(Etat.Fichier) ? J.LireFichier(Etat.Fichier) : null);
+            string json = File.Exists(Etat.Fichier) ? J.LireFichier(Etat.Fichier) : null;
+            var laisses = LireLaisses(json);
+            var ecrites = LireEcrites(json);
             var voulues = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             foreach (var t in liste)
             {
@@ -49,9 +54,10 @@ namespace Tweakium
             {
                 if (!string.IsNullOrEmpty(t.Appx) && appx == null) continue;   // applis pas encore lues
                 bool d;
-                HashSet<string> miens;
+                HashSet<string> miens, faites;
                 if (!laisses.TryGetValue(t.Id, out miens)) miens = null;
-                try { d = Defait(t, appx, voulues, ctx, miens); } catch { continue; }
+                if (!ecrites.TryGetValue(t.Id, out faites)) faites = null;
+                try { d = Defait(t, appx, voulues, ctx, miens, faites); } catch { continue; }
                 if (!d) vus.Add(t.Id);
                 else if (vus.Contains(t.Id)) l.Add(t);
             }
@@ -86,6 +92,33 @@ namespace Tweakium
             return r;
         }
 
+        // etat.json : pour chaque réglage, les valeurs (« chemin|nom » en minuscules) sauvées avant que Tweakium ne les écrive.
+        // Un réglage sans cette liste (ancien etat.json, ou rien à sauver) n'apparaît pas : toutes ses valeurs restent surveillées.
+        static Dictionary<string, HashSet<string>> LireEcrites(string json)
+        {
+            var r = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(json)) return r;
+            try
+            {
+                var d = J.D(J.Lire(json));
+                if (d == null) return r;
+                foreach (var e in d)
+                {
+                    var l = new HashSet<string>(StringComparer.Ordinal);
+                    var reg = J.V(e.Value, "Registre") as IList;
+                    if (reg != null)
+                        foreach (object s in reg)
+                        {
+                            string chemin = J.S(s, "Chemin"), nom = J.S(s, "Nom");
+                            if (!string.IsNullOrEmpty(chemin) && nom != null) l.Add(Cle(chemin, nom));
+                        }
+                    if (l.Count > 0) r[e.Key] = l;
+                }
+            }
+            catch (Exception x) { Programme.Trace("etat.json (Registre) : " + x.Message); }
+            return r;
+        }
+
         static string Cle(string chemin, string nom) { return (chemin + "|" + nom).ToLowerInvariant(); }
 
         static void Noter(Dictionary<string, HashSet<string>> d, string cle, string valeur)
@@ -95,7 +128,7 @@ namespace Tweakium
             v.Add(valeur);
         }
 
-        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx, HashSet<string> laisses)
+        static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx, HashSet<string> laisses, HashSet<string> ecrites = null)
         {
             if (!string.IsNullOrEmpty(t.Appx))
                 return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
@@ -107,6 +140,7 @@ namespace Tweakium
             {
                 if (voulues.TryGetValue(o.Chemin + "|" + o.Nom, out v) && v.Count > 1) continue;
                 if (laisses != null && laisses.Contains(Cle(o.Chemin, o.Nom))) continue;
+                if (ecrites != null && !ecrites.Contains(Cle(o.Chemin, o.Nom))) continue;   // ajoutée à la ligne après que tu l'as allumée
                 bool ok = string.Equals(o.Type, "Supprimer", StringComparison.OrdinalIgnoreCase) ? Reg.Absente(o.Chemin, o.Nom) : Reg.Teste(o.Chemin, o.Nom, o.Valeur);
                 if (!ok) return true;
             }
@@ -115,6 +149,7 @@ namespace Tweakium
                 if (voulues.TryGetValue("service|" + s.Nom, out v) && v.Count > 1) continue;
                 string cle = @"HKLM:\SYSTEM\CurrentControlSet\Services\" + s.Nom;
                 if (laisses != null && laisses.Contains(Cle(cle, "Start"))) continue;
+                if (ecrites != null && !ecrites.Contains(Cle(cle, "Start"))) continue;
                 if (!Reg.Existe(cle)) continue;
                 if (!Reg.Teste(cle, "Start", s.Start.ToString(System.Globalization.CultureInfo.InvariantCulture))) return true;
             }
@@ -184,6 +219,12 @@ namespace Tweakium
             bool sans = Defait(essai, null, voulues, ctx, null);
             bool avec = Defait(essai, null, voulues, ctx, new HashSet<string>(new[] { Cle(essai.Registre[0].Chemin, "Valeur") }, StringComparer.Ordinal));
             yield return new KeyValuePair<bool, string>(sans && !avec, "Surveillance : une valeur changée par toi dans Tweakium n'est pas « défaite par Windows » (sans : " + sans + ", laissée : " + avec + ")");
+            // Valeur ajoutée à la ligne après qu'elle a été allumée (absente des sauvegardes d'etat.json) : pas « défaite ».
+            var e = LireEcrites("{\"A\":{\"Date\":\"2026-12-19T10:00:00\",\"Registre\":[{\"Chemin\":\"HKCU:\\\\Software\\\\X\",\"Nom\":\"Y\",\"Existait\":false}]},\"B\":{\"Date\":\"2026-12-19T10:00:00\",\"Registre\":[]}}");
+            bool lue = e.ContainsKey("A") && e["A"].Contains(Cle(@"HKCU:\Software\X", "Y")) && !e.ContainsKey("B");
+            bool ajoutee = Defait(essai, null, voulues, ctx, null, new HashSet<string>(new[] { Cle(@"HKCU:\Software\Autre", "Valeur") }, StringComparer.Ordinal));
+            bool sauvee = Defait(essai, null, voulues, ctx, null, new HashSet<string>(new[] { Cle(essai.Registre[0].Chemin, "Valeur") }, StringComparer.Ordinal));
+            yield return new KeyValuePair<bool, string>(lue && !ajoutee && sauvee, "Surveillance : une valeur ajoutée à une ligne déjà allumée n'est pas « défaite » (lue : " + lue + ", ajoutée : " + ajoutee + ", sauvée : " + sauvee + ")");
         }
 
         // ----- Préférences -----
