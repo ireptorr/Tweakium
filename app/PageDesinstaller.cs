@@ -1142,13 +1142,19 @@ namespace Tweakium
         // Vers la Corbeille (Windows prévient si un élément est trop gros pour y aller).
         static string Corbeille(string chemin)
         {
+            string e = VersCorbeille(chemin);
+            return e == null || e == "annulé" ? e : e + " (fichier ouvert ? redémarre le PC puis relance la désinstallation)";
+        }
+        // null : parti. Sinon « annulé » (la question de Windows), ou « encore là ».
+        public static string VersCorbeille(string chemin)
+        {
             var op = new SHFILEOPSTRUCT();
             op.wFunc = 3;                                       // FO_DELETE
             op.pFrom = chemin + "\0";                           // double zéro final
             op.fFlags = 0x40 | 0x10 | 0x4 | 0x400 | 0x4000;     // corbeille, sans question, silencieux, sans fenêtre d'erreur, avertir si suppression définitive
             int r = SHFileOperation(ref op);
             if (op.fAnyOperationsAborted) return "annulé";
-            if (File.Exists(chemin) || Directory.Exists(chemin)) return "encore là, code " + r + " (fichier ouvert ? redémarre le PC puis relance la désinstallation)";
+            if (File.Exists(chemin) || Directory.Exists(chemin)) return "encore là, code " + r;
             return null;
         }
     }

@@ -7722,3 +7722,111 @@ Minuterie du démarrage remise comme Windows d'origine : {*} (avant : {*}). Pour
 Minuterie du démarrage {*} : bcdedit a refusé (code {*}).	Start-Timer {0}: bcdedit hat abgelehnt (Code {1}).
 kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Idées réécrites ici : l'exécution automatique bloquée sur tous les lecteurs, le raccourci « Tous les paramètres (Mode Dieu) » et les minuteries du démarrage remises comme Windows d'origine (page Diagnostic).	kubaam/Windows-11-Fix-Tweaks, Copyright (c) 2025 Jakub Ambrus. Hier neu geschriebene Ideen: automatische Wiedergabe auf allen Laufwerken gesperrt, die Verknüpfung „Alle Einstellungen (GodMode)“ und Start-Timer auf die Werte von Windows zurückgesetzt (Seite Diagnose).
 - Minuteries du démarrage changées par un autre outil : Réglé ici : {*}. Windows ne règle jamais ces valeurs lui-même : un script ou un outil d'optimisation l'a fait. Aucune mesure indépendante n'y trouve de gain, et l'horloge HPET forcée (useplatformclock) peut faire saccader les jeux.	- Start-Timer von einem anderen Tool geändert: Hier gesetzt: {0}. Windows setzt diese Werte nie selbst: Ein Skript oder ein Optimierungstool hat es getan. Keine unabhängige Messung findet einen Gewinn, und ein erzwungener HPET-Zeitgeber (useplatformclock) kann Spiele ruckeln lassen.
+Espace disque	Speicherplatz
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	Was auf deinen Laufwerken Platz belegt. Je größer ein Block, desto mehr belegt er.
+Chercher dans ce disque…  (Ctrl+F)	Dieses Laufwerk durchsuchen…  (Strg+F)
+Plus gros fichiers	Größte Dateien
+Ouvrir l'emplacement	Speicherort öffnen
+Envoyer à la Corbeille	In den Papierkorb
+Contenu, du plus gros au plus petit	Inhalt, vom Größten zum Kleinsten
+Carte du disque : un bloc par fichier. La liste à côté montre la même chose.	Karte des Laufwerks: ein Block pro Datei. Die Liste daneben zeigt dasselbe.
+Ne se supprime pas d'ici	Lässt sich von hier nicht löschen
+Disque de Windows	Windows-Laufwerk
+{*} libres sur {*}	{0} von {1} frei
+presque plein	fast voll
+Analyser ce disque	Dieses Laufwerk analysieren
+Analyser ce disque (plus long : ce n'est pas un disque NTFS)	Dieses Laufwerk analysieren (dauert länger: kein NTFS-Laufwerk)
+Pas assez de mémoire libre pour un disque avec autant de fichiers.	Nicht genug freier Arbeitsspeicher für ein Laufwerk mit so vielen Dateien.
+Analyse arrêtée. Clique sur un disque pour recommencer.	Analyse gestoppt. Klick auf ein Laufwerk, um neu zu beginnen.
+Lecture de {*}	{0} wird gelesen
+Lecture de {*}…	{0} wird gelesen…
+fichier lu	Datei gelesen
+fichiers lus	Dateien gelesen
+ce disque n'est pas en NTFS : la lecture est plus longue	dieses Laufwerk ist nicht NTFS: Das Lesen dauert länger
+Pas d'analyse à montrer	Keine Analyse vorhanden
+Choisis un disque	Wähle ein Laufwerk
+Clique sur un disque pour voir ce qui y prend de la place.	Klick auf ein Laufwerk, um zu sehen, was dort Platz belegt.
+{*} pris	{0} belegt
+lu en {*} s	in {0} s gelesen
+{*} dossiers protégés n'ont pas pu être lus.	{0} geschützte Ordner konnten nicht gelesen werden.
+Tout	Alles
+Recherche de « {*} »…	Suche nach „{0}“…
+Recherche de « {*} »	Suche nach „{0}“
+Rien ne s'appelle « {*} » sur ce disque	Nichts heißt „{0}“ auf diesem Laufwerk
+résultat	Treffer
+résultats	Treffer
+autre élément, plus petit	weiteres, kleineres Element
+autres éléments, plus petits	weitere, kleinere Elemente
+{*} de plus, dans des dossiers que Windows ne laisse pas lire.	{0} mehr, in Ordnern, die Windows nicht lesen lässt.
+Ce dossier est vide.	Dieser Ordner ist leer.
+Aucun fichier.	Keine Dateien.
+Remonter à ce dossier	Zurück zu diesem Ordner
+Ouvrir ce dossier	Diesen Ordner öffnen
+Clique sur une ligne ou sur un bloc pour savoir ce que c'est. Un double-clic ouvre le dossier.	Klick auf eine Zeile oder einen Block, um zu erfahren, was es ist. Ein Doppelklick öffnet den Ordner.
+{*} % de ce qui est pris sur ce disque	{0} % des belegten Platzes auf diesem Laufwerk
+Vider la Corbeille	Papierkorb leeren
+Copier le chemin	Pfad kopieren
+Chemin copié.	Pfad kopiert.
+Vider la Corbeille ?	Papierkorb leeren?
+Tout ce que tu as supprimé sur {*} part pour de bon : on ne peut pas revenir en arrière. La place est libérée tout de suite.	Alles, was du auf {0} gelöscht hast, verschwindet endgültig: Es gibt kein Zurück. Der Platz wird sofort frei.
+Supprimer « {*} » ?	„{0}“ löschen?
+Envoyer « {*} » à la Corbeille ?	„{0}“ in den Papierkorb verschieben?
+Une clé USB n'a pas de Corbeille : c'est supprimé pour de bon, on ne peut pas revenir en arrière.	Ein USB-Stick hat keinen Papierkorb: Es wird endgültig gelöscht, es gibt kein Zurück.
+Tu peux le remettre depuis la Corbeille. La place n'est libérée que quand tu la vides.	Du kannst es aus dem Papierkorb zurückholen. Der Platz wird erst frei, wenn du ihn leerst.
+Simulation : « {*} » serait parti, rien n'a été supprimé.	Simulation: „{0}“ wäre weg, es wurde nichts gelöscht.
+Corbeille de {*} vidée ({*}).	Papierkorb von {0} geleert ({1}).
+Supprimé : {*} ({*}).	Gelöscht: {0} ({1}).
+Envoyé à la Corbeille : {*} ({*}).	In den Papierkorb verschoben: {0} ({1}).
+Corbeille vidée : {*} libérés.	Papierkorb geleert: {0} frei geworden.
+Supprimé : {*} libérés.	Gelöscht: {0} frei geworden.
+« {*} » est dans la Corbeille. Vide-la pour libérer {*}.	„{0}“ liegt im Papierkorb. Leere ihn, um {1} freizugeben.
+Pas supprimé : {*} : {*}	Nicht gelöscht: {0}: {1}
+Ouvrir Nettoyage	Bereinigung öffnen
+Ouvrir Désinstaller	Deinstallieren öffnen
+Ouvrir Alimentation et démarrage	Energie und Start öffnen
+Windows en a besoin : ne le supprime pas à la main.	Windows braucht es: Lösch es nicht von Hand.
+Des logiciels installés : enlève-les avec leur désinstalleur, pas à la main.	Installierte Programme: Entferne sie mit ihrem Deinstallationsprogramm, nicht von Hand.
+Des jeux Steam : désinstalle-les depuis Steam, il garde le compte de ce qui est installé.	Steam-Spiele: Deinstalliere sie über Steam, das Buch führt, was installiert ist.
+La Corbeille : ce que tu as supprimé prend encore de la place tant qu'elle n'est pas vidée.	Der Papierkorb: Was du gelöscht hast, belegt weiter Platz, bis er geleert wird.
+Les points de restauration et les copies que Windows garde pour revenir en arrière.	Wiederherstellungspunkte und Kopien, mit denen Windows zurückkehren kann.
+La mémoire virtuelle : de la place que Windows utilise quand la mémoire est pleine. Il la recrée toujours.	Der virtuelle Speicher: Platz, den Windows nutzt, wenn der Arbeitsspeicher voll ist. Windows legt ihn immer neu an.
+La mémoire virtuelle des applis du Microsoft Store. Windows la recrée toujours.	Der virtuelle Speicher der Microsoft-Store-Apps. Windows legt ihn immer neu an.
+La copie de la mémoire pour la veille prolongée et le démarrage rapide. Elle part quand tu coupes la veille prolongée.	Die Kopie des Arbeitsspeichers für Ruhezustand und Schnellstart. Sie verschwindet, wenn du den Ruhezustand ausschaltest.
+L'outil de réparation de Windows, celui qui démarre quand Windows ne démarre plus.	Das Reparaturwerkzeug von Windows, das startet, wenn Windows nicht mehr startet.
+Les fichiers d'une mise à jour de Windows. La page Nettoyage les enlève proprement.	Dateien eines Windows-Updates. Die Seite Bereinigung entfernt sie sauber.
+Ton ancien Windows, gardé pour revenir en arrière. La page Nettoyage l'enlève proprement.	Dein vorheriges Windows, aufbewahrt zum Zurückkehren. Die Seite Bereinigung entfernt es sauber.
+Des applis du Microsoft Store : enlève-les avec leur désinstalleur.	Microsoft-Store-Apps: Entferne sie mit ihrem Deinstallationsprogramm.
+Des jeux de l'appli Xbox : désinstalle-les depuis l'appli Xbox.	Spiele der Xbox-App: Deinstalliere sie über die Xbox-App.
+Windows lui-même. La page Nettoyage sait ce qu'on peut y enlever sans risque.	Windows selbst. Die Seite Bereinigung weiß, was sich dort gefahrlos entfernen lässt.
+Les composants de Windows, gardés pour les mises à jour. La page Nettoyage enlève les vieilles versions.	Windows-Komponenten, aufbewahrt für Updates. Die Seite Bereinigung entfernt alte Versionen.
+Ce qui sert à réparer, mettre à jour et désinstaller tes logiciels.	Wird zum Reparieren, Aktualisieren und Deinstallieren deiner Programme gebraucht.
+Les mises à jour de Windows téléchargées. La page Nettoyage les enlève proprement.	Heruntergeladene Windows-Updates. Die Seite Bereinigung entfernt sie sauber.
+Des fichiers temporaires. La page Nettoyage enlève ceux qui ne servent plus.	Temporäre Dateien. Die Seite Bereinigung entfernt die nicht mehr benötigten.
+Les pilotes de tes appareils, anciens et actuels. La page Nettoyage enlève les anciens.	Die Treiber deiner Geräte, alte und aktuelle. Die Seite Bereinigung entfernt die alten.
+Les fichiers internes du disque (table des fichiers, journal), tenus par Windows.	Interne Dateien des Laufwerks (Dateitabelle, Journal), von Windows verwaltet.
+Un raccourci vers un autre dossier : il ne prend pas de place.	Eine Verknüpfung zu einem anderen Ordner: Sie belegt keinen Platz.
+Un dossier dont Windows ou tes logiciels ont besoin se trouve dedans : ouvre-le et choisis à l'intérieur.	Darin liegt ein Ordner, den Windows oder deine Programme brauchen: Öffne ihn und wähle darin aus.
+Les données communes de tes logiciels.	Gemeinsame Daten deiner Programme.
+Déjà dans la Corbeille : vide-la pour récupérer la place.	Schon im Papierkorb: Leere ihn, um den Platz zurückzubekommen.
+Les données d'un logiciel : il peut perdre ses réglages ou ne plus marcher.	Daten eines Programms: Es kann seine Einstellungen verlieren oder nicht mehr funktionieren.
+Les dossiers de chaque personne qui utilise ce PC : ouvre-les pour voir ce qui prend de la place.	Die Ordner jeder Person, die diesen PC benutzt: Öffne sie, um zu sehen, was Platz belegt.
+Un dossier personnel : ouvre-le pour voir ce qui prend de la place.	Ein persönlicher Ordner: Öffne ihn, um zu sehen, was Platz belegt.
+Les réglages, caches et données de tes logiciels. La page Nettoyage enlève les caches.	Einstellungen, Caches und Daten deiner Programme. Die Seite Bereinigung entfernt die Caches.
+Les données des applis du Microsoft Store.	Daten der Microsoft-Store-Apps.
+Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	In OneDrive: Hier gelöscht, wird es auch online und auf deinen anderen Geräten gelöscht.
+Photos et images	Fotos und Bilder
+Programmes	Programme
+Archives	Archive
+« {*} » n'a pas pu être supprimé : {*}.	„{0}“ konnte nicht gelöscht werden: {1}.
+un programme l'utilise peut-être encore	vielleicht benutzt es noch ein Programm
+déjà parti : analyse à nouveau	schon weg, analysiere erneut
+chemin trop long pour la Corbeille de Windows	Pfad zu lang für den Windows-Papierkorb
+c'est un raccourci vers un autre dossier	es ist eine Verknüpfung zu einem anderen Ordner
+protégé par Tweakium	von Tweakium geschützt
+Windows a refusé	Windows hat es abgelehnt
+Une page Espace disque	Eine Seite Speicherplatz
+Tout ce qui prend de la place, en blocs de couleur : plus un bloc est grand, plus il en prend. Un disque entier se lit en quelques secondes.	Alles, was Platz belegt, als farbige Blöcke: Je größer ein Block, desto mehr belegt er. Ein ganzes Laufwerk ist in wenigen Sekunden gelesen.
+Tes plus gros fichiers, tout de suite	Deine größten Dateien, sofort
+Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Die 500 größten auf dem Laufwerk, nach Typ (Spiele, Videos, Fotos…), und eine Suche nach Namen.
+De la place, sans casser Windows	Mehr Platz, ohne Windows zu beschädigen
+Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	Was du auswählst, kommt in den Papierkorb. Windows, deine Programme und deine Spiele sind geschützt.
