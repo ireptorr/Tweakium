@@ -369,7 +369,7 @@ Appliquer {*}	{0} anwenden
 Appliqué	Angewendet
 Applis	Apps
 Applis Windows	Windows-Apps
-Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres.	Standardmäßig installierte oder angeheftete Partner-Apps: Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink und andere.
+Applis de partenaires installées ou épinglées d'office : Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Photoshop Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink et d'autres.	Standardmäßig installierte oder angeheftete Partner-Apps: Netflix, Spotify, Disney+, Prime Video, Hulu, TikTok, Facebook, Instagram, LinkedIn, Amazon, Duolingo, Flipboard, Pandora, TuneIn, Adobe Express, Photoshop Express, Picsart, SketchBook, Drawboard PDF, WinZip, CyberLink und andere.
 Applis du Store	Store-Apps
 Applis exemptées du blocage	Von der Sperre ausgenommene Apps
 Applis gérées par une entreprise	Von einer Firma verwaltete Apps
@@ -1376,7 +1376,7 @@ Coupe dans Edge : télémétrie, achats, récompenses, collections, widgets, acc
 Coupe l'espace de travail pour les stylets (notes manuscrites, captures annotées).	Schaltet den Arbeitsbereich für Stifte ab (handschriftliche Notizen, kommentierte Screenshots).
 Coupe l'option « Recevoir les dernières mises à jour dès qu'elles sont disponibles » de Windows Update. Les nouvelles fonctions arrivent alors avec les mises à jour normales, une fois testées par plus de monde, au lieu d'être installées dès leur sortie.	Schaltet in Windows Update die Option „Die neuesten Updates erhalten, sobald sie verfügbar sind“ ab. Neue Funktionen kommen dann mit den normalen Updates, von mehr Leuten getestet, statt sofort beim Erscheinen installiert zu werden.
 Coupe la capture vidéo en tâche de fond de Windows, aussi par stratégie (une mise à jour ne peut pas la remettre). Ça n'empêche pas ShadowPlay de Nvidia, OBS, etc.	Schaltet die Hintergrund-Videoaufnahme von Windows ab, auch per Richtlinie (ein Update kann sie nicht zurückbringen). ShadowPlay von Nvidia, OBS usw. bleiben möglich.
-Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie, l'envoi d'échantillons à Defender et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Schaltet Telemetrie, Werbe-ID, Feedbackanfragen, Eingabesammlung, Probenversand an Defender und die Telemetrie von PowerShell 7 ab. Deaktiviert auch DiagTrack und den Fehlerberichtsdienst (WerSvc).
+Coupe la télémétrie, l'identifiant publicitaire, les demandes d'avis, la collecte de saisie et la télémétrie de PowerShell 7. Désactive aussi DiagTrack et le service de rapports d'erreurs (WerSvc).	Schaltet Telemetrie, Werbe-ID, Feedbackanfragen, Eingabesammlung und die Telemetrie von PowerShell 7 ab. Deaktiviert auch DiagTrack und den Fehlerberichtsdienst (WerSvc).
 Coupe la vérification de licence et l'envoi de données.	Unterbindet Lizenzprüfung und Datenversand.
 Coupe le Mode Jeu de Windows. Déconseillé pour un PC de jeu.	Schaltet den Spielmodus von Windows ab. Für einen Gaming-PC nicht empfohlen.
 Coupe le lancer de rayons DirectX pour ce profil.	Schaltet DirectX-Raytracing für dieses Profil aus.
@@ -1707,7 +1707,7 @@ Désactivé, sauf si tu utilises le MSAA dans un jeu	Deaktiviert, außer du nutz
 Désactivée	Deaktiviert
 Désinstallation de « {*} » : {*}. Sauvegarde : {*}	Deinstallation von „{0}“: {1}. Sicherung: {2}
 Désinstalle OneDrive, l'empêche de revenir et le retire de l'Explorateur. Tes fichiers déjà sur le PC sont gardés.	Deinstalliert OneDrive, verhindert seine Rückkehr und entfernt es aus dem Explorer. Deine Dateien auf dem PC bleiben erhalten.
-Désinstalle OneDrive, le stockage en ligne de Microsoft, en gardant d'abord une copie de tes fichiers OneDrive sur le PC.	Deinstalliert OneDrive, den Onlinespeicher von Microsoft, nachdem eine Kopie deiner OneDrive-Dateien auf dem PC gesichert wurde.
+Désinstalle OneDrive, le stockage en ligne de Microsoft, en gardant d'abord une copie de tes fichiers OneDrive sur le PC. Il ne se réinstalle pas non plus pour les comptes créés ensuite.	Deinstalliert OneDrive, den Onlinespeicher von Microsoft, nachdem eine Kopie deiner OneDrive-Dateien auf dem PC gesichert wurde. Auch für später angelegte Konten wird es nicht wieder installiert.
 Désinstalle le navigateur Microsoft Edge. WebView2, la brique dont beaucoup de programmes ont besoin pour afficher leurs fenêtres, est gardée.	Deinstalliert den Browser Microsoft Edge. WebView2, der Baustein, den viele Programme zum Anzeigen ihrer Fenster brauchen, bleibt erhalten.
 Désinstalle proprement le pilote graphique, en mode sans échec.	Deinstalliert den Grafiktreiber sauber im abgesicherten Modus.
 Désinstaller	Deinstallieren
@@ -3204,7 +3204,7 @@ Moins de processeur réservé aux tâches de fond.	Weniger Prozessor für Hinter
 Moins de processus Edge cachés en mémoire.	Weniger versteckte Edge-Prozesse im Speicher.
 Moins de protection contre les pilotes malveillants. Certains anti-triches (FACEIT, Vanguard selon les versions) refusent de lancer le jeu sans elle.	Weniger Schutz vor bösartigen Treibern. Manche Anti-Cheats (FACEIT, Vanguard je nach Version) starten das Spiel ohne sie nicht.
 Moins de pubs et de pisteurs, sur toutes tes applis.	Weniger Werbung und Tracker, in all deinen Apps.
-Moins de traces en cas de plantage. Defender n'envoie plus d'échantillons suspects à Microsoft (sa protection cloud reste active).	Weniger Spuren bei einem Absturz. Defender sendet keine verdächtigen Proben mehr an Microsoft (sein Cloudschutz bleibt aktiv).
+Moins de traces en cas de plantage.	Weniger Spuren bei einem Absturz.
 Moins de traces pour comprendre un plantage. Éteins l'interrupteur le temps d'enquêter si ton PC se fige.	Weniger Spuren, um einen Absturz zu verstehen. Schalte den Schalter zur Fehlersuche aus, wenn dein PC einfriert.
 Moins de travail pour le disque et le processeur.	Weniger Arbeit für Festplatte und Prozessor.
 Moins de tâches cachées qui travaillent pour Microsoft.	Weniger versteckte Aufgaben, die für Microsoft arbeiten.
@@ -4476,7 +4476,7 @@ Rien n'a été fait : le détail est dans le journal en bas.	Nichts wurde getan:
 Rien n'est encore changé sur ce PC. Tout ce que Tweakium fera sera noté ici, avec Annuler.	Auf diesem PC wurde noch nichts geändert. Alles, was Tweakium tut, wird hier notiert, mit Rückgängig.
 Rien n'est supprimé : c'est une copie. La liste des applis sert à les réinstaller d'un coup avec winget (page Après réinstallation).	Nichts wird gelöscht: Es ist eine Kopie. Die App-Liste dient dazu, sie mit winget auf einmal neu zu installieren (Seite Nach der Neuinstallation).
 Rien ne se lance avec Windows en dehors de Windows lui-même.	Außer Windows selbst startet nichts mit Windows.
-Rien pour le jeu. L'antivirus continue de te protéger en ligne, mais n'envoie plus de fichiers suspects à Microsoft pour analyse.	Nichts fürs Spielen. Der Virenschutz schützt dich weiter online, schickt aber keine verdächtigen Dateien mehr zur Analyse an Microsoft.
+Rien pour le jeu. L'antivirus n'est pas touché : il envoie toujours les fichiers suspects à Microsoft pour les analyser.	Nichts fürs Spielen. Der Virenschutz bleibt unangetastet: Er schickt verdächtige Dateien weiter zur Analyse an Microsoft.
 Rien pour tes mots de passe. Les clés d'accès déjà créées marchent encore : pour ne plus voir la fenêtre, connecte-toi autrement puis supprime l'ancienne clé dans les réglages du site.	Nichts für deine Passwörter. Bereits erstellte Passkeys funktionieren weiter: Um das Fenster nicht mehr zu sehen, melde dich anders an und lösche den alten Schlüssel in den Einstellungen der Seite.
 Rien pour un usage personnel. Le contrôle parental de Windows ne marche plus.	Nichts für den privaten Gebrauch. Die Jugendschutz-Funktion von Windows funktioniert nicht mehr.
 Rien sans Bureau à distance.	Nichts ohne Remotedesktop.
@@ -7783,3 +7783,23 @@ Laisse « Par défaut » : le pilote choisit seul. À augmenter seulement si un 
 Prudent	Vorsichtig
 Optimisé	Optimiert
 builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). Le successeur de ThisIsWin11 : ses idées récentes réécrites ici (éclairage dynamique, presse-papiers dans le cloud, Windows à la une sur l'écran de verrouillage, menu Démarrer, connexion, import et liens rapides d'Edge) et des valeurs ajoutées à des réglages existants.	builtbybel/Bloatynosy, Copyright (c) 2024 A Belim app creation (Builtbybel). Der Nachfolger von ThisIsWin11: seine neueren Ideen hier neu geschrieben (dynamische Beleuchtung, Cloud-Zwischenablage, Windows-Blickpunkt auf dem Sperrbildschirm, Startmenü, Anmeldung, Import und Schnelllinks von Edge) und zusätzliche Werte für bestehende Einstellungen.
+Couper l'envoi des fichiers suspects à Microsoft (Defender)	Keine verdächtigen Dateien mehr an Microsoft senden (Defender)
+Quand l'antivirus de Windows trouve un fichier qu'il ne connaît pas, il en envoie une copie à Microsoft pour l'analyser. Ce réglage coupe cet envoi : le fichier reste sur ton PC. C'est l'option « Envoi automatique d'échantillons » de Sécurité Windows, que tu peux toujours changer là-bas.	Wenn der Windows-Virenschutz eine Datei findet, die er nicht kennt, schickt er eine Kopie zur Analyse an Microsoft. Diese Einstellung stoppt das: Die Datei bleibt auf deinem PC. Es ist die Option „Automatische Übermittlung von Beispielen“ der Windows-Sicherheit, die du dort jederzeit ändern kannst.
+Ceux qui ne veulent qu'aucun de leurs fichiers parte chez Microsoft, même suspect.	Wer keine seiner Dateien an Microsoft geben will, auch keine verdächtige.
+Defender protège moins bien : le « blocage dès la première détection », qui arrête en quelques secondes un programme malveillant tout nouveau, est coupé avec l'envoi. Les mises à jour de l'antivirus et la protection en temps réel restent. Sans effet si tu utilises un autre antivirus.	Defender schützt schlechter: Der „Schutz bei erster Sicht“, der ein brandneues Schadprogramm in wenigen Sekunden stoppt, wird mit dem Senden abgeschaltet. Updates des Virenschutzes und der Echtzeitschutz bleiben. Ohne Wirkung, wenn du einen anderen Virenschutz nutzt.
+Tes fichiers suspects restent sur ton PC, mais Defender bloque moins vite.	Deine verdächtigen Dateien bleiben auf dem PC, aber Defender blockiert langsamer.
+L'antivirus de Windows ne tourne pas sur ce PC : rien à changer.	Der Windows-Virenschutz läuft auf diesem PC nicht: nichts zu ändern.
+L'antivirus de Windows ne tourne pas sur ce PC : rien à remettre.	Der Windows-Virenschutz läuft auf diesem PC nicht: nichts zurückzusetzen.
+Defender ne bloque plus en quelques secondes un programme malveillant tout nouveau.	Defender stoppt ein brandneues Schadprogramm nicht mehr innerhalb von Sekunden.
+L'envoi des fichiers suspects par Defender, coupé avec la télémétrie, a maintenant sa propre ligne (Sécurité > Defender et protections).	Das Senden verdächtiger Dateien durch Defender, mit der Telemetrie abgeschaltet, hat jetzt eine eigene Zeile (Sicherheit > Defender und Schutzfunktionen).
+Envoi des échantillons de Defender : reprise de l'état impossible ({*}).	Probenübermittlung von Defender: Zustand konnte nicht übernommen werden ({0}).
+OneDrive ne s'installe plus pour les nouveaux comptes	OneDrive wird für neue Konten nicht mehr installiert
+Retire OneDriveSetup de la clé Run du profil des nouveaux comptes.	Entfernt OneDriveSetup aus dem Run-Schlüssel des Profils für neue Konten.
+Profil des nouveaux comptes introuvable : rien à changer.	Profil für neue Konten nicht gefunden: nichts zu ändern.
+Profil des nouveaux comptes illisible (reg load, code {*}) : rien à changer.	Profil für neue Konten nicht lesbar (reg load, Code {0}): nichts zu ändern.
+Le profil des nouveaux comptes reste ouvert jusqu'au prochain redémarrage (reg unload, code {*}).	Das Profil für neue Konten bleibt bis zum nächsten Neustart geöffnet (reg unload, Code {0}).
+OneDrive ne s'installera plus pour les nouveaux comptes de ce PC.	OneDrive wird für neue Konten auf diesem PC nicht mehr installiert.
+24 Go	24 GB
+32 Go	32 GB
+48 Go	48 GB
+64 Go	64 GB
