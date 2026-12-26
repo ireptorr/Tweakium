@@ -434,11 +434,17 @@ jobs:
         if: inputs.defender == 'yes'
         shell: powershell
         run: |
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
+          # The update can replace Defender itself: its service stops for a while. Wait until it is back before setting it.
+          foreach ($i in 1..40) {
+            if ((Get-MpComputerStatus -ErrorAction SilentlyContinue).AMServiceEnabled) { break }
+            Start-Sleep 3
+            Start-Service WinDefend -ErrorAction SilentlyContinue
+          }
           $p = Get-MpPreference
           foreach ($x in @($p.ExclusionPath)) { if ($x) { Remove-MpPreference -ExclusionPath $x -ErrorAction SilentlyContinue } }
           foreach ($x in @($p.ExclusionProcess)) { if ($x) { Remove-MpPreference -ExclusionProcess $x -ErrorAction SilentlyContinue } }
           Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Continue
-          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "Signatures: $_" }
           Start-Sleep 5
           Get-MpComputerStatus | Format-List AMRunningMode, AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AntivirusSignatureVersion
           Get-MpPreference | Format-List ExclusionPath, ExclusionProcess, DisableRealtimeMonitoring, MAPSReporting
@@ -537,6 +543,8 @@ jobs:
           # Boot timers set by the step above (inputs.windows timers-changed): the self-test really puts back Windows' own
           # values with Tweakium's code, checks they are gone, then sets them again for the screenshots.
           if ('${{ inputs.windows }}' -match 'timers-changed') { $env:TWEAKIUM_ESSAI_MINUTERIES = 'yes' }
+          # Disk space page: a folder made for the test really goes to the Recycle Bin, which is then emptied.
+          $env:TWEAKIUM_ESSAI_CORBEILLE = 'yes'
           # Real ISO download (inputs.iso) on the disk with the most free space; real screen images of the download window.
           $attente = 900000
           if ('${{ inputs.iso }}' -eq 'yes') {

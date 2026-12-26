@@ -51,6 +51,15 @@ namespace Tweakium
         {
             new Bloc { Version = Programme.Version, Liste = new[]
             {
+                new Nouveaute(Nouveau, "Espace disque", "EDA2", "Une page Espace disque",
+                    "Tout ce qui prend de la place, en blocs de couleur : plus un bloc est grand, plus il en prend. Un disque entier se lit en quelques secondes.") { Une = true },
+                new Nouveaute(Nouveau, "Espace disque", "E721", "Tes plus gros fichiers, tout de suite",
+                    "Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom."),
+                new Nouveaute(Nouveau, "Espace disque", "E74D", "De la place, sans casser Windows",
+                    "Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.")
+            } },
+            new Bloc { Version = "1.1", Liste = new[]
+            {
                 new Nouveaute(Nouveau, "Pilotes", "E964", "Prévenu des nouveaux pilotes Nvidia",
                     "Vérifié une fois par jour : une notification de Windows et un petit chiffre sur l'icône de Tweakium.") { Une = true },
                 new Nouveaute(Ameliore, "Logiciels", "E896", "Mettre à jour mes logiciels : tu choisis",

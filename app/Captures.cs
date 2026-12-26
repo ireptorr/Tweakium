@@ -184,6 +184,15 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-confirmer-noir", Boite = "nettoyage:confirmer", Attente = 1400 });
             // La même avec Chrome et Discord ouverts : leurs fichiers seront laissés (avant / après de « nettoyage-confirmer-noir »).
             plan.Add(new Etape { Theme = "Noir", Page = "Accueil", Fichier = "nettoyage-ouvert-noir", Boite = "nettoyage:ouvert", Attente = 1400 });
+            // Page Espace disque : le vrai disque de la machine, un bloc choisi, un dossier ouvert, les plus gros fichiers, un type de la
+            // légende, une petite fenêtre, et la question avant la Corbeille (rien n'est supprimé).
+            foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
+                plan.Add(new Etape { Theme = th[0], Page = "Espace disque", Fichier = "espace-disque-" + th[1], Boite = "espace:choisi", Echelle = 0.7, Attente = 1600 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-dossier-noir", Boite = "espace:dossier", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-fichiers-noir", Boite = "espace:fichiers", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-type-noir", Boite = "espace:type", Echelle = 0.7, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-petit-noir", Boite = "espace:choisi", Largeur = 1100, Hauteur = 760, Attente = 1400 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Espace disque", Fichier = "espace-disque-confirmer-noir", Boite = "espace:confirmer", Attente = 1400 });
             // « Mettre à jour mes logiciels » : la liste à cocher (exemple, rien n'est lu ni lancé), dans les trois thèmes, et la
             // question que la tuile posait avant (« maj-logiciels-avant »), pour l'avant / après.
             foreach (var th in new[] { new[] { "Noir", "noir" }, new[] { "Blanc", "blanc" }, new[] { "Bleu nuit", "bleu-nuit" } })
@@ -440,6 +449,8 @@ namespace Tweakium
                 var p = f.PageDe(e.Page);
                 var pntc = p as PageNettoyage;
                 if (pntc != null) pntc.PourCapture(null);   // panneau fermé, tri par taille
+                var pedc = p as PageEspaceDisque;
+                if (pedc != null) pedc.PourCapture(null);   // tout le disque, rien de choisi
                 var pmc = p as PageMenu;
                 if (pmc != null && e.Deplier != null) pmc.Deplier(e.Deplier);
                 if (p != null && p.Recherche != null)
@@ -549,8 +560,10 @@ namespace Tweakium
                     return;
                 }
                 // Page Nettoyage : l'analyse (tailles de chaque règle) finit avant la capture, 2 minutes au plus.
+                // Pareil pour la lecture du disque de la page Espace disque.
                 var pnt = f.PageDe(e.Page) as PageNettoyage;
-                if (pnt != null && pnt.EnAnalyse && e.Patience < 120)
+                var ped = f.PageDe(e.Page) as PageEspaceDisque;
+                if ((pnt != null && pnt.EnAnalyse || ped != null && ped.EnAnalyse) && e.Patience < 120)
                 {
                     e.Patience++;
                     minuteur.Interval = TimeSpan.FromMilliseconds(1000);
@@ -804,6 +817,11 @@ namespace Tweakium
             {
                 var pnt = f.PageDe("Nettoyage") as PageNettoyage;
                 if (pnt != null) pnt.PourCapture(e.Boite.Substring(10));
+            }
+            else if (e.Boite.StartsWith("espace:"))
+            {
+                var ped = f.PageDe("Espace disque") as PageEspaceDisque;
+                if (ped != null) ped.PourCapture(e.Boite.Substring(7));
             }
             else if (e.Boite == "nettoyage:cocher")
             {

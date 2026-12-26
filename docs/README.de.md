@@ -59,7 +59,7 @@ Das war's. Beim ersten Start fügt sich Tweakium ins Startmenü ein und öffnet 
 | 🔒 **Datenschutz** | Telemetrie, Werbung, Tracking, **Copilot und Recall**, Vorschläge, DNS, Firewall-Sperrlisten. |
 | 🌐 **Browser** | Chrome, Brave, Firefox und Edge schlanker über ihre offiziellen Richtlinien. |
 | 🎨 **Darstellung** | Taskleiste, Startmenü, **visuelle Effekte**, Explorer und eine Live-Vorschau deines Kontextmenüs. |
-| ⚙️ **System** | **Bereinigung** von App-Caches und Protokollen, Windows-Apps (Pakete zum Entfernen auf einmal), Dienste nach Risiko sortiert, Updates, Sicherheit, Reparaturen. |
+| ⚙️ **System** | **Bereinigung** von App-Caches und Protokollen, Karte des **Speicherplatzes** (was auf jedem Laufwerk Platz belegt), Windows-Apps (Pakete zum Entfernen auf einmal), Dienste nach Risiko sortiert, Updates, Sicherheit, Reparaturen. |
 | 🩺 **Diagnose** | Warum dein PC hängt oder abstürzt, Zustand der Laufwerke, Temperaturen, Speichertest und **FPS in deinen Spielen** vor und nach deinen Tweaks. |
 | 📦 **Software** | Hunderte Apps per winget installiert, saubere Deinstallation samt Resten, sortierter Autostart und nur die Treiber, die du brauchst. |
 | 💿 **Neu installieren** | Welche Version, die ISO, die Sicherung, deine eigene ISO, der USB-Stick und danach alles wieder einrichten. |

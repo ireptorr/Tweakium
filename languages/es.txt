@@ -7803,3 +7803,111 @@ OneDrive ne s'installera plus pour les nouveaux comptes de ce PC.	OneDrive ya no
 32 Go	32 GB
 48 Go	48 GB
 64 Go	64 GB
+Espace disque	Espacio en disco
+Ce qui prend de la place sur tes disques. Plus un bloc est grand, plus il en prend.	Lo que ocupa espacio en tus discos. Cuanto más grande es un bloque, más ocupa.
+Chercher dans ce disque…  (Ctrl+F)	Buscar en este disco…  (Ctrl+F)
+Plus gros fichiers	Archivos más grandes
+Ouvrir l'emplacement	Abrir ubicación
+Envoyer à la Corbeille	Enviar a la Papelera
+Contenu, du plus gros au plus petit	Contenido, de mayor a menor
+Carte du disque : un bloc par fichier. La liste à côté montre la même chose.	Mapa del disco: un bloque por archivo. La lista de al lado muestra lo mismo.
+Ne se supprime pas d'ici	No se puede borrar desde aquí
+Disque de Windows	Disco de Windows
+{*} libres sur {*}	{0} libres de {1}
+presque plein	casi lleno
+Analyser ce disque	Analizar este disco
+Analyser ce disque (plus long : ce n'est pas un disque NTFS)	Analizar este disco (tarda más: no es un disco NTFS)
+Pas assez de mémoire libre pour un disque avec autant de fichiers.	No hay suficiente memoria libre para un disco con tantos archivos.
+Analyse arrêtée. Clique sur un disque pour recommencer.	Análisis detenido. Haz clic en un disco para volver a empezar.
+Lecture de {*}	Leyendo {0}
+Lecture de {*}…	Leyendo {0}…
+fichier lu	archivo leído
+fichiers lus	archivos leídos
+ce disque n'est pas en NTFS : la lecture est plus longue	este disco no es NTFS: la lectura tarda más
+Pas d'analyse à montrer	No hay análisis que mostrar
+Choisis un disque	Elige un disco
+Clique sur un disque pour voir ce qui y prend de la place.	Haz clic en un disco para ver qué ocupa espacio en él.
+{*} pris	{0} ocupados
+lu en {*} s	leído en {0} s
+{*} dossiers protégés n'ont pas pu être lus.	No se han podido leer {0} carpetas protegidas.
+Tout	Todo
+Recherche de « {*} »…	Buscando «{0}»…
+Recherche de « {*} »	Buscando «{0}»
+Rien ne s'appelle « {*} » sur ce disque	No hay nada llamado «{0}» en este disco
+résultat	resultado
+résultats	resultados
+autre élément, plus petit	otro elemento, más pequeño
+autres éléments, plus petits	otros elementos, más pequeños
+{*} de plus, dans des dossiers que Windows ne laisse pas lire.	{0} más, en carpetas que Windows no deja leer.
+Ce dossier est vide.	Esta carpeta está vacía.
+Aucun fichier.	Ningún archivo.
+Remonter à ce dossier	Volver a esta carpeta
+Ouvrir ce dossier	Abrir esta carpeta
+Clique sur une ligne ou sur un bloc pour savoir ce que c'est. Un double-clic ouvre le dossier.	Haz clic en una línea o en un bloque para saber qué es. Con doble clic se abre la carpeta.
+{*} % de ce qui est pris sur ce disque	{0} % de lo ocupado en este disco
+Vider la Corbeille	Vaciar la Papelera
+Copier le chemin	Copiar la ruta
+Chemin copié.	Ruta copiada.
+Vider la Corbeille ?	¿Vaciar la Papelera?
+Tout ce que tu as supprimé sur {*} part pour de bon : on ne peut pas revenir en arrière. La place est libérée tout de suite.	Todo lo que borraste en {0} se va para siempre: no hay vuelta atrás. El espacio se libera enseguida.
+Supprimer « {*} » ?	¿Borrar «{0}»?
+Envoyer « {*} » à la Corbeille ?	¿Enviar «{0}» a la Papelera?
+Une clé USB n'a pas de Corbeille : c'est supprimé pour de bon, on ne peut pas revenir en arrière.	Una memoria USB no tiene Papelera: se borra para siempre, no hay vuelta atrás.
+Tu peux le remettre depuis la Corbeille. La place n'est libérée que quand tu la vides.	Puedes recuperarlo desde la Papelera. El espacio solo se libera cuando la vacías.
+Simulation : « {*} » serait parti, rien n'a été supprimé.	Simulación: «{0}» se habría borrado, no se ha borrado nada.
+Corbeille de {*} vidée ({*}).	Papelera de {0} vaciada ({1}).
+Supprimé : {*} ({*}).	Borrado: {0} ({1}).
+Envoyé à la Corbeille : {*} ({*}).	Enviado a la Papelera: {0} ({1}).
+Corbeille vidée : {*} libérés.	Papelera vaciada: {0} liberados.
+Supprimé : {*} libérés.	Borrado: {0} liberados.
+« {*} » est dans la Corbeille. Vide-la pour libérer {*}.	«{0}» está en la Papelera. Vacíala para liberar {1}.
+Pas supprimé : {*} : {*}	No borrado: {0}: {1}
+Ouvrir Nettoyage	Abrir Limpieza
+Ouvrir Désinstaller	Abrir Desinstalar
+Ouvrir Alimentation et démarrage	Abrir Energía e inicio
+Windows en a besoin : ne le supprime pas à la main.	Windows lo necesita: no lo borres a mano.
+Des logiciels installés : enlève-les avec leur désinstalleur, pas à la main.	Programas instalados: quítalos con su desinstalador, no a mano.
+Des jeux Steam : désinstalle-les depuis Steam, il garde le compte de ce qui est installé.	Juegos de Steam: desinstálalos desde Steam, que lleva la cuenta de lo instalado.
+La Corbeille : ce que tu as supprimé prend encore de la place tant qu'elle n'est pas vidée.	La Papelera: lo que borraste sigue ocupando espacio hasta que se vacía.
+Les points de restauration et les copies que Windows garde pour revenir en arrière.	Los puntos de restauración y las copias que Windows guarda para volver atrás.
+La mémoire virtuelle : de la place que Windows utilise quand la mémoire est pleine. Il la recrée toujours.	La memoria virtual: espacio que Windows usa cuando la memoria está llena. Siempre la vuelve a crear.
+La mémoire virtuelle des applis du Microsoft Store. Windows la recrée toujours.	La memoria virtual de las apps de Microsoft Store. Windows siempre la vuelve a crear.
+La copie de la mémoire pour la veille prolongée et le démarrage rapide. Elle part quand tu coupes la veille prolongée.	La copia de la memoria para la hibernación y el inicio rápido. Desaparece al desactivar la hibernación.
+L'outil de réparation de Windows, celui qui démarre quand Windows ne démarre plus.	La herramienta de reparación de Windows, la que arranca cuando Windows ya no arranca.
+Les fichiers d'une mise à jour de Windows. La page Nettoyage les enlève proprement.	Los archivos de una actualización de Windows. La página Limpieza los quita correctamente.
+Ton ancien Windows, gardé pour revenir en arrière. La page Nettoyage l'enlève proprement.	Tu Windows anterior, guardado para volver atrás. La página Limpieza lo quita correctamente.
+Des applis du Microsoft Store : enlève-les avec leur désinstalleur.	Apps de Microsoft Store: quítalas con su desinstalador.
+Des jeux de l'appli Xbox : désinstalle-les depuis l'appli Xbox.	Juegos de la app Xbox: desinstálalos desde la app Xbox.
+Windows lui-même. La page Nettoyage sait ce qu'on peut y enlever sans risque.	El propio Windows. La página Limpieza sabe qué se puede quitar sin riesgo.
+Les composants de Windows, gardés pour les mises à jour. La page Nettoyage enlève les vieilles versions.	Los componentes de Windows, guardados para las actualizaciones. La página Limpieza quita las versiones antiguas.
+Ce qui sert à réparer, mettre à jour et désinstaller tes logiciels.	Lo que sirve para reparar, actualizar y desinstalar tus programas.
+Les mises à jour de Windows téléchargées. La page Nettoyage les enlève proprement.	Las actualizaciones de Windows descargadas. La página Limpieza las quita correctamente.
+Des fichiers temporaires. La page Nettoyage enlève ceux qui ne servent plus.	Archivos temporales. La página Limpieza quita los que ya no sirven.
+Les pilotes de tes appareils, anciens et actuels. La page Nettoyage enlève les anciens.	Los controladores de tus dispositivos, antiguos y actuales. La página Limpieza quita los antiguos.
+Les fichiers internes du disque (table des fichiers, journal), tenus par Windows.	Los archivos internos del disco (tabla de archivos, registro), gestionados por Windows.
+Un raccourci vers un autre dossier : il ne prend pas de place.	Un acceso directo a otra carpeta: no ocupa espacio.
+Un dossier dont Windows ou tes logiciels ont besoin se trouve dedans : ouvre-le et choisis à l'intérieur.	Contiene una carpeta que Windows o tus programas necesitan: ábrela y elige dentro.
+Les données communes de tes logiciels.	Los datos comunes de tus programas.
+Déjà dans la Corbeille : vide-la pour récupérer la place.	Ya está en la Papelera: vacíala para recuperar el espacio.
+Les données d'un logiciel : il peut perdre ses réglages ou ne plus marcher.	Los datos de un programa: puede perder sus ajustes o dejar de funcionar.
+Les dossiers de chaque personne qui utilise ce PC : ouvre-les pour voir ce qui prend de la place.	Las carpetas de cada persona que usa este PC: ábrelas para ver qué ocupa espacio.
+Un dossier personnel : ouvre-le pour voir ce qui prend de la place.	Una carpeta personal: ábrela para ver qué ocupa espacio.
+Les réglages, caches et données de tes logiciels. La page Nettoyage enlève les caches.	Los ajustes, cachés y datos de tus programas. La página Limpieza quita las cachés.
+Les données des applis du Microsoft Store.	Los datos de las apps de Microsoft Store.
+Dans OneDrive : supprimé ici, c'est aussi supprimé en ligne et sur tes autres appareils.	En OneDrive: si lo borras aquí, también se borra en línea y en tus otros dispositivos.
+Photos et images	Fotos e imágenes
+Programmes	Programas
+Archives	Comprimidos
+« {*} » n'a pas pu être supprimé : {*}.	No se ha podido borrar «{0}»: {1}.
+un programme l'utilise peut-être encore	quizá un programa lo esté usando todavía
+déjà parti : analyse à nouveau	ya no está, analiza de nuevo
+chemin trop long pour la Corbeille de Windows	ruta demasiado larga para la Papelera de Windows
+c'est un raccourci vers un autre dossier	es un acceso directo a otra carpeta
+protégé par Tweakium	protegido por Tweakium
+Windows a refusé	Windows lo ha rechazado
+Une page Espace disque	Una página Espacio en disco
+Tout ce qui prend de la place, en blocs de couleur : plus un bloc est grand, plus il en prend. Un disque entier se lit en quelques secondes.	Todo lo que ocupa espacio, en bloques de color: cuanto más grande es un bloque, más ocupa. Un disco entero se lee en unos segundos.
+Tes plus gros fichiers, tout de suite	Tus archivos más grandes, al instante
+Les 500 plus gros du disque, par type (jeux, vidéos, photos…), et une recherche par nom.	Los 500 más grandes del disco, por tipo (juegos, vídeos, fotos…), y una búsqueda por nombre.
+De la place, sans casser Windows	Más espacio, sin romper Windows
+Ce que tu choisis part à la Corbeille. Windows, tes logiciels et tes jeux sont protégés.	Lo que eliges va a la Papelera. Windows, tus programas y tus juegos están protegidos.
