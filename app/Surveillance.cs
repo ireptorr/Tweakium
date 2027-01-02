@@ -131,7 +131,7 @@ namespace Tweakium
         static bool Defait(Reglage t, HashSet<string> appx, Dictionary<string, HashSet<string>> voulues, Detection.Contexte ctx, HashSet<string> laisses, HashSet<string> ecrites = null)
         {
             if (!string.IsNullOrEmpty(t.Appx))
-                return appx != null && t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m)));
+                return appx != null && (t.Appx.Split(',').Select(m => m.Trim()).Where(m => m.Length > 0).Any(m => appx.Any(a => Comme(a, m))) || Statuts.ProgrammePresent(t, ctx));
             if (t.Irreversible) return false;
             // Réglage fait par une commande (plan d'alimentation, veille prolongée, tâches…) : sa lecture de l'état réel.
             if (t.Registre.Count == 0 && t.Services.Count == 0) return t.Verifier != null && t.Verifier.Count > 0 && Detection.Evaluer(t, ctx) == false;

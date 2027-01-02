@@ -6,6 +6,7 @@ Cleaning rules read by the **Cleanup** page (`app/Nettoyage.cs`, `app/PageNettoy
 |---|---|---|
 | `Winapp2.ini` | [Winapp2](https://github.com/MoscaDotTo/Winapp2), version `261208-custom` as shipped with FluentCleaner 26.12.26 (commit `b222001`) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `Winsys.ini`, `Winsys2.ini` | [FluentCleaner](https://github.com/builtbybel/FluentCleaner) 26.12.26 (commit `b222001`), Copyright (c) 2026 A Belim app creation | MIT |
+| `ai-tools.ini` | FluentCleaner's "AI Tools" rule pack (`rules/ai-tools.ini`, commit `c0b21cc`): caches of the ChatGPT and Codex apps, Ollama logs. Never ticked by default | MIT |
 
 The files are not modified. Their licenses stay theirs: `Winapp2.ini` remains under CC BY-SA 4.0 even inside Tweakium, the rest of Tweakium stays under MIT.
 

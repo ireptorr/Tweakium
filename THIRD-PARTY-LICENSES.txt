@@ -191,7 +191,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Winsys.ini and Winsys2.ini (FluentCleaner 26.12.26, commit b222001) are
+Winsys.ini and Winsys2.ini (FluentCleaner 26.12.26, commit b222001) and the
+"AI Tools" rule pack ai-tools.ini (FluentCleaner commit c0b21cc) are
 included unchanged in Tweakium.exe (engine/nettoyage). The cleaning engine of
 the Cleanup page is Tweakium's own; FluentCleaner's exe is neither included
 nor run.

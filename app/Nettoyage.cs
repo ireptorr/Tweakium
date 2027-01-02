@@ -161,7 +161,8 @@ namespace Tweakium
             {
                 if (regles != null) return regles;
                 var l = new List<RegleNettoyage>();
-                foreach (var f in new[] { new[] { "Winsys.ini", "Winsys" }, new[] { "Winsys2.ini", "Winsys2" }, new[] { "Winapp2.ini", "Winapp2" } })
+                // ai-tools.ini : pack de règles « AI Tools » de FluentCleaner (caches de ChatGPT et Codex, journaux d'Ollama), veille du 02/01/2027.
+                foreach (var f in new[] { new[] { "Winsys.ini", "Winsys" }, new[] { "Winsys2.ini", "Winsys2" }, new[] { "Winapp2.ini", "Winapp2" }, new[] { "ai-tools.ini", "AITools" } })
                 {
                     string t = Programme.TexteInterne("nettoyage\\" + f[0]);
                     if (t == null) { Programme.Trace("Nettoyage : " + f[0] + " absent de l'exe"); continue; }
@@ -1341,7 +1342,10 @@ namespace Tweakium
                 var wer = R("Winsys2:Windows Error Reporting Files");
                 var old = R("Winsys:Previous Windows Installation");
                 var tmp = R("Winapp2:Windows Temporary Files");
-                V(tout.Count > 4000, tout.Count + " règles lues dans l'exe (Winapp2, Winsys, Winsys2)");
+                V(tout.Count > 4000, tout.Count + " règles lues dans l'exe (Winapp2, Winsys, Winsys2, AI Tools)");
+                var gpt = R("AITools:ChatGPT Desktop Cache"); var ollama = R("AITools:Ollama Logs");
+                V(gpt != null && !gpt.Masquee && !gpt.ParDefaut && gpt.Categorie == "Applications" && ollama != null && !ollama.Masquee && !ollama.ParDefaut,
+                  "caches de ChatGPT et de Codex, journaux d'Ollama (pack AI Tools de FluentCleaner) : montrés si l'appli est là, jamais cochés d'office");
                 V(mdp != null && mdp.Masquee && hist != null && hist.Masquee && cook != null && cook.Masquee, "mots de passe, historique et cookies des navigateurs jamais montrés");
                 V(cache != null && !cache.Masquee && cache.Niveau == "S" && cache.ParDefaut && cache.Categorie == "Navigateurs", "cache de Chrome : montré, sans risque, coché d'office");
                 V(evt != null && evt.Masquee && def != null && def.Masquee && wer != null && wer.Masquee, "journaux d'événements, Defender et rapports d'erreurs (ancien blocage) jamais utilisés");

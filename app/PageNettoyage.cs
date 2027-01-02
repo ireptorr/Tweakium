@@ -1118,7 +1118,7 @@ namespace Tweakium
                 if (reste > 0) p.Children.Add(U.Texte("et " + reste + " autres fichiers", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)));
             }
             if (a != null && a.Erreur != null) Bloc(p, "Pas tout lu", a.Erreur, Coul.Sous);
-            Bloc(p, "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé.", Coul.Sous);
+            Bloc(p, "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source == "AITools" ? "ai-tools.ini (pack AI Tools de FluentCleaner)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé.", Coul.Sous);
             if (!string.IsNullOrEmpty(r.Avertissement)) Bloc(p, "Note des auteurs de la règle (en anglais)", r.Avertissement, Coul.Sous);
         }
 

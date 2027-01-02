@@ -68,10 +68,12 @@ powercfg.exe /hibernate on
     }
     @{
         Id = 'WU_WPFTweaksDisableStoreSearch'; Categorie = 'WinUtil : essentiels'; Niveau = 'S'; Impact = 'WinUtil'
-        Verifier = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState' )
+        # Déjà fait aussi quand l'interrupteur « Microsoft Store » de Paramètres > Confidentialité > Rechercher est coupé
+        # (Windows 11 24H2 et 25H2 depuis septembre 2026 ; valeur ajoutée par la veille du 02/01/2027, Win11Debloat #994).
+        Verifier = @( VerifOu (VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState') (RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsStoreSuggestionsEnabled' 0) )
         VerifierAussi = @( VerifAcl '%LOCALAPPDATA%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db' )   # ancienne façon (store.db seul)
         Nom = 'Pas d''applis du Store dans la recherche'
-        Description = 'Bloque l''accès aux fichiers de suggestions du Store (store*.db) et la création de nouveaux fichiers dans son dossier, pour qu''aucune appli recommandée n''apparaisse dans la recherche.'
+        Description = 'Coupe l''interrupteur « Microsoft Store » des suggestions de la recherche (Windows 11 récents), et bloque l''accès aux fichiers de suggestions du Store (store*.db) et la création de nouveaux fichiers dans son dossier, pour qu''aucune appli recommandée n''apparaisse dans la recherche.'
         Risque = 'Peut gêner d''autres fonctions du Store (sans Store sur LTSC, sans effet).'
         Presets = @()
         Appliquer = {
@@ -1501,10 +1503,13 @@ bcdedit /set bootmenupolicy legacy
     @{
         Id = 'WU_WPFAppxMicrosoft_Copilot'; Categorie = 'WinUtil : supprimer des applis Windows'; Niveau = 'A'; Impact = 'WinUtil'
         Nom = 'Supprimer : Copilot'
-        Description = 'Désinstalle l’’appli « Copilot » (Microsoft.Copilot) pour tous les utilisateurs. Ce qu''elle fait : Copilot : l''assistant IA de Microsoft (réponses, aide à l''écriture, recherche web).'
+        Description = 'Désinstalle l’’appli « Copilot » pour tous les utilisateurs : l''ancienne version du Store (Microsoft.Copilot) et la nouvelle version de bureau qui la remplace et embarque son propre Edge. Ce qu''elle fait : Copilot : l''assistant IA de Microsoft (réponses, aide à l''écriture, recherche web).'
         Risque = 'Pas d’’annulation automatique : sans Microsoft Store (LTSC), la réinstallation est compliquée. Beaucoup de ces applis sont absentes de LTSC.'
         Presets = @()
         Appx = 'Microsoft.Copilot'
+        # Depuis 2026, Windows remplace l'appli du Store par une version de bureau (avec son propre Edge) : vue et
+        # désinstallée par son entrée « Microsoft Copilot » des programmes installés (Win11Debloat #979, veille du 02/01/2027).
+        Programme = 'Microsoft Copilot'
         Irreversible = $true
     }
     @{

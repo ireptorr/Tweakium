@@ -381,7 +381,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Edge_Promos' 'Microsoft Edge' 'S' $true `
         "Plus de pubs ni de suggestions de Microsoft dans Edge" `
-        "Coupe les messages qui poussent les services de Microsoft : conseils et recommandations, « fais d'Edge ton navigateur par défaut », « ouvre tes PDF avec Edge », le bouton d'abonnement Adobe Acrobat dans les PDF, la promotion des versions d'essai (Insider) et la barre de recherche Edge sur le Bureau." `
+        "Coupe les messages qui poussent les services de Microsoft : conseils et recommandations, « fais d'Edge ton navigateur par défaut », « ouvre tes PDF avec Edge », le bouton d'abonnement Adobe Acrobat dans les PDF, la promotion des versions d'essai (Insider), les recherches « tendance » de Bing dans la barre d'adresse et la barre de recherche Edge sur le Bureau." `
         "Pour tout le monde." `
         "Rien." `
         @(
@@ -392,6 +392,8 @@ $Script:CatalogueNavigateurs = @(
             RegVal $NavEdge 'ShowAcrobatSubscriptionButton' 0
             RegVal $NavEdge 'MicrosoftEdgeInsiderPromotionEnabled' 0
             RegVal $NavEdge 'WebWidgetAllowed' 0
+            # Ajouté le 02/01/2027 (veille des sources, Win11Debloat #1000) : recherches « tendance » de Bing (Edge 135 et plus).
+            RegVal $NavEdge 'AddressBarTrendingSuggestEnabled' 0
         )
 
     New-ReglageNavigateur 'NAV_Edge_PremierLancement' 'Microsoft Edge' 'S' $true `
@@ -441,7 +443,7 @@ $Script:CatalogueNavigateurs = @(
 
     New-ReglageNavigateur 'NAV_Edge_Copilot' 'Microsoft Edge' 'S' $false `
         "Retirer Copilot et la barre latérale d'Edge" `
-        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA, les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft) et, avec un compte de travail, le partage de ton historique avec la recherche Copilot." `
+        "Retire la barre latérale à droite d'Edge (Copilot, recherche, outils) et coupe ses fonctions d'IA (intelligence artificielle) : Copilot qui lit la page ouverte, Copilot dans la page Nouvel onglet et dans les suggestions de la barre d'adresse, l'aide à l'écriture, la recherche « intelligente » dans l'historique, les thèmes créés par IA, Web Remix (qui réécrit les pages avec l'IA), les résumés « Interactive Brief », les suggestions de groupes d'onglets (qui envoient tes onglets ouverts à Microsoft) et, avec un compte de travail, le partage de ton historique avec la recherche Copilot." `
         "Pour toi si tu ne te sers pas de Copilot dans Edge." `
         "Plus de Copilot ni de barre latérale dans Edge. Copilot reste utilisable sur son site." `
         @(
@@ -457,14 +459,25 @@ $Script:CatalogueNavigateurs = @(
             # Ajouté le 19/12/2026 (veille des sources, Bloatynosy). Son autre ajout, CopilotCDPPageContext, n'est pas repris :
             # Microsoft l'a rendu obsolète à la version 133 d'Edge, remplacé par EdgeEntraCopilotPageContext (déjà ci-dessus).
             RegVal $NavEdge 'ShareBrowsingHistoryWithCopilotSearchAllowed' 0
+            # Ajoutés le 02/01/2027 (veille des sources, Win11Debloat #1004), tous documentés par Microsoft : suggestions de
+            # Copilot dans la barre d'adresse (Edge 149+), Web Remix (156+), Interactive Brief (160+). Pas repris :
+            # CopilotNewTabPageEnabled (déjà coupé par défaut), M365LinksAutoOpenCopilotEnabled et CopilotCoworkToolActionsEnabled
+            # (comptes de travail seulement).
+            RegVal $NavEdge 'CopilotAddressBarSuggestionsEnabled' 0
+            RegVal $NavEdge 'RemixAvailability' 0
+            RegVal $NavEdge 'BlueprintGWAAvailability' 0
         )
 
     New-ReglageNavigateur 'NAV_Edge_ModeleIA' 'Microsoft Edge' 'S' $true `
         "Pas de modèle d'IA téléchargé sur le PC par Edge" `
-        "Edge peut télécharger un modèle d'IA (intelligence artificielle) de plusieurs gigaoctets pour faire tourner certaines fonctions directement sur ton PC. Ce réglage l'en empêche et efface celui qui est déjà là : de la place sur le disque et de la mémoire en moins." `
+        "Edge peut télécharger un modèle d'IA (intelligence artificielle) de plusieurs gigaoctets pour faire tourner certaines fonctions directement sur ton PC. Ce réglage l'en empêche et efface celui qui est déjà là : de la place sur le disque et de la mémoire en moins. Les sites ne peuvent plus non plus se servir de cette IA." `
         "Pour tout le monde." `
         "Les quelques fonctions et sites qui utilisent l'IA intégrée à Edge ne marchent plus." `
-        @( RegVal $NavEdge 'GenAILocalFoundationalModelSettings' 1 )
+        @(
+            RegVal $NavEdge 'GenAILocalFoundationalModelSettings' 1
+            # Ajouté le 02/01/2027 (veille des sources, Win11Debloat #1004), comme pour Chrome.
+            RegVal $NavEdge 'BuiltInAIAPIsEnabled' 0
+        )
 
     New-ReglageNavigateur 'NAV_Edge_NouvelOnglet' 'Microsoft Edge' 'S' $true `
         "Nouvel onglet d'Edge sans actualités ni sites sponsorisés" `

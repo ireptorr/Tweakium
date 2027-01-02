@@ -902,7 +902,7 @@ function Set-Operation($o) {
 
 function Get-StatutTweak($T) {
     if ($Script:Etat.ContainsKey($T.Id)) { return 'Appliqué' }
-    if ($T.Appx) { if (Test-AppxPresente $T.Appx) { return 'Installée' } else { return 'Absente' } }
+    if ($T.Appx) { if ((Test-AppxPresente $T.Appx) -or (Get-EntreeProgramme $T.Programme)) { return 'Installée' } else { return 'Absente' } }
     if ($T.Irreversible) { return '' }
     $statiques = @()
     if ($T.Registre) { $statiques += $T.Registre }
@@ -970,6 +970,35 @@ function Remove-ApplisAppx([string]$Nom) {
     $Script:AppxListe = $null
 }
 
+# Programme de bureau qui remplace une appli du Store (« Programme » d'une ligne d'appli, ex. la nouvelle version de
+# Copilot, qui embarque son propre Edge) : son entrée dans les programmes installés, pour tout le PC (64 ou 32 bits).
+$Script:ClesDesinstallation = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+function Get-EntreeProgramme([string]$Nom) {
+    if (-not $Nom) { return $null }
+    foreach ($racine in $Script:ClesDesinstallation) {
+        $cle = Join-Path $racine $Nom
+        if (Test-Path -LiteralPath $cle) { return $cle }
+    }
+    return $null
+}
+# Désinstallé par la commande de son entrée, sans rien à cliquer. Le désinstalleur de Chromium (Edge, Copilot) reçoit
+# --force-uninstall, comme pour Edge, et répond 19 (désinstallé) ou 29 (désinstallé, redémarrage demandé).
+function Remove-ProgrammeBureau([string]$Nom) {
+    $cle = Get-EntreeProgramme $Nom
+    if (-not $cle) { return }
+    if ($Script:Simulation) { Write-Journal "  (simulation) désinstallation de $Nom"; return }
+    $p = Get-ItemProperty -LiteralPath $cle
+    $commande = [string]$(if ($p.QuietUninstallString) { $p.QuietUninstallString } else { $p.UninstallString })
+    if ($commande -notmatch '^\s*"([^"]+)"\s*(.*)$' -and $commande -notmatch '^\s*(\S+)\s*(.*)$') { Write-Journal "  $Nom : commande de désinstallation introuvable." 'Attention'; return }
+    $exe = [Environment]::ExpandEnvironmentVariables($Matches[1]); $arguments = $Matches[2].Trim()
+    if (-not (Test-Path -LiteralPath $exe)) { Write-Journal "  $Nom : commande de désinstallation introuvable." 'Attention'; return }
+    if ((Split-Path -Leaf $exe) -eq 'setup.exe' -and $arguments -match '--uninstall' -and $arguments -notmatch '--force-uninstall') { $arguments = "$arguments --force-uninstall" }
+    $proc = if ($arguments) { Start-Process -FilePath $exe -ArgumentList $arguments -Wait -PassThru } else { Start-Process -FilePath $exe -Wait -PassThru }
+    $code = $proc.ExitCode
+    if (@(0, 19, 29) -contains $code -and -not (Get-EntreeProgramme $Nom)) { Write-Journal "  Supprimée : $Nom" }
+    else { Write-Journal "  $Nom : le désinstalleur a répondu $code." 'Attention' }
+}
+
 function Invoke-Tweak($T) {
     if ($Script:Etat.ContainsKey($T.Id)) {
         Write-Journal "« $($T.Nom) » est déjà appliqué par l'outil. Annule-le d'abord pour le refaire." 'Attention'
@@ -1003,6 +1032,7 @@ function Invoke-Tweak($T) {
     }
     if ($T.Fonctions) { Enable-Fonctions $T $donnees }
     if ($T.Appx) { Remove-ApplisAppx $T.Appx }
+    if ($T.Programme) { Remove-ProgrammeBureau $T.Programme }
     if ($T.Appliquer) {
         if ($Script:Simulation) { Write-Journal "  (simulation) script : $($T.Nom)" }
         else {
@@ -1613,7 +1643,7 @@ if ($Moteur) {
 
     # Tout ce que l'interface affiche, en JSON : écrit une fois par version, relu instantanément ensuite.
     function Export-CatalogueMoteur([string]$Chemin) {
-        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds', 'Court'
+        $champs = 'Id', 'Nom', 'Description', 'Risque', 'Niveau', 'Theme', 'Section', 'Categorie', 'Impact', 'Appx', 'Programme', 'Casse', 'Source', 'NomOrigine', 'Ligne', 'Pour', 'Perds', 'Court'
         $reglages = foreach ($t in @($Script:TousReglages) + @($Script:TweaksServices)) {
             if (-not $t -or -not $t.Id) { continue }
             $o = [ordered]@{}
@@ -1833,6 +1863,7 @@ if ($Moteur) {
                     if ($s.Start -eq 4 -and -not $Script:Simulation) { Stop-Service -Name $s.Nom -Force -ErrorAction SilentlyContinue }
                 }
                 if ($t.Appx) { Remove-ApplisAppx $t.Appx }
+                if ($t.Programme) { Remove-ProgrammeBureau $t.Programme }
                 if ($t.Explorateur) { $explorateur = $true }
                 $n++
             } catch { Write-Journal "ÉCHEC : $($t.Nom) : $($_.Exception.Message)" 'Erreur' }

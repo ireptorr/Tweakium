@@ -192,14 +192,27 @@ $Script:Tweaks = @(
     @{
         Id = 'TouchesRemanentes'; Categorie = 'Jeu et performances'; Impact = 'Confort'
         Nom = 'Plus de fenêtre « Touches rémanentes » en jeu'
-        Description = "Empêche les raccourcis d'accessibilité (5 fois Maj, Maj maintenu 8 s, Verr. Num 5 s) d'ouvrir une fenêtre et de te sortir du jeu. Les fonctions d'accessibilité restent disponibles dans les Paramètres."
+        Description = "Empêche les raccourcis d'accessibilité (5 fois Maj, Maj maintenu 8 s, Verr. Num 5 s) d'ouvrir une fenêtre et de te sortir du jeu. Seuls les raccourcis sont coupés : si tu te sers des touches rémanentes, des touches filtres ou des touches bascule, elles restent allumées avec tes réglages. Les fonctions d'accessibilité restent disponibles dans les Paramètres."
         Risque = 'Aucun.'
         Presets = @('Recommande', 'Agressif')
-        Registre = @(
-            RegVal 'HKCU:\Control Panel\Accessibility\StickyKeys' 'Flags' '506' 'String'
-            RegVal 'HKCU:\Control Panel\Accessibility\ToggleKeys' 'Flags' '58' 'String'
-            RegVal 'HKCU:\Control Panel\Accessibility\Keyboard Response' 'Flags' '122' 'String'
+        # Seul le raccourci (valeur 4 de « Flags ») est coupé. Avant le 02/01/2027, des valeurs toutes faites (506, 58, 122)
+        # éteignaient aussi les touches rémanentes, filtres ou bascule de ceux qui s'en servent (correction de Win11Debloat #1007).
+        Verifier = @(
+            VerifBits 'HKCU:\Control Panel\Accessibility\StickyKeys' 'Flags' 4 0
+            VerifBits 'HKCU:\Control Panel\Accessibility\ToggleKeys' 'Flags' 4 0
+            VerifBits 'HKCU:\Control Panel\Accessibility\Keyboard Response' 'Flags' 4 0
         )
+        RegistreDynamique = {
+            # Valeur absente : celle de Windows (510, 62, 126), sans le raccourci.
+            foreach ($c in @(@('StickyKeys', 510), @('ToggleKeys', 62), @('Keyboard Response', 126))) {
+                $cle = "HKCU:\Control Panel\Accessibility\$($c[0])"
+                $v = (Get-ItemProperty -LiteralPath $cle -Name 'Flags' -ErrorAction SilentlyContinue).Flags
+                $n = [long]0
+                if ($null -eq $v -or -not [long]::TryParse(([string]$v).Trim(), [ref]$n)) { $n = [long]$c[1] }
+                if ($n -band 4) { $n -= 4 }
+                RegVal $cle 'Flags' ([string]$n) 'String'
+            }
+        }
         Redemarrage = $true
     }
     @{

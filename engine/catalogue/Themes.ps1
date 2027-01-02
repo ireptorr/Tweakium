@@ -333,7 +333,6 @@ $Script:Fusions = [ordered]@{
     'WU_WPFTweaksTelemetry' = 'Telemetrie'
     'CAP_TIW_OneDrive' = 'WU_WPFTweaksRemoveOneDrive'
     'WU_WPFTweaksEdgeDebloat' = 'EdgeAlleger'
-    'WU_WPFToggleStickyKeys' = 'TouchesRemanentes'
     'WA_AeroSnap' = 'WU_WPFToggleWindowSnapping'
     'WA_CentreNotif' = 'WU_WPFTweaksDisableNotifications'
 }
@@ -341,6 +340,8 @@ $Script:Fusions = [ordered]@{
 # Doublons : même réglage dans plusieurs outils. Seule la version de droite est affichée,
 # avec les sources des deux. La version masquée reste annulable via « Tout annuler ».
 $Script:Doublons = @{
+    # Touches rémanentes de WinUtil (Flags = 58 en DWORD) : plus fondue depuis le 02/01/2027, la ligne gardée ne coupe que le raccourci.
+    'WU_WPFToggleStickyKeys' = 'TouchesRemanentes'
     'CAP_TIW_PareFeuTelemetrie' = 'WSB_Espions'
     'CAP_TIW_BoutonsBarre' = 'WU_WPFToggleTaskbarSearch'
     'WU_WPFTweaksRemoveHomeAndGallery' = 'WA_MasquerAccueil'

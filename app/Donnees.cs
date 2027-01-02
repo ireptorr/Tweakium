@@ -91,6 +91,7 @@ namespace Tweakium
         public string Id, Nom, Description, Risque, Niveau, Theme, Section, Categorie, Impact, Appx, Casse, Source;
         public string NomOrigine, Ligne, Pour, Perds;     // textes simples (catalogue\Textes.ps1)
         public string Court;                              // phrase d'une ligne sous le nom (catalogue\TextesCourts.ps1)
+        public string Programme;                          // appli : son programme de bureau qui remplace la version du Store (entrée de désinstallation)
         public string NomFr;                              // nom en français (le verbe du bouton de confirmation en dépend)
         public List<string> Presets, Sources, Usages;
         public bool Masque, Irreversible, Redemarrage, Explorateur, Console, Script;
@@ -180,7 +181,7 @@ namespace Tweakium
                 t.Nom = J.S(o, "Nom"); t.Description = J.S(o, "Description"); t.Risque = J.S(o, "Risque"); t.NomFr = t.Nom;
                 t.Niveau = J.S(o, "Niveau"); if (t.Niveau != "S" && t.Niveau != "A" && t.Niveau != "C") t.Niveau = "A";
                 t.Theme = J.S(o, "Theme"); t.Section = J.S(o, "Section"); t.Categorie = J.S(o, "Categorie");
-                t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
+                t.Impact = J.S(o, "Impact"); t.Appx = J.S(o, "Appx"); t.Programme = J.S(o, "Programme"); t.Casse = J.S(o, "Casse"); t.Source = J.S(o, "Source");
                 t.NomOrigine = J.S(o, "NomOrigine"); t.Ligne = J.S(o, "Ligne"); t.Pour = J.S(o, "Pour"); t.Perds = J.S(o, "Perds"); t.Court = J.S(o, "Court");
                 t.Presets = J.L(o, "Presets"); t.Sources = J.L(o, "Sources"); t.Usages = J.L(o, "Usages");
                 t.Masque = J.B(o, "Masque"); t.Irreversible = J.B(o, "Irreversible"); t.Redemarrage = J.B(o, "Redemarrage");
@@ -643,7 +644,7 @@ namespace Tweakium
             if (!string.IsNullOrEmpty(t.Appx))
             {
                 if (c.Appx == null) return null;   // pas encore lu
-                return c.Appx.Any(a => Comme(a, t.Appx)) ? "Installée" : "Absente";
+                return c.Appx.Any(a => Comme(a, t.Appx)) || ProgrammePresent(t, c) ? "Installée" : "Absente";
             }
             // Service(s) absent(s) de ce Windows : rien à faire.
             if (t.Services.Count > 0 && t.Registre.Count == 0 && t.Services.All(s => !c.Registre.CleExiste(Detection.CleServices + s.Nom))) return "Absent";
@@ -651,6 +652,20 @@ namespace Tweakium
             if (fait == true) return "Déjà en place";
             if (t.Irreversible) return "";
             return "Non appliqué";   // pas fait, ou impossible à lire : jamais « Déjà fait » au hasard
+        }
+
+        // Programme de bureau qui remplace l'appli du Store (ex. la nouvelle version de Copilot) : son entrée de désinstallation,
+        // pour tout le PC (64 ou 32 bits), comme la cherche le moteur (Get-EntreeProgramme).
+        public static bool ProgrammePresent(Reglage t, Detection.Contexte c)
+        {
+            if (string.IsNullOrEmpty(t.Programme)) return false;
+            try
+            {
+                foreach (string racine in new[] { @"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\", @"HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\" })
+                    if (c.Registre.CleExiste(racine + t.Programme)) return true;
+            }
+            catch { }
+            return false;
         }
 
         // Liste des applis installées (Get-AppxPackage, dans un fil à part : quelques secondes au premier lancement).

@@ -347,6 +347,8 @@ jobs:
           # 4. No Store apps in search: no new file in the Store folder, no access to store*.db, other files untouched.
           $paquet = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe"
           $ls = "$paquet\LocalState"
+          $ss = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings'
+          $sug = Valeur $ss 'IsStoreSuggestionsEnabled'
           if (Test-Path -LiteralPath $paquet) { Write-Host 'The Store is on this machine: Store search not tested.' }
           else {
             New-Item -ItemType Directory -Path $ls -Force | Out-Null
@@ -357,8 +359,11 @@ jobs:
             $cree = $true
             try { Set-Content -LiteralPath "$ls\store-2.db" -Value 'test' -ErrorAction Stop } catch { $cree = $false }
             if ($cree) { throw 'A new catalog could still be created in the Store folder.' }
+            # Official "Microsoft Store" switch of search (watch of January 2).
+            if ((Valeur $ss 'IsStoreSuggestionsEnabled') -ne 0) { throw 'Apply did not turn off the Microsoft Store switch of search.' }
             Rouvrir
             Undo-MoteurIds @('WU_WPFTweaksDisableStoreSearch')
+            if ((Valeur $ss 'IsStoreSuggestionsEnabled') -ne $sug) { throw "Undo did not put back IsStoreSuggestionsEnabled = $sug." }
             foreach ($p in $ls, "$ls\store.db", "$ls\store-1.db") { if (Refus $p) { throw "Undo left a deny rule on $p." } }
             if (@((Get-Item -LiteralPath 'HKCU:\Software\WinUtil\StoreSearch' -ErrorAction SilentlyContinue).Property).Count) { throw 'Undo left the saved permissions.' }
             # Applied with Tweakium 1.1 (store.db only, through icacls): undo also takes that deny rule away.
@@ -369,7 +374,7 @@ jobs:
             if (Refus "$ls\store.db") { throw 'Undo left the deny rule of Tweakium 1.1.' }
             Remove-Item -LiteralPath $paquet -Recurse -Force
             Remove-Item -LiteralPath 'HKCU:\Software\WinUtil' -Recurse -Force -ErrorAction SilentlyContinue
-            Write-Host 'Store search: folder and catalogs denied, other files untouched, then put back (also the 1.1 way).'
+            Write-Host 'Store search: switch turned off, folder and catalogs denied, other files untouched, then put back (also the 1.1 way).'
           }
           # 5. Defender's sample submission (own line since the watch of December 26): the earlier value comes back on undo.
           #    Read here by the test only; Tweakium itself never reads Defender's settings to show a state.
@@ -428,6 +433,54 @@ jobs:
           RunDefaut { param($k) if ($null -ne $script:avant) { $k.SetValue('OneDriveSetup', $script:avant) } else { $k.DeleteValue('OneDriveSetup', $false) } }
           if (@(Get-ChildItem 'Registry::HKEY_USERS' | Where-Object { $_.PSChildName -like 'Tweakium*' }).Count) { throw 'A profile hive is still loaded.' }
           Write-Host 'OneDrive for new accounts: entry removed from the profile for new accounts, then put back.'
+          # 8. Accessibility shortcuts (watch of January 2): only the shortcut bit (4) goes. Someone who uses Sticky Keys,
+          #    Toggle Keys and Filter Keys (bit 1 on) keeps them on, and undo puts the exact values back.
+          $acc = 'HKCU:\Control Panel\Accessibility'
+          $flags = @{}
+          foreach ($n in 'StickyKeys', 'ToggleKeys', 'Keyboard Response') { $flags[$n] = Valeur "$acc\$n" 'Flags' }
+          Write-Host "This machine: Flags = StickyKeys $($flags['StickyKeys']), ToggleKeys $($flags['ToggleKeys']), Keyboard Response $($flags['Keyboard Response'])"
+          $essais = @{ 'StickyKeys' = @('511', '507'); 'ToggleKeys' = @('63', '59'); 'Keyboard Response' = @('127', '123') }
+          foreach ($n in $essais.Keys) { New-Item -Path "$acc\$n" -Force | Out-Null; Set-ItemProperty -LiteralPath "$acc\$n" -Name 'Flags' -Value $essais[$n][0] -Type String }
+          Invoke-MoteurDirect @('TouchesRemanentes') | Out-Host
+          foreach ($n in $essais.Keys) { if ((Valeur "$acc\$n" 'Flags') -ne $essais[$n][1]) { throw "Apply wrote $n Flags = $(Valeur "$acc\$n" 'Flags'), expected $($essais[$n][1])." } }
+          Rouvrir
+          Undo-MoteurIds @('TouchesRemanentes')
+          foreach ($n in $essais.Keys) { if ((Valeur "$acc\$n" 'Flags') -ne $essais[$n][0]) { throw "Undo did not put back $n Flags = $($essais[$n][0])." } }
+          foreach ($n in $flags.Keys) { if ($null -ne $flags[$n]) { Set-ItemProperty -LiteralPath "$acc\$n" -Name 'Flags' -Value $flags[$n] -Type String } }
+          Write-Host 'Accessibility shortcuts: only bit 4 cleared (Sticky, Toggle and Filter Keys left on), then put back.'
+          # 9. Desktop Copilot (watch of January 2): seen by its uninstall entry and removed by its own uninstaller, with no click.
+          #    A stand-in uninstaller that answers 19 like the Chromium one; then one that fails, which must not be reported as removed.
+          $cop = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Copilot'
+          $copilot = $Script:ParId['WU_WPFAppxMicrosoft_Copilot']
+          if (Test-Path -LiteralPath $cop) { Write-Host 'Copilot is on this machine: desktop Copilot not tested.' }
+          else {
+            if ((Get-StatutTweak $copilot) -ne 'Absente') { throw "Copilot is not seen as absent: $(Get-StatutTweak $copilot)" }
+            $dos = Join-Path $env:RUNNER_TEMP 'copilot-test'
+            New-Item -ItemType Directory -Path $dos -Force | Out-Null
+            $bon = Join-Path $dos 'uninstall.cmd'
+            Set-Content -LiteralPath $bon -Encoding ASCII -Value @('@echo off', 'echo %*> "%~dp0arguments.txt"', 'reg delete "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Copilot" /f >nul', 'exit /b 19')
+            New-Item -Path $cop -Force | Out-Null
+            Set-ItemProperty -LiteralPath $cop -Name 'DisplayName' -Value 'Microsoft Copilot'
+            Set-ItemProperty -LiteralPath $cop -Name 'UninstallString' -Value "`"$bon`" --uninstall --system-level"
+            if ((Get-StatutTweak $copilot) -ne 'Installée') { throw "Desktop Copilot is not seen as installed: $(Get-StatutTweak $copilot)" }
+            Invoke-MoteurDirect @('WU_WPFAppxMicrosoft_Copilot') | Out-Host
+            if (Test-Path -LiteralPath $cop) { throw 'Apply did not run the uninstaller of desktop Copilot.' }
+            $recus = (Get-Content -LiteralPath (Join-Path $dos 'arguments.txt') -Raw).Trim()
+            if ($recus -ne '--uninstall --system-level') { throw "The uninstaller got: $recus" }
+            if ((Get-StatutTweak $copilot) -ne 'Absente') { throw 'Copilot is still seen as installed after apply.' }
+            $journal = Get-Content -LiteralPath $Script:FichierJournal -Encoding UTF8 -Tail 20
+            if (-not ($journal -match 'Supprimée : Microsoft Copilot')) { throw 'The log does not say that Copilot was removed.' }
+            $mauvais = Join-Path $dos 'echec.cmd'
+            Set-Content -LiteralPath $mauvais -Encoding ASCII -Value @('@echo off', 'exit /b 1')
+            New-Item -Path $cop -Force | Out-Null
+            Set-ItemProperty -LiteralPath $cop -Name 'UninstallString' -Value "`"$mauvais`""
+            Invoke-MoteurDirect @('WU_WPFAppxMicrosoft_Copilot') | Out-Host
+            $journal = Get-Content -LiteralPath $Script:FichierJournal -Encoding UTF8 -Tail 20
+            if (-not ($journal -match 'Microsoft Copilot : le désinstalleur a répondu 1\.')) { throw 'A failed uninstall was not reported.' }
+            Remove-Item -LiteralPath $cop -Recurse -Force
+            Remove-Item -LiteralPath $dos -Recurse -Force
+            Write-Host 'Desktop Copilot: seen as installed, removed by its uninstaller (answer 19), a failed uninstall reported.'
+          }
           Remove-Item -LiteralPath (Join-Path $Script:Dossier 'etat.json'), (Join-Path $Script:Dossier 'journal.txt') -Force -ErrorAction SilentlyContinue
           Write-Host 'Source watch settings: apply and undo all OK.'
       - name: Turn on Microsoft Defender
