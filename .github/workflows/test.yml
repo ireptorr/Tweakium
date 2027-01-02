@@ -462,21 +462,22 @@ jobs:
             New-Item -Path $cop -Force | Out-Null
             Set-ItemProperty -LiteralPath $cop -Name 'DisplayName' -Value 'Microsoft Copilot'
             Set-ItemProperty -LiteralPath $cop -Name 'UninstallString' -Value "`"$bon`" --uninstall --system-level"
-            if ((Get-StatutTweak $copilot) -ne 'Installée') { throw "Desktop Copilot is not seen as installed: $(Get-StatutTweak $copilot)" }
+            # ASCII only in this script (Windows PowerShell reads it without a BOM): 'Absente' is the engine's word for "not installed".
+            if ((Get-StatutTweak $copilot) -eq 'Absente') { throw 'Desktop Copilot is not seen as installed.' }
             Invoke-MoteurDirect @('WU_WPFAppxMicrosoft_Copilot') | Out-Host
             if (Test-Path -LiteralPath $cop) { throw 'Apply did not run the uninstaller of desktop Copilot.' }
             $recus = (Get-Content -LiteralPath (Join-Path $dos 'arguments.txt') -Raw).Trim()
             if ($recus -ne '--uninstall --system-level') { throw "The uninstaller got: $recus" }
             if ((Get-StatutTweak $copilot) -ne 'Absente') { throw 'Copilot is still seen as installed after apply.' }
             $journal = Get-Content -LiteralPath $Script:FichierJournal -Encoding UTF8 -Tail 20
-            if (-not ($journal -match 'Supprimée : Microsoft Copilot')) { throw 'The log does not say that Copilot was removed.' }
+            if (-not ($journal -match 'Supprim.e : Microsoft Copilot')) { throw 'The log does not say that Copilot was removed.' }
             $mauvais = Join-Path $dos 'echec.cmd'
             Set-Content -LiteralPath $mauvais -Encoding ASCII -Value @('@echo off', 'exit /b 1')
             New-Item -Path $cop -Force | Out-Null
             Set-ItemProperty -LiteralPath $cop -Name 'UninstallString' -Value "`"$mauvais`""
             Invoke-MoteurDirect @('WU_WPFAppxMicrosoft_Copilot') | Out-Host
             $journal = Get-Content -LiteralPath $Script:FichierJournal -Encoding UTF8 -Tail 20
-            if (-not ($journal -match 'Microsoft Copilot : le désinstalleur a répondu 1\.')) { throw 'A failed uninstall was not reported.' }
+            if (-not ($journal -match 'Microsoft Copilot : le d.sinstalleur a r.pondu 1\.')) { throw 'A failed uninstall was not reported.' }
             Remove-Item -LiteralPath $cop -Recurse -Force
             Remove-Item -LiteralPath $dos -Recurse -Force
             Write-Host 'Desktop Copilot: seen as installed, removed by its uninstaller (answer 19), a failed uninstall reported.'
