@@ -1306,6 +1306,13 @@ namespace Tweakium
                 if (g != null) { ouverts.Add(g.Cle); Placer(); OuvrirGroupe(g); }
             }
             else if (quoi == "tri-nom") { triNom = true; decroissant = false; Placer(); }
+            else if (quoi.StartsWith("regle:", StringComparison.Ordinal))
+            {
+                // Une règle précise, panneau ouvert (« regle:<id> », ex. les caches de ChatGPT) ; rien si elle n'est pas montrée.
+                var l = lignes.FirstOrDefault(x => x.Visible && x.R.Id == quoi.Substring(6));
+                if (l != null && l.G != null && l.G.Lignes.Count > 1) { ouverts.Add(l.G.Cle); Placer(); }
+                if (l != null) Ouvrir(l);
+            }
         }
     }
 }
