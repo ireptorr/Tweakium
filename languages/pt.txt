@@ -7951,3 +7951,15 @@ builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles d
 ai-tools.ini (pack AI Tools de FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	ai-tools.ini (pacote AI Tools do FluentCleaner): «{0}». O registro nunca é limpo.
 {*} : commande de désinstallation introuvable.	{0}: comando de desinstalação não encontrado.
 {*} : le désinstalleur a répondu {*}.	{0}: o desinstalador respondeu {1}.
+Copilot, partout où il se cache	Copilot, onde quer que se esconda
+Sa nouvelle version de bureau est désinstallée, et il est coupé dans Word, Excel, PowerPoint et OneNote.	A nova versão para desktop é desinstalada, e ele é desligado no Word, Excel, PowerPoint e OneNote.
+Une recherche sans tes fichiers en ligne	Uma pesquisa sem seus arquivos online
+La recherche du menu Démarrer peut ne plus fouiller tes fichiers OneDrive ni tes mails en ligne.	A pesquisa do menu Iniciar pode deixar de vasculhar seus arquivos do OneDrive e seus e-mails online.
+Edge plus calme	Edge mais tranquilo
+Plus de recherches tendance dans la barre d'adresse, ni de Web Remix, ni de résumés faits par l'IA.	Sem pesquisas em alta na barra de endereços, sem Web Remix nem resumos feitos por IA.
+Les caches des applis d'IA	Os caches dos aplicativos de IA
+ChatGPT, Codex et Ollama : montrés si l'appli est là, jamais cochés d'office.	ChatGPT, Codex e Ollama: mostrados se o aplicativo estiver lá, nunca marcados de início.
+Les touches rémanentes restent allumées	As teclas de aderência continuam ligadas
+chez qui s'en sert : seul le raccourci des 5 fois Maj est coupé.	para quem as usa: só o atalho de apertar Shift 5 vezes é desligado.
+Plus d'applis du Store dans la recherche	Sem aplicativos da Store na pesquisa
+aussi sur les Windows 11 récents, par leur interrupteur officiel.	também nos Windows 11 recentes, pela chave oficial deles.

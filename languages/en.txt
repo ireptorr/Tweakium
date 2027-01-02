@@ -8657,3 +8657,15 @@ builtbybel/FluentCleaner, Copyright (c) 2026 A Belim app creation. Ses règles d
 ai-tools.ini (pack AI Tools de FluentCleaner) : « {*} ». Le registre n'est jamais nettoyé.	ai-tools.ini (FluentCleaner's AI Tools pack): “{0}”. The registry is never cleaned.
 {*} : commande de désinstallation introuvable.	{0}: uninstall command not found.
 {*} : le désinstalleur a répondu {*}.	{0}: the uninstaller answered {1}.
+Copilot, partout où il se cache	Copilot, wherever it hides
+Sa nouvelle version de bureau est désinstallée, et il est coupé dans Word, Excel, PowerPoint et OneNote.	Its new desktop version is uninstalled, and it is turned off in Word, Excel, PowerPoint and OneNote.
+Une recherche sans tes fichiers en ligne	Search without your online files
+La recherche du menu Démarrer peut ne plus fouiller tes fichiers OneDrive ni tes mails en ligne.	Start menu search can stop looking through your OneDrive files and your online mail.
+Edge plus calme	A quieter Edge
+Plus de recherches tendance dans la barre d'adresse, ni de Web Remix, ni de résumés faits par l'IA.	No more trending searches in the address bar, no Web Remix, no AI-made summaries.
+Les caches des applis d'IA	AI app caches
+ChatGPT, Codex et Ollama : montrés si l'appli est là, jamais cochés d'office.	ChatGPT, Codex and Ollama: shown if the app is there, never ticked by default.
+Les touches rémanentes restent allumées	Sticky Keys stay on
+chez qui s'en sert : seul le raccourci des 5 fois Maj est coupé.	for those who use them: only the Shift-5-times shortcut is turned off.
+Plus d'applis du Store dans la recherche	No more Store apps in search
+aussi sur les Windows 11 récents, par leur interrupteur officiel.	also on recent Windows 11, through their official switch.

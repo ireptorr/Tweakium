@@ -51,6 +51,21 @@ namespace Tweakium
         {
             new Bloc { Version = Programme.Version, Liste = new[]
             {
+                new Nouveaute(Nouveau, "Confidentialité et réseau", "E72E", "Copilot, partout où il se cache",
+                    "Sa nouvelle version de bureau est désinstallée, et il est coupé dans Word, Excel, PowerPoint et OneNote.") { Une = true, Section = "Copilot et IA" },
+                new Nouveaute(Nouveau, "Confidentialité et réseau", "E72E", "Une recherche sans tes fichiers en ligne",
+                    "La recherche du menu Démarrer peut ne plus fouiller tes fichiers OneDrive ni tes mails en ligne.") { Section = "Pubs et suggestions" },
+                new Nouveaute(Ameliore, "Navigateurs", "E774", "Edge plus calme",
+                    "Plus de recherches tendance dans la barre d'adresse, ni de Web Remix, ni de résumés faits par l'IA."),
+                new Nouveaute(Nouveau, "Nettoyage", "EA99", "Les caches des applis d'IA",
+                    "ChatGPT, Codex et Ollama : montrés si l'appli est là, jamais cochés d'office."),
+                new Nouveaute(Corrige, null, null, "Les touches rémanentes restent allumées",
+                    "chez qui s'en sert : seul le raccourci des 5 fois Maj est coupé."),
+                new Nouveaute(Corrige, null, null, "Plus d'applis du Store dans la recherche",
+                    "aussi sur les Windows 11 récents, par leur interrupteur officiel.")
+            } },
+            new Bloc { Version = "1.2", Liste = new[]
+            {
                 new Nouveaute(Nouveau, "Espace disque", "EDA2", "Une page Espace disque",
                     "Tout ce qui prend de la place, en blocs de couleur : plus un bloc est grand, plus il en prend. Un disque entier se lit en quelques secondes.") { Une = true },
                 new Nouveaute(Nouveau, "Espace disque", "E721", "Tes plus gros fichiers, tout de suite",
