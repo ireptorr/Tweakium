@@ -171,7 +171,7 @@ O Tweakium não existiria sem estes projetos. Obrigado aos seus autores!
 - **[Internet Archive](https://archive.org/)**: cópias públicas das ISOs do Windows, usadas só quando a soma de verificação é a da Microsoft.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** da Microsoft, licença BSD: a janela integrada onde abre a página de um serviço de hospedagem.
 - **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, licença CC BY-SA 4.0: `Winapp2.ini`, a lista de caches, logs e arquivos temporários de milhares de aplicativos, incluída sem alterações para a página de Limpeza (só as regras seguras aparecem).
-- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** da Builtbybel, licença MIT: a ideia da página de Limpeza e suas regras da Limpeza de Disco do Windows (`Winsys.ini`, `Winsys2.ini`), incluídas sem alterações. O motor de limpeza foi reescrito no Tweakium; o .exe do FluentCleaner não é incluído nem executado.
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** da Builtbybel, licença MIT: a ideia da página de Limpeza e suas regras da Limpeza de Disco do Windows (`Winsys.ini`, `Winsys2.ini`) e seu pacote de regras "AI Tools" (`ai-tools.ini`), incluídos sem alterações. O motor de limpeza foi reescrito no Tweakium; o .exe do FluentCleaner não é incluído nem executado.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** da Intel, licença MIT: medição de quadros por segundo, baixado do repositório oficial, não incluído.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** de TheConfax, licença MIT: extensão instalada pelas lojas oficiais dos navegadores, só se você ligar o ajuste que bloqueia as chaves de acesso.
 

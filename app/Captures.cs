@@ -297,6 +297,20 @@ namespace Tweakium
             plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille2-telemetrie-noir", Recherche = "Telemetrie", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille2-onedrive-noir", Recherche = "WU_WPFTweaksRemoveOneDrive", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille2-sponsorisees-noir", Recherche = "W11D_AppxSponsorisees", Details = true, Attente = 2000 });
+            // Veille des sources (02/01/2027) : touches rémanentes (seul le raccourci coupé), Copilot de bureau, interrupteur
+            // « Microsoft Store » de la recherche, 3 lignes d'Edge, recherche sans le cloud, Copilot dans Office (« Détails »
+            // ouvert), puis les règles de nettoyage de ChatGPT et Codex (test.yml windows=ai-tools crée leurs dossiers).
+            // Même nom avant et après ; les deux lignes neuves et les règles n'existent qu'après.
+            plan.Add(new Etape { Theme = "Noir", Page = "Jeu et performances", Fichier = "veille3-touches-noir", Recherche = "TouchesRemanentes", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "veille3-copilot-noir", Recherche = "WU_WPFAppxMicrosoft_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille3-recherche-store-noir", Recherche = "WU_WPFTweaksDisableStoreSearch", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille3-edge-promos-noir", Recherche = "NAV_Edge_Promos", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille3-edge-copilot-noir", Recherche = "NAV_Edge_Copilot", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Navigateurs", Fichier = "veille3-edge-modele-noir", Recherche = "NAV_Edge_ModeleIA", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille3-recherche-cloud-noir", Recherche = "W11D_RechercheCloud", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Confidentialité et réseau", Fichier = "veille3-copilot-office-noir", Recherche = "W11D_CopilotOffice", Details = true, Attente = 2000 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "veille3-nettoyage-chatgpt-noir", Recherche = "chatgpt", Boite = "nettoyage:regle:AITools:ChatGPT Desktop Cache", Echelle = 0.7, Attente = 2500 });
+            plan.Add(new Etape { Theme = "Noir", Page = "Nettoyage", Fichier = "veille3-nettoyage-codex-noir", Recherche = "codex", Attente = 2500 });
             // Appli déjà supprimée : l'interrupteur éteint la réinstalle (« Détails » ouvert).
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "appli-reinstaller-noir", Recherche = "WU_WPFAppxMicrosoft_BingWeather", Details = true, Attente = 2000 });
             plan.Add(new Etape { Theme = "Noir", Page = "Applis Windows", Fichier = "w11d-applis-noir", Recherche = "W11D_Appx", Attente = 2000 });
@@ -819,7 +833,7 @@ namespace Tweakium
             {
                 Boite.Construire(Nettoyage.ConfirmationExemple(new List<string> { "Google Chrome", "Discord" }), null).Show();
             }
-            else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom" || e.Boite == "nettoyage:groupe")
+            else if (e.Boite == "nettoyage:panneau" || e.Boite == "nettoyage:tri-nom" || e.Boite == "nettoyage:groupe" || e.Boite.StartsWith("nettoyage:regle:", StringComparison.Ordinal))
             {
                 var pnt = f.PageDe("Nettoyage") as PageNettoyage;
                 if (pnt != null) pnt.PourCapture(e.Boite.Substring(10));

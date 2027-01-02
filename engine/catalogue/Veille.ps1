@@ -28,8 +28,8 @@ function Add-ReglageVeille([string]$Id, [string]$Place, [string]$Niveau, [string
 
 # Valeurs reprises de Bloatynosy par une ligne qui existe déjà : la ligne masquée donne ses valeurs à l'autre (Fusions)
 # ou seulement sa source quand tout y est déjà (Doublons).
-function Add-ComplementVeille([string]$Id, [string]$Nom, [string]$Garde, [array]$Registre) {
-    $t = @{ Id = $Id; Categorie = 'Complément'; Niveau = 'S'; Impact = 'Réglage'; Nom = $Nom; Description = $Nom; Risque = ''; Presets = @(); SourceReelle = 'Bloatynosy' }
+function Add-ComplementVeille([string]$Id, [string]$Nom, [string]$Garde, [array]$Registre, [string]$Source = 'Bloatynosy') {
+    $t = @{ Id = $Id; Categorie = 'Complément'; Niveau = 'S'; Impact = 'Réglage'; Nom = $Nom; Description = $Nom; Risque = ''; Presets = @(); SourceReelle = $Source }
     if ($Registre) { $t.Registre = @($Registre); $Script:Fusions[$Id] = $Garde }
     else { $Script:Doublons[$Id] = $Garde }
     $Script:Tweaks += $t
@@ -62,6 +62,39 @@ Add-ComplementVeille 'BLO_TelemetrieStrategies' 'Identifiant publicitaire et exp
     RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo' 'DisabledByGroupPolicy' 1
     RegVal 'HKCU:\Software\Policies\Microsoft\Windows\CloudContent' 'DisableTailoredExperiencesWithDiagnosticData' 1
 )
+
+# ----- Recherche et Copilot (veille du 02/01/2027, idées de Win11Debloat) -----------------------------------------
+# Interrupteur officiel « Microsoft Store » de Paramètres > Confidentialité > Rechercher (Windows 11 24H2 et 25H2 depuis
+# septembre 2026) : en plus du blocage des fichiers du Store, qui reste pour les Windows plus anciens (Win11Debloat #994).
+Add-ComplementVeille 'W11D_RechercheStoreOfficiel' 'Interrupteur « Microsoft Store » de la recherche coupé' 'WU_WPFTweaksDisableStoreSearch' @(
+    RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsStoreSuggestionsEnabled' 0
+) 'Win11Debloat'
+
+# Règle officielle de Windows « Autoriser la recherche dans le cloud » (Search/AllowCloudSearch) (Win11Debloat #1001).
+Add-ReglageVeille 'W11D_RechercheCloud' 'Confidentialité|Pubs et suggestions' 'S' 'Propreté (0 FPS)' 'Win11Debloat' `
+    'Recherche Windows sans tes contenus en ligne' `
+    'La recherche du menu Démarrer ne fouille plus tes fichiers OneDrive, tes mails Outlook et les autres contenus en ligne de ton compte Microsoft ou de travail. Les fichiers et les applis du PC restent trouvés. C''est la règle officielle « Autoriser la recherche dans le cloud » de Windows.' `
+    'Pour toi si tu ne cherches pas tes fichiers en ligne depuis le menu Démarrer.' `
+    'Tes fichiers et tes mails en ligne n''apparaissent plus dans la recherche de Windows. Les fichiers OneDrive présents sur le PC, oui.' `
+    'La recherche ne fouille plus tes contenus en ligne.' `
+    @{ Registre = @( RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowCloudSearch' 0 ) }
+
+# Case « Activer Copilot » de Fichier > Options > Copilot, dans chaque appli d'Office (Microsoft 365 avec un compte
+# Microsoft perso, voir la page d'aide « Turn off Copilot in Microsoft 365 apps ») (Win11Debloat #1002).
+Add-ReglageVeille 'W11D_CopilotOffice' 'Confidentialité|Copilot et IA' 'S' 'Propreté (0 FPS)' 'Win11Debloat' `
+    'Couper Copilot dans Word, Excel, PowerPoint et OneNote' `
+    'Comme si tu décochais « Activer Copilot » dans Fichier > Options > Copilot de chaque appli : plus de bouton ni de suggestions de Copilot dans tes documents. Concerne Microsoft 365 avec un compte Microsoft perso. Sans Office, ce réglage ne change rien.' `
+    'Pour toi si tu utilises Office sans te servir de Copilot.' `
+    'Plus de Copilot dans Word, Excel, PowerPoint et OneNote. Ferme et rouvre ces applis pour le voir.' `
+    'Plus de Copilot dans tes documents Office.' `
+    @{ Registre = @(
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\Word\Options' 'EnableCopilot' 0
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\Excel\Options' 'EnableCopilot' 0
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\PowerPoint\Options' 'Enable Copilot in Settings' 0
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\OneNote\Options\Copilot' 'CopilotEnabled' 0
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\OneNote\Options\Copilot' 'CopilotNotebooksEnabled' 0
+        RegVal 'HKCU:\Software\Microsoft\Office\16.0\OneNote\Options\Copilot' 'CopilotSkittleEnabled' 0
+    ) }
 
 # ----- Sécurité : envoi des fichiers suspects à Microsoft (veille du 26/12) -------------------------------------
 # Avant, « Couper la télémétrie » coupait aussi cet envoi (script de WinUtil repris par la ligne de télémétrie). Microsoft
@@ -205,9 +238,14 @@ function Invoke-RunProfilDefaut([scriptblock]$Action, [switch]$Creer) {
         $cle = if ($Creer) { [Microsoft.Win32.Registry]::Users.CreateSubKey($chemin) } else { [Microsoft.Win32.Registry]::Users.OpenSubKey($chemin, $true) }
         if ($cle) { try { & $Action $cle } finally { $cle.Close() } }
     } finally {
-        # Plus aucune clé ouverte sur la ruche, sinon « reg unload » est refusé.
-        [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-        $code = Invoke-RegExe @('unload', "HKU\$Script:RucheProfilDefaut")
+        # Plus aucune clé ouverte sur la ruche, sinon « reg unload » est refusé. Windows (ou un antivirus) peut encore la
+        # tenir un instant : jusqu'à 4 essais, à 250 ms d'écart (comme Win11Debloat #986).
+        for ($essai = 1; $essai -le 4; $essai++) {
+            [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+            $code = Invoke-RegExe @('unload', "HKU\$Script:RucheProfilDefaut")
+            if ($code -eq 0 -or $essai -eq 4) { break }
+            Start-Sleep -Milliseconds 250
+        }
         if ($code -ne 0) { Write-Journal "  Le profil des nouveaux comptes reste ouvert jusqu'au prochain redémarrage (reg unload, code $code)." 'Attention' }
     }
 }

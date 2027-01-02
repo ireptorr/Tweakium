@@ -1118,7 +1118,7 @@ namespace Tweakium
                 if (reste > 0) p.Children.Add(U.Texte("et " + reste + " autres fichiers", Coul.Sous, Police.Petit, new Thickness(0, 6, 0, 0)));
             }
             if (a != null && a.Erreur != null) Bloc(p, "Pas tout lu", a.Erreur, Coul.Sous);
-            Bloc(p, "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé.", Coul.Sous);
+            Bloc(p, "D'où vient la règle", (r.Source == "Winapp2" ? "Winapp2.ini (projet Winapp2)" : r.Source == "AITools" ? "ai-tools.ini (pack AI Tools de FluentCleaner)" : r.Source + ".ini (FluentCleaner)") + " : « " + r.Nom + " ». Le registre n'est jamais nettoyé.", Coul.Sous);
             if (!string.IsNullOrEmpty(r.Avertissement)) Bloc(p, "Note des auteurs de la règle (en anglais)", r.Avertissement, Coul.Sous);
         }
 
@@ -1306,6 +1306,13 @@ namespace Tweakium
                 if (g != null) { ouverts.Add(g.Cle); Placer(); OuvrirGroupe(g); }
             }
             else if (quoi == "tri-nom") { triNom = true; decroissant = false; Placer(); }
+            else if (quoi.StartsWith("regle:", StringComparison.Ordinal))
+            {
+                // Une règle précise, panneau ouvert (« regle:<id> », ex. les caches de ChatGPT) ; rien si elle n'est pas montrée.
+                var l = lignes.FirstOrDefault(x => x.Visible && x.R.Id == quoi.Substring(6));
+                if (l != null && l.G != null && l.G.Lignes.Count > 1) { ouverts.Add(l.G.Cle); Placer(); }
+                if (l != null) Ouvrir(l);
+            }
         }
     }
 }

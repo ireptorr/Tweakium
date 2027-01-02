@@ -169,7 +169,7 @@ Tweakium wouldn't exist without these projects. Thanks to their authors!
 - **[Internet Archive](https://archive.org/)**: public copies of Windows ISOs, used only when their checksum is Microsoft's.
 - **[WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2)** by Microsoft, BSD license: the in-app window where a file host's page opens.
 - **[Winapp2](https://github.com/MoscaDotTo/Winapp2)**, CC BY-SA 4.0 license: `Winapp2.ini`, the list of caches, logs and temporary files of thousands of apps, included unchanged for the Cleanup page (only its safe rules are shown).
-- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** by Builtbybel, MIT license: the idea of the Cleanup page and its Windows Disk Cleanup rules (`Winsys.ini`, `Winsys2.ini`), included unchanged. The cleaning engine is rewritten in Tweakium; FluentCleaner's exe is neither included nor run.
+- **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** by Builtbybel, MIT license: the idea of the Cleanup page and its Windows Disk Cleanup rules (`Winsys.ini`, `Winsys2.ini`) and its "AI Tools" rule pack (`ai-tools.ini`), included unchanged. The cleaning engine is rewritten in Tweakium; FluentCleaner's exe is neither included nor run.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** by Intel, MIT license: frames per second measurement, downloaded from its official repository, not included.
 - **[Disable Passkeys](https://chromewebstore.google.com/detail/oapdndjfcfdeimbeemphceonhagcnlml)** by TheConfax, MIT license: extension installed from the official browser stores, only if you turn on the setting that blocks passkeys.
 
